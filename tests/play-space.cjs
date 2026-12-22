@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const P=require('../dist/console-controls/play-space.js'),R=require('../dist/roll-lab-core.js');
+const data=new Map,storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+const s=P.create(storage);assert.equal(s.get(),'compact');assert.equal(data.size,0,'no required setup write');
+let notices=[];const off=s.subscribe((v,profile)=>notices.push([v,profile.input]));
+s.set('seated');assert.equal(P.create(storage).get(),'seated');assert.deepEqual(s.putt('1',true),{space:'seated',roll:false});
+s.set('open');assert.equal(s.profile().fullScale,21);assert.deepEqual(s.putt('1',true),{space:'open',roll:true});
+for(const route of ['9','back','18'])assert.equal(s.putt(route,true).roll,false);
+assert.equal(s.putt('1',false).roll,false,'no physical roll without Ball2');
+s.set('compact');assert.equal(s.profile().fullScale,12.5);assert.equal(P.create(storage).get(),'compact');
+s.set('unknown');assert.equal(s.get(),'compact');assert.equal(notices.length,3);off();s.sync('open');assert.equal(notices.length,3);
+const denied=P.create({getItem(){throw Error('denied')},setItem(){throw Error('denied')}});assert.equal(denied.get(),'compact');denied.set('seated');assert.equal(denied.get(),'seated');
+assert.equal(P.normalize('__proto__'),'compact');assert.equal(P.normalize(null),'compact');
+for(const speed of [1,3,6,10,12.5])assert.ok(R.powerFor(speed,12.5)>R.powerFor(speed,21));
+assert.equal(R.powerFor(12.5,12.5),100);assert.equal(R.powerFor(21,21),100);
+assert.equal(new R.RollLabInput(12.5).fullScale,12.5);
+for(const name of ['index.html','putt-club.html','roll-lab.html'])assert(fs.readFileSync('dist/'+name,'utf8').includes('console-controls/play-space.js?v=1'));
+console.log('Play Space: default, optional persistence, cross-tab update, unavailable storage, practice-only selection, no-ball fallback and distinct roll mappings passed.');

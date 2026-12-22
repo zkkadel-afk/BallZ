@@ -1,0 +1,157 @@
+/* Bowling Club has its own full-screen stage. No selectors affect other games. */
+#bowling[hidden],#bowling [hidden]{display:none!important}
+#bowling{position:fixed;inset:0;z-index:80;margin:0!important;padding:0!important;width:100%;height:100dvh;max-width:none!important;background:#0c1219;color:#f7f9fb;font-family:inherit;overflow:hidden}
+#bowling .bowl-stage{position:relative;height:100%;width:100%;isolation:isolate;background:#0b1420;--accent:#cafa59;--glass:rgba(8,22,29,.91);--border:#ffffff30;--pad:clamp(15px,2.1vw,36px)}
+#bowling #bowlCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bowling .bowl-setup-art{display:none;position:absolute;inset:0;background:linear-gradient(100deg,#101c2ce3,#0f1e2c92 61%,#081622b2),url(../console-shell/art/bowling.webp) center center/cover;z-index:1}
+#bowling [data-mode=setup] .bowl-setup-art{display:block}
+#bowling .bowl-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:var(--pad);z-index:2}
+#bowling .bowl-head>strong{font-size:clamp(22px,3vw,37px);font-weight:950;letter-spacing:-.045em;white-space:nowrap;text-shadow:0 2px 19px #0008}
+#bowling .bowl-dot{color:var(--accent)}
+#bowling .bowl-button,#bowling .bowl-primary{font:inherit;font-size:clamp(14px,1.25vw,19px);font-weight:780;min-height:46px;border:1px solid var(--border);border-radius:13px;padding:10px 16px;background:#0c202be8;color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px #0004}
+#bowling button:hover,#bowling button:focus-visible{border-color:#cefa7d;outline:2px solid #cefa7d;outline-offset:2px}
+#bowling .bowl-primary{background:var(--accent);color:#122010;border-color:#d9ff87;min-width:110px;font-size:clamp(17px,1.65vw,24px)}
+#bowling .bowl-setup{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:auto 1fr auto}
+#bowling .bowl-setup-main{align-self:center;max-width:1450px;width:min(90vw,1340px);margin:auto;text-align:center}
+#bowling .bowl-title{margin:0 0 clamp(20px,4vh,50px)}
+#bowling .bowl-title h1{color:white;font-size:clamp(36px,5.3vw,77px);font-weight:950;letter-spacing:-.06em;line-height:1.05;margin:0;text-shadow:0 4px 20px #0008}
+#bowling .bowl-title p{font-size:clamp(16px,1.5vw,22px);color:#e0e8e9;min-height:0;margin:12px 0 0}
+#bowling .bowl-title p:empty{display:none}
+#bowling .bowl-choices{display:flex;justify-content:center;align-items:stretch;gap:clamp(10px,1.6vw,24px)}
+#bowling .bowl-choice{display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#10232eec;color:#fff;border:2px solid #ffffff35;border-radius:19px;padding:clamp(19px,2.8vw,42px) 18px;min-height:clamp(146px,23vh,260px);font:inherit;cursor:pointer;text-align:center;position:relative;overflow:hidden;box-shadow:0 10px 32px #0005;transition:border-color .18s,background .18s,transform .18s}
+#bowling .bowl-choice strong{font-size:clamp(22px,3.1vw,44px);line-height:1.12;font-weight:900;color:inherit;letter-spacing:-.035em;text-wrap:balance}
+#bowling .bowl-choice span{font-size:clamp(14px,1.36vw,20px);line-height:1.35;color:#b8c7ce}
+#bowling .bowl-choice i{display:grid;place-items:center;width:clamp(46px,7vw,90px);height:clamp(46px,7vw,90px);font-size:clamp(28px,4vw,48px);border:2px solid #ffffff4d;border-radius:50%;font-weight:950;font-style:normal;background:#172e3d;color:#d6f8cf;margin:0 0 7px}
+#bowling .bowl-focused{outline:3px solid #fff!important;outline-offset:3px;border-color:var(--accent)!important;background:#cafa59!important;color:#122016!important;box-shadow:0 7px 34px #131c1390!important}
+#bowling .bowl-focused span{color:#28402d}
+#bowling .bowl-focused i{background:#203721;color:#dcffb7}
+#bowling .bowl-theme-choice{min-height:clamp(230px,35vh,430px);justify-content:flex-end;align-items:flex-start;text-align:left;padding:25px;background:linear-gradient(180deg,#0000 20%,#061017e8 88%),linear-gradient(110deg,#ad704a,#4c3430);isolation:isolate}
+#bowling .bowl-theme-choice:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 35%,#071019df 87%),url(../console-shell/art/bowling.webp) center/cover}
+#bowling .bowl-theme-choice[data-theme=neon]:before{background:linear-gradient(180deg,transparent 25%,#071019ec 93%),url(assets/neon.webp) center/cover}
+#bowling .bowl-theme-choice[data-theme=alpine]:before{background:linear-gradient(180deg,transparent 25%,#071019e8 93%),url(assets/alpine.webp) center/cover}
+#bowling .bowl-theme-choice.bowl-focused{color:#fff!important;background:#122835!important}
+#bowling .bowl-theme-choice:after{content:"SELECT";visibility:hidden;display:block;font-size:14px;font-weight:900;color:#162415;background:var(--accent);padding:6px 13px;border-radius:999px;margin-top:7px}
+#bowling .bowl-theme-choice.bowl-focused:after{visibility:visible}
+#bowling .bowl-theme-choice.bowl-focused span{color:#e8f0dd}
+#bowling #bowlResumeArea{margin:30px auto 0;max-width:420px}
+#bowling #bowlResumeArea:empty{display:none}
+#bowling #bowlResumeArea .bowl-choice{min-height:auto;width:100%;padding:12px 20px;gap:3px;border-radius:12px}
+#bowling #bowlResumeArea .bowl-choice strong{font-size:20px}
+#bowling #bowlResumeArea .bowl-choice span{font-size:14px}
+#bowling .bowl-foot{justify-self:center;text-align:center;margin:0 15px var(--pad);font-size:clamp(14px,1.5vw,20px);font-weight:700;color:#e4ebec;background:#10222cd9;border:1px solid var(--border);border-radius:999px;padding:13px 27px}
+#bowling .bowl-hud{position:absolute;inset:0;pointer-events:none;z-index:2}
+#bowling .bowl-hud button,#bowling .bowl-hud input{pointer-events:auto}
+#bowling .bowl-hud-top{position:absolute;top:var(--pad);left:var(--pad);right:var(--pad);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#bowling .bowl-turn,#bowling .bowl-scorebox,#bowling .bowl-pinmap,#bowling .bowl-command,#bowling .bowl-frame-strip{background:var(--glass);border:1px solid var(--border);border-radius:16px;box-shadow:0 5px 24px #0005}
+#bowling .bowl-turn{padding:12px 21px;border-left:4px solid var(--accent);min-width:194px;display:grid;gap:5px}
+#bowling .bowl-turn>span{color:#bed0ce;font-size:15px;font-weight:760}
+#bowling .bowl-turn>strong{font-size:clamp(24px,2.5vw,36px);line-height:1.04;font-weight:950;letter-spacing:-.04em}
+#bowling .bowl-turn-small{display:flex;gap:14px;font-size:clamp(12px,1.2vw,16px);color:#d5e4e4;font-weight:750}
+#bowling .bowl-turn-small span:last-child{color:#cafa59}
+#bowling .bowl-scorebox{padding:11px 25px;display:grid;text-align:center;gap:0;min-width:100px;justify-self:center;position:absolute;left:50%;transform:translateX(-50%)}
+#bowling .bowl-scorebox small{font-size:13px;letter-spacing:.05em;color:#bdd0cf;font-weight:800}
+#bowling .bowl-scorebox strong{font-size:clamp(30px,4vw,52px);font-weight:950;color:white;font-variant-numeric:tabular-nums;line-height:1.02}
+#bowling .bowl-top-right{display:grid;grid-template-columns:auto auto;gap:7px;justify-items:stretch}
+#bowling .bowl-pinmap{grid-column:1/-1;display:grid;justify-self:end;grid-template-columns:repeat(7,10px);grid-template-rows:repeat(4,10px);gap:4px;padding:11px 13px;justify-content:center}
+#bowling .bowl-pinmap i{background:#f8fff7;border:1px solid #c5d5d4;width:10px;height:10px;max-width:none;border-radius:50%;box-shadow:0 0 8px #c6ffd44c}
+#bowling .bowl-pinmap i.out{background:#ffffff20;box-shadow:none;border-color:#ffffff24}
+#bowling .bowl-pinmap i:nth-child(1){grid-area:4/4}#bowling .bowl-pinmap i:nth-child(2){grid-area:3/3}#bowling .bowl-pinmap i:nth-child(3){grid-area:3/5}#bowling .bowl-pinmap i:nth-child(4){grid-area:2/2}#bowling .bowl-pinmap i:nth-child(5){grid-area:2/4}#bowling .bowl-pinmap i:nth-child(6){grid-area:2/6}#bowling .bowl-pinmap i:nth-child(7){grid-area:1/1}#bowling .bowl-pinmap i:nth-child(8){grid-area:1/3}#bowling .bowl-pinmap i:nth-child(9){grid-area:1/5}#bowling .bowl-pinmap i:nth-child(10){grid-area:1/7}
+#bowling .bowl-frame-strip{position:absolute;top:calc(var(--pad) + clamp(78px,8.4vw,111px));left:50%;transform:translateX(-50%);padding:5px;display:flex;gap:4px;max-width:60vw;border-radius:12px;align-items:stretch}
+#bowling .bowl-frame{display:grid;justify-items:center;align-content:center;min-width:clamp(29px,3.25vw,53px);padding:4px 5px;border-radius:6px;color:#d1d9db;background:#ffffff09;font-variant-numeric:tabular-nums}
+#bowling .bowl-frame small{font-size:11px;font-weight:650}
+#bowling .bowl-frame strong{font-size:clamp(12px,1.25vw,18px);white-space:nowrap;font-weight:850}
+#bowling .bowl-frame.is-current{background:#cafa59;color:#10211b}
+#bowling .bowl-command{pointer-events:auto;position:absolute;left:50%;bottom:var(--pad);transform:translateX(-50%);width:min(94vw,1000px);display:flex;align-items:center;gap:clamp(12px,2vw,30px);padding:clamp(13px,1.55vw,22px);border-radius:18px}
+#bowling .bowl-instruction{flex:1 1 270px;display:grid;gap:4px}
+#bowling .bowl-instruction strong{font-size:clamp(21px,2vw,30px);line-height:1.1;font-weight:950;letter-spacing:-.03em}
+#bowling .bowl-instruction span{font-size:clamp(14px,1.3vw,18px);color:#d0dfdf;line-height:1.25}
+#bowling .bowl-demo{display:flex;align-items:center;gap:clamp(12px,1.7vw,21px);flex:1 1 520px}
+#bowling .bowl-demo label{font-size:14px;color:#cbd8da;display:grid;gap:8px;flex:1;min-width:80px;font-weight:800}
+#bowling .bowl-demo input{width:100%;accent-color:#cafa59;cursor:pointer;margin:0;height:20px}
+#bowling .bowl-meter{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;flex:0 1 230px}
+#bowling .bowl-meter small{grid-column:1/-1;font-size:13px;font-weight:800;color:#bad2cc}
+#bowling .bowl-meter strong{font-size:21px;color:#e2ffad}
+#bowling .bowl-meter-track{height:10px;background:#ffffff28;border-radius:6px;overflow:hidden}
+#bowling .bowl-meter-track span{display:block;height:100%;width:66%;background:linear-gradient(90deg,#63db8f,#ccff56);border-radius:6px;transition:width .1s linear}
+#bowling [data-mode=rolling] .bowl-frame-strip,#bowling [data-mode=result] .bowl-frame-strip{opacity:.45}
+#bowling .bowl-banner{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;background:#030d1243;text-shadow:0 3px 30px #000;animation:bowl-in .26s ease-out}
+#bowling .bowl-banner strong{font-size:clamp(50px,8.6vw,132px);font-weight:1000;letter-spacing:-.065em;color:white;line-height:.95}
+#bowling .bowl-banner p{font-size:clamp(18px,2vw,27px);font-weight:800;margin:12px 0;color:white}
+#bowling .bowl-banner p:empty,#bowling .bowl-banner span:empty{display:none}
+#bowling .bowl-banner span{color:#e4fcbf;font-size:20px;font-weight:800;margin-bottom:14px}
+#bowling .bowl-banner[data-kind=strike]{background:radial-gradient(ellipse,#354718c9,#101c2280 46%,#07111ce0)}
+#bowling .bowl-banner[data-kind=strike] strong{font-size:clamp(72px,14vw,205px);color:#d9ff79;text-shadow:0 0 55px #b5ff6460,0 4px 3px #36561c;animation:bowl-strike .42s cubic-bezier(.15,.95,.3,1.3)}
+#bowling .bowl-banner[data-kind=spare]{background:radial-gradient(ellipse,#0c7775bd,#071b2480 50%,#06131ada)}
+#bowling .bowl-banner[data-kind=spare] strong{color:#b8ffec}
+@keyframes bowl-in{from{opacity:0}to{opacity:1}}@keyframes bowl-strike{from{transform:scale(.62);opacity:0}to{transform:none;opacity:1}}
+#bowling .bowl-overlay{position:absolute;inset:0;z-index:15;display:grid;place-items:center;background:#03101bd9;backdrop-filter:blur(7px);padding:var(--pad)}
+#bowling .bowl-dialog{width:min(92vw,920px);max-height:90dvh;overflow:auto;text-align:center;padding:clamp(22px,4vw,50px);background:#12252ce8;border:1px solid #e2fbf430;border-radius:24px;box-shadow:0 30px 100px #0009}
+#bowling .bowl-dialog h2{font-size:clamp(34px,5vw,64px);letter-spacing:-.05em;font-weight:950;margin:0 0 12px}
+#bowling .bowl-dialog p{font-size:clamp(16px,1.6vw,22px);color:#bdced0;margin:0 0 25px;line-height:1.4}
+#bowling .bowl-dialog-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:13px;margin:25px 0 0}
+#bowling .bowl-dialog-actions .bowl-choice{flex:1 1 180px;min-height:72px;padding:15px;border-radius:12px}
+#bowling .bowl-dialog-actions .bowl-choice strong{font-size:clamp(17px,2vw,27px)}
+#bowling .bowl-score-table{margin:24px 0 0;overflow:auto}
+#bowling .bowl-score-table table{border-collapse:collapse;width:100%;font-size:15px;color:#fff}
+#bowling .bowl-score-table th,#bowling .bowl-score-table td{border:1px solid #ffffff22;padding:8px;min-width:35px;text-align:center}
+#bowling .bowl-score-table th{color:#d9ff79;font-weight:800}
+#bowling .bowl-score-table td{font-size:16px;font-weight:800;white-space:nowrap}
+#bowling .bowl-score-table td small{display:block;color:#adcaca;font-weight:600;font-size:12px;margin-top:3px}
+@media(max-width:720px){
+ #bowling .bowl-head{gap:8px}#bowling .bowl-head>strong{font-size:21px}#bowling .bowl-button{padding:9px 10px;font-size:13px;min-height:38px}
+ #bowling .bowl-setup-main{width:92vw;max-height:75dvh;overflow:auto;padding:6px}
+ #bowling .bowl-choices{flex-wrap:wrap;gap:13px}#bowling .bowl-choice{flex:1 1 42%;min-height:116px;padding:18px 10px}#bowling .bowl-choice strong{font-size:24px}#bowling .bowl-theme-choice{flex:1 1 100%;min-height:100px;padding:16px 20px}#bowling .bowl-theme-choice:after{display:none!important}
+ #bowling .bowl-title{margin-bottom:20px}#bowling .bowl-title h1{font-size:38px}#bowling .bowl-title p{font-size:15px}
+ #bowling .bowl-foot{max-width:94vw;margin-bottom:12px;padding:8px 15px;font-size:13px}
+ #bowling .bowl-turn{padding:8px 10px;min-width:auto}#bowling .bowl-turn>span{font-size:12px}#bowling .bowl-turn>strong{font-size:21px}#bowling .bowl-turn-small{gap:7px;font-size:12px}
+ #bowling .bowl-scorebox{padding:8px 13px;min-width:65px}#bowling .bowl-scorebox strong{font-size:30px}#bowling .bowl-scorebox small{font-size:11px}
+ #bowling .bowl-pinmap{padding:7px 8px;grid-template-columns:repeat(7,7px);grid-template-rows:repeat(4,7px);gap:3px}#bowling .bowl-pinmap i{width:7px;height:7px}
+ #bowling .bowl-top-right{grid-template-columns:1fr}#bowling .bowl-frame-strip{top:calc(var(--pad) + 90px);max-width:94vw;gap:2px}#bowling .bowl-frame{min-width:24px;padding:3px}
+ #bowling .bowl-command{flex-wrap:wrap;gap:11px;padding:12px;bottom:12px}#bowling .bowl-instruction{flex:1 1 100%}#bowling .bowl-instruction span{font-size:14px}#bowling .bowl-demo{flex:1 1 100%;gap:12px}#bowling .bowl-demo .bowl-primary{min-width:80px}#bowling .bowl-meter{flex:1 1 120px}
+}
+@media(prefers-reduced-motion:reduce){#bowling *,#bowling *:before,#bowling *:after{animation:none!important;transition:none!important}}
+#bowling .bowl-setup-actions{display:flex;align-items:center;gap:8px}
+html[data-ballz-route=bowling] body>.bar,html[data-ballz-route=bowling] footer:not(#bowlSetupHint){visibility:hidden}
+html[data-ballz-route=bowling] #bzConnectionMoment:not([hidden]),html[data-ballz-route=bowling] #calibration:not([hidden]){position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90vw,680px);z-index:110;padding:24px;background:#112c34;border:1px solid #cbfb5c66;border-radius:22px;box-shadow:0 0 0 100vmax #06101bc9,0 18px 60px #0009}
+/* Retain a legible active choice even when the arcade's shared focus theme applies. */
+html[data-ballz-route=bowling] #bowling button.bowl-choice.bowl-focused:not(.bowl-theme-choice){background:#cafa59!important;background-image:none!important;color:#132115!important;border-color:#d5ff8a!important}
+html[data-ballz-route=bowling] #bowling button.bowl-choice.bowl-focused:not(.bowl-theme-choice) strong{color:#132115!important}
+html[data-ballz-route=bowling] #bowling button.bowl-choice.bowl-focused:not(.bowl-theme-choice) span{color:#2f4a27!important}
+/* Pinfall feedback is distinct from the official frame score. One compact physical pin map, no new persistent HUD panel. */
+#bowling .bowl-pinbox{grid-column:1/-1;justify-self:end;display:grid;justify-items:center;gap:4px;padding:10px 13px 8px;background:var(--glass);border:1px solid var(--border);border-radius:16px;box-shadow:0 5px 24px #0005}
+#bowling .bowl-pinbox .bowl-pinmap{background:none;border:0;box-shadow:none;padding:0;border-radius:0;justify-self:center;grid-template-columns:repeat(7,11px);grid-template-rows:repeat(4,11px);gap:4px}
+#bowling .bowl-pinbox .bowl-pinmap i{width:11px;height:11px;transition:background-color .1s,box-shadow .1s}
+#bowling .bowl-pinfall{font-size:clamp(12px,1.1vw,15px);font-weight:800;line-height:1.2;color:#d4e4e1;font-variant-numeric:tabular-nums}
+#bowling [data-mode=rolling] .bowl-pinfall,#bowling [data-mode=result] .bowl-pinfall{color:#d8ff88}
+#bowling [data-mode=rolling] .bowl-frame-strip,#bowling [data-mode=result] .bowl-frame-strip{opacity:.35}
+#bowling .bowl-banner[data-kind=result]{inset:auto 0 clamp(52px,9vh,130px);background:none;text-shadow:0 3px 14px #000;animation:bowl-in .14s ease-out}
+#bowling .bowl-banner[data-kind=result] strong{background:var(--glass);border:1px solid var(--border);padding:13px 24px;border-radius:14px;font-size:clamp(24px,3vw,43px);letter-spacing:-.035em}
+#bowling .bowl-banner[data-kind=spare]{inset:auto 0 clamp(56px,10vh,130px);background:none;text-shadow:0 3px 24px #000;animation:bowl-in .16s ease-out}
+#bowling .bowl-banner[data-kind=spare] strong{background:#103b3fe8;border:1px solid #b5ffe57d;border-radius:17px;padding:13px 28px;font-size:clamp(40px,6vw,88px)}
+#bowling .bowl-banner[data-kind=spare] p{margin-top:9px;text-shadow:0 3px 9px #000}
+#bowling .bowl-banner[data-kind=strike]{background:radial-gradient(ellipse,#253d19dc,#101c226d 48%,#07111ca5)}
+#bowling .bowl-banner[data-kind=strike] strong{animation:bowl-strike .32s cubic-bezier(.15,.95,.3,1.22)}
+#bowling [data-mode=aim][data-input=demo] #bowlCanvas{cursor:crosshair}
+@media(max-width:720px){#bowling .bowl-pinbox{padding:7px 8px 5px}#bowling .bowl-pinbox .bowl-pinmap{grid-template-columns:repeat(7,7px);grid-template-rows:repeat(4,7px);gap:3px}#bowling .bowl-pinbox .bowl-pinmap i{width:7px;height:7px}#bowling .bowl-pinfall{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#bowling .bowl-banner strong,#bowling .bowl-pinmap i{animation:none!important;transition:none!important}}
+
+/* Keep the next physical action readable without obscuring the bowler's lane. */
+#bowling .bowl-pose{width:clamp(48px,6vw,72px);aspect-ratio:1;flex:none;border-radius:50%;background:radial-gradient(circle at 30% 24%,#ffffff80,transparent 40%),linear-gradient(90deg,#4278ef 0 47%,#b8f16a 47% 53%,#e44558 53%);box-shadow:inset -5px -7px 13px #0007,0 4px 8px #0004;border:1px solid #ffffff50}
+#bowling .bowl-pose[data-pose=blue]{background:radial-gradient(circle at 30% 25%,#ffffff80,transparent 38%),linear-gradient(180deg,#4278ef 0 47%,#b8f16a 47% 53%,#e44558 53%)}
+#bowling [data-input=ball] .bowl-command{pointer-events:none;z-index:4;text-align:left;left:var(--pad);right:auto;transform:none;width:min(42vw,510px);padding:clamp(13px,1.5vw,23px);gap:14px;flex-wrap:wrap;background:#101e29f2}
+#bowling [data-input=ball] .bowl-instruction{flex:1;min-width:150px}
+#bowling [data-input=ball] .bowl-instruction strong{font-size:clamp(23px,3vw,40px);color:#fff;line-height:1.05;text-wrap:balance}
+#bowling [data-input=ball] .bowl-instruction span{font-size:clamp(17px,1.55vw,24px);color:#e8f3f2}
+#bowling [data-input=ball] .bowl-meter{flex:1 1 100%;max-width:280px}
+#bowling [data-input=ball][data-mode=rolling] .bowl-command,#bowling [data-input=ball][data-mode=result] .bowl-command{width:min(36vw,450px)}
+#bowling #bowlBest{font-size:clamp(12px,1.2vw,17px);font-weight:750;color:#d0e4be;margin-top:4px;white-space:nowrap}
+#bowling .bowl-score-table th{font-size:clamp(14px,1.3vw,19px);background:#1a353b}
+#bowling .bowl-score-table td{font-size:clamp(17px,1.5vw,22px);background:#0e222c}
+#bowling .bowl-score-table td small{font-size:clamp(14px,1.25vw,18px);color:#c9dfdb}
+#bowling .bowl-score-table tr th:last-child{color:#d8ff89;background:#244137;font-size:clamp(18px,1.7vw,25px)}
+#bowling .bowl-score-table th,#bowling .bowl-score-table td{border-color:#617b7b4d;padding:10px 7px}
+@media(max-width:720px){
+ #bowling [data-input=ball] .bowl-command,#bowling [data-input=ball][data-mode=rolling] .bowl-command,#bowling [data-input=ball][data-mode=result] .bowl-command{left:12px;right:12px;width:auto;bottom:12px}
+ #bowling [data-input=ball] .bowl-instruction strong{font-size:25px}
+ #bowling [data-input=ball] .bowl-instruction span{font-size:17px}
+}

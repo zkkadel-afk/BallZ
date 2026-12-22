@@ -1,0 +1,53 @@
+/* Factual retailer price observations from the named product pages, retrieved
+   Dec 20 2026. Externally linked product photography, separately attributed. These are dated game answers,
+   not checkout quotes. Open Prices is a separate ODbL provider. */
+(function(global){
+ const I=global.BallZInternet||(typeof require==='function'?require('./internet-engine.js'):null);
+ const stamp='2026-12-20';
+ const productPhotos={"10291925":{"url":"https://cdn11.bigcommerce.com/s-glcv0j2o0v/images/stencil/1280x1280/products/115/1496/l8sk3_topdown__89881.1710633880.jpg?c=2%3Fimbypass%3Don","page":"https://www.lodgecookware.com.au/10-25-inch-cast-iron-skillet/","credit":"lodgecookware.com.au"},"12771015":{"url":"https://www.rebelsport.co.nz/media/catalog/product/8/0/8001333_00_default_1_5152.jpg?auto=webp&fit=cover&format=webply&quality=50&width=390","page":"https://www.rebelsport.co.nz/product/8001333/wilson-championship-tennis-ball-3-ball/","credit":"rebelsport.co.nz"},"13918060":{"url":"https://content.oppictures.com/Master_Images/Master_Variants/Variant_1500/15125067.JPG","page":"https://catalog.masseywholesale.com/p/PGC12110EA/Tide-HE-Laundry-Detergent-Original-Scent-Liquid-64-Loads-80-oz-Bottle-/","credit":"catalog.masseywholesale.com"},"14151826":{"url":"https://www.crayola.com/images/default-source/product-images/crayons/523024.jpg?sfvrsn=f4efc1d9_8","page":"https://www.crayola.com/products/crayons/classic-crayons-24-count-523024","credit":"crayola.com"},"14542252":{"url":"https://m.media-amazon.com/images/I/51JGtXxYONL.jpg","page":"https://tiendamia.com/pe/producto?amz=B01K1GKJ26","credit":"tiendamia.com"},"14735602":{"url":"https://storage.googleapis.com/images-prs-prd-c7e7986.prs.prd.v8.commerce.mi9cloud.com/product-images/zoom/00051000000118_1","page":"https://www.fairwaymarket.com/product/campbells-condensed-tomato-soup-1075-oz-00051000000118","credit":"fairwaymarket.com"},"14783169":{"url":"https://flyingpigtoys.com/cdn/shop/files/b786d8344cb161e52a133d191da14e3a1e4375f460c6013acb32bdcc343405aa.jpg?v=1765140966","page":"https://flyingpigtoys.com/products/rubiks-cube-3x3-puzzle","credit":"flyingpigtoys.com"},"20611108":{"url":"https://www.ikea.com/us/en/images/products/frakta-shopping-bag-large-blue__1537913_pe1017180_s5.jpg?f=s","page":"https://www.ikea.com/us/en/p/frakta-shopping-bag-large-blue-20611108/","credit":"ikea.com"},"39602815":{"url":"https://mojo.generalmills.com/api/public/content/qXISbTu6TrezkkuNB64u_A_04c57eea-66a2-45cd-a3f2-ecd27146a451_04c57eea-66a2-45cd-a3f2-ecd27146a451.png?t=04c57eea66a245cda3f2ecd27146a451&v=583b15c0","page":"https://www.cheerios.com/products/original-cheerios","credit":"cheerios.com"},"60623109":{"url":"https://www.ikea.com/be/fr/images/products/pokal-verre-gris__1487239_pe1002731_s5.jpg","page":"https://www.ikea.com/be/fr/p/pokal-verre-gris-60623109/","credit":"ikea.com"},"76486425":{"url":"https://www.duracell.co.uk/upload/2025/07/PACKSHOT_EA_OPT_AA_8_KP_5000394137684_5019062_FOP.png","page":"https://www.duracell.co.uk/products/aa/","credit":"duracell.co.uk"},"79318251":{"url":"https://i5-mx.walmartimages.com/gr/images/product-images/img_large/00004009422633L.jpg","page":"https://www.walmart.com.mx/ip/hornos-electricos-y-sandwicheras/tostador-hamilton-beach-2-rebanadas/00004009422633","credit":"walmart.com.mx"},"81278307":{"url":"https://i5.walmartimages.com/seo/Sharpie-Permanent-Markers-Fine-Point-Black-12-Count_233df96d-7e65-4fb1-b38e-f1d97c51ffd4.165b85121e047a75ccfaa9d8a7a8b549.jpeg","page":"https://www.walmart.com/ip/258144696","credit":"walmart.com"},"87085874":{"url":"https://i5.walmartimages.com/seo/Crest-3D-White-Stain-Eraser-Teeth-Whitening-Toothpaste-Icy-Clean-Mint-3-8-oz_07e1a946-b307-48b0-99a2-575d3626e6f0.9eb4d5913e6e2b28712bde000fbcc9dd.jpeg","page":"https://www.walmart.com/ip/3513429396","credit":"walmart.com"},"87450164":{"url":"https://i5.walmartimages.com/asr/c2bb7008-7c0a-4577-9444-a00524e7658a.7532f6218380bfb43562280b49cefa1c.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768","page":"https://www.walmart.com/ip/14580319069","credit":"walmart.com"},"87877055":{"url":"https://i5.walmartimages.com/seo/Dawn-Ultra-Dish-Soap-Dishwashing-Liquid-Original-Scent-18-fl-oz_440b7d0b-f2a2-4925-8336-55ae826e1d00.7561a63e49f11318cc7bf41e741b1922.jpeg","page":"https://business.walmart.com/ip/Dawn-Ultra-Dish-Soap-Dishwashing-Liquid-Original-Scent-18-fl-oz/1095568875?classType=REGULAR","credit":"business.walmart.com"},"91025668":{"url":"https://nanaxquadrala.com/cdn/shop/files/DueNorth.png?v=1760457791&width=990","page":"https://nanaxquadrala.com/products/owala-freesip-24-oz-due-north","credit":"nanaxquadrala.com"},"94978896":{"url":"https://i5.walmartimages.com/asr/c0e803e0-3276-44c4-8e22-1e797c281266.80fa158c80eee16bae9d1e73464a7b70.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768","page":"https://www.walmart.com/ip/5092206478","credit":"walmart.com"}};
+
+ const entries=[
+ ['87450164','Bounty paper towels','Select-A-Size · 6 Mega rolls, 164 sheets each','Household',2249,'🧻'],
+ ['87877055','Dawn Ultra dish soap','Original · 18 fl oz bottle','Household',299,'🧴'],
+ ['79318251','Hamilton Beach toaster','Black · 2-slice, model 22633','Kitchen',2999,'🍞'],
+ ['87085874','Crest 3D White toothpaste','Stain Eraser, Icy Clean Mint · 3.8 oz','Personal care',399,'🪥'],
+ ['39602815','Cheerios cereal','Plain · 8.9 oz box','Grocery',329,'🥣'],
+ ['14151826','Crayola crayons','Classic colors · 24 count','School supplies',149,'🖍️'],
+ ['91025668','Owala FreeSip water bottle','Due North · 24 oz stainless steel','Everyday carry',2999,'🚰'],
+ ['13918060','Tide Original laundry detergent','HE concentrated liquid · 64 loads, 80 fl oz listing title','Household',1299,'🧺'],
+ ['12771015','Wilson Championship tennis balls','Can of 3 balls','Sport',359,'🎾'],
+ ['14542252','Dove Daily Moisture shampoo','12 fl oz bottle','Personal care',489,'🧴'],
+ ['76486425','Duracell Optimum AA batteries','8-pack · alkaline','Household',1319,'🔋'],
+ ['14735602','Campbell’s tomato soup','Condensed · 10.75 oz can','Grocery',159,'🥫'],
+ ['10291925','Lodge cast iron skillet','10.25 inch · pre-seasoned','Kitchen',2499,'🍳'],
+ ['81278307','Sharpie permanent markers','Black, fine point · 12 pack','School supplies',999,'🖊️'],
+ ['14783169','Rubik’s Cube','Classic 3 × 3 puzzle','Toys',999,'🧩'],
+ ['94978896','Scrub Daddy dye-free sponges','3 count','Household',399,'🧽']
+ ];
+ const seed=entries.map(([id,name,detail,category,cents,icon])=>({id:'target-'+id,name,detail,category,cents,icon,source:'Target',sourceUrl:'https://www.target.com/p/-/A-'+id,observed:stamp,kind:'Retailer listed price',currency:'USD'}));
+ seed.push({id:'ikea-20611108',name:'IKEA FRAKTA shopping bag',detail:'Blue · large, 19 gallon',category:'Everyday carry',cents:99,icon:'🛍️',source:'IKEA',sourceUrl:'https://www.ikea.com/us/en/p/frakta-shopping-bag-large-blue-20611108/',observed:stamp,kind:'Retailer listed price',currency:'USD'},
+ {id:'ikea-60623109',name:'IKEA POKAL drinking glass',detail:'Gray · 12 oz · single glass price',category:'Kitchen',cents:249,icon:'🥛',source:'IKEA',sourceUrl:'https://www.ikea.com/us/en/p/pokal-glass-gray-60623109/',observed:stamp,kind:'Retailer listed price',currency:'USD'});
+ for(const item of seed){const photo=productPhotos[item.id.split('-').at(-1)];if(photo)Object.assign(item,{imageUrl:photo.url,imageCredit:photo.credit,imageSourceUrl:photo.page});}
+ function cleanSnapshot(v){if(!v||typeof v.name!=='string'||!Number.isInteger(v.cents)||v.cents<=0||!v.id||!/^https:\/\//.test(v.sourceUrl))return null;return {...v}}
+ const safeText=(s,max)=>typeof s==='string'?s.trim().slice(0,max):'';
+ function normalizeOpen(r){
+  if(!r||r.type!=='PRODUCT'||r.currency!=='USD'||!r.product_code||!r.proof_id||r.duplicate_of||r.price_per&&r.price_per!=='UNIT'||r.price_is_discounted||r.receipt_quantity!=null&&Number(r.receipt_quantity)!==1)return null;
+  const location=r.location||{},p=r.product||{},country=location.osm_address_country_code;if(country&&String(country).toUpperCase()!=='US')return null;
+  const name=safeText(p.product_name||r.product_name,100),quantity=safeText(p.quantity,70),brand=safeText(p.brands,65),cents=Math.round(Number(r.price)*100);
+  if(!name||!quantity||!r.date||!Number.isFinite(cents)||cents<35||cents>15000||!Number.isInteger(Number(r.id)))return null;
+  const sourceUrl='https://prices.openfoodfacts.org/api/v1/prices/'+Number(r.id);
+  let imageUrl=null;try{const u=new URL(p.image_url);if(u.protocol==='https:'&&(/(^|\.)openfoodfacts\.org$/.test(u.hostname)))imageUrl=u.href}catch{}
+  return {id:'open-'+String(r.product_code),observationId:Number(r.id),name,detail:[brand,quantity].filter(Boolean).join(' · '),category:'Grocery / household',cents,icon:'🛒',source:safeText(location.osm_name||location.osm_brand,60)||'Open Prices',city:safeText(location.osm_address_city,48),sourceUrl,observed:String(r.date).slice(0,10),kind:'Community price observation',currency:'USD',imageUrl,license:'ODbL 1.0',imageCredit:'Open Food Facts contributors · CC BY-SA'};
+ }
+ async function fetchOpen(fetcher){
+  const params=new URLSearchParams({currency:'USD',type:'PRODUCT',price__gte:'0.35',price__lte:'150',order_by:'-date',size:'100',price_is_discounted:'false'});
+  // Public read-only API; one bounded page, no user identifiers/proof images saved.
+  const result=await I.jsonFetch('https://prices.openfoodfacts.org/api/v1/prices?'+params,10000,fetcher);
+  const rows=result?.items||result?.results||[];
+  // Keep raw provider records separate and strip contributor, receipt, exact store address data.
+  return rows.map(r=>({id:r.id,type:r.type,currency:r.currency,product_code:r.product_code,product_name:r.product_name,proof_id:r.proof_id,duplicate_of:r.duplicate_of,price_per:r.price_per,price_is_discounted:r.price_is_discounted,receipt_quantity:r.receipt_quantity,price:r.price,date:r.date,location:{osm_name:r.location?.osm_name,osm_brand:r.location?.osm_brand,osm_address_city:r.location?.osm_address_city,osm_address_country_code:r.location?.osm_address_country_code},product:{product_name:r.product?.product_name,quantity:r.product?.quantity,brands:r.product?.brands,image_url:r.product?.image_url}}));
+ }
+ const registry=new I.ProviderRegistry().register({id:'retail',label:'US retail edition',asOf:stamp,seed,normalize:cleanSnapshot}).register({id:'open-prices',label:'Open Prices',version:1,fetch:fetchOpen,normalize:normalizeOpen,ttl:3600000,minItems:8,license:'Open Prices · Open Database License (ODbL) 1.0'});
+ const api={registry,seed,normalizeOpen,fetchOpen};
+ global.PriceData=api;if(typeof module!=='undefined')module.exports=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

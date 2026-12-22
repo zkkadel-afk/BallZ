@@ -1,0 +1,138 @@
+.widePlay{display:flex;align-items:center;gap:9px;margin:12px 0;font-weight:700;font-size:15px}
+#golfWide{width:20px;height:20px;accent-color:#caff55}
+#golfPlay{--arcade-hud:linear-gradient(125deg,#09252aed,#041827c9);--arcade-hud-line:#d6feff52;--arcade-hud-radius:18px}
+#golfPlay :is(.golf-hole-tag,.golf-score,.golf-command,.golf-map){background:var(--arcade-hud);border-radius:17px;box-shadow:0 6px 22px #00111e38,inset 0 1px #ffffff22;backdrop-filter:blur(13px)}
+#golfPlay .golf-score div{display:grid;justify-items:center;gap:3px;padding:8px 15px;min-width:0}
+#golfPlay .golf-score small{font-size:11px;letter-spacing:.09em}
+#golfPlay .golf-score strong{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+#golfPlay #golfTotal{color:white}
+#golfRelative,#golfHole{color:#d3ff61}
+#golfPlay .golf-hud-side{top:96px}
+#golfMap{width:clamp(200px,17vw,300px);top:146px}
+#golfMinimap{width:100%;height:auto}
+#golfPlay[data-phase=rolling] .golf-progress{visibility:hidden}
+#golfPlay[data-phase=hole] #golfMap{display:none}
+#golfMenu .panel{max-height:92dvh;overflow:auto}
+@media(min-width:901px) and (min-height:650px){
+#golfPlay .golf-command{width:min(850px,85vw);max-width:90vw;padding:14px 20px}
+#golfPlay #golfInstruction{font-size:15px}
+#golfPlay #golfPrompt{font-size:23px}
+#golfPlay :is(#golfBlue,#golfRed){font-size:16px;min-height:48px}
+#golfPlay #golfName{font-size:clamp(23px,2vw,34px)}
+#golfPlay :is(#golfHole,.golf-hole-par){font-size:14px}
+}
+@media(max-width:900px),(max-height:649px){
+#golfPlay .golf-score div{padding:7px}
+#golfPlay .golf-score small{font-size:9px}
+#golfPlay .golf-score strong{font-size:20px}
+#golfPlay .golf-hud-side{top:70px}
+#golfMap{top:115px;width:144px}
+}
+@media(max-width:600px){
+#golfPlay .golf-score div:nth-child(2){display:none}
+#golfPlay .golf-hud-side{top:96px}
+#golfMap{width:116px;top:140px}
+}
+@media(max-height:500px){#golfMap{display:none}}
+
+/* V22 shot cockpit: low-profile controls, one primary action, room for the course. */
+#golfPlay{--arcade-hud:linear-gradient(145deg,#102a2cee,#071d25e8);--arcade-hud-line:#e0fff83a;--arcade-accent:#d1fb70}
+#golfPlay .golf-command{border-radius:16px;gap:4px 20px;padding:13px 18px}
+#golfPlay .golf-command .golf-kicker{visibility:visible;height:auto;display:block;grid-row:1;font-size:11px;line-height:1;font-weight:800;letter-spacing:.13em;color:#ccf698}
+#golfPlay .golf-command h2{grid-row:2;font-size:clamp(20px,2.3vw,31px);font-weight:850;line-height:1.08;letter-spacing:-.045em}
+#golfPlay .golf-command #golfInstruction{grid-row:3;font-size:clamp(13px,1.15vw,17px);line-height:1.35;color:#d0e2db}
+#golfPlay .golf-dial label{font-size:14px;line-height:1.15;letter-spacing:0;color:#e7f5e9}
+#golfPlay #golfAimVal{font-size:15px;color:#c8ff7e}
+#golfPlay #golfPowerVal{font-size:28px;letter-spacing:-.055em;line-height:1}
+#golfPlay .golf-dial input[type=range]{height:9px;min-height:9px;background:#637a71;border:0;margin:15px 0 8px;outline-offset:5px}
+#golfPlay #golfPowerControls input[type=range]{background:linear-gradient(90deg,#79df9a,#cefb70 48%,#ffd57a 76%,#fa8c69)}
+#golfPlay .golf-dial input[type=range]::-webkit-slider-thumb{width:25px;height:25px;border:3px solid #14302a;box-shadow:0 0 0 2px #d5fda8,0 3px 10px #0007}
+#golfPlay .golf-dial input[type=range]::-moz-range-thumb{width:23px;height:23px;border:2px solid #14302a;box-shadow:0 0 0 2px #d5fda8}
+.golf-power-track{position:relative;display:flow-root}
+#golfPowerTarget{display:none;position:absolute;top:7px;height:25px;width:2px;background:#fff;border-radius:99px;box-shadow:0 0 0 1px #102a20;pointer-events:none;transform:translateX(-50%)}
+#golfPowerControls[data-tips=true] #golfPowerTarget{display:block}
+#golfPowerHint{display:block;font-size:12px;line-height:1.3;color:#d4ead1;min-height:16px}
+#golfPlay .golf-control-actions{gap:8px}
+#golfPlay .golf-control-actions button{min-height:50px;max-height:none;font-size:16px;font-weight:800;padding:12px 17px;border-radius:11px}
+#golfPlay #golfBlue{background:#d2ff78;color:#102b18;min-width:116px;box-shadow:0 3px 16px #baff7130}
+#golfPlay #golfBlue:hover{background:#efffc2}
+#golfPlay #golfRed{background:#173331;color:#e4f4e9;border-color:#b4dac83e}
+#golfPlay[data-physical=true] #golfBlue::before,#golfPlay[data-physical=true] #golfRed::before{content:"";display:inline-block;width:12px;height:12px;border:2px solid #ffffffb0;border-radius:50%;margin-right:8px;vertical-align:-1px}
+#golfPlay[data-physical=true] #golfBlue::before{background:#3278ff;box-shadow:0 0 0 1px #143268}
+#golfPlay[data-physical=true] #golfRed::before{background:#f2645b;box-shadow:0 0 0 1px #531e1a}
+#golfPlay[data-phase=power] #golfBlue{min-width:116px}
+#golfPlay[data-shot-pulse=lock] .golf-command{border-color:#d7ff8c;box-shadow:0 0 0 2px #c8ff6466,0 8px 30px #0007}
+#golfPlay[data-shot-pulse=adjust] .golf-dial output{color:#edffcf}
+#golfPlay[data-shot-pulse=putt] .golf-command{border-color:#ddffac}
+#golfPlay[data-physical=true]:not([data-paused=true]) .golf-command #golfLive{display:block;grid-row:4;grid-column:1/-1;font-size:12px!important;color:#a6c4b8;padding:2px 0 0}
+#golfPlay[data-phase=power] #golfRollArm:not([hidden]){grid-row:5;grid-column:3}
+#golfPlay[data-phase=rolling] .golf-command{display:flex;flex-direction:row;gap:10px;min-width:0;padding:11px 20px;align-items:center;border-radius:30px}
+#golfPlay[data-phase=rolling] .golf-command h2{font-size:18px}
+#golfPlay[data-phase=rolling]:not([data-paused=true]) .golf-command #golfLive{display:none}
+#golfPlay[data-phase=rolling] .golf-command::before{content:"";width:9px;height:9px;border-radius:50%;background:#d1ff83;box-shadow:0 0 12px #d1ff83}
+#golfPlay[data-phase=rolling][data-paused=true] .golf-command{flex-direction:column;border-radius:15px}
+.golf-shot-beacon{--charge:50%;position:absolute;z-index:2;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(#d3ff7a var(--charge),#24403bba 0);box-shadow:0 0 0 3px #071e20aa,0 5px 23px #0817117a;display:grid;place-items:center;pointer-events:none;padding:5px;border:1px solid #f3ffdc66}
+.golf-beacon-core{display:grid;place-content:center;text-align:center;width:100%;height:100%;border-radius:50%;background:#102425f2;color:#fff;box-shadow:inset 0 0 8px #0007}
+.golf-beacon-core strong{font-size:clamp(17px,2vw,26px);line-height:1;letter-spacing:-.06em;font-weight:850;font-variant-numeric:tabular-nums}
+.golf-beacon-core span{font-size:9px;font-weight:800;line-height:1.2;margin-top:4px;letter-spacing:.12em;color:#c0d7c9}
+#golfPlay[data-shot-pulse=lock] .golf-shot-beacon{box-shadow:0 0 0 5px #dfff88a0,0 5px 23px #0817117a}
+#golfPlay[data-paused=true] .golf-shot-beacon{display:none}
+#golfPlay #golfToast{top:clamp(92px,16vh,145px);font-size:16px;max-width:calc(100% - 32px);white-space:normal;text-align:center;z-index:6}
+@media(min-width:901px) and (min-height:650px){
+ #golfPlay .golf-command{width:min(970px,90vw);grid-template-columns:minmax(240px,1.2fr) minmax(180px,1fr) max-content}
+ #golfPlay .golf-control-actions button{font-size:18px}
+ #golfPlay .golf-command .golf-kicker{font-size:12px}
+ #golfPlay .golf-dial label{font-size:16px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #golfPlay .golf-command{grid-template-columns:1fr max-content;gap:6px 12px;padding:11px 13px}
+ #golfPlay .golf-command .golf-kicker{grid-column:1/-1;display:block;grid-row:1;font-size:11px}
+ #golfPlay .golf-command h2{grid-row:2;grid-column:1/-1;font-size:24px}
+ #golfPlay .golf-command #golfInstruction{grid-row:3;grid-column:1/-1;font-size:13px}
+ #golfPlay .golf-dial{grid-row:4;grid-column:1/-1}
+ #golfPlay .golf-control-actions{grid-row:5;grid-column:1/-1}
+ #golfPlay .golf-control-actions button{flex:1;min-height:46px;padding:10px 12px}
+ #golfPlay .golf-command #golfRollArm:not([hidden]){grid-row:6;grid-column:1/-1}
+ #golfPlay[data-physical=true]:not([data-paused=true]) .golf-command #golfLive{grid-row:7}
+ #golfPlay .golf-command #golfResume{grid-row:6;grid-column:1/-1}
+ #golfPlay[data-paused=true] .golf-command #golfLive{grid-row:7}
+ #golfPlay .golf-dial input[type=range]{margin:13px 0 8px}
+ #golfPlay .golf-roll-panel{grid-row:4/6;grid-column:1/-1}
+ #golfPlay .golf-progress span{min-width:17px;height:17px}
+ #golfPlay .golf-hud-left{min-width:0;flex:1}
+ #golfPlay .golf-hole-tag{min-width:0;max-width:100%;flex:1}
+ #golfPlay .golf-hole-tag h2{font-size:18px;overflow-wrap:anywhere}
+ #golfPlay .golf-score>div{min-width:43px;padding:7px 6px}
+ #golfPlay .golf-score{flex-shrink:0}
+ #golfPlay #golfToast{top:148px;font-size:14px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #golfPlay .golf-bottom{bottom:max(5px,env(safe-area-inset-bottom))}
+ #golfPlay .golf-command{grid-template-columns:1.05fr .95fr max-content;gap:3px 13px;padding:7px 10px}
+ #golfPlay .golf-command h2{font-size:18px}
+ #golfPlay .golf-command #golfInstruction{font-size:12px}
+ #golfPlay .golf-control-actions button{min-height:38px;font-size:14px;padding:8px 11px}
+ #golfPlay #golfBlue{min-width:82px}
+ #golfPlay .golf-command #golfLive{font-size:11px!important}
+ #golfPlay .golf-command .golf-kicker{font-size:10px}
+ #golfPlay #golfPowerVal{font-size:23px}
+}
+/* Progress belongs at the edge of the picture, never over the ball. */
+#golfPlay .golf-tour-progress{position:absolute;top:max(20px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;pointer-events:none}
+#golfPlay[data-phase=hole] .golf-tour-progress{display:none}
+@media(max-width:1140px){#golfPlay .golf-tour-progress{display:none}}
+@media(min-width:1141px) and (max-width:1450px){#golfPlay .golf-tour-progress:has(span:nth-child(18)){display:none}}
+#golfPlay[data-phase=rolling] .golf-command{width:max-content;max-width:100%;justify-content:center}
+#golfLobby[data-ball=available] #golfConnect{background:#ccfb7b;color:#102c20;border-color:#d0ff91;font-weight:850}
+#golfLobby[data-ball=available] #golfStartDemo{background:#1a3435;color:#e8f4e8;border-color:#6e9083;box-shadow:none}
+#golfLobby[data-ball=ready] #golfStartBall{font-size:18px;min-height:48px}
+/* Modes with a connected ball use the same primary start treatment. */
+#priceStartBall:not([hidden]){width:100%}
+@media(max-height:500px) and (orientation:landscape){
+ #golfPlay[data-physical=true]:not([data-paused=true]) .golf-command #golfLive{display:none}
+ #golfPlay .golf-command{padding:6px 10px;gap:2px 12px}
+ #golfPlay .golf-command .golf-kicker{display:none}
+ #golfPlay .golf-command h2{grid-row:1/3}
+}
+#golfDifficulty[hidden]{display:none!important}
+#golfPlay .golf-tour-progress:has(span:only-child){display:none}

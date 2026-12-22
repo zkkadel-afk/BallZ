@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Experimental physical aiming and roll-to-putt practice, separate from Putt Club rounds.">
+<title>Roll Lab — BallZ</title><script src="console-controls/bluetooth-preflight.js?v=105" async fetchpriority="high"></script>
+<link rel="stylesheet" href="roll-lab.css?v=3">
+<script src="release/worldtour-1/decoder.js" defer></script>
+<script src="release/worldtour-1/motion-events.js" defer></script>
+<script src="release/worldtour-1/calibration-profile.js" defer></script>
+<script src="engine.js?v=105-early-reconnect" defer></script>
+<script src="release/worldtour-1/golf-game.js?v=38-course" defer></script>
+<script src="release/worldtour-1/show-audio.js" defer></script>
+<script src="console-controls/play-space.js?v=1" defer></script>
+<script src="roll-lab-core.js?v=102-roll" defer></script>
+<script src="roll-lab.js?v=104-fast-reconnect" defer></script>
+</head><body>
+<header class="top">
+  <a class="brand" href="/#golf" aria-label="Return to Putt Club">Ball<span>Z</span></a>
+  <div class="connection"><div><strong id="connectionStatus">Ball disconnected</strong><small id="connectionDetail">Connect Ball2 to try physical putting.</small></div><button id="connect" class="primary">Connect ball</button><button id="changeBall" hidden>Other ball</button><button id="disconnect" hidden>Disconnect</button></div>
+</header>
+<main>
+  <div class="intro"><div><h1>Roll Lab<span>.</span></h1><p>Physical aim. Real roll. Practice only.</p></div><a class="back" href="/#golf">Putt Club</a></div>
+  <div class="layout">
+    <section class="green-area" aria-label="Practice green">
+      <div class="green-top"><div><div class="eyebrow">Practice green</div><h2 id="distanceTitle">Medium putt</h2></div><div class="score"><span>STROKES</span><strong id="strokes">0</strong></div></div>
+      <canvas id="green" width="640" height="420" aria-label="Top-down practice green; aim guide, ball and cup"></canvas>
+      <div class="green-bottom"><span id="aimLabel">Aim: straight</span><span id="lastShot">No shots yet</span></div>
+      <div class="distances" aria-label="Practice distance"><button data-distance="short">Short</button><button data-distance="medium" aria-pressed="true">Medium</button><button data-distance="long">Long</button><button data-distance="angle">Angle</button></div>
+    </section>
+    <section class="controls">
+      <div class="status" id="status" data-state="idle" role="status" aria-live="polite"><div id="statusMark" class="status-mark"></div><div><h2 id="statusTitle">Connect your Ball2</h2><p id="statusText">Use desktop Chrome and keep this tab active.</p></div></div>
+      <div class="space-row"><label for="playSpace">Play space</label><select id="playSpace"><option value="seated">Seated</option><option value="compact">Compact</option><option value="open">Open</option></select></div>
+      <p class="space-copy" id="spaceCopy">Short, gentle rolls.</p>
+      <fieldset><legend>Aiming method</legend><div class="choices"><label><input name="mode" type="radio" value="physical" checked><span>Physical aim</span></label><label><input name="mode" type="radio" value="screen"><span>Screen aim</span></label></div></fieldset>
+      <div id="physicalGuide" class="orientation">
+        <div class="ball-guide" aria-hidden="true"><i></i><b></b></div>
+        <div><strong>Green groove forward</strong><p>Red side on your right. Point the groove toward the screen, on a clear level floor.</p></div>
+      </div>
+      <div id="screenGuide" hidden><p>Click the green to choose a direction. The physical roll controls power only.</p></div>
+      <button id="arm" class="primary wide" disabled>Set forward &amp; arm</button>
+      <div class="secondary-actions"><button id="zero" disabled>Re-align forward</button><button id="reset">Reset green</button></div>
+      <p class="hint" id="hint">Once ready, turn the ball in place to aim, then gently roll. Never throw it.</p>
+      <div class="audio-row"><label><input id="sound" type="checkbox" checked> Sound cues</label><button id="demo">Try demo roll</button></div>
+      <details><summary>Test diagnostics</summary><div class="diag">
+        <div class="data-grid"><div>Groove tilt<strong id="tilt">—</strong></div><div>Axle speed<strong id="speed">—</strong></div><div>Heading<strong id="heading">—</strong></div><div>Last window<strong id="window">—</strong></div></div>
+        <p>These are experimental estimates, not verified floor contact or absolute heading. Test logs stay in this tab until exported.</p>
+        <label for="notes">Notes (optional)</label><textarea id="notes" rows="2" placeholder="e.g. soft roll missed, aim drifted left"></textarea>
+        <div class="secondary-actions"><button id="missed">Mark missed roll</button><button id="export">Download test log</button></div>
+      </div></details>
+    </section>
+  </div>
+  <p class="foot">Independent test green · Existing putting physics · No scorecards or personal records modified.</p>
+</main></body></html>

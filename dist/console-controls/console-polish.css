@@ -1,0 +1,195 @@
+/* Shared presentation: every selector is confined to console surfaces. */
+/* Immediate, color-coded acknowledgement in the existing ball and gesture strip. */
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""]))[data-bz-living-pulse]>.bar .bz-pair-orb{
+ outline:3px solid var(--bz-living-signal)!important;outline-offset:3px;
+ box-shadow:0 0 18px color-mix(in srgb,var(--bz-living-signal),transparent 35%)!important;
+}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-control-legend[data-pulse] .bz-control-step{transition:none}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-control-legend[data-pulse=left] [data-gesture=left],
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-control-legend[data-pulse=right] [data-gesture=right],
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-control-legend[data-pulse=select] [data-gesture=select],
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-control-legend[data-pulse=back] [data-gesture=back]{box-shadow:inset 0 0 0 2px currentColor,0 0 12px #fff1}
+.bz-control-legend[data-pulse=left] [data-gesture=left]{color:#ff9eab}
+.bz-control-legend[data-pulse=right] [data-gesture=right]{color:#a9caff}
+.bz-control-legend:is([data-pulse=select],[data-pulse=back]) [data-gesture]{--bz-ack:#d8ff9c}
+.bz-control-legend[data-pulse=select] [data-gesture=select],.bz-control-legend[data-pulse=back] [data-gesture=back]{color:var(--bz-ack)}
+/* Keep the artwork gently dimmed while idle. Controls never move, fade or lock. */
+#bzConsole .bz-backdrop{transition:opacity .7s ease}
+body.bz-console-home[data-bz-idle=true]:not(:has(dialog[open])) #bzConsole .bz-backdrop{opacity:.72}
+body[data-bz-game-menu]:not([data-bz-game-menu=""])[data-bz-idle=true]:not(:has(dialog[open]))::before{opacity:.77}
+body[data-bz-game-menu]:not([data-bz-game-menu=""])::before{transition:opacity .7s ease,filter 1100ms cubic-bezier(.2,.65,.25,1)}
+/* Single default action for a valid saved round; existing new-round action remains accessible. */
+body[data-bz-game-menu=golf] #golf #golfLobby #golfResumeRound:not([hidden]):not(:disabled){
+ background:#b9fa45;color:#142207;border-color:#d5ff8d;
+}
+body[data-bz-game-menu=golf] #golf #golfLobby #golfResumeRound:not([hidden]):not(:disabled)~#golfStartBall:not([hidden]),
+body[data-bz-game-menu=golf] #golf #golfLobby #golfResumeRound:not([hidden]):not(:disabled)~#golfStartDemo:not([hidden]){
+ background:#23342d!important;color:#e7f6e4!important;border:1px solid #b9fa4570;box-shadow:none;
+}
+body[data-bz-game-menu=golf] #golf #golfLobby #golfResumeRound:not([hidden]):not(:disabled) :is(strong,small,span){color:inherit}
+/* Shared dialog surfaces including tutorials; avoid changing actual game UI. */
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) :is(#bzWelcome,#bzGameTutorial,#bzBallPractice,#bzKnownBallPicker){
+ border:1px solid #d5e4df35;border-radius:22px;background:#142026;color:#f7faf7;box-shadow:0 24px 75px #0008;
+}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) :is(#bzWelcome,#bzGameTutorial,#bzBallPractice,#bzKnownBallPicker)::backdrop{background:#070c10bb;backdrop-filter:blur(8px)}
+/* Couch distance: bigger essential labels on real TV-sized displays only. */
+@media(min-width:1500px) and (min-height:780px){
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-connection-title{font-size:20px}
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-connection-detail{font-size:16px}
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-gesture-copy b{font-size:23px}
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-gesture-copy small{font-size:19px}
+ #bzConsole .bz-mode-label,body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-mode strong{font-size:19px}
+ #bzConsole .bz-mode-action,body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-mode small{font-size:16px}
+ #bzConsole .bz-dock button{font-size:20px}
+ #bzConsole .bz-library-ready .bz-tile-name{font-size:25px}
+ #bzConsole .bz-menu-action span{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ #bzConsole .bz-backdrop,body[data-bz-game-menu]:not([data-bz-game-menu=""])::before{transition:none!important}
+}
+body:has(#bzConsole.bz-reduce) #bzConsole .bz-backdrop{transition:none!important}
+
+@media(min-width:801px) and (max-height:1000px){
+ body[data-bz-game-menu=golf]:has(#golfResumeRound:not([hidden])){--lobby-gap:10px}
+ body[data-bz-game-menu=golf] #golf #golfLobby:has(#golfResumeRound:not([hidden])) .golf-setup{padding:16px 22px;gap:5px}
+ body[data-bz-game-menu=golf] #golf #golfLobby:has(#golfResumeRound:not([hidden])) .putt-round-choices button{min-height:46px;padding:6px 12px}
+ body[data-bz-game-menu=golf]:has(#golfResumeRound:not([hidden])) #golf #golfCourses button{height:clamp(86px,12.5vh,126px)}
+ body[data-bz-game-menu=golf] #golf #golfLobby #golfResumeRound:not([hidden]){min-height:52px;padding:9px 12px}
+}
+@media(min-width:1500px) and (min-height:780px){
+ body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-gesture-copy b{font-size:23px}
+ body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-gesture-copy small{font-size:19px}
+}
+
+/* 720p television layouts need readable primary actions too, without
+   enlarging every secondary label or consuming additional stage space. */
+@media(min-width:1100px) and (min-height:650px){
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-connection-detail{font-size:clamp(13px,1.05vw,16px)}
+ #bzConsole #bzBallControlHint{font-size:clamp(15px,1.2vw,19px)}
+ body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-prompt{font-size:clamp(23px,2.05vw,31px)}
+ body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-tutorial{font-size:clamp(14px,1.2vw,18px)}
+ #bzConsole .bz-dock button:focus-visible,#bzMasterMute:focus-visible{outline:3px solid #e0ffad;outline-offset:3px}
+}
+
+/* The single global speaker already controls both games in their lobbies.
+   Keep native local sound actions available during actual gameplay. */
+body[data-bz-game-menu=golf] #golfSound,
+body[data-bz-game-menu=price] #priceMute{display:none!important}
+
+/* Putt Club V85 — a course-first clubhouse, not a floating settings form.
+   The existing world artwork remains full-bleed; launch controls sit below it. */
+body[data-bz-game-menu=golf] {
+ --lobby-gap:clamp(10px,1.5vh,18px);
+ --lobby-edge:clamp(18px,3.2vw,64px);
+}
+body[data-bz-game-menu=golf]::before {
+ background:linear-gradient(90deg,#081413bd 0%,#08141345 36%,#08141300 70%),
+ linear-gradient(0deg,#0a1418 0%,#0a1418fa 23%,#0a1418a6 37%,#0a14181a 57%,#0a141810 80%,#0a141885 100%),
+ var(--bz-menu-art) center 42%/cover no-repeat;
+}
+body[data-bz-game-menu=golf] #golf .golf-header{border:0;padding-bottom:0}
+body[data-bz-game-menu=golf] #golf .golf-header h1{font-size:clamp(24px,2.2vw,38px)}
+body[data-bz-game-menu=golf] #golf .golf-header p:not(.golf-kicker){font-size:clamp(12px,1.05vw,16px)}
+body[data-bz-game-menu=golf] #golf #golfLobby{display:contents}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-lobby-art{
+ align-items:flex-end;align-self:stretch;min-height:clamp(120px,22vh,260px);padding:0;
+}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-cover-caption{padding:clamp(10px,2vh,26px) 2px;max-width:100%}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-cover-caption>span{display:none}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-cover-caption strong{font-size:clamp(48px,6.5vw,110px);max-width:18ch}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-cover-caption small{font-size:clamp(16px,1.45vw,23px);margin-top:9px;max-width:46ch}
+body[data-bz-game-menu=golf] #golf #golfCourses{margin:0;gap:clamp(9px,1vw,18px);padding:5px 3px}
+body[data-bz-game-menu=golf] #golf #golfCourses button{
+ height:clamp(105px,15vh,166px);border-radius:14px;
+ padding:clamp(10px,1.1vw,18px);border:1px solid #e4eee44d;
+}
+body[data-bz-game-menu=golf] #golf #golfCourses button[aria-pressed=true]{
+ border:2px solid #d1ff89;box-shadow:0 0 0 1px #d1ff8970;
+}
+body[data-bz-game-menu=golf] #golf #golfCourses button span{font-size:clamp(16px,1.55vw,26px)}
+body[data-bz-game-menu=golf] #golf #golfCourses button small{font-size:clamp(12px,1vw,16px)}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup,
+body[data-bz-game-menu=golf] #golf #golfLobby:has(#golfResumeRound:not([hidden])) .golf-setup{
+ display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;
+ gap:12px clamp(18px,2vw,32px);width:100%;max-width:none;min-width:0;margin:0;
+ padding:clamp(12px,1.4vw,21px);border:1px solid #d2e6d429;
+ background:#101b20eb;border-radius:17px;box-shadow:none;
+}
+body[data-bz-game-menu=golf] #golf .bz-golf-round-config,
+body[data-bz-game-menu=golf] #golf .bz-golf-launch-actions{display:flex;flex-direction:column;gap:8px;min-width:0}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup h2{font-size:clamp(18px,1.5vw,24px);margin:0;letter-spacing:-.03em}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .putt-round-choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .putt-round-choices button,
+body[data-bz-game-menu=golf] #golf #golfLobby:has(#golfResumeRound:not([hidden])) .putt-round-choices button{
+ min-height:clamp(58px,7.3vh,77px);padding:8px 11px;font-size:clamp(16px,1.4vw,23px);justify-content:center;
+}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .putt-round-choices button small{font-size:clamp(11px,.9vw,15px);line-height:1.25}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .putt-space-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .putt-play-space{flex:0 1 auto;gap:9px}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .putt-play-space select{width:auto;min-width:115px;font-size:clamp(14px,1vw,17px)}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .putt-space-note{font-size:clamp(12px,.9vw,15px);margin:0;flex:1 1 130px}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .golf-roll-opt{flex-basis:100%}
+body[data-bz-game-menu=golf] #golf #golfLobby .bz-golf-launch-actions{align-self:center}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup :is(#golfResumeRound,#golfStartBall,#golfStartDemo,#golfConnect){
+ font-size:clamp(17px,1.55vw,25px);min-height:clamp(48px,6vh,64px);padding:9px 14px;border-radius:10px;
+}
+body[data-bz-game-menu=golf] #golf #golfLobby #golfResumeRound small{font-size:clamp(12px,1vw,16px);line-height:1.3}
+body[data-bz-game-menu=golf] #golf #golfLobby #golfSavedNotice{font-size:clamp(11px,.86vw,14px)}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .bz-golf-details{
+ grid-column:1/-1;border:0;border-top:1px solid #d3e4d523;background:none;border-radius:0;padding:0;margin:0;
+}
+body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .bz-golf-details>summary{padding:7px 0 0;font-size:clamp(13px,1vw,17px)}
+body[data-bz-game-menu=golf] #golf .bz-lobby-dock{
+ background:transparent;border:0;box-shadow:none;border-radius:0;padding:0 2px;margin:0;gap:3px;
+}
+body[data-bz-game-menu=golf] #golf .bz-lobby-dock .bz-lobby-prompt{font-size:clamp(17px,1.45vw,24px)}
+body[data-bz-game-menu=golf] #golf .bz-lobby-dock .bz-lobby-mode strong{display:none}
+body[data-bz-game-menu=golf] #golf .bz-lobby-dock .bz-lobby-mode small{font-size:clamp(13px,1vw,16px)}
+body[data-bz-game-menu=golf] #golf .bz-lobby-dock .bz-control-step{padding-block:2px}
+body[data-bz-game-menu=golf] #golf .bz-lobby-dock .bz-gesture-copy b{font-size:clamp(15px,1.3vw,21px)}
+body[data-bz-game-menu=golf] #golf .bz-lobby-dock .bz-gesture-copy small{font-size:clamp(12px,1.05vw,17px)}
+@media(min-width:801px){
+ body[data-bz-game-menu=golf] #golf{grid-template-rows:auto minmax(clamp(120px,22vh,260px),1fr) auto auto auto}
+ body[data-bz-game-menu=golf] #golf .golf-lobby-art{grid-row:2;grid-column:1}
+ body[data-bz-game-menu=golf] #golf #golfCourses{grid-row:3;grid-column:1}
+ body[data-bz-game-menu=golf] #golf .golf-setup{grid-row:4;grid-column:1}
+ body[data-bz-game-menu=golf] #golf .bz-lobby-dock{grid-row:5;grid-column:1}
+}
+@media(min-width:801px) and (max-height:780px){
+ body[data-bz-game-menu=golf] #golf{grid-template-rows:auto minmax(112px,1fr) auto auto auto}
+ body[data-bz-game-menu=golf] #golf #golfLobby .golf-lobby-art{min-height:112px}
+ body[data-bz-game-menu=golf] #golf #golfLobby .golf-cover-caption strong{font-size:clamp(44px,5.3vw,72px)}
+ body[data-bz-game-menu=golf] #golf #golfCourses button{height:clamp(86px,14vh,110px)}
+ body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup{padding:11px 15px;gap:8px 18px}
+ body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .putt-round-choices button{min-height:49px}
+}
+@media(max-width:800px){
+ body[data-bz-game-menu=golf] #golf .golf-header{order:0}
+ body[data-bz-game-menu=golf] #golf #golfLobby .golf-lobby-art{order:1;min-height:160px}
+ body[data-bz-game-menu=golf] #golf #golfCourses{order:2}
+ body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup{order:3;grid-template-columns:minmax(0,1fr)}
+ body[data-bz-game-menu=golf] #golf .bz-lobby-dock{order:4;position:relative;background:#0d171be8;padding:10px;border-radius:12px}
+ body[data-bz-game-menu=golf] #golf #golfLobby .golf-setup .putt-round-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* A single explicit room choice before a physical round. No assumed space. */
+body[data-bz-space-prompt=true][data-bz-game-menu=golf] #golf #golfLobby .golf-setup .putt-space-wrap{display:none}
+#bzPuttSpacePrompt{box-sizing:border-box;width:min(790px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#142026;color:#f7faf7;border:1px solid #d5e4df35;border-radius:22px;box-shadow:0 24px 75px #0008;padding:clamp(18px,3vw,32px)}
+#bzPuttSpacePrompt::backdrop{background:#070c10c7;backdrop-filter:blur(7px)}
+.bz-space-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#bzPuttSpaceTitle{font-size:clamp(25px,4vw,42px);line-height:1.1;letter-spacing:-.05em;margin:0}
+#bzPuttSpacePrompt>p{color:#d4e1d9;font-size:17px;line-height:1.4;margin:12px 0}
+.bz-space-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.bz-space-cards button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:152px;background:#1e2f35;border:1px solid #c3d8ca35;border-radius:14px;color:#f3f8f3;text-align:center;padding:12px}
+.bz-space-symbol{font-size:clamp(23px,3vw,38px);color:#c1fc68;font-weight:900;white-space:nowrap}
+.bz-space-cards strong{font-size:clamp(18px,2.4vw,26px);line-height:1.1}
+.bz-space-cards small{font-size:clamp(13px,1.5vw,16px);line-height:1.35;color:#c4d6cd}
+#bzPuttSpacePrompt .bz-space-focus,#bzPuttSpacePrompt button:focus-visible{outline:3px solid #d7ff93;outline-offset:3px}
+#bzPuttSpacePrompt .bz-space-classic{width:100%;font-size:16px;min-height:42px}
+#bzPuttSpacePrompt .bz-space-classic[aria-pressed=true]{border-color:#c2f66b;color:#d6ff9c;background:#293e2a}
+#bzPuttSpacePrompt .bz-space-note{font-size:14px}
+#bzPuttSpacePrompt .bz-space-help{font-size:15px;color:#d5ff97;text-align:center;margin-bottom:0}
+@media(max-width:600px){.bz-space-cards{grid-template-columns:1fr;gap:8px;margin:12px 0}.bz-space-cards button{min-height:70px;display:grid;grid-template-columns:60px 1fr;gap:3px 12px;text-align:left;align-items:center}.bz-space-symbol{grid-row:1/3;text-align:center}.bz-space-cards small{grid-column:2}}
+#bzGameTutorial .bz-tut-space-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+#bzGameTutorial .bz-tut-space-overview>div{padding:14px 12px}
+#golfPlay[data-retrieving=true][data-phase=aim] :is(#golfAimControls,#golfBlue){display:none!important}

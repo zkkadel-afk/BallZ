@@ -1,0 +1,62 @@
+/* One compact five-gesture key, using the same physical ball everywhere.
+   Home: directly above the game shelf; game lobbies keep their own dock. */
+#bzConsole .bz-control-legend{
+ align-self:flex-end;width:min(100%,690px);margin-bottom:calc(-1 * clamp(9px,1.3vw,19px));
+ grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px;
+ background:linear-gradient(160deg,#202a2bdc,#111c21f5);border:1px solid #dcece430;
+ border-radius:14px;box-shadow:0 5px 25px #0005;
+}
+body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-control-legend{
+ width:min(100%,690px);max-width:690px;align-self:center;margin-inline:auto;
+ grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+}
+#bzConsole .bz-control-legend .bz-control-step,body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-control-step{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+ padding:4px 5px;border:0;border-radius:9px;
+}
+#bzConsole .bz-control-legend .bz-control-step+.bz-control-step,.bz-lobby-dock .bz-control-step+.bz-control-step{border-left:1px solid #c3d6d517}
+#bzConsole .bz-control-legend .bz-gesture-copy b,.bz-lobby-dock .bz-control-legend .bz-gesture-copy b{
+ font-size:clamp(15px,1.35vw,20px);font-weight:850;line-height:1.12
+}
+#bzConsole .bz-control-legend .bz-gesture-copy small,.bz-lobby-dock .bz-control-legend .bz-gesture-copy small{
+ font-size:clamp(12px,1.05vw,15px);line-height:1.1;white-space:normal;color:#c6d3d3
+}
+.bz-control-legend .bz-gesture-art{
+ width:34px;height:34px;flex-basis:34px;transform:none;margin:0;
+ background:transparent;border:0;border-radius:50%;
+}
+body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-gesture-art{
+ width:34px;height:34px;flex-basis:34px;margin:0;transform:none
+}
+.bz-control-legend .bz-control-step .bz-gesture-ball{
+ width:25px;height:25px;left:4.5px;top:4.5px;box-shadow:inset -2px -3px 5px #0a101b55,0 2px 6px #0006;
+}
+.bz-control-legend .bz-control-step:is([data-gesture=left],[data-gesture=right],[data-gesture=select]) .bz-gesture-mark{
+ display:block;position:absolute;inset:auto;top:13px;left:8px;width:9px;height:9px;
+ border:2px solid #fff;border-radius:50%;background:transparent;transform:none;box-shadow:0 0 0 3px #ffffff25;
+}
+.bz-control-legend .bz-control-step[data-gesture=right] .bz-gesture-mark{left:20px}
+.bz-control-legend .bz-control-step[data-gesture=select] .bz-gesture-mark{left:14px;width:7px;height:7px;top:14px}
+.bz-control-legend .bz-control-step:is([data-gesture=left],[data-gesture=right],[data-gesture=select]) .bz-gesture-mark::after{display:none}
+.bz-control-legend .bz-control-step[data-gesture=menu] .bz-gesture-mark{inset:3px -1px;border:1.5px dashed #d0ff93;border-top:0;border-bottom:0;transform:rotate(12deg)}
+.bz-control-legend .bz-control-step[data-gesture=back] .bz-gesture-ball{top:2px;left:10px;width:20px;height:20px}
+.bz-control-legend .bz-control-step[data-gesture=back] .bz-gesture-mark{left:2px;top:9px;width:24px;height:22px;border-color:#d0ff93}
+.bz-control-legend[data-pulse=menu] [data-gesture=menu]{background:#b9fa4535;box-shadow:inset 0 0 0 2px #b9fa45}
+@media(min-width:1500px){
+ #bzConsole .bz-control-legend{width:min(100%,790px)}
+ #bzConsole .bz-control-legend .bz-gesture-art{transform:scale(1.1);margin:2px}
+}
+@media(max-width:760px){
+ #bzConsole .bz-control-legend{align-self:center;width:100%;margin-bottom:-5px}
+ #bzConsole .bz-control-legend .bz-control-step,body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-control-step{
+ flex-direction:column;gap:2px;padding:3px 2px;text-align:center;justify-content:flex-start;border-top:0;grid-column:auto
+ }
+ #bzConsole .bz-control-legend .bz-gesture-copy b,.bz-lobby-dock .bz-control-legend .bz-gesture-copy b{font-size:14px}
+ #bzConsole .bz-control-legend .bz-gesture-copy small,.bz-lobby-dock .bz-control-legend .bz-gesture-copy small{font-size:11px}
+ .bz-control-legend .bz-gesture-copy{gap:2px;align-items:center}
+}
+@media(max-height:560px) and (min-width:761px){
+ #bzConsole .bz-control-legend{margin-bottom:-3px}
+ #bzConsole .bz-control-legend .bz-control-step{padding:2px 4px}
+ #bzConsole .bz-control-legend .bz-gesture-art{transform:scale(.88);margin:-2px}
+}

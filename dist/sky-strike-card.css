@@ -1,0 +1,43 @@
+/* Roadmap artwork only; the game is not yet playable. */
+.roadmap-sky-strike {
+  background: radial-gradient(ellipse at 77% 4%, #ffe5a4 0%, #f5af85 20%, transparent 49%),
+              linear-gradient(160deg, #28598d, #2494b5 64%, #83d9dc);
+}
+.sky-strike-bird {
+  position: absolute;
+  width: 28px;
+  height: 12px;
+  color: #132d50;
+  transform: rotate(-9deg);
+}
+.sky-strike-bird::before {
+  content: "";
+  position: absolute;
+  inset: -4px -2px 0;
+  background: currentColor;
+  clip-path: polygon(0% 0%, 23% 23%, 50% 62%, 74% 18%, 100% 0%, 86% 48%, 66% 77%, 56% 90%, 50% 100%, 44% 90%, 32% 76%, 13% 45%);
+}
+.sky-strike-bird-one { left: 20%; top: 20px; scale: .78; }
+.sky-strike-bird-two { left: 56%; top: 10px; scale: 1; }
+.sky-strike-bird-three { left: 79%; top: 33px; scale: .61; opacity: .8; }
+.sky-strike-ball {
+  position: absolute;
+  left: 44%;
+  top: 33px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(125deg, #f9ffde 9%, #bcfa65 28%, #91cf42 62%, #365c4b 63%);
+  box-shadow: 0 0 18px #eaff98a0, inset -3px -4px 7px #17363860;
+}
+.sky-strike-trail {
+  position: absolute;
+  left: 45%;
+  top: 52px;
+  width: 12px;
+  height: 46px;
+  transform: rotate(20deg);
+  transform-origin: center top;
+  border-radius: 100%;
+  background: linear-gradient(#e8ffa8c9, #e8ffa800);
+}

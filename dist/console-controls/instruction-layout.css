@@ -1,0 +1,167 @@
+/* Console-wide instruction placement. Navigation keys belong immediately below
+   the choices; in-play prompts and direct action badges stay where they are. */
+:root {
+ --bz-key-ink:#111c23;
+ --bz-key-edge:#b5c7cd38;
+ --bz-key-text:#edf5f7;
+ --bz-key-size:clamp(18px,1.75vw,26px);
+ --bz-key-gap:clamp(12px,2vw,30px);
+ --bz-key-width:1100px;
+ --bz-key-bottom:clamp(16px,3vh,30px);
+}
+#bzConsole .bz-control-legend {
+ align-self:center;
+ width:min(100%,var(--bz-key-width));
+ max-width:none;
+ grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ margin:0 auto;
+}
+#bzConsole .bz-control-legend .bz-control-step {padding:5px 8px;gap:8px}
+#bzConsole .bz-control-legend .bz-gesture-copy b,
+body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-gesture-copy b {
+ font-size:clamp(17px,1.45vw,23px);line-height:1.18
+}
+body.bz-console-home #bzConsole .bz-control-legend .bz-gesture-copy small,
+body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-gesture-copy small {
+ font-size:clamp(15px,1.2vw,19px);line-height:1.2
+}
+/* The same readable, neutral surface on full-screen setup keys and guides.
+   No display overrides: direct-color and hidden-state rules remain authoritative. */
+#racing .race-lobby-key,
+#basketball .bb-lobby>.bb-key,
+#court-games .cg-shell>#cgKey,
+#bowling .bowl-foot,
+#trivia .bz-quick-key,
+#bzPanel .bz-quick-key,
+body .bz-screen-key,
+#bzGuidedSetup .bz-guide-footer,
+#bzPuttSpacePrompt .bz-guide-footer {
+ background:var(--bz-key-ink);color:var(--bz-key-text);
+ border:1px solid var(--bz-key-edge);border-radius:14px;
+ box-sizing:border-box;box-shadow:0 4px 18px #0003;
+ font-size:var(--bz-key-size);font-weight:750;line-height:1.3;
+ padding:10px 16px;gap:7px var(--bz-key-gap);
+}
+#bzGuidedSetup .bz-guide-legend,#bzPuttSpacePrompt .bz-guide-legend {
+ font-size:var(--bz-key-size);gap:7px var(--bz-key-gap);
+}
+#racing .race-lobby {
+ grid-template-rows:auto minmax(0,1fr) auto;
+}
+#racing .race-lobby-main {
+ grid-row:2;align-self:center;max-height:100%;overflow:auto;
+ padding:7px;box-sizing:border-box;margin:0 auto;
+}
+#racing .race-lobby-key {
+ grid-row:3;align-self:end;justify-self:center;
+ width:min(92vw,var(--bz-key-width));margin:6px auto var(--bz-key-bottom);
+}
+#basketball .bb-lobby {overflow:auto}
+#basketball .bb-lobby-header {order:0}
+#basketball .bb-lobby-content {
+ order:1;min-height:0;overflow:auto;flex:1 1 auto;
+ justify-content:safe center;padding-block:8px;
+}
+#basketball .bb-lobby>.bb-key {
+ order:2;flex:0 0 auto;width:min(100%,var(--bz-key-width));
+ margin:8px auto 0;
+}
+#court-games[data-state=hub] #cgKey,
+#court-games[data-state=setup] #cgKey,
+#court-games[data-state=air-confirm] #cgKey {
+ order:2;align-self:center;width:min(100%,var(--bz-key-width));flex-shrink:0;
+}
+#bowling .bowl-foot {
+ width:min(calc(100% - 30px),var(--bz-key-width));
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+ margin:6px auto var(--bz-key-bottom);
+}
+#bowling .bowl-foot span {display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#bowling .bowl-foot b {font-weight:850}
+#bowling .bowl-foot [data-key-color=red] b {color:#ffadb3}
+#bowling .bowl-foot [data-key-color=blue] b {color:#a6d6ff}
+#bowling .bowl-foot [data-key-color=green] b {color:#ceff87}
+#trivia:not([hidden]):has(#triviaLobby:not([hidden])) {
+ display:flex;flex-direction:column;min-height:calc(100dvh - 110px);
+}
+#trivia .trivia-header {width:100%;box-sizing:border-box}
+#trivia #triviaLobby:not([hidden]) {width:100%;margin-block:auto}
+#trivia .bz-quick-key {
+ flex:0 0 auto;width:min(100%,1050px);
+ margin:14px auto var(--bz-key-bottom);
+}
+#trivia .trivia-key {font-size:clamp(15px,1.25vw,19px)}
+/* Answer gestures already appear on the actual answer cards. Show only menu controls during setup. */
+#trivia #triviaLobby .trivia-key {display:none}
+#trivia .trivia-note {font-size:clamp(15px,1.15vw,18px)}
+/* Utility lists keep their key pinned immediately under the title while scrolling. */
+#bzPanel .bz-quick-key {font-size:clamp(15px,1.25vw,20px);margin:6px auto 12px}
+/* Pause is the one navigation action available alongside live gameplay.
+   Make its hint readable without moving aim/score UI or changing gesture behavior. */
+#golfPlay #golfGameMenu {order:-1;font-size:clamp(15px,1.25vw,19px)}
+#golfPlay #golfGameMenu small,
+#basketball #bbMenu small {
+ font-size:clamp(14px,1.12vw,18px);color:#d9eaff;font-weight:800;
+}
+#racing #racePause,#bowling #bowlMenuBtn,#court-games #cgPause,
+#trivia #triviaMenu,#price #priceExit {
+ font-size:clamp(15px,1.25vw,19px);font-weight:800
+}
+#price #priceMenuHint {font-size:clamp(14px,1.12vw,18px)}
+/* Show only the active decision surface when a choice modal opens.
+   Preserve the result, title, and action buttons themselves. */
+#bzConsole .bz-panel::backdrop {
+ background:#0b131b;
+}
+#racing .race-overlay,
+#basketball .bb-overlay,
+#bowling .bowl-overlay,
+#court-games .cg-overlay,
+#trivia .trivia-overlay,
+#golf #golfMenu,
+#price .price-menu-overlay {
+ background:#0b141d;
+}
+@media(max-width:760px) {
+ #bzConsole .bz-control-legend {grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+ #bzConsole .bz-control-legend .bz-control-step {padding:4px;gap:2px}
+ #bzConsole .bz-control-legend .bz-gesture-copy b {font-size:16px}
+ body.bz-console-home #bzConsole .bz-control-legend .bz-gesture-copy small {font-size:14px}
+ #trivia:not([hidden]):has(#triviaLobby:not([hidden])) {min-height:0}
+}
+@media(max-height:650px),(max-width:760px) {
+ :root {--bz-key-size:16px;--bz-key-gap:14px;--bz-key-bottom:10px}
+ #racing .race-lobby-key,#basketball .bb-lobby>.bb-key,
+ #court-games .cg-shell>#cgKey,#bowling .bowl-foot,
+ #trivia .bz-quick-key,#bzPanel .bz-quick-key,
+ #bzGuidedSetup .bz-guide-footer,#bzPuttSpacePrompt .bz-guide-footer {
+  padding:7px 10px;gap:5px var(--bz-key-gap)
+ }
+ #golfPlay #golfGameMenu small,#basketball #bbMenu small,#price #priceMenuHint {font-size:13px}
+}
+
+/* Deliberate couch layout: enlarge the keys, not the games' artwork or HUD.
+   Small displays retain their existing compact layout. */
+@media(min-width:1000px) and (min-height:651px) {
+ body[data-bz-tv-layout=true] {
+  --bz-key-size:clamp(21px,1.9vw,30px);
+  --bz-key-gap:clamp(10px,1.45vw,24px);
+ }
+ body[data-bz-tv-layout=true] #bzConsole .bz-control-legend .bz-gesture-copy b,
+ body[data-bz-tv-layout=true] .bz-lobby-dock .bz-gesture-copy b {
+  font-size:clamp(20px,1.65vw,27px);
+ }
+ body[data-bz-tv-layout=true] #bzConsole .bz-control-legend .bz-gesture-copy small,
+ body[data-bz-tv-layout=true] .bz-lobby-dock .bz-gesture-copy small,
+ body[data-bz-tv-layout=true] #golfPlay #golfGameMenu small,
+ body[data-bz-tv-layout=true] #basketball #bbMenu small,
+ body[data-bz-tv-layout=true] #price #priceMenuHint {
+  font-size:clamp(17px,1.45vw,23px);
+ }
+ body[data-bz-tv-layout=true] :is(#racePause,#bowlMenuBtn,#cgPause,#triviaMenu,#priceExit,#golfGameMenu,#bbMenu) {
+  font-size:clamp(19px,1.5vw,24px);
+ }
+ body[data-bz-tv-layout=true] button[data-bz-direct-color]::before {
+  font-size:clamp(16px,1.3vw,21px);
+ }
+}

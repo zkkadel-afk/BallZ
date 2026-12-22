@@ -1,0 +1,70 @@
+{
+  "note": "Four physical prototype three-turn references match; multi-axis tumble captured without an independent reference. No universal gyro scale adjustment.",
+  "recordings": {
+    "spin": {
+      "expectedTurns": 3,
+      "actualTurns": 2.999813421656216,
+      "signedAxisTravelRad": [
+        -7.071514349815034,
+        0.9619013822290063,
+        -16.8371545867471
+      ],
+      "coherencePct": 97.02259399450571,
+      "result": "reference-match",
+      "sampleCount": 8000,
+      "peakRPM": 45.57035636277079
+    },
+    "spinX": {
+      "expectedTurns": 3,
+      "actualTurns": 2.88568720170983,
+      "signedAxisTravelRad": [
+        16.490956744010024,
+        -0.5025539929259965,
+        4.147268286817984
+      ],
+      "coherencePct": 93.82599525506183,
+      "result": "reference-match",
+      "sampleCount": 8000,
+      "peakRPM": 56.11948347141234
+    },
+    "spinY": {
+      "expectedTurns": 3,
+      "actualTurns": 3.0316729160589144,
+      "signedAxisTravelRad": [
+        -0.9151585422075011,
+        -18.527074063665445,
+        -0.5603635076334991
+      ],
+      "coherencePct": 97.42532842000873,
+      "result": "reference-match",
+      "sampleCount": 5783,
+      "peakRPM": 61.14556676679238
+    },
+    "spinZ": {
+      "expectedTurns": 3,
+      "actualTurns": 2.927848084118674,
+      "signedAxisTravelRad": [
+        4.697784100873002,
+        -1.1777017829519987,
+        -17.298202624209964
+      ],
+      "coherencePct": 97.64731119122023,
+      "result": "reference-match",
+      "sampleCount": 5571,
+      "peakRPM": 130.97880082531924
+    },
+    "tumble": {
+      "expectedTurns": null,
+      "actualTurns": 12.205158219604161,
+      "signedAxisTravelRad": [
+        3.765841554098496,
+        -19.175915868763973,
+        -7.8884497706450505
+      ],
+      "coherencePct": 27.480795773617157,
+      "result": "captured",
+      "sampleCount": 6400,
+      "peakRPM": 270.56313684032796
+    }
+  }
+}

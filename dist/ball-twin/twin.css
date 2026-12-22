@@ -1,0 +1,66 @@
+/* Ball Twin is an isolated full-viewport sandbox; the console/Bluetooth header remains shared. */
+body.bz-twin-route{background:#0c141a}
+body.bz-twin-route main{max-width:none;width:100%;padding:0 0 0!important}
+body.bz-twin-route .bar{position:relative;z-index:6;background:#10181e;backdrop-filter:none}
+#twin{padding:0;margin:0;position:relative;color:#f2f7f5;min-height:calc(100svh - 81px)}
+#twin[hidden]{display:none!important}
+.twin-stage{isolation:isolate;position:relative;overflow:hidden;min-height:calc(100svh - 82px);background:#213b47 url('courtyard.webp') center center/cover no-repeat}
+.twin-stage::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(7,16,23,.86) 0%,rgba(8,17,24,.63) 26%,rgba(8,17,24,.06) 62%,transparent 100%),linear-gradient(0deg,rgba(7,16,23,.80),transparent 22%)}
+#twinCanvas{display:block;position:absolute;inset:0;z-index:1;width:100%;height:100%;background:transparent}
+.twin-top,.twin-bottom,.twin-copy{position:absolute;z-index:2}
+.twin-top{top:clamp(15px,3vw,40px);left:clamp(16px,4vw,64px);right:clamp(16px,4vw,64px);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.twin-back,.twin-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #e2ecf32b;color:#eef9f6;border-radius:13px;background:#15212bd9;padding:11px 17px;font:600 15px/1.2 system-ui;min-height:43px;cursor:pointer;transition:background .15s,border-color .15s}
+.twin-back:hover,.twin-button:hover{background:#263d48;border-color:#d9eacc70}
+.twin-button:focus-visible,.twin-back:focus-visible{outline:3px solid #c4f866;outline-offset:4px}
+.twin-button:disabled{opacity:.4;cursor:default}
+.twin-button[aria-pressed=true]{color:#d3ff9a;border-color:#c4f86688}
+.twin-status{display:flex;align-items:center;gap:9px;padding:10px 14px;background:#101b24e8;border:1px solid #e3ecf221;border-radius:12px;font:600 14px/1.2 system-ui}
+.twin-status i{display:block;width:9px;height:9px;border-radius:50%;background:#abbdc6}
+#twin[data-ready=true] .twin-status i{background:#c6f866;box-shadow:0 0 13px #c6f86670}
+.twin-copy{left:clamp(16px,4vw,64px);top:50%;transform:translateY(-50%);width:min(32vw,410px)}
+.twin-kicker{font-size:13px;letter-spacing:.13em;font-weight:700;color:#b7cbd3;margin:0 0 9px;text-transform:uppercase}
+.twin-copy h1{font-weight:850;font-size:clamp(40px,5.5vw,90px);letter-spacing:-.075em;line-height:.98;color:#fcfffa;margin:0 0 18px;text-shadow:0 2px 20px #07141e50}
+.twin-copy h1 span{color:#c7f56d}
+.twin-copy h2{font-size:clamp(20px,2vw,30px);line-height:1.1;letter-spacing:-.025em;margin:0 0 10px;font-weight:700;max-width:340px}
+.twin-copy p{font-size:clamp(15px,1.35vw,19px);line-height:1.5;color:#e0e8e9;max-width:360px;margin:0 0 17px}
+.twin-setup-ball{border-radius:50%;width:56px;height:56px;position:relative;box-shadow:inset -9px -12px 15px #0005, inset 7px 6px 12px #fff3,0 7px 16px #0004;background:linear-gradient(165deg,#fa6873 0%,#d63249 48%,#b0ed52 49% 52%,#397dde 53%,#18478a 100%);margin:4px 0 16px}
+.twin-setup-ball::after{content:"";position:absolute;bottom:-7px;left:-5px;right:-5px;height:3px;border-radius:5px;background:#b4c2c6}
+.twin-progress{height:5px;border-radius:8px;overflow:hidden;background:#ffffff25;max-width:260px;margin:20px 0 12px}
+#twinProgressFill{height:100%;width:0%;background:#c9ff75;border-radius:10px;transition:width .07s linear}
+#twinProgressText{color:#bdcbd0;font-size:13px;margin-bottom:0}
+.twin-primary{background:#cbf86b;color:#11210b;border:0;border-radius:13px;padding:13px 21px;min-height:48px;font:750 16px/1.2 system-ui;cursor:pointer;box-shadow:0 7px 26px #0004}
+.twin-primary:hover{background:#e0ffa3}
+.twin-primary:focus-visible{outline:3px solid white;outline-offset:4px}
+.twin-bottom{bottom:clamp(16px,3vw,40px);left:clamp(16px,4vw,64px);right:clamp(16px,4vw,64px);display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.twin-control-group{display:flex;gap:9px;flex-wrap:wrap}
+.twin-footnote{font-size:12px;color:#d7e4e9b5;margin:0;max-width:330px;text-shadow:0 1px 5px #000}
+#twinDemoActions{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+#twinDemoActions[hidden],#twinCapture[hidden],#twinSetup[hidden],#twinDemo[hidden],#twinStopDemo[hidden],#twinLive[hidden],#twinConnect[hidden],#twinReplay[hidden],#twinReset[hidden],#twinProgress[hidden],#twinRenderError[hidden]{display:none!important}
+.twin-capture{position:relative;background:#14212a;padding:18px clamp(16px,4vw,64px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.twin-capture label{font-size:14px;font-weight:600}.twin-capture select{color:#eef5f7;background:#20323e;border:1px solid #ffffff25;border-radius:8px;padding:9px}
+#twinRenderError{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);background:#13212bed;border:1px solid #ddd3;padding:17px;border-radius:14px;width:min(80%,350px);text-align:center}
+@media(max-width:760px){
+ .twin-stage{min-height:max(640px,calc(100svh - 90px));background-position:58% center}
+ .twin-stage::before{background:linear-gradient(0deg,rgba(8,17,24,.96),rgba(8,17,24,.78) 20%,transparent 52%),linear-gradient(180deg,#08111875,transparent 28%)}
+ #twinCanvas{top:-8%;height:86%}
+ .twin-copy{width:auto;top:auto;transform:none;left:18px;right:18px;bottom:101px}
+ .twin-copy h1{font-size:39px;margin-bottom:9px}
+ .twin-copy h2{font-size:20px;margin-bottom:6px}
+ .twin-copy p{font-size:14px;margin-bottom:9px;max-width:100%}
+ .twin-kicker{font-size:11px;margin-bottom:5px}
+ .twin-setup-ball{display:none}
+ .twin-progress{margin:7px 0 5px}
+ .twin-bottom{bottom:14px;align-items:flex-end;gap:5px}
+ .twin-footnote{display:none}
+ .twin-control-group{gap:6px}
+ .twin-button,.twin-back{padding:9px 12px;font-size:13px;min-height:39px}
+ .twin-top{top:14px}
+ .twin-primary{min-height:40px;padding:10px 14px;font-size:14px}
+ #twinDemoActions{margin-top:5px;gap:5px}
+ #twinDemoActions .twin-button{padding:7px 9px;min-height:34px}
+}
+@media(max-height:590px) and (min-width:761px){.twin-stage{min-height:510px}.twin-copy h1{font-size:50px}.twin-copy p{font-size:14px}.twin-copy h2{font-size:22px}}
+body.bz-twin-route .bar nav{display:none}
+body.bz-twin-route footer{display:none}
+#twin[data-lab=true] .twin-stage{min-height:calc(100svh - 153px)}
+@media(max-width:760px){#twin[data-lab=true] .twin-stage{min-height:640px}}

@@ -1,0 +1,67 @@
+/* Exactly one moving controller cursor. An action's saved value and its live
+   cursor are independent. Direct red/blue/green action menus are excluded. */
+body:not([data-bz-direct-menu]) :is(#bowling,#racing,#basketball,#court-games,#trivia,#bzGuidedSetup,#bzPuttSpacePrompt,#bzWelcome):has(:is(.bowl-focused,.race-focused,.bb-focus,.cg-selected,.trivia-focus,.bz-guide-focus,.bz-space-focus))
+ button:not(:is(.bowl-focused,.race-focused,.bb-focus,.cg-selected,.trivia-focus,.bz-guide-focus,.bz-space-focus)):is(:hover,:focus-visible){
+ outline:none!important;box-shadow:none!important;border-color:#ffffff38!important;
+}
+body:not([data-bz-direct-menu]) :is(#bowling,#racing,#basketball,#court-games,#trivia,#bzGuidedSetup,#bzPuttSpacePrompt)
+ :is([aria-current=false],[data-trivia-mode]:not(.trivia-focus),.bz-guide-choice:not(.bz-guide-focus)):not([data-bz-direct-color]){
+ transition-property:none!important;
+}
+body:not([data-bz-direct-menu]) #trivia:has(.trivia-focus) [data-trivia-mode][aria-pressed=true]:not(.trivia-focus),
+body:not([data-bz-direct-menu]) #bzPuttSpacePrompt:has(.bz-guide-focus) .bz-space-classic[aria-pressed=true]:not(.bz-guide-focus){
+ background:#ffffff0c!important;border-color:#ffffff38!important;color:#eef4f2!important;box-shadow:none!important;outline:none!important;
+}
+body:not([data-bz-direct-menu]) #trivia:has(.trivia-focus) [data-trivia-mode][aria-pressed=true]:not(.trivia-focus)::after{
+ content:' ✓';color:#b6c6c4;font-size:.8em;
+}
+/* Primary CTA styling must not look like a second cursor in a moving menu. */
+body:not([data-bz-direct-menu]) #court-games:has(.cg-selected) button.cg-main:not(.cg-selected):not([data-bz-direct-color]){background:#183247;color:#fff;border-color:#ffffff36;box-shadow:none}
+body:not([data-bz-direct-menu]) #basketball:has(.bb-focus) button.bb-primary[data-bb-choice]:not(.bb-focus):not([data-bz-direct-color]){background:#183247;color:#fff;border-color:#ffffff36;box-shadow:none}
+body:not([data-bz-direct-menu]) #racing:has(.race-focused) button.race-primary:not(.race-focused):not([data-bz-direct-color]){border-color:#ffffff38;box-shadow:none}
+body:not([data-bz-direct-menu]) #bowling:has(.bowl-focused) button.bowl-choice:not(.bowl-focused):not([data-bz-direct-color]){transition:none}
+/* Shared Putt / Price / activity lobbies: only the live Ball2 cursor gets a
+   bright border. A quiet check/dot preserves the already-confirmed setting. */
+body[data-bz-menu-owner=ball][data-bz-game-menu]:not([data-bz-direct-menu]) .bz-lobby-focus{transition:none!important}
+body[data-bz-menu-owner=ball]:not([data-bz-direct-menu]):has(.bz-lobby-focus) :is(#golfCourses button,.putt-round-choices button,.bz-price-choices button,.bz-lobby-mode)[aria-pressed=true]:not(.bz-lobby-focus){
+ border-color:#ffffff42!important;box-shadow:none!important;outline:none!important;color:#e9f0ed!important;
+}
+body[data-bz-menu-owner=ball]:not([data-bz-direct-menu]):has(.bz-lobby-focus) :is(.putt-round-choices button,.bz-price-choices button,.bz-lobby-mode)[aria-pressed=true]:not(.bz-lobby-focus){background:#ffffff0b!important}
+body[data-bz-menu-owner=ball]:not([data-bz-direct-menu]):has(.bz-lobby-focus) #golfCourses button[aria-pressed=true]:not(.bz-lobby-focus)::after{background:#c3d0cc!important;box-shadow:none!important}
+body[data-bz-menu-owner=ball]:not([data-bz-direct-menu]):has(.bz-lobby-focus) :is(.putt-round-choices button,.bz-price-choices button)[aria-pressed=true]:not(.bz-lobby-focus)::after{content:' ✓';color:#b6c6c4;font-size:.8em}
+body[data-bz-menu-owner=ball]:not([data-bz-direct-menu]):has(.bz-lobby-focus) #golfCourses button[aria-pressed=true]:not(.bz-lobby-focus) small{color:#c9d5d5!important}
+body[data-bz-menu-owner=ball]:not([data-bz-direct-menu]):has(.bz-lobby-focus) :is(#golfLobby,.price-lobby,#colorLobby,#spinLobby,#twin) :is(button,select,input):not(.bz-lobby-focus):is(:hover,:focus-visible){
+ outline:none!important;box-shadow:none!important;border-color:#ffffff38!important;
+}
+body[data-bz-menu-owner=ball]:not([data-bz-direct-menu]):has(.bz-lobby-focus) :is(#golfStartBall,#golfStartDemo,#golfConnect,#priceStartBall,#priceStartDemo,#colorStart,#spinStart,#bzTwinStart):not(.bz-lobby-focus):not([data-bz-direct-color]){
+ background:#1c3038!important;color:#f5f9f6!important;box-shadow:none!important;border-color:#ffffff38!important;
+}
+body[data-bz-menu-owner=ball]:not([data-bz-direct-menu]) :is(#golfLobby,.price-lobby,#colorLobby,#spinLobby,#twin) :is(button,select,input){transition:none!important}
+/* Launcher shelf, dock and settings/library share one cursor. Native hover
+   may be left on a card from before Ball2 navigation began. */
+body:not([data-bz-direct-menu]) #bzConsole[data-control-mode=ball] :is(.bz-shelf .bz-tile,.bz-dock button):not(:is(.bz-active,.bz-home-dock-focus,.bz-motion-focus)):is(:hover,:focus-visible){
+ outline:none!important;box-shadow:none!important;border-color:#ffffff38!important;filter:none!important;transform:none!important;
+}
+body:not([data-bz-direct-menu]) #bzConsole[data-control-mode=ball] .bz-shelf .bz-tile:not(.bz-active):hover img{transform:none!important}
+body:not([data-bz-direct-menu]) #bzConsole[data-control-mode=ball] :is(.bz-shelf .bz-tile,.bz-dock button){transition:none!important}
+body:not([data-bz-direct-menu]) #bzConsole[data-control-mode=ball][data-bz-home-focus=dock] .bz-shelf .bz-tile.bz-active,
+body:not([data-bz-direct-menu]) #bzConsole[data-control-mode=ball]:has(#bzPanel[open]) .bz-shelf .bz-tile.bz-active{
+ outline:none!important;box-shadow:none!important;border:2px solid #b4cdd566!important;transform:none!important;filter:none!important;
+}
+body:not([data-bz-direct-menu]) #bzConsole[data-control-mode=ball]:has(#bzPanel[open]) :is(.bz-shelf .bz-tile.bz-active,.bz-dock .bz-home-dock-focus)::before,
+body:not([data-bz-direct-menu]) #bzConsole[data-control-mode=ball]:has(#bzPanel[open]) .bz-dock .bz-home-dock-focus::after{display:none!important}
+body:not([data-bz-direct-menu]) #bzConsole[data-control-mode=ball]:has(#bzPanel[open]) .bz-dock .bz-home-dock-focus{
+ outline:none!important;box-shadow:none!important;border-color:#ffffff38!important;background:#202c31!important;color:#fff!important;
+}
+body:not([data-bz-direct-menu]) #bzPanel[open]:has(.bz-motion-focus) :is(button,summary):not(.bz-motion-focus):is(:hover,:focus-visible){
+ outline:none!important;box-shadow:none!important;border-color:#ffffff38!important;
+}
+body:not([data-bz-direct-menu]) #bzPanel[open]:has(.bz-motion-focus) :is(.bz-player-tab,.bz-player-favorite)[aria-pressed=true]:not(.bz-motion-focus){
+ background:#293239!important;color:#e0eae5!important;border-color:#ffffff38!important;box-shadow:none!important;
+}
+body:not([data-bz-direct-menu]) :is(dialog[open],.bz-game-pause):has(.bz-only-focus) button:not(.bz-only-focus):is(:hover,:focus-visible){
+ outline:none!important;box-shadow:none!important;border-color:#ffffff38!important;
+}
+
+body:not([data-bz-direct-menu]) :is(#bowling,#racing,#basketball,#court-games,#trivia,#bzGuidedSetup,#bzPuttSpacePrompt) :is(.bowl-focused,.race-focused,.bb-focus,.cg-selected,.trivia-focus,.bz-guide-focus,.bz-space-focus){transition:none!important}
+body:not([data-bz-direct-menu]) #bzConsole[data-control-mode=ball] #bzPanel[open] :is(.bz-motion-focus,.bz-player-tab,.bz-player-favorite){transition:none!important}

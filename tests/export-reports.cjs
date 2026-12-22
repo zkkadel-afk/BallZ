@@ -1,0 +1,32 @@
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const {Blob}=require('node:buffer');
+const html=fs.readFileSync('dist/index.html','utf8');
+const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]));
+const nodes=new Map();
+const blobs=[],downloads=[];
+function element(){return {textContent:'',disabled:false,hidden:false,append(){},appendChild(){},replaceChildren(){},setAttribute(){},click(){downloads.push(this.download)},remove(){}}}
+const ctx=vm.createContext({$:id=>{assert(ids.has(id),'Missing DOM element: '+id);if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)},document:{body:element(),createElement:element},Blob,URL:{createObjectURL:b=>{blobs.push(b);return 'blob:test'},revokeObjectURL(){}},setTimeout(){}});
+vm.runInContext(fs.readFileSync('dist/motion-events.js','utf8'),ctx);
+vm.runInContext(fs.readFileSync('dist/sensor-tests.js','utf8'),ctx);
+const raw=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+ctx.records=raw.recordings;
+vm.runInContext('testRecords=records;testUpdateList()',ctx);
+assert.equal(nodes.get('testExport').disabled,false);
+assert.equal(nodes.get('testRawExport').disabled,false);
+nodes.get('testExport').onclick();nodes.get('testRawExport').onclick();
+(async()=>{
+ const [summary,full]=await Promise.all(blobs.map(async b=>JSON.parse(await b.text())));
+ assert.equal(summary.recordingCount,14);
+ assert.equal(summary.completeCount,13);
+ assert.equal(summary.sampleCount,96255);
+ assert.equal(summary.rawSamplesIncluded,false);
+ assert.equal(summary.recordings.length,14);
+ assert(summary.recordings.every(r=>!('raw' in r)&&r.rawSampleCount===r.summary.samples));
+ assert.deepEqual(full.recordings,raw.recordings);
+ assert.equal(full.rawSamplesIncluded,true);
+ assert(downloads[0].startsWith('BallZ-test-summary-'));
+ assert(downloads[1].startsWith('BallZ-raw-sensor-data-'));
+ console.log('Both export button handlers passed; summary',blobs[0].size,'bytes, full',blobs[1].size,'bytes; every recording preserved.');
+})().catch(e=>{console.error(e);process.exitCode=1});

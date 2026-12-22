@@ -1,0 +1,185 @@
+{
+  "note": "One physical Ball2 v3 prototype, nine reference matches; original report and waveforms retained in user Library. Static norm checks are separate captures, not independent factory accuracy. Do not apply this prototype offset to other units.",
+  "records": {
+    "quiet": {
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 1.0047483136957072
+      },
+      "summary": {
+        "meanBodyAccelMps2": [
+          -0.12557388316000584,
+          -9.841786663316064,
+          -0.5137721168916517
+        ],
+        "staticFraction": 1,
+        "sampleCount": 4800,
+        "noiseG": 0.007878892392664158,
+        "observedRateHz": 791.3348830304237,
+        "tiltDeg": 86.8830172171463
+      },
+      "id": "quiet"
+    },
+    "redUp": {
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 100
+      },
+      "summary": {
+        "meanBodyAccelMps2": [
+          -0.08457788916000011,
+          -9.83752745679035,
+          -0.06525210651000035
+        ],
+        "staticFraction": 1,
+        "sampleCount": 3200,
+        "noiseG": 0.008255896421969245,
+        "observedRateHz": 793.6114280051453,
+        "tiltDeg": 88.62938205665131
+      },
+      "id": "redUp"
+    },
+    "blueUp": {
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 100
+      },
+      "summary": {
+        "meanBodyAccelMps2": [
+          0.702923620200003,
+          9.760051218665389,
+          -0.2845396060424921
+        ],
+        "staticFraction": 1,
+        "sampleCount": 3200,
+        "noiseG": 0.006962052375940741,
+        "observedRateHz": 787.0723368663832,
+        "tiltDeg": 85.67582799213211
+      },
+      "id": "blueUp"
+    },
+    "xPlus": {
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 10.02077695494008
+      },
+      "summary": {
+        "meanBodyAccelMps2": [
+          10.02077695494008,
+          0.14145969139500406,
+          0.03936299640499948
+        ],
+        "staticFraction": 1,
+        "sampleCount": 3200,
+        "noiseG": 0.008865815632248577,
+        "observedRateHz": 793.8082952955143,
+        "tiltDeg": 0.9493925538717574
+      },
+      "id": "xPlus"
+    },
+    "xMinus": {
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": -9.593819445120463
+      },
+      "summary": {
+        "meanBodyAccelMps2": [
+          -9.593819445120463,
+          0.13521391466000188,
+          -0.29695482984749155
+        ],
+        "staticFraction": 1,
+        "sampleCount": 3200,
+        "noiseG": 0.009378579610625654,
+        "observedRateHz": 800.6204808714823,
+        "tiltDeg": 0.6575256585047528
+      },
+      "id": "xMinus"
+    },
+    "zPlus": {
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 9.505730542604793
+      },
+      "summary": {
+        "meanBodyAccelMps2": [
+          -0.18817161246000855,
+          -0.31476807637001175,
+          9.505730542604793
+        ],
+        "staticFraction": 1,
+        "sampleCount": 3200,
+        "noiseG": 0.009243228650791331,
+        "observedRateHz": 794.0249621609223,
+        "tiltDeg": 2.0788643002375373
+      },
+      "id": "zPlus"
+    },
+    "zMinus": {
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": -10.071248799024698
+      },
+      "summary": {
+        "meanBodyAccelMps2": [
+          -0.1289008657500067,
+          -0.08300684958499842,
+          -10.071248799024698
+        ],
+        "staticFraction": 1,
+        "sampleCount": 3200,
+        "noiseG": 0.009389505652800953,
+        "observedRateHz": 800.6405124105249,
+        "tiltDeg": 0.3506575596451691
+      },
+      "id": "zMinus"
+    },
+    "grooveLevel": {
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 7.956823346681805
+      },
+      "summary": {
+        "meanBodyAccelMps2": [
+          8.985407358779499,
+          -1.3166192712750213,
+          3.898813363972686
+        ],
+        "staticFraction": 1,
+        "sampleCount": 3200,
+        "noiseG": 0.008964837959513283,
+        "observedRateHz": 793.7492248530993,
+        "tiltDeg": 7.956823346681805
+      },
+      "id": "grooveLevel"
+    },
+    "tilt45": {
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 50.29702331964645
+      },
+      "summary": {
+        "meanBodyAccelMps2": [
+          5.624666144490236,
+          7.599679955945167,
+          -3.165593344140073
+        ],
+        "staticFraction": 1,
+        "sampleCount": 3200,
+        "noiseG": 0.008795979540082212,
+        "observedRateHz": 800.2600845262808,
+        "tiltDeg": 50.29702331964645
+      },
+      "id": "tilt45"
+    }
+  }
+}

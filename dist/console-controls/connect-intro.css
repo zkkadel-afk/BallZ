@@ -1,0 +1,111 @@
+/* A bright, toy-like startup stage: one move, one ball, one reward.
+   Only the tutorial ball has colour until native readiness + completion. */
+body[data-bz-ball-power=training]{--bz-world-power:grayscale(1) brightness(1.08)}
+body[data-bz-ball-power=training] #bzGuidedSetup::before{filter:grayscale(1) brightness(1.16)}
+body[data-bz-ball-power=training] #bzGuidedSetup .bz-guide-art{filter:grayscale(1) brightness(1.14)}
+#bzBallPractice{
+ --bz-intro-ink:#152e31;--bz-intro-accent:#18843b;
+ position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;
+ font-family:inherit;color:var(--bz-intro-ink);background:radial-gradient(ellipse at 50% 44%,#fff 0%,#f7fbfb 48%,#dce9ea 100%);
+ border:0;border-radius:0;box-shadow:none;padding:clamp(15px,3vw,42px);isolation:isolate;
+}
+#bzBallPractice[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(8px,1.7vh,22px)}
+#bzBallPractice::backdrop{background:#e4edf0;backdrop-filter:none}
+#bzBallPractice[data-move=left]{--bz-intro-accent:#bb233a}
+#bzBallPractice[data-move=right]{--bz-intro-accent:#185cd4}
+#bzBallPractice[data-move=select],#bzBallPractice[data-move=done]{--bz-intro-accent:#258234}
+#bzBallPractice .bz-panel-head{align-items:center;justify-content:space-between;padding:0}
+#bzBallPractice .bz-panel-head h2{font-size:clamp(24px,3.2vw,49px);font-weight:950;letter-spacing:-.075em;color:#153735;margin:0}
+#bzBallPractice[data-intro=true] .bz-panel-head h2{font-style:italic}
+#bzBallPractice[data-intro=true] .bz-close{display:none}
+#bzBallPractice .bz-practice-scene{
+ min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;gap:clamp(7px,1vh,15px);background:none!important;
+}
+#bzBallPractice #bzPracticeMove{
+ order:0;font-size:clamp(45px,8vw,116px);line-height:1.01;letter-spacing:-.055em;font-weight:950;text-align:center;
+ color:var(--bz-intro-ink);margin:0;text-wrap:balance;
+}
+#bzBallPractice[data-move=left] #bzPracticeMove,#bzBallPractice[data-move=right] #bzPracticeMove,#bzBallPractice[data-move=select] #bzPracticeMove{color:var(--bz-intro-accent)}
+#bzBallPractice .bz-practice-art{order:1;position:relative;isolation:isolate;width:min(49vh,45vw,480px);min-width:185px;aspect-ratio:1;display:grid;place-items:center;margin:0;flex:none}
+#bzBallPractice .bz-practice-ball{
+ position:relative;width:78%;aspect-ratio:1;border-radius:50%;
+ box-shadow:inset -9px -13px 33px #15203e4d,0 20px 42px #1d354536;filter:saturate(1.18);
+}
+#bzBallPractice .bz-practice-touch{display:none;position:absolute;top:50%;width:clamp(42px,6vw,86px);height:auto;aspect-ratio:1;transform:translate(-50%,-50%);border:5px solid #fff;border-radius:50%;background:#fff4;box-shadow:0 0 0 4px var(--bz-intro-accent),0 0 0 15px color-mix(in srgb,var(--bz-intro-accent) 24%,transparent)}
+#bzBallPractice[data-move=left] .bz-practice-touch{display:block;left:31%;right:auto;animation:bz-child-tap 1.5s ease-in-out infinite}
+#bzBallPractice[data-move=right] .bz-practice-touch{display:block;left:69%;right:auto;animation:bz-child-tap 1.5s ease-in-out infinite}
+#bzBallPractice[data-move=select] .bz-practice-touch{display:block;left:50%;right:auto;animation:bz-child-tap 1.5s ease-in-out infinite}
+#bzBallPractice .bz-practice-touch::after{content:'👆';position:absolute;left:45%;top:45%;font-size:clamp(43px,6.5vw,94px);line-height:1;filter:drop-shadow(0 2px 3px #12283145);transform:rotate(-17deg)}
+@keyframes bz-child-tap{0%,100%{transform:translate(-50%,-50%) scale(.91)}45%{transform:translate(-50%,-50%) scale(1.06)}}
+#bzBallPractice[data-move=menu] .bz-practice-ball{animation:bz-child-shake 1.65s ease-in-out infinite}
+#bzBallPractice[data-move=back] .bz-practice-ball{animation:bz-child-toss 2s ease-in-out infinite}
+@keyframes bz-child-shake{0%,50%,100%{transform:rotate(0deg)}10%,30%{transform:rotate(-11deg) translateX(-8px)}20%,40%{transform:rotate(11deg) translateX(8px)}}
+@keyframes bz-child-toss{0%,100%{transform:translateY(0)}45%{transform:translateY(-8%)}65%{transform:translateY(0)}}
+#bzBallPractice .bz-practice-motion{pointer-events:none}
+#bzBallPractice[data-move=menu] .bz-practice-motion::before,#bzBallPractice[data-move=menu] .bz-practice-motion::after{
+ content:'≋';position:absolute;font-size:clamp(35px,5vw,70px);font-weight:900;color:#527375;top:43%;
+}
+#bzBallPractice[data-move=menu] .bz-practice-motion::before{left:-5%}
+#bzBallPractice[data-move=menu] .bz-practice-motion::after{right:-5%}
+#bzBallPractice[data-move=back] .bz-practice-motion{top:22%;height:22%;right:2%;width:22px;border:3px dashed #537777;border-left:0;border-radius:0 28px 28px 0}
+#bzBallPractice[data-move=back] .bz-practice-motion::before{content:'↑';position:absolute;right:0;top:-24px;color:#436d6f;font-size:42px;font-weight:900}
+#bzBallPractice .bz-practice-result{order:2;display:flex;justify-content:center;align-items:center;gap:12px;color:#395d5f;font-size:clamp(22px,3.4vw,44px);font-weight:850;line-height:1.1;}
+#bzBallPractice .bz-practice-result:empty{display:none}
+#bzBallPractice .bz-practice-result::before{font-size:1.25em;font-weight:950;color:var(--bz-intro-accent)}
+#bzBallPractice[data-move=left] .bz-practice-result::before{content:'←'}
+#bzBallPractice[data-move=right] .bz-practice-result::before{content:'→'}
+#bzBallPractice[data-move=select] .bz-practice-result::before{content:'✓'}
+#bzBallPractice[data-move=menu] .bz-practice-result::before{content:'☰'}
+#bzBallPractice[data-move=back] .bz-practice-result::before{content:'↩'}
+#bzBallPractice #bzPracticeFeedback{order:3;margin:0;min-height:0;color:#276e38;font-size:clamp(27px,4.6vw,60px);font-weight:950;line-height:1}
+#bzBallPractice #bzPracticeFeedback:empty{display:none}
+#bzBallPractice[data-success=true] .bz-practice-art::after{content:"✓";position:absolute;right:1%;bottom:8%;display:grid;place-items:center;color:#153618;background:#c8ff51;outline:5px solid white;box-shadow:0 5px 16px #386d3654;border-radius:50%;font-size:clamp(32px,6vw,85px);font-weight:950;width:clamp(64px,10vw,130px);height:auto;aspect-ratio:1;animation:bz-child-success .34s ease-out both}
+#bzBallPractice[data-success=true] .bz-practice-touch{display:none}
+#bzBallPractice[data-success=true] .bz-practice-ball{animation:bz-child-success .36s ease-out both}
+#bzBallPractice[data-success=true] .bz-practice-result{display:none}
+@keyframes bz-child-success{0%{transform:scale(.93)}55%{transform:scale(1.09)}100%{transform:scale(1)}}
+#bzBallPractice[data-move=done] .bz-practice-ball{box-shadow:0 0 0 12px #d1ff796a,0 0 65px #92ed3e85,0 14px 35px #193d3233;animation:none}
+#bzBallPractice[data-move=done] #bzPracticeMove{color:#237536}
+#bzBallPractice[data-recovering=true] #bzPracticeFeedback{color:#2f5556}
+#bzBallPractice .bz-practice-steps{display:none}
+#bzBallPractice .bz-practice-charge{justify-self:center;width:min(420px,68vw);display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#17383b;border:3px solid #17383b;border-radius:999px;padding:5px;box-shadow:0 5px 14px #29464820}
+#bzBallPractice .bz-practice-charge i{height:clamp(15px,2.3vh,26px);background:#d4dddd;border-radius:5px;transition:background .2s ease,box-shadow .2s ease}
+#bzBallPractice .bz-practice-charge i:first-child{border-radius:99px 5px 5px 99px}
+#bzBallPractice .bz-practice-charge i:last-child{border-radius:5px 99px 99px 5px}
+#bzBallPractice .bz-practice-charge i[data-charged=true]{background:#c8ff51;box-shadow:0 0 12px #b9fa4570}
+#bzBallPractice .bz-practice-actions{justify-self:end;display:flex;gap:10px}
+#bzBallPractice .bz-practice-actions button,#bzBallPractice #bzPracticeSkip{font-size:clamp(16px,1.4vw,21px);font-weight:750;background:#fff;color:#345052;border:2px solid #8da2a3;min-height:48px;padding:9px 19px;border-radius:13px;box-shadow:0 3px 0 #a2b6b6}
+#bzBallPractice[data-intro=true] #bzPracticeOff[hidden]{display:none}
+@media(max-width:680px){
+ #bzBallPractice .bz-practice-art{width:min(64vw,40vh,350px);min-width:155px}
+ #bzBallPractice #bzPracticeMove{font-size:clamp(37px,11vw,75px)}
+ #bzBallPractice .bz-practice-touch{width:clamp(34px,10vw,60px)}
+ #bzBallPractice .bz-practice-touch::after{font-size:clamp(35px,12vw,70px)}
+ #bzBallPractice .bz-practice-result{font-size:clamp(21px,6vw,35px)}
+}
+@media(max-height:620px) and (min-width:681px){
+ #bzBallPractice{padding:12px 25px}
+ #bzBallPractice[open]{gap:6px}
+ #bzBallPractice .bz-practice-art{width:min(39vh,300px);min-width:120px}
+ #bzBallPractice #bzPracticeMove{font-size:clamp(33px,8vh,60px)}
+ #bzBallPractice .bz-practice-result{font-size:23px}
+ #bzBallPractice .bz-practice-charge i{height:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #bzBallPractice *{animation:none!important;transition:none!important}
+}
+
+/* One unobtrusive, always-available exit. It skips the entire lesson, never
+   just the currently displayed move. The ball-only assist is separate. */
+#bzBallPractice[data-intro=true][open]{grid-template-rows:auto minmax(0,1fr) auto;padding-bottom:clamp(22px,4vh,52px)}
+#bzBallPractice[data-intro=true] .bz-practice-actions{position:absolute;right:clamp(15px,3vw,42px);top:clamp(15px,3vw,42px);justify-self:auto}
+#bzBallPractice[data-intro=true] #bzPracticeSkip{box-shadow:none;border:1px solid #8da2a3;background:#ffffffb0;color:#345052;border-radius:999px;min-height:44px;padding:9px 20px}
+
+/* Physical Back and the corner button always perform the same exit.
+   Keep the skip hint secondary and the active lesson dominant. */
+#bzBallPractice #bzPracticeSkip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+#bzBallPractice #bzPracticeSkip strong{font-size:clamp(16px,1.5vw,22px);font-weight:850}
+#bzBallPractice #bzPracticeSkip small{font-size:clamp(12px,1vw,15px);font-weight:650;color:#496365}
+
+#bzBallPractice[data-success=true] #bzPracticeFeedback{font-size:clamp(20px,3vw,40px);line-height:1.15;text-align:center;text-wrap:balance}

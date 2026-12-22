@@ -1,0 +1,300 @@
+/* A single shared pairing surface in the launcher and setup menus.
+   Native status remains visible everywhere else (including engineering). */
+.bz-connection-ux .bz-connection-title,.bz-connection-ux .bz-connection-detail{display:none}
+:is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux .bz-connection-native{display:none}
+:is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux .bz-connection-title{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+:is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux .bz-connection-detail{display:block;font-size:clamp(12px,1.05vw,14px);line-height:1.22;color:#c4d0d0;white-space:normal;max-width:270px;overflow:visible;text-overflow:clip}
+:is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux{min-height:56px;max-width:100%}
+:is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux[data-bz-supported="false"]:is([data-state="disconnected"],[data-state="error"]) :is(#connect,#changeBall){display:none}
+:is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux[data-bz-connection-owner="ball"]{border-color:#b9fa45a6;box-shadow:0 0 18px #b9fa4525,0 4px 18px #0004}
+:is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux[data-bz-restoring="true"] .bz-pair-orb{outline:2px solid #b9fa4570;outline-offset:3px}
+:is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux .bz-pair-copy{min-width:0;max-width:260px}
+@media(max-width:650px){
+ :is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux{min-height:44px;gap:7px;padding:7px 9px}
+ :is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux .bz-pair-copy{max-width:150px}
+ :is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux .bz-connection-title{font-size:13px}
+ :is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux .bz-connection-detail{font-size:11px;max-width:148px}
+ :is(body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) > .bar .bz-connection-ux[data-bz-supported="false"] .bz-connection-detail{display:none}
+}
+@media(prefers-reduced-motion:reduce){.bz-connection-ux *{animation:none!important}}
+
+/* Multiple known balls are selected here, without re-pairing. */
+.bz-known-ball-picker{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #52654c;border-radius:20px;background:#121b20;color:#f5f9f7;padding:24px;box-shadow:0 24px 80px #000a;z-index:10000}
+.bz-known-ball-picker::backdrop{background:#040809c9;backdrop-filter:blur(5px)}
+.bz-known-ball-picker h2{font-size:26px;margin:0 0 6px;font-weight:800;letter-spacing:-.03em}
+.bz-known-ball-picker p{color:#b3c2be;font-size:15px;margin:0 0 20px}
+.bz-known-ball-list{display:grid;gap:9px}
+.bz-known-ball-picker button{min-height:46px;border:1px solid #46554f;border-radius:10px;background:#24302e;color:#f5f9f7;padding:12px 14px;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.bz-known-ball-picker button:hover,.bz-known-ball-picker button:focus-visible{outline:2px solid #b9fa45;outline-offset:2px}
+.bz-known-ball-picker .bz-known-ball-choice{font-size:17px;background:#23352b}
+.bz-known-ball-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.bz-known-ball-actions button{flex:1;text-align:center;font-size:14px}
+
+/* Connection sequence: one prominent, non-blocking console status. Fixed
+   positioning keeps the hero, game tiles and controls perfectly stable. */
+#bzConnectionMoment{display:none}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment:not([hidden]),
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration:not([hidden]){
+ position:fixed;z-index:95;inset:clamp(86px,7.4vw,124px) auto auto 50%;transform:translateX(-50%);
+ box-sizing:border-box;width:min(620px,calc(100vw - 32px));max-width:620px;margin:0;
+ display:flex;align-items:center;gap:18px;padding:18px 20px;border-radius:20px;
+ border:1px solid #b9fa4554;background:linear-gradient(125deg,#13201ff8,#121a20fa);color:#f5f9f7;
+ box-shadow:0 14px 40px #0008,0 0 20px #b9fa450b;
+}
+.bz-moment-orb{position:relative;width:52px;height:52px;flex:0 0 52px;border-radius:50%;
+ background:radial-gradient(circle at 29% 19%,#fff8,transparent 36%),linear-gradient(125deg,#ed6071 0 44%,#b9fa45 45% 51%,#4279e9 52%);box-shadow:inset -6px -7px 11px #0007,0 3px 10px #0005}
+.bz-moment-orb::before{content:"";position:absolute;inset:-5px;border:2px solid #b9fa4540;border-top-color:#b9fa45;border-radius:50%;animation:bz-moment-spin 1.6s linear infinite}
+@keyframes bz-moment-spin{to{transform:rotate(360deg)}}
+.bz-moment-copy,.bz-cal-copy{flex:1;min-width:0}
+#bzConnectionMoment h2,body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration h2{margin:0;font-size:clamp(19px,1.7vw,26px);font-weight:850;letter-spacing:-.035em;line-height:1.14;color:#f5f9f7}
+#bzConnectionMoment p,body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration p{margin:5px 0 0;font-size:15px;line-height:1.35;color:#c4d0d0}
+.bz-moment-track{height:4px;margin-top:10px;border-radius:99px;background:#ffffff15;overflow:hidden}
+.bz-moment-track span{display:block;height:100%;width:32%;border-radius:99px;background:#b9fa45;animation:bz-moment-scan 1.7s ease-in-out infinite alternate}
+@keyframes bz-moment-scan{from{transform:translateX(0)}to{transform:translateX(210%)}}
+#bzConnectionMoment[data-kind="success"]{border-color:#b9fa459c;box-shadow:0 14px 40px #0008,0 0 26px #b9fa4530}
+#bzConnectionMoment:is([data-kind="success"],[data-kind="retry"]) .bz-moment-track{display:none}
+#bzConnectionMoment[data-kind="success"] .bz-moment-orb::before{border-color:#b9fa45;animation:none}
+#bzConnectionMoment[data-kind="success"] .bz-moment-orb span{position:absolute;right:-6px;bottom:-2px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#b9fa45;color:#15200a;font-size:16px;font-weight:900}
+#bzConnectionMoment[data-kind="success"] .bz-moment-orb span::after{content:"✓"}
+#bzConnectionMoment[data-kind="retry"] .bz-moment-orb::before{border-color:#e6bd6c;animation:none}
+#bzConnectionMoment .bz-moment-action,body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #tiltOnly{flex:none;font-size:14px;font-weight:750;min-height:44px;border:1px solid #66757066;border-radius:11px;background:#273337;color:#f3f8f6;padding:10px 13px;cursor:pointer;margin:0}
+#bzConnectionMoment[data-kind="retry"] .bz-moment-action{background:#b9fa45;color:#142007;border-color:#b9fa45}
+#bzConnectionMoment .bz-moment-action:focus-visible,#calibration #tiltOnly:focus-visible{outline:2px solid #b9fa45;outline-offset:3px}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration .calIcon{display:block;flex:0 0 52px;width:52px;height:52px;border:0;border-radius:50%;background:radial-gradient(circle at 25% 22%,#fff6,transparent 35%),linear-gradient(90deg,#e95769 0 46%,#b9fa45 46% 54%,#eb5c70 54%);box-shadow:inset -6px -7px 11px #0007,0 0 0 4px #b9fa452d}
+#bzAlignmentProgress{display:none}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzAlignmentProgress{display:block;appearance:none;border:0;width:100%;height:5px;margin-top:10px;border-radius:10px;background:#ffffff15;color:#b9fa45;overflow:hidden}
+#bzAlignmentProgress::-webkit-progress-bar{background:#ffffff15;border-radius:10px}
+#bzAlignmentProgress::-webkit-progress-value{background:#b9fa45;border-radius:10px}
+#bzAlignmentProgress::-moz-progress-bar{background:#b9fa45;border-radius:10px}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #calProgress{font-size:12px;color:#d1f7a8;line-height:1.2;font-variant-numeric:tabular-nums}
+@media(max-width:650px){
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment:not([hidden]),body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration:not([hidden]){inset:max(106px,calc(env(safe-area-inset-top) + 98px)) auto auto 50%;width:calc(100vw - 22px);padding:13px 14px;gap:12px;border-radius:16px;flex-wrap:wrap}
+ .bz-moment-orb,body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration .calIcon{width:40px;height:40px;flex-basis:40px}
+ #bzConnectionMoment p,body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration p{font-size:14px}
+ #bzConnectionMoment .bz-moment-action,body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #tiltOnly{margin-left:auto;min-height:38px;padding:8px 12px}
+}
+@media(prefers-reduced-motion:reduce){.bz-moment-orb::before,.bz-moment-track span{animation:none!important}}
+
+@media(min-width:1100px){
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment:not([hidden]),
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration:not([hidden]){
+  inset:clamp(86px,7.4vw,124px) clamp(22px,3.5vw,64px) auto auto;transform:none
+ }
+}
+body.bz-console-home > .bar .bz-connection-ux{min-height:60px}
+body.bz-console-home > .bar .bz-connection-ux .bz-connection-detail{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* BallZ power-on: the physical ball is the only thing that turns the game
+   artwork back to full color. Never filter text, connection actions, or
+   gameplay canvases. Guest play and previews still render normally. */
+body[data-bz-ball-power]{--bz-world-power:grayscale(1) brightness(.86)}
+body[data-bz-ball-power=live]{--bz-world-power:grayscale(0) brightness(1)}
+body[data-bz-ball-power=aligning]{--bz-world-power:grayscale(.83) brightness(.91)}
+body[data-bz-ball-power] #bzConsole .bz-scene{
+ filter:var(--bz-world-power);
+ transition:opacity 440ms ease,transform 1.2s ease,filter 1100ms cubic-bezier(.2,.65,.25,1);
+}
+body[data-bz-ball-power] #bzConsole .bz-tile :is(img,.roadmap-art){
+ filter:var(--bz-world-power);
+ transition:transform 350ms cubic-bezier(.2,.7,.25,1),filter 900ms cubic-bezier(.2,.65,.25,1);
+}
+body[data-bz-ball-power=live][data-bz-unlock-effect=true] #bzConsole .bz-shelf .bz-tile:nth-child(2) :is(img,.roadmap-art){transition-delay:0ms,75ms}
+body[data-bz-ball-power=live][data-bz-unlock-effect=true] #bzConsole .bz-shelf .bz-tile:nth-child(3) :is(img,.roadmap-art){transition-delay:0ms,150ms}
+body[data-bz-ball-power=live][data-bz-unlock-effect=true] #bzConsole .bz-shelf .bz-tile:nth-child(4) :is(img,.roadmap-art){transition-delay:0ms,225ms}
+body[data-bz-ball-power=live][data-bz-unlock-effect=true] #bzConsole .bz-shelf .bz-tile:nth-child(5) :is(img,.roadmap-art){transition-delay:0ms,300ms}
+body[data-bz-ball-power][data-bz-game-menu]:not([data-bz-game-menu=""])::before{
+ filter:var(--bz-world-power);transition:filter 1100ms cubic-bezier(.2,.65,.25,1);
+}
+/* Course cards use an inline background. Filter the card with saturation
+   only so white type, contrast and the native outline stay legible. */
+body[data-bz-ball-power][data-bz-game-menu=golf] #golfCourses button{
+ filter:grayscale(1);transition:border-color .16s,box-shadow .16s,filter 900ms cubic-bezier(.2,.65,.25,1);
+}
+body[data-bz-ball-power=aligning][data-bz-game-menu=golf] #golfCourses button{filter:grayscale(.83)}
+body[data-bz-ball-power=live][data-bz-game-menu=golf] #golfCourses button{filter:grayscale(0)}
+body[data-bz-ball-power=live][data-bz-unlock-effect=true] #bzConsole .bz-backdrop::before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:radial-gradient(ellipse at 75% 20%,#ddff9c36,transparent 65%);
+ animation:bz-world-on 1.2s ease-out both;
+}
+@keyframes bz-world-on{0%{opacity:0}28%{opacity:1}100%{opacity:0}}
+#bzConnectionMoment[data-kind=success] h2{color:#d7ff91}
+#bzConnectionMoment[data-kind=success]{animation:bz-unlocked-in 320ms ease-out both}
+@keyframes bz-unlocked-in{from{opacity:.35}to{opacity:1}}
+body:has(#bzConsole.bz-reduce)[data-bz-game-menu]::before,
+body:has(#bzConsole.bz-reduce)[data-bz-game-menu=golf] #golfCourses button,
+body:has(#bzConsole.bz-reduce) #bzConnectionMoment{transition:none!important;animation:none!important}
+body:has(#bzConsole.bz-reduce) #bzConsole .bz-backdrop::before{display:none}
+@media(prefers-reduced-motion:reduce){
+ body[data-bz-ball-power] #bzConsole .bz-scene,
+ body[data-bz-ball-power] #bzConsole .bz-tile :is(img,.roadmap-art),
+ body[data-bz-ball-power][data-bz-game-menu]:not([data-bz-game-menu=""])::before,
+ body[data-bz-ball-power][data-bz-game-menu=golf] #golfCourses button{transition:none!important}
+ #bzConnectionMoment[data-kind=success],body[data-bz-ball-power] #bzConsole .bz-backdrop::before{animation:none!important}
+ body[data-bz-ball-power] #bzConsole .bz-backdrop::before{display:none}
+}
+
+/* A real travelling color frontier, not a decorative flash. The artwork
+   becomes live immediately underneath a temporary monochrome mask. A
+   single expanding circle reveals it in spatial order across the viewport.
+   The connection status remains above this layer, with no input capture. */
+@property --bz-wave-front {
+ syntax:"<length>";
+ inherits:true;
+ initial-value:-70px;
+}
+#bzPowerWave{display:none;position:fixed;inset:0;z-index:89;pointer-events:none;--bz-wave-front:-70px}
+body[data-bz-ball-power=live][data-bz-power-wave=true]:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzPowerWave{
+ display:block;
+ animation:bz-power-front 1.85s cubic-bezier(.35,.1,.35,1) both;
+}
+#bzPowerWave::before,#bzPowerWave::after{content:"";position:absolute;inset:0;pointer-events:none}
+#bzPowerWave::before{
+ -webkit-backdrop-filter:grayscale(1) brightness(.89);
+ backdrop-filter:grayscale(1) brightness(.89);
+ mask-image:radial-gradient(circle at var(--bz-wave-x,85vw) var(--bz-wave-y,7vh),
+  transparent max(0px,calc(var(--bz-wave-front) - 50px)),
+  #000 calc(var(--bz-wave-front) + 50px));
+}
+#bzPowerWave::after{
+ background:radial-gradient(circle at var(--bz-wave-x,85vw) var(--bz-wave-y,7vh),
+  transparent max(0px,calc(var(--bz-wave-front) - 77px)),
+  #b9fa451a max(0px,calc(var(--bz-wave-front) - 30px)),
+  #bcff6a56 max(0px,calc(var(--bz-wave-front) - 8px)),
+  #edffc090 max(0px,var(--bz-wave-front)),
+  #b9fa4514 max(0px,calc(var(--bz-wave-front) + 10px)),
+  transparent max(0px,calc(var(--bz-wave-front) + 38px)));
+}
+@keyframes bz-power-front{
+ from{--bz-wave-front:-70px}
+ to{--bz-wave-front:var(--bz-wave-distance,180vmax)}
+}
+/* The spatial mask supplies all the color animation when available, so no
+   overlapping fade can fight it. Unsupported browsers use the V73 reveal. */
+body[data-bz-power-wave=true] #bzConsole .bz-scene{transition:opacity 440ms ease,transform 1.2s ease!important}
+body[data-bz-power-wave=true] #bzConsole .bz-tile :is(img,.roadmap-art){transition:transform 350ms cubic-bezier(.2,.7,.25,1)!important}
+body[data-bz-power-wave=true][data-bz-game-menu]:not([data-bz-game-menu=""])::before{transition:none!important}
+body[data-bz-power-wave=true][data-bz-game-menu=golf] #golfCourses button{transition:border-color .16s,box-shadow .16s!important}
+body[data-bz-power-wave=true] #bzConsole .bz-backdrop::before{display:none}
+body[data-bz-power-wave=true]:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""]))>.bar{z-index:94}
+body[data-bz-power-wave=true]>.bar .bz-connection-ux{
+ animation:bz-power-source 1s ease-out both;
+}
+@keyframes bz-power-source{
+ from{box-shadow:0 0 0 0 #b9fa4566,0 0 18px #b9fa4530}
+ 45%{box-shadow:0 0 0 5px #b9fa4525,0 0 34px #b9fa4550}
+ to{box-shadow:0 0 0 0 #b9fa4500,0 0 14px #b9fa4520}
+}
+body:has(#bzConsole.bz-reduce) #bzPowerWave{display:none!important}
+body:has(#bzConsole.bz-reduce)>.bar .bz-connection-ux{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ #bzPowerWave{display:none!important}
+ body>.bar .bz-connection-ux{animation:none!important}
+}
+
+/* V81: one focal point for pairing and alignment. Keep the native engine,
+   cancel and fallback controls, and the original unlock color wave. */
+#bzAlignCancel{display:none}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) :is(#bzConnectionMoment,#calibration):not([hidden]){
+ position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:95;
+ width:min(480px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 28px);overflow:auto;
+ display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;gap:16px 10px;
+ padding:clamp(20px,3vw,32px);margin:0;text-align:center;
+ border-radius:22px;background:linear-gradient(145deg,#182721fc,#131e24fc);
+ box-shadow:0 0 0 100vmax #050a0b55,0 18px 64px #0009;
+}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) :is(#bzConnectionMoment,#calibration) :is(.bz-moment-orb,.calIcon,.bz-moment-copy,.bz-cal-copy){grid-column:1/-1}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) :is(#bzConnectionMoment,#calibration) :is(.bz-moment-orb,.calIcon){width:64px;height:64px;flex:none}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) :is(#bzConnectionMoment,#calibration) :is(.bz-moment-copy,.bz-cal-copy){width:100%}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) :is(#bzConnectionMoment,#calibration) h2{font-size:clamp(24px,3vw,34px);line-height:1.08}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) :is(#bzConnectionMoment,#calibration) p{font-size:clamp(15px,1.5vw,18px);line-height:1.4}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment .bz-moment-action{grid-column:1/-1;margin:0;min-width:125px}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #tiltOnly{margin:0;justify-self:end}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #bzAlignCancel{display:block;justify-self:start;min-height:44px;padding:10px 14px;font-size:14px}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #calProgress{font-size:14px}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #bzAlignmentProgress{height:7px}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])):has(#bzConnectionMoment:not([hidden]):is([data-kind=search],[data-kind=retry]),#calibration:not([hidden])) > .bar .bz-connection-ux{visibility:hidden}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=success]:not([hidden]){box-shadow:0 12px 38px #0007,0 0 24px #b9fa4520;animation:bz-unlocked-in 250ms ease-out both}
+/* The selected tile already communicates physical ownership. A brief
+   perimeter glow on takeover replaces the permanently bright bezel. */
+body.bz-console-home[data-bz-menu-owner=ball]:not([data-bz-remote-glow=true])::after{
+ border:2px solid #b9fa45;box-shadow:inset 0 0 22px #b9fa4559;
+ animation:bz-takeover-glow 1.05s ease-out forwards!important;
+}
+@keyframes bz-takeover-glow{0%{opacity:.8}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ body.bz-console-home[data-bz-menu-owner=ball]:not([data-bz-remote-glow=true])::after{display:none}
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=success]:not([hidden]){animation:none}
+}
+@media(max-height:420px){
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) :is(#bzConnectionMoment,#calibration):not([hidden]){gap:8px;padding:14px 20px}
+ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) :is(#bzConnectionMoment,#calibration) :is(.bz-moment-orb,.calIcon){width:40px;height:40px}
+}
+
+#bzMomentDiagnostics{margin-top:10px;min-height:32px;padding:3px 8px;color:#c0d0cb;background:transparent;border:0;text-decoration:underline;font-size:13px;cursor:pointer;}
+#bzConnectionMoment[data-kind=success] #bzMomentDiagnostics{display:none}
+
+/* Grip screen: one action, live pose, real progress. No floating card. */
+#calibration:not([hidden]),
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration:not([hidden]){
+ position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;
+ display:grid;grid-template-columns:1fr;align-items:center;justify-items:center;
+ width:min(700px,calc(100vw - 28px));max-width:100%;max-height:calc(100dvh - 20px);
+ padding:clamp(12px,2vh,28px);gap:clamp(14px,3vh,30px);overflow:auto;
+ border:0;border-radius:0;background:transparent;box-shadow:none;color:#f6f8f7;text-align:center;
+}
+#calibration::backdrop{background:radial-gradient(ellipse at 50% 46%,#152831 0%,#0b141b 48%,#080d12 100%)}
+#calibration #bzAlignmentTitle,
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #bzAlignmentTitle{
+ margin:0;color:#f4f9f6;font-size:clamp(2.1rem,5.6vw,4.5rem);
+ line-height:1.05;font-weight:900;letter-spacing:-.05em;text-wrap:balance;
+}
+#calibration #bzAlignmentTitle:focus{outline:none}
+#calibration .bz-align-visual{position:relative;display:grid;place-items:center;min-width:0;isolation:isolate}
+#calibration .bz-align-orb{
+ position:relative;width:clamp(130px,min(39vh,52vw),326px);aspect-ratio:1;
+ border-radius:50%;background:radial-gradient(circle at 27% 20%,#ffffff35,transparent 40%),linear-gradient(90deg,#843344 0 48%,#729139 48% 52%,#365496 52%);
+ box-shadow:0 25px 54px #0008,0 0 85px #5a9bcc16;overflow:hidden;
+}
+#calibration #bzAlignmentBall{display:block;width:100%;height:100%;border-radius:50%;background:#121d27}
+#calibration #bzAlignmentBall[hidden]{display:none}
+#calibration #bzAlignmentLive{position:absolute;top:7%;right:-15%;font-size:clamp(13px,1.4vw,17px);font-weight:800;letter-spacing:.035em;text-transform:uppercase;color:#c2f48c}
+#calibration #bzAlignmentLive::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#b9fa45;box-shadow:0 0 12px #b9fa4570}
+#calibration #bzAlignmentLive[hidden]{display:none}
+#calibration .bz-cal-copy,
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration .bz-cal-copy{
+ grid-column:1;display:grid;justify-items:center;gap:clamp(12px,2.5vh,24px);width:100%;min-width:0;
+}
+#calibration .bz-align-feedback{width:min(340px,90%);display:grid;justify-items:center;gap:12px}
+#calibration #calProgress,
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #calProgress{
+ margin:0;font-size:clamp(1.15rem,2.6vw,1.8rem);font-weight:750;line-height:1.12;
+ color:#cfd9df;min-height:1.15em;
+}
+#calibration[data-alignment-state="pose"] #calProgress{color:#d4f69a}
+#calibration[data-alignment-state="holding"] #calProgress{color:#c2f48c}
+#calibration .bz-align-track{width:100%;height:6px;border-radius:10px;background:#ffffff14;overflow:hidden}
+#calibration #bzAlignmentProgress:not([hidden]),
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #bzAlignmentProgress:not([hidden]){
+ display:block;appearance:none;width:100%;height:6px;border:0;margin:0;border-radius:10px;background:transparent;overflow:hidden;
+}
+#calibration #bzAlignmentProgress[hidden]{display:none!important}
+#calibration #bzAlignmentProgress::-webkit-progress-bar{background:transparent}
+#calibration #bzAlignmentProgress::-webkit-progress-value{background:#b9fa45;border-radius:10px}
+#calibration #bzAlignmentProgress::-moz-progress-bar{background:#b9fa45;border-radius:10px}
+#calibration .bz-align-actions{display:flex;justify-content:center;align-items:center;gap:14px}
+#calibration :is(#tiltOnly,#bzAlignCancel),
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration :is(#tiltOnly,#bzAlignCancel){
+ min-height:44px;padding:10px 18px;font-size:clamp(14px,1.4vw,17px);font-weight:700;
+ color:#c8d5dc;background:transparent;border:1px solid #ffffff26;border-radius:999px;box-shadow:none;margin:0;
+}
+#calibration #bzAlignCancel{border-color:transparent;color:#b0bfc7}
+#calibration #tiltOnly[hidden]{display:none!important}
+#calibration :is(#tiltOnly,#bzAlignCancel):focus-visible{outline:2px solid #b9fa45;outline-offset:4px}
+@media(max-height:450px) and (min-width:601px){
+ #calibration:not([hidden]),body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration:not([hidden]){gap:8px;padding:10px}
+ #calibration #bzAlignmentTitle{font-size:clamp(1.8rem,4vw,2.6rem)}
+ #calibration .bz-align-orb{width:clamp(110px,33vh,180px)}
+ #calibration .bz-cal-copy{gap:8px}
+ #calibration .bz-align-feedback{gap:6px}
+}

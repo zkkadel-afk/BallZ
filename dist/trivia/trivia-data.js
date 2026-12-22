@@ -1,0 +1,75 @@
+/* Original, offline question bank. Food photos are local generated assets.
+   Each item has one unambiguous answer and four distinct options. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZTriviaData=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ const photo=(image,answer,...wrong)=>({kind:'photo',prompt:'What food is hiding here?',image,answer,options:[answer,...wrong]});
+ const fact=(prompt,answer,...wrong)=>({kind:'fact',prompt,answer,options:[answer,...wrong]});
+ const memory=(prompt,clue,answer,...wrong)=>({kind:'memory',prompt,clue,answer,options:[answer,...wrong]});
+ return {
+ kids:[
+  photo('strawberry','Strawberry','Apple','Cherry','Tomato'),
+  photo('kiwi','Kiwi','Lime','Grapes','Pear'),
+  photo('waffle','Waffle','Pancake','Toast','Cookie'),
+  photo('orange','Orange','Peach','Lemon','Carrot'),
+  photo('popcorn','Popcorn','Rice','Cereal','Marshmallows'),
+  photo('broccoli','Broccoli','Lettuce','Peas','Cucumber'),
+  fact('Which animal has a very long neck?','Giraffe','Zebra','Hippo','Tiger'),
+  fact('What is frozen water called?','Ice','Cloud','Steam','Rain'),
+  fact('Which planet is our home?','Earth','Mars','Venus','Jupiter'),
+  fact('How many sides does a triangle have?','3','4','5','6'),
+  fact('What color do red and yellow paint make?','Orange','Green','Purple','Blue'),
+  fact('Which animal makes honey?','Bee','Butterfly','Ant','Ladybug'),
+  fact('What do caterpillars turn into?','Butterflies','Frogs','Birds','Beetles'),
+  fact('Which body part helps you hear?','Ear','Nose','Tongue','Elbow'),
+  fact('What is the largest animal alive today?','Blue whale','Elephant','Giraffe','Great white shark'),
+  fact('Which season usually comes after winter?','Spring','Summer','Autumn','Winter'),
+  fact('If you have 3 apples and get 2 more, how many?','5','4','6','7'),
+  fact('What do you call a baby dog?','Puppy','Kitten','Cub','Calf'),
+  fact('Which object tells you the time?','Clock','Ruler','Spoon','Pencil'),
+  fact('How many legs does a spider have?','8','6','10','4'),
+  fact('Which of these can fly?','Eagle','Penguin','Ostrich','Kiwi bird'),
+  fact('Where do astronauts travel?','Space','Ocean floor','Volcanoes','Deserts'),
+  fact('Which fruit is usually yellow and curved?','Banana','Apple','Strawberry','Grape'),
+  fact('Which number comes just before 20?','19','21','18','22'),
+  memory('Which animal did you see twice?','🐶 🐱 🐶 🐰','Dog','Cat','Rabbit','Bear'),
+  memory('How many stars did you see?','⭐ ⭐ ⭐ ⭐','4','3','5','6'),
+  memory('Which shape came last?','● ▲ ■ ◆','Diamond','Circle','Square','Triangle'),
+  memory('What was the first fruit?','🍌 🍎 🍇 🍉','Banana','Apple','Grape','Watermelon'),
+  memory('How many blue circles did you see?','🔵 🔴 🔵 🟡 🔵','3','2','4','5'),
+  memory('Which object was missing?','🚗 🚲 ✈️ 🚂','Boat','Car','Train','Bicycle')
+ ],
+ adults:[
+  photo('pepper','Bell pepper','Tomato','Papaya','Chili bean'),
+  photo('pineapple','Pineapple','Grapefruit','Mango','Peach'),
+  photo('cinnamon','Cinnamon roll','Bagel','Croissant','Pretzel'),
+  photo('pomegranate','Pomegranate','Passion fruit','Raspberry','Fig'),
+  photo('dragonfruit','Dragon fruit','Guava','Pear','Lychee'),
+  photo('cabbage','Red cabbage','Beetroot','Red onion','Radicchio'),
+  fact('Which planet rotates fastest on its axis?','Jupiter','Earth','Mars','Saturn'),
+  fact('Which element has the chemical symbol W?','Tungsten','Tin','Titanium','Vanadium'),
+  fact('Which country hosted the first modern Olympic Games in 1896?','Greece','France','Italy','United Kingdom'),
+  fact('Who painted The Starry Night?','Vincent van Gogh','Claude Monet','Pablo Picasso','Salvador Dalí'),
+  fact('Which ocean is the largest?','Pacific','Atlantic','Indian','Arctic'),
+  fact('What is the capital of New Zealand?','Wellington','Auckland','Christchurch','Dunedin'),
+  fact('Which gas makes up most of Earth’s atmosphere?','Nitrogen','Oxygen','Carbon dioxide','Argon'),
+  fact('What is the smallest prime number?','2','1','3','0'),
+  fact('Which instrument has 88 keys in its standard modern form?','Piano','Accordion','Organ','Harpsichord'),
+  fact('Which bone is the longest in the human body?','Femur','Tibia','Humerus','Radius'),
+  fact('What is a word that reads the same forwards and backwards called?','Palindrome','Anagram','Homonym','Antonym'),
+  fact('Which mountain is tallest above sea level?','Everest','K2','Kilimanjaro','Denali'),
+  fact('How many degrees are in the interior angles of a triangle?','180','90','270','360'),
+  fact('Which scientist described the laws of planetary motion?','Johannes Kepler','Isaac Newton','Galileo Galilei','Albert Einstein'),
+  fact('What is the main ingredient of traditional hummus?','Chickpeas','Lentils','White beans','Peas'),
+  fact('Which country is home to the city of Kyoto?','Japan','China','South Korea','Vietnam'),
+  fact('Which of these is a mammal?','Dolphin','Shark','Octopus','Tuna'),
+  fact('Which scale measures mineral hardness?','Mohs','Richter','Beaufort','Celsius'),
+  fact('What is 15% of 200?','30','15','25','40'),
+  fact('Which continent contains the Atacama Desert?','South America','Africa','Asia','Australia'),
+  memory('Which number was repeated?','37  61  24  37  82','37','61','24','82'),
+  memory('What was the third symbol?','◆  ●  ▲  ■  ★','Triangle','Circle','Square','Star'),
+  memory('Which letter appeared twice?','R  K  M  Q  K  T','K','R','M','T'),
+  memory('How many red circles appeared?','🔴 🔵 🔴 🟡 🔴 🔵 🔴','4','2','3','5'),
+  memory('Which number was missing?','12  13  15  16  17','14','11','15','18'),
+  memory('Which word came first?','CEDAR   BIRCH   MAPLE   OAK','Cedar','Birch','Maple','Oak')
+ ]
+ };
+});

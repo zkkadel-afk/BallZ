@@ -1,0 +1,53 @@
+{
+  "note": "First physical prototype rotation set. Z label was rotated primarily about X; exclude from Z scale calibration. No universal gyro gain change from these data.",
+  "recordings": {
+    "spin": {
+      "expectedTurns": 3,
+      "actualTurns": 2.999813421656216,
+      "signedAxisTravelRad": [
+        -7.071514349815034,
+        0.9619013822290063,
+        -16.8371545867471
+      ],
+      "coherencePct": 97.02259399450571,
+      "result": "reference-match",
+      "sampleCount": 8000
+    },
+    "spinX": {
+      "expectedTurns": 3,
+      "actualTurns": 2.88568720170983,
+      "signedAxisTravelRad": [
+        16.490956744010024,
+        -0.5025539929259965,
+        4.147268286817984
+      ],
+      "coherencePct": 93.82599525506183,
+      "result": "reference-match",
+      "sampleCount": 8000
+    },
+    "spinY": {
+      "expectedTurns": 3,
+      "actualTurns": 3.0316729160589144,
+      "signedAxisTravelRad": [
+        -0.9151585422075011,
+        -18.527074063665445,
+        -0.5603635076334991
+      ],
+      "coherencePct": 97.42532842000873,
+      "result": "reference-match",
+      "sampleCount": 5783
+    },
+    "spinZ": {
+      "expectedTurns": 3,
+      "actualTurns": 2.9645763470369384,
+      "signedAxisTravelRad": [
+        -18.155004927534996,
+        0.5036871475010074,
+        -1.0419146790429974
+      ],
+      "coherencePct": 97.66397899443962,
+      "result": "review",
+      "sampleCount": 6557
+    }
+  }
+}

@@ -1,0 +1,2118 @@
+{
+  "note": "Single prototype, approximate physical references, not population validation. Discovery was a wand-style gesture, not a bounce.",
+  "records": [
+    {
+      "id": "quiet",
+      "reference": 1,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 1.0047483136957072,
+        "reference": 1,
+        "error": 0.0047483136957071626,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0047483136957072,
+        "accelX": -0.12557388316000584,
+        "accelZ": -0.5137721168916517,
+        "meanBodyAccelMps2": [
+          -0.12557388316000584,
+          -9.841786663316064,
+          -0.5137721168916517
+        ],
+        "meanGyroRps": [
+          -0.00848695106666651,
+          -0.017087930266667637,
+          -0.01769879526666656
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.007878892392664158,
+        "gyroBiasMagnitude": 0.026024470275067393,
+        "gyroNoiseRps": 0.033297815775564885,
+        "staticFraction": 1,
+        "redConfidence": 100,
+        "blueConfidence": 0,
+        "tiltDeg": 86.8830172171463,
+        "turns": 0,
+        "peakRPM": 0.6081242676666596,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.0284896749328039,
+        "edgePeakG": 0.04668847727934396,
+        "orientationDriftDeg": 1.2557273587135274,
+        "displacementCm": 0.7958642955648481,
+        "peakTranslationMps": 0.005059988958395108,
+        "sampleCount": 4800,
+        "nominalDuration": 6,
+        "observedRateHz": 791.3348830304237,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 0.7958642955648481,
+          "peakMps": 0.005059988958395108,
+          "terminalDriftMps": 0.007528831062785712,
+          "vectorM": [
+            -0.00024044455962928842,
+            0.003926321406514422,
+            -0.006918539175431796
+          ]
+        }
+      }
+    },
+    {
+      "id": "redUp",
+      "reference": 100,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 100,
+        "reference": 100,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0033736966897058,
+        "accelX": -0.08457788916000011,
+        "accelZ": -0.06525210651000035,
+        "meanBodyAccelMps2": [
+          -0.08457788916000011,
+          -9.83752745679035,
+          -0.06525210651000035
+        ],
+        "meanGyroRps": [
+          -0.019889764399999853,
+          -0.017592912000000974,
+          -0.013866635499999717
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.008255896421969245,
+        "gyroBiasMagnitude": 0.029956582926247314,
+        "gyroNoiseRps": 0.09216821729037006,
+        "staticFraction": 1,
+        "redConfidence": 100,
+        "blueConfidence": 0,
+        "tiltDeg": 88.62938205665131,
+        "turns": 0,
+        "peakRPM": 2.7312922126864976,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.0279983057080078,
+        "edgePeakG": 0.07166974378875537,
+        "orientationDriftDeg": 3.904414754949923,
+        "displacementCm": 8.075849555381629,
+        "peakTranslationMps": 0.04652225287027204,
+        "sampleCount": 3200,
+        "nominalDuration": 4,
+        "observedRateHz": 793.6114280051453,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 8.075849555381629,
+          "peakMps": 0.04652225287027204,
+          "terminalDriftMps": 0.07741407084632795,
+          "vectorM": [
+            -0.02743713505205605,
+            -0.019625487324239257,
+            0.07337559861109909
+          ]
+        }
+      }
+    },
+    {
+      "id": "blueUp",
+      "reference": 100,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 100,
+        "reference": 100,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 0.9979663378969071,
+        "accelX": 0.702923620200003,
+        "accelZ": -0.2845396060424921,
+        "meanBodyAccelMps2": [
+          0.702923620200003,
+          9.760051218665389,
+          -0.2845396060424921
+        ],
+        "meanGyroRps": [
+          -0.008405502399999898,
+          -0.0169698297000008,
+          -0.01745852169999919
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.006962052375940741,
+        "gyroBiasMagnitude": 0.025757087773907512,
+        "gyroNoiseRps": 0.03326276542637469,
+        "staticFraction": 1,
+        "redConfidence": 0,
+        "blueConfidence": 100,
+        "tiltDeg": 85.67582799213211,
+        "turns": 0,
+        "peakRPM": 0.6081242676666596,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.0156188724740969,
+        "edgePeakG": 0.046809955841868284,
+        "orientationDriftDeg": 0.8618054589778131,
+        "displacementCm": 0.853197179070208,
+        "peakTranslationMps": 0.004635371908339084,
+        "sampleCount": 3200,
+        "nominalDuration": 4,
+        "observedRateHz": 787.0723368663832,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 0.853197179070208,
+          "peakMps": 0.004635371908339084,
+          "terminalDriftMps": 0.011988432991295345,
+          "vectorM": [
+            0.0036234227635170728,
+            0.005699216196617513,
+            -0.005213855086054363
+          ]
+        }
+      }
+    },
+    {
+      "id": "xPlus",
+      "reference": 9.81,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 10.02077695494008,
+        "reference": 9.81,
+        "error": 0.21077695494007997,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0216826097726541,
+        "accelX": 10.02077695494008,
+        "accelZ": 0.03936299640499948,
+        "meanBodyAccelMps2": [
+          10.02077695494008,
+          0.14145969139500406,
+          0.03936299640499948
+        ],
+        "meanGyroRps": [
+          -0.009040801999999895,
+          -0.01566257860000073,
+          -0.015149451999999295
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.008865815632248577,
+        "gyroBiasMagnitude": 0.023591489251522157,
+        "gyroNoiseRps": 0.03819442193216341,
+        "staticFraction": 1,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 0.9493925538717574,
+        "turns": 0,
+        "peakRPM": 1.3394980040799642,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.0497115073795322,
+        "edgePeakG": 0.05390214326396296,
+        "orientationDriftDeg": 0.9762237549928249,
+        "displacementCm": 1.5750859729833897,
+        "peakTranslationMps": 0.013749099368871857,
+        "sampleCount": 3200,
+        "nominalDuration": 4,
+        "observedRateHz": 793.8082952955143,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 1.5750859729833897,
+          "peakMps": 0.013749099368871857,
+          "terminalDriftMps": 0.04338088465552593,
+          "vectorM": [
+            -0.0034477156737951647,
+            0.011951873233021597,
+            0.009662068364659413
+          ]
+        }
+      }
+    },
+    {
+      "id": "xMinus",
+      "reference": -9.81,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": -9.593819445120463,
+        "reference": -9.81,
+        "error": 0.21618055487953747,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 0.9786265470434229,
+        "accelX": -9.593819445120463,
+        "accelZ": -0.29695482984749155,
+        "meanBodyAccelMps2": [
+          -9.593819445120463,
+          0.13521391466000188,
+          -0.29695482984749155
+        ],
+        "meanGyroRps": [
+          -0.008649848399999922,
+          -0.011239916000000523,
+          -0.015051713599999336
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.009378579610625654,
+        "gyroBiasMagnitude": 0.020681142892172422,
+        "gyroNoiseRps": 0.03668690620946102,
+        "staticFraction": 1,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 0.6575256585047528,
+        "turns": 0,
+        "peakRPM": 1.0019897800098645,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.0045466711141062,
+        "edgePeakG": 0.04680995584186832,
+        "orientationDriftDeg": 1.6611533780030834,
+        "displacementCm": 4.545522201349369,
+        "peakTranslationMps": 0.03001660221535708,
+        "sampleCount": 3200,
+        "nominalDuration": 4,
+        "observedRateHz": 800.6204808714823,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 4.545522201349369,
+          "peakMps": 0.03001660221535708,
+          "terminalDriftMps": 0.0809246149611082,
+          "vectorM": [
+            -0.015615682998820605,
+            -0.01444291430517924,
+            -0.04017125687789213
+          ]
+        }
+      }
+    },
+    {
+      "id": "zPlus",
+      "reference": 9.81,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 9.505730542604793,
+        "reference": 9.81,
+        "error": -0.3042694573952076,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 0.9698009084487245,
+        "accelX": -0.18817161246000855,
+        "accelZ": 9.505730542604793,
+        "meanBodyAccelMps2": [
+          -0.18817161246000855,
+          -0.31476807637001175,
+          9.505730542604793
+        ],
+        "meanGyroRps": [
+          -0.002858848199999968,
+          -0.013426812700000647,
+          -0.01993863359999903
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.009243228650791331,
+        "gyroBiasMagnitude": 0.024207466247968868,
+        "gyroNoiseRps": 0.034178273966609544,
+        "staticFraction": 1,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 2.0788643002375373,
+        "turns": 0,
+        "peakRPM": 0.763129130798856,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 0.9910907473617524,
+        "edgePeakG": 0.053902143263962914,
+        "orientationDriftDeg": 1.5985250956641865,
+        "displacementCm": 3.380506448074662,
+        "peakTranslationMps": 0.01606048285259471,
+        "sampleCount": 3200,
+        "nominalDuration": 4,
+        "observedRateHz": 794.0249621609223,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 3.380506448074662,
+          "peakMps": 0.01606048285259471,
+          "terminalDriftMps": 0.07055568103794645,
+          "vectorM": [
+            -0.03317925983340496,
+            0.006126915567079696,
+            -0.002092846647204207
+          ]
+        }
+      }
+    },
+    {
+      "id": "zMinus",
+      "reference": -9.81,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": -10.071248799024698,
+        "reference": -9.81,
+        "error": -0.2612487990246972,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0268187566845242,
+        "accelX": -0.1289008657500067,
+        "accelZ": -10.071248799024698,
+        "meanBodyAccelMps2": [
+          -0.1289008657500067,
+          -0.08300684958499842,
+          -10.071248799024698
+        ],
+        "meanGyroRps": [
+          -0.005424481200000041,
+          -0.018753555500000973,
+          -0.016077966799999274
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.009389505652800953,
+        "gyroBiasMagnitude": 0.02529074646195026,
+        "gyroNoiseRps": 0.03393760772875449,
+        "staticFraction": 1,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 0.3506575596451691,
+        "turns": 0,
+        "peakRPM": 0.6355805644054794,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.052264577048624,
+        "edgePeakG": 0.04955444876334071,
+        "orientationDriftDeg": 1.232061378622759,
+        "displacementCm": 6.445116086171905,
+        "peakTranslationMps": 0.023396834617692708,
+        "sampleCount": 3200,
+        "nominalDuration": 4,
+        "observedRateHz": 800.6405124105249,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 6.445116086171905,
+          "peakMps": 0.023396834617692708,
+          "terminalDriftMps": 0.12200221924423421,
+          "vectorM": [
+            0.0508223928665192,
+            0.010576447902485114,
+            -0.03819915273288639
+          ]
+        }
+      }
+    },
+    {
+      "id": "grooveLevel",
+      "reference": 0,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 7.956823346681805,
+        "reference": 0,
+        "error": 7.956823346681805,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0075173872067502,
+        "accelX": 8.985407358779499,
+        "accelZ": 3.898813363972686,
+        "meanBodyAccelMps2": [
+          8.985407358779499,
+          -1.3166192712750213,
+          3.898813363972686
+        ],
+        "meanGyroRps": [
+          -0.04283385380000043,
+          0.01711643730000022,
+          -0.011007787300000661
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.008964837959513283,
+        "gyroBiasMagnitude": 0.0474223875236866,
+        "gyroNoiseRps": 0.03388810792525476,
+        "staticFraction": 1,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 7.956823346681805,
+        "turns": 0,
+        "peakRPM": 1.0334609310244405,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.0354161515849125,
+        "edgePeakG": 0.0468099558418683,
+        "orientationDriftDeg": 7.876090311691369,
+        "displacementCm": 2.0779885382478542,
+        "peakTranslationMps": 0.0161103190338821,
+        "sampleCount": 3200,
+        "nominalDuration": 4,
+        "observedRateHz": 793.7492248530993,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 2.0779885382478542,
+          "peakMps": 0.0161103190338821,
+          "terminalDriftMps": 0.06433970073328144,
+          "vectorM": [
+            0.005827573193679172,
+            0.00025859388373365813,
+            0.01994432642092866
+          ]
+        }
+      }
+    },
+    {
+      "id": "tilt45",
+      "reference": 45,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 50.29702331964645,
+        "reference": 45,
+        "error": 5.297023319646449,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0164488031465149,
+        "accelX": 5.624666144490236,
+        "accelZ": -3.165593344140073,
+        "meanBodyAccelMps2": [
+          5.624666144490236,
+          7.599679955945167,
+          -3.165593344140073
+        ],
+        "meanGyroRps": [
+          -0.03789806460000022,
+          0.01618792250000016,
+          -0.004532618300000286
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.008795979540082212,
+        "gyroBiasMagnitude": 0.04145909748107523,
+        "gyroNoiseRps": 0.03679249175105741,
+        "staticFraction": 1,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 50.29702331964645,
+        "turns": 0,
+        "peakRPM": 0.9335518103188051,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.04507193859363,
+        "edgePeakG": 0.048879465043446625,
+        "orientationDriftDeg": 2.4212110842532,
+        "displacementCm": 7.8375031475827095,
+        "peakTranslationMps": 0.03734257923975288,
+        "sampleCount": 3200,
+        "nominalDuration": 4,
+        "observedRateHz": 800.2600845262808,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 7.8375031475827095,
+          "peakMps": 0.03734257923975288,
+          "terminalDriftMps": 0.21107555010743195,
+          "vectorM": [
+            -0.0708004687925451,
+            -0.008318167203538776,
+            -0.03256911530832095
+          ]
+        }
+      }
+    },
+    {
+      "id": "red",
+      "reference": 5,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 5,
+        "reference": 5,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0569524529127403,
+        "accelX": 0.8372110242301206,
+        "accelZ": -9.831545698540296,
+        "meanBodyAccelMps2": [
+          0.8372110242301206,
+          -1.828243728270466,
+          -9.831545698540296
+        ],
+        "meanGyroRps": [
+          -0.033947323108589125,
+          0.011870296391760788,
+          -0.013658495062573463
+        ],
+        "integratedGyroRad": [
+          0.16994264300000023,
+          0.0729250637000002,
+          0.025772394349999894
+        ],
+        "noiseG": 0.3364132892094668,
+        "gyroBiasMagnitude": 0.038469197678682385,
+        "gyroNoiseRps": 0.13648525845631415,
+        "staticFraction": 0.64325,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 9.290882144533148,
+        "turns": 0.09162966785172261,
+        "peakRPM": 38.39486889622044,
+        "axisCoherence": 32.43135144719798,
+        "rollTurns": 0.02774199065391114,
+        "rollCm": null,
+        "redTaps": 5,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 13.072912034548935,
+        "edgePeakG": 11.952248792715933,
+        "orientationDriftDeg": 18.707630880001524,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 8000,
+        "nominalDuration": 10,
+        "observedRateHz": 800.4242248389261,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "blue",
+      "reference": 5,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 5,
+        "reference": 5,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.030056607446245,
+        "accelX": 8.881890112799972,
+        "accelZ": 3.132935131173156,
+        "meanBodyAccelMps2": [
+          8.881890112799972,
+          2.5985789713263845,
+          3.132935131173156
+        ],
+        "meanGyroRps": [
+          -0.03687326036361125,
+          0.025326164078126753,
+          0.0019861550455740062
+        ],
+        "integratedGyroRad": [
+          0.20802983140400005,
+          -0.17185709390999984,
+          -0.11357263166500071
+        ],
+        "noiseG": 0.34043141756152584,
+        "gyroBiasMagnitude": 0.04477718982495353,
+        "gyroNoiseRps": 0.11236305542638433,
+        "staticFraction": 0.710375,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 15.275990817200354,
+        "turns": 0.161625718142283,
+        "peakRPM": 37.0246832852239,
+        "axisCoherence": 28.82872580108596,
+        "rollTurns": 0.011722219210928747,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 5,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 17.84163143057972,
+        "edgePeakG": 11.552331696785496,
+        "orientationDriftDeg": 14.068416805124206,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 8000,
+        "nominalDuration": 10,
+        "observedRateHz": 800.4082081861732,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "groove",
+      "reference": 5,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 5,
+        "reference": 5,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0365617697215945,
+        "accelX": -4.592322110495775,
+        "accelZ": -0.2974342871327808,
+        "meanBodyAccelMps2": [
+          -4.592322110495775,
+          -5.956987786585269,
+          -0.2974342871327808
+        ],
+        "meanGyroRps": [
+          -0.016356193913983044,
+          0.03747940313983576,
+          -0.02780031540775573
+        ],
+        "integratedGyroRad": [
+          -0.6141895716760002,
+          -3.168553089810023,
+          1.1114743652850003
+        ],
+        "noiseG": 0.4005762974054559,
+        "gyroBiasMagnitude": 0.04944783388421426,
+        "gyroNoiseRps": 0.1524909333598586,
+        "staticFraction": 0.4255,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 39.27693829609644,
+        "turns": 0.9048879692301464,
+        "peakRPM": 69.07558697462277,
+        "axisCoherence": 60.038765941958985,
+        "rollTurns": 0.2079996281295007,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 5,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 13.3605498497449,
+        "edgePeakG": 9.720326820137721,
+        "orientationDriftDeg": 161.29664580356115,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 8000,
+        "nominalDuration": 10,
+        "observedRateHz": 800.4482510205696,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "lightRed",
+      "reference": 5,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 5,
+        "reference": 5,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0017588800935762,
+        "accelX": -9.005250220542019,
+        "accelZ": -2.6558083232509726,
+        "meanBodyAccelMps2": [
+          -9.005250220542019,
+          -2.3153813567490698,
+          -2.6558083232509726
+        ],
+        "meanGyroRps": [
+          -0.000931948764335421,
+          -0.008906585827907787,
+          -0.011632764759562427
+        ],
+        "integratedGyroRad": [
+          -0.09908413559500005,
+          -0.024250240942999976,
+          -0.09766350795100001
+        ],
+        "noiseG": 0.21194228281753563,
+        "gyroBiasMagnitude": 0.014680497796755792,
+        "gyroNoiseRps": 0.127069861600034,
+        "staticFraction": 0.75425,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 14.138185130439853,
+        "turns": 0.02653192953984898,
+        "peakRPM": 32.89243582282496,
+        "axisCoherence": 84.71422656040792,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 5,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 8.964079788812787,
+        "edgePeakG": 4.855002821542949,
+        "orientationDriftDeg": 23.47136345123461,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 8000,
+        "nominalDuration": 10,
+        "observedRateHz": 797.7105706619625,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "lightBlue",
+      "reference": 5,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 5,
+        "reference": 5,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0461187170732615,
+        "accelX": 8.482843948681595,
+        "accelZ": -4.877567992697678,
+        "meanBodyAccelMps2": [
+          8.482843948681595,
+          2.310953109868129,
+          -4.877567992697678
+        ],
+        "meanGyroRps": [
+          0.0040518474065934975,
+          7.679445714346499e-05,
+          -0.02396864202344245
+        ],
+        "integratedGyroRad": [
+          0.010517262705000004,
+          0.0029381384770000144,
+          -0.06169822021100001
+        ],
+        "noiseG": 0.20790707497974856,
+        "gyroBiasMagnitude": 0.024308828956634207,
+        "gyroNoiseRps": 0.12125632158122569,
+        "staticFraction": 0.7788873038516405,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 14.612476051739385,
+        "turns": 0.010437762920656783,
+        "peakRPM": 27.59227411053798,
+        "axisCoherence": 95.53955115482438,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 5,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 7.944975670906254,
+        "edgePeakG": 3.925835923340737,
+        "orientationDriftDeg": 27.401843533447177,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 5608,
+        "nominalDuration": 7.01,
+        "observedRateHz": 797.6219260678566,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "lightGroove",
+      "reference": 5,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 5,
+        "reference": 5,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.047373195358298,
+        "accelX": 3.8174830858880155,
+        "accelZ": -5.65525434433171,
+        "meanBodyAccelMps2": [
+          3.8174830858880155,
+          -7.393587758437797,
+          -5.65525434433171
+        ],
+        "meanGyroRps": [
+          -0.00018439850245337492,
+          0.00531791852836174,
+          -0.03184607697468056
+        ],
+        "integratedGyroRad": [
+          -0.014705964010000001,
+          0.0006379874060000169,
+          -0.07359041785800001
+        ],
+        "noiseG": 0.22933106479460622,
+        "gyroBiasMagnitude": 0.03228756539225712,
+        "gyroNoiseRps": 0.11242465043706919,
+        "staticFraction": 0.8664965986394558,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 48.08415587450219,
+        "turns": 0.012103015988124629,
+        "peakRPM": 27.992306211313167,
+        "axisCoherence": 98.68846799728293,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 5,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 7.24598106051733,
+        "edgePeakG": 4.286477784081676,
+        "orientationDriftDeg": 7.965074651788411,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 4704,
+        "nominalDuration": 5.88,
+        "observedRateHz": 799.048751485517,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Excess drift; repeat without rotating",
+          "displacementCm": 20.386779263703893,
+          "peakMps": 0.1900310215544218,
+          "terminalDriftMps": 0.8669173489313047,
+          "vectorM": [
+            0.20292704136854572,
+            0.012462191949872465,
+            -0.01507934109673805
+          ]
+        }
+      }
+    },
+    {
+      "id": "double",
+      "reference": 3,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 3,
+        "reference": 3,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.1138836498618394,
+        "accelX": 8.623888188258407,
+        "accelZ": -1.5361499507867704,
+        "meanBodyAccelMps2": [
+          8.623888188258407,
+          -4.7832768458900885,
+          -1.5361499507867704
+        ],
+        "meanGyroRps": [
+          -0.049264449793406793,
+          0.01771535351208788,
+          -0.01967119556044015
+        ],
+        "integratedGyroRad": [
+          -0.0008444597759998592,
+          -0.1564938391599999,
+          -0.11210350134000055
+        ],
+        "noiseG": 0.7921937395909929,
+        "gyroBiasMagnitude": 0.05592652052722772,
+        "gyroNoiseRps": 0.1255144361425177,
+        "staticFraction": 0.42714983101764925,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 28.63149906236491,
+        "turns": 0.18740117033987286,
+        "peakRPM": 62.245601720880764,
+        "axisCoherence": 16.34896138345011,
+        "rollTurns": 0.010071928061614775,
+        "rollCm": null,
+        "redTaps": 6,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 3,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 22.336309329023788,
+        "edgePeakG": 20.274153486038543,
+        "orientationDriftDeg": 8.25549482830754,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 5326,
+        "nominalDuration": 6.6575,
+        "observedRateHz": 800.7938775210547,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "shake",
+      "reference": 3,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 3,
+        "reference": 3,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 2.902039269064317,
+        "accelX": 6.2394053909049845,
+        "accelZ": -6.563884420666047,
+        "meanBodyAccelMps2": [
+          6.2394053909049845,
+          1.489842430561805,
+          -6.563884420666047
+        ],
+        "meanGyroRps": [
+          -0.06053471232196071,
+          0.0420374954933605,
+          -0.026455758230848437
+        ],
+        "integratedGyroRad": [
+          -0.3371574072560003,
+          0.24202226953999958,
+          -0.33782422749000096
+        ],
+        "noiseG": 2.983907489403124,
+        "gyroBiasMagnitude": 0.07830395626547837,
+        "gyroNoiseRps": 0.13486511065187196,
+        "staticFraction": 0.16612930595621925,
+        "redConfidence": 0,
+        "blueConfidence": 13.48314606741573,
+        "tiltDeg": 14.66961229683977,
+        "turns": 5.180044174743154,
+        "peakRPM": 174.9857586357301,
+        "axisCoherence": 1.6441986940329876,
+        "rollTurns": 0.0010145834310186998,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 3,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 14.08542784418787,
+        "edgePeakG": 0.6459134936356404,
+        "orientationDriftDeg": 40.41237077761217,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 5893,
+        "nominalDuration": 7.36625,
+        "observedRateHz": 800.5596989580388,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "spin",
+      "reference": 3,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 2.999813421656216,
+        "reference": 3,
+        "error": -0.00018657834378421612,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0036995212175253,
+        "accelX": 1.4349265401589957,
+        "accelZ": -0.627873760586459,
+        "meanBodyAccelMps2": [
+          1.4349265401589957,
+          9.682158803824255,
+          -0.627873760586459
+        ],
+        "meanGyroRps": [
+          0.003034204614352278,
+          0.013545649121941608,
+          -0.01904417838699019
+        ],
+        "integratedGyroRad": [
+          -7.071514349815034,
+          0.9619013822290063,
+          -16.8371545867471
+        ],
+        "noiseG": 0.08061760892971001,
+        "gyroBiasMagnitude": 0.023566326362248705,
+        "gyroNoiseRps": 0.10005821887547059,
+        "staticFraction": 0.242125,
+        "redConfidence": 0,
+        "blueConfidence": 100,
+        "tiltDeg": 83.20569693387742,
+        "turns": 2.999813421656216,
+        "peakRPM": 45.57035636277079,
+        "axisCoherence": 97.02259399450571,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.4994118302618888,
+        "edgePeakG": 0.2457117776751822,
+        "orientationDriftDeg": 17.410670795000357,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 8000,
+        "nominalDuration": 10,
+        "observedRateHz": 797.7026164641084,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Excess drift; repeat without rotating",
+          "displacementCm": 28.925191447563396,
+          "peakMps": 0.3741999920296285,
+          "terminalDriftMps": 1.9444273031332047,
+          "vectorM": [
+            0.20810150161340799,
+            0.006131703735000014,
+            -0.20080547119879585
+          ]
+        }
+      }
+    },
+    {
+      "id": "spinX",
+      "reference": 3,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 2.88568720170983,
+        "reference": 3,
+        "error": -0.11431279829016994,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0040180761119784,
+        "accelX": 1.1070893322990036,
+        "accelZ": -0.6192673322451049,
+        "meanBodyAccelMps2": [
+          1.1070893322990036,
+          9.60647882678504,
+          -0.6192673322451049
+        ],
+        "meanGyroRps": [
+          0.03004962171717171,
+          0.04858306013872033,
+          0.024035912890235253
+        ],
+        "integratedGyroRad": [
+          16.490956744010024,
+          -0.5025539929259965,
+          4.147268286817984
+        ],
+        "noiseG": 0.11829444996301164,
+        "gyroBiasMagnitude": 0.061975951838230056,
+        "gyroNoiseRps": 0.15179707203394835,
+        "staticFraction": 0.185625,
+        "redConfidence": 0,
+        "blueConfidence": 99.32659932659932,
+        "tiltDeg": 84.11340246403165,
+        "turns": 2.88568720170983,
+        "peakRPM": 56.11948347141234,
+        "axisCoherence": 93.82599525506183,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.7061425797831187,
+        "edgePeakG": 0.3261336606645903,
+        "orientationDriftDeg": 28.877591316796725,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 8000,
+        "nominalDuration": 10,
+        "observedRateHz": 800.5123278891333,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "spinY",
+      "reference": 3,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 3.0316729160589144,
+        "reference": 3,
+        "error": 0.031672916058914424,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.00614057162534,
+        "accelX": 8.734255529619588,
+        "accelZ": 4.497121127672806,
+        "meanBodyAccelMps2": [
+          8.734255529619588,
+          -0.35672138415814636,
+          4.497121127672806
+        ],
+        "meanGyroRps": [
+          0.0049207320231765845,
+          -0.03421873351247371,
+          -0.06174485173796839
+        ],
+        "integratedGyroRad": [
+          -0.9151585422075011,
+          -18.527074063665445,
+          -0.5603635076334991
+        ],
+        "noiseG": 0.10351229928931602,
+        "gyroBiasMagnitude": 0.07076412963490263,
+        "gyroNoiseRps": 0.11417914250594256,
+        "staticFraction": 0.25367456337541067,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 1.882362166523156,
+        "turns": 3.0316729160589144,
+        "peakRPM": 61.14556676679238,
+        "axisCoherence": 97.42532842000873,
+        "rollTurns": 3.0298930175861885,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.6483285946653017,
+        "edgePeakG": 0.31188149853687114,
+        "orientationDriftDeg": 6.9489556640351,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 5783,
+        "nominalDuration": 7.22875,
+        "observedRateHz": 800.7698911615462,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "spinZ",
+      "reference": 3,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 2.927848084118674,
+        "reference": 3,
+        "error": -0.07215191588132619,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 0.9768126972542545,
+        "accelX": -0.7518536779298142,
+        "accelZ": 9.282552802485073,
+        "meanBodyAccelMps2": [
+          -0.7518536779298142,
+          0.34030228639916027,
+          9.282552802485073
+        ],
+        "meanGyroRps": [
+          0.012215482444630782,
+          -0.008404171232688351,
+          -0.04537821372236788
+        ],
+        "integratedGyroRad": [
+          4.697784100873002,
+          -1.1777017829519987,
+          -17.298202624209964
+        ],
+        "noiseG": 0.09610346401914528,
+        "gyroBiasMagnitude": 0.047739191301239346,
+        "gyroNoiseRps": 0.14519587658004993,
+        "staticFraction": 0.3426673846706157,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 6.252403701021052,
+        "turns": 2.927848084118674,
+        "peakRPM": 130.97880082531924,
+        "axisCoherence": 97.64731119122023,
+        "rollTurns": 0,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 2.2327048625636623,
+        "edgePeakG": 0.49838329447907254,
+        "orientationDriftDeg": 25.379432194059785,
+        "displacementCm": 48.36808458125021,
+        "peakTranslationMps": 0.282583439893065,
+        "sampleCount": 5571,
+        "nominalDuration": 6.96375,
+        "observedRateHz": 798.9043924670494,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 48.36808458125021,
+          "peakMps": 0.282583439893065,
+          "terminalDriftMps": 0.3045168305583458,
+          "vectorM": [
+            0.2179160551334566,
+            -0.0030789402461290382,
+            0.4317988810174599
+          ]
+        }
+      }
+    },
+    {
+      "id": "tumble",
+      "reference": null,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "captured",
+        "message": "Captured; add an independent reference for validation."
+      },
+      "summary": {
+        "gravityG": 1.1265948078813937,
+        "accelX": null,
+        "accelZ": null,
+        "meanBodyAccelMps2": null,
+        "meanGyroRps": null,
+        "integratedGyroRad": [
+          3.765841554098496,
+          -19.175915868763973,
+          -7.8884497706450505
+        ],
+        "noiseG": 0.39907691843195736,
+        "gyroBiasMagnitude": 0,
+        "gyroNoiseRps": 0,
+        "staticFraction": 0,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": null,
+        "turns": 12.205158219604161,
+        "peakRPM": 270.56313684032796,
+        "axisCoherence": 27.480795773617157,
+        "rollTurns": 1.9449559157808956,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 4.299230290106725,
+        "edgePeakG": 2.754809967344258,
+        "orientationDriftDeg": 122.03102882218145,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 6400,
+        "nominalDuration": 8,
+        "observedRateHz": 797.1204025446192,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "flight",
+      "reference": 30,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 33.47739140624999,
+        "reference": 30,
+        "error": 3.4773914062499927,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.046500331302707,
+        "accelX": -2.0043110509462694,
+        "accelZ": -2.459759988382663,
+        "meanBodyAccelMps2": [
+          -2.0043110509462694,
+          -7.090140413022302,
+          -2.459759988382663
+        ],
+        "meanGyroRps": [
+          0.05175478855517696,
+          0.012677041962777538,
+          -0.004355955821756071
+        ],
+        "integratedGyroRad": [
+          -1.1088995693099957,
+          3.117180565039998,
+          -0.6983530853000062
+        ],
+        "noiseG": 1.083707597212672,
+        "gyroBiasMagnitude": 0.05346250912965262,
+        "gyroNoiseRps": 0.13357738074387976,
+        "staticFraction": 0.1657254561251086,
+        "redConfidence": 81.12712975098296,
+        "blueConfidence": 0,
+        "tiltDeg": 58.81692005170343,
+        "turns": 1.1237147284996027,
+        "peakRPM": 131.36803499330645,
+        "axisCoherence": 47.89237563706585,
+        "rollTurns": 0.004643019784229364,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 3,
+        "riseCm": 33.47739140624999,
+        "airtimeS": 0.5225,
+        "verticalLaunchMps": 2.5628625,
+        "peakG": 24.217219407040545,
+        "edgePeakG": 12.719275027255355,
+        "orientationDriftDeg": 99.22477382681559,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 4604,
+        "nominalDuration": 5.755,
+        "observedRateHz": 798.4461170268098,
+        "flightsDetail": [
+          {
+            "startSample": 322,
+            "endSample": 699,
+            "airtimeSeconds": 0.47125,
+            "riseCm": 27.2321384765625,
+            "verticalLaunchMps": 2.31148125,
+            "landingPeakG": 8.68852445865398
+          },
+          {
+            "startSample": 1364,
+            "endSample": 1782,
+            "airtimeSeconds": 0.5225,
+            "riseCm": 33.47739140624999,
+            "verticalLaunchMps": 2.5628625,
+            "landingPeakG": 11.311903487166989
+          },
+          {
+            "startSample": 2491,
+            "endSample": 2917,
+            "airtimeSeconds": 0.5325,
+            "riseCm": 34.771085156249995,
+            "verticalLaunchMps": 2.6119125,
+            "landingPeakG": 24.2889764194527
+          }
+        ],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "airtime",
+      "reference": null,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "captured",
+        "message": "Captured; add an independent reference for validation."
+      },
+      "summary": {
+        "gravityG": 1.1385263899069127,
+        "accelX": 1.9426357211785799,
+        "accelZ": -4.817601795428522,
+        "meanBodyAccelMps2": [
+          1.9426357211785799,
+          5.539976719553583,
+          -4.817601795428522
+        ],
+        "meanGyroRps": [
+          -0.002761109800000171,
+          0.005616467342856159,
+          -0.03409499364285752
+        ],
+        "integratedGyroRad": [
+          -24.578943551050745,
+          -40.15777103238738,
+          -31.690998750714908
+        ],
+        "noiseG": 1.7875777712795533,
+        "gyroBiasMagnitude": 0.03466463650822725,
+        "gyroNoiseRps": 0.13369575003566092,
+        "staticFraction": 0.14678899082568808,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 45.475170488458325,
+        "turns": 10.263610298012482,
+        "peakRPM": 192.6021669804222,
+        "axisCoherence": 88.00785525546355,
+        "rollTurns": 0.04100039926749535,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 3,
+        "riseCm": 117.16895390625001,
+        "airtimeS": 0.9775,
+        "verticalLaunchMps": 4.7946375,
+        "peakG": 46.64841356662241,
+        "edgePeakG": 25.17740644463249,
+        "orientationDriftDeg": 132.32282137933223,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 6104,
+        "nominalDuration": 7.63,
+        "observedRateHz": 798.963337215522,
+        "flightsDetail": [
+          {
+            "startSample": 523,
+            "endSample": 1311,
+            "airtimeSeconds": 0.985,
+            "riseCm": 118.97384062500001,
+            "verticalLaunchMps": 4.831425,
+            "landingPeakG": 46.73392711298556
+          },
+          {
+            "startSample": 2236,
+            "endSample": 3018,
+            "airtimeSeconds": 0.9775,
+            "riseCm": 117.16895390625001,
+            "verticalLaunchMps": 4.7946375,
+            "landingPeakG": 33.227958057797835
+          },
+          {
+            "startSample": 3851,
+            "endSample": 4629,
+            "airtimeSeconds": 0.9725,
+            "riseCm": 115.97336015625001,
+            "verticalLaunchMps": 4.770112500000001,
+            "landingPeakG": 46.347612071159936
+          }
+        ],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "catch",
+      "reference": 3,
+      "circumferenceCm": null,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 3,
+        "reference": 3,
+        "error": 0,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0476279106932804,
+        "accelX": -7.758211919907864,
+        "accelZ": 1.0238232441612287,
+        "meanBodyAccelMps2": [
+          -7.758211919907864,
+          4.760667178779297,
+          1.0238232441612287
+        ],
+        "meanGyroRps": [
+          0.005379457752783051,
+          -0.03493294230479942,
+          -0.03266732492130514
+        ],
+        "integratedGyroRad": [
+          8.605158921589604,
+          0.21679892065196787,
+          7.159966380084973
+        ],
+        "noiseG": 1.187151396240272,
+        "gyroBiasMagnitude": 0.04812902597496179,
+        "gyroNoiseRps": 0.1679631732964756,
+        "staticFraction": 0.09940850982636901,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 28.39016048317053,
+        "turns": 2.9320122965888538,
+        "peakRPM": 91.92205439589696,
+        "axisCoherence": 60.77645448112854,
+        "rollTurns": 0.001548008641617739,
+        "rollCm": null,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 3,
+        "riseCm": 92.5483447265625,
+        "airtimeS": 0.86875,
+        "verticalLaunchMps": 4.26121875,
+        "peakG": 24.395732368581793,
+        "edgePeakG": 11.813923321269042,
+        "orientationDriftDeg": 41.60452742741467,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 5241,
+        "nominalDuration": 6.55125,
+        "observedRateHz": 799.3959915801253,
+        "flightsDetail": [
+          {
+            "startSample": 729,
+            "endSample": 1390,
+            "airtimeSeconds": 0.82625,
+            "riseCm": 83.71474628906252,
+            "verticalLaunchMps": 4.052756250000001,
+            "landingPeakG": 13.394696343067942
+          },
+          {
+            "startSample": 2108,
+            "endSample": 2803,
+            "airtimeSeconds": 0.86875,
+            "riseCm": 92.5483447265625,
+            "verticalLaunchMps": 4.26121875,
+            "landingPeakG": 9.025895606753224
+          },
+          {
+            "startSample": 3551,
+            "endSample": 4249,
+            "airtimeSeconds": 0.8725,
+            "riseCm": 93.34904765625002,
+            "verticalLaunchMps": 4.279612500000001,
+            "landingPeakG": 24.47185389295835
+          }
+        ],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "roll",
+      "reference": 91.44,
+      "circumferenceCm": 35.56,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 95.41907824678668,
+        "reference": 91.44,
+        "error": 3.9790782467866848,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 1.0001103630184933,
+        "accelX": -8.314001082292501,
+        "accelZ": 0.6197941922948877,
+        "meanBodyAccelMps2": [
+          -8.314001082292501,
+          -0.25996527031629035,
+          0.6197941922948877
+        ],
+        "meanGyroRps": [
+          0.02712414925326991,
+          0.04153295104732459,
+          0.03223914488941702
+        ],
+        "integratedGyroRad": [
+          1.465666720449934,
+          17.25606271305015,
+          2.0174794008999983
+        ],
+        "noiseG": 0.1428859947866068,
+        "gyroBiasMagnitude": 0.059161372183325386,
+        "gyroNoiseRps": 0.15421948190391305,
+        "staticFraction": 0.105125,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 0.8925563194865348,
+        "turns": 3.1187096083725763,
+        "peakRPM": 56.36817014818905,
+        "axisCoherence": 88.97641742789112,
+        "rollTurns": 2.683326159920885,
+        "rollCm": 95.41907824678668,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.8291795927105896,
+        "edgePeakG": 0.27482321927787845,
+        "orientationDriftDeg": 130.22785591431452,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 8000,
+        "nominalDuration": 10,
+        "observedRateHz": 797.7026164650551,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    },
+    {
+      "id": "lift",
+      "reference": 91.44,
+      "circumferenceCm": 35.56,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 90.91803878019282,
+        "reference": 91.44,
+        "error": -0.5219612198071815,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 0.9972960637131636,
+        "accelX": 0.718322175131783,
+        "accelZ": 0.1912903902170492,
+        "meanBodyAccelMps2": [
+          0.718322175131783,
+          9.668623857491905,
+          0.1912903902170492
+        ],
+        "meanGyroRps": [
+          -0.00906732017054238,
+          0.014321032770714575,
+          0.07241607267183355
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.028232496218905473,
+        "gyroBiasMagnitude": 0.07437335447529096,
+        "gyroNoiseRps": 0.13317785237762453,
+        "staticFraction": 0.9675,
+        "redConfidence": 0,
+        "blueConfidence": 100,
+        "tiltDeg": 81.55388867158237,
+        "turns": 0,
+        "peakRPM": 9.298011420369592,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": 0,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.0996573811821946,
+        "edgePeakG": 0.049592634641209596,
+        "orientationDriftDeg": 18.995043628181328,
+        "displacementCm": 90.91803878019282,
+        "peakTranslationMps": 0.3261956757033947,
+        "sampleCount": 4800,
+        "nominalDuration": 6,
+        "observedRateHz": 800.4802881740973,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 90.91803878019282,
+          "peakMps": 0.3261956757033947,
+          "terminalDriftMps": 0.20587722307885314,
+          "vectorM": [
+            0.1983934453649442,
+            0.8698054005863478,
+            -0.17517871877232802
+          ]
+        }
+      }
+    },
+    {
+      "id": "slide",
+      "reference": 30.5,
+      "circumferenceCm": 35.56,
+      "complete": true,
+      "evaluation": {
+        "state": "reference-match",
+        "actual": 30.439720072622535,
+        "reference": 30.5,
+        "error": -0.060279927377465015,
+        "message": "Matches this reference within the test tolerance."
+      },
+      "summary": {
+        "gravityG": 0.9986286893415649,
+        "accelX": 0.6674517931434423,
+        "accelZ": -0.5678619705988767,
+        "meanBodyAccelMps2": [
+          0.6674517931434423,
+          9.764082754447639,
+          -0.5678619705988767
+        ],
+        "meanGyroRps": [
+          -0.015524148659285817,
+          0.058685908150782805,
+          0.02839848976547543
+        ],
+        "integratedGyroRad": [
+          0,
+          0,
+          0
+        ],
+        "noiseG": 0.02166655738213678,
+        "gyroBiasMagnitude": 0.06701872296632885,
+        "gyroNoiseRps": 0.09737345870122695,
+        "staticFraction": 0.8279166666666666,
+        "redConfidence": 0,
+        "blueConfidence": 100,
+        "tiltDeg": 86.39726626997258,
+        "turns": 0,
+        "peakRPM": 7.218557415325634,
+        "axisCoherence": null,
+        "rollTurns": 0,
+        "rollCm": 0,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 1.1090916327697031,
+        "edgePeakG": 0.18942628468449718,
+        "orientationDriftDeg": 41.65752271081124,
+        "displacementCm": 30.439720072622535,
+        "peakTranslationMps": 0.29082118394080403,
+        "sampleCount": 4800,
+        "nominalDuration": 6,
+        "observedRateHz": 798.3102433179139,
+        "flightsDetail": [],
+        "translation": {
+          "valid": true,
+          "reason": "Short rest-to-rest estimate, drift corrected",
+          "displacementCm": 30.439720072622535,
+          "peakMps": 0.29082118394080403,
+          "terminalDriftMps": 0.3006546611555401,
+          "vectorM": [
+            0.2538751767868343,
+            0.017128258703579275,
+            0.16706786996666598
+          ]
+        }
+      }
+    },
+    {
+      "id": "discovery",
+      "reference": null,
+      "circumferenceCm": 35.56,
+      "complete": true,
+      "evaluation": {
+        "state": "captured",
+        "message": "Captured; add an independent reference for validation."
+      },
+      "summary": {
+        "gravityG": 1.3227962037263914,
+        "accelX": -6.63606095775288,
+        "accelZ": 5.99268802229382,
+        "meanBodyAccelMps2": [
+          -6.63606095775288,
+          2.7698441000156127,
+          5.99268802229382
+        ],
+        "meanGyroRps": [
+          0.009498354977893265,
+          -0.07206834341066361,
+          0.006081006174251837
+        ],
+        "integratedGyroRad": [
+          -7.880036937864995,
+          -7.347823494421011,
+          3.2630294707100194
+        ],
+        "noiseG": 0.7865645946006857,
+        "gyroBiasMagnitude": 0.0729454831044027,
+        "gyroNoiseRps": 0.16954066497356654,
+        "staticFraction": 0.08064177852348993,
+        "redConfidence": 0,
+        "blueConfidence": 0,
+        "tiltDeg": 16.178663093922207,
+        "turns": 4.344959153159154,
+        "peakRPM": 101.13191832881381,
+        "axisCoherence": 41.236238281030666,
+        "rollTurns": 0.015499338208093013,
+        "rollCm": 0.5511564666797876,
+        "redTaps": 0,
+        "blueTaps": 0,
+        "grooveTaps": 0,
+        "doubleTaps": 0,
+        "shakes": 0,
+        "flights": 0,
+        "riseCm": null,
+        "airtimeS": null,
+        "verticalLaunchMps": null,
+        "peakG": 5.316952216165906,
+        "edgePeakG": 0.22907308517954938,
+        "orientationDriftDeg": 76.29836679972516,
+        "displacementCm": null,
+        "peakTranslationMps": null,
+        "sampleCount": 9536,
+        "nominalDuration": 11.92,
+        "observedRateHz": 801.4590319629539,
+        "flightsDetail": [],
+        "translation": {
+          "valid": false,
+          "reason": "Start and end must be still"
+        }
+      }
+    }
+  ]
+}

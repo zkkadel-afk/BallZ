@@ -1,0 +1,395 @@
+/* Putt Club: course-first clubhouse and contextual shot cockpit.
+   Scoped to golf; existing regional palettes and 3D scenery stay intact. */
+#golf .golf-header{margin-bottom:14px}
+#golf .golf-header .golf-kicker{display:none}
+#golf .golf-header h1{font-size:clamp(2.25rem,4.2vw,3.65rem);line-height:1.04}
+#golf .golf-header p:not(.golf-kicker){margin-top:5px}
+#golf #golfCourses{margin-bottom:12px}
+#golf #golfCourses button{height:clamp(82px,8.3vw,118px);border-radius:12px;padding:12px}
+#golf #golfCourses button[aria-pressed=true]{box-shadow:0 0 0 1px var(--world-accent)}
+#golf #golfCourses button[aria-pressed=true]::after{width:8px;height:8px;box-shadow:none}
+#golf #golfLobby .golf-setup{background:var(--world-panel,#102b24f2);border-color:var(--world-line);gap:10px}
+#golf #golfLobby .golf-setup h2{font-size:25px;margin:0}
+#golf #golfLobby .golf-setup #golfSetupIntro{margin:0 0 2px;color:#e0ebe2;font-size:14px}
+#golf #golfLength[hidden]{display:none!important}
+#golf label[for=golfLength]{display:none}
+#golf .putt-round-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#golf .putt-round-choices button{min-width:0;display:flex;align-items:flex-start;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;min-height:54px;border-radius:10px;background:#ffffff0b;border:1px solid #ffffff29;color:#f4f8f4;font-size:15px;font-weight:750;box-shadow:none}
+#golf .putt-round-choices button small{font-size:11px;font-weight:550;color:#adc8bc}
+#golf .putt-round-choices button[aria-pressed=true]{border-color:var(--world-accent);box-shadow:inset 0 0 0 1px var(--world-accent);background:#ffffff13}
+#golf .putt-round-choices button[aria-pressed=true] small{color:var(--world-accent)}
+#golf #golfLobby .golf-setup :is(#golfStartBall,#golfStartDemo,#golfConnect){width:100%;font-weight:850;min-height:49px;font-size:16px;border-radius:10px}
+#golf #golfLobby .golf-setup #golfConnection{font-size:12px;margin:0;line-height:1.4;color:#b8cfc3}
+#golf #golfLobby .golf-best{font-size:13px;border-top:1px solid #c0e2c128;padding-top:10px;margin:0;color:#d4e8df}
+#golf .putt-options,#golf .putt-how{border-top:1px solid #d4e7d124;padding:9px 0 0;min-width:0}
+#golf .putt-options summary,#golf .putt-how summary{cursor:pointer;color:#d4e8df;font-weight:650;font-size:13px}
+#golf .putt-options[open] summary,#golf .putt-how[open] summary{margin-bottom:8px}
+#golf .putt-options .widePlay{font-size:13px;margin:10px 0 0}
+#golf .putt-how .golf-instructions{padding-top:0;border:none}
+#golf #golfLobby .golf-cover-caption{border-left:0;padding:28px 28px 30px;background:linear-gradient(0deg,#0a1e18eb,transparent)}
+#golf #golfLobby .golf-cover-caption strong{font-size:clamp(2rem,4vw,3.5rem)}
+#golf #golfLobby .golf-cover-caption small{max-width:35rem;line-height:1.35;font-size:15px}
+@media(min-width:800px){
+ #golf #golfLobby{min-height:clamp(430px,calc(100dvh - 365px),560px)}
+ #golf #golfLobby .golf-setup{width:clamp(320px,30vw,382px);margin:18px 18px 18px auto;padding:20px}
+ #golf #golfLobby .golf-cover-caption{max-width:calc(100% - clamp(350px,33vw,420px))}
+}
+@media(max-width:799px){
+ #golf #golfLobby .golf-setup{padding:16px}
+ #golf #golfLobby .golf-cover-caption{background:var(--world-panel);padding:12px 16px}
+ #golf #golfLobby .golf-cover-caption strong{font-size:1.9rem}
+ #golf #golfLobby .golf-cover-caption small{font-size:13px}
+ #golf #golfCourses button{height:87px}
+}
+/* The shot dock switches between aim, locked power and recovery states. */
+#golfPlay .putt-mode{align-self:center;width:max-content;max-width:100%;padding:5px 10px;background:#102321de;border:1px solid #dbe8d43b;color:#ecf3e9;font-size:11px;letter-spacing:.02em;line-height:1.2;font-weight:750;border-radius:99px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px #0002}
+#golfPlay .putt-mode::before{content:'';width:8px;height:8px;border-radius:50%;background:#adc5d2}
+#golfPlay .putt-mode[data-mode=ball]{border-color:#a9f27c86;color:#d7ffd1}
+#golfPlay .putt-mode[data-mode=ball]::before{background:#a9f27c}
+#golfPlay .putt-mode[data-mode=lost]{border-color:#ffb66b;color:#ffe6bc}
+#golfPlay .putt-mode[data-mode=lost]::before{background:#ffb66b}
+#golfPlay .putt-mode[hidden]{display:none}
+#golfPlay .golf-bottom{gap:6px}
+#golfPlay .golf-command{background:var(--world-panel);border:1px solid var(--world-line);grid-template-columns:minmax(176px,1fr) minmax(160px,1.15fr) max-content;gap:4px 16px;padding:13px 16px;border-radius:15px}
+#golfPlay .putt-phase-hint{display:none}
+#golfPlay #golfPrompt{font-size:clamp(19px,2vw,27px);font-weight:840}
+#golfPlay #golfInstruction{font-size:14px;line-height:1.35;max-width:38ch}
+#golfPlay .golf-dial label{color:#c7dbcf;font-size:13px}
+#golfPlay #golfPowerVal{font-size:clamp(24px,3vw,32px);font-variant-numeric:tabular-nums;color:#fff;letter-spacing:-.06em}
+#golfPlay #golfAimVal{font-variant-numeric:tabular-nums}
+#golfPlay .golf-dial input[type=range]{height:11px;border-radius:7px;margin:12px 0 7px}
+#golfPlay #golfPowerControls input[type=range]{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(5% - 1px),#10231eaa calc(5% - 1px),#10231eaa 5%),linear-gradient(90deg,var(--world-accent) 0 var(--putt-power,50%),#40584e var(--putt-power,50%) 100%)}
+#golfPlay #golfAim{background:linear-gradient(90deg,#657f75 0 var(--putt-angle,50%),#40584e var(--putt-angle,50%) 100%)}
+#golfPlay .golf-dial input[type=range]::-webkit-slider-thumb{height:25px;width:18px;border-radius:6px;background:#f8fff5;border:2px solid #172c22;box-shadow:0 0 0 1px #efffdb}
+#golfPlay .golf-dial input[type=range]::-moz-range-thumb{height:23px;width:16px;border-radius:6px;background:#f8fff5}
+#golfPlay .golf-control-actions button{font-weight:800;min-height:48px}
+#golfPlay #golfBlue{min-width:98px}
+#golfPlay[data-phase=rolling]:not([data-paused=true]) .golf-command{border-radius:99px;width:max-content;min-width:0;max-width:100%;padding:8px 15px;background:#10261bd6}
+#golfPlay[data-phase=rolling]:not([data-paused=true]) .golf-command h2{font-size:15px}
+#golfPlay[data-phase=rolling]:not([data-paused=true]) .golf-hud-side #golfCamera{display:none}
+#golfPlay[data-phase=rolling]:not([data-paused=true]) .golf-shot-beacon{display:none}
+#golfPlay #golfHoleResult{background:linear-gradient(0deg,#0c211aee,#0d251a64 72%);padding:22px;justify-content:safe center;overflow:auto}
+#golfPlay #golfHoleResult[data-medal=ace]{background:radial-gradient(ellipse at center,#4c3916ed,#12201791 72%)}
+#golfPlay #golfHoleResult[data-medal=ace] h2{color:#ffdf82;text-shadow:0 3px 24px #ffcf4277}
+#golfPlay #golfHoleResult[data-medal=eagle] h2{color:#9df1ea}
+#golfPlay #golfHoleResult .putt-retry-btn{background:#0d2721e8;color:#f1f7ec;border:1px solid #ffffff5c;font-size:15px}
+.putt-spark{position:absolute;top:45%;left:50%;width:5px;height:10px;pointer-events:none;animation:putt-scatter .9s ease-out forwards}
+@keyframes putt-scatter{from{transform:scale(.25)}to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+#golf .putt-round-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:18px 0}
+#golf .putt-round-stats>div{display:grid;gap:4px;padding:10px 4px;border:1px solid #d7e8cf24;border-radius:10px;background:#111e1b80}
+#golf .putt-round-stats small{font-size:12px;color:#bfd5c7}
+#golf .putt-round-stats strong{font-size:25px;font-variant-numeric:tabular-nums}
+#golf .putt-summary-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+#golf #golfScorecard [data-score=ace] strong{color:#ffda79}
+#golf #golfScorecard [data-score=under] strong{color:#b6f5a0}
+#golf #golfScorecard [data-score=over] strong{color:#ffbaa1}
+@media(max-width:650px) and (orientation:portrait){
+ #golfPlay .golf-command{grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;padding:9px 12px}
+ #golfPlay #golfPrompt{font-size:20px}
+ #golfPlay #golfInstruction{font-size:12px;max-width:none}
+ #golfPlay #golfPowerVal{font-size:25px}
+ #golfPlay .golf-control-actions button{min-height:44px;padding:9px 12px}
+ #golfPlay .putt-mode{font-size:10px;padding:4px 9px}
+ #golf .putt-round-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #golfPlay .golf-command{grid-template-columns:minmax(125px,1fr) minmax(115px,1fr) max-content;padding:7px 10px;gap:2px 10px}
+ #golfPlay #golfPrompt{font-size:17px}
+ #golfPlay #golfInstruction{font-size:12px}
+ #golfPlay .golf-control-actions button{min-height:39px;font-size:13px;padding:7px 9px}
+ #golfPlay #golfBlue{min-width:77px}
+ #golfPlay .putt-mode{font-size:10px;padding:3px 7px}
+ #golfPlay .golf-bottom{gap:3px}
+}
+@media(min-width:1500px) and (min-height:800px){
+ #golfPlay .golf-command{padding:15px 22px;gap:4px 20px}
+ #golfPlay #golfPrompt{font-size:30px}
+ #golfPlay #golfInstruction{font-size:18px}
+ #golfPlay .golf-control-actions button{font-size:20px;min-height:56px}
+ #golfPlay .putt-mode{font-size:14px;padding:6px 12px}
+}
+@media(prefers-reduced-motion:reduce){#golfPlay #golfHoleResult{animation:none}.putt-spark{display:none}}
+
+#golf #golfSetupIntro:empty{display:none}
+#golf #golfLobby .golf-setup .putt-round-choices{margin-top:1px}
+
+/* A disconnected or backgrounded round must be resumable even at a completed hole. */
+#golfPlay[data-phase=hole][data-paused=true] .golf-bottom{display:flex;z-index:20}
+#golfPlay[data-phase=hole][data-paused=true] .golf-command{display:flex;flex-direction:column;max-width:420px}
+
+/* A quiet finale treatment; only the existing result panel changes. */
+#golfPlay #golfHoleResult[data-finale=true]{border-color:#d6b56b}
+#golfPlay #golfHoleResult[data-finale=true]>span{color:#f0d28f}
+
+/* The ball drops before the result appears. Let the green remain visible
+   behind a smaller, bottom-centered card instead of a full-screen curtain. */
+#golfPlay #golfHoleResult:not([hidden]){
+ inset:auto 0 max(14px,env(safe-area-inset-bottom));margin:0 auto;
+ width:min(480px,calc(100% - 24px));max-height:calc(100% - 30px);
+ padding:16px 20px;gap:7px;border:1px solid var(--world-line);
+ border-radius:17px;background:var(--world-panel,#10291fef);
+ box-shadow:0 8px 26px #061a16a0;backdrop-filter:blur(10px);
+ animation:putt-result-reveal .24s .40s both;
+}
+#golfPlay #golfHoleResult[data-medal=ace]:not([hidden]){background:linear-gradient(135deg,#4a3d22f5,#172c23f5);border-color:#d5b65e}
+#golfPlay #golfHoleResult[data-finale=true]:not([hidden]){border-color:#d6b56b}
+#golfPlay #golfHoleResult h2{font-size:clamp(2rem,5vw,3.2rem);line-height:1.06;text-shadow:none}
+#golfPlay #golfHoleResult p{font-size:15px;margin:0 0 3px;text-shadow:none}
+#golfPlay #golfHoleResult>span{font-size:12px;letter-spacing:.07em;text-shadow:none}
+#golfPlay #golfHoleResult button{min-height:44px;width:100%;font-size:16px}
+#golfPlay #golfHoleResult .putt-retry-btn{font-size:14px;min-height:40px}
+#golfPlay #golfHoleResult .putt-spark{animation-delay:.40s;opacity:0}
+@keyframes putt-result-reveal{from{opacity:0;visibility:hidden;transform:translateY(8px)}to{opacity:1;visibility:visible;transform:translateY(0)}}
+/* State-specific action colors stay true to Ball2; avoid color-only labels. */
+#golfPlay[data-physical=true] #golfBlue::before,#golfPlay[data-physical=true] #golfRed::before{
+ content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;
+ background:#388aff;box-shadow:0 0 0 1px #ffffff94;vertical-align:0;
+}
+#golfPlay[data-physical=true] #golfRed::before{background:#fa625b}
+#golfPlay #golfHoleResult .putt-spark{animation-name:putt-scatter-clean}
+@keyframes putt-scatter-clean{from{opacity:1;transform:scale(.25)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(260deg)}}
+@media(max-height:520px) and (orientation:landscape){
+ #golfPlay #golfHoleResult:not([hidden]){left:auto;right:12px;bottom:12px;width:min(340px,42vw);padding:10px 13px;gap:4px}
+ #golfPlay #golfHoleResult h2{font-size:27px}
+ #golfPlay #golfHoleResult button{min-height:36px;font-size:14px;padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){#golfPlay #golfHoleResult:not([hidden]){animation:none}}
+
+/* Extra practice and passport features only appear when relevant. */
+#golf .putt-passport{border-top:1px solid #d4e7d124;padding:9px 0 0;min-width:0}
+#golf .putt-passport[hidden]{display:none}
+#golf .putt-passport summary{cursor:pointer;color:#d4e8df;font-size:14px;font-weight:700}
+#golf .putt-passport p{font-size:13px;line-height:1.4;margin:9px 0;color:#bdd5c7}
+#golf .putt-passport-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#golf .putt-passport-grid button{display:grid;gap:3px;place-items:center;min-width:0;min-height:45px;padding:6px 1px;border:1px solid #d4e7d138;background:#ffffff0a;color:#eef6ec;border-radius:9px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+#golf .putt-passport-grid button small{font-size:11px;color:#bad5c2;font-weight:600}
+#golf .putt-passport-grid button[data-score=played]{border-color:#9dd98891;background:#abdc8e13}
+#golf .putt-passport-grid button[data-score=ace]{border-color:#e9c76c;background:#e5b85c20;color:#ffe299}
+#golf .putt-passport-grid button[data-score=ace] small{color:#ffe299}
+#golf .putt-passport-grid button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#golfPlay .putt-compare-btn{grid-column:1/-1;grid-row:4;justify-self:end;min-height:38px;font-size:14px;padding:6px 12px;background:#173c37;border-color:#8fd4ed88;color:#d5f1ff}
+#golfPlay .putt-compare-btn[hidden]{display:none}
+#golfPlay[data-comparing=true] #golfInstruction{color:#b8e6ff}
+#golfPlay .golf-shot-beacon{background:conic-gradient(#d4ff8a var(--charge),#34554ccc 0);padding:4px}
+#golfPlay .golf-beacon-core strong{font-size:clamp(15px,2.25vw,26px)}
+#golfPlay .golf-beacon-core span{font-size:9px;margin-top:2px;letter-spacing:.06em}
+@media(max-width:570px){#golfPlay .golf-beacon-core span{display:none}}
+@media(max-height:520px) and (orientation:landscape){#golfPlay .putt-compare-btn{min-height:30px;font-size:12px;padding:5px 9px}}
+
+#golfPlay[data-intro=true][data-physical=false] #golfInstruction::after {content:' · Tap to skip';font-size:.88em;opacity:.82}
+
+@media(max-width:650px) and (orientation:portrait){#golfPlay .putt-compare-btn{grid-row:6}}
+
+/* Couch-distance cockpit: use the existing dock, no permanent new panels. */
+#golfPlay .golf-visibility-marker{position:absolute;z-index:2;width:34px;height:34px;transform:translate(-50%,-50%);border:2px dashed #f7ffe8;border-radius:50%;box-shadow:0 0 0 2px #142615b8,0 0 16px #f7ffe85e;pointer-events:none}
+#golfPlay .golf-visibility-marker[hidden]{display:none}
+#golfPlay #golfPrompt{font-size:clamp(22px,2.25vw,32px);letter-spacing:-.035em}
+#golfPlay #golfInstruction{font-size:clamp(15px,1.35vw,18px);line-height:1.22;max-width:35ch}
+#golfPlay .golf-control-actions button{font-size:clamp(16px,1.5vw,19px);min-height:50px;padding-inline:12px}
+#golfPlay #golfPowerVal{font-size:clamp(30px,3.4vw,43px);line-height:1.05}
+#golfPlay #golfPowerHint{font-size:14px;font-weight:700;line-height:1.18;color:#e1efdb}
+#golfPlay #golfPowerTarget{width:3px;height:26px;background:#fff7c5;box-shadow:0 0 0 1px #0d291b,0 0 5px #fff7c57a}
+#golfPlay .golf-beacon-core strong{font-size:clamp(19px,2.6vw,32px)}
+#golfPlay .golf-beacon-core span{font-size:10px}
+#golfPlay[data-physical=true] #golfBlue::before,#golfPlay[data-physical=true] #golfRed::before{width:13px;height:13px}
+#golfPlay[data-shot-pulse=lock] #golfBlue{outline:2px solid #f0ffcd;outline-offset:3px}
+#golfPlay[data-shot-pulse=back] #golfBlue{outline:2px solid #f4ada6;outline-offset:2px}
+#golfPlay[data-shot-pulse=putt] .golf-command{border-color:#d5ff91;box-shadow:0 0 0 2px #c8ff6455,0 6px 22px #0007}
+#golfPlay[data-phase=rolling] #golfPrompt{font-size:17px}
+@media(max-width:650px) and (orientation:portrait){
+ #golfPlay #golfPrompt{font-size:21px}
+ #golfPlay #golfInstruction{font-size:13px;max-width:none}
+ #golfPlay #golfPowerVal{font-size:27px}
+ #golfPlay #golfPowerHint{font-size:12px}
+ #golfPlay .golf-control-actions button{font-size:15px;min-height:44px;padding:8px 10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #golfPlay #golfPrompt{font-size:18px}
+ #golfPlay #golfInstruction{font-size:12px}
+ #golfPlay #golfPowerVal{font-size:24px}
+ #golfPlay #golfPowerHint{font-size:11px}
+ #golfPlay .golf-control-actions button{font-size:13px;min-height:39px;padding:7px 8px}
+}
+
+#golfPlay #golfRed[hidden]{display:none}
+
+/* Clover Hills eyes-up input: the field is the primary strength gauge.
+   Readouts remain available for physically cramped and fallback layouts. */
+#golfPlay[data-eyes-up=true][data-renderer=world] #golfPowerVal{font-size:clamp(19px,2.1vw,27px);color:#b8e8f2;letter-spacing:-.03em}
+#golfPlay[data-eyes-up=true][data-renderer=world] #golfAimVal{font-size:13px;color:#c4d5c9}
+#golfPlay[data-eyes-up=true] .golf-shot-beacon{
+ background:conic-gradient(#82e2ff var(--charge),#34554ccc 0);
+}
+#golfPlay[data-eyes-up=true] .golf-beacon-core strong{font-size:clamp(15px,2.1vw,27px);letter-spacing:-.04em}
+#golfPlay[data-eyes-up=true][data-phase=power] #golfBlue{
+ border-color:#88dafa;box-shadow:inset 0 0 0 1px #88dafa40;
+}
+#golfPlay[data-eyes-up=true][data-shot-pulse=lock] #golfBlue{
+ outline-color:#a2eaff
+}
+#golfPlay[data-eyes-up=true][data-phase=power] #golfPrompt{color:#caeffa}
+
+
+/* A true, compact 18-hole card: useful at couch distance without asking the
+   player to navigate a new screen. Partial rounds only total played holes. */
+#golf #golfFinish[data-clubcard=true]{max-width:1060px;padding:clamp(13px,2.4vw,26px);margin:16px auto}
+#golf #golfFinish[data-clubcard=true] .golf-kicker{margin:0}
+#golf #golfFinish[data-clubcard=true] h2{font-size:clamp(1.9rem,3.4vw,2.6rem);line-height:1.08;margin:7px 0 5px}
+#golf #golfFinish[data-clubcard=true]>strong{font-size:clamp(1.9rem,4vw,2.9rem);line-height:1.08}
+#golf #golfFinish[data-clubcard=true] #golfFinishDetail{margin:8px 0}
+#golf #golfFinish[data-clubcard=true] .putt-round-stats{margin:12px 0;gap:8px}
+#golf #golfFinish[data-clubcard=true] .putt-round-stats>div{padding:6px 4px;gap:2px}
+#golf #golfFinish[data-clubcard=true] .golf-finish-actions{margin-top:14px}
+#golf #golfScorecard[data-clubcard=true]{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-top:0;margin:16px 0 0}
+#golf #golfScorecard[data-clubcard=true] .putt-nine-card{min-width:0;border:1px solid #b8cca64a;border-radius:12px;overflow:hidden;background:#10221b80}
+#golf .putt-nine-card h3{font-size:18px;letter-spacing:.01em;margin:0;padding:9px 14px;background:#bdd19e14;color:#e9f2da;text-align:left}
+#golf .putt-nine-card table{width:100%;border-collapse:collapse;font-size:clamp(13px,1.2vw,16px);font-variant-numeric:tabular-nums}
+#golf .putt-nine-card th,#golf .putt-nine-card td{padding:6px 8px;border-bottom:1px solid #deedca13;text-align:right;white-space:nowrap}
+#golf .putt-nine-card thead th{color:#b2cbb7;font-size:.83em;font-weight:650}
+#golf .putt-nine-card th:first-child{text-align:left;padding-left:13px;white-space:normal}
+#golf .putt-nine-card tbody th{font-weight:550}
+#golf .putt-nine-card tbody th small{display:inline-block;color:#b5c5b2;min-width:2em;font-size:.8em;vertical-align:1px}
+#golf .putt-nine-card tbody th span{color:#f1f6ea}
+#golf .putt-nine-card td:last-child{padding-right:13px}
+#golf .putt-nine-card td strong{font-weight:800}
+#golf .putt-nine-card tfoot{background:#d9e7ad15;color:#e9efce;font-weight:700}
+#golf .putt-nine-card tfoot th,#golf .putt-nine-card tfoot td{border-bottom:0;padding-block:8px}
+@media(max-width:760px){#golf #golfScorecard[data-clubcard=true]{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:380px){#golf .putt-nine-card th,#golf .putt-nine-card td{padding:8px 5px}#golf .putt-nine-card th:first-child{padding-left:7px}#golf .putt-nine-card td:last-child{padding-right:7px}}
+
+/* World Tour — one refined on-course HUD, five materials. */
+#golfPlay .golf-hole-tag{
+ border-left-width:3px;border-radius:12px;
+ background:linear-gradient(120deg,var(--world-panel),color-mix(in srgb,var(--world-ink) 88%,#080f17))!important;
+ box-shadow:0 5px 22px #08131a42,inset 0 1px #ffffff14
+}
+#golfPlay #golfHole{font-size:clamp(12px,1.03vw,16px);letter-spacing:0;text-transform:none;color:#f5f6e9b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#golfPlay #golfName{font-weight:850;line-height:1.10}
+#golfPlay .golf-hole-par{font-weight:700}
+#golfPlay .golf-score{background:var(--world-panel);border:1px solid var(--world-line);box-shadow:0 4px 18px #080e1835}
+#golfPlay .golf-score strong{font-variant-numeric:tabular-nums}
+#golfPlay .golf-hud-btn{font-size:13px}
+#golfPlay .golf-hud-btn:focus-visible,#golfPlay .golf-command button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#golfPlay .golf-command{background:linear-gradient(120deg,var(--world-panel),color-mix(in srgb,var(--world-ink) 92%,black));backdrop-filter:blur(8px)}
+#golfPlay[data-intro=true]:not([data-paused=true]) .golf-vignette{background:linear-gradient(180deg,#06171d65,transparent 27%,transparent 80%,#08181e50)}
+#golfPlay[data-phase=rolling]:not([data-paused=true]) .golf-hud-side{opacity:.80}
+#golfPlay[data-phase=power] #golfPrompt{color:#d1f4ff}
+#golfPlay[data-world=lagoon]{--world-accent:#99efe0}
+#golfPlay[data-world=desert]{--world-accent:#f6d095}
+#golfPlay[data-world=sunset]{--world-accent:#ffd3b4}
+#golfPlay[data-world=night]{--world-accent:#99e9ff;--world-panel:#102437f5;--world-line:#9cc5f064}
+@media(max-width:650px) and (orientation:portrait){
+ #golfPlay #golfHole{font-size:11px;letter-spacing:-.015em;max-width:100%}
+ #golfPlay .golf-hole-tag{padding:6px 8px;gap:1px 6px}
+ #golfPlay .golf-hole-tag .golf-hole-par{padding-left:6px}
+ #golfPlay .golf-hud-btn{font-size:12px}
+}
+@media(min-width:1500px) and (min-height:800px){
+ #golfPlay #golfHole{font-size:16px}
+ #golfPlay .golf-hud-btn{font-size:17px;min-height:48px}
+}
+
+/* Round progress always represents hole numbers. Score color supplements
+   the exact accessible label, not the only indicator of a completed hole. */
+#golfPlay .golf-tour-progress span.done{border:1px solid #d0ddca75;background:#132b27b8;color:#edf6e9;box-shadow:inset 0 -3px #c5d6cd}
+#golfPlay .golf-tour-progress span[data-score=under]{color:#dcffd0;box-shadow:inset 0 -3px #a3de83;border-color:#a3de836d}
+#golfPlay .golf-tour-progress span[data-score=ace]{color:#fff0ab;box-shadow:inset 0 -3px #fbd76a;border-color:#fbd76a8a}
+#golfPlay .golf-tour-progress span[data-score=over]{color:#ffe5ce;box-shadow:inset 0 -3px #e4a576;border-color:#e4a57683}
+#golfPlay .golf-tour-progress span.current{font-weight:850;box-shadow:0 0 0 2px var(--world-line)}
+/* A distinct success card, while keeping the cup visible in the background. */
+#golfPlay #golfHoleResult:not([hidden]){width:min(510px,calc(100% - 24px));padding:19px 22px 17px;border-top:3px solid var(--world-accent);gap:8px}
+#golfPlay #golfHoleResult[data-medal=ace]:not([hidden]){border-top-color:#ffdb74}
+#golfPlay #golfHoleResult>span{color:#d4e7df;font-size:clamp(12px,1.2vw,16px);letter-spacing:.015em;line-height:1.32}
+#golfPlay #golfHoleResult p{font-size:clamp(15px,1.35vw,19px)}
+#golfPlay #golfHoleResult #golfNext{min-height:51px;white-space:normal;line-height:1.2}
+#golfPlay[data-physical=true] #golfHoleResult #golfNext::before{content:'';display:inline-block;width:12px;height:12px;border:1px solid #fff;border-radius:50%;background:#368cff;margin-right:7px;vertical-align:0}
+@media(max-height:520px) and (orientation:landscape){
+ #golfPlay #golfHoleResult:not([hidden]){width:min(345px,43vw);padding:9px 12px;gap:4px}
+ #golfPlay #golfHoleResult #golfNext{min-height:40px}
+}
+
+/* Restorable rounds: one compact action, no interruption to game setup. */
+#golf #golfLobby #golfResumeRound{width:100%;min-height:60px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;white-space:normal;text-align:left;padding:12px 15px;border-radius:12px;background:var(--world-accent,#b8ef81);color:#102512;font-weight:850;font-size:17px;line-height:1.2;border:1px solid #ffffff45}
+#golf #golfLobby #golfResumeRound small{font-size:12px;font-weight:600;opacity:.8}
+#golf #golfLobby #golfResumeRound:disabled{background:#ffffff12;color:#d4e8df;opacity:.95;box-shadow:none}
+#golf #golfLobby :is(#golfResumeRound,#golfSavedNotice)[hidden]{display:none!important}
+#golf #golfSavedNotice{font-size:11px;line-height:1.35;color:#bacdc2;margin:0}
+
+/* Inspection is a frozen, uncluttered course view, not another shot phase. */
+#golfPlay[data-inspect=true] .golf-command{display:flex;flex-direction:column;width:max-content;max-width:100%;text-align:center;padding:12px 20px}
+#golfPlay[data-inspect=true] .golf-command :is(.golf-dial,.golf-control-actions,.golf-physical-hint,.golf-status,.putt-phase-hint,.putt-compare-btn,#golfStep){display:none}
+#golfPlay[data-inspect=true] .golf-hud-side #golfCamera{display:inline-flex}
+/* When recovery is available, there is one primary action. */
+body[data-bz-game-menu=golf] #golf #golfLobby[data-recovery=ready] :is(#golfStartBall,#golfStartDemo):not([hidden]){
+ background:#ffffff0b;color:#edf5f1;border:1px solid #ffffff30;box-shadow:none;
+}
+
+/* A quiet suggestion inside the existing, folded course passport only. */
+#golf .putt-passport-grid button[data-suggested=true]{border-color:var(--world-accent,#c5fb91);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--world-accent,#c5fb91) 40%,transparent)}
+#golf .putt-passport-grid button small{max-width:100%;overflow-wrap:anywhere}
+
+/* One room preference in the Putt setup; only Practice displays its input hint. */
+#golf .putt-space-wrap{min-width:0}
+#golf .putt-play-space{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:1px 0}
+#golf .putt-play-space label{color:#dfe9e2;font-size:14px;font-weight:700;margin:0;white-space:nowrap}
+#golf .putt-play-space select{display:block;width:min(58%,200px);min-height:40px;margin:0;padding:8px 34px 8px 12px;border:1px solid #a0b69b55;border-radius:8px;background-color:#20352c;color:#f1f8ef;font-size:15px;font-weight:750}
+#golf .putt-play-space select:focus-visible{outline:2px solid #d4ff7e;outline-offset:2px}
+#golf .putt-space-note{color:#bdd0c0;font-size:13px;line-height:1.35;margin:4px 0 2px}
+#golf .putt-roll-test{width:100%;margin-top:6px;min-height:42px}
+#golf .golf-roll-panel[data-space-input] :is(.golf-roll-visual,.golf-meter,label){display:none!important}
+#golf .golf-roll-panel[data-space-input]{display:grid;gap:5px;padding:0;background:none;border:0}
+#golf .golf-roll-panel[data-space-input][hidden]{display:none!important}
+#golf .golf-roll-panel[data-space-input] strong{font-size:16px}
+#golf .golf-roll-panel[data-space-input] p{font-size:14px;margin:0}
+
+#golf .putt-space-wrap .golf-roll-opt{margin:6px 0 0;padding:8px 10px;gap:8px;min-width:0;border-radius:8px;font-size:14px}
+#golf .putt-space-wrap .golf-roll-opt[hidden]{display:none!important}
+#golf .putt-space-wrap .golf-roll-opt small{font-size:12px;line-height:1.3}
+
+/* V81: reserve the full-stage moment for an ace, never bogeys or routine
+   finishes. Keep the familiar Next/blue tap and practice retry actions. */
+#golfPlay:not([data-paused=true]) #golfHoleResult[data-medal=ace]:not([hidden]){
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ margin:0;border:0;border-radius:0;z-index:18;overflow:auto;box-sizing:border-box;
+ padding:clamp(18px,4vw,56px);gap:clamp(10px,2vh,20px);
+ justify-content:safe center;
+ background:radial-gradient(ellipse at 50% 44%,#55401bc4 0%,#12241bd9 52%,#081912ef 100%);
+ backdrop-filter:none;box-shadow:none;animation:putt-ace-reveal .45s .38s both;
+}
+#golfPlay:not([data-paused=true]) #golfHoleResult[data-medal=ace] h2{
+ font-size:clamp(3.2rem,9.1vw,9rem);line-height:.98;letter-spacing:-.065em;
+ color:#ffdf87;text-shadow:0 4px 30px #3a240eae;max-width:100%;position:relative;z-index:1;
+}
+#golfPlay:not([data-paused=true]) #golfHoleResult[data-medal=ace]>span{
+ font-size:clamp(14px,1.6vw,23px);color:#f4e8c8;font-weight:700;
+}
+#golfPlay:not([data-paused=true]) #golfHoleResult[data-medal=ace] p{
+ font-size:clamp(17px,2vw,28px);color:#f5f8eb;margin:3px 0 14px;
+}
+#golfPlay:not([data-paused=true]) #golfHoleResult[data-medal=ace] button{
+ width:min(440px,100%);font-size:clamp(16px,1.5vw,21px);min-height:54px;z-index:1;
+}
+#golfPlay:not([data-paused=true]) #golfHoleResult[data-medal=ace] .putt-retry-btn{min-height:44px}
+#golfPlay #golfHoleResult[data-medal=ace] .putt-spark{top:43%;width:5px;height:9px;animation-delay:.48s;animation-duration:1.05s}
+@keyframes putt-ace-reveal{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+@media(max-height:520px) and (orientation:landscape){
+ #golfPlay:not([data-paused=true]) #golfHoleResult[data-medal=ace]:not([hidden]){padding:14px;gap:8px}
+ #golfPlay:not([data-paused=true]) #golfHoleResult[data-medal=ace] h2{font-size:clamp(2.6rem,10vh,5rem)}
+ #golfPlay:not([data-paused=true]) #golfHoleResult[data-medal=ace] button{min-height:39px}
+}
+@media(prefers-reduced-motion:reduce){
+ #golfPlay:not([data-paused=true]) #golfHoleResult[data-medal=ace]:not([hidden]){animation:none}
+}
+/* Keep a single power readout, sized for eyes-up play from across the room. */
+#golfPlay[data-eyes-up=true][data-renderer=world] #golfPowerVal{font-size:clamp(25px,3vw,42px);font-weight:850;color:#f2fbff}
+#golfPlay[data-eyes-up=true][data-renderer=world] #golfPowerHint{font-size:clamp(13px,1.2vw,17px)}
+#golfPlay[data-eyes-up=true] .golf-dial input[type=range]{height:13px}
+@media(max-height:520px) and (orientation:landscape){
+ #golfPlay[data-eyes-up=true][data-renderer=world] #golfPowerVal{font-size:24px}
+ #golfPlay[data-eyes-up=true][data-renderer=world] #golfPowerHint{font-size:12px}
+}
+
+/* Focused passport hole: one existing mini-map, no additional 3D context. */
+#golf .putt-passport-focus:not([hidden]){display:flex;align-items:center;gap:12px;margin-top:10px;color:#ecf7e7}
+#golf .putt-passport-focus canvas{width:112px;height:auto;border-radius:8px;flex:none;background:#102b2a}
+#golf .putt-passport-focus strong{font-size:15px;line-height:1.3}

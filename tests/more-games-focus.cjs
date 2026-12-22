@@ -1,0 +1,20 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const shell=fs.readFileSync('dist/console-shell/console.js','utf8'),css=fs.readFileSync('dist/console-shell/console.css','utf8'),src=fs.readFileSync('dist/console-controls/menu-controls.js','utf8');
+const start=shell.indexOf("    const close=panel.querySelector('.bz-close');"),end=shell.indexOf('    stopPairUpdates?.();',start);
+const button={textContent:'×',setAttribute(k,v){this[k]=v}},closeCtx={panel:{querySelector:()=>button},name:'library'};
+vm.createContext(closeCtx);vm.runInContext(shell.slice(start,end),closeCtx);assert.equal(button.textContent,'Back');assert.equal(button['aria-label'],'Back to arcade');
+closeCtx.name='settings';vm.runInContext('{'+shell.slice(start,end)+'}',closeCtx);assert.equal(button.textContent,'Back');assert.equal(button['aria-label'],'Back');
+const focus=src.slice(src.indexOf(' function libraryTiles()'),src.indexOf(' let utilityFocus=null;'));
+const sync=src.slice(src.indexOf(' function syncContext()'),src.indexOf(' function tick()'));
+const doc={activeElement:null},tiles=['trivia','price'].map(game=>{
+ const set=new Set();return {dataset:{game},classList:{add:v=>set.add(v),remove:v=>set.delete(v),contains:v=>set.has(v)},closest:()=>null,matches:()=>false,focus(){doc.activeElement=this},scrollIntoView(){}};
+});
+doc.activeElement=tiles[0];let reset=0;
+const ctx={document:doc,shellPanel:{querySelectorAll:()=>tiles},shelf:{querySelector:()=>null},clearFocus(){tiles.forEach(t=>t.classList.remove('bz-motion-focus'));ctx.libraryIndex=-1;ctx.librarySignature=''},window:{},librarySignature:'',libraryIndex:-1,lastContext:'',lastInstructionKey:'',instructionArmed:false,context:()=>'library',controlled:()=>true,ball:()=>true,session:{resetPipeline(){reset++}},now:()=>0,lastState:'',refreshActionLabel(){}};
+vm.createContext(ctx);vm.runInContext(focus+sync,ctx);
+ctx.syncContext();assert(tiles[0].classList.contains('bz-motion-focus'),'first library choice focused on opening');
+ctx.libraryFocus(tiles,1);assert(tiles[1].classList.contains('bz-motion-focus'));assert(!tiles[0].classList.contains('bz-motion-focus'),'only one selection');
+ctx.clearFocus();ctx.syncContext();assert(tiles[1].classList.contains('bz-motion-focus'),'restore focused tile after controller ownership returns');assert.equal(reset,1,'no detector reset for focus repaint');
+assert(css.includes('#bzPanel[data-panel=library] .bz-tile.bz-motion-focus'));
+assert(css.includes('border:5px solid #caff55!important'));
+console.log('More Games: explicit Back with consistent Back elsewhere, first selection, single motion cursor, recovery, and matching lime artwork border passed.');

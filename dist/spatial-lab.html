@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Room Tracking Lab · BallZ</title>
+<link rel="stylesheet" href="mechanics/lab.css?v=1"><link rel="stylesheet" href="spatial/lab.css?v=1">
+<script src="console-controls/bluetooth-preflight.js?v=fast-startup" async></script>
+<script src="release/worldtour-1/decoder.js" defer></script><script src="release/worldtour-1/motion-events.js" defer></script><script src="release/worldtour-1/calibration-profile.js" defer></script><script src="engine.js?v=fast-startup" defer></script>
+<script src="spatial/core.js?v=1" defer></script><script src="spatial/lab.js?v=1" defer></script>
+</head><body>
+<header><a class="brand" href="/">Ball<span>Z</span></a><div class="labname">Room Tracking Lab</div><div class="connection"><span class="dot" id="connectionDot"></span><div><strong id="connectionStatus">Ball disconnected</strong><small id="connectionDetail">Connect your Ball2 to start.</small></div><button class="primary" id="connect">Connect ball</button><button id="changeBall" hidden>Other ball</button><button id="disconnect" hidden>Disconnect</button></div></header>
+<main>
+<section class="intro"><div><h1>Can Ball2 find its way?</h1><p>Measure real steps, direction and displacement against known floor markers. This experiment does not track your whole house or change any game.</p></div><div class="progressbox"><strong id="progressText">0 / 6</strong><span>Tests recorded</span><div class="progress"><i id="progressBar"></i></div></div></section>
+<div class="layout">
+<section class="work" aria-label="Current room tracking test">
+<div class="testtop"><div><p class="kicker" id="testNumber">TEST 1 OF 6</p><h2 id="testTitle">Stand still</h2></div><span class="pill" id="status">Ready</span></div>
+<div class="cue" id="cue" data-mode="idle"><div id="cueTime" class="timer">Ready</div><h3 id="cueTitle">Connect Ball2</h3><p id="cueDetail">Use the same ball you normally play with.</p><div class="progress cue-progress"><i id="cueProgress"></i></div></div>
+<div class="stagebar"><div class="stage" id="stage0"><i></i><span>Hold still</span></div><div class="stage" id="stage1"><i></i><span>Move</span></div><div class="stage" id="stage2"><i></i><span>Hold still</span></div></div>
+<div class="actions"><button class="primary" id="start" disabled>Start test</button><button id="stop" hidden>Stop</button></div>
+<div class="review" id="review" hidden>
+<h3>Compare with what you actually did</h3><p id="quality"></p><p>Save as matched only if you followed the cues and reached the marks. Otherwise repeat or save as uncertain.</p><div class="reference"><label>Actual steps (count yourself)<input type="number" id="steps" min="0" max="100" step="1" placeholder="Count"></label><label>Measured feet per leg<input type="number" id="distance" min=".5" max="20" step=".1" value="3"></label></div>
+<label for="notes">Notes (optional)</label><textarea id="notes" rows="2" placeholder="Missed a cue? Ball moved in your hands?"></textarea>
+<div class="results" id="results"></div>
+<div class="path-wrap"><canvas id="path" width="610" height="290" aria-label="Estimated movement path compared with measured target"></canvas><div class="legend"><span><i></i>Estimated Ball2 path</span><span><i></i>Measured target</span></div></div>
+<div class="actions"><button class="primary" id="save" disabled>Save &amp; next test</button><button id="repeat">Repeat</button><button id="uncertain">Save as uncertain</button></div>
+</div>
+<div class="summarybar"><div><small>Signal</small><strong id="signal">Disconnected</strong></div><div><small>Samples</small><strong id="samples">0</strong></div><div><small>Storage</small><strong id="storage">Not recording</strong></div></div>
+</section>
+<aside><div class="panel"><h3>Prepare your room</h3><p>Mark a start and a point 3 feet forward, right and back. For the corner test, make a second mark 3 feet right of the forward mark. Use a smaller measured distance if needed.</p><label for="leg">Feet between marks</label><input type="number" min=".5" max="20" step=".1" value="3" id="leg"><label class="check"><input type="checkbox" id="voice" checked> Spoken prompts</label><p>Keep the red side facing the forward mark at the start. Hold at chest height. Keep the floor clear, walk slowly and never throw the ball.</p></div>
+<div class="panel plan"><h3>Test sequence</h3><div id="testList"></div></div>
+<div class="panel export"><h3>Send results</h3><p>Nothing is uploaded automatically. Download all traces and attach the JSON in chat for analysis.</p><button class="primary" id="export" disabled>Download results (0)</button><p id="saveStatus" role="status">Recordings are saved on this browser when available.</p><button id="clear" class="quiet" disabled>Clear recordings</button></div>
+<details class="panel"><summary>Other diagnostics</summary><p>Use <a href="mechanics-lab.html">Mechanics Lab</a> for rolling and pickup validation, or <a href="/#studio">Calibration Studio</a> for sensor calibration. No need to repeat those for room tracking.</p></details></aside>
+</div>
+</main></body></html>

@@ -1,0 +1,166 @@
+/* Synthetic calibrated streams, plus the existing detector's real API.
+ * These validate gating and mappings, not live hardware reliability. */
+const assert=require('node:assert/strict');
+const Controls=require('../dist/bowling/controls.js');
+const dt=1/800,zero=[0,0,0],blue=[1,0,0,0];
+const rot=(axis,angle)=>{const a=[Math.cos(angle/2),0,0,0];a[axis+1]=Math.sin(angle/2);return a;};
+const mul=([a,b,c,d],[w,x,y,z])=>[a*w-b*x-c*y-d*z,a*x+b*w+c*z-d*y,a*y-b*z+c*w+d*x,a*z+b*y-c*x+d*w];
+const base=rot(2,Math.PI/2);
+const pose=(heading=0,tilt=0,roll=0)=>mul(mul(mul(rot(1,-heading),rot(2,tilt)),base),rot(1,roll));
+const grav=([w,x,y,z])=>[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)].map(v=>v*9.81);
+function setup(mode,space='compact'){
+ let clock=1000;const launch=[],actions=[],aim=[],power=[],status=[],diagnostics=[];
+ const c=new Controls({onAim:v=>aim.push(v),onPower:v=>power.push(v),onLaunch:r=>launch.push(r),onAction:a=>actions.push(a),onMenu:()=>actions.push('menu'),onStatus:s=>status.push(s),onDiagnostic:e=>diagnostics.push(e)},{now:()=>clock}).configure(mode,{space});
+ function feed(sec,g=zero,q=mode==='roll'?base:blue,a=null){
+  for(let n=0;n<Math.round(sec/dt);n++){
+   const t=n*dt,p=typeof q==='function'?q(t):q,gy=typeof g==='function'?g(t):g,acc=typeof a==='function'?a(t):a||grav(p);clock+=dt*1000;c.sample(acc,gy,p,dt);
+  }
+ }
+ function tap(color){const a=[0,9.81,0]; if(color==='green')a[0]+=28;else a[1]+=(color==='red'?1:-1)*32;feed(.007,zero,blue,a);feed(.76,zero,blue);}
+ return {c,launch,actions,aim,power,status,feed,tap,diagnostics,jump:ms=>{clock+=ms;return c.health(clock)},clock:()=>clock};
+}
+function roll(speed,space='compact'){
+ const x=setup('roll',space);x.c.startShot(0);x.feed(.40);assert.equal(x.c.roll.state,'ready');
+ x.feed(.42,zero,pose(0,-.22));assert(x.c.aim>.006,'red-down lean steers right');assert.equal(x.launch.length,0);
+ x.feed(.42,zero,pose(0,.22));assert(x.c.aim<-.006,'blue-down lean steers left');assert.equal(x.launch.length,0);
+ const aimed=x.c.aim;
+ x.feed(.27,[0,speed,0],t=>pose(.02,.22,t*speed));assert.equal(x.launch.length,1);assert.equal(x.launch[0].angle,aimed);assert.equal(x.launch[0].hook,0);
+ return x;
+}
+const soft=roll(2),med=roll(7),hard=roll(12.5),open=roll(7,'open');
+assert(soft.launch[0].power<med.launch[0].power&&med.launch[0].power<hard.launch[0].power);assert(hard.launch[0].power===100);assert(open.launch[0].power<med.launch[0].power,'compact motion needs less physical speed than open');
+// Explicit next-shot call alone is insufficient: backwards roll, a soft
+// stop and a stationary floor ball cannot silently arm the next throw.
+med.c.startShot();med.feed(.6,[0,-6,0]);med.feed(.8);med.feed(.3,[0,-5,0]);med.feed(.5);assert.equal(med.launch.length,1);assert.equal(med.c.state,'retrieving');
+med.feed(.45,zero,blue);assert.equal(med.c.state,'roll','blue-up settled hold proves pickup');med.feed(.45);assert.equal(med.c.roll.state,'ready');med.feed(.27,[0,6,0],t=>pose(0,0,t*6));assert.equal(med.launch.length,2);
+med.feed(.4,zero,blue);med.feed(.5);med.feed(.35,[0,10,0]);assert.equal(med.launch.length,2,'even complete pickup/placement cannot auto-arm a new turn');
+// Invalid packet gaps, a drop, a pickup impact, and a tiny spin are not roll releases.
+for(const action of [x=>x.feed(.13,zero,base,[0,0,0]),x=>x.feed(.002,[0,7,0],base,[0,45,0]),x=>{x.feed(.025,[0,7,0]);x.feed(.1)},x=>{x.feed(.04,[0,7,0]);x.c.sample([NaN,0,0],zero,base,dt);x.feed(.12,[0,7,0]);},x=>{x.feed(.05,[0,7,0]);x.c.lastSample=-100000;x.feed(.2,[0,7,0]);}]){
+ const x=setup('roll');x.c.startShot();x.feed(.4);action(x);assert.equal(x.launch.length,0);
+}
+// Stop from route exit or pause suppresses motion; resume must settle afresh.
+{const x=setup('roll');x.c.startShot();x.feed(.4);x.c.stop();x.feed(.6,[0,10,0]);assert.equal(x.launch.length,0);x.c.startShot();x.feed(.24,[0,10,0]);assert.equal(x.launch.length,0);}
+// Twist: only the shared blue-up settled dial can select the two-stage shot.
+{const x=setup('twist');x.c.startShot();x.feed(.37);assert(x.c.motion.enabled);x.feed(.27,[0,-2,0]);assert(x.c.aim>.012&&x.c.aim<.025,'fine handheld aim, less than the lane edge after a small twist');x.feed(.4);x.tap('green');assert.equal(x.c.stage,'power');x.feed(.25,[0,-2,0]);assert.equal(x.launch.length,0);x.feed(.4);x.feed(.30,[0,-2,0]);assert(x.c.power>65);x.feed(.45);x.tap('green');assert.equal(x.launch.length,1);x.tap('green');assert.equal(x.launch.length,1);}
+// Toss: dial lock precedes a gentle, measured upward impulse and confirmed
+// low-g release. Catch and pickup are excluded from the power calculation.
+function toss(strength){const x=setup('toss');x.c.startShot();x.feed(.38);x.tap('green');assert.equal(x.c.state,'toss');x.feed(.25);x.feed(.13,zero,blue,[0,9.81+strength,0]);x.feed(.052,zero,blue,[0,0,0]);assert.equal(x.launch.length,1);return x;}
+const t1=toss(4.3),t2=toss(9);assert(t1.launch[0].power<t2.launch[0].power);
+t2.c.startShot();t2.feed(.16,zero,blue,[0,0,0]);t2.feed(.01,zero,blue,[0,35,0]);assert.equal(t2.c.state,'retrieving');t2.feed(.35);assert.equal(t2.c.state,'dial');assert.equal(t2.launch.length,1);
+{const x=setup('toss');x.c.startShot();x.feed(.39);x.tap('green');x.feed(.22);x.feed(.20,zero,blue,[0,0,0]);x.feed(.015,zero,blue,[0,35,0]);assert.equal(x.launch.length,0,'fall and catch cannot count');}
+// Existing menu gestures are routed once during an exclusive Bowling nav session.
+{const x=setup('twist');x.c.navigation();x.feed(.35);x.tap('red');x.tap('blue');x.tap('green');assert.deepEqual(x.actions,['left','right','select']);assert.equal(x.launch.length,0);x.c.stop();x.tap('green');assert.deepEqual(x.actions,['left','right','select']);}
+console.log('Bowling motion: compact/open roll power, bounded tilt aim, explicit one-shot arming, pickup and catch guards, invalid/stale/impact rejection, seated twist, toss and exclusive Ball2 menu navigation passed (synthetic).');
+
+// Bowling's 18 m lane calls for milliradian steering rather than golf's
+// large compass turn. A small lean moves a pocket-width; a deliberately
+// large combined tilt/swivel can still aim at a gutter, then recenter.
+{
+ const x=setup('roll');x.c.startShot();x.feed(.4);
+ x.feed(.24,zero,pose(0,-.105));assert(x.c.aim>.002&&x.c.aim<.005,'subtle tilt is usable promptly');
+ x.feed(.36,zero,pose(0,-.26));assert(x.c.aim>.008&&x.c.aim<.014,'moderate lean stays in the lane');
+ x.feed(1.3,zero,pose(1.8,-.65));assert(x.c.aim>.038&&x.c.aim<=Controls.MAX_AIM,'large deliberate gesture reaches the gutter');
+ x.feed(1.40);assert(Math.abs(x.c.aim)<.002,'clipped aiming never shifts physical neutral');
+ x.feed(1.1,zero,pose(1.8,-.65));assert(x.c.aim>=.038);
+ const a=x.c.aim;x.feed(.275,[0,8,0],t=>pose(1.8,-.65,t*8));assert.equal(x.launch.length,1);assert.equal(x.launch[0].angle,a,'launch freezes precisely the capped aim');
+}
+// Both directions, including a long measured swivel past the shared
+// circular classifier's pi boundary, never flip suddenly to the other gutter.
+for(const sign of [-1,1]){
+ const x=setup('roll');x.c.startShot();x.feed(.40);
+ for(let i=1;i<=24;i++){x.feed(.40,zero,pose(sign*i*.4));assert(sign*x.c.aim>=-.0002,'continuous swivel must not suddenly reverse');assert(Math.abs(x.c.aim)<=Controls.MAX_AIM);}
+ for(let i=23;i>=0;i--)x.feed(.40,zero,pose(sign*i*.4));x.feed(1.2);assert(Math.abs(x.c.aim)<.0015,'reverse swivel restores original aim');
+ assert.equal(x.launch.length,0);
+}
+// A gradual pole-pinch can leave the green groove horizontal throughout
+// pickup: still floor -> measured upward lift -> braking -> held calm.
+// This is conservative evidence, not a sensor claim of floor contact.
+const upAt=force=>grav(base).map(v=>v*force/9.81);
+function recoverFromRoll(){const x=setup('roll');x.c.startShot();x.feed(.4);x.feed(.27,[0,6,0],t=>pose(0,0,t*6));assert.equal(x.launch.length,1);x.c.startShot();x.feed(.3);assert.equal(x.c.state,'retrieving');return x;}
+{
+ const x=recoverFromRoll();x.feed(.10,zero,base,upAt(11.5));x.feed(.075,zero,base,upAt(8.4));x.feed(.25);assert.equal(x.c.state,'roll','pinch lift and hold can recover without turning blue up');assert.equal(x.c.roll.state,'place','pickup does not bypass fresh floor placement');
+ x.feed(.20);x.feed(.3,[0,7,0],t=>pose(0,0,t*7));assert.equal(x.launch.length,1,'immediate carry/placement motion never bowls');
+ x.feed(.40);x.feed(.27,[0,6,0],t=>pose(0,0,t*6));assert.equal(x.launch.length,2);
+}
+for(const action of [
+ x=>{x.feed(2);x.feed(.4,[0,-6,0]);x.feed(1);},
+ x=>{x.feed(.018,zero,base,upAt(15));x.feed(.075,zero,base,upAt(8));x.feed(.5);},
+ x=>{x.feed(.11,zero,base,[11.5,8,0]);x.feed(.075,zero,base,upAt(8));x.feed(.5);},
+ x=>{x.feed(.1,zero,base,upAt(11.5));x.feed(.5);},
+ x=>{x.feed(.12,zero,base,[0,0,0]);x.feed(.014,zero,base,upAt(35));x.feed(.5);},
+ x=>{x.feed(.08,zero,base,upAt(11.5));x.c.sample([NaN,0,0],zero,base,dt);x.feed(.075,zero,base,upAt(8));x.feed(.5);}
+]){const x=recoverFromRoll();action(x);assert.equal(x.c.state,'retrieving','rest, axial return, impacts, lateral bumps, simple launch/no brake, drop/catch, and stale evidence cannot satisfy pinch pickup');assert.equal(x.launch.length,1);}
+// Explicit player handoff safely accepts off-groove pickup, quiet grip and
+// green navigation selection without requiring the incoming player to set
+// down the ball before selecting Ready.
+{
+ const x=recoverFromRoll();x.c.navigation();const handled=pose(0,1.18);
+ x.feed(.23,[0,0,1.2],handled);x.feed(.52,zero,handled);assert.equal(x.c.recovery,null);assert.equal(x.c.state,'navigation');
+ x.feed(.42,[0,0,-6.55],t=>rot(2,(Math.PI/2+1.18)*(1-t/.42)));x.feed(.35,zero,blue);x.tap('green');assert.deepEqual(x.actions,['select']);assert.equal(x.launch.length,1);
+ x.c.startShot();assert.equal(x.c.roll.state,'place');
+}
+// Pause/disconnect must discard partial pickup evidence. A stale hold is
+// never allowed to become an immediate navigation action when resumed.
+{
+ const x=recoverFromRoll();x.feed(.28,zero,blue);x.c.stop();x.c.navigation();x.feed(.15,zero,blue);assert.equal(x.c.recovery,'roll');
+ x.feed(.36,zero,blue);assert.equal(x.c.recovery,null);x.feed(.3,zero,blue);x.tap('green');assert.deepEqual(x.actions,['select']);assert.equal(x.launch.length,1);
+ x.c.observeRecovery();x.feed(.6,[0,8,0]);assert.equal(x.launch.length,1,'resumed virtual animation cannot arm again');
+}
+// A status should be emitted again after pause/resume even if the previous
+// and current actual prompts are identical; the UI replaced its text.
+{
+ const x=setup('roll');x.c.startShot();const first=x.status.at(-1),count=x.status.length;x.c.stop();x.c.startShot();assert.equal(x.status.length,count+1);assert.equal(x.status.at(-1),first);
+}
+console.log('Bowling polish: lane-scale tilt + swivel clipping and neutral preservation, exact release aim, conservative pinch recovery, handoff, and paused/disconnected continuity passed (synthetic).');
+
+// Replay three actual earlier Ball2 flight traces through the complete new
+// adapter, including synthetic menu/aim confirmation before each shot.
+// These are archived sensor streams, not a fresh hardware test.
+const fs=require('node:fs'),zlib=require('node:zlib');
+const traces=JSON.parse(zlib.gunzipSync(fs.readFileSync(__dirname+'/fixtures/prototype-flight-movement.json.gz'))).captures;
+const flight=traces.find(c=>c.id==='flight').rows;
+for(const [start,end] of [[0,850],[900,2050],[2100,3180]]){
+ const x=setup('toss');x.c.startShot();x.feed(.4);x.tap('green');const q=flight[start].slice(11,15);x.c.toss.arm();x.feed(.3,zero,q);
+ for(let i=start;i<end;i++){const row=flight[i];x.c.sample(row.slice(15,18),row.slice(3,6),row.slice(11,15),dt);}
+ assert.equal(x.launch.length,1,'archived toss release should launch once at '+start);
+}
+for(const trace of traces.filter(c=>['roll','lift','slide','discovery'].includes(c.id))){
+ const x=setup('toss');x.c.startShot();x.feed(.4);x.tap('green');x.c.toss.arm();
+ for(const row of trace.rows)x.c.sample(row.slice(15,18),row.slice(3,6),row.slice(11,15),dt);
+ assert.equal(x.launch.length,0,'archived '+trace.id+' cannot cause a toss launch');
+}
+console.log('Three archived positive Ball2 release streams launch exactly once; four archived non-toss movement captures produce no phantom shot.');
+
+// Bowling has one pause owner at a time. Blue cannot adjust the seated dial;
+// a held pair pauses once, and a floor impact pair or recovery cannot pause.
+function shortBlue(x,q,rest){x.feed(.008,zero,q,rest.map((v,i)=>v-(i===1?4*9.81:0)));x.feed(.17,zero,q,rest);}
+for(const mode of ['roll','twist','toss']){
+ const x=setup(mode);x.c.startShot();x.feed(.8,zero,blue);
+ const a=x.c.aim,p=x.c.power;shortBlue(x,blue,grav(blue));
+ assert(x.c.pauseWaiting,mode+' visibly waits for the second blue tap');
+ shortBlue(x,blue,grav(blue));x.feed(.6,zero,blue);
+ assert.deepEqual(x.actions,['menu'],mode+' pauses once');
+ assert.equal(x.launch.length,0);assert.equal(x.c.aim,a);assert.equal(x.c.power,p);
+}
+{
+ const x=setup('roll');x.c.startShot();x.feed(.5);shortBlue(x,base,grav(base));shortBlue(x,base,grav(base));x.feed(.5);
+ assert(!x.actions.includes('menu'),'floor tap-like contacts do not pause');
+ assert.equal(x.launch.length,0);
+}
+console.log('Bowling: one pause gesture owner, visible first-tap feedback, no dial movement from blue taps, floor contact rejection.');
+
+{
+ const x=setup('twist');x.c.startShot(.021);x.feed(.4);const before=x.c.aim;
+ assert.equal(x.jump(400),null);assert(x.c.snapshot().recovering);
+ for(let n=0;n<500;n++)x.c.sample(grav(blue),zero,blue,dt);
+ assert(x.c.snapshot().recovering,'batch cannot satisfy wall time');
+ x.feed(.5);assert(!x.c.snapshot().recovering);assert.equal(x.c.aim,before);assert.equal(x.launch.length,0);
+ x.c.sample([NaN,0,0],zero,blue,dt);assert(x.c.snapshot().recovering);
+ x.feed(.5);assert(!x.c.snapshot().recovering);assert.equal(x.launch.length,0);
+ assert.equal(x.jump(2300),'stale');assert(x.diagnostics.some(e=>e.event==='recovered'));
+}
+{
+ const x=setup('roll');x.c.startShot(.01);x.feed(.42);x.feed(.04,[0,7,0]);assert.equal(x.jump(350),null);
+ x.feed(.20,[0,7,0]);assert.equal(x.launch.length,0,'missing roll data cannot invent a release');x.feed(.65);assert.equal(x.c.roll.state,'ready');
+}
+console.log('Bowling packet holds recover without a modal, preserve aim, reject incomplete rolls and report sustained loss.');

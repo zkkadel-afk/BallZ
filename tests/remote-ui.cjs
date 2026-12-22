@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),{RemoteMotion}=require('../dist/remote-motion.js'),{iFingerprint,iMatchGesture}=require('../dist/intelligence.js');
+const ids=new Set([...fs.readFileSync('dist/index.html','utf8').matchAll(/\bid="([^"]+)"/g)].map(x=>x[1])),nodes=new Map(),storage=new Map(),pages=[],listeners={};let time=0;
+function element(id=''){return {id,textContent:'',value:'',hidden:false,disabled:false,checked:false,dataset:{},style:{},children:[],isConnected:true,classList:{toggle(){},add(){},remove(){},contains(){return false}},replaceChildren(){this.children=[];},append(...x){this.children.push(...x);},setAttribute(){},getAttribute(){return null;},getBoundingClientRect(){return id==='remoteTarget'?{left:330,right:418,top:70,bottom:140,width:88,height:70}:{left:0,right:500,top:0,bottom:240,width:500,height:240};},closest(){return null;},matches(){return false;},click(){},remove(){}}}
+let ctx;
+const sandbox={RemoteMotion,studioDeviceId:'prototype',studioSaved:{gestures:[]},gestureLength:m=>m.duration||2.5,studioCapture:null,gestureCapture:null,round:null,page:'remote',rawAccel:[0,0,-9.81],iFingerprint,iMatchGesture,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},performance:{now:()=>time},innerWidth:1000,innerHeight:800,window:{addEventListener:(k,f)=>listeners[k]=f,scrollBy(){}},document:{hidden:false,body:element(),activeElement:null,createElement:()=>element(),addEventListener:(k,f)=>listeners[k]=f,querySelectorAll:()=>[],elementFromPoint:()=>null},showPage(p){const prev=sandbox.page;sandbox.page=p;pages.push(p);vm.runInContext('remotePageChange('+JSON.stringify(prev)+','+JSON.stringify(p)+')',ctx);},$:(id)=>{assert(ids.has(id),'Missing DOM element '+id);if(!nodes.has(id))nodes.set(id,element(id));return nodes.get(id);}};
+ctx=vm.createContext(sandbox);vm.runInContext(fs.readFileSync('dist/remote.js','utf8'),ctx);const run=s=>vm.runInContext(s,ctx);
+run('remotePhase("ready");remoteStart(true);remoteAction("aligned")');assert.equal(run('remoteOn'),true);assert.equal(run('remoteIsPractice'),true);
+run('remoteAction("left");remoteAction("right");remoteAction("select");remoteAction("back");remoteAction("home")');assert.equal(pages.length,0);assert.equal(run('Object.keys(remoteDone).length'),5);
+run('remoteSetMode("mouse");remoteAction("aligned");remotePointer={x:360,y:95};remoteAction("select")');assert.equal(run('remoteDone.mouseClick'),true);
+run('$("remoteLive").onclick();remoteAction("home")');assert.equal(sandbox.page,'home');
+run('remoteAction("back")');assert.equal(sandbox.page,'remote');
+run('remotePhase("disconnected")');assert.equal(run('remoteOn'),false);
+run('remotePhase("ready");remoteStart(true);remoteAction("aligned")');sandbox.studioCapture={};run('remoteSample([0,0,-9.81],[0,0,0])');assert.equal(run('remoteOn'),false);sandbox.studioCapture=null;
+run('remotePhase("ready");remoteStart(true);remoteAction("aligned")');time=1200;run('remoteFrame(1200)');assert.equal(run('remoteOn'),false);
+run('remoteStart(true);remoteAction("aligned")');listeners.keydown({key:'Escape',preventDefault(){}});assert.equal(run('remoteOn'),false);
+run('remoteStart(true);remoteAction("aligned");remotePageChange("remote","color")');assert.equal(run('remoteOn'),false);
+assert(storage.get('ballz-remote-v1:prototype'));console.log('Remote UI: practice isolation, cursor target, live navigation/back, disconnect, recording, stale data, Escape and game shutdown passed.');

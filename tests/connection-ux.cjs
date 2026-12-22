@@ -1,0 +1,287 @@
+const assert = require('node:assert/strict');
+const ux = require('../dist/console-controls/connection-ux.js');
+const { describe } = ux;
+
+const state = overrides => describe({
+  supported: true,
+  phase: 'disconnected',
+  remembered: false,
+  nativeDetail: '',
+  nativeAction: 'Connect ball',
+  owner: 'mouse',
+  ...overrides,
+});
+
+// Connection labels must follow the authoritative phase, not text from a
+// previous render, permission availability, or whether a ball is remembered.
+for (const phase of ['disconnected', 'error']) {
+  for (const remembered of [false, true]) {
+    const current = state({ phase, remembered, nativeDetail: 'Ball connected' });
+    assert.equal(current.phase, phase);
+    assert.equal(current.supported, true);
+    assert.equal(current.remembered, remembered);
+    assert.equal(current.ready, false);
+    assert.equal(current.action, 'Connect ball');
+
+    // Even if a stale native button is exposed, unsupported browsers browse
+    // the arcade rather than advertising a Bluetooth action they cannot take.
+    const unsupported = state({ supported: false, phase, remembered });
+    assert.equal(unsupported.supported, false);
+    assert.equal(unsupported.ready, false);
+    assert.equal(unsupported.action, null);
+  }
+}
+
+for (const phase of ['connecting', 'reconnecting']) {
+  for (const remembered of [false, true]) {
+    const current = state({ phase, remembered, nativeAction: 'Cancel' });
+    assert.equal(current.phase, phase);
+    assert.equal(current.ready, false);
+    assert.equal(current.action, 'Cancel');
+    assert.equal(typeof current.title, 'string');
+    assert(current.title.trim().length > 0);
+  }
+}
+
+// Timed-out native operations must surface a real recovery action.
+const timedOut=state({remembered:true,nativeDetail:'Connection timed out · wake your ball and select it again in Bluetooth'});
+assert.equal(timedOut.title,'Ball not found');
+assert.equal(timedOut.action,'Connect ball');
+assert.match(timedOut.detail,/select your ball again/i);
+const listening=state({remembered:true,nativeDetail:'Listening for your saved ball to wake · reconnect anytime'});
+assert.equal(listening.title,'Looking nearby');
+assert.equal(listening.action,'Connect ball');
+assert.match(listening.detail,/connect when it’s detected/i);
+const choose=state({remembered:true,nativeDetail:'Multiple Ball2s available · choose which ball to connect'});
+assert.equal(choose.title,'Choose your ball');
+assert.equal(choose.action,'Choose ball');
+// Calibration is a real phase; even an authorized or remembered device is
+// not ready before the native engine says so. Never turn alignment into a
+// second Connect action or falsely announce that it has finished.
+const aligning = state({
+  phase: 'calibrating', remembered: true, nativeAction: 'Disconnect',
+  nativeDetail: 'Hold red toward you, green groove vertical',
+});
+assert.equal(aligning.phase, 'calibrating');
+assert.equal(aligning.ready, false);
+assert.equal(aligning.action, null);
+
+const connectedMouse = state({ phase: 'ready', remembered: true, nativeAction: 'Disconnect', owner: 'mouse' });
+const connectedBall = state({ phase: 'ready', remembered: true, nativeAction: 'Disconnect', owner: 'ball' });
+for (const current of [connectedMouse, connectedBall]) {
+  assert.equal(current.ready, true);
+  assert.equal(current.phase, 'ready');
+  assert.equal(current.action, 'Disconnect');
+  assert.equal(current.remembered, true);
+  assert.equal(typeof current.title, 'string');
+  assert(current.title.trim().length > 0);
+}
+assert.equal(connectedMouse.owner, 'mouse', 'Bluetooth connection does not itself activate ball navigation');
+assert.equal(connectedBall.owner, 'ball', 'Ball control ownership remains distinct from readiness');
+
+// Losing the stream must clear readiness even if the last known menu owner
+// was the ball. UI code may not confuse remembered ownership with fresh input.
+const interrupted = state({ phase: 'reconnecting', remembered: true, owner: 'ball', nativeAction: 'Cancel' });
+assert.equal(interrupted.ready, false);
+assert.equal(interrupted.action, 'Cancel');
+assert.equal(interrupted.owner, 'mouse');
+
+// On refresh, the native engine can still be asynchronously checking saved
+// permissions while its actual phase is disconnected. Show that search without
+// claiming the ball is ready, then let the real phase take precedence.
+const rememberedIdle = state({ remembered: true });
+const browserLimited=state({remembered:true,nativeDetail:'Ball remembered · browser cannot restore Bluetooth permission after refresh'});
+assert(browserLimited.detail.includes('browser requires Bluetooth selection again after refresh'));
+const restoring = state({ remembered: true, restoring: true });
+assert.equal(restoring.restoring, true);
+assert.equal(restoring.ready, false);
+assert.equal(restoring.action, 'Connect ball');
+assert.notEqual(restoring.title, rememberedIdle.title);
+assert.equal(state({ phase: 'ready', remembered: true, restoring: true }).restoring, false);
+
+// A visible connection sequence tracks actual native phases, not fake time.
+assert.equal(ux.momentFor(state({remembered:true,restoring:true})).title,'Finding your Ball2');
+assert.equal(ux.momentFor(state({phase:'reconnecting',remembered:true})).title,'Connecting your ball');
+assert.equal(ux.momentFor(state({phase:'connecting'}),'Waiting for precision stream…').title,'Ball found');
+assert.equal(ux.momentFor(state({phase:'calibrating'})).kind,'align');
+assert.equal(ux.momentFor(state({phase:'ready',owner:'ball'})).kind,'success');
+assert.equal(ux.momentFor(state({supported:false})),null);
+// Presentation follows the actual quiet-window pose gate, not merely the
+// sample count. No fake 99% bar while the red/blue axis is vertical.
+{
+ const base={sampleCount:500,lastSampleAt:1000,now:1100,targetSamples:400};
+ const wrong=ux.alignmentCoachView({...base,acceleration:[0,9.81,0],stationary:{n:399,a:[0,399*9.81,0]}});
+ assert.equal(wrong.state,'pose');assert.equal(wrong.progress,null);assert.match(wrong.message,/tilt your ball/i);
+ const right=ux.alignmentCoachView({...base,acceleration:[0,0,9.81],stationary:{n:300,a:[0,0,300*9.81]}});
+ assert.equal(right.state,'holding');assert.equal(right.progress,75);assert.match(right.title,/let.s play/i);
+ const tilt=ux.alignmentCoachView({...base,tiltOnly:true,stationary:{n:300,a:[0,300*9.81,0]}});
+ assert.equal(tilt.mode,'tilt');assert.equal(tilt.progress,75);
+ assert.equal(ux.alignmentCoachView({...base,acceleration:[0,0,9.81]}).state,'moving');
+ assert.equal(ux.alignmentCoachView({...base,now:2500}).state,'waiting');
+ // DOM renderer hides progress on the wrong pose rather than leaving a
+ // full-looking bar; it reveals the same bar when fresh samples qualify.
+ const nodes=Object.fromEntries(['calibration','bzAlignmentTitle','bzAlignmentInstruction','calProgress','bzAlignmentProgress','tiltOnly'].map(id=>[id,{dataset:{},textContent:'',hidden:false,value:0}]));
+ const doc={getElementById:id=>nodes[id]};
+ ux.renderAlignmentCoach(doc,wrong);assert(nodes.bzAlignmentProgress.hidden);assert.equal(nodes.calProgress.textContent,'Tilt your ball');
+ ux.renderAlignmentCoach(doc,right);assert(nodes.tiltOnly.hidden);assert(!nodes.bzAlignmentProgress.hidden);assert.equal(nodes.bzAlignmentProgress.value,75);
+ ux.renderAlignmentCoach(doc,tilt);assert(nodes.tiltOnly.hidden);assert.equal(nodes.bzAlignmentTitle.textContent,'Hold still');
+}
+// During the actual calibration phase gyro-integrated q is already available,
+ // so render physical pose before native calDone. No absolute yaw is claimed.
+{
+ const viewer=ux.createAlignmentPreview(),near=(a,b)=>Math.abs(a-b)<1e-6;
+ const base={quaternion:[1,0,0,0],acceleration:[0,0,9.81],sampleCount:50,lastSampleAt:1000,now:1000};
+ assert.equal(viewer.sample({...base,sampleCount:0}),null);
+ const a=viewer.sample(base);assert(near(Math.hypot(...a),1));assert(near(a[1],0),'horizontal axis matches gravity');
+ const b=viewer.sample({...base,quaternion:[Math.SQRT1_2,Math.SQRT1_2,0,0],sampleCount:100,lastSampleAt:1100,now:1100});
+ assert(near(b[1],1),'a quarter-turn of the ball rotates the red-blue axis vertical');
+ const c=viewer.sample({...base,quaternion:[Math.SQRT1_2,0,0,Math.SQRT1_2],sampleCount:200,lastSampleAt:1200,now:1200});
+ assert(!near(c[0],a[0])&&!near(c[2],a[2]),'heading change moves the seam');
+ assert.equal(viewer.sample({...base,now:2501}),null,'never advertise a stale preview as live');
+ viewer.reset();const vertical=viewer.sample({...base,acceleration:[0,9.81,0]});
+ assert(near(vertical[1],1),'initial measured gravity is honored, including vertical red-blue axis');
+ // Actual canvas painting and live marker do not depend on a ready phase.
+ let painted=0,passed=[];const ctx={createImageData:()=>({data:new Uint8ClampedArray(16)}),putImageData:()=>painted++};
+ const root={hidden:false},canvas={hidden:true,width:4,height:4,getContext:()=>ctx},live={hidden:true},nodes={calibration:root,bzAlignmentBall:canvas,bzAlignmentLive:live};
+ const doc={getElementById:id=>nodes[id],hidden:false},ball={sphere:()=>[],paint:(pixels,points,axis)=>passed.push(axis)};
+ ux.renderAlignmentPreview(doc,base,ball);assert.equal(painted,1);assert(!canvas.hidden&&!live.hidden);
+ ux.renderAlignmentPreview(doc,{...base,quaternion:[Math.SQRT1_2,Math.SQRT1_2,0,0],now:1100,lastSampleAt:1100,sampleCount:100},ball);assert.equal(painted,2);assert.notDeepEqual(passed[0],passed[1]);
+ ux.renderAlignmentPreview(doc,{...base,now:3000},ball);assert(live.hidden);assert.equal(painted,2);
+ ux.resetAlignmentPreview(doc);assert(canvas.hidden&&live.hidden);
+}
+assert.equal(ux.alignmentPercent('11% aligned'),11);
+// The ring reaches the furthest corner on desktop and portrait screens.
+for(const [w,h,x,y] of [[1920,1080,1710,52],[390,844,300,32],[3440,1440,3200,90]]){
+ const g=ux.waveGeometry({left:x-10,top:y-10,width:20,height:20},w,h);
+ assert.equal(g.x,x);assert.equal(g.y,y);
+ assert(g.distance>Math.max(...[[0,0],[w,0],[0,h],[w,h]].map(([cx,cy])=>Math.hypot(cx-x,cy-y))));
+}
+assert.equal(ux.alignmentPercent('Waiting for a steady ball…'),null);
+assert.equal(ux.alignmentPercent('150% aligned'),100);
+// Exercise the mounted bridge against an intentionally tiny DOM fixture. The
+// native connection elements remain the single source of truth, and no
+// permission prompt/device search is initiated by rendering the bridge.
+function el(textContent = '') {
+  return {
+    textContent, dataset: {}, children: [],
+    classList: { add() {} },
+    hidden: false, addEventListener(type,fn){this[type]=fn;},removeAttribute(attr){delete this[attr];},
+    append(...children) { this.children.push(...children); },
+  };
+}
+const bar = el();
+bar.dataset.state = 'disconnected';
+bar.querySelector=()=>({getBoundingClientRect:()=>({left:950,top:20,width:40,height:40})});
+const copy = el();
+const nativeStatus = el('Ball disconnected');
+nativeStatus.parentElement = copy;
+const nativeDetail = el('Ball remembered');
+const connect = el('Connect ball');
+connect.closest = () => bar;
+const nodes = { connect, connectionStatus: nativeStatus, connectionDetail: nativeDetail,
+ bzConnectionMoment:el(),bzMomentTitle:el(),bzMomentDetail:el(),bzMomentAction:el(),calProgress:el('Waiting for motion data…'),bzAlignmentProgress:el(),disconnect:el() };
+nodes.bzConnectionMoment.hidden=true;
+const waveStyle=new Map();nodes.bzPowerWave={style:{setProperty:(k,v)=>waveStyle.set(k,v)}};
+let cancelClicks=0,reconnectClicks=0;nodes.disconnect.click=()=>cancelClicks++;connect.click=()=>reconnectClicks++;
+const timers=new Map();let timerId=0;
+const events = [];
+const observers = [];
+const body = el();
+body.dataset.bzMenuOwner = 'mouse';
+body.classList.contains=name=>name==='bz-console-home';
+let saved = 'test-ball';
+const win = {
+  document: {
+    body, getElementById: id => nodes[id], createElement: () => el(),
+    addEventListener() {}, dispatchEvent: e => events.push(e),
+  },
+  navigator: { bluetooth: {
+    requestDevice() { assert.fail('Presentation must never start the Bluetooth chooser'); },
+    getDevices() { assert.fail('Presentation must never search for saved Bluetooth devices'); },
+  } },
+  CSS:{registerProperty(){},supports:()=>true},innerWidth:1200,innerHeight:800,matchMedia:()=>({matches:false}),
+  localStorage: { getItem: key => key === 'ballz-device' ? saved : null },
+  BallZMyBall: { nickname: () => 'Lucky' },
+  CustomEvent: class { constructor(type, { detail }) { this.type = type; this.detail = detail; } },
+  MutationObserver: class { constructor(fn) { observers.push(fn); } observe() {} },
+  addEventListener() {}, setTimeout(fn,ms) { timers.set(++timerId,{fn,ms});return timerId; },clearTimeout(id){timers.delete(id);},
+};
+ux.mount(win);
+assert.equal(body.dataset.bzBallPower,'standby');
+assert.equal(ux.snapshot().action, 'Connect ball');
+assert.equal(ux.snapshot().ready, false);
+assert.equal(nativeStatus.textContent, 'Ball disconnected');
+assert.equal(nativeDetail.textContent, 'Ball remembered');
+assert.equal(connect.textContent, 'Connect ball');
+bar.dataset.state='reconnecting';nativeDetail.textContent='Reconnecting to your saved ball…';
+observers.forEach(fn=>fn());
+assert.equal(nodes.bzConnectionMoment.hidden,false);assert.equal(nodes.bzMomentTitle.textContent,'Connecting your ball');
+assert.equal(body.dataset.bzBallPower,'connecting');
+nodes.bzMomentAction.click();assert.equal(cancelClicks,1);
+bar.dataset.state = 'calibrating';
+observers.forEach(fn => fn());
+assert.equal(ux.snapshot().action, null);
+assert.equal(ux.snapshot().ready, false);
+assert.equal(nodes.bzConnectionMoment.hidden,true);
+assert.equal(body.dataset.bzBallPower,'aligning');
+nodes.calProgress.textContent='80% aligned';observers.forEach(fn=>fn());assert.equal(nodes.bzAlignmentProgress.value,80);
+bar.dataset.state = 'ready';
+observers.forEach(fn => fn());
+assert.equal(ux.snapshot().ready, true);
+assert.equal(body.dataset.bzBallPower,'live');
+assert.equal(body.dataset.bzPowerWave,'true');
+assert.equal(waveStyle.get('--bz-wave-x'),'970px');
+assert.equal(waveStyle.get('--bz-wave-y'),'40px');
+assert.equal(nodes.bzConnectionMoment.hidden,true,'unlocked menu must be visible during the color reveal');
+assert.equal(events.filter(e=>e.type==='ballz:arcade-unlocked').length,1);
+assert.equal(ux.snapshot().owner, 'mouse');
+assert(ux.snapshot().title.includes('Lucky'));
+assert.equal(nodes.bzConnectionMoment.hidden,true);
+assert.equal([...timers.values()].some(t=>t.ms===1500),false,'no success overlay over color wave');
+body.dataset.bzMenuOwner = 'ball';
+observers.forEach(fn => fn());
+assert.equal(ux.snapshot().owner, 'ball');
+assert.equal(events.filter(e=>e.type==='ballz:arcade-unlocked').length,1);
+assert.equal(body.dataset.bzPowerWave,'true');
+assert(ux.snapshot().detail.includes('Lucky'));
+assert.equal(events.at(-1).type, 'ballz:connection-ui');
+bar.dataset.state='reconnecting';observers.forEach(fn=>fn());
+assert.equal(body.dataset.bzPowerWave,'false');
+bar.dataset.state='disconnected';nativeDetail.textContent='Connection timed out · select your ball in Bluetooth if needed';observers.forEach(fn=>fn());
+assert.equal(nodes.bzConnectionMoment.dataset.kind,'retry');assert.equal(nodes.bzMomentAction.textContent,'Connect ball');nodes.bzMomentAction.click();assert.equal(reconnectClicks,1);
+bar.dataset.state = 'disconnected';
+win.navigator.bluetooth = undefined;
+saved = null;
+observers.forEach(fn => fn());
+assert.equal(ux.snapshot().supported, false);
+assert.equal(body.dataset.bzBallPower,'standby');
+assert.equal(ux.snapshot().remembered, false);
+assert.equal(ux.snapshot().action, null);
+assert.equal(ux.snapshot().ready, false);
+assert.equal(ux.snapshot().owner, 'mouse');
+
+// Reduced motion and active gameplay suppress the overlay, while native
+// readiness still unlocks the arcade. The same session does not re-trigger.
+win.navigator.bluetooth={requestDevice(){}};win.matchMedia=()=>({matches:true});
+bar.dataset.state='ready';observers.forEach(fn=>fn());
+assert.equal(body.dataset.bzBallPower,'live');assert.equal(body.dataset.bzPowerWave,'false');
+bar.dataset.state='disconnected';observers.forEach(fn=>fn());
+win.matchMedia=()=>({matches:false});body.classList.contains=()=>false;
+bar.dataset.state='ready';observers.forEach(fn=>fn());
+assert.equal(body.dataset.bzBallPower,'live');assert.equal(body.dataset.bzPowerWave,'false');
+// UI choice dispatches an authorized ID directly; new ball is distinct.
+let shown=null,picks=[],newCalls=0;
+win.document.createElement=tag=>{
+ const node=el();node.setAttribute=()=>{};node.addEventListener=(type,fn)=>{node[type]=fn};
+ node.remove=()=>{if(shown===node)shown=null};
+ if(tag==='dialog'){node.showModal=()=>{shown=node;node.open=true};node.close=()=>{node.open=false;node['closeEvent']?.()};}
+ return node;
+};
+win.document.getElementById=id=>id==='bzKnownBallPicker'?shown:nodes[id];
+assert.equal(ux.chooseKnown([{id:'one',name:'Ball2-ONE'},{id:'two',name:'Ball2-TWO'}],id=>picks.push(id),()=>newCalls++),true);
+assert.equal(shown.children[0].textContent,'Choose your ball');
+assert.equal(shown.children[2].children[1].textContent,'Ball2-TWO');shown.children[2].children[1].click();
+assert.deepEqual(picks,['two']);assert.equal(newCalls,0);
+assert.equal(ux.chooseKnown([{id:'one',name:'Ball2-ONE'},{id:'two',name:'Ball2-TWO'}],id=>picks.push(id),()=>newCalls++),true);
+shown.children[3].children[1].click();assert.equal(newCalls,1);
+console.log('Connection UX: supported/unsupported phases, remembered reconnect, restore-in-progress, pending cancel, alignment, native readiness, distinct menu ownership and read-only mounted bridge passed.');

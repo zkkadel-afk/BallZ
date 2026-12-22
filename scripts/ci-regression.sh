@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Fast, dependency-free baseline checks of active production flows.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tests=(
+  ballz-voice connection-guide-timing connect-intro-ball-skip toss-to-skip
+  guided-cinema putt-space-prompt more-games-focus racing-game-flow
+  basketball-game-flow court-games full-court-live arcade-music master-sound
+  putt-controls console-home-navigation bowling-controls bowling-physics
+  my-ball-menu direct-color-menu
+)
+for test in "${tests[@]}"; do
+  printf '\n=== %s ===\n' "$test"
+  node "tests/$test.cjs"
+done
+printf '\nAll %s active-flow regression suites passed.\n' "${#tests[@]}"

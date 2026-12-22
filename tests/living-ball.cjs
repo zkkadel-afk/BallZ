@@ -1,0 +1,26 @@
+const {asset,before}=require('./helpers/versioned-assets.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {normalized,axis,blend,hemisphere,sphere,paint,mount}=require('../dist/console-controls/living-ball.js');
+assert.equal(normalized([NaN,0,0,0]),null);assert.equal(normalized([0,0,0,0]),null);
+assert.deepEqual(axis([1,0,0,0]),[0,1,0]);
+const s=Math.SQRT1_2,turned=axis([s,0,0,s]);assert(Math.abs(turned[0]+1)<1e-9);
+const front=axis([s,s,0,0]);assert(Math.abs(front[2]-1)<1e-9);assert.deepEqual(blend([1,0,0,0],[-1,0,0,0],.5),[1,0,0,0]);
+assert(hemisphere(-1)[0]>hemisphere(-1)[2]);assert(hemisphere(1)[2]>hemisphere(1)[0]);assert(hemisphere(0)[1]>hemisphere(0)[0]);
+const data=new Uint8ClampedArray(72*72*4);paint(data,sphere(),[1,0,0]);const rgb=(x,y)=>Array.from(data.slice((y*72+x)*4,(y*72+x)*4+3));
+assert(rgb(18,36)[0]>rgb(18,36)[2]);assert(rgb(53,36)[2]>rgb(53,36)[0]);assert(rgb(36,36)[1]>rgb(36,36)[0]);assert.equal(data[3],0);
+let time=100,draws=0,frame,observer,queryCount=0,reduced=false,hidden=false,seq=0;const timers=new Map(),styles=new Map();
+const orb={dataset:{},getClientRects:()=>[1],append(){}};
+const body={dataset:{bzBallPower:'live',bzMenuOwner:'ball'},classList:{contains:s=>s==='bz-console-home'},style:{setProperty:(k,v)=>styles.set(k,v),removeProperty:k=>styles.delete(k)}};
+const doc={body,get hidden(){return hidden},getElementById:()=>({classList:{contains:()=>reduced}}),querySelectorAll:()=>{queryCount++;return [orb]},querySelector:()=>null,createElement:()=>({setAttribute(){},getContext:()=>({createImageData:()=>({data:new Uint8ClampedArray(72*72*4)}),putImageData(){draws++}})}),addEventListener(){}};
+const win={document:doc,performance:{now:()=>time},matchMedia:()=>({matches:reduced}),MutationObserver:class{constructor(f){observer=f}observe(){}},setTimeout(f){timers.set(++seq,f);return seq},clearTimeout(i){timers.delete(i)},requestAnimationFrame(f){frame=f;return ++seq},cancelAnimationFrame(){frame=null}};
+const ui=mount(win);ui.sample([1,0,0,0]);assert.equal(draws,0,'never paint inside sensor handler');frame();assert.equal(draws,1);assert.equal(orb.dataset.living,'true');assert(styles.has('--bz-atmos-opacity'));
+time+=5;ui.sample([s,0,0,s]);assert.equal(draws,1);time+=100;ui.sample([s,0,0,s]);frame();assert.equal(draws,2);
+ui.pulse('left');assert.equal(body.dataset.bzLivingPulse,'left');time+=800;observer();assert(!styles.has('--bz-atmos-opacity'));assert.equal(orb.dataset.living,'true','freeze stale orientation, do not fabricate movement');
+body.dataset.bzBallPower='standby';observer();assert(!orb.dataset.living);assert(!body.dataset.bzLivingPulse);ui.sample([1,0,0,0]);assert.equal(draws,2);body.dataset.bzBallPower='live';reduced=true;observer();ui.sample([1,0,0,0]);assert.equal(draws,2);
+ui.arrive('golf');assert(!body.dataset.bzArrival);reduced=false;ui.arrive('golf');assert.equal(body.dataset.bzArrival,'golf');
+const menu=fs.readFileSync('dist/console-controls/menu-controls.js','utf8'),shell=fs.readFileSync('dist/console-shell/console.js','utf8');
+assert(menu.includes("window.BallZLivingBall?.sample(q)")&&menu.includes("if(onMenu()&&environment().ready)"));
+assert(menu.includes(".bz-library-future summary")&&menu.includes("item.matches('summary')"));
+assert(shell.includes("future.className='bz-library-future'")&&shell.includes("window.BallZLivingBall?.arrive(current.id);go(current.id)"));
+for(const file of ['index.html','putt-club.html']){const h=fs.readFileSync('dist/'+file,'utf8');asset(h,'living-ball.css');before(h,'living-ball.js','menu-controls.js');}
+console.log('Living Ball: native axis, centered colors, shortest-path smoothing, bounded frame rendering, stale freeze, readiness/reduced-motion gate, palette and menu-only bridge passed.');

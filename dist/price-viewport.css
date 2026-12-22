@@ -1,0 +1,944 @@
+/* Price This is a bounded game screen from the first turn through the bonus
+   results. The stage, not the document, owns the available viewport height. */
+body.price-route:has(#priceLobby[hidden]) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+body.price-route:has(#priceLobby[hidden]) > .bar {
+  flex: 0 0 auto;
+  padding-block: clamp(5px, 1dvh, 10px);
+  gap: clamp(10px, 2vw, 30px);
+}
+body.price-route:has(#priceLobby[hidden]) > main {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 1900px;
+  padding: clamp(8px, 1.2dvh, 14px) clamp(12px, 2.5vw, 40px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+body.price-route:has(#priceLobby[hidden]) > footer,
+body.price-route:has(#priceLobby[hidden]) #price > .price-footer-note,
+body.price-route:has(#priceLobby[hidden]) #price > .bz-lobby-feature-copy {
+  display: none;
+}
+body.price-route:has(#priceLobby[hidden]) #price {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  gap: clamp(6px, .9dvh, 12px);
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-header {
+  flex: 0 0 auto;
+  align-items: center;
+  margin: 0;
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-header h1 {
+  font-size: clamp(1.65rem, 2.6vw, 2.5rem);
+  line-height: 1;
+  margin: 0;
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-header .price-back,
+body.price-route:has(#priceLobby[hidden]) #price .price-header>div:first-child>p {
+  display: none;
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-header-side {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-header-side button {
+  padding: 8px 12px;
+  min-height: 38px;
+}
+body.price-route:has(#priceLobby[hidden]) #price #pricePlay:not([hidden]),
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody:not([hidden]),
+body.price-route:has(#priceLobby[hidden]) #price #priceBonus:not([hidden]),
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusPlay:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 0;
+  gap: clamp(5px, .8dvh, 10px);
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-scoreboard {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 14px;
+  gap: 8px;
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-score-person {
+  padding: 4px 10px;
+  min-width: 92px;
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-round-track { margin-top: 4px; }
+body.price-route:has(#priceLobby[hidden]) #price .price-prompt,
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-state="reveal"] .price-prompt {
+  flex: 0 0 auto;
+  margin: 0;
+  gap: 2px 10px;
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-prompt h2,
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-state="reveal"] .price-prompt h2 {
+  font-size: clamp(1.45rem, 2.65vw, 2.8rem);
+  line-height: 1.06;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-stage-layout {
+  flex: 1 1 0;
+  min-height: 0;
+  gap: clamp(8px, 1.2vw, 18px);
+  grid-template-columns: minmax(0, 2.6fr) minmax(260px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-round-type="duel"] .price-stage-layout {
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr) auto;
+}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) {
+  min-height: 0;
+  grid-auto-rows: minmax(0,1fr);
+  gap: clamp(8px, 1.2vw, 18px);
+}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product {
+  min-height: 0;
+  padding: clamp(7px, 1.1dvh, 14px);
+  gap: clamp(5px, .9dvh, 12px);
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  align-items: center;
+}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-object,
+body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-object {
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  margin: 0 auto;
+  box-shadow: none;
+  background: transparent;
+}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-object img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  padding: 0;
+  border-radius: 14px;
+  object-fit: contain;
+}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-object.photo-unavailable {
+  background: radial-gradient(ellipse, #48628e, #253653 80%);
+  font-size: clamp(54px, 12dvh, 145px);
+}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-object.photo-loading {
+  background: linear-gradient(105deg,#e9ebef 23%,#f7f8f8 42%,#e9ebef 64%);
+  background-size: 260% 100%;
+}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product-info {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 4px 2px;
+}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product-info h3 {
+  font-size: clamp(1.2rem, min(2.5vw, 4dvh), 2.45rem);
+  line-height: 1.09;
+  margin: 2px 0 4px;
+}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product-info p {
+  font-size: clamp(.94rem, min(1.55vw, 2.7dvh), 1.4rem);
+  line-height: 1.24;
+  margin: 0;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceProducts :is(.price-source-link,.price-photo-credit) {
+  font-size: clamp(.75rem, 1.1vw, .88rem);
+  margin: 4px 4px 0;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-controls-stage {
+  min-height: 0;
+  grid-template-rows: minmax(0,1fr);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-controls-stage > div {
+  min-height: 0;
+  padding: clamp(10px, 1.7dvh, 22px);
+  gap: clamp(4px, 1dvh, 10px);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody :is(.price-dial-center,.price-prediction)>strong,
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceAnswer {
+  font-size: clamp(2.7rem, min(5vw, 9dvh), 5.2rem);
+  margin: 1px 0 5px;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-dial-visual { display: none; }
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prediction>p {
+  margin: 2px 0;
+  font-size: clamp(.9rem, 1.25vw, 1.1rem);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prediction h3 {
+  font-size: clamp(.95rem, 1.4vw, 1.2rem);
+  margin: 1px 0;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-duel-buttons {
+  margin: 2px 0;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-duel-buttons button {
+  min-height: 52px;
+  padding: 7px 6px;
+  font-size: clamp(.95rem, 1.4vw, 1.3rem);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-choice-symbol {
+  font-size: clamp(1.4rem, 3dvh, 2rem);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceRetryPrediction {
+  padding: 7px 10px;
+  min-height: 38px;
+  font-size: .9rem;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-result-line {
+  padding: 5px 0;
+  font-size: clamp(.9rem, 1.3vw, 1.15rem);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-result-line strong {
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceResultSummary {
+  font-size: clamp(.94rem, 1.2vw, 1.15rem);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-round-type="duel"] #priceAnswer {
+  font-size: clamp(1.5rem, 3vw, 2.65rem);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-round-type="duel"] #priceDuelPanel:not([hidden]) {
+  padding: 0;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-round-type="duel"] #priceResult:not([hidden]) {
+  grid-template-columns: minmax(0,1.15fr) minmax(0,1fr) minmax(0,.8fr);
+  padding: 8px 12px;
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-motion-footer {
+  flex: 0 0 auto;
+  text-align: center;
+  gap: 4px 10px;
+  line-height: 1.15;
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-motion-footer p,
+body.price-route:has(#priceLobby[hidden]) #price .price-motion-footer span {
+  margin: 0;
+  font-size: clamp(.75rem, 1vw, .95rem);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceResume {
+  flex: 0 0 auto;
+  margin: 0 auto;
+  padding-block: 8px;
+}
+body.price-route:has(#priceLobby[hidden]) #price #pricePass:not([hidden]) {
+  width: min(100%, 780px);
+  margin: auto;
+  padding: clamp(14px, 3dvh, 34px);
+}
+body.price-route:has(#priceLobby[hidden]) #price #pricePassTitle {
+  margin-block: 8px 4px;
+}
+body.price-route:has(#priceLobby[hidden]) #price #pricePassHint { margin-block: 8px; }
+
+/* Results are a whole screen too, not a long stack of oversized cards. */
+body.price-route:has(#priceLobby[hidden]) #price #priceFinish:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-areas: "label" "winner" "scores" "best" "complete" "actions" "hint";
+  align-items: center;
+  gap: clamp(5px, 1.1dvh, 14px);
+  width: min(100%, 1200px);
+  max-width: none;
+  padding: clamp(12px, 3dvh, 32px);
+  margin: auto;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceFinish:has(#priceBonusOffer:not([hidden])) {
+  grid-template-columns: minmax(0,1fr) minmax(0,.85fr);
+  grid-template-areas: "label label" "winner winner" "scores offer" "best offer" "actions actions" "hint hint";
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceFinishLabel { grid-area: label; margin: 0; }
+body.price-route:has(#priceLobby[hidden]) #price #priceWinner {
+  grid-area: winner;
+  font-size: clamp(2.2rem, min(5.2vw, 9dvh), 5rem);
+  margin: 0 0 6px;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceFinalScores { grid-area: scores; }
+body.price-route:has(#priceLobby[hidden]) #price #priceBest { grid-area: best; margin: 0; font-size: 1rem; }
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusOffer { grid-area: offer; margin: 0; padding: clamp(12px, 3dvh, 26px); }
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusComplete { grid-area: complete; margin: 0; padding: 8px; }
+body.price-route:has(#priceLobby[hidden]) #price #priceFinish .price-final-actions { grid-area: actions; }
+body.price-route:has(#priceLobby[hidden]) #price #priceFinishHint { grid-area: hint; margin: 0; font-size: .95rem; }
+body.price-route:has(#priceLobby[hidden]) #price #priceFinishHint:empty { display: none; }
+body.price-route:has(#priceLobby[hidden]) #price #priceFinish .price-result-line { padding: clamp(5px, 1.1dvh, 12px) 0; font-size: clamp(1.05rem, 1.8vw, 1.65rem); }
+body.price-route:has(#priceLobby[hidden]) #price #priceFinish .price-result-line strong { font-size: clamp(1.35rem, 2.4vw, 2.1rem); }
+body.price-route:has(#priceLobby[hidden]) #price #priceBonus {
+  margin: 0 auto;
+  max-width: none;
+  width: 100%;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusProducts { flex: 1 1 0; min-height: 0; }
+body.price-route:has(#priceLobby[hidden]) #price .price-bonus-head { flex: 0 0 auto; padding: 7px 12px; }
+body.price-route:has(#priceLobby[hidden]) #price .price-bonus-track { flex: 0 0 auto; padding: 0; }
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusChoices { flex: 0 0 auto; margin: 0; }
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusChoices button { min-height: 48px; padding: 6px 12px; }
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusStatus,
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusPauseMessage { margin: 0; min-height: 0; font-size: .9rem; }
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusResume { margin: 0 auto; flex: 0 0 auto; min-height: 38px; }
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceBonusReady,#priceBonusResult):not([hidden]) {
+  width: min(100%, 1200px);
+  max-width: none;
+  margin: auto;
+  padding: clamp(10px, 2dvh, 24px);
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusScore {
+  font-size: clamp(2rem, min(5vw, 7dvh), 4rem);
+  margin: 3px 0;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusSummary {
+  font-size: 1rem;
+  margin: 0 auto 6px;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusReview {
+  margin: 4px 0 9px;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusReview .price-bonus-review-row {
+  font-size: clamp(.8rem, 1.15vw, 1rem);
+  line-height: 1.16;
+  padding: clamp(5px, .8dvh, 10px) 10px;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(90px,.32fr);
+  gap: 10px;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusReview .price-bonus-review-item .price-photo-credit {
+  display: inline;
+  font-size: .76rem;
+  margin-left: 6px;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusReview .price-bonus-review-item a:not(.price-photo-credit) {
+  display: inline-block;
+  margin: 0 4px;
+}
+
+/* Responsive compact mode: preserve product space and reachable controls. */
+@media (max-width: 850px) {
+  body.price-route:has(#priceLobby[hidden]) > .bar nav { display: none; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-stage-layout {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr) auto;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-controls-stage > div {
+    padding: 8px 10px;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceDialPanel:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0,.8fr) minmax(0,1fr);
+    align-items: center;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-dial-instructions { grid-column: 2; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-dial-instructions strong { display: none; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-dial-instructions p { font-size: .83rem; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-dial-actions button { min-height: 34px; padding: 4px 7px; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prediction h3 { display: none; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prediction:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0,.75fr) minmax(0,1fr);
+    align-items: center;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prediction .price-duel-buttons { grid-column: 2; grid-row: 1/3; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prediction>p:nth-last-of-type(1) { display: none; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceRetryPrediction { grid-column: 1/-1; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceResult:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceResult .price-result-actions { grid-column: 1/-1; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceAnswer { font-size: clamp(1.9rem, 5vw, 3.5rem); }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-dial-center>strong,
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prediction>strong { font-size: clamp(1.9rem, 5.8vw, 3.5rem); }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-round-type="duel"] #priceResult:not([hidden]) {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts .price-object img { border-radius: 9px; }
+}
+@media (max-height: 650px) and (min-width: 851px) {
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prediction > p:nth-last-of-type(1) { display: none; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prompt h2 { font-size: 1.55rem; }
+  body.price-route:has(#priceLobby[hidden]) #price .price-score-person strong { font-size: 1.4rem; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-result-line { padding: 3px 0; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceNext { min-height: 38px; padding: 7px; }
+  body.price-route:has(#priceLobby[hidden]) #price .price-motion-footer { display: none; }
+  body.price-route:has(#priceLobby[hidden]) #price:has(#priceResume:not([hidden])) .price-motion-footer { display: flex; }
+}
+@media (max-width: 520px) {
+  body.price-route:has(#priceLobby[hidden]) > .bar { gap: 8px; padding-inline: 10px; }
+  body.price-route:has(#priceLobby[hidden]) > .bar .brand { font-size: 25px; }
+  body.price-route:has(#priceLobby[hidden]) > .bar .connection small { display: none; }
+  body.price-route:has(#priceLobby[hidden]) > main { padding: 6px 8px; }
+  body.price-route:has(#priceLobby[hidden]) #price .price-header h1 { font-size: 1.5rem; }
+  body.price-route:has(#priceLobby[hidden]) #price .price-header-side { gap: 5px; }
+  body.price-route:has(#priceLobby[hidden]) #price .price-header-side button { padding: 6px 8px; min-height: 35px; }
+  body.price-route:has(#priceLobby[hidden]) #price .price-header-side #priceConnection { display: none; }
+  body.price-route:has(#priceLobby[hidden]) #price .price-scoreboard { padding: 5px; gap: 4px; }
+  body.price-route:has(#priceLobby[hidden]) #price .price-score-person { padding: 3px 5px; min-width: 0; }
+  body.price-route:has(#priceLobby[hidden]) #price .price-score-person span { font-size: .75rem; }
+  body.price-route:has(#priceLobby[hidden]) #price .price-score-person strong { font-size: 1.1rem; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prompt h2 { font-size: 1.3rem; }
+  body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product-info h3 { font-size: clamp(1rem, 4.5vw, 1.3rem); }
+  body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product-info p { font-size: .88rem; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceFinish:has(#priceBonusOffer:not([hidden])) {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "label" "winner" "scores" "best" "offer" "actions" "hint";
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceFinish .price-final-actions button { padding: 8px 10px; font-size: .85rem; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceBonusOffer { padding: 8px; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceBonusReview .price-bonus-review-row { padding: 5px 4px; gap: 4px; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(65px,.5fr); font-size: .74rem; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceBonusReview .price-bonus-review-row > :last-child { grid-column: auto; text-align: right; border: 0; padding: 0; font-size: .74rem; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceBonusReview .price-photo-credit { font-size: .7rem; }
+}
+/* Do not trap visitors at extreme zoom or exceptionally tiny viewports.
+   Normal desktop, TV and phone viewports use the bounded game layout above. */
+@media (max-height: 430px), (max-width: 320px) {
+  body.price-route:has(#priceLobby[hidden]) { height: auto; min-height: 100dvh; overflow: auto; }
+  body.price-route:has(#priceLobby[hidden]) > main,
+  body.price-route:has(#priceLobby[hidden]) #price,
+  body.price-route:has(#priceLobby[hidden]) #price #pricePlay:not([hidden]),
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody:not([hidden]),
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-stage-layout { flex: 0 0 auto; }
+  body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-object,
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-object { flex: 0 0 auto; height: 150px; }
+}
+
+/* Full-stage product photography. On the landscape game screen the picture
+   and description sit side-by-side: neither the name nor controls take
+   height away from the photograph. The viewport, not an arbitrary image
+   size cap, sets the photo size. */
+@media (min-width: 851px) and (min-height: 431px) {
+  body.price-route:has(#priceLobby[hidden]) > .bar {
+    padding-block: 4px;
+    min-height: 46px;
+  }
+  body.price-route:has(#priceLobby[hidden]) > main {
+    padding: clamp(5px,.75dvh,9px) clamp(12px,1.6vw,28px);
+    max-width: none;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price,
+  body.price-route:has(#priceLobby[hidden]) #price #pricePlay:not([hidden]),
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody:not([hidden]) {
+    gap: clamp(4px,.55dvh,8px);
+  }
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-header h1 {
+    font-size: clamp(1.2rem, 1.7vw, 1.75rem);
+  }
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-header #priceConnection { display: none; }
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-header-side button {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: .86rem;
+  }
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-scoreboard {
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-score-person {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 5px 11px;
+    line-height: 1.1;
+  }
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-score-person strong {
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+  }
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-score-person span { font-size: clamp(.8rem,1.05vw,1rem); }
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-round-info {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 2px 10px;
+  }
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-round-info > strong { font-size: clamp(.85rem, 1.17vw, 1.05rem); }
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-round-track { grid-column: 1 / -1; margin: 0; }
+  body.price-route:has(#pricePlay:not([hidden])) #price #priceExit { padding: 7px 12px; min-height: 36px; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prompt,
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-state="reveal"] .price-prompt {
+    margin: 0;
+    gap: 2px 12px;
+    padding: 0 2px;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prompt h2,
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-state="reveal"] .price-prompt h2 {
+    font-size: clamp(1.4rem, 2.15vw, 2.25rem);
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prompt:has(#priceTimer:not([hidden])) {
+    grid-template-columns: minmax(0,1fr) minmax(200px,32%);
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-prompt #priceTurn {
+    font-size: clamp(.8rem,1vw,.95rem);
+    margin: 0;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-stage-layout {
+    gap: clamp(8px, .9vw,14px);
+    grid-template-columns: minmax(0, 2.8fr) minmax(245px,1fr);
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-round-type="duel"] .price-stage-layout {
+    grid-template-columns: minmax(0,1fr);
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product {
+    display: grid;
+    grid-template-columns: minmax(0,1.9fr) minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr);
+    align-items: stretch;
+    padding: clamp(6px, .75dvh,10px);
+    gap: clamp(12px,1.7vw,30px);
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-object {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 11px;
+    background: #fff;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-object img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center;
+    padding: 0;
+    border-radius: 0;
+    background: #fff;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(7px,1.4dvh,15px);
+    text-align: left;
+    overflow-wrap: break-word;
+    min-width: 0;
+    padding: 12px clamp(6px,1.3vw,20px) 12px 0;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product-info small {
+    color: #c2d5fc;
+    font-size: clamp(.84rem,1.12vw,1.05rem);
+    letter-spacing: .09em;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product-info h3 {
+    font-size: clamp(1.55rem, min(2.6vw,4.9dvh), 3rem);
+    line-height: 1.08;
+    margin: 0;
+    font-weight: 900;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product-info p {
+    font-size: clamp(1rem, min(1.55vw,2.7dvh), 1.5rem);
+    line-height: 1.26;
+    margin: 0;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single :is(.price-source-link,.price-photo-credit) {
+    margin: 0;
+    font-size: clamp(.72rem,.95vw,.85rem);
+    line-height: 1.3;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts:not(.single),#priceBonusProducts) .price-product {
+    padding: clamp(5px,.8dvh,9px);
+    gap: clamp(4px,.6dvh,7px);
+  }
+  body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts:not(.single),#priceBonusProducts) .price-object {
+    width: 100%;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts:not(.single),#priceBonusProducts) .price-object img {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    object-fit: contain;
+    background: #fff;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts:not(.single),#priceBonusProducts) .price-product-info {
+    padding: 0 3px 2px;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts:not(.single),#priceBonusProducts) .price-product-info h3 {
+    font-size: clamp(1.08rem, min(2vw,3.1dvh), 2rem);
+    margin: 2px 0;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price .price-motion-footer { padding: 0; }
+}
+@media (min-width:851px) and (max-height:650px) {
+  body.price-route:has(#pricePlay:not([hidden])) #price .price-header { display: none; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product-info { gap: 6px; }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product-info h3 { font-size: clamp(1.1rem,2.3vw,2rem); }
+}
+/* Give the picture the entire upper row on narrower portrait screens. */
+@media (max-width:850px) and (min-height:431px) and (min-width:321px) {
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    min-height: 0;
+    gap: 4px;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-object {
+    flex: 1 1 0;
+    height: 0;
+    width: 100%;
+    min-height: 0;
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-object img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #fff;
+  }
+  body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product-info { flex: 0 0 auto; }
+}
+
+/* The confirm control follows the green physical groove. */
+body.price-route:has(#priceLobby[hidden]) #price #priceLock,
+body.price-route:has(#priceLobby[hidden]) #price #priceNext {
+  color: #142007;
+  border-color: #d4ff8e80;
+  background: linear-gradient(140deg,#d4ff92,#9be747);
+  box-shadow: 0 6px 24px #96e74722;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceLock .price-ball-dot {
+  background: #b9fa45;
+  box-shadow: inset -3px -3px 6px #75a728,0 0 10px #b9fa4580;
+}
+
+/* Speed round: the side-by-side pictures ARE the game. Reserve only a
+   compact strip above and below them; never cap photos to a thumbnail. */
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) > main {
+  max-width: none;
+  padding: clamp(3px,.55dvh,8px) clamp(5px,1vw,18px);
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price {
+  gap: 3px;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price .price-header {
+  display: none;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonus,
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusPlay {
+  width: 100%;
+  max-width: none;
+  gap: clamp(3px,.55dvh,7px);
+  padding: 0;
+  margin: 0;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price .price-bonus-head {
+  grid-template-columns: minmax(0,1fr) minmax(145px,31%) auto;
+  gap: clamp(5px,1vw,15px);
+  padding: 4px 9px;
+  border-radius: 10px;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price .price-bonus-copy {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(5px,1.2vw,18px);
+  flex-wrap: wrap;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price .price-bonus-copy h2 {
+  font-size: clamp(1.15rem,2.15vw,2rem);
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProgress {
+  margin: 0;
+  white-space: nowrap;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusPause {
+  min-height: 32px;
+  padding: 4px 10px;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price .price-bonus-track i {
+  height: 5px;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProducts {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  gap: clamp(5px,1vw,15px);
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-rows: minmax(0,1fr);
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProducts .price-product {
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  align-items: stretch;
+  padding: 4px;
+  gap: 3px;
+  border-radius: 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProducts .price-object {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+  flex: none;
+  aspect-ratio: auto;
+  border-radius: 8px;
+  background: white;
+  overflow: hidden;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProducts .price-object img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 0;
+  border-radius: 0;
+  object-fit: contain;
+  background: white;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProducts .price-product-info {
+  padding: 3px 6px 5px;
+  min-width: 0;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProducts .price-product-info small {
+  display: none; /* Red/blue card borders and answer controls already identify the side. */
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProducts .price-product-info h3 {
+  font-size: clamp(1rem,min(2vw,3.2dvh),2rem);
+  line-height: 1.1;
+  margin: 0 0 2px;
+  overflow-wrap: anywhere;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProducts .price-product-info p {
+  font-size: clamp(.83rem,min(1.3vw,2.1dvh),1.25rem);
+  line-height: 1.12;
+  margin: 0;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusChoices {
+  gap: clamp(5px,1vw,15px);
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusChoices button {
+  min-height: clamp(38px,6dvh,59px);
+  padding: 4px 8px;
+  font-size: clamp(1rem,2vw,1.65rem);
+  border-radius: 9px;
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusChoices button small {
+  display: inline;
+  margin-inline-start: 7px;
+  font-size: clamp(.75rem,1.1vw,1rem);
+}
+body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusStatus {
+  font-size: clamp(.76rem,1.05vw,.94rem);
+  line-height: 1.1;
+}
+@media (max-width: 600px) {
+  body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price .price-bonus-head {
+    grid-template-columns: minmax(0,1fr) minmax(85px,32%) auto;
+    gap: 4px;
+    padding: 4px;
+  }
+  body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price .price-bonus-copy {
+    display: block;
+  }
+  body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProducts .price-product-info h3 {
+    font-size: .95rem;
+  }
+  body.price-route:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusProducts .price-product-info p {
+    font-size: .77rem;
+  }
+}
+
+/* Price This — a restrained studio finish. Keep the photos at full stage size;
+   the only reveal animation is on the price, never the timed images. */
+body.price-route #price #priceRoundBody[data-state="reveal"] #priceResult {
+  background: radial-gradient(ellipse at 50% 0%, #b9fa451c 0%, transparent 65%), linear-gradient(145deg,#162a29,#142033 75%);
+}
+body.price-route #price #priceRoundBody[data-state="reveal"] #priceResult[data-reveal],
+body.price-route #price #priceRoundBody[data-state="reveal"] #priceAnswer {
+  animation: priceShowAnswer .36s cubic-bezier(.18,.8,.25,1) both;
+}
+body.price-route #price #priceRoundBody[data-celebration="bullseye"] #priceResult,
+body.price-route #price #priceRoundBody[data-celebration="close"] #priceResult {
+  border-color: #b9fa4599;
+  box-shadow: inset 0 0 35px #b9fa4512, 0 0 24px #b9fa4516;
+}
+body.price-route #price #priceRoundBody[data-state="reveal"] #priceResultLabel { color: #c5f965; }
+body.price-route #price #priceFinish[data-celebration="record"] {
+  border-color: #b9fa4599; background: radial-gradient(ellipse at 50% 0%,#34513b 0%,#162337 65%);
+}
+body.price-route #price #priceFinish[data-celebration="record"] #priceBest {color:#d3ffa2;font-weight:750}
+body.price-route #price #priceFinish .price-final-actions { flex-wrap:wrap; }
+#price .price-diagnostics { position:relative; flex:0 0 auto; color:#aebbd0; align-self:center; font-size:.9rem; }
+#price .price-diagnostics summary { cursor:pointer; padding:8px 10px; font-size: .9rem; }
+#price .price-diagnostics[open] #priceExport { position:absolute; z-index:5; bottom:calc(100% + 6px); right:0; width:max-content; border:1px solid #79859a; background:#172437; box-shadow:0 8px 22px #0007; }
+#price #priceMinus,#price #pricePlus { touch-action:none; user-select:none; }
+#price #priceTimer[data-running="false"], #price #priceBonusTimer[data-running="false"] { border-color: #74859d66; }
+@keyframes priceShowAnswer { from {opacity:0;transform:translateY(7px) scale(.97)} to {opacity:1;transform:none} }
+@media (prefers-reduced-motion:reduce) { #price #priceAnswer {animation:none!important} }
+
+/* Ball2 action coaching — the physical action is the primary label, as on
+   Putt Club's motion coach. Colour denotes the input, not a decorative accent. */
+#price .price-nav-coach, #price .price-blue-up { display:none; }
+body.price-physical #price .price-nav-coach {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+  gap:8px; margin:8px 0;
+}
+body.price-physical #price .price-blue-up { display:inline-flex; }
+#price :is(.price-cue-green,.price-cue-red,.price-cue-blue) {
+  border-radius:9px; padding:6px 10px; font-size:clamp(1rem,1.55vw,1.4rem);
+  font-weight:850; line-height:1.2; text-align:center;
+}
+#price .price-cue-green { background:#c1ff4f; color:#183715; }
+#price .price-cue-red { background:#a72649; color:#fff; }
+#price .price-cue-blue { background:#3054b8; color:#fff; }
+body.price-route:has(#priceLobby[hidden]) #price :is(#pricePassGo,#priceResume,#priceBonusStart,#priceBonusResume,#priceBonusDone),
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody :is(#priceLock,#priceNext) {
+  background:#c1ff4f; color:#183715; border:2px solid #9edc42;
+  box-shadow:0 3px 0 #527e31; font-size:clamp(1.12rem,min(2vw,3.8dvh),1.85rem);
+  font-weight:900; white-space:normal; line-height:1.16; min-height:clamp(46px,6.8dvh,70px);
+  padding:9px 16px; text-shadow:none;
+}
+body.price-route:has(#priceLobby[hidden]) #price :is(.price-action-green,.price-action-red):disabled {
+  opacity:.63; box-shadow:none;
+}
+body.price-physical #price .price-action-green:not(#priceLock)::before {
+  content:""; display:inline-block; width:.52em; height:.52em; border-radius:50%;
+  vertical-align:.08em; margin-right:.38em; background:#37601b;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceLock .green-dot { background:#37601b; box-shadow:none; }
+body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceBonusBack,
+body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceRoundBody #priceFine {
+  background:#a72649; color:#fff; border:2px solid #ff819b;
+  font-size:clamp(1rem,1.5vw,1.35rem); font-weight:850; line-height:1.16;
+  min-width:0; white-space:normal; text-shadow:none;
+}
+body.price-route:has(#priceLobby[hidden]) #price #pricePass:not([hidden]) {
+  display:grid; grid-template-columns:clamp(72px,10vw,130px) minmax(0,1fr);
+  grid-template-areas:"ball title" "ball hint" "ball notice" "ball actions";
+  align-items:center; gap:8px 22px; width:min(100%,900px);
+  padding:clamp(18px,4dvh,38px); background:linear-gradient(120deg,#fcfff5,#dff5df);
+  border:2px solid #b8e4aa; color:#193e2b; text-align:left;
+  box-shadow:0 12px 40px #0003;
+}
+#price #pricePass .price-ball-art { grid-area:ball; margin:0 auto; }
+body.price-route:has(#priceLobby[hidden]) #price #pricePassTitle {
+  grid-area:title; margin:0; color:#193e2b; font-size:clamp(2rem,4vw,3.7rem);
+  font-weight:900; line-height:1.04;
+}
+body.price-route:has(#priceLobby[hidden]) #price #pricePassHint {
+  grid-area:hint; margin:0; color:#305342; font-size:clamp(1.05rem,1.8vw,1.55rem);
+  font-weight:650; line-height:1.3;
+}
+#price #pricePassNotice { grid-area:notice; color:#72491b; font-size:1.05rem; }
+#price #pricePass .price-pass-actions { grid-area:actions; justify-content:flex-start; flex-wrap:wrap; }
+#price #priceRetryPass { background:#f4fff3; border:1px solid #96b99d; color:#214330; font-weight:800; }
+body.price-route:has(#priceLobby[hidden]) #price .price-motion-footer,
+body.price-route:has(#priceLobby[hidden]) #price .price-bonus-resume-coach { display:none; }
+body.price-route:has(#priceLobby[hidden]) #price .price-motion-footer:has(#priceResume:not([hidden])),
+body.price-route:has(#priceLobby[hidden]) #price .price-bonus-resume-coach:has(:is(#priceBonusResume,#priceBonusReconnect):not([hidden])) {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 16px;
+  padding:10px 14px; background:#e5f7df; border:2px solid #b6e5a8;
+  border-radius:13px; flex:0 0 auto;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceMotionState,
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusPauseMessage {
+  color:#193e2b; font-size:clamp(1.1rem,1.8vw,1.55rem); font-weight:850; line-height:1.25; margin:0;
+}
+body.price-route.price-physical #price #priceExit .price-menu-title { display:none; }
+body.price-route.price-physical #price #priceMenuHint:not([hidden]) {
+  font-size:clamp(1rem,1.55vw,1.33rem); font-weight:800; color:#fff; padding:0;
+}
+body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceRoundBody .price-dial-instructions {
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+}
+body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceRoundBody .price-dial-instructions strong {
+  display:block; font-size:clamp(1.12rem,min(2vw,3.4dvh),1.8rem); font-weight:900; line-height:1.14;
+}
+body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceRoundBody #priceGrip {
+  font-size:clamp(1rem,1.35vw,1.22rem); line-height:1.2; color:#e2eaf5; margin:0;
+}
+body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceRoundBody .price-duel-buttons button,
+body.price-route.price-physical:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusChoices button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#fff;
+}
+body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceRoundBody .price-duel-buttons button small,
+body.price-route.price-physical:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusChoices button small {
+  display:block; order:-1; margin:0; opacity:1; font-size:clamp(1.12rem,min(2.15vw,3.8dvh),1.9rem);
+  font-weight:900; line-height:1.14; color:#fff;
+}
+body.price-route.price-physical #price .price-duel-buttons .price-red { background:linear-gradient(145deg,#cb3454,#9b1e3a); }
+body.price-route.price-physical #price .price-duel-buttons .price-blue { background:linear-gradient(145deg,#3560cf,#2845a7); }
+body.price-route.price-physical #price .price-duel-buttons .price-choice-label { font-size:clamp(1rem,1.6vw,1.4rem); font-weight:800; }
+body.price-route.price-physical #price .price-duel-buttons .price-choice-symbol,
+body.price-route.price-physical #price #priceBonusChoices .price-choice-label { display:none; }
+body.price-route.price-physical:has(#priceBonus:not([hidden]) #priceBonusPlay:not([hidden])) #price #priceBonusPause {
+  font-size:clamp(1rem,1.4vw,1.25rem); font-weight:800;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusReady>p:not(.price-kicker,.muted) {
+  font-size:clamp(1.15rem,2vw,1.65rem); font-weight:700; line-height:1.3;
+}
+body.price-route.price-physical #price .price-menu-card {
+  width:min(94vw,850px); max-height:94dvh; overflow:auto;
+}
+body.price-route.price-physical #price .price-menu-card #priceMenuMessage {
+  font-size:clamp(1.15rem,2vw,1.55rem); font-weight:700;
+}
+body.price-route.price-physical #price .price-menu-options:not([hidden]) {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+}
+body.price-route.price-physical #price .price-menu-options button {
+  background:#25354b; color:#fff; border:2px solid #61718a; min-height:55px;
+  font-size:clamp(1rem,1.65vw,1.45rem); font-weight:850; text-shadow:none;
+}
+body.price-route.price-physical #price .price-menu-options button small { color:inherit; opacity:.88; }
+body.price-route.price-physical #price #priceMenuHelp { display:none; }
+body.price-route.price-physical #price :is(.price-menu-options,#priceFinish) button:is(.bz-motion-focus,.bz-only-focus) {
+  background:#c1ff4f; color:#193715; border:2px solid #c1ff4f; box-shadow:0 0 0 3px #c1ff4f55;
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceFinishHint[hidden] { display:none!important; }
+body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceFinish:not([hidden]) {
+  grid-template-areas:"label" "winner" "scores" "best" "complete" "hint" "actions";
+}
+body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceFinish:has(#priceBonusOffer:not([hidden])) {
+  grid-template-areas:"label label" "winner winner" "scores offer" "best offer" "hint hint" "actions actions";
+}
+#price .price-how-row p { font-size:clamp(1rem,1.2vw,1.15rem); }
+#price .price-how-row .price-cue-green { background:none; color:#c1ff4f; padding:0; font-size:inherit; }
+#price .price-how-row .price-cue-red { background:none; color:#ff9eb2; padding:0; font-size:inherit; }
+#price .price-how-row .price-cue-blue { background:none; color:#a8c0ff; padding:0; font-size:inherit; }
+@media (max-width:600px) {
+  body.price-route:has(#priceLobby[hidden]) #price #pricePass:not([hidden]) {
+    grid-template-columns:1fr; grid-template-areas:"ball" "title" "hint" "notice" "actions";
+    text-align:center; gap:8px; padding:16px;
+  }
+  #price #pricePass .price-ball-art { width:64px; height:64px; }
+  #price #pricePass .price-pass-actions { justify-content:center; }
+  body.price-route.price-physical #price .price-menu-options:not([hidden]) { grid-template-columns:1fr; }
+  body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceFinish:has(#priceBonusOffer:not([hidden])) {
+    grid-template-columns:1fr; grid-template-areas:"label" "winner" "scores" "best" "offer" "hint" "actions";
+  }
+}

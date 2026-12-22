@@ -1,0 +1,146 @@
+/* Ten-foot, single-decision setup. A fully opaque screen removes every
+   competing game setting; the native lobby is retained for advanced users. */
+#bzGuidedSetup,#bzPuttSpacePrompt,#bzGameTutorial{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;background:radial-gradient(ellipse at 55% 15%,#243940 0%,#101c23 52%,#091116 100%);color:#fff;padding:clamp(16px,3vw,44px);overflow:auto;overscroll-behavior:contain}
+#bzGuidedSetup[open]{display:grid;grid-template-rows:auto 1fr auto;gap:clamp(16px,2.7vh,32px)}
+#bzGuidedSetup::backdrop,#bzPuttSpacePrompt::backdrop,#bzGameTutorial::backdrop{background:#081015}
+.bz-guide-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.bz-guide-head strong{font-size:clamp(20px,2.7vw,36px);font-weight:850;letter-spacing:-.035em}
+.bz-guide-head span{text-align:right;font-size:clamp(12px,1.25vw,18px);color:#a9c0c2;font-weight:650}
+.bz-guide-back{justify-self:start;border:1px solid #8caab44a;border-radius:12px;background:#14242b;color:#eff9ff;font-weight:750;min-height:46px;padding:10px 18px;font-size:clamp(15px,1.4vw,20px)}
+.bz-guide-main{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(12px,2.2vh,28px);width:100%;margin:0 auto;min-height:0}
+#bzGuideTitle{font-size:clamp(36px,5.5vw,82px);line-height:1.03;font-weight:900;text-align:center;margin:0;letter-spacing:-.045em;max-width:100%}
+#bzGuideCopy{font-size:clamp(19px,2.25vw,32px);line-height:1.3;color:#e2ebeb;text-align:center;margin:0;max-width:980px}
+#bzGuideChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:clamp(12px,1.5vw,24px);width:100%;max-width:1400px;margin:12px auto;align-items:stretch}
+#bzGuideChoices[data-count="1"]{max-width:480px;grid-template-columns:1fr}
+#bzGuideChoices[data-count="2"]{max-width:930px}
+#bzGuideChoices[data-count="3"]{max-width:1120px}
+#bzGuidedSetup[data-step=course] #bzGuideChoices{grid-template-columns:repeat(5,minmax(0,1fr))}
+#bzGuidedSetup[data-step=hole] #bzGuideChoices{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.bz-guide-choice{position:relative;min-width:0;min-height:clamp(108px,20vh,212px);padding:clamp(12px,1.7vw,25px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:clamp(12px,1.5vw,22px);background:#1e303a;border:2px solid #64818c61;color:#fff;box-shadow:0 4px 18px #0002;transition:box-shadow .14s,border-color .14s,background .14s}
+.bz-guide-choice strong{font-size:clamp(20px,2.6vw,40px);line-height:1.08;font-weight:850;overflow-wrap:anywhere}
+.bz-guide-choice small{font-size:clamp(14px,1.4vw,20px);font-weight:600;color:#d0dfe1;line-height:1.3}
+.bz-guide-choice.bz-guide-focus,.bz-guide-choice:focus-visible{outline:0;border-color:#beff6c;box-shadow:0 0 0 4px #bdff5b52,0 12px 30px #0006;background:#344a31}
+.bz-guide-art-choice{padding:0 0 20px;overflow:hidden;justify-content:flex-start}
+.bz-guide-art-choice strong{font-size:clamp(18px,2.25vw,32px);padding:0 7px}
+.bz-guide-art-choice small{padding:0 8px}
+.bz-guide-art{width:100%;min-height:clamp(112px,26vh,260px);background-position:center;background-size:cover}
+#bzGuidedSetup[data-ready=false] .bz-guide-art{filter:grayscale(.9)}
+#bzGuidedSetup[data-step=hole] .bz-guide-choice{min-height:66px;padding:8px}
+#bzGuidedSetup[data-step=hole] .bz-guide-choice strong{font-size:clamp(13px,1.55vw,23px)}
+.bz-guide-footer{text-align:center;padding:clamp(10px,1.7vh,20px);background:#081317aa;border:1px solid #a9c0c02b;border-radius:18px}
+.bz-guide-legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(12px,4vw,65px);font-size:clamp(17px,2vw,29px);font-weight:750}
+.bz-guide-legend span{display:inline-flex;align-items:center;gap:10px}
+.bz-guide-legend i{width:clamp(21px,2vw,31px);height:clamp(21px,2vw,31px);border-radius:50%;box-shadow:inset 0 2px 3px #fff8}
+.bz-guide-legend .red{background:#e84d57}.bz-guide-legend .blue{background:#3e8bff}.bz-guide-legend .green{background:#bafb51}
+#bzGuideFooter{font-size:clamp(17px,1.8vw,25px);margin:10px 0 0;color:#e5f0e3}
+#bzGuideVisual:not([hidden]){display:flex;position:relative;width:clamp(190px,28vw,400px);height:clamp(162px,30vh,330px);align-items:center;justify-content:center}
+.bz-guide-ball{width:min(60%,230px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 22%,#fff8,transparent 45%),linear-gradient(180deg,#438eff 0 47%,#a2e73c 47% 54%,#ec4c5b 54%);box-shadow:inset -18px -24px 38px #07152c88,0 18px 35px #0007;transform:rotate(-14deg)}
+.bz-guide-symbol{position:absolute;font-size:clamp(55px,9vw,130px);font-weight:900;text-shadow:0 4px 12px #000;top:0;right:0;color:#c2ff70}
+#bzGuideVisual[data-gesture=duel] .bz-guide-symbol{font-size:clamp(50px,7vw,95px);top:auto;bottom:0;right:auto;white-space:pre;color:#fff}
+#bzGuideVisual[data-gesture=red] .bz-guide-ball{transform:rotate(180deg)}
+#bzGuideVisual[data-gesture=green] .bz-guide-symbol{color:#beff55}
+#bzGuideVisual[data-gesture=red] .bz-guide-symbol{color:#ec4c5b}
+#bzGuidedSetup[data-ready=false] .bz-guide-legend{opacity:.85}
+@media(max-width:850px){#bzGuidedSetup[data-step=course] #bzGuideChoices{grid-template-columns:repeat(3,minmax(0,1fr))}#bzGuidedSetup[data-step=hole] #bzGuideChoices{grid-template-columns:repeat(3,minmax(0,1fr))}.bz-guide-art{min-height:115px}.bz-guide-choice{min-height:90px}.bz-guide-legend{gap:15px}.bz-guide-head strong{font-size:20px}}
+@media(max-width:480px){#bzGuidedSetup[data-step=course] #bzGuideChoices{grid-template-columns:repeat(2,minmax(0,1fr))}#bzGuideChoices{grid-template-columns:repeat(2,minmax(0,1fr))}.bz-guide-head{gap:8px}.bz-guide-art{min-height:84px}.bz-guide-choice strong{font-size:21px}#bzGuideTitle{font-size:38px}#bzGuideCopy{font-size:18px}}
+#bzPuttSpacePrompt[open]{display:grid;grid-template-rows:auto 1fr auto;gap:clamp(16px,2.7vh,32px);max-width:none;width:100vw;max-height:none;height:100dvh;border-radius:0;padding:clamp(16px,3vw,44px);box-shadow:none}
+#bzPuttSpaceTitle{font-size:clamp(36px,5.5vw,82px);font-weight:900;line-height:1.03;text-align:center;margin:0;letter-spacing:-.045em}
+#bzSpaceCopy{font-size:clamp(19px,2.25vw,32px);line-height:1.3;text-align:center;margin:0;color:#e2ebeb;max-width:1000px}
+#bzPuttSpacePrompt .bz-space-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:20px;width:100%;max-width:1250px;margin:12px auto}
+#bzPuttSpacePrompt .bz-space-cards[data-count="1"]{grid-template-columns:1fr;max-width:480px}
+#bzPuttSpacePrompt .bz-space-cards[data-count="2"]{max-width:930px}
+#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice{min-height:clamp(110px,20vh,220px);background:#1e303a;border:2px solid #64818c61;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:22px;padding:24px}
+#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice.bz-guide-focus{background:#344a31;border-color:#beff6c}
+#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice strong{font-size:clamp(26px,3.4vw,46px)}
+#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice small{font-size:clamp(16px,1.6vw,24px);color:#d0dfe1}
+#bzPuttSpacePrompt .bz-space-help{font-size:clamp(18px,2vw,28px);margin:12px 0 0}
+.bz-space-visual:not([hidden]){position:relative;width:clamp(190px,30vw,430px);height:clamp(162px,30vh,330px);display:flex;align-items:center;justify-content:center}
+.bz-space-visual>span{position:absolute;top:0;right:4%;font-size:clamp(58px,9vw,135px);color:#c2ff70;font-weight:900;text-shadow:0 4px 12px #000}
+.bz-space-visual[data-gesture=blue]>span{color:#3f8dff}
+.bz-space-visual[data-gesture=floor] .bz-guide-ball,.bz-space-visual[data-gesture=roll] .bz-guide-ball,.bz-space-visual[data-gesture=tilt] .bz-guide-ball{transform:rotate(-90deg)}
+.bz-space-visual:is([data-gesture=floor],[data-gesture=roll],[data-gesture=tilt])::after{content:'';position:absolute;height:5px;background:#7a9b86;width:90%;bottom:10%;border-radius:100%}
+.bz-space-visual[data-gesture=tilt] .bz-guide-ball{animation:bz-guide-tilt 2.5s ease-in-out infinite}
+@keyframes bz-guide-tilt{0%,100%{transform:rotate(-98deg)}50%{transform:rotate(-78deg)}}
+#bzGameTutorial[open]{display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,4vh,42px)}
+#bzGameTutorial #bzTutorialHeading{font-size:clamp(38px,5vw,76px);text-align:center}
+#bzGameTutorial [data-tut-copy]{font-size:clamp(21px,2.4vw,36px);text-align:center}
+#bzGameTutorial .bz-tut-scene{max-width:1200px;width:100%;margin:0 auto}
+@media(prefers-reduced-motion:reduce){.bz-space-visual .bz-guide-ball{animation:none!important}}
+/* Current action is the only large instruction while a physical golf shot is live. */
+#golfPlay[data-eyes-up=true] #golfPrompt{font-size:clamp(26px,3.4vw,48px);line-height:1.06}
+#golfPlay[data-eyes-up=true] #golfInstruction{font-size:clamp(18px,2.1vw,30px);font-weight:750;line-height:1.16;color:#f2fbfa}
+#golfPlay[data-eyes-up=true] #golfRollPanel #golfRollTitle{font-size:clamp(22px,2.7vw,37px);font-weight:850}
+#golfPlay[data-eyes-up=true] #golfRollPanel #golfRollText{font-size:clamp(16px,1.8vw,25px);color:#e8f8ed}
+#bzPuttSpacePrompt .bz-space-feedback{font-size:clamp(17px,2vw,27px);font-weight:700;color:#d8e9dd;margin:0;text-align:center}
+#bzPuttSpacePrompt .bz-space-feedback[data-detected=true]{color:#c2ff70}
+
+/* BallZ daylight mode: opaque bright screens, large type and selection
+   communicated by shape, contrasting fill, scale and an explicit action. */
+#bzGuidedSetup,#bzPuttSpacePrompt,#bzGameTutorial{
+ background:radial-gradient(ellipse at 45% 0%,#f9ffff 0%,#d9f3f2 58%,#a7dfec 100%);color:#12323d;border:0;
+}
+#bzGuidedSetup::backdrop,#bzPuttSpacePrompt::backdrop,#bzGameTutorial::backdrop{background:#d9f3f2;backdrop-filter:none}
+#bzGuidedSetup .bz-guide-head strong,#bzPuttSpacePrompt .bz-guide-head strong{color:#12323d}
+.bz-guide-head span{color:#345c69;font-size:clamp(16px,1.6vw,24px)}
+#bzGuidedSetup .bz-guide-back,#bzPuttSpacePrompt .bz-guide-back{background:#fff;color:#143340;border:2px solid #87b3ba}
+#bzGuideTitle,#bzPuttSpaceTitle{color:#143340;font-size:clamp(42px,6.6vw,105px);letter-spacing:-.045em;text-shadow:none}
+#bzGuideCopy,#bzSpaceCopy{color:#23434d;font-size:clamp(24px,3.1vw,45px);font-weight:750;line-height:1.15}
+:is(#bzGuideCopy,#bzSpaceCopy,#bzGuideFooter,.bz-space-help):empty{display:none}
+#bzGuidedSetup .bz-guide-choice,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice{
+ color:#143340;background:#fff;border:3px solid #92b9c5;box-shadow:0 5px 0 #8bb9c4;overflow:visible;min-height:clamp(130px,23vh,245px);transition:background 70ms,border-color 70ms,transform 70ms;
+}
+#bzGuidedSetup .bz-guide-choice strong,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice strong{font-size:clamp(24px,3vw,46px);color:inherit}
+#bzGuidedSetup .bz-guide-choice small,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice small{font-size:clamp(20px,1.9vw,29px);color:#305260}
+#bzGuidedSetup .bz-guide-choice.bz-guide-focus,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice.bz-guide-focus{
+ z-index:2;background:#c8ff51;color:#142809;border:5px solid #152e12;outline:4px solid #fff;outline-offset:1px;box-shadow:0 8px 0 #254b16,0 14px 26px #244d3440;transform:translateY(-5px) scale(1.025);
+}
+#bzGuidedSetup .bz-guide-focus::after,#bzPuttSpacePrompt .bz-guide-focus::after{
+ content:'●  TAP GREEN';display:block;background:#14331b;color:#e7ff9b;border-radius:100px;text-align:center;font-size:clamp(17px,1.8vw,27px);line-height:1.1;font-weight:950;padding:10px 14px;white-space:nowrap;
+}
+#bzGuidedSetup[data-ready=false] .bz-guide-focus::after{content:'SELECT'}
+#bzGuidedSetup[data-step=course] .bz-guide-art-choice{padding:0 0 13px;justify-content:flex-start;gap:12px}
+#bzGuidedSetup[data-step=course] .bz-guide-art-choice strong{font-size:clamp(21px,2.35vw,38px)}
+#bzGuidedSetup[data-step=course] .bz-guide-art{border-radius:14px 14px 0 0;filter:brightness(1.14);min-height:clamp(105px,27vh,310px)}
+#bzGuidedSetup[data-ready=false][data-step=course] .bz-guide-art{filter:grayscale(.9) brightness(1.17)}
+#bzGuidedSetup[data-step=course] .bz-guide-choice:not(.bz-guide-focus){padding-bottom:48px}
+#bzGuidedSetup[data-step=hole] .bz-guide-choice{min-height:clamp(69px,10vh,105px);padding:8px;gap:4px}
+#bzGuidedSetup[data-step=hole] .bz-guide-choice strong{font-size:clamp(17px,1.75vw,27px)}
+#bzGuidedSetup[data-step=hole] .bz-guide-focus::after{font-size:clamp(12px,1.15vw,18px);padding:5px 8px}
+.bz-guide-footer{background:#ffffffb8;border:2px solid #8ab8c4;padding:clamp(8px,1.15vh,15px);color:#143340;box-shadow:none}
+.bz-guide-legend{font-size:clamp(21px,2.4vw,35px);gap:clamp(20px,6vw,100px);color:#143340}
+.bz-guide-legend i{outline:2px solid #274650;outline-offset:1px}
+.bz-guide-legend span{font-weight:900}
+#bzPuttSpacePrompt .bz-space-feedback{font-size:clamp(22px,2.6vw,37px);color:#244d3d}
+#bzPuttSpacePrompt .bz-space-feedback[data-detected=true]{color:#115a27;background:#d5ffb8;border:2px solid #6fca72;border-radius:999px;padding:4px 20px}
+.bz-guide-ball{box-shadow:inset -12px -15px 28px #09204246,0 14px 23px #22475b42}
+.bz-guide-symbol,.bz-space-visual>span{color:#167a3e;text-shadow:0 2px 0 #fff,0 3px 6px #4a705844}
+#bzGuideVisual[data-gesture=duel] .bz-guide-symbol{color:#21536b}
+#bzGuideVisual[data-gesture=green] .bz-guide-symbol,.bz-space-visual[data-gesture=green]>span{color:#55ae04}
+#bzGameTutorial #bzTutorialHeading,#bzGameTutorial [data-tut-copy]{color:#143340;text-shadow:none}
+/* Preserve the arcade art and connection colour reveal; lift the veil. */
+#bzConsole .bz-backdrop::after{background:linear-gradient(90deg,#24434bc2 0%,#23464d73 32%,#152f3408 76%),linear-gradient(0deg,#254b55 0%,#254b55d9 13%,#254b5533 39%,transparent 70%)}
+body[data-bz-ball-power]{--bz-world-power:grayscale(1) brightness(1.06)}
+body[data-bz-ball-power=live]{--bz-world-power:grayscale(0) brightness(1.18)}
+body[data-bz-ball-power=aligning]{--bz-world-power:grayscale(.83) brightness(1.1)}
+#bzConsole .bz-tile::after{background:linear-gradient(150deg,#071e2a80,transparent 57%,#0b263b55)}
+#bzConsole .bz-shelf .bz-tile.bz-active{outline:5px solid #fff!important;outline-offset:2px;border:5px solid #caff55!important;box-shadow:0 5px 0 #143a1a,0 8px 24px #123e2b88;transform:scale(1.015)}
+#bzConsole[data-control-mode=ball]:not([data-bz-home-focus=dock]) .bz-shelf .bz-tile.bz-active::before{
+ content:'●  TAP GREEN';position:absolute;left:0;right:0;bottom:0;display:block;padding:9px 3px;background:#caff55;color:#18380c;text-align:center;font-size:clamp(14px,1.4vw,24px);font-weight:950;z-index:3;
+}
+#bzConsole[data-control-mode=ball] .bz-dock button.bz-home-dock-focus,#bzConsole .bz-motion-focus,#priceMenu .bz-motion-focus,#golfMenu .bz-motion-focus{
+ background:#caff55!important;color:#17320b!important;outline:4px solid #fff!important;outline-offset:2px;box-shadow:0 6px 0 #244719!important;
+}
+#bzConsole[data-control-mode=ball] .bz-dock button.bz-home-dock-focus .bz-icon{color:#17320b}
+#bzConsole #bzTitle{font-size:clamp(56px,7.2vw,118px)}
+#bzConsole .bz-description{font-size:clamp(24px,2.8vw,40px);font-weight:750}
+#bzConsole .bz-category{display:none}
+#bzConsole .bz-tile-name{font-size:clamp(24px,2.6vw,43px)}
+#golfPlay[data-eyes-up=true] #golfPrompt{font-size:clamp(32px,4.5vw,65px);line-height:1}
+#golfPlay[data-eyes-up=true] #golfInstruction{font-size:clamp(23px,2.6vw,36px);line-height:1.13;font-weight:850}
+#golfPlay[data-eyes-up=true] #golfRollTitle{font-size:clamp(27px,3.1vw,46px)}
+#golfPlay[data-eyes-up=true] #golfRollText{font-size:clamp(21px,2.15vw,32px)}
+#golfPlay .golf-command{background:linear-gradient(115deg,#235b62,#2e6d69);color:#fff}
+@media(max-width:850px){#bzGuidedSetup .bz-guide-choice,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice{min-height:90px;gap:6px}#bzGuidedSetup[data-step=course] .bz-guide-art{min-height:105px}#bzGuidedSetup[data-step=course] .bz-guide-choice:not(.bz-guide-focus){padding-bottom:26px}#bzGuidedSetup[data-step=course] .bz-guide-art-choice strong{font-size:clamp(19px,3.2vw,29px)}#bzGuidedSetup .bz-guide-focus::after,#bzPuttSpacePrompt .bz-guide-focus::after{font-size:14px;padding:7px 8px}}
+@media(max-height:680px) and (min-width:851px){#bzGuideTitle,#bzPuttSpaceTitle{font-size:clamp(42px,5vw,67px)}#bzGuidedSetup[data-step=course] .bz-guide-art{min-height:20vh}.bz-guide-main{gap:10px}.bz-guide-choice{min-height:110px}}
+#bzConsole[data-control-mode=ball][data-bz-home-focus=dock] .bz-shelf .bz-tile.bz-active{outline:0!important;border:2px solid #b4cdd566!important;box-shadow:none;transform:none}
+#bzConsole[data-control-mode=ball] .bz-dock button.bz-home-dock-focus::after{content:'● GREEN';font-size:clamp(13px,1.15vw,18px);font-weight:950;color:#17320b}

@@ -1,0 +1,107 @@
+/* The arcade home is the visual reference. Shared menu chrome only: preserve
+   every game's scenery, scoring, physical cues, correctness and direct colors. */
+:root {
+  --bz-console-ink:#0d1114;
+  --bz-console-panel:#151f23;
+  --bz-console-card:#1a292e;
+  --bz-console-edge:#ffffff30;
+  --bz-console-text:#f9faf9;
+  --bz-console-muted:#c5d4d3;
+  --bz-console-lime:#b9fa45;
+}
+:is(#bzGuidedSetup,#bzPuttSpacePrompt,#bzGameTutorial) {
+  color:var(--bz-console-text);
+  background:radial-gradient(ellipse at 50% 15%,#24383e 0%,#151f23 50%,var(--bz-console-ink) 100%);
+}
+:is(#bzGuidedSetup,#bzPuttSpacePrompt,#bzGameTutorial)::backdrop {background:var(--bz-console-ink)}
+:is(#bzGuidedSetup,#bzPuttSpacePrompt)::before {filter:brightness(.78) saturate(1.05)}
+:is(#bzGuidedSetup,#bzPuttSpacePrompt)[data-ready=false]::before {filter:grayscale(1) brightness(.78)}
+:is(#bzGuidedSetup,#bzPuttSpacePrompt)::after {
+  background:linear-gradient(90deg,#0d1114b9,#0d11145e 45%,#0d1114a0),linear-gradient(0deg,#0d1114e8,#0d111475 40%,#0d11143d 70%,#0d1114bf);
+}
+:is(#bzGuidedSetup,#bzPuttSpacePrompt) .bz-guide-head strong {
+  color:var(--bz-console-text); background:#151f23e8; border:1px solid var(--bz-console-edge); border-radius:16px; box-shadow:none;
+}
+:is(#bzGuidedSetup,#bzPuttSpacePrompt) .bz-guide-back,
+#bzGuidedSetup #bzGuideOptions {
+  color:var(--bz-console-text);background:#151f23ed;border:1px solid var(--bz-console-edge);box-shadow:none;
+}
+#bzGuidedSetup #bzGuideProgress,#bzPuttSpacePrompt #bzSpaceProgress {
+  color:var(--bz-console-muted);background:#151f23e8;border:1px solid var(--bz-console-edge);
+}
+#bzGuideTitle,#bzPuttSpaceTitle,#bzGameTutorial #bzTutorialHeading {
+  color:var(--bz-console-text);text-shadow:0 3px 16px #0008;
+}
+#bzGuideCopy,#bzSpaceCopy,#bzGameTutorial [data-tut-copy] {
+  color:var(--bz-console-muted);text-shadow:0 2px 12px #000a;
+}
+#bzGuidedSetup .bz-guide-choice,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice {
+  color:var(--bz-console-text);background:#1a292ef2;border:2px solid #ffffff36;box-shadow:0 6px 18px #0005;
+}
+#bzGuidedSetup .bz-guide-choice small,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice small {color:var(--bz-console-muted)}
+#bzGuidedSetup .bz-guide-choice.bz-guide-focus,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice.bz-guide-focus {
+  color:#142208;background:var(--bz-console-lime);border-color:#293a16;outline-color:white;box-shadow:0 5px 0 #24361b,0 12px 30px #0006;
+}
+#bzGuidedSetup .bz-guide-choice.bz-guide-focus small,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice.bz-guide-focus small {color:#30451c}
+:is(#bzGuidedSetup,#bzPuttSpacePrompt) .bz-guide-footer {
+  background:#151f23ed;border:1px solid var(--bz-console-edge);color:var(--bz-console-text);box-shadow:0 5px 18px #0004;
+}
+:is(#bzGuidedSetup,#bzPuttSpacePrompt) .bz-guide-legend {color:var(--bz-console-text)}
+:is(#bzGuidedSetup,#bzPuttSpacePrompt) .bz-guide-legend i {outline-color:#ffffff45}
+#bzGuideFooter,.bz-space-help {color:var(--bz-console-muted)}
+.bz-lesson-guess {background:#151f23e8;color:var(--bz-console-text);border-color:var(--bz-console-edge)}
+/* Welcome and practice share the arcade finish, while gesture colors stay
+   exactly red, blue and green. */
+#bzWelcome[data-onboarding=true],#bzBallPractice {
+  background:radial-gradient(ellipse at 50% 36%,#294047 0%,#151f23 56%,var(--bz-console-ink) 100%);
+  color:var(--bz-console-text);--bz-intro-ink:var(--bz-console-text);
+}
+#bzBallPractice::backdrop {background:var(--bz-console-ink)}
+#bzWelcome[data-onboarding=true] #bzWelcomeTitle,
+#bzBallPractice .bz-panel-head h2,#bzBallPractice .bz-practice-scene h3 {color:var(--bz-console-text)}
+#bzWelcome[data-onboarding=true] .bz-guide-top p,
+#bzBallPractice .bz-practice-scene p,#bzBallPractice .bz-practice-result {color:var(--bz-console-muted)}
+#bzWelcome[data-onboarding=true] .bz-guide-bottom button,
+#bzBallPractice .bz-practice-actions button,#bzBallPractice #bzPracticeSkip,
+#bzBallPractice[data-intro=true] #bzPracticeSkip {
+  background:var(--bz-console-card);color:var(--bz-console-text);border-color:var(--bz-console-edge);box-shadow:0 4px 16px #0003;
+}
+#bzWelcome[data-onboarding=true] .bz-guide-bottom .bz-guide-focus {background:var(--bz-console-lime);color:#142208;border-color:#293a16}
+#bzBallPractice #bzPracticeSkip small {color:var(--bz-console-muted)}
+#bzBallPractice[data-move=left]{--bz-intro-accent:#ff7181}
+#bzBallPractice[data-move=right]{--bz-intro-accent:#71acff}
+#bzBallPractice[data-move=select],#bzBallPractice[data-move=done]{--bz-intro-accent:var(--bz-console-lime)}
+#bzBallPractice[data-move=done] #bzPracticeMove,
+#bzBallPractice[data-success=true] .bz-practice-scene p,#bzBallPractice #bzPracticeFeedback {color:var(--bz-console-lime)}
+#bzBallPractice[data-recovering=true] #bzPracticeFeedback {color:var(--bz-console-muted)}
+#bzBallPractice .bz-practice-charge i {background:#ffffff26}
+#bzBallPractice .bz-practice-charge i[data-charged=true] {background:var(--bz-console-lime)}
+/* Thumbnails are actual same-origin, lightweight images from the library. */
+#bzConsole .bz-player-art {object-fit:cover;background:var(--bz-console-card)}
+/* Three existing basketball experiences, one cinematic entrance. */
+#court-games[data-state=hub] .cg-shell {
+  background:linear-gradient(90deg,#0d1114df,#0d11146b 65%,#0d11148a),linear-gradient(0deg,#0d1114 0%,#0d11141a 60%,#0d11147a),url('../console-shell/art/basketball.webp') center/cover;
+}
+#court-games[data-state=hub] .cg-main-panel {max-width:1450px;width:100%}
+#court-games[data-state=hub] .cg-cards {grid-template-columns:repeat(3,minmax(0,1fr))}
+#court-games .cg-card.cg-hoop {background:linear-gradient(0deg,#0b1721f5,#0b17213b 75%),url('../console-shell/art/basketball.webp') center/cover}
+#court-games .cg-card.cg-school {background:linear-gradient(0deg,#261c12f5,#261c1260 80%),url('../court-games/arena-crowd.webp') center/cover}
+#court-games[data-state=hub] .cg-card.cg-selected {outline:3px solid white;outline-offset:3px;border-color:var(--bz-console-lime);box-shadow:inset 0 0 0 3px var(--bz-console-lime)}
+#court-games[data-state=hub] .cg-card strong {font-size:clamp(25px,3vw,45px)}
+#court-games[data-state=hub] .cg-card small {font-size:clamp(15px,1.45vw,22px)}
+@media(max-width:650px){#court-games[data-state=hub] .cg-cards {grid-template-columns:1fr}#court-games[data-state=hub] .cg-card {min-height:125px}}
+/* Trivia's lobby gets the same full-bleed environment as the other games.
+   Keep its current controls and all in-game result colors untouched. */
+body:has(#trivia:not([hidden]) #triviaLobby:not([hidden])) {
+  background:linear-gradient(90deg,#0d1114f2,#0d1114b3 65%,#0d1114d9),linear-gradient(0deg,#0d1114,#0d11142e),url('../console-shell/art/trivia.webp') center/cover fixed;
+}
+body:has(#trivia:not([hidden]) #triviaLobby:not([hidden])) > .bar {background:transparent;border:0;backdrop-filter:none}
+body:has(#trivia:not([hidden]) #triviaLobby:not([hidden])) > .bar .brand {font-style:italic;letter-spacing:-.065em;font-weight:950}
+#trivia #triviaLobby .trivia-lobby-art {border-color:var(--bz-console-edge)}
+#trivia #triviaLobby .trivia-setup {background:#151f23ed;border-color:var(--bz-console-edge)}
+#bzPuttSpacePrompt .bz-space-feedback {color:var(--bz-console-muted)}
+#bzPuttSpacePrompt .bz-space-feedback[data-detected=true] {color:#115a27}
+#bzBallPractice .bz-practice-motion::before {color:var(--bz-console-muted)}
+html:has(body.bz-console-home #bzPanel[open]) {overflow:hidden}
+#bzConsole #bzPanel[data-panel=my-ball] {scrollbar-width:thin;scrollbar-color:#647b7d #151f23;overscroll-behavior:contain}
+@media(max-width:650px){#court-games[data-state=hub] .cg-main-panel {justify-content:flex-start}}

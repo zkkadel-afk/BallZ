@@ -1,0 +1,166 @@
+/* Two motion choices; readable from across the room. */
+#bzPuttSpacePrompt[data-step=mode] .bz-space-cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1100px}
+#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice{min-height:clamp(190px,39vh,450px);display:flex;flex-direction:column;justify-content:center;gap:15px}
+#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice strong{font-size:clamp(48px,8vw,120px);line-height:1}
+#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice small{font-size:clamp(23px,3vw,42px)}
+#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice:first-child::before,#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice:last-child::before{content:'→';font-size:clamp(50px,10vw,126px);font-weight:950;line-height:1;color:#2671ad}
+#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice:last-child::before{content:'↑'}
+#bzPuttSpacePrompt .bz-space-visual[data-gesture=toss] .bz-guide-ball{animation:putt-small-toss 1.9s ease-in-out infinite}
+@keyframes putt-small-toss{0%,100%{transform:translateY(9px)}45%{transform:translateY(-30px)}}
+#bzPuttSpacePrompt .bz-space-visual[data-gesture=precision] .bz-guide-ball{animation:bz-teach-turn 2.8s ease-in-out infinite}
+#golfPlay:is([data-control-mode=roll],[data-control-mode=toss]) #golfStep{font-weight:950;letter-spacing:.07em;color:#e3ff9c}
+#golfPlay:is([data-control-mode=roll],[data-control-mode=toss]) #golfPrompt{font-weight:950}
+#golfPlay[data-control-mode=toss][data-phase=toss] #golfRollOrb{animation:putt-small-toss 1.9s ease-in-out infinite}
+#golfPlay[data-retrieving=true] #golfRollPanel{display:none!important}
+@media(max-width:480px){#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice strong{font-size:clamp(36px,10vw,48px)}#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice small{font-size:20px}}
+@media(prefers-reduced-motion:reduce){#bzPuttSpacePrompt .bz-space-visual[data-gesture=toss] .bz-guide-ball,#golfPlay[data-control-mode=toss][data-phase=toss] #golfRollOrb{animation:none}}
+/* The command is the single source of instruction. Avoid repeating it in the
+   sensor feedback panel, and keep the precision control visually prominent. */
+#golfPlay:is([data-control-mode=roll],[data-control-mode=toss]) :is(#golfRollTitle,#golfRollText,#golfGrip,.putt-phase-hint){display:none!important}
+#golfPlay:is([data-control-mode=roll],[data-control-mode=toss]):is([data-phase=floor],[data-phase=toss]) #golfRollPanel:not([hidden]){grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;background:none;border:0;padding:4px}
+#golfPlay:is([data-control-mode=roll],[data-control-mode=toss]):is([data-phase=aim],[data-phase=power],[data-phase=floor],[data-phase=toss]) #golfPrompt{font-size:clamp(23px,3.1vw,44px);line-height:1.04;text-wrap:balance}
+#golfPlay:is([data-control-mode=roll],[data-control-mode=toss]):is([data-phase=aim],[data-phase=power],[data-phase=floor],[data-phase=toss]) #golfInstruction{font-size:clamp(17px,2vw,29px);font-weight:750;color:#f3ffe8;line-height:1.14;text-wrap:balance}
+#golfPlay:is([data-control-mode=roll],[data-control-mode=toss]) #golfBlue:not([hidden]){background:#c8ff51;color:#192c0e;border-color:#e7ffab;font-weight:950}
+
+#golfPlay:is([data-control-mode=roll],[data-control-mode=toss]):not([data-paused=true]) #golfLive{display:none!important}
+#golfPlay[data-dial-settling=true]:not([data-paused=true]) :is(#golfAimControls,#golfPowerControls,#golfBlue,#golfRed){display:none!important}
+#golfPlay[data-dial-settling=true]:not([data-paused=true]) #golfInstruction{color:#dcffb0}
+
+/* Ball-first HUD — one illustrated instruction at eye level. Physical
+   rounds use this instead of requiring players to inspect a bottom dock. */
+#golfPlay .golf-coach-top:not([hidden]){
+ position:absolute;z-index:13;top:calc(max(12px,env(safe-area-inset-top)) + 65px);left:50%;transform:translateX(-50%);
+ width:min(690px,58vw);display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,30px);
+ padding:clamp(12px,1.5vw,23px) clamp(18px,2.2vw,34px);
+ background:linear-gradient(125deg,#fbfff5,#e0f6de 85%);color:#193f2b;border:3px solid #b6e7a8;
+ border-radius:26px;box-shadow:0 6px 0 #244832a8,0 12px 32px #05261e55;box-sizing:border-box;
+}
+#golfPlay .golf-coach-top[hidden]{display:none!important}
+#golfPlay .golf-coach-visual{position:relative;flex:0 0 clamp(70px,9vw,145px);height:clamp(84px,11vw,162px);display:grid;place-items:center;isolation:isolate}
+#golfPlay .golf-coach-orb{
+ position:relative;width:clamp(70px,8vw,130px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(ellipse at 29% 21%,#ffffffaf 0,transparent 36%),linear-gradient(180deg,#428fef 0 46%,#c0f759 46% 49%,#3c902f 49% 51%,#b7f44b 51% 54%,#f0414b 54%);
+ box-shadow:inset -9px -12px 16px #061b465b,inset 2px 3px 5px #fff6,0 9px 14px #30443e50;
+ transform:rotate(0deg);z-index:2;
+}
+#golfPlay .golf-coach-orb i{position:absolute;inset:4%;border-radius:50%;box-shadow:inset 1px 2px 1px #fff3;pointer-events:none}
+#golfPlay .golf-coach-ground{display:none;position:absolute;bottom:5%;left:0;right:0;height:7px;border-radius:9px;background:#6c9066;box-shadow:0 5px 0 #c4dcb9}
+#golfPlay .golf-coach-motion{position:absolute;inset:auto 0 0;text-align:center;color:#247337;font-size:clamp(24px,4vw,58px);font-weight:950;line-height:1;z-index:3;text-shadow:0 2px #fff}
+#golfPlay .golf-coach-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;justify-content:center}
+#golfPlay .golf-coach-band{font-size:clamp(12px,1.3vw,20px);font-weight:900;letter-spacing:.09em;color:#3f7042}
+#golfPlay #golfCoachTitle{font-size:clamp(27px,3.25vw,52px);font-weight:950;letter-spacing:-.045em;line-height:1.02;color:#153d2a;margin:0;text-wrap:balance}
+#golfPlay #golfCoachDetail{font-size:clamp(17px,2vw,30px);line-height:1.1;color:#325c3e;font-weight:790;margin:2px 0}
+#golfPlay .golf-coach-action:not([hidden]){display:flex;align-items:center;align-self:flex-start;gap:9px;margin-top:6px;padding:9px 15px;border-radius:999px;background:#c1ff4f;color:#183210;border:2px solid #568a25;box-shadow:0 3px 0 #4b7529;font-size:clamp(18px,2.1vw,32px);font-weight:950;line-height:1.05}
+#golfPlay .golf-coach-action::before{content:'';display:block;width:clamp(15px,2vw,27px);aspect-ratio:1;border-radius:50%;background:#328614;border:3px solid #f5ffd7;box-shadow:0 0 0 2px #3c8c21}
+#golfPlay .golf-coach-power:not([hidden]){display:flex;align-items:center;gap:10px;margin-top:6px;font-size:clamp(19px,2.5vw,35px);color:#1e472e}
+#golfPlay .golf-coach-power>span{flex:1;height:clamp(8px,1.1vw,15px);border-radius:20px;background:#c4d9be;overflow:hidden}
+#golfPlay .golf-coach-power>span>i{height:100%;display:block;background:linear-gradient(90deg,#269b37,#a3df28);border-radius:20px}
+#golfPlay .golf-coach-top:is([data-move=floor],[data-move=roll],[data-move=steer]) .golf-coach-ground{display:block}
+#golfPlay .golf-coach-top:is([data-move=floor],[data-move=roll],[data-move=steer]) .golf-coach-orb{transform:rotate(-90deg);align-self:start;margin-top:1%}
+#golfPlay .golf-coach-top[data-move=steer] .golf-coach-orb{animation:putt-show-steer 3s ease-in-out infinite}
+#golfPlay .golf-coach-top[data-move=steer] .golf-coach-motion::after{content:'↔'}
+#golfPlay .golf-coach-top[data-move=floor] .golf-coach-motion{inset:0 auto auto -7px;color:#237e3d}
+#golfPlay .golf-coach-top[data-move=floor] .golf-coach-motion::after{content:'↓'}
+#golfPlay .golf-coach-top[data-move=roll] .golf-coach-orb{animation:putt-show-roll 1.6s ease-in-out infinite}
+#golfPlay .golf-coach-top[data-move=roll] .golf-coach-motion::after{content:'↑'}
+#golfPlay .golf-coach-top:is([data-move=twist],[data-move=power]) .golf-coach-orb{animation:putt-show-twist 2.6s ease-in-out infinite}
+#golfPlay .golf-coach-top:is([data-move=twist],[data-move=power]) .golf-coach-motion::after{content:'↻'}
+#golfPlay .golf-coach-top:is([data-move=pickup],[data-move=toss]) .golf-coach-orb{animation:putt-small-toss 2.3s ease-in-out infinite}
+#golfPlay .golf-coach-top:is([data-move=pickup],[data-move=toss]) .golf-coach-motion::after{content:'↑'}
+#golfPlay .golf-coach-top[data-move=green] .golf-coach-orb{transform:rotate(-90deg)}
+#golfPlay .golf-coach-top[data-move=green] .golf-coach-orb::after{content:'';position:absolute;inset:37%;border:3px solid #fff;border-radius:50%;background:#84ed27;box-shadow:0 0 10px #94ee19}
+#golfPlay .golf-coach-top[data-move=watch]{width:max-content;padding:11px 23px;border-radius:999px}
+#golfPlay .golf-coach-top[data-move=watch] .golf-coach-visual{display:none}
+#golfPlay .golf-coach-top[data-move=watch] #golfCoachTitle{font-size:clamp(21px,2.3vw,34px)}
+/* Preserve dock geometry for the existing course beacon calculations while
+   removing the competing physical instructions. Demo and pause stay intact. */
+#golfPlay[data-physical=true][data-paused=false] .golf-bottom{visibility:hidden;pointer-events:none}
+#golfPlay[data-physical=true][data-phase=hole] #golfNext{display:none}
+#golfPlay[data-physical=true][data-phase=hole][data-retrieving=true] #golfHoleResult{pointer-events:none}
+#golfMenu .bz-motion-focus{background:#c7ff55!important;color:#173309!important;outline:4px solid #fff!important;border-color:#3e7724!important;box-shadow:0 5px 0 #315c21!important}
+#golfMenu .bz-motion-focus::after{content:'  ● TAP GREEN';font-size:.68em;font-weight:950;color:#173309}
+@keyframes putt-show-steer{0%,100%{transform:rotate(-90deg)}30%{transform:rotate(-122deg)}70%{transform:rotate(-58deg)}}
+@keyframes putt-show-roll{0%,100%{transform:rotate(-90deg) translateY(0)}50%{transform:rotate(-90deg) translateX(-4px) scale(.95)}}
+@keyframes putt-show-twist{0%,100%{transform:rotate(-9deg) scaleX(1)}50%{transform:rotate(9deg) scaleX(.90)}}
+@media(max-width:850px){
+ #golfPlay .golf-coach-top:not([hidden]){top:calc(max(8px,env(safe-area-inset-top)) + 57px);width:min(660px,72vw);padding:10px 15px;border-radius:18px;gap:12px}
+ #golfPlay #golfCoachTitle{font-size:clamp(25px,3.6vw,37px)}
+ #golfPlay #golfCoachDetail{font-size:clamp(15px,2.4vw,22px)}
+ #golfPlay .golf-coach-action:not([hidden]){font-size:clamp(16px,2.4vw,24px);padding:7px 12px}
+}
+@media(max-width:550px){
+ #golfPlay .golf-coach-top:not([hidden]){width:calc(100% - 24px);top:calc(max(7px,env(safe-area-inset-top)) + 57px);padding:9px 12px;gap:10px}
+ #golfPlay .golf-coach-visual{height:88px;flex-basis:78px}
+ #golfPlay .golf-coach-orb{width:68px}
+ #golfPlay #golfCoachTitle{font-size:27px}
+}
+@media(max-height:570px) and (min-width:551px){
+ #golfPlay .golf-coach-top:not([hidden]){top:58px;padding:8px 14px;gap:10px;max-width:55vw}
+ #golfPlay .golf-coach-visual{height:75px;flex-basis:66px}
+ #golfPlay .golf-coach-orb{width:62px}
+ #golfPlay #golfCoachTitle{font-size:23px}
+ #golfPlay #golfCoachDetail{font-size:16px}
+ #golfPlay .golf-coach-action:not([hidden]){font-size:16px;padding:6px 9px;margin-top:3px}
+}
+@media(prefers-reduced-motion:reduce){#golfPlay .golf-coach-orb{animation:none!important}}
+#golfPlay .golf-coach-top:is([data-move=floor],[data-move=roll],[data-move=steer]) .golf-coach-orb{align-self:end;margin-top:0;margin-bottom:9%}
+
+/* Course-first coach: same animation and large copy, outside the aim corridor. */
+#bzGameTutorial[data-route=golf] #bzTutorialHeading{color:#f5fff0;text-shadow:none}
+#bzPuttSpacePrompt[data-step=mode] .bz-space-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice strong{font-size:clamp(27px,5vw,78px)}
+#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice:nth-child(2)::before{content:'↑';font-size:clamp(50px,10vw,126px);font-weight:950;line-height:1;color:#2671ad}
+#bzPuttSpacePrompt[data-step=mode] .bz-guide-choice:last-child::before{content:'↻'}
+#bzPuttSpacePrompt[data-step=replace] #bzPuttSpaceTitle{color:#102d2d}
+#golfPlay .golf-coach-top:not([hidden]){
+ left:max(var(--hud-inset,14px),env(safe-area-inset-left));right:auto;top:calc(max(var(--hud-inset,14px),env(safe-area-inset-top)) + 85px);
+ transform:none;flex-direction:column;align-items:center;width:clamp(214px,19vw,330px);max-width:none;
+ padding:clamp(12px,1.25vw,22px);gap:8px;border-radius:22px;pointer-events:none;
+}
+#golfPlay .golf-coach-visual{flex:none;width:100%;height:clamp(88px,8.5vw,142px)}
+#golfPlay .golf-coach-copy{width:100%;text-align:center;align-items:center}
+#golfPlay #golfCoachTitle{font-size:clamp(27px,2.25vw,42px)}
+#golfPlay #golfCoachDetail{font-size:clamp(18px,1.55vw,26px)}
+#golfPlay .golf-coach-band{font-size:clamp(12px,1vw,17px)}
+#golfPlay .golf-coach-action:not([hidden]){align-self:center;justify-content:center;font-size:clamp(17px,1.3vw,23px);padding:8px 10px}
+#golfPlay .golf-coach-action::before{flex:none;width:15px}
+#golfPlay .golf-coach-power:not([hidden]){width:100%;font-size:clamp(22px,2vw,32px)}
+#golfPlay .golf-coach-top[data-move=watch]:not([hidden]){border-radius:16px}
+@media(max-height:570px) and (min-width:551px){
+ #golfPlay .golf-coach-top:not([hidden]){top:66px;width:clamp(180px,22vw,270px);padding:10px;gap:5px}
+ #golfPlay .golf-coach-visual{height:70px}
+ #golfPlay #golfCoachTitle{font-size:26px}
+ #golfPlay #golfCoachDetail{font-size:17px}
+}
+@media(max-width:550px),(orientation:portrait) and (max-width:900px){
+ #golfPlay .golf-coach-top:not([hidden]){top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;width:auto;flex-direction:row;text-align:left;gap:10px;padding:12px;border-radius:18px}
+ #golfPlay .golf-coach-visual{width:80px;flex:0 0 80px;height:90px}
+ #golfPlay .golf-coach-copy{text-align:left;align-items:flex-start}
+ #golfPlay #golfCoachTitle{font-size:28px}
+ #golfPlay #golfCoachDetail{font-size:18px}
+ #golfPlay .golf-coach-action:not([hidden]){align-self:flex-start}
+ #golfPlay[data-phase=hole] .golf-coach-top:not([hidden]){bottom:max(12px,env(safe-area-inset-bottom))}
+ #bzPuttSpacePrompt[data-step=mode] .bz-space-cards{grid-template-columns:1fr;gap:8px}
+ #bzPuttSpacePrompt[data-step=mode] .bz-guide-choice{min-height:78px;padding:9px}
+ #bzPuttSpacePrompt[data-step=mode] .bz-guide-choice::before{display:none}
+}
+@media(prefers-reduced-motion:no-preference){#golfPlay .golf-coach-top:not([hidden]){animation:putt-coach-enter .17s ease-out}@keyframes putt-coach-enter{from{opacity:0}to{opacity:1}}}
+
+/* The preview demonstrates the physical ball separately from actual course
+   footage. The existing 5s clip needs no further fetch or WebGL context. */
+.bz-preview-stage[data-game=golf]{position:relative}
+.bz-preview-stage[data-game=golf] .putt-preview-ball{position:absolute;z-index:1;bottom:12px;left:13px;width:21px;height:21px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 27% 21%,#ffffffac,transparent 41%),linear-gradient(90deg,#3284e6 0 45%,#a7ed43 45% 55%,#e94d58 55%);box-shadow:0 2px 4px #0008}
+.bz-preview-stage[data-game=golf] .bz-preview-cue{padding-left:42px}
+.bz-preview-stage[data-putt-motion=roll] .putt-preview-ball{animation:putt-preview-roll 1.2s ease-in-out infinite}
+.bz-preview-stage[data-putt-motion=toss] .putt-preview-ball{animation:putt-preview-toss 1.2s ease-in-out infinite}
+.bz-preview-stage[data-putt-motion=putt] .putt-preview-ball{animation:putt-preview-turn 1.6s ease-in-out infinite}
+@keyframes putt-preview-roll{50%{transform:translateX(8px) rotate(140deg)}}
+@keyframes putt-preview-toss{50%{transform:translateY(-11px)}}
+@keyframes putt-preview-turn{50%{transform:rotate(50deg)}}
+@media(prefers-reduced-motion:reduce){.bz-preview-stage[data-game=golf] .putt-preview-ball{animation:none!important}}
+/* On phone-width portrait screens reserve the existing coach's lower strip
+   instead of placing it on top of the ball. The world still uses its own camera. */
+@media(max-width:550px) and (orientation:portrait){
+ #golfPlay[data-physical=true] .golf-stage:has(.golf-coach-top:not([hidden])){background:#18342a}
+ #golfPlay[data-physical=true] .golf-stage:has(.golf-coach-top:not([hidden])) :is(#golfViewport,#golfBoard){height:calc(100% - 180px - env(safe-area-inset-bottom));bottom:auto}
+}

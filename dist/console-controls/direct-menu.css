@@ -1,0 +1,85 @@
+/* Inline controls on real pause, confirmation and results actions. */
+[data-bz-direct-color]{--bz-action-color:#bafb53;--bz-action-ink:#142509}
+[data-bz-direct-color=red]{--bz-action-color:#e44754;--bz-action-ink:#fff}
+[data-bz-direct-color=blue]{--bz-action-color:#397bf0;--bz-action-ink:#fff}
+button[data-bz-direct-color]::before{content:"TAP " attr(data-bz-direct-color);display:inline-flex;align-items:center;justify-content:center;justify-self:start;align-self:center;flex:0 0 auto;width:max-content;max-width:100%;margin:0 .55em .28em 0;padding:.36em .66em;border-radius:7px;background:var(--bz-action-color);color:var(--bz-action-ink);font-size:clamp(12px,1.1vw,15px);line-height:1.15;font-weight:900;letter-spacing:.045em;white-space:nowrap;text-transform:uppercase;box-shadow:inset 0 1px 1px #fff4}
+button[data-bz-direct-color]{border-color:var(--bz-action-color)!important}
+button[data-bz-direct-offpage]{position:absolute!important;visibility:hidden!important;pointer-events:none!important;width:1px!important;height:1px!important;min-width:1px!important;min-height:1px!important;padding:0!important;overflow:hidden!important}
+.bz-direct-more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:12px 18px;background:#182d39;border:1px solid #bafb53;border-radius:12px;color:#fff;font:inherit;font-weight:800;cursor:pointer;grid-column:1/-1}
+.bz-direct-more:hover,.bz-direct-more:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body[data-bz-direct-menu="racing"] .race-dialog-key,
+body[data-bz-direct-menu="basketball"] .bb-overlay-key,
+body[data-bz-direct-menu="court"] #cgOverlayKey,
+body[data-bz-direct-menu="court"] .cg-key,
+body[data-bz-direct-menu="trivia"] #triviaPause .trivia-key{display:none!important}
+
+button[data-bz-direct-confirm=true]::before{content:'TAP ' attr(data-bz-direct-color) ' AGAIN TO CONFIRM';white-space:normal}
+
+/* A direct action's whole surface follows its gesture, even when an old
+   game-specific selected/primary style would otherwise paint it green. */
+[data-bz-direct-color=red]{--bz-action-bg:#922d3e;--bz-action-text:#fff;--bz-action-secondary:#ffdfdf}
+[data-bz-direct-color=blue]{--bz-action-bg:#174d97;--bz-action-text:#fff;--bz-action-secondary:#dceaff}
+[data-bz-direct-color=green]{--bz-action-bg:#bafb53;--bz-action-text:#142509;--bz-action-secondary:#294516}
+:root body[data-bz-direct-menu] :is(#racing,#basketball,#bowling,#courtGames,#court-games,#trivia,#golf,#price,dialog) button[data-bz-direct-color][data-bz-direct-color][data-bz-direct-color],
+:root body[data-bz-direct-menu] button[data-bz-direct-color][data-bz-direct-color][data-bz-direct-color][data-bz-direct-color]{
+ background:var(--bz-action-bg)!important;color:var(--bz-action-text)!important;border-color:var(--bz-action-color)!important;box-shadow:none!important;
+}
+:root body[data-bz-direct-menu] :is(#racing,#basketball,#bowling,#courtGames,#court-games,#trivia,#golf,#price,dialog) button[data-bz-direct-color][data-bz-direct-color][data-bz-direct-color] :is(strong,small,span),
+:root body[data-bz-direct-menu] button[data-bz-direct-color][data-bz-direct-color][data-bz-direct-color][data-bz-direct-color] :is(strong,small,span){
+ color:inherit!important;
+}
+body[data-bz-direct-menu] .bz-quick-key,
+body[data-bz-direct-menu="price-native"] .price-nav-coach,
+body[data-bz-direct-menu="ball-only"] .price-nav-coach,
+body[data-bz-direct-menu="ball-only"] .bz-only-hint,
+body[data-bz-direct-menu="trivia"] #triviaFinish .trivia-key {display:none!important}
+
+/* Native text labels are already attached to their action. Suppress the
+   redundant badge AND the old green price dot, except while awaiting a tap. */
+body[data-bz-direct-menu="golf-native"] :is(#golfFinish,#golfPlay) button[data-bz-direct-color]:not([data-bz-direct-confirm])::before,
+body[data-bz-direct-menu] #price :is(#priceBonusDone,#priceResume,#priceBonusStart,#priceBonusBack)[data-bz-direct-color]:not([data-bz-direct-confirm])::before,
+body[data-bz-direct-menu="price-native"] #priceBonusResume[data-bz-direct-color]:not([data-bz-direct-confirm])::before{display:none!important}
+:root body[data-bz-direct-menu] :is(#price,#golf,#racing,#basketball,#bowling,#court-games,#trivia,dialog) button[data-bz-direct-color][data-bz-direct-color][data-bz-direct-color]::before{
+ content:"TAP " attr(data-bz-direct-color)!important;width:max-content!important;height:auto!important;border-radius:7px!important;background:var(--bz-action-color)!important;color:var(--bz-action-ink)!important;
+}
+:root body[data-bz-direct-menu] :is(#price,#golf,#racing,#basketball,#bowling,#court-games,#trivia,dialog) button[data-bz-direct-confirm=true][data-bz-direct-color][data-bz-direct-color]::before{
+ content:"TAP " attr(data-bz-direct-color) " AGAIN TO CONFIRM"!important;white-space:normal;
+}
+/* Before the resume detector has armed, the explicit blue cue must already
+   be blue. No input timing or connection behavior changes. */
+body.price-route #price :is(#priceResume,#priceBonusResume)[data-bz-native-blue="true"],
+#golf #golfResume[data-bz-native-blue="true"]{
+ background:#174d97!important;color:#fff!important;border-color:#397bf0!important;box-shadow:none!important;
+}
+body.price-route #price :is(#priceResume,#priceBonusResume)[data-bz-native-blue="true"]:not([data-bz-direct-color])::before{display:none!important}
+/* A green instruction button is the cue, not a second cursor legend. */
+#bzPuttSpacePrompt[data-step="lesson"] .bz-guide-legend,
+#bzPuttSpacePrompt[data-step="lesson"] .bz-space-help,
+#bzGuidedSetup[data-lesson="true"][data-ready="true"] .bz-guide-legend,
+#bzGameTutorial[data-bz-instruction-inline="true"] .bz-tut-ball-hint{display:none!important}
+
+body[data-bz-direct-menu="golf-native"] #golfGrip,
+body[data-bz-direct-menu="ball-only"] #priceFinishHint{display:none!important}
+
+body[data-bz-direct-menu="putt-space"] #bzPuttSpacePrompt .bz-guide-legend,
+body[data-bz-direct-menu="putt-space"] #bzPuttSpacePrompt .bz-space-help,
+body[data-bz-direct-menu="bowling"] #bowlSetupHint,
+body[data-bz-direct-menu="racing"] .race-lobby-key,
+body[data-bz-direct-menu="basketball"] .bb-key{display:none!important}
+/* Native aim-again action is red, never styled like a blue selection. */
+#basketball #bbStage[data-input="ball"] #bbReaim{
+ background:#922d3e!important;color:#fff!important;border-color:#e44754!important;
+}
+
+/* A replay is still blue; emphasize it without changing its action color. */
+:root body[data-bz-direct-menu] button[data-bz-direct-color=blue][data-bz-replay=true]{
+ outline:2px solid #e2eeff!important;outline-offset:2px;
+}
+
+/* Confirmation on ordinary cursor menus. The focused button itself tells
+   the child exactly what to do; movement or Back removes the pending choice. */
+button[data-bz-menu-confirm]{outline:3px solid #bafb53!important;outline-offset:3px!important}
+button[data-bz-menu-confirm]::after{content:"TAP " attr(data-bz-menu-confirm) " AGAIN TO CONFIRM"!important;display:block!important;position:static!important;float:none!important;transform:none!important;flex-basis:100%;max-width:100%;width:auto!important;height:auto!important;padding:.35em .65em!important;margin:.35em 0 0!important;border-radius:7px!important;background:#bafb53!important;color:#142509!important;font-size:clamp(13px,1.2vw,16px)!important;font-weight:900!important;line-height:1.2!important;white-space:normal!important;text-transform:uppercase!important;pointer-events:none}
+
+button[data-bz-menu-confirm="blue"]::after{background:#397bf0!important;color:white!important}
+button[data-bz-menu-confirm="red"]::after{background:#e44754!important;color:white!important}

@@ -1,0 +1,120 @@
+/* A short, optional visual guide. It uses the same console palette and the
+   physical ball's red/blue hemispheres and centered green seam. */
+#bzGameTutorial{box-sizing:border-box;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #d9eee841;border-radius:24px;background:linear-gradient(155deg,#1a292f,#10181c 70%);color:#f8faf5;padding:clamp(17px,3vw,29px);box-shadow:0 24px 100px #000c;font-family:inherit}
+#bzGameTutorial::backdrop{background:#070c10b9;backdrop-filter:blur(5px)}
+#bzGameTutorial :is(button){font:inherit;cursor:pointer;color:#eef4ef}
+#bzGameTutorial [hidden]{display:none!important}
+.bz-tut-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bz-tut-top>strong{font-size:clamp(14px,2.5vw,16px);color:#c4d5cc;font-weight:700}
+#bzGameTutorial .bz-tut-skip{font-size:15px;font-weight:700;background:#253239;border:1px solid #d9eee82c;border-radius:10px;padding:10px 12px;white-space:nowrap;min-height:44px}
+#bzGameTutorial h2{font-size:clamp(29px,5vw,42px);line-height:1.03;letter-spacing:-.04em;margin:20px 0 9px;font-weight:900}
+#bzGameTutorial p[data-tut-copy]{font-size:clamp(17px,2.8vw,21px);color:#dce8e3;line-height:1.36;margin:0 0 20px}
+.bz-tut-scene{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:202px}
+.bz-tut-try,.bz-tut-effect{border:1px solid #cadddc26;background:#0d171be8;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-width:0;padding:14px 7px}
+.bz-tut-try>span{font-size:14px;text-align:center;font-weight:700;color:#e3f2e8;max-width:190px}
+.bz-tut-ball-wrap{width:min(138px,100%);aspect-ratio:1;position:relative;margin:8px auto}
+#bzGameTutorial .bz-tut-ball{--ball-colors:linear-gradient(90deg,#e35466 0 45.2%,#b9fa45 45.2% 54.8%,#4088e8 54.8% 100%);border:none;width:100%;height:100%;border-radius:50%;padding:0;position:relative;opacity:1;box-shadow:inset -10px -15px 21px #0007,inset 6px 7px 15px #fff3,0 8px 18px #0008;background:radial-gradient(circle at 29% 19%,#fffc,transparent 30%),radial-gradient(ellipse at 35% 30%,transparent 43%,#05101b80 100%),var(--ball-colors)}
+#bzGameTutorial[data-kind=aim] .bz-tut-ball,#bzGameTutorial[data-kind=power] .bz-tut-ball,#bzGameTutorial[data-kind=lock] .bz-tut-ball,#bzGameTutorial[data-kind=putt] .bz-tut-ball,#bzGameTutorial[data-kind=price] .bz-tut-ball,#bzGameTutorial[data-kind=price-lock] .bz-tut-ball{--ball-colors:linear-gradient(180deg,#4088e8 0 45.2%,#b9fa45 45.2% 54.8%,#e35466 54.8% 100%)}
+#bzGameTutorial:is([data-kind=floor],[data-kind=twin]) .bz-tut-ball{--ball-colors:linear-gradient(180deg,#e35466 0 45.2%,#b9fa45 45.2% 54.8%,#4088e8 54.8% 100%)}
+.bz-tut-motion-mark{position:absolute;inset:-7px;border:2px solid transparent;border-top-color:#c7f980;border-bottom-color:#c7f980;border-radius:50%;pointer-events:none}
+.bz-tut-motion-mark::after{content:"";position:absolute;right:5px;top:12%;border:6px solid transparent;border-left-color:#c7f980;transform:rotate(40deg)}
+#bzGameTutorial[data-kind=spin] .bz-tut-motion-mark{inset:-9px}
+#bzGameTutorial:is([data-kind=lock],[data-kind=putt],[data-kind=price-lock],[data-kind=match],[data-kind=predict],[data-kind=duel],[data-kind=floor],[data-kind=twin]) .bz-tut-motion-mark{display:none}
+.bz-tut-tap-targets{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;z-index:2}
+#bzGameTutorial .bz-tut-tap-targets button{border:none;background:transparent;padding:0;min-width:0;position:relative;border-radius:50%}
+.bz-tut-tap-targets button i{position:absolute;width:24px;height:24px;border:2px solid #fff9;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 12px #fff4}
+.bz-tut-tap-targets[data-blue-only=true]{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.bz-tut-tap-targets[data-blue-only=true] button{grid-row:1}
+#bzGameTutorial button:focus-visible{outline:3px solid #b9fa45;outline-offset:3px}
+#bzGameTutorial[data-demo=true]:is([data-kind=aim],[data-kind=price],[data-kind=power]) .bz-tut-ball{animation:bzTutTurn .65s ease-in-out}
+#bzGameTutorial[data-demo=true][data-kind=spin] .bz-tut-ball{animation:bzTutSpin .75s ease-out}
+#bzGameTutorial[data-demo=true][data-kind=twin] .bz-tut-ball{animation:bzTutLift .65s ease-in-out}
+#bzGameTutorial[data-demo=true][data-kind=floor] .bz-tut-ball{animation:bzTutFloor .65s ease-out}
+#bzGameTutorial[data-demo=true][data-tap=red] [data-tut-tap=red] i,#bzGameTutorial[data-demo=true][data-tap=blue] [data-tut-tap=blue] i{animation:bzTutTap .6s ease-out}
+@keyframes bzTutTurn{0%,100%{transform:perspective(300px) rotateY(0deg)}50%{transform:perspective(300px) rotateY(32deg)}}
+@keyframes bzTutSpin{to{transform:rotate(720deg)}}
+@keyframes bzTutLift{50%{transform:translateY(-24px) rotate(18deg)}}
+@keyframes bzTutFloor{0%{transform:translateY(-18px)}100%{transform:translateY(0)}}
+@keyframes bzTutTap{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.65);background:#fff8}}
+.bz-tut-effect>div{width:100%;max-width:224px}
+.bz-tut-green{height:155px;position:relative;overflow:hidden;border-radius:12px;background:repeating-linear-gradient(105deg,#397829 0 20px,#427e2d 20px 40px);box-shadow:inset 0 0 20px #18310a66}
+.bz-tut-cup{position:absolute;width:17px;height:11px;border-radius:50%;top:22%;left:50%;transform:translateX(-50%);background:#101b0a;box-shadow:0 0 0 2px #deebc0}
+.bz-tut-cup::before{content:"";position:absolute;bottom:5px;left:8px;width:2px;height:33px;background:#fff}
+.bz-tut-cup::after{content:"";position:absolute;bottom:25px;left:10px;width:18px;height:12px;background:#e75e5d;clip-path:polygon(0 0,100% 50%,0 100%)}
+.bz-tut-golfball{position:absolute;width:15px;height:15px;background:radial-gradient(circle at 28% 20%,#fff,#e3e8df 45%,#888);border-radius:50%;bottom:18%;left:50%;transform:translateX(-50%)}
+.bz-tut-aim{position:absolute;left:50%;bottom:28%;height:52%;width:4px;border-radius:3px;background:#e5fbaf;transform-origin:50% 100%;transform:rotate(-25deg);transition:transform .45s}
+.bz-tut-aim::after{content:"";position:absolute;top:-3px;left:-5px;border:7px solid transparent;border-bottom-color:#e5fbaf;transform:translateY(-50%)}
+[data-demo=true] .bz-tut-aim{transform:rotate(0deg)}
+.bz-tut-power{position:absolute;left:8%;right:8%;bottom:5%;height:9px;background:#163619;border-radius:6px;overflow:hidden}
+.bz-tut-power i{display:block;width:70%;height:100%;background:#b9fa45;transition:width .45s ease}
+#bzGameTutorial[data-kind=putt][data-demo=true] .bz-tut-golfball{animation:bzTutPutt .7s ease-in forwards}
+@keyframes bzTutPutt{to{bottom:71%;opacity:.2;transform:translateX(-50%) scale(.6)}}
+.bz-tut-lock{display:block;position:absolute;right:8px;top:8px;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;background:#263d1c;color:#cfff85;opacity:.22}
+[data-demo=true] .bz-tut-lock{opacity:1}
+.bz-tut-price{height:155px;position:relative;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#1e2a35;gap:10px}
+.bz-tut-price small,.bz-tut-vault small{color:#bccfd7;font-size:14px}
+.bz-tut-price strong{font-size:42px;line-height:1;letter-spacing:-.04em;color:#b9fa45}
+.bz-tut-price span{color:#dce8e3;font-weight:850;font-size:22px}
+.bz-tut-pair{display:grid;gap:9px}
+.bz-tut-pair span{border-radius:12px;padding:14px 5px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:17px;font-weight:850}
+.bz-tut-pair .red{background:#73323f;color:#fff0f1}.bz-tut-pair .blue{background:#234e93;color:#f1f6ff}
+.bz-tut-pair i{font-style:normal;font-size:20px}
+[data-demo=true][data-tap=red] .bz-tut-pair .red,[data-demo=true][data-tap=blue] .bz-tut-pair .blue{outline:3px solid #b9fa45;outline-offset:1px}
+.bz-tut-target{aspect-ratio:1;max-width:132px!important;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 23px #fff3,0 0 40px #4088e84a;font-size:27px;font-weight:900;background:#2c75df;color:white}
+.bz-tut-target[data-target=red]{background:#d94861;box-shadow:inset 0 0 23px #fff3,0 0 40px #e354664a}
+.bz-tut-vault{aspect-ratio:1;max-width:145px!important;border-radius:50%;border:9px solid #c18d40;background:#20303a;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:inset 0 0 0 5px #111a20,0 0 18px #f5a33d28}
+.bz-tut-vault strong{font-size:35px;color:#ffe4b0}
+[data-demo=true] .bz-tut-vault{border-color:#ffd578;box-shadow:inset 0 0 0 5px #111a20,0 0 22px #f5a33d88}
+.bz-tut-twin-floor{position:relative;height:150px;background:linear-gradient(#263a50,#3f5262);border-radius:12px;overflow:hidden}
+.bz-tut-twin-floor span{position:absolute;bottom:0;width:100%;height:45%;background:repeating-linear-gradient(15deg,#45594c,#45594c 14px,#3d5145 14px,#3d5145 28px)}
+.bz-tut-mini-ball{position:absolute;z-index:1;width:50px;aspect-ratio:1;border-radius:50%;left:50%;bottom:23%;transform:translateX(-50%);background:radial-gradient(circle at 26% 19%,#fff9,transparent 30%),linear-gradient(#e35466 45%,#b9fa45 45% 55%,#4088e8 55%);box-shadow:inset -6px -10px 10px #0007,0 8px 10px #0007}
+#bzGameTutorial[data-kind=twin][data-demo=true] .bz-tut-mini-ball{animation:bzTutTwin .65s ease-in-out}
+@keyframes bzTutTwin{50%{transform:translate(-20%,-36px) rotate(35deg)}}
+#bzGameTutorial .bz-tut-feedback{min-height:22px;margin:10px 0 8px;font-size:15px;color:#d5ffa2;text-align:center;font-weight:750}
+.bz-tut-bottom{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:12px;align-items:center}
+#bzGameTutorial .bz-tut-prev{grid-column:1;grid-row:1;border:1px solid #cddcd92c;border-radius:11px;background:#202c31;padding:11px 14px;min-height:48px;font-weight:750}
+.bz-tut-dots{grid-column:2;grid-row:1;display:flex;justify-content:center;gap:6px}
+.bz-tut-dots i{width:8px;height:8px;background:#697d7f;border-radius:50%}.bz-tut-dots .current{width:21px;border-radius:8px;background:#b9fa45}
+#bzGameTutorial .bz-tut-next{grid-column:3;grid-row:1;background:#b9fa45;color:#172507;border:0;border-radius:12px;padding:12px 15px;min-height:48px;font-size:18px;font-weight:900}
+#bzGameTutorial .bz-tut-ball-hint{font-size:14px;color:#c4d6cb;text-align:right;margin:10px 0 0}
+#bzGameTutorial .bz-tut-ball-hint:empty{display:none}
+.bz-lobby-tutorial{font-weight:750;font-size:15px;min-height:40px;border-radius:10px;border:1px solid #d9eee837;background:#223038;color:#e8f1eb;padding:8px 12px;white-space:nowrap;flex:0 0 auto}
+.bz-lobby-command .bz-lobby-prompt{margin-right:auto}
+.bz-profile-card{display:grid;gap:5px;margin:10px 0;padding:15px;border:1px solid #d9eee82b;background:#19272c;border-radius:14px}
+.bz-profile-card strong{font-size:17px;color:#e9f5eb}.bz-profile-card span{font-size:15px;line-height:1.35;color:#ceded5}.bz-profile-card small{font-size:12px;color:#a7bcb6}
+@media(max-width:530px){.bz-tut-scene{gap:8px;min-height:165px}.bz-tut-ball-wrap{width:min(109px,100%)}.bz-tut-effect,.bz-tut-try{padding:9px 6px}.bz-tut-green,.bz-tut-price,.bz-tut-twin-floor{height:125px}.bz-tut-pair span{font-size:14px}.bz-tut-target,.bz-tut-vault{max-width:105px!important;font-size:23px}.bz-tut-try>span{font-size:13px} .bz-lobby-command{flex-wrap:wrap;gap:6px}.bz-lobby-command .bz-lobby-prompt{width:100%;flex:1 0 100%}.bz-lobby-tutorial{padding:6px 10px;font-size:13px;min-height:36px}}
+@media(prefers-reduced-motion:reduce){#bzGameTutorial *,#bzGameTutorial *::after{animation-duration:.001s!important;transition:none!important}}
+/* Larger visual cause-and-effect; optional narration is never automatic. */
+#bzGameTutorial{width:min(690px,calc(100vw - 24px))}
+.bz-tut-tools{display:flex;gap:7px;align-items:center}
+#bzGameTutorial .bz-tut-listen{font-size:14px;font-weight:750;min-height:44px;padding:8px 12px;border:1px solid #d9eee82c;border-radius:10px;background:#1f2d34}
+#bzGameTutorial .bz-tut-ball-wrap{width:min(174px,100%)}
+#bzGameTutorial .bz-tut-scene{min-height:224px}
+#bzGameTutorial[data-demo=true] .bz-tut-try{border-color:#b9fa4580;box-shadow:inset 0 0 26px #b9fa4515}
+#bzGameTutorial .bz-tut-feedback{font-size:clamp(17px,2vw,21px);min-height:28px}
+#bzGameTutorial .bz-tut-try>span{font-size:16px}
+@media(max-width:530px){#bzGameTutorial .bz-tut-tools{gap:4px}#bzGameTutorial .bz-tut-listen,#bzGameTutorial .bz-tut-skip{font-size:13px;padding:7px}#bzGameTutorial .bz-tut-ball-wrap{width:min(109px,100%)}#bzGameTutorial .bz-tut-scene{min-height:165px}#bzGameTutorial .bz-tut-try>span{font-size:13px}}
+body:has(#bzConsole.bz-reduce) #bzGameTutorial *,body:has(#bzConsole.bz-reduce) #bzGameTutorial *::after{animation:none!important;transition:none!important}
+
+/* A single-screen, shake-dismissible Putt Club refresher. Full interactive
+   lessons remain under Try controls, never required to enter a round. */
+#bzGameTutorial[data-overview=true]{width:min(840px,calc(100vw - 24px));padding:clamp(18px,3vw,35px)}
+#bzGameTutorial[data-overview=true] :is(.bz-tut-scene,.bz-tut-feedback,.bz-tut-prev,.bz-tut-dots){display:none!important}
+#bzGameTutorial[data-overview=true] .bz-tut-bottom{display:flex;justify-content:center;margin-top:18px}
+#bzGameTutorial[data-overview=true] .bz-tut-next{min-width:min(100%,260px);min-height:56px;font-size:22px}
+#bzGameTutorial[data-overview=true] .bz-tut-ball-hint{text-align:center;font-size:16px;color:#e0ffab}
+.bz-tut-nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px 22px;padding:12px 0;margin-bottom:14px;border-block:1px solid #d3e2d528;font-size:clamp(15px,1.6vw,19px);font-weight:700;color:#e2efe6}
+.bz-tut-red{color:#ff7e8d}.bz-tut-blue{color:#7ab4ff}
+.bz-tut-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bz-tut-overview-grid>div{display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:7px;padding:12px 6px 15px;text-align:center;background:#0d191c;border:1px solid #deeadb24;border-radius:12px}
+.bz-tut-overview-grid strong{font-size:clamp(17px,2vw,22px);line-height:1.15}
+.bz-tut-overview-grid small{font-size:clamp(13px,1.4vw,16px);color:#c1d3ca;line-height:1.3}
+.bz-tut-icon{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;font-size:42px;font-weight:800;color:white;line-height:1;background:radial-gradient(circle at 35% 26%,#ffffff88,transparent 40%),linear-gradient(180deg,#5599ed 0 47%,#b9fa45 47% 55%,#e65a70 55%);box-shadow:inset -5px -8px 14px #0006,0 5px 12px #0005}
+.bz-tut-blue-dot{background:radial-gradient(circle at 34% 25%,#d1eaff,#397de0 45%,#26519a 90%);font-size:30px;color:#e0edff}
+.bz-tut-overview-extra{margin:16px 0 0;color:#c8d8d0;font-size:clamp(13px,1.4vw,16px);text-align:center;line-height:1.5}
+@media(max-width:560px){.bz-tut-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.bz-tut-overview-grid>div{padding:9px 5px}.bz-tut-icon{width:53px;height:53px;font-size:32px}.bz-tut-overview-grid strong{font-size:17px}.bz-tut-overview-extra{margin-top:10px}}
+
+.bz-tut-tap-targets[data-green-only=true]{display:grid;grid-template-columns:1fr;grid-template-rows:1fr}
+#bzGameTutorial .bz-tut-tap-targets [data-tut-tap][hidden]{display:none!important}
+#bzGameTutorial [data-tut-tap=green] i{background:#8ce43d;border:3px solid white;width:35px;height:35px;box-shadow:0 0 0 5px #2b862b}
+#bzGameTutorial[data-demo=true][data-tap=green] [data-tut-tap=green] i{animation:bzTutTap .6s ease-out}

@@ -1,0 +1,140 @@
+/* Additive presentation pass above V103. The bright focus fill, native
+   decision tree, shared input owner and golf motion routines stay intact. */
+#bzGuidedSetup,#bzPuttSpacePrompt,#bzGameTutorial{
+ --bz-stage-art:url('../console-shell/art/putt-club.webp');
+ isolation:isolate;background:#d8ecee;position:fixed;inset:0;
+}
+#bzGuidedSetup[data-route=price]{--bz-stage-art:url('../console-shell/art/price-this.webp')}
+#bzGuidedSetup[data-route=color]{--bz-stage-art:url('../console-shell/art/color-rush.webp')}
+#bzGuidedSetup[data-route=spin]{--bz-stage-art:url('../console-shell/art/spin-vault.webp')}
+#bzGuidedSetup[data-route=twin]{--bz-stage-art:url('../console-shell/art/ball-twin.webp')}
+#bzGuidedSetup::before,#bzPuttSpacePrompt::before{
+ content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bz-stage-art) center 44%/cover no-repeat;filter:brightness(1.13) saturate(1.14);transition:filter .38s ease;
+}
+#bzGuidedSetup[data-ready=false]::before{filter:grayscale(1) brightness(1.16)}
+#bzGuidedSetup::after,#bzPuttSpacePrompt::after{
+ content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,rgba(244,255,255,.35) 0%,rgba(245,253,250,.76) 20%,rgba(231,247,240,.88) 48%,rgba(222,242,237,.76) 69%,rgba(219,240,238,.55) 100%);
+}
+#bzGuidedSetup .bz-guide-head,#bzPuttSpacePrompt .bz-guide-head{position:relative;align-self:start;}
+#bzGuidedSetup .bz-guide-head strong,#bzPuttSpacePrompt .bz-guide-head strong{
+ padding:8px 20px;background:#f8fffcdb;border:1px solid #fff8;border-radius:999px;box-shadow:0 3px 12px #17322f12;
+}
+.bz-guide-tools{justify-self:end;display:flex;align-items:center;gap:12px}
+#bzGuideOptions{background:#fbfffae8;color:#173e3c;border:1px solid #9ab9b7;border-radius:12px;padding:10px 15px;font-size:clamp(15px,1.4vw,20px);font-weight:800}
+#bzGuidedSetup #bzGuideProgress,#bzPuttSpacePrompt #bzSpaceProgress{color:#193f3e;background:#f9fffbe5;padding:5px 10px;border-radius:999px;white-space:nowrap}
+#bzGuidedSetup #bzGuideProgress:empty,#bzPuttSpacePrompt #bzSpaceProgress:empty{display:none}
+#bzGuideTitle,#bzPuttSpaceTitle{color:#102d2d;text-shadow:0 2px 1px #ffffffaa,0 8px 26px #f5fffa94;text-wrap:balance}
+#bzGuideCopy,#bzSpaceCopy{color:#193f3b;text-shadow:0 1px 0 #fff;text-wrap:balance}
+#bzGuidedSetup .bz-guide-choice,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice{
+ background:#fcfff9f5;border:2px solid #749790;color:#133932;box-shadow:0 5px 0 #527b7380,0 14px 24px #153b3224;
+}
+#bzGuidedSetup .bz-guide-choice.bz-guide-focus,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice.bz-guide-focus{
+ background:#c8ff51;color:#142809;border:5px solid #152e12;
+ outline:4px solid #fff;box-shadow:0 7px 0 #254b16,0 18px 32px #163d2955;transform:translateY(-4px) scale(1.025);
+}
+#bzGuidedSetup[data-step=course] .bz-guide-art-choice{padding:0 0 12px;overflow:hidden;}
+#bzGuidedSetup[data-step=course] .bz-guide-art{border-radius:12px 12px 0 0;min-height:clamp(110px,29vh,340px);background-position:center}
+#bzGuidedSetup[data-step=course] .bz-guide-choice:not(.bz-guide-focus){padding-bottom:48px}
+#bzGuidedSetup[data-step=course] .bz-guide-art-choice strong{overflow-wrap:normal;text-wrap:balance;line-height:1.09}
+#bzGuidedSetup[data-step=course][data-ready=true] .bz-guide-focus .bz-guide-art{filter:brightness(1.16) saturate(1.15)}
+#bzGuidedSetup .bz-guide-footer,#bzPuttSpacePrompt .bz-guide-footer{
+ justify-self:center;max-width:1100px;width:min(100%,1100px);background:#f9fffaf0;border-color:#88ada3;box-shadow:0 5px 18px #254e3e23;
+}
+#bzGuidedSetup[data-ready=false] .bz-guide-legend{opacity:1}
+#bzGuidedSetup .bz-guide-legend,#bzPuttSpacePrompt .bz-guide-legend{font-size:clamp(17px,1.85vw,29px);gap:clamp(12px,4vw,48px)}
+#bzGuideFeedback:not([hidden]){display:block;color:#134620;background:#d8ffb1;border:3px solid #488a38;border-radius:999px;padding:10px 28px;text-align:center;font-size:clamp(25px,3vw,48px);font-weight:950;box-shadow:0 5px 0 #336c2e44}
+#bzGuidedSetup[data-lesson-success=true] .bz-guide-main{animation:bz-lesson-celebrate .5s ease-out}
+#bzGuidedSetup[data-lesson-success=true] #bzGuideChoices{pointer-events:auto}
+@keyframes bz-lesson-celebrate{0%{filter:brightness(1)}35%{filter:brightness(1.17)}100%{filter:brightness(1)}}
+#bzGuideVisual[data-gesture=twist] .bz-guide-ball,#bzGuideVisual[data-gesture=spin] .bz-guide-ball{animation:bz-teach-turn 2.4s ease-in-out infinite}
+#bzGuideVisual[data-gesture=red] .bz-guide-ball{transform:rotate(180deg)}
+@keyframes bz-teach-turn{0%,100%{transform:rotate(-14deg)}45%{transform:rotate(20deg)}}
+#bzGuidedSetup[data-lesson=true] #bzGuideChoices[data-count="1"]{max-width:300px}
+#bzGuidedSetup[data-lesson=true][data-ready=true] .bz-guide-choice{min-height:60px;padding:10px;box-shadow:none;opacity:.9}
+#bzGuidedSetup[data-lesson=true][data-ready=true] .bz-guide-choice strong{font-size:clamp(21px,2vw,30px)}
+#bzGuidedSetup[data-lesson=true][data-ready=true] .bz-guide-focus::after{content:'TAP GREEN TO SKIP';font-size:clamp(12px,1.3vw,21px);padding:6px 8px}
+/* The green-lock lesson is successful on green, not a skip. */
+#bzGuidedSetup:is([data-step=price-lock],[data-step=price-pass]) .bz-guide-focus::after{content:'TAP GREEN TO TRY'}
+#bzGuideVisual[data-gesture=duel]{width:min(700px,85vw);height:auto;min-height:170px}
+.bz-lesson-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%}
+.bz-lesson-pair>div{border-radius:20px;padding:20px;color:#fff;font-size:clamp(27px,3.1vw,47px);font-weight:900;text-align:center;box-shadow:0 9px 0 #0003}
+.bz-lesson-pair span{display:block;font-size:clamp(48px,7vw,110px)}
+.bz-lesson-red{background:#be2034}.bz-lesson-blue{background:#135dcc}
+.bz-lesson-target{display:grid;place-items:center;border-radius:32px;background:#1462db;color:#fff;font-size:clamp(40px,7vw,96px);font-weight:950;width:100%;height:85%;box-shadow:0 7px 0 #0a4195}
+#bzWelcome .bz-guide-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+#bzBallPractice .bz-practice-steps{grid-template-columns:repeat(5,minmax(0,1fr))}
+#bzWelcome .bz-guide-step:last-child .bz-guide-ball{animation:bz-teach-turn 1.8s ease-in-out infinite}
+@media(max-width:850px){
+ #bzGuidedSetup[data-step=course] .bz-guide-art{min-height:clamp(88px,17vh,165px)}
+ #bzGuidedSetup[data-step=course] .bz-guide-choice:not(.bz-guide-focus){padding-bottom:34px}
+ #bzWelcome .bz-guide-grid,#bzBallPractice .bz-practice-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #bzGuidedSetup .bz-guide-head strong,#bzPuttSpacePrompt .bz-guide-head strong{padding:6px 10px}
+ #bzGuidedSetup .bz-guide-main{min-height:fit-content}
+ #bzGuidedSetup .bz-guide-choice,#bzPuttSpacePrompt .bz-space-cards .bz-guide-choice{min-height:100px}
+}
+@media(max-width:480px){
+ #bzGuidedSetup .bz-guide-head,#bzPuttSpacePrompt .bz-guide-head{grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
+ #bzGuidedSetup .bz-guide-head strong,#bzPuttSpacePrompt .bz-guide-head strong{font-size:17px;text-align:center}
+ #bzGuideOptions{font-size:13px;padding:8px}
+ #bzGuidedSetup #bzGuideProgress{font-size:12px;padding:4px 5px}
+ .bz-guide-tools{gap:5px}
+ #bzGuidedSetup[data-step=course] .bz-guide-choice{padding-bottom:10px;gap:6px}
+ #bzGuidedSetup[data-step=course] .bz-guide-choice:not(.bz-guide-focus){padding-bottom:10px}
+ #bzGuidedSetup[data-step=course] .bz-guide-art-choice strong{font-size:19px}
+ #bzGuidedSetup .bz-guide-focus::after{font-size:12px;padding:5px 8px}
+ #bzGuidedSetup #bzGuideTitle,#bzPuttSpaceTitle{font-size:clamp(32px,9vw,50px)}
+}
+@media(max-height:700px) and (min-width:851px){
+ #bzGuideVisual:not([hidden]){height:clamp(130px,23vh,200px)}
+ #bzGuidedSetup[data-step=course] .bz-guide-art{min-height:22vh}
+}
+@media(prefers-reduced-motion:reduce){
+ #bzGuidedSetup::before,#bzPuttSpacePrompt::before{transition:none}
+ #bzGuidedSetup .bz-guide-main,#bzGuideVisual .bz-guide-ball,#bzWelcome .bz-guide-ball{animation:none!important}
+}
+#bzGuideVisual[data-gesture=guess]{height:auto;width:100%;min-height:86px}
+.bz-lesson-guess{font-size:clamp(48px,7vw,94px);font-weight:950;color:#123932;font-variant-numeric:tabular-nums;background:#fff9;padding:7px 32px;border-radius:24px;border:2px solid #94baae}
+/* Practice is a single live gesture, not a checklist. The optional reference
+   for unconnected guests still exposes all five moves. */
+#bzWelcome[data-onboarding=true],#bzBallPractice{
+ position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;
+ margin:0;border:0;border-radius:0;box-sizing:border-box;padding:clamp(18px,3vw,48px);
+ color:#12332d;background:radial-gradient(ellipse at 50% 35%,#f8fff9 0%,#dbf1ee 62%,#acd7df 100%);
+}
+#bzWelcome[data-onboarding=true][open]{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(22px,6vh,70px)}
+#bzWelcome[data-onboarding=true] .bz-guide-grid{display:none}
+#bzWelcome[data-onboarding=true] .bz-guide-top{text-align:center;display:block;max-width:100%}
+#bzWelcome[data-onboarding=true] #bzWelcomeTitle{font-size:clamp(48px,7vw,110px);color:#12332d;line-height:1.02}
+#bzWelcome[data-onboarding=true] .bz-guide-top p{font-size:clamp(24px,3vw,45px);color:#244941}
+#bzWelcome[data-onboarding=true] .bz-guide-close{display:none}
+#bzWelcome[data-onboarding=true] .bz-guide-bottom{width:min(92vw,1060px);display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#bzWelcome[data-onboarding=true] .bz-guide-bottom button{display:grid;place-items:center;gap:12px;background:#fff;color:#173b2d;min-height:clamp(100px,22vh,225px);font-size:clamp(26px,4vw,60px);font-weight:950;border-radius:22px;border:3px solid #779c91;box-shadow:0 5px 0 #729c92}
+#bzWelcome[data-onboarding=true] .bz-guide-bottom .bz-guide-focus{background:#c8ff51;color:#142809;border:5px solid #234922;outline:4px solid #fff;box-shadow:0 8px 0 #254b16}
+#bzWelcome[data-onboarding=true] .bz-guide-bottom .bz-guide-focus::after{content:'● TAP GREEN';font-size:clamp(15px,1.7vw,26px);background:#173b24;color:#e7ffa6;border-radius:999px;padding:8px 15px}
+#bzBallPractice[open]{display:grid;grid-template-rows:auto 1fr auto;gap:clamp(14px,3vh,35px)}
+#bzBallPractice .bz-panel-head h2{color:#173b32;font-size:clamp(22px,2.8vw,40px)}
+#bzBallPractice .bz-practice-scene{background:transparent;border:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0;margin:0}
+#bzBallPractice .bz-practice-scene h3{font-size:clamp(42px,7vw,105px);line-height:1.04;color:#14372b;margin:12px 0;font-weight:950;text-wrap:balance}
+#bzBallPractice .bz-practice-scene p{font-size:clamp(24px,3vw,42px);color:#285846;font-weight:750;margin:0}
+#bzBallPractice .bz-practice-scene p:empty{display:none}
+#bzBallPractice .bz-practice-art{width:clamp(190px,38vh,390px)}
+#bzBallPractice .bz-practice-steps{display:none}
+#bzBallPractice .bz-practice-actions{justify-content:center}
+#bzBallPractice .bz-practice-actions button{font-size:clamp(17px,1.7vw,24px);background:#fff;color:#23473b;border:2px solid #83aaa0}
+#bzBallPractice[data-move=menu] .bz-practice-ball{animation:bz-guide-shaking 1.8s ease infinite}
+#bzBallPractice[data-success=true] .bz-practice-scene p{color:#136f24;font-size:clamp(32px,5vw,66px)}
+@media(max-width:480px){#bzWelcome[data-onboarding=true] .bz-guide-bottom{gap:12px}#bzWelcome[data-onboarding=true] .bz-guide-bottom button{font-size:23px}#bzWelcome[data-onboarding=true] .bz-guide-bottom .bz-guide-focus::after{font-size:12px;padding:5px 8px}}
+#bzGuidedSetup[data-loading=true] #bzGuideChoices::before{
+ content:'';display:block;width:70px;height:70px;margin:0 auto;border-radius:50%;border:8px solid #85aaa488;border-top-color:#205b34;border-right-color:#a2e642;animation:bz-loading-turn .9s linear infinite;
+}
+@keyframes bz-loading-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#bzGuidedSetup[data-loading=true] #bzGuideChoices::before{animation:none}}
+
+/* Putt Club course covers: real world artwork, original high-contrast focus. */
+#bzGuidedSetup[data-step=course] img.bz-guide-art{
+ display:block;width:100%;height:clamp(110px,29vh,340px);min-height:0;object-fit:cover;object-position:center;
+ flex:none;background:#8eaaa0;border-radius:9px 9px 0 0;
+}
+@media(max-width:850px){#bzGuidedSetup[data-step=course] img.bz-guide-art{height:clamp(88px,17vh,165px);min-height:0}}
+@media(max-height:700px) and (min-width:851px){#bzGuidedSetup[data-step=course] img.bz-guide-art{height:22vh;min-height:0}}

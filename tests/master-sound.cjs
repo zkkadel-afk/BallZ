@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const M=require('../dist/console-shell/master-sound');
+const mem=(obj={})=>({getItem:k=>obj[k]??null,setItem:(k,v)=>obj[k]=v});
+const store=mem(),api=M.create(store);
+assert.equal(api.muted,false);assert.equal(api.label,'Mute');
+let notices=[];const unsub=api.subscribe(v=>notices.push(v));
+api.toggle();assert.equal(api.label,'Unmute');assert.equal(M.create(store).muted,false);
+api.setMuted(true);assert.deepEqual(notices,[true]);
+api.toggle();assert.equal(api.label,'Mute');assert.deepEqual(notices,[true,false]);unsub();
+assert.equal(M.create(mem({'ballz.arcadeMusic.v1':'off'})).muted,false);
+assert.equal(M.create(mem({'ballz-console-preferences-v1':'{"sound":false}'})).muted,false);
+assert.equal(M.create(mem({'ballz.masterSound.v1':'muted'})).muted,false);
+assert.equal(M.create({getItem(){throw Error('blocked');}}).muted,false);
+global.BallZMasterSound=api;
+const {ShowAudio}=require('../dist/show-audio');
+const param=()=>({value:0,cancelScheduledValues(){},setTargetAtTime(v){this.value=v;}});
+const node=()=>({gain:param(),connect(){},disconnect(){}});
+const context={currentTime:0,state:'running',destination:{},resume:()=>Promise.resolve(),createGain:node};
+const audio=new ShowAudio({volume:.28,music:false,contextFactory:()=>context});
+audio.unlock();audio.setScene('play');assert(audio.master.gain.value>0);
+api.setMuted(true);assert.equal(audio.master.gain.value,0);assert.equal(audio.muted,false,'master does not overwrite local preference');
+api.setMuted(false);assert(audio.master.gain.value>0);assert.equal(audio.volume,.28);
+audio.configure({muted:true});api.setMuted(true);api.setMuted(false);assert.equal(audio.master.gain.value,0,'game-local mute remains respected');
+delete global.BallZMasterSound;
+for(const file of ['index','putt-club']){const h=fs.readFileSync('dist/'+file+'.html','utf8');assert.equal((h.match(/id="bzMasterMute"/g)||[]).length,1);assert(h.indexOf('master-sound.js?v=126-start-on')<h.indexOf('arcade-music.js?v=game-soundtrack1'));assert(h.indexOf('show-audio.js?v=')>=0&&h.indexOf('master-sound.js?v=126-start-on')<h.indexOf('show-audio.js?v='));}
+console.log('Every visit defaults on, old mute values ignored, tab-local Mute/Unmute, immediate game mixer silence, preserved local volume/mute, and script order passed.');

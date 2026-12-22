@@ -1,0 +1,5 @@
+BallZ Ryan host — independently AI-generated speech.
+Model: Qwen3-TTS-12Hz-1.7B-CustomVoice (Apache License 2.0).
+Model information: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+Voice: built-in stock Ryan, generated locally with no recording of another voice as input.
+Only rendered voice clips are included; no model weights or subscription speech service is distributed.

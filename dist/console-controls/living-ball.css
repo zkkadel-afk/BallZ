@@ -1,0 +1,34 @@
+/* A single real-ball identity, visible consistently throughout console menus. */
+.bz-pair-orb .bz-living-ball{display:none;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none}
+.bz-pair-orb[data-living=true]{transform:none!important;animation:none!important;background:#162027;box-shadow:0 3px 10px #0006}
+.bz-pair-orb[data-living=true] .bz-living-ball{display:block}
+.bz-pair-orb[data-living=true]::after{border-color:#fff2;inset:1px}
+body[data-bz-game-menu]:not([data-bz-game-menu=""])>.bar .connection .bz-pair-orb{display:block;width:34px;height:34px;flex:0 0 34px}
+body[data-bz-game-menu]:not([data-bz-game-menu=""])>.bar .connection .dot{display:none}
+body[data-bz-game-menu]:not([data-bz-game-menu=""])>.bar .connection[data-state=ready] .bz-pair-orb{outline:2px solid #b9fa454a;outline-offset:3px}
+body[data-bz-game-menu]:not([data-bz-game-menu=""])>.bar .connection[data-bz-connection-owner=ball] .bz-pair-orb{outline-color:#b9fa45}
+body[data-bz-living-pulse=left]{--bz-living-signal:#ff6578}
+body[data-bz-living-pulse=right]{--bz-living-signal:#619eff}
+body:is([data-bz-living-pulse=select],[data-bz-living-pulse=back],[data-bz-living-pulse=wake]){--bz-living-signal:#b9fa45}
+body[data-bz-living-pulse] .bz-pair-orb[data-living=true]{box-shadow:0 0 0 3px var(--bz-living-signal),0 0 17px var(--bz-living-signal)!important}
+body.bz-console-home #bzConsole .bz-backdrop::after{background:radial-gradient(ellipse at var(--bz-atmos-x,65%) var(--bz-atmos-y,37%),rgb(221 255 177 / var(--bz-atmos-opacity,0)),transparent 48%),linear-gradient(90deg,#090e10d9 0%,#090e1090 28%,#090e1018 69%,#090e1000 100%),linear-gradient(0deg,#0d1114 0%,#0d1114fa 12%,#0d1114c7 35%,#0d111400 70%)}
+body[data-bz-game-menu]:not([data-bz-game-menu=""])::before{background-image:radial-gradient(ellipse at var(--bz-atmos-x,65%) var(--bz-atmos-y,37%),rgb(221 255 177 / var(--bz-atmos-opacity,0)),transparent 48%),linear-gradient(90deg,#071012d9 0%,#0710127a 36%,#07101225 58%,#071012c2 100%),linear-gradient(0deg,#080e13 0%,#080e13d0 12%,#080e1330 47%,#080e1322 76%,#080e13af 100%),var(--bz-menu-art);background-size:cover;background-position:center 46%;background-repeat:no-repeat}
+body[data-bz-game-menu]:not([data-bz-game-menu=""])[data-bz-arrival]::before{animation:bz-arrive-art 360ms ease-out both}
+@keyframes bz-arrive-art{from{opacity:.55}to{opacity:1}}
+/* Library remains one panel; optional future catalog is also ball-navigable. */
+#bzConsole .bz-library-ready{grid-template-columns:repeat(5,minmax(0,1fr))}
+#bzConsole .bz-library-ready .bz-tile-name{font-size:clamp(15px,1.75vw,23px)}
+#bzConsole .bz-library-future{margin-top:24px;border-top:1px solid #ffffff20;padding-top:8px}
+#bzConsole .bz-library-future summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;min-height:54px;padding:9px 5px;font-size:18px;font-weight:750;color:#e4ece7;border-radius:9px}
+#bzConsole .bz-library-future summary::-webkit-details-marker{display:none}
+#bzConsole .bz-library-future summary::after{content:'+';font-size:25px;font-weight:400;color:#b6c5bc}
+#bzConsole .bz-library-future[open] summary::after{content:'−'}
+#bzConsole .bz-library-future[open] summary{margin-bottom:9px}
+#bzConsole .bz-library-future summary:focus-visible{outline:3px solid white;outline-offset:2px}
+@media(max-width:800px){#bzConsole .bz-library-ready{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body[data-bz-game-menu]:not([data-bz-game-menu=""])::before{background-image:radial-gradient(ellipse at var(--bz-atmos-x,65%) var(--bz-atmos-y,37%),rgb(221 255 177 / var(--bz-atmos-opacity,0)),transparent 48%),linear-gradient(0deg,#081018 0%,#081018dd 37%,#08101888 71%,#08101865),var(--bz-menu-art);background-size:cover;background-position:center top}
+}
+@media(max-width:650px){#bzConsole .bz-library-ready{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-bz-game-menu]:not([data-bz-game-menu=""])>.bar .connection .bz-pair-orb{width:27px;height:27px;flex-basis:27px}
+}
+@media(prefers-reduced-motion:reduce){body[data-bz-game-menu][data-bz-arrival]::before{animation:none!important}}
+body:has(#bzConsole.bz-reduce)[data-bz-game-menu][data-bz-arrival]::before{animation:none!important}

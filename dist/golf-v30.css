@@ -1,0 +1,135 @@
+/* V30 — a course-first cockpit, with independent phone, laptop and TV framing. */
+#golfPlay{--arcade-hud:linear-gradient(140deg,#112822ed,#091b20e8);--arcade-hud-line:#cde8cd3a;--arcade-accent:#d4ff8c;--hud-inset:clamp(12px,1.45vw,28px)}
+#golfPlay .golf-vignette{background:linear-gradient(180deg,#07191465 0%,transparent 16%,transparent 76%,#071b196b 100%)}
+#golfPlay .golf-hud-top{top:max(var(--hud-inset),env(safe-area-inset-top));left:max(var(--hud-inset),env(safe-area-inset-left));right:max(var(--hud-inset),env(safe-area-inset-right));gap:9px}
+#golfPlay .golf-hud-left{align-items:center;gap:8px}
+#golfPlay .golf-hud-btn{padding:9px 13px;min-height:40px;border-radius:11px;background:#102821e6;border:1px solid #dbe8d240;color:#f5ffe9;font-weight:730;box-shadow:0 4px 16px #0003}
+#golfPlay .golf-hud-btn[aria-pressed=true]{color:#dbff9f;border-color:#b9f374}
+#golfPlay .golf-hole-tag{border:1px solid #e6f0ce3b;border-left:3px solid #d4ff8c;min-width:0;padding:9px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;border-radius:13px}
+#golfPlay .golf-hole-tag #golfHole{grid-column:1;font-size:12px;letter-spacing:.07em;color:#c6d9bf;font-weight:750}
+#golfPlay .golf-hole-tag #golfName{grid-row:2;grid-column:1;font-size:clamp(17px,1.65vw,27px);line-height:1.13;margin:0;letter-spacing:-.035em;font-weight:810}
+#golfPlay .golf-hole-tag .golf-hole-par{grid-column:2;grid-row:1/3;align-self:center;border-left:1px solid #d8eed02f;padding-left:10px;color:#c6d6bc;font-size:11px;display:grid;gap:1px;justify-items:center;letter-spacing:.05em}
+#golfPlay .golf-hole-par strong{font-size:19px;margin:0;color:#d8ff9b}
+#golfPlay .golf-score{border-radius:13px}
+#golfPlay .golf-score div{min-width:59px;padding:7px 13px;gap:2px}
+#golfPlay .golf-score small{font-size:11px;letter-spacing:.035em}
+#golfPlay .golf-score strong{font-size:26px;line-height:1.05}
+#golfPlay .golf-score:has(#golfRelative) div:has(#golfTotal){display:none}
+#golfPlay #golfRelative{color:var(--arcade-accent)}
+#golfPlay .golf-hud-side{right:max(var(--hud-inset),env(safe-area-inset-right));top:calc(max(var(--hud-inset),env(safe-area-inset-top)) + 70px);gap:6px}
+#golfPlay #golfMap{right:max(var(--hud-inset),env(safe-area-inset-right));top:calc(max(var(--hud-inset),env(safe-area-inset-top)) + 118px);width:clamp(125px,12vw,210px);padding:5px;border-radius:11px;background:#112a24db}
+#golfPlay .golf-map-label{padding:3px 3px 4px;font-size:10px;letter-spacing:.045em}
+#golfPlay #golfMapMode{display:none}
+#golfPlay:has(#golfCamera[aria-pressed=true]) #golfMap,#golfPlay[data-phase=rolling] #golfMap{display:none}
+#golfPlay .golf-tour-progress{top:calc(max(var(--hud-inset),env(safe-area-inset-top)) + 4px)}
+#golfPlay .golf-bottom{bottom:max(var(--hud-inset),env(safe-area-inset-bottom));width:min(920px,calc(100% - 2 * var(--hud-inset)));gap:4px}
+#golfPlay .golf-command{width:100%;max-width:100%;grid-template-columns:minmax(170px,1fr) minmax(130px,1fr) max-content;grid-template-rows:auto auto;gap:3px 18px;border-radius:15px;padding:12px 16px;background:#102a23ed;box-shadow:0 7px 25px #04140c43,inset 0 1px #d8efe718}
+#golfPlay .golf-command .golf-kicker{display:none}
+#golfPlay .golf-command h2{grid-column:1;grid-row:1;font-size:clamp(19px,1.9vw,27px);font-weight:820;line-height:1.1;letter-spacing:-.04em}
+#golfPlay .golf-command #golfInstruction{grid-column:1;grid-row:2;font-size:14px;line-height:1.25;color:#d5e5d7;margin:0}
+#golfPlay .golf-command .golf-dial{grid-row:1/3;grid-column:2}
+#golfPlay .golf-command .golf-dial label{font-size:14px}
+#golfPlay .golf-command .golf-dial input[type=range]{margin:10px 0 6px;min-height:9px}
+#golfPlay #golfPowerHint{font-size:12px;min-height:0}
+#golfPlay #golfPowerVal{font-size:25px}
+#golfPlay .golf-control-actions{grid-column:3;grid-row:1/3;gap:7px}
+#golfPlay .golf-control-actions button{min-height:46px;padding:9px 14px;font-size:15px;border-radius:10px}
+#golfPlay #golfBlue,#golfPlay[data-phase=power] #golfBlue{min-width:92px;background:#d4ff8c;color:#11261c;box-shadow:none}
+#golfPlay #golfRed{background:#233e35;color:#eff9ea;border-color:#d1e4cb36}
+#golfPlay[data-physical=true]:not([data-paused=true]) .golf-command #golfLive{grid-row:3;font-size:12px!important;color:#c5dec7;padding:2px 0 0}
+#golfPlay[data-phase=power] #golfRollArm:not([hidden]){grid-row:4;grid-column:3}
+#golfPlay[data-phase=floor] .golf-roll-panel{grid-column:2/4;grid-row:1/3}
+#golfPlay[data-paused=true] .golf-command #golfResume{grid-row:4;grid-column:1/-1}
+#golfPlay[data-paused=true] .golf-command #golfLive{display:block;grid-row:5;grid-column:1/-1}
+#golfPlay[data-phase=rolling]:not([data-paused=true]) .golf-command{width:max-content;padding:10px 19px;border-radius:99px;gap:9px}
+#golfPlay[data-phase=rolling]:not([data-paused=true]) .golf-command #golfInstruction,#golfPlay[data-phase=rolling]:not([data-paused=true]) .golf-command #golfLive{display:none}
+#golfPlay[data-phase=rolling] .golf-command h2{font-size:18px}
+#golfPlay[data-phase=hole] .golf-bottom{display:none}
+#golfPlay #golfToast{top:calc(max(var(--hud-inset),env(safe-area-inset-top)) + 75px)}
+/* Narrow phones: a compact scoreboard, optional small map via course-view
+   toggle, and a two-action thumb-reachable dock. No repeated step headings. */
+@media(max-width:650px) and (orientation:portrait){
+ #golfPlay{--hud-inset:10px}
+ #golfPlay .golf-hud-top{align-items:center;gap:6px}
+ #golfPlay .golf-hud-left{flex:1;gap:0;min-width:0}
+ #golfPlay .golf-exit{position:absolute;top:calc(100% + 7px);left:0;min-width:0;padding:7px 10px;min-height:39px;font-size:13px}
+ #golfPlay .golf-exit span{font-size:13px;display:inline}
+ #golfPlay .golf-hole-tag{width:100%;padding:7px 8px 7px 10px;gap:2px 8px;border-radius:11px}
+ #golfPlay .golf-hole-tag #golfHole{font-size:10px;letter-spacing:.04em}
+ #golfPlay .golf-hole-tag #golfName{font-size:16px;line-height:1.14;overflow-wrap:normal;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+ #golfPlay .golf-hole-par{font-size:9px;padding-left:7px}
+ #golfPlay .golf-hole-par strong{font-size:17px}
+ #golfPlay .golf-score{border-radius:11px}
+ #golfPlay .golf-score div{min-width:42px;padding:6px 7px}
+ #golfPlay .golf-score small{font-size:9px;white-space:nowrap}
+ #golfPlay .golf-score strong{font-size:22px}
+ #golfPlay .golf-hud-side{left:auto;top:calc(max(10px,env(safe-area-inset-top)) + 62px);right:max(10px,env(safe-area-inset-right));gap:5px}
+ #golfPlay .golf-hud-btn{min-height:39px;padding:7px 9px;font-size:13px}
+ #golfPlay #golfMap{top:calc(max(10px,env(safe-area-inset-top)) + 108px);width:108px;padding:3px;border-radius:8px}
+ #golfPlay .golf-map-label{display:none}
+ #golfPlay .golf-bottom{bottom:max(9px,env(safe-area-inset-bottom));width:calc(100% - 20px)}
+ #golfPlay .golf-command{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto;gap:4px 8px;padding:9px 11px 11px;border-radius:14px}
+ #golfPlay .golf-command h2{font-size:19px;grid-column:1/-1;grid-row:1}
+ #golfPlay .golf-command #golfInstruction{font-size:12px;line-height:1.25;grid-column:1/-1;grid-row:2}
+ #golfPlay .golf-command .golf-dial,#golfPlay[data-physical=true] .golf-command .golf-dial{grid-column:1/-1;grid-row:3}
+ #golfPlay .golf-command .golf-dial label{font-size:13px}
+ #golfPlay .golf-command .golf-dial output{font-size:14px}
+ #golfPlay #golfPowerVal{font-size:24px}
+ #golfPlay .golf-command .golf-dial input[type=range]{margin:9px 0 8px}
+ #golfPlay #golfPowerHint{font-size:11px;margin:0}
+ #golfPlay .golf-command .golf-control-actions,#golfPlay[data-physical=true] .golf-command .golf-control-actions{grid-row:4;grid-column:1/-1;gap:7px}
+ #golfPlay .golf-control-actions button{flex:1;min-height:44px;font-size:15px;padding:8px 10px}
+ #golfPlay[data-physical=true]:not([data-paused=true]) .golf-command #golfLive{grid-row:5;font-size:11px!important}
+ #golfPlay[data-phase=power] #golfRollArm:not([hidden]){grid-row:6;grid-column:1/-1}
+ #golfPlay[data-phase=floor] .golf-roll-panel{grid-column:1/-1;grid-row:3/5}
+ #golfPlay[data-paused=true] .golf-command #golfResume{grid-row:6;grid-column:1/-1}
+ #golfPlay[data-paused=true] .golf-command #golfLive{grid-row:7}
+ #golfPlay #golfToast{top:calc(max(10px,env(safe-area-inset-top)) + 103px);font-size:13px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #golfPlay{--hud-inset:7px}
+ #golfPlay .golf-hole-tag{padding:5px 10px;gap:0 8px}
+ #golfPlay .golf-hole-tag #golfName{font-size:17px}
+ #golfPlay .golf-score div{padding:5px 9px}
+ #golfPlay .golf-score strong{font-size:22px}
+ #golfPlay .golf-hud-side{top:64px}
+ #golfPlay #golfMap{display:none}
+ #golfPlay .golf-command{padding:6px 10px;gap:2px 11px}
+ #golfPlay .golf-command h2{font-size:17px}
+ #golfPlay .golf-command #golfInstruction{font-size:12px}
+ #golfPlay .golf-control-actions button{min-height:40px;font-size:14px;padding:8px 10px}
+ #golfPlay .golf-command .golf-dial input[type=range]{margin:7px 0 4px}
+}
+/* Living-room view: generous safe margins, big legible numbers and controls;
+   course stays fullscreen. */
+@media(min-width:1500px) and (min-height:800px){
+ #golfPlay{--hud-inset:clamp(25px,2.3vw,56px)}
+ #golfPlay .golf-hole-tag{padding:12px 20px;gap:3px 18px}
+ #golfPlay .golf-hole-tag #golfHole{font-size:16px}
+ #golfPlay .golf-hole-tag #golfName{font-size:31px}
+ #golfPlay .golf-hole-par{font-size:14px}
+ #golfPlay .golf-hole-par strong{font-size:25px}
+ #golfPlay .golf-score div{padding:11px 21px;min-width:84px}
+ #golfPlay .golf-score small{font-size:15px}
+ #golfPlay .golf-score strong{font-size:35px}
+ #golfPlay .golf-hud-btn{font-size:17px;min-height:48px;padding:11px 17px}
+ #golfPlay .golf-hud-side{top:calc(max(var(--hud-inset),env(safe-area-inset-top)) + 82px)}
+ #golfPlay #golfMap{top:calc(max(var(--hud-inset),env(safe-area-inset-top)) + 141px);width:210px}
+ #golfPlay .golf-bottom{width:min(1120px,75vw)}
+ #golfPlay .golf-command{padding:15px 22px;gap:4px 22px}
+ #golfPlay .golf-command h2{font-size:30px}
+ #golfPlay .golf-command #golfInstruction{font-size:18px}
+ #golfPlay .golf-command .golf-dial label{font-size:17px}
+ #golfPlay #golfAimVal{font-size:18px}
+ #golfPlay #golfPowerVal{font-size:34px}
+ #golfPlay .golf-control-actions button{min-height:58px;font-size:20px;padding:12px 20px}
+ #golfPlay[data-physical=true]:not([data-paused=true]) .golf-command #golfLive{font-size:15px!important}
+ #golfPlay[data-physical=true] .golf-command input{height:12px}
+}
+/* Keep the actual relative score on compact screens; total is redundant. */
+#golfPlay .golf-score div:has(#golfRelative){display:grid}
+#golfPlay .golf-tour-progress:empty{display:none}
+@media(min-width:1500px) and (min-height:800px){
+ #golfPlay .golf-command #golfInstruction{font-size:19px}
+ #golfPlay .golf-control-actions button{font-size:22px;min-height:58px}
+}

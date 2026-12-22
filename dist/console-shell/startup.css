@@ -1,0 +1,22 @@
+/* First paint is the actual console, not the legacy game catalogue. */
+html[data-ballz-boot]{background:#0d1114}
+.bz-console-legacy[hidden]{display:none!important}
+#bzConsole .bz-scene-a[data-fallback="false"]{background-image:url("art/putt-club.webp")}
+@media(max-width:650px){#bzConsole .bz-scene-a[data-fallback="false"]{background-image:url("art/mobile/putt-club.webp")}}
+#bzRouteLoading{display:none}
+html[data-ballz-boot]:not([data-ballz-route="home"]) #home{display:none!important}
+html[data-ballz-boot]:not([data-ballz-route="home"]) #bzRouteLoading{
+ display:flex;min-height:65svh;align-items:center;justify-content:center;gap:14px;color:#eaf4e7;font-size:clamp(21px,3vw,30px);padding:24px;
+}
+.bz-boot-spin{width:24px;height:24px;border:2px solid #d1f7b236;border-top-color:#b9fa45;border-radius:50%;animation:bz-load .85s linear infinite}
+@keyframes bz-load{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.bz-boot-spin{animation:none;border-color:#b9fa45}}
+#bzConsole:not([data-hydrated=true]) .bz-scene{transition:none!important}
+#bzConsole #bzBallControl:disabled{opacity:1;cursor:default}
+#golfLobby .golf-lobby-art{background-position:center;background-size:cover}
+#golfLobby[data-world=meadow] .golf-lobby-art{background-image:url("../golf-textures/forest.webp")}
+#golfLobby[data-world=lagoon] .golf-lobby-art{background-image:url("../golf-textures/lagoon.webp")}
+#golfLobby[data-world=desert] .golf-lobby-art{background-image:url("../golf-textures/desert.webp")}
+#golfLobby[data-world=sunset] .golf-lobby-art{background-image:url("../golf-textures/sunset.webp")}
+#golfLobby[data-world=night] .golf-lobby-art{background-image:url("../golf-textures/night.webp")}
+#golfLobby #golfLobby3D:not([data-rendered=true]),#golfLobby #golfCover:not([data-rendered=true]){visibility:hidden}

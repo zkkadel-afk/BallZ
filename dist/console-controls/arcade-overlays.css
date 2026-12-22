@@ -1,0 +1,155 @@
+/* Cinematic decision and instruction screens. Reuse the arcade's existing
+   artwork; no game input, timers, or simulation layout are affected. */
+#racing .race-overlay:is([data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]){
+ background:radial-gradient(ellipse at 50% 51%,#091828ee 0%,#091828df 41%,#08172593 78%,#08172559),url('../console-shell/art/racing.webp') center/cover no-repeat;
+ backdrop-filter:none;padding:clamp(10px,2.6vw,38px);
+}
+#racing .race-overlay:is([data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]) .race-dialog{
+ width:min(1120px,100%);max-height:96dvh;padding:clamp(12px,2.4vw,32px);
+ border:0;border-radius:0;background:none;box-shadow:none;text-align:center;
+}
+#racing .race-overlay:is([data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]) .race-dialog-inner{
+ gap:clamp(12px,2.6vh,27px);
+}
+#racing .race-overlay:is([data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]) .race-dialog h2{
+ font-size:clamp(38px,min(6.5vw,10vh),86px);font-style:italic;letter-spacing:-.05em;text-shadow:0 4px 25px #03121baf;
+}
+#racing .race-overlay .race-dialog-detail{font-size:clamp(18px,2.3vw,28px);color:#e6f0f7}
+#racing .race-overlay[data-kind=help] .race-help-steps{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:clamp(10px,2.1vw,30px);align-items:start;
+}
+#racing .race-help-steps>div{background:none;border:0;border-radius:0;padding:clamp(8px,1.6vw,18px) 4px;gap:8px;align-items:center}
+#racing .race-help-steps strong{color:#fff;font-size:clamp(25px,3vw,38px);line-height:1.1;font-weight:950}
+#racing .race-help-steps span{font-size:clamp(17px,1.7vw,23px);line-height:1.25;font-weight:720;white-space:pre-line;color:#e5f0ff}
+#racing .race-help-icon{height:clamp(76px,14vh,140px);display:flex;align-items:center;justify-content:center;gap:clamp(4px,.6vw,9px);width:100%}
+#racing .race-help-icon b{font-size:clamp(24px,3.8vw,51px);font-style:normal;font-weight:900;color:#c8ff62;line-height:1}
+#racing .race-help-icon .race-keycap{font-size:clamp(19px,2.6vw,35px);padding:12px;border:2px solid #d4edff99;background:#13233ec7;border-radius:10px;color:#f4f9ff}
+#racing .race-guide-ball{
+ --guide-size:clamp(64px,8.3vw,118px);display:block;width:var(--guide-size);aspect-ratio:1;flex:none;border-radius:50%;
+ background:radial-gradient(circle at 29% 24%,#fff7,transparent 42%),linear-gradient(120deg,transparent 34%,#08102270),linear-gradient(90deg,#ed5367 0 67%,#b9fa45 67% 73%,#4d85f2 73%);
+ box-shadow:0 8px 18px #0008,0 0 0 1px #d4e5ff38;
+}
+#racing .race-guide-ball.tilt{transform:rotate(-24deg)}
+#racing .race-guide-ball.pitch{background:radial-gradient(circle at 30% 21%,#fff7,transparent 44%),linear-gradient(120deg,transparent 34%,#08102270),linear-gradient(167deg,#4384f4 0 36%,#b9fa45 36% 43%,#e94e65 43%)}
+#racing .race-guide-ball.blue{background:radial-gradient(circle at 29% 24%,#fff8,transparent 42%),linear-gradient(125deg,#e64c60 0 12%,#b9fa45 12% 17%,#397bf0 17% 100%);box-shadow:0 0 0 3px #8ebcff,0 0 35px #548cff53}
+#racing .race-help-steps [data-guide=pause] .race-help-icon b{color:#9bc6ff}
+#racing .race-overlay:is([data-kind=help],[data-kind=pause],[data-kind=confirm]) .race-dialog-actions{
+ display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:clamp(10px,1.7vw,20px);margin:clamp(5px,1.4vh,16px) 0 0;
+}
+#racing .race-overlay:is([data-kind=help],[data-kind=pause],[data-kind=confirm]) .race-dialog-actions .race-choice,
+#racing .race-overlay:is([data-kind=help],[data-kind=pause],[data-kind=confirm]) .race-dialog-actions .bz-direct-more{
+ flex:1 1 180px;max-width:380px;min-width:0;min-height:clamp(82px,15vh,150px);padding:clamp(10px,1.6vw,20px);
+ display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:7px;border:2px solid #d8eaff40;border-radius:16px;
+ background:#15293fe8;color:#fff;box-shadow:0 10px 26px #030b1270;
+}
+#racing .race-overlay:is([data-kind=help],[data-kind=pause],[data-kind=confirm]) .race-dialog-actions .race-choice strong{font-size:clamp(23px,2.65vw,37px);line-height:1.1;font-weight:900}
+#racing .race-overlay:is([data-kind=help],[data-kind=pause],[data-kind=confirm]) .race-dialog-actions .race-choice small{font-size:clamp(16px,1.5vw,21px);line-height:1.1;font-weight:650}
+#racing .race-overlay:is([data-kind=help],[data-kind=pause],[data-kind=confirm]) .race-choice.race-primary:not([data-bz-direct-color]){background:linear-gradient(130deg,#c7ff69,#a8e94c);color:#13250b;border-color:#d3ff9b}
+#racing .race-dialog-actions [data-bz-direct-color=blue]{--bz-action-bg:linear-gradient(145deg,#276fdd,#154593);--bz-action-text:#fff;--bz-action-color:#86baff}
+#racing .race-dialog-actions [data-bz-direct-color=red]{--bz-action-bg:linear-gradient(145deg,#d95264,#a52e46);--bz-action-text:#fff;--bz-action-color:#ffa4ad}
+#racing .race-dialog-actions [data-bz-direct-color=green]{--bz-action-bg:linear-gradient(145deg,#d0ff80,#a8ed4b);--bz-action-text:#142509;--bz-action-color:#d5ff9d}
+:root body[data-bz-direct-menu=racing] #racing .race-dialog-actions button[data-bz-direct-color][data-bz-direct-color][data-bz-direct-color]::before{
+ color:var(--bz-action-text)!important;background:transparent!important;border-radius:0!important;box-shadow:none;
+ font-size:clamp(16px,1.65vw,24px);line-height:1.1;letter-spacing:.035em;margin:0;padding:0;max-width:100%;
+}
+:root body[data-bz-direct-menu=racing] #racing .race-dialog-actions button[data-bz-direct-confirm=true][data-bz-direct-color][data-bz-direct-color]::before{font-size:clamp(14px,1.4vw,21px);white-space:normal}
+#racing [data-kind=align] .race-align-figure{
+ --race-grip-size:clamp(110px,min(31vh,31vw),290px);width:min(820px,100%);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(10px,2vw,30px);
+}
+#racing [data-kind=align] .race-align-figure .race-align-orb{width:100%;justify-items:center;gap:12px}
+#racing [data-kind=align] .race-align-orb canvas{width:var(--race-grip-size);aspect-ratio:1;border-radius:50%;outline:3px solid #b9daeb50;outline-offset:4px}
+#racing [data-kind=align] .race-grip-target canvas{outline-color:#c8ff62;filter:drop-shadow(0 0 20px #b9fa4540)}
+#racing .race-grip-label{font-size:clamp(17px,2.8vw,36px);font-weight:900;color:white;min-height:1.25em;white-space:nowrap}
+#racing .race-grip-label .race-align-live{font-size:clamp(10px,1vw,14px);vertical-align:middle;color:#c8ff62}
+#racing .race-grip-target .race-grip-label{color:#c8ff62}
+#racing .race-grip-arrow{align-self:end;height:var(--race-grip-size);display:grid;place-items:center;color:#c8ff62;font-size:clamp(24px,4vw,52px)}
+#racing [data-kind=align] .race-align-meter p{font-size:clamp(22px,3vw,37px);font-weight:880;color:#f5fbff}
+#racing [data-kind=align] .race-align-meter{gap:8px}
+#racing [data-kind=practice] .race-practice-guide{gap:clamp(8px,1.3vh,16px)}
+#racing [data-kind=practice] .race-practice-guide>strong{font-size:clamp(32px,4.5vw,62px)}
+#racing [data-kind=practice] .race-practice-guide p:empty{display:none}
+#racing [data-kind=practice] .race-practice-guide canvas{width:clamp(100px,24vh,240px)}
+#racing [data-kind=practice] .race-practice-meter{width:min(490px,90%)}
+#racing [data-kind=practice] .race-practice-steps span{border-radius:999px;min-width:clamp(74px,8vw,110px);text-align:center}
+/* Shared pause presentation: the same art-led style and readable direct actions.
+   Leave results and actual in-game controls untouched. */
+#basketball #bbStage:is([data-state=paused],[data-state=confirm],[data-state=help]) .bb-overlay,
+#court-games[data-state=pause] .cg-overlay,
+#bowling #bowlStage[data-mode=paused] .bowl-overlay,
+#trivia #triviaPause.trivia-overlay{
+ background:radial-gradient(ellipse at 50% 48%,#091725f5 0%,#091725e9 42%,#091725af 79%,#09172580),var(--bz-overlay-art) center/cover no-repeat;backdrop-filter:none;
+}
+#basketball .bb-overlay,#court-games .cg-overlay{--bz-overlay-art:url('../console-shell/art/basketball.webp')}
+#bowling .bowl-overlay{--bz-overlay-art:url('../console-shell/art/bowling.webp')}
+#trivia #triviaPause{--bz-overlay-art:url('../console-shell/art/trivia.webp')}
+
+#basketball #bbStage:is([data-state=paused],[data-state=confirm]) .bb-overlay-panel,
+#court-games[data-state=pause] .cg-overlay>div,
+#bowling #bowlStage[data-mode=paused] .bowl-dialog,
+#trivia #triviaPause .trivia-dialog{
+ width:min(1050px,100%);max-width:none;max-height:94dvh;padding:clamp(12px,2.7vw,34px);
+ background:transparent;border:0;border-radius:0;box-shadow:none;text-align:center;
+}
+#basketball #bbStage:is([data-state=paused],[data-state=confirm]) .bb-overlay-panel h2,
+#court-games[data-state=pause] .cg-overlay h2,
+#bowling #bowlStage[data-mode=paused] .bowl-dialog h2,
+#trivia #triviaPause .trivia-dialog h2{
+ font-size:clamp(36px,min(6.4vw,10vh),82px);font-style:italic;letter-spacing:-.05em;text-shadow:0 4px 25px #03121bc7;text-align:center;
+}
+#basketball #bbStage:is([data-state=paused],[data-state=confirm]) .bb-overlay-actions,
+#court-games[data-state=pause] #cgOverlayActions,
+#bowling #bowlStage[data-mode=paused] .bowl-dialog-actions{
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:clamp(10px,1.6vw,18px);
+}
+#basketball #bbStage:is([data-state=paused],[data-state=confirm]) .bb-overlay-actions button,
+#court-games[data-state=pause] #cgOverlayActions button,
+#bowling #bowlStage[data-mode=paused] .bowl-dialog-actions button{
+ flex:1 1 170px;max-width:350px;min-width:0;min-height:clamp(73px,12vh,125px);padding:12px 16px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;
+ border-radius:15px;
+}
+#basketball #bbStage:is([data-state=paused],[data-state=confirm]) .bb-overlay-actions button strong,
+#court-games[data-state=pause] #cgOverlayActions button strong,
+#bowling #bowlStage[data-mode=paused] .bowl-dialog-actions button strong{
+ font-size:clamp(20px,2.3vw,33px);line-height:1.1;text-align:center;
+}
+#trivia #triviaPause .trivia-dialog{width:min(580px,100%);gap:10px}
+#trivia #triviaPause .trivia-dialog button{font-size:clamp(19px,2vw,26px);min-height:57px}
+@media(max-height:520px){
+ #basketball #bbStage:is([data-state=paused],[data-state=confirm]) .bb-overlay-panel h2,
+ #court-games[data-state=pause] .cg-overlay h2,
+ #bowling #bowlStage[data-mode=paused] .bowl-dialog h2,
+ #trivia #triviaPause .trivia-dialog h2{font-size:clamp(28px,7vh,45px)}
+ #basketball #bbStage:is([data-state=paused],[data-state=confirm]) .bb-overlay-actions button,
+ #court-games[data-state=pause] #cgOverlayActions button,
+ #bowling #bowlStage[data-mode=paused] .bowl-dialog-actions button{padding:8px;min-height:60px}
+}
+:root body:is([data-bz-direct-menu=basketball],[data-bz-direct-menu=court],[data-bz-direct-menu=bowling],[data-bz-direct-menu=trivia]) :is(#bbOverlay,#cgOverlay,#bowlOverlay,#triviaPause) button[data-bz-direct-color][data-bz-direct-color][data-bz-direct-color]::before{
+ font-size:clamp(15px,1.45vw,21px);padding:.35em .6em;line-height:1.12;
+}
+@media(max-width:680px){
+ #racing .race-overlay[data-kind=help] .race-help-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #racing .race-help-icon{height:74px}
+ #racing .race-guide-ball{--guide-size:59px}
+ #racing .race-help-steps>div{padding:4px;gap:3px}
+ #racing .race-help-steps strong{font-size:22px}
+ #racing .race-help-steps span{font-size:15px}
+ #racing .race-overlay:is([data-kind=help],[data-kind=pause],[data-kind=confirm]) .race-dialog-actions .race-choice{flex-basis:125px;min-height:76px}
+ #racing [data-kind=align] .race-align-figure{--race-grip-size:clamp(82px,31vw,190px);gap:5px}
+ #racing .race-grip-label{font-size:clamp(14px,3.8vw,23px);white-space:normal;min-height:2.3em}
+}
+@media(max-height:560px){
+ #racing .race-overlay:is([data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]) .race-dialog{padding:9px}
+ #racing .race-overlay:is([data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]) .race-dialog-inner{gap:7px}
+ #racing .race-overlay:is([data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]) .race-dialog h2{font-size:clamp(27px,7vh,45px)}
+ #racing .race-help-icon{height:clamp(46px,13vh,75px)}
+ #racing .race-guide-ball{--guide-size:clamp(45px,12vh,68px)}
+ #racing .race-help-steps>div{gap:3px;padding:3px}
+ #racing .race-help-steps strong{font-size:21px}
+ #racing .race-help-steps span{font-size:14px}
+ #racing .race-overlay:is([data-kind=help],[data-kind=pause],[data-kind=confirm]) .race-dialog-actions .race-choice{min-height:60px;padding:8px;gap:4px}
+ #racing [data-kind=align] .race-align-figure{--race-grip-size:clamp(70px,min(30vh,31vw),150px)}
+ #racing [data-kind=practice] .race-practice-guide{gap:5px}
+ #racing [data-kind=practice] .race-practice-guide canvas{width:clamp(80px,21vh,120px)}
+ #racing [data-kind=practice] .race-practice-guide>strong{font-size:clamp(24px,6vh,36px)}
+}

@@ -1,0 +1,122 @@
+# BallZ voice host: Ryan
+
+## Recording direction
+
+Ryan is the independently synthesized, built-in English male voice in Qwen3-TTS-12Hz-1.7B-CustomVoice. The approved live-game commentator direction is a grounded, conversational adult male with authentic reactions to gameplay, concise clear instructions, a little anticipation at starts, and real bursts of energy when players succeed. No forced smiles, shouting, voice cloning, or reference recording. No HeyGen or other restricted audio is included.
+
+The pre-recorded host plays local level-matched audio only. The official voice pack never falls back to a different system voice; when a cue is unavailable, the visual instruction remains. The shared host does not queue or overlap audio, follows master mute and page visibility, and stops on screen exit. The phrase bank does not automatically add or trigger any voice in a game.
+
+## Core cue script (39 existing game and lobby cues)
+
+- Tap the red side.
+- Now tap blue.
+- Tap green to choose.
+- Give the ball a little shake.
+- A tiny toss, and catch.
+- Take your time. Tap green to skip.
+- You did it!
+- Tap red or blue to move. Green to choose.
+- Tap red to go up, blue to go down. Green to choose.
+- Tip red down. Turn left.
+- Tip blue down. Turn right.
+- Hold your ball level.
+- Red on your left, blue on your right. Hold steady.
+- Hold the ball steady to keep going.
+- Hold the ball like a steering wheel. Red on your left, blue on your right.
+- Next star. Turn left.
+- Next star. Turn right.
+- Great race! Pass the ball to the next driver.
+- First place! Great driving.
+- Great driving!
+- Ball2 disconnected.
+- Ball2 signal paused.
+- Your ball is settling.
+- Hold your ball in both hands.
+- Keep Ball2 steady in your hands.
+- Keep your ball steady.
+- Tip blue down to aim right.
+- Tip red down to aim left.
+- Aim at the hoop. Tap green to lock.
+- Tap green in the green zone.
+- Tap red or green to aim again.
+- Swish!
+- Nice basket!
+- A little more power
+- A little less power
+- Aim a little left
+- Aim a little right
+- The track stopped. Choose a track to try again.
+- Welcome to BallZ! Ready for an adventure?
+
+## Reusable phrase bank (50 additional cues for new games)
+
+- Ready?
+- Get ready.
+- Let's play!
+- Game on!
+- Three.
+- Two.
+- One.
+- Go!
+- Your turn.
+- Next player.
+- Pass the ball.
+- Tap green when you're ready.
+- Round one.
+- Next round.
+- Final round.
+- Bonus round!
+- Nice shot!
+- Great job!
+- Perfect!
+- New high score!
+- You win!
+- Well played!
+- So close!
+- Try again.
+- Keep going.
+- You've got this.
+- One more try.
+- Time's up.
+- Ten seconds left.
+- Five seconds left.
+- Game over.
+- Game paused.
+- Resume when you're ready.
+- Ball connected.
+- Check your connection.
+- Choose a game.
+- Turn left.
+- Turn right.
+- Roll the ball.
+- Hold steady.
+- Tap green.
+- Tap red.
+- Tap blue.
+- Shake to continue.
+- New challenge!
+- Level complete!
+- Score!
+- Let's see what you've got!
+- Select your player.
+- Ready for an adventure?
+
+## Reuse a recording in a new feature
+
+Call the shared host with the exact cue from the list, for example:
+
+```js
+window.BallZVoice?.speak("Bonus round!", { channel: "game", priority: 1 });
+window.BallZVoice?.speak("Tap green when you're ready.", { channel: "lobby", priority: 0, volume: .5 });
+```
+
+The lookup is case-insensitive, collapses whitespace, and ignores trailing sentence punctuation. Avoid constructing dynamic sentences from fragments. Use visual prompts for names, scores or instructions not covered by the recording library; generate a new clip only for a genuinely new phrase. To stop speech when leaving a screen, call `BallZVoice.stop(channel)`. Keep low-priority reminders quiet and avoid repeated calls. Do not play independent audio outside the shared host.
+
+## Assets, verification and provenance
+
+All clips are individually generated and stored as compact mono MP3s beneath `dist/console-shell/voice/`. The versioned JS manifest maps normalized cue text to each recording. The existing 39 cue keys remain unchanged; 50 new keys are available without altering current game triggers. Model and clip provenance, measured levels, duration, checksum and automated speech recognition results are in BALLZ-VOICE-RECORDINGS.json.
+
+Model: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice, Apache-2.0: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice. Stock Ryan speaker; only generated recordings are distributed, not model weights. No runtime voice API calls or paid per-cue generation. Assess naturalness and volume on the actual TV and ball setup.
+
+### Family voice policy — active site
+The list above describes the original archived 89-clip recording session, not the current playback allowlist. The live manifest intentionally excludes retired ambiguous or overly generic phrases. The shared voice player maps a few retired cues to game-specific/controller-specific approved recordings and suppresses the rest; it also blocks similar phrasing before any sound can play. Retired recordings remain recoverable in Git history, not deployed in the active static site.

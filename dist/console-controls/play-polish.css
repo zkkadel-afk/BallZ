@@ -1,0 +1,52 @@
+/* Putt Club is the reference: screen belongs to the game, with compact actions
+   in a predictable place. Keep connection and alignment prompts available. */
+#bzConsole .bz-control-legend[role=button]{cursor:pointer;transition:border-color .18s,box-shadow .18s}
+#bzConsole .bz-control-legend[role=button]:is(:hover,:focus-visible){border-color:#b9fa45;outline:2px solid #b9fa45;outline-offset:3px;box-shadow:0 5px 25px #0005}
+#bzConsole .bz-control-legend[role=button]::after{content:'?';position:absolute;right:5px;top:-13px;width:23px;height:23px;border-radius:50%;background:#283538;color:#e5f6d8;display:grid;place-items:center;font-weight:850;border:1px solid #b9fa4577;box-shadow:0 2px 8px #0005}
+#bzConsole .bz-control-legend[role=button]{position:relative}
+.bz-lobby-dock .bz-control-legend[hidden]{display:none!important}
+.bz-lobby-dock .bz-control-legend{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.bz-lobby-dock .bz-control-step[data-gesture=menu]{display:none!important}
+.bz-pause-help{font-size:clamp(14px,1.5vw,20px);line-height:1.4;color:#c9dcd5;text-align:center;margin:14px 0 0}
+.bz-pause-help[hidden]{display:none!important}
+#golfMenu #golfMenuOptions,#priceMenu #priceMenuOptions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#priceMenu #priceMenuArcade{color:#f5faf7;background:#32434b;border:1px solid #c6d3d34a}
+#priceMenu #priceMenuArcade.bz-motion-focus{outline:3px solid #b9fa45;outline-offset:2px}
+#priceMenu #priceMenuArcade small{color:#c9dcd5}
+/* Native gameplay header rather than site navigation. Guest mode never nags
+   to connect; a physical player can reconnect without leaving the game. */
+body.price-route:has(#priceLobby[hidden]) > .bar{display:none!important}
+body.price-route:has(#priceLobby[hidden]) #price .price-header{display:flex!important;align-items:center;min-height:38px;gap:8px}
+body.price-route:has(#priceLobby[hidden]) #price .price-header>div:first-child{display:flex;align-items:center;gap:12px;min-width:0}
+body.price-route:has(#priceLobby[hidden]) #price .price-header .price-back{display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;font-weight:800;padding:8px 13px;min-height:38px;background:#15272f;border-color:#b7d9cc43;color:#f5faf7}
+body.price-route:has(#priceLobby[hidden]) #price .price-header h1{font-size:clamp(20px,2.2vw,32px);white-space:nowrap;letter-spacing:-.02em}
+body.price-route:has(#priceLobby[hidden]) #price .price-header-side{display:flex;min-width:0;gap:8px}
+body.price-route:has(#priceLobby[hidden]) #price #priceTVConnect{display:none!important}
+body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceTVConnect:not([hidden]){display:inline-flex!important;white-space:nowrap}
+body.price-route:has(#priceLobby[hidden]) #price #priceConnection{display:none!important}
+body.price-route.price-physical:has(#priceLobby[hidden]):has(#priceTVConnect:not([hidden])) #price #priceConnection{display:none!important}
+body.price-route:has(#priceLobby[hidden]) #price .price-motion-footer .price-motion-state{font-size:clamp(12px,1.12vw,15px)}
+/* Preserve native recovery surfaces: the calibration/moment card sits in main. */
+body.price-route:has(#priceLobby[hidden]):has(#calibration:not([hidden])) > main{overflow-y:auto}
+body.bz-twin-route > .bar nav,body.bz-spin-playing > .bar nav{display:none!important}
+body.bz-spin-playing .bar .brand{visibility:hidden}
+body.bz-spin-playing #spin .bz-lobby-feature-copy,body.bz-spin-playing #spin #spinStart{display:none!important}
+body.bz-spin-playing #spin .game-header{margin-bottom:10px}
+body.bz-spin-playing #spin .play-screen{min-height:60vh}
+body.bz-spin-playing #spin #spinMenu:not([hidden]){display:inline-flex}
+body.bz-spin-playing #spin .game-header button{min-height:42px}
+@media(max-width:600px){
+ body.price-route:has(#priceLobby[hidden]) #price .price-header{flex-wrap:wrap;justify-content:space-between}
+ body.price-route:has(#priceLobby[hidden]) #price .price-header>div:first-child{gap:6px}
+ body.price-route:has(#priceLobby[hidden]) #price .price-header h1{font-size:18px}
+ body.price-route:has(#priceLobby[hidden]) #price .price-header-side{gap:4px}
+ body.price-route:has(#priceLobby[hidden]) #price .price-header-side button{padding:5px 8px;min-height:34px}
+ body.price-route:has(#priceLobby[hidden]) #price .price-header-side #priceEditionStatus{display:none}
+ #golfMenu #golfMenuOptions,#priceMenu #priceMenuOptions{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#bzConsole .bz-control-legend{transition:none}}
+body.bz-spin-playing:has(.connection[data-state=ready]) > .bar{display:none!important}
+body.bz-twin-route:has(#twinLive:not([hidden])):not(:has(#calibration:not([hidden]))) > .bar{display:none!important}
+body.bz-twin-route:has(#twinLive:not([hidden])) .twin-stage{min-height:100svh}
+body.price-route:has(#priceLobby[hidden]) #price #priceMenu .bz-pause-help{margin:14px 0 0;font-size:clamp(14px,1.5vw,20px)}
+#bzConsole .bz-ball-slots{grid-template-columns:minmax(0,1fr)}

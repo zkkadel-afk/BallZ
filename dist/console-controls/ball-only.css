@@ -1,0 +1,22 @@
+/* A single focus ring and reminder for screens without their own console key. */
+.bz-only-focus{outline:3px solid #b9fa45!important;outline-offset:3px!important;box-shadow:0 0 0 2px #14221b,0 0 16px #b9fa4555!important}
+.bz-only-hud{position:fixed;z-index:45;bottom:clamp(12px,2vh,25px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 12px;border:1px solid #b9fa4555;border-radius:14px;background:#10191ff5;color:white;box-shadow:0 6px 22px #0005;font-size:clamp(14px,1.25vw,19px);font-weight:750}
+.bz-only-hud[hidden]{display:none}
+.bz-only-hud button,.bz-only-choice{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d3e6db3c;background:#253338;color:#f5faf7;border-radius:12px;font:inherit;font-weight:800;min-height:45px;padding:9px 15px;cursor:pointer}
+.bz-only-dialog,.bz-game-pause{border:1px solid #dce8e642;border-radius:22px;padding:clamp(18px,4vw,40px);width:min(780px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:#142128;color:#f5faf7;box-shadow:0 25px 100px #0009}
+.bz-only-dialog::backdrop,.bz-game-pause::backdrop{background:#030c12be;backdrop-filter:blur(8px)}
+.bz-only-dialog h2,.bz-game-pause h2{font-size:clamp(31px,5vw,60px);line-height:1.05;letter-spacing:-.04em;margin:0 0 18px}
+.bz-only-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bz-only-list button,.bz-game-pause button{font-size:clamp(18px,2vw,27px);min-height:70px}
+.bz-only-help{color:#c5d2d4;font-size:clamp(14px,1.3vw,19px);font-weight:650;text-align:center;margin:16px 0 0}
+.bz-only-value{display:block;padding:14px;background:#0d171a;border:1px solid #dce8e633;border-radius:12px;margin-bottom:15px;color:white;font-size:clamp(22px,4vw,40px);font-weight:800;min-height:60px;overflow-wrap:anywhere}
+.bz-only-keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.bz-only-keys button{padding:7px 2px;font-size:clamp(15px,2vw,24px);min-height:48px}
+.bz-only-keys .bz-only-wide,.bz-only-keys .bz-only-done{grid-column:span 2}
+.bz-only-keys .bz-only-done{background:#b9fa45;color:#142007}
+.bz-game-pause .bz-practice-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bz-game-pause button{background:#28363b;border:1px solid #dce8e642;color:white;border-radius:12px;font-weight:800}
+.bz-game-pause button.bz-motion-focus{outline:4px solid #b9fa45;outline-offset:2px;background:#3a5338}
+body[data-bz-tv-layout=true] #bzConsole .bz-description{font-size:clamp(21px,2.3vw,35px)}
+body[data-bz-tv-layout=true] #bzConsole .bz-shelf .bz-tile-name{font-size:clamp(21px,2.35vw,36px)}
+@media(max-width:650px){.bz-only-keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.bz-only-list,.bz-game-pause .bz-practice-actions{grid-template-columns:1fr}.bz-only-hud{gap:6px;font-size:12px}.bz-only-hud button{padding:4px 10px;min-height:36px}}

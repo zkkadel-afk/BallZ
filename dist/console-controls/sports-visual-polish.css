@@ -1,0 +1,133 @@
+/* Art-led, couch-readable presentation for the existing five games.
+   No controller, motion, game rules, or state changes. */
+#basketball .bz-sport-lesson,#bowling .bz-sport-lesson{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,28px);
+ margin:clamp(12px,3vh,28px) 0;align-items:start;text-align:center
+}
+#basketball .bz-sport-lesson>div,#bowling .bz-sport-lesson>div{
+ display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 4px;
+ background:none;border:0;border-radius:0;min-width:0
+}
+#basketball .bz-sport-lesson strong,#bowling .bz-sport-lesson strong{
+ font-size:clamp(24px,3vw,38px);line-height:1.1;font-weight:950;color:#fff
+}
+#basketball .bz-sport-lesson span,#bowling .bz-sport-lesson span{
+ font-size:clamp(16px,1.7vw,23px);line-height:1.3;color:#e7f3ff;font-weight:650;text-wrap:balance
+}
+.bz-sport-visual{height:clamp(80px,15vh,150px);width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+#basketball .bz-sport-visual b,#bowling .bz-sport-visual b{
+ width:auto;height:auto;display:inline-block;background:none;border-radius:0;color:#ccff74;font-size:clamp(26px,4vw,52px);line-height:1;font-weight:950
+}
+#basketball .bz-sport-visual .bz-sport-keycap,#bowling .bz-sport-visual .bz-sport-keycap{
+ color:#fff;background:#162a3c;border:2px solid #d6edff9e;border-radius:10px;padding:12px;font-size:clamp(17px,3vw,32px)
+}
+.bz-sport-ball{
+ --sport-ball-size:clamp(64px,9vw,118px);display:block;width:var(--sport-ball-size);aspect-ratio:1;flex:none;border-radius:50%;
+ background:radial-gradient(circle at 27% 22%,#fff8,transparent 44%),linear-gradient(120deg,transparent 33%,#07121b70),linear-gradient(90deg,#e64c60 0 47%,#b9fa45 47% 53%,#397bf0 53%);box-shadow:0 8px 20px #0009
+}
+.bz-sport-ball.tilt{transform:rotate(-28deg)}
+.bz-sport-ball.blue{background:radial-gradient(circle at 28% 22%,#fff8,transparent 44%),linear-gradient(155deg,#397bf0 0 65%,#bcfa49 65% 72%,#e64c60 72%)}
+.bz-sport-ball.groove{box-shadow:0 0 0 3px #c5fa59,0 0 32px #b9fa4560,0 8px 20px #0009}
+#basketball .bz-sport-visual .bz-sport-tap{font-size:clamp(15px,1.7vw,22px)}
+.bz-sport-meter{display:block;position:relative;width:min(190px,88%);height:29px;background:linear-gradient(90deg,#637283 0 36%,#baf34f 36% 64%,#637283 64% 100%);border-radius:999px;border:2px solid #a7d2ee91;box-shadow:0 5px 13px #0008}
+.bz-sport-meter::after{content:'';position:absolute;left:50%;top:-10px;bottom:-10px;width:7px;border-radius:5px;background:#fff;border:1px solid #203a1e;box-shadow:0 0 10px #c9ff64}
+.bz-sport-lane{width:38px;height:55px;transform:perspective(90px) rotateX(26deg);background:repeating-linear-gradient(90deg,#b67846 0 6px,#e5b67d 6px 12px);border:2px solid #f6d1a6;border-radius:4px}
+#basketball #bbStage[data-state=help] .bb-overlay-panel,
+#bowling #bowlOverlay[data-screen=help] .bowl-dialog{
+ width:min(1120px,100%);max-width:none;max-height:94dvh;background:none;border:0;box-shadow:none;border-radius:0;
+ text-align:center;padding:clamp(12px,2.5vw,32px)
+}
+#basketball #bbStage[data-state=help] .bb-overlay-content h2,
+#bowling #bowlOverlay[data-screen=help] .bowl-dialog h2{
+ font-size:clamp(36px,min(6vw,10vh),78px);line-height:1.04;text-shadow:0 4px 20px #03121bd9
+}
+#basketball #bbStage[data-state=help] .bb-overlay-actions{display:flex;justify-content:center}
+#basketball #bbStage[data-state=help] .bb-overlay-actions button,
+#bowling #bowlOverlay[data-screen=help] .bowl-dialog-actions button{width:min(360px,100%);min-height:clamp(70px,12vh,114px);flex:0 1 360px;justify-content:center;text-align:center}
+#basketball #bbStage[data-state=help] .bb-overlay-actions button strong,
+#bowling #bowlOverlay[data-screen=help] .bowl-dialog-actions button strong{font-size:clamp(22px,3vw,34px)}
+/* Show the full gripping or off-target cue, otherwise keep the player looking at
+   one meter and its real action button. The prompt and meter state still update. */
+#basketball #bbStage:is([data-state=aim],[data-state=power]):has(#bbConfirm:not(:disabled)) #bbCommand{display:none}
+#basketball #bbStage:is([data-state=aim],[data-state=power]):has(#bbConfirm:disabled) :is(#bbAimHint,#bbPowerHint){visibility:hidden}
+#basketball #bbStage:is([data-state=aim],[data-state=power]) #bbConfirmKey{font-size:clamp(16px,1.6vw,22px);font-weight:850}
+#basketball #bbStage:is([data-state=aim],[data-state=power]) #bbReaim{font-size:clamp(15px,1.4vw,20px)}
+/* Use the selected alley's hero behind decision surfaces; no running lane/HUD. */
+#bowling #bowlStage .bowl-overlay{
+ background:radial-gradient(ellipse at center,#081725f0 0%,#091725d9 43%,#09172580 100%),var(--bowl-dialog-art,url('../console-shell/art/bowling.webp')) center/cover no-repeat;
+ backdrop-filter:none
+}
+#bowling #bowlStage[data-theme=neon]{--bowl-dialog-art:url('../bowling/assets/neon.webp')}
+#bowling #bowlStage[data-theme=alpine]{--bowl-dialog-art:url('../bowling/assets/alpine.webp')}
+#bowling #bowlOverlay[data-screen=scorecard] .bowl-dialog,
+#bowling #bowlOverlay[data-screen=confirm] .bowl-dialog,
+#bowling #bowlOverlay[data-screen=summary] .bowl-dialog{
+ background:#0c1d2ce0;border:1px solid #d2e9fc35;width:min(1050px,100%);max-height:94dvh
+}
+#bowling .bowl-dialog .bowl-overlay-key{margin:18px auto 0;font-size:clamp(14px,1.4vw,19px);color:#e2f2ff;font-weight:800;display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
+body[data-bz-direct-menu=bowling] #bowling .bowl-overlay-key{display:none}
+#bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px;margin:20px auto 0}
+#bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions button{width:100%;max-width:none}
+#bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions button:first-child:not([hidden]){grid-column:1/-1;min-height:clamp(80px,15vh,126px)}
+#bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions button:not(:first-child) strong{font-size:clamp(17px,1.9vw,26px)}
+/* Preserve direct menus' own grouping, labels and selected action colors. */
+body[data-bz-direct-menu=bowling] #bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions{display:flex}
+body[data-bz-direct-menu=bowling] #bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions button{width:auto}
+/* Golf's latest guided setup already supplies its actual course art. Only
+   refine the saved-round decision and apply that art vocabulary to pause. */
+#bzGuidedSetup[data-route=golf][data-step=resume][data-ready=false]::before{filter:brightness(1.05) saturate(1.05)}
+#bzGuidedSetup[data-route=golf][data-step=resume][data-ready=false] .bz-guide-focus::after{display:none}
+#golf #golfMenu:not([hidden]){
+ background:radial-gradient(ellipse at center,#0c241fea 0%,#0d2922d6 43%,#0d29227a 100%),var(--golf-pause-art,url('../console-shell/art/putt-club.webp')) center/cover no-repeat;backdrop-filter:none
+}
+#golf:has(#golfPlay[data-world=lagoon]){--golf-pause-art:url('../console-shell/art/courses/lagoon.webp')}
+#golf:has(#golfPlay[data-world=desert]){--golf-pause-art:url('../console-shell/art/courses/desert.webp')}
+#golf:has(#golfPlay[data-world=sunset]){--golf-pause-art:url('../console-shell/art/courses/sunset.webp')}
+#golf:has(#golfPlay[data-world=night]){--golf-pause-art:url('../console-shell/art/courses/night.webp')}
+#golf #golfMenu>.panel{
+ width:min(960px,100%);max-width:none;max-height:94dvh;overflow:auto;padding:clamp(14px,3vw,34px);border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;text-align:center
+}
+#golf #golfMenu h2{font-size:clamp(36px,min(6vw,10vh),78px);line-height:1.04;text-shadow:0 3px 22px #001711}
+#golf #golfMenu p{color:#e6f5e7;font-size:clamp(17px,1.6vw,22px)}
+#golf #golfMenu :is(#golfMenuOptions,#golfMenuConfirm) button{min-height:clamp(62px,11vh,106px);font-size:clamp(19px,2.4vw,30px);line-height:1.12;white-space:normal}
+#golf #golfMenu #golfMenuHelp{font-size:clamp(15px,1.4vw,19px)}
+/* Trivia: use existing gameshow illustration, one prominent choice panel. */
+#trivia #triviaLobby{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);max-width:1200px;gap:clamp(14px,3vw,38px);align-items:stretch}
+#trivia #triviaLobby .trivia-lobby-art{min-height:clamp(350px,53vh,540px);align-items:flex-end;border:0}
+#trivia #triviaLobby .trivia-lobby-art>div{padding:clamp(18px,3vw,34px)}
+#trivia #triviaLobby #triviaHeroCopy{font-size:clamp(20px,2.5vw,32px);font-weight:900}
+#trivia #triviaLobby .trivia-setup{
+ justify-content:center;gap:clamp(10px,1.5vh,18px);background:linear-gradient(150deg,#132b35ed,#0d1a2bea);
+ padding:clamp(18px,3vw,36px);border-color:#8cd8cf4d
+}
+#trivia #triviaLobby .trivia-setup h2{font-size:clamp(30px,4vw,52px);line-height:1.05;text-wrap:balance}
+#trivia #triviaLobby .trivia-modes button{min-height:clamp(85px,14vh,130px);justify-content:center;align-items:center;text-align:center;padding:10px}
+#trivia #triviaLobby .trivia-modes button strong{font-size:clamp(20px,3vw,32px)}
+#trivia #triviaLobby #triviaStart{min-height:clamp(58px,9vh,84px);font-size:clamp(22px,2.5vw,32px)}
+#trivia #triviaLobby #triviaLobbyStatus{min-height:0;font-size:clamp(15px,1.4vw,19px)}
+#trivia #triviaLobby .trivia-note{font-size:clamp(15px,1.4vw,18px)}
+/* Price handoffs: the correct green action is the dominant object. Keep
+   the countdown start rule, notice and retry intact. */
+body.price-route:has(#priceLobby[hidden]) #price #pricePassGo{
+ min-height:clamp(66px,11vh,110px);min-width:min(100%,300px);font-size:clamp(22px,2.8vw,38px);font-weight:950;padding:12px 28px;
+ background:linear-gradient(135deg,#d5ff8a,#b7fa49);color:#172b0e;border:2px solid #7abc35;box-shadow:0 6px 0 #76a842
+}
+body.price-route:has(#priceLobby[hidden]) #price #pricePassHint{font-size:clamp(16px,1.6vw,23px);font-weight:650}
+@media(max-width:700px){
+ #basketball .bz-sport-lesson,#bowling .bz-sport-lesson{grid-template-columns:1fr;gap:12px}
+ #basketball .bz-sport-lesson>div,#bowling .bz-sport-lesson>div{display:grid;grid-template-columns:108px minmax(0,1fr);grid-template-rows:auto auto;text-align:left;gap:4px 10px}
+ #basketball .bz-sport-visual,#bowling .bz-sport-visual{grid-row:1/3;height:80px;gap:4px}
+ .bz-sport-ball{--sport-ball-size:50px}
+ #basketball .bz-sport-visual b,#bowling .bz-sport-visual b{font-size:23px}
+ #basketball .bz-sport-visual .bz-sport-keycap,#bowling .bz-sport-visual .bz-sport-keycap{font-size:16px;padding:7px}
+ #bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #trivia #triviaLobby{grid-template-columns:1fr;gap:12px}
+ #trivia #triviaLobby .trivia-lobby-art{min-height:clamp(140px,25vh,215px)}
+ #trivia #triviaLobby .trivia-setup{padding:18px}
+ #trivia #triviaLobby .trivia-modes button{min-height:76px}
+}
+@media(max-height:560px) and (min-width:701px){
+ #basketball .bz-sport-lesson,#bowling .bz-sport-lesson{margin:8px 0;gap:10px}
+ .bz-sport-visual{height:64px}.bz-sport-ball{--sport-ball-size:58px}
+ #trivia #triviaLobby .trivia-lobby-art{min-height:320px}
+}

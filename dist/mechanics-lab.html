@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mechanics Lab · BallZ</title>
+<link rel="stylesheet" href="mechanics/lab.css?v=1">
+<script src="console-controls/bluetooth-preflight.js?v=fast-startup" async fetchpriority="high"></script>
+<script src="release/worldtour-1/decoder.js" defer></script>
+<script src="release/worldtour-1/motion-events.js" defer></script>
+<script src="release/worldtour-1/calibration-profile.js" defer></script>
+<script src="engine.js?v=fast-startup" defer></script>
+<script src="roll-lab-core.js?v=113-coach" defer></script>
+<script src="mechanics/lab-core.js?v=1" defer></script>
+<script src="mechanics/lab.js?v=1" defer></script>
+</head><body>
+<header>
+<a href="/" class="brand">Ball<span>Z</span></a><div class="labname">Mechanics Lab</div>
+<div class="connection"><span class="dot" id="connectionDot"></span><div><strong id="connectionStatus">Ball disconnected</strong><small id="connectionDetail">Connect your Ball2 to start.</small></div><button id="connect" class="primary">Connect ball</button><button id="changeBall" hidden>Other ball</button><button id="disconnect" hidden>Disconnect</button></div>
+</header>
+<main>
+<section class="intro"><div><p class="kicker">DEVELOPER TESTING</p><h1>Make every roll count.</h1><p>Follow the prompts with your real Ball2. We record motion and the current game detectors automatically. No scores or calibration settings are changed.</p></div><div class="progressbox"><strong id="progressText">0 / 14</strong><span>Tests confirmed</span><div class="progress"><i id="progressBar"></i></div></div></section>
+<div class="layout">
+<section class="work" aria-label="Current test">
+ <div class="testtop"><div><p class="kicker" id="testNumber">TEST 1 OF 14</p><h2 id="testTitle">Still in hands</h2></div><span class="pill" id="status">Waiting</span></div>
+ <div id="cue" class="cue" data-mode="idle"><div class="cue-symbol" id="cueSymbol" aria-hidden="true">●</div><div id="cueTime" class="timer">Ready</div><h3 id="cueTitle">Connect Ball2</h3><p id="cueDetail">Use the same ball you play with. Keep this tab visible.</p><div class="progress cue-progress"><i id="cueProgress"></i></div></div>
+ <div class="stagebar" id="stages"></div>
+ <div class="actions" id="startActions"><button class="primary" id="start" disabled>Start test</button><button id="next" disabled>Next test</button><button id="cancel" hidden>Stop recording</button></div>
+ <div class="review" id="review" hidden>
+  <h3>Did the movement match the prompts?</h3><p id="sampleSummary"></p>
+  <label for="notes">Notes (optional)</label><textarea id="notes" rows="2" placeholder="Anything unusual: missed timing, accidental movement, etc."></textarea>
+  <div class="actions"><button class="primary" id="confirm">Yes, save &amp; continue</button><button id="repeat">Repeat test</button><button id="uncertain">Save as uncertain</button></div>
+ </div>
+ <div class="summarybar"><div><small>Motion signal</small><strong id="signal">—</strong></div><div><small>Samples recorded</small><strong id="samples">0</strong></div><div><small>Current capture</small><strong id="storage">Not recording</strong></div></div>
+ <details><summary>Live developer diagnostics</summary><div class="diagnostics"><div><small>Spin</small><strong id="spin">—</strong></div><div><small>Acceleration</small><strong id="gravity">—</strong></div><div><small>Putt detector</small><strong id="puttState">—</strong></div><div><small>Bowling detector</small><strong id="bowlState">—</strong></div><div><small>Detector launches</small><strong id="launches">—</strong></div></div><p>The detectors are replayed in isolation from actual gameplay. A ready indicator is a software estimate, not proof of ground contact.</p></details>
+</section>
+<aside><div class="panel"><h3>Testing setup</h3><label for="surface">Floor surface</label><select id="surface"><option>Hard floor</option><option>Carpet</option><option>Rug</option><option>Other</option></select><label class="check"><input id="voice" type="checkbox" checked> Spoken prompts</label><p>Clear a small safe space. Roll only; no throwing or dropping. Press Start, then follow each cue. Tests finish automatically.</p></div>
+<div class="panel"><h3>Room positioning experiment</h3><p>For step count, walking direction and measured room distances, use <a href="spatial-lab.html" style="color:var(--blue)">Room Tracking Lab</a>. No need to repeat roll tests there.</p></div><div class="panel plan"><h3>Test sequence</h3><div id="testList"></div></div>
+<div class="panel export"><h3>Send recordings</h3><p>Recordings stay in this browser. Download the JSON file and attach it to our chat. It includes raw motion, orientation, cue timings and classifier decisions.</p><button class="primary" id="export" disabled>Download recordings (0)</button><button id="clear" class="quiet" disabled>Clear saved recordings</button><p id="saveStatus" role="status">No saved recordings yet.</p></div></aside>
+</div>
+</main>
+</body></html>

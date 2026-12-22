@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('dist/trivia/trivia-ui.js','utf8');
+const rules=source.slice(source.indexOf(' function ids()'),source.indexOf(' function guestCard('));
+const presentation=source.slice(source.indexOf(' function refreshCards()'),source.indexOf(' function refreshConnections('));
+const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)};
+const primaryState={id:'p',ready:false,phase:'disconnected',supported:true},guestState={id:'s',ready:false,connected:false,supported:true};
+const sandbox={primary:()=>primaryState,link:{snapshot:()=>guestState},$ :get,document:{querySelectorAll:()=>[]},text:(el,value)=>el.textContent=value};
+vm.createContext(sandbox);
+vm.runInContext('let multiplayer=false,loading=false,match=null;'+rules+presentation+';this.check=(multi)=>{multiplayer=multi;refreshCards();return {ids:activeIds(),ready:requiredReady()};}',sandbox);
+function verify(multi,primaryReady,guestReady,expectedReady,guestVisible){
+ primaryState.ready=primaryReady;guestState.ready=guestReady;
+ const info=sandbox.check(multi);
+ assert.equal(info.ready,expectedReady);
+ assert.equal(get('triviaStart').disabled,!expectedReady);
+ assert.equal(get('triviaGuestSlot').hidden,!guestVisible);
+ if(!multi){assert.equal(info.ids.length,1);assert(!/two balls|ball 2/i.test(get('triviaLobbyStatus').textContent));}
+ else assert.equal(info.ids.length,2);
+}
+verify(false,false,false,false,false);
+verify(false,true,false,true,false);
+verify(false,true,true,true,false);
+verify(true,false,false,false,false);
+verify(true,false,true,false,false);
+verify(true,true,false,false,true);
+verify(true,true,true,true,true);
+for(const path of ['dist/index.html','dist/putt-club.html']){
+ const html=fs.readFileSync(path,'utf8');
+ assert(html.includes('data-multiplayer="true" data-multi-page="trivia-duel"'));
+ assert(html.includes('data-bz-panel="multiplayer"'));
+ assert(html.includes('id="triviaGuestSlot" hidden'));
+}
+console.log('Solo-first Trivia: one ball starts solo with or without a guest; duel requires both; guest setup stays hidden until explicit duel and ready primary.');

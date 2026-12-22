@@ -1,0 +1,8 @@
+# Putt Club — ROLL / TOSS
+- Preserves the five existing courses, 90 holes, all difficulties, and legacy saved rounds. New physical rounds choose ROLL or TOSS; no room-size assumption.
+- ROLL retains the proven compact 12.5 rad/s roll-speed mapping, with a damped, rate-limited relative aim and a 65% maximum power cap on medium shots. Aim freezes at roll onset. Pickup gate prevents duplicate strokes.
+- TOSS uses world-vertical impulse relative to the settled ball’s held reading and 40 ms confirmed low-g release (with brief borderline samples tolerated), not the catch, for shot power. A 180 ms initial hold arms the detector, and full power saturates at an estimated 1.9 m/s launch speed. A failed attempt retains aim and shows a retry cue; a held/quiet recovery after landing prevents accidental second shots.
+- Shared precision mode begins under 92 virtual distance units. Aim is a slower blue-up twist; green locks; twist sets fine power; green putts. Medium zone 92–229; long zone 230+. Terrain-dependent distance uses the existing surface route distance.
+- Guided lessons remain one action per screen with per-ball/per-mode memory. New physical rounds count as regular scores, not practice assisted. Legacy selection/checkpoints remain readable.
+- Relevant files: dist/putt-motion.js, dist/roll-lab-core.js, mirrored golf-ui.js, dist/console-controls/putt-space-prompt.js and putt-motion.css.
+- Hardware validation pending: gentle low toss actual launch, physical red/green taps, floor-to-precision pickup/pose, speed and aim comfort. Synthetic tests and isolated archived sensor replays pass; these are not proof of live hardware reliability. Do not increase launch thresholds in a way that rewards unsafe height or force.

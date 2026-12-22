@@ -1,0 +1,376 @@
+/* Price This! timed play and winner's bonus. Local to Price This. */
+#price .price-timer {
+  --remaining: 1;
+  --clock-color: #b9fa66;
+  --clock-shadow: #b9fa662b;
+  --clock-track: #101823;
+  width: min(100%, 34rem);
+  min-width: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) minmax(5rem, 1fr);
+  align-items: center;
+  gap: clamp(9px, 1.4vw, 16px);
+  border: 1px solid color-mix(in srgb, var(--clock-color) 26%, #3b4b61);
+  border-radius: 999px;
+  background: linear-gradient(120deg, #26344b, #121b2c 82%);
+  color: var(--clock-color);
+  padding: clamp(5px, .6vw, 8px) clamp(11px, 1.2vw, 16px);
+  margin-top: 8px;
+  box-shadow: 0 7px 20px #0003, 0 0 14px var(--clock-shadow);
+  transition: border-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+  text-align: start;
+}
+#price .price-timer[hidden], #price #priceTurnNotice[hidden], #price #pricePassNotice[hidden] { display: none !important; }
+#price .price-timer[data-tone="amber"] { --clock-color: #ffd06a; --clock-shadow: #ffb95128; }
+#price .price-timer[data-tone="red"] { --clock-color: #ff7488; --clock-shadow: #ff557346; }
+#price .price-timer[data-running="false"] { --clock-shadow: transparent; }
+#price .price-timer-readout { display: flex; align-items: center; gap: .6rem; white-space: nowrap; }
+#price .price-timer-readout strong {
+  color: var(--clock-color);
+  font-size: clamp(1.65rem, 2.4vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 950;
+  letter-spacing: -.06em;
+  line-height: 1;
+  text-align: center;
+  min-width: 1.1em;
+}
+#price .price-timer-readout span {
+  color: #e5edf3;
+  font-size: clamp(.875rem, 1vw, 1.05rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+#price .price-timer-track {
+  position: relative;
+  display: block;
+  border-radius: 99px;
+  overflow: hidden;
+  height: clamp(9px, 1.15vw, 14px);
+  background: var(--clock-track);
+  box-shadow: inset 0 0 0 1px #ffffff19;
+}
+#price .price-timer-track i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--clock-color) 78%, #fff), var(--clock-color));
+  transform: scaleX(clamp(0, var(--remaining), 1));
+  transform-origin: left center;
+  transition: transform 85ms linear, background 160ms ease;
+  box-shadow: 0 0 8px var(--clock-shadow);
+}
+#price .price-timer[data-running="false"] .price-timer-track i { transition: none; opacity: .65; }
+#price #priceTurnNotice, #price #pricePassNotice {
+  color: #ffe2a6;
+  font-size: clamp(.875rem, 1.1vw, 1rem);
+  line-height: 1.25;
+  text-align: center;
+  padding: 2px 8px;
+  margin: 0;
+}
+#price .price-controls-stage > div :is(button:disabled) {
+  cursor: default;
+}
+@media (min-width: 850px) and (max-height: 780px) {
+  #price .price-timer { margin-top: 4px; padding-block: 4px; }
+  #price .price-timer-readout strong { font-size: 1.65rem; }
+  #price .price-timer-track { height: 10px; }
+  #price .price-prompt { margin-block: 12px; }
+}
+@media (max-width: 520px) {
+  #price .price-timer { width: 100%; grid-template-columns: auto minmax(3rem, 1fr); gap: 9px; padding: 6px 11px; }
+  #price .price-timer-readout { gap: 5px; }
+  #price .price-timer-readout strong { font-size: 1.65rem; }
+  #price .price-timer-readout span { font-size: .875rem; }
+  #price .price-timer-track { height: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #price .price-timer, #price .price-timer-track i { transition: none !important; }
+}
+
+/* Winner's speed round: one timer, five tightly priced head-to-heads. */
+#price .price-bonus[hidden],
+#price .price-bonus [hidden],
+#price #priceBonusOffer[hidden] { display: none !important; }
+#price .price-bonus {
+  max-width: 1200px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 16px auto 26px;
+}
+#price .price-bonus-offer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(17px, 2.7vw, 27px);
+  margin: 20px 0 22px;
+  border-radius: 18px;
+  border: 1px solid #b9fa6670;
+  background: radial-gradient(ellipse at 50% 0, #b9fa6620, transparent 75%), #15263a;
+  box-shadow: inset 0 1px 0 #fff1, 0 13px 25px #0002;
+  text-align: center;
+}
+#price .price-bonus-offer p.price-kicker,
+#price .price-bonus .price-kicker {
+  color: #c9ff81;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: .95rem;
+  font-weight: 850;
+  margin: 0 0 .45rem;
+}
+#price .price-bonus-offer h3 {
+  font-size: clamp(1.6rem, 3vw, 2.35rem);
+  font-weight: 950;
+  line-height: 1.05;
+  letter-spacing: -.045em;
+  margin: 0 0 .5rem;
+  color: #f4ffe9;
+}
+#price .price-bonus-offer p:not(.price-kicker) { color: #d2e2f0; font-size: 1.05rem; margin: .5rem 0 1rem; }
+#price :is(#priceBonusEnter, #priceBonusStart, #priceBonusDone, #priceBonusResume) {
+  min-height: 48px;
+  min-width: min(100%, 11rem);
+  border-radius: 12px;
+  background: linear-gradient(130deg, #d5ff9e, #a8f04c);
+  color: #132013;
+  font-weight: 900;
+  font-size: clamp(1rem, 1.4vw, 1.12rem);
+  box-shadow: 0 8px 24px #a8ed4620;
+}
+#price .price-bonus-ready,
+#price .price-bonus-result {
+  text-align: center;
+  border-radius: 22px;
+  max-width: 56rem;
+  margin: 1.3rem auto;
+  padding: clamp(20px, 4vw, 44px);
+  border: 1px solid #8fd25f75;
+  background: radial-gradient(ellipse at 50% 0, #426f454d, transparent 70%), linear-gradient(150deg, #1e3045, #101c2b);
+  box-shadow: 0 20px 50px #0003;
+}
+#price .price-bonus-ready :is(h2,h3),
+#price .price-bonus-result h2 {
+  color: #f4ffe9;
+  font-size: clamp(2.2rem, 5.2vw, 4rem);
+  letter-spacing: -.055em;
+  font-weight: 950;
+  line-height: 1.02;
+  margin: .3rem 0 .65rem;
+}
+#price #priceBonusChampion { font-size: clamp(1.1rem, 2vw, 1.5rem); color: #b9fa66; font-weight: 800; margin: 0 0 8px; }
+#price .price-bonus-ready p:not(.price-kicker),
+#price .price-bonus-result p:not(.price-kicker) {
+  color: #c2d2e4;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.45;
+  max-width: 36rem;
+  margin: .8rem auto 1.25rem;
+}
+#price .price-bonus-ready button { margin: 4px; }
+#price .price-bonus-head {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(17rem, 28rem) auto;
+  gap: 13px;
+  align-items: center;
+  padding: clamp(11px, 1.2vw, 16px);
+  border: 1px solid #4a5a6d;
+  border-radius: 16px;
+  background: linear-gradient(125deg, #25334c, #182237);
+  box-shadow: 0 7px 18px #0003;
+}
+#price .price-bonus-copy { min-width: 0; text-align: left; }
+#price .price-bonus-copy :is(h1,h2,h3) { color: #f6ffe9; font-size: clamp(1.35rem, 2.6vw, 2.1rem); font-weight: 900; line-height: 1.04; letter-spacing: -.035em; margin: 0; }
+#price .price-bonus-copy p { margin: 0 0 4px; color: #b9fa66; font-weight: 850; font-size: clamp(.9rem, 1.2vw, 1.05rem); }
+#price #priceBonusProgress { color: #cfe2f7; font-size: clamp(.9rem, 1.2vw, 1.05rem); font-weight: 800; }
+#price #priceBonusTimer { margin: 0; width: 100%; }
+#price #priceBonusPause { min-height: 44px; white-space: nowrap; border: 1px solid #547080; border-radius: 10px; background: #2b3a4f; color: #e6f5f9; font-weight: 800; }
+#price .price-bonus-track { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 7px; padding: 10px 0 12px; }
+#price .price-bonus-track i {
+  display: block;
+  border-radius: 99px;
+  height: 8px;
+  background: #26354b;
+  border: 1px solid #40516c;
+}
+#price .price-bonus-track i.current { background: #b9fa66; border-color: #d5ffab; box-shadow: 0 0 10px #b9fa6650; }
+#price .price-bonus-track i.complete { background: #7796b1; border-color: #b7c9db; }
+#price .price-bonus-track i.correct { background: #79db75; border-color: #b0f6a5; }
+#price .price-bonus-track i.wrong { background: #f0697c; border-color: #ffb1bc; }
+#price #priceBonusProducts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: clamp(10px, 1.6vw, 18px);
+  align-items: stretch;
+}
+#price #priceBonusProducts .price-product {
+  padding: clamp(9px, 1.2vw, 15px);
+  gap: 10px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #2a3a56, #131e32);
+}
+#price #priceBonusProducts .price-product.red { border-color: #f36c83; box-shadow: 0 0 23px #a8224324, inset 0 -12px 42px #a8224314; }
+#price #priceBonusProducts .price-product.blue { border-color: #7d9aff; box-shadow: 0 0 23px #2c55ce24, inset 0 -12px 42px #2853ce14; }
+#price #priceBonusProducts .price-object,
+body.price-tv.price-active #price #priceBonusProducts .price-object {
+  height: clamp(140px, 27vh, 290px);
+  border-radius: 12px;
+  min-height: 0;
+}
+#price #priceBonusProducts .price-object img { padding: 7px; }
+#price #priceBonusProducts .price-product-info { padding: 0 3px 3px; }
+#price #priceBonusProducts .price-product h3 { font-size: clamp(1.25rem, 2.35vw, 2rem); line-height: 1.13; }
+#price #priceBonusProducts .price-product p { font-size: clamp(.95rem, 1.3vw, 1.12rem); line-height: 1.25; color: #d8e3ef; }
+#price #priceBonusChoices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(10px,1.6vw,18px); margin: 10px 0 0; }
+#price #priceBonusChoices button { font-size: clamp(1.12rem,2.4vw,1.85rem); padding: 10px 12px; min-height: clamp(60px, 8vh, 90px); border-radius: 14px; justify-content: center; text-align: center; line-height: 1.1; }
+#price #priceBonusChoices button small { font-size: clamp(.875rem,1.3vw,1rem); color: #fff; }
+#price #priceBonusStatus { color: #c5e4fd; font-weight: 800; font-size: clamp(.95rem,1.4vw,1.15rem); text-align: center; line-height: 1.25; min-height: 1.5em; margin: 10px 0 0; }
+#price #priceBonusStatus[data-result="correct"] { color: #b9fa66; }
+#price #priceBonusStatus[data-result="wrong"] { color: #ff9fab; }
+#price #priceBonusResume { display: block; width: min(100%, 25rem); margin: 14px auto 2px; }
+#price #priceBonusScore { color: #caff8f; font-size: clamp(2.7rem,6.4vw,5.35rem); font-variant-numeric: tabular-nums; }
+#price .price-bonus-review { margin: 1.2rem 0 1.5rem; border-radius: 14px; border: 1px solid #54708060; background: #0c162775; overflow: hidden; text-align: left; }
+#price .price-bonus-review-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(5rem,auto); align-items: center; gap: 10px; padding: 12px; color: #e7edf5; border-top: 1px solid #54708050; font-size: clamp(.875rem,1.2vw,1rem); }
+#price .price-bonus-review-row:first-child { border-top: 0; }
+#price .price-bonus-review-row > :nth-child(1) { color: #ffc1ca; }
+#price .price-bonus-review-row > :nth-child(2) { color: #b5caff; }
+#price .price-bonus-review-row > :last-child { font-weight: 800; color: #fda0af; text-align: right; }
+#price .price-bonus-review-row[data-correct="true"] > :last-child { color: #b9fa66; }
+#price .price-bonus-review-row a { color: inherit; text-decoration: underline; text-underline-offset: .19em; }
+#price #priceBonusReview a:hover { text-decoration-thickness: 2px; }
+#price #priceBonusReview .price-bonus-review-item a { display: block; font-weight: 850; font-variant-numeric: tabular-nums; margin-top: 3px; color: #fff; }
+#price #priceBonusReview .price-bonus-verdict { font-size: clamp(.875rem,1.1vw,1rem); }
+@media (max-width: 850px) {
+  #price .price-bonus-head { grid-template-columns: minmax(0,1fr) auto; gap: 9px; padding: 12px; }
+  #price #priceBonusTimer { grid-column: 1 / -1; grid-row: 2; }
+  #price #priceBonusPause { grid-column: 2; grid-row: 1; }
+  #price .price-bonus-track { padding-block: 8px 10px; }
+}
+@media (max-width: 520px) {
+  #price .price-bonus { margin-top: 8px; }
+  #price .price-bonus-head { align-items: start; padding: 10px; }
+  #price #priceBonusProducts .price-object, body.price-tv.price-active #price #priceBonusProducts .price-object { height: clamp(100px, 30vw, 145px); }
+  #price #priceBonusProducts .price-product { border-radius: 13px; padding: 7px; gap: 5px; }
+  #price #priceBonusProducts .price-product h3 { font-size: clamp(1rem, 4vw, 1.25rem); margin-bottom: 4px; }
+  #price #priceBonusProducts .price-product p { font-size: .875rem; }
+  #price #priceBonusProducts .price-product-info { padding: 1px 1px 4px; }
+  #price #priceBonusProducts .price-product-info small { font-size: .75rem; }
+  #price #priceBonusChoices button { min-height: 62px; padding: 10px 5px; }
+  #price .price-bonus-review-row { grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+  #price .price-bonus-review-row > :last-child { grid-column: 1 / -1; text-align: center; border-top: 1px solid #54708050; padding-top: 6px; }
+}
+@media (min-width: 850px) and (max-height: 780px) {
+  #price .price-bonus { margin-block: 8px 16px; }
+  #price #priceBonusProducts .price-object, body.price-tv.price-active #price #priceBonusProducts .price-object { height: clamp(126px, 25vh, 240px); }
+  #price #priceBonusChoices button { min-height: 56px; }
+}
+
+/* A real-ball handoff must not feel as if the clock is already running. */
+#price #pricePass:not([hidden]) {
+  border: 1px solid #7295e26b;
+  border-radius: 22px;
+  padding: clamp(23px, 4vw, 40px);
+  background: radial-gradient(ellipse at 50% 0, #4a72c94d, transparent 70%), linear-gradient(140deg, #24354b, #142238);
+  box-shadow: 0 16px 45px #0004;
+}
+#price #pricePassTitle { color: #f4ffe9; font-size: clamp(1.65rem, 3.1vw, 2.7rem); font-weight: 900; letter-spacing: -.035em; }
+#price #pricePassHint { font-size: clamp(1rem,1.4vw,1.2rem); color: #deebfb; line-height: 1.45; }
+#price #pricePassGo { min-width: min(100%, 12rem); min-height: 48px; font-size: 1.08rem; font-weight: 850; background: linear-gradient(140deg,#83a4ff,#416be5); color: #fff; box-shadow: 0 7px 24px #416be53b; border-radius: 12px; }
+
+#price #priceBonusComplete:not([hidden]) { padding: 12px; margin: 1rem 0; border: 1px solid #8fd25f70; border-radius: 12px; background: #b9fa6610; color: #d9ffb9; font-weight: 850; text-align: center; }
+#price #priceBonusPauseMessage:not([hidden]) { text-align: center; color: #f3deb0; margin: 12px auto 0; font-weight: 800; font-size: 1rem; line-height: 1.4; }
+#price :is(#priceBonusEnter,#priceBonusStart,#priceBonusPause,#priceBonusResume,#priceBonusBack,#priceBonusRed,#priceBonusBlue,#priceBonusDone,#pricePassGo):focus-visible { outline: 3px solid #e5ffcb; outline-offset: 3px; }
+
+/* Timed rounds should fit on-screen, not require a scroll to answer. Keep
+   all action buttons and instructions; compress decoration and excess space. */
+body.price-active main { padding-top: 12px; padding-bottom: 12px; }
+body.price-active:not(.price-tv) .bar { padding-block: 9px; }
+body.price-active #price .price-header { margin-bottom: 8px; }
+body.price-active #price .price-header h1 { font-size: clamp(1.65rem, 2.6vw, 2.45rem); }
+body.price-active #price .price-scoreboard { padding: 8px 12px; gap: 10px; }
+body.price-active #price .price-score-person { padding: 5px 10px; min-width: 94px; }
+body.price-active #price .price-score-person strong { font-size: clamp(1.35rem, 2vw, 1.8rem); }
+body.price-active #price .price-round-info > strong { font-size: 1.15rem; }
+body.price-active #price .price-motion-state { margin-block: 8px 2px; }
+body.price-active #price #priceRoundBody .price-stage-layout { gap: clamp(10px, 1.4vw, 18px); }
+body.price-active #price #priceRoundBody .price-product { gap: 7px; padding: 10px; }
+body.price-active #price #priceRoundBody .price-product-info { padding-inline: 5px; }
+body.price-active #price #priceRoundBody .price-product h3 { font-size: clamp(1.35rem, 2.1vw, 1.95rem); margin: 4px 0 6px; }
+body.price-active #price #priceRoundBody .price-product p { font-size: clamp(.95rem,1.25vw,1.1rem); }
+body.price-active #price #priceRoundBody .price-controls-stage > div { padding: clamp(12px,1.65vw,22px); gap: 8px; }
+body.price-active #price #priceRoundBody .price-dial-visual > div { width: 65px; height: 65px; }
+body.price-active #price #priceRoundBody .price-dial-visual .price-ball-art { width: 46px; height: 46px; }
+body.price-active #price #priceRoundBody :is(.price-dial-center,.price-prediction)>strong { font-size: clamp(3.1rem,6vw,5.6rem); margin: 2px 0 7px; }
+body.price-active #price #priceRoundBody .price-dial-instructions strong { font-size: clamp(1rem,1.45vw,1.2rem); }
+body.price-active #price #priceRoundBody .price-dial-instructions p { font-size: clamp(.9rem,1.2vw,1.05rem); margin: 5px auto 8px; line-height: 1.25; }
+body.price-active #price #priceRoundBody .price-lock, body.price-active #price #priceRoundBody #priceNext { padding: 10px 14px; min-height: 46px; font-size: clamp(1rem,1.5vw,1.3rem); }
+body.price-active #price #priceRoundBody .price-dial-actions button { padding: 6px 12px; min-height: 44px; }
+body.price-active #price #priceRoundBody .price-duel-buttons button { min-height: 74px; padding: 9px 7px; }
+body.price-active #price #priceRoundBody .price-choice-symbol { font-size: clamp(1.65rem,2.45vw,2.2rem); margin-bottom: 1px; }
+@media (min-width: 851px) {
+  body.price-active #price #priceRoundBody .price-prompt:has(#priceTimer:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 28rem);
+    grid-template-rows: auto auto;
+    align-items: center;
+    justify-items: start;
+    margin: 10px 0 11px;
+    gap: 2px 16px;
+    text-align: left;
+  }
+  body.price-active #price #priceRoundBody .price-prompt:has(#priceTimer:not([hidden])) #priceTurn { grid-column: 1; grid-row: 1; font-size: clamp(.95rem,1.2vw,1.12rem); }
+  body.price-active #price #priceRoundBody .price-prompt:has(#priceTimer:not([hidden])) h2 {
+    grid-column: 1; grid-row: 2;
+    font-size: clamp(1.8rem,2.7vw,2.65rem);
+    line-height: 1.08;
+  }
+  body.price-active #price #priceRoundBody #priceTimer { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
+  body.price-active #price #priceRoundBody #priceTurnNotice { grid-column: 1 / -1; text-align: left; }
+  body.price-active #price #priceRoundBody .price-object { height: clamp(140px,calc(33vh - 50px),310px); }
+  body.price-active #price #priceRoundBody[data-state="reveal"] .price-prompt { margin: 11px 0; }
+  body.price-active #price #priceRoundBody[data-state="reveal"] .price-prompt h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); }
+  body.price-active #price #priceRoundBody[data-state="reveal"] .price-result-line { padding-block: 5px; }
+}
+@media (min-width: 851px) and (max-height: 800px) {
+  body.price-active #price #priceRoundBody .price-dial-visual { display: none; }
+  body.price-active #price #priceRoundBody .price-object { height: clamp(140px,calc(30vh - 42px),200px); }
+  body.price-active #price #priceRoundBody .price-dial-center > strong { font-size: clamp(3.2rem,5.2vw,4.7rem); }
+  body.price-active #price #priceRoundBody .price-lock { padding-block: 9px; }
+  body.price-active #price #priceRoundBody .price-dial-instructions p { margin-block: 4px 7px; }
+}
+@media (max-width: 850px) {
+  body.price-active #price #priceRoundBody .price-prompt { margin: 7px 0 9px; gap: 2px; }
+  body.price-active #price #priceRoundBody .price-prompt h2 { font-size: clamp(1.45rem, 5.5vw, 2.2rem); }
+  body.price-active #price #priceRoundBody #priceTimer { margin-top: 4px; }
+  body.price-active #price #priceRoundBody .price-object { height: clamp(90px, 21vw, 165px); }
+  body.price-active #price #priceRoundBody .price-products.single .price-product {
+    display: grid;
+    grid-template-columns: minmax(92px, 31%) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+  body.price-active #price #priceRoundBody .price-dial-instructions { display: flex; flex-direction: column; }
+  body.price-active #price #priceRoundBody .price-lock { order: -1; margin-bottom: 6px; }
+  body.price-active #price #priceRoundBody .price-controls-stage > div { padding: 10px 12px; }
+  body.price-active #price #priceRoundBody .price-duel-buttons button { min-height: 60px; }
+}
+@media (max-width: 520px) {
+  body.price-active #price .price-scoreboard { gap: 5px; padding: 6px; }
+  body.price-active #price .price-score-person { min-width: 0; padding: 4px 7px; }
+  body.price-active #price .price-score-person strong { font-size: 1.25rem; }
+  body.price-active #price #priceRoundBody .price-product h3 { font-size: clamp(1rem,4.8vw,1.35rem); }
+  body.price-active #price #priceRoundBody .price-product p { font-size: .875rem; }
+  body.price-active #price #priceRoundBody .price-product-info { padding-inline: 1px; }
+  body.price-active #price #priceRoundBody .price-object { height: clamp(86px,26vw,128px); }
+  body.price-active #price #priceRoundBody .price-dial-center>strong { font-size: clamp(2.75rem, 11vw, 4rem); }
+  body.price-active #price #priceRoundBody .price-dial-actions button { padding: 6px 12px; }
+  body.price-active #price #priceRoundBody .price-dial-instructions p { margin: 3px auto 0; }
+}
+
+/* Long retailer names stay intact and use a balanced, slightly smaller display size. */
+#price .price-product h3.price-long-title,body.price-active #price #priceRoundBody .price-product h3.price-long-title,#price #priceBonusProducts .price-product h3.price-long-title{font-size:clamp(1rem,1.65vw,1.65rem);line-height:1.15;text-wrap:balance}
+@media(max-width:600px){#price .price-product h3.price-long-title,body.price-active #price #priceRoundBody .price-product h3.price-long-title,#price #priceBonusProducts .price-product h3.price-long-title{font-size:clamp(.95rem,3.9vw,1.15rem)}}
