@@ -118,6 +118,17 @@ async function main(){
  await until("document.querySelectorAll('#bzGuidedSetup[data-step=hole] #bzGuideChoices button').length===18&&document.querySelector('#bzHolePreview strong')?.textContent",'practice hole map');
  const preview=await evalPage("document.getElementById('bzHolePreview').getBoundingClientRect().toJSON()");assert(preview.width>100&&preview.height>20,'selected hole preview is visible');
  await shot('golf-practice',1280,720,.7);
+ // Open the actual Putt lesson dialog, not the shared setup wizard.
+ await evalPage("document.querySelector('#bzGuidedSetup[open]').close()");
+ for(const [w,h] of [[1280,720],[1600,900],[390,844]]){
+  await size(w,h);
+  const lesson=await evalPage(`(()=>{const d=document.getElementById('bzPuttSpacePrompt');BallZPuttSpacePrompt.show(()=>{}, {physical:false});d.querySelector('.bz-space-cards button').click();const box=s=>d.querySelector(s).getBoundingClientRect().toJSON();const r={head:box('.bz-guide-head'),title:box('#bzPuttSpaceTitle'),art:box('.bz-space-visual'),feedback:box('.bz-space-feedback'),next:box('.bz-space-cards button'),footer:box('footer')};d.close();return r})()`);
+  console.log('Putt lesson '+w+' '+JSON.stringify(lesson));
+  assert(lesson.head.bottom<=lesson.title.top+2&&lesson.title.bottom<=lesson.art.top+2,'lesson heading and art have separate space');
+  assert(lesson.art.bottom<=lesson.feedback.top+2&&lesson.feedback.bottom<=lesson.next.top+2&&lesson.next.bottom<=lesson.footer.top+2,'feedback, Next, footer do not overlap');
+ }
+ await size(1280,720);
+
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-bowl#bowling'});
  await until("window.BallZBowlingEntry&&document.querySelector('#bowlChoices button')",'bowling setup');
  await confirmationCue('#bowlChoices .bowl-theme-choice',true);
@@ -137,6 +148,13 @@ async function main(){
  const garage=await evalPage("(()=>{const s=document.getElementById('raceGarageShowcase'),c=s.querySelector('canvas');return {shown:!s.hidden,name:document.getElementById('raceShowcaseName').textContent,hero:c.getBoundingClientRect().toJSON(),last:[...document.querySelectorAll('#raceChoices button')].at(-1).getBoundingClientRect().toJSON()}})()");
  console.log('Garage showcase '+JSON.stringify(garage));assert(garage.shown&&garage.name&&garage.hero.height>=140&&garage.last.bottom<=720,'real kart showcase and livery row fit TV');
  await shot('garage',1280,720,.7);
+ await size(390,844);await sleep(120);
+ const mobileGarage=await evalPage(`(()=>{const list=document.querySelector('.race-lobby-main'),key=document.querySelector('.race-lobby-key'),last=[...document.querySelectorAll('#raceChoices .race-paint-card')].at(-1);last.scrollIntoView({block:'nearest'});const a=list.getBoundingClientRect(),b=last.getBoundingClientRect(),k=key.getBoundingClientRect();return {card:b.toJSON(),list:a.toJSON(),key:k.toJSON(),keyVisible:!!key.getClientRects().length,scroll:list.scrollHeight-list.clientHeight}})()`);
+ console.log('Portrait garage '+JSON.stringify(mobileGarage));
+ assert(mobileGarage.card.bottom<=mobileGarage.list.bottom+2&&mobileGarage.card.top>=mobileGarage.list.top-2,'last livery can scroll fully into view');
+ assert(!mobileGarage.keyVisible||mobileGarage.list.bottom<=mobileGarage.key.top+2,'garage content and legend occupy separate rows');
+ await size(1280,720);await sleep(100);
+
  await evalPage("window.BallZRacing.startDemo()");
  await until("['race','countdown','align'].includes(document.getElementById('raceStage').dataset.state)",'actual racing scene');
  await sleep(300);await shot('racing-scene',1280,720,.65);
@@ -157,6 +175,41 @@ async function main(){
  await size(1280,720);await evalPage("document.querySelector('#priceProducts .price-object').dataset.photoState='loading'");await until("getComputedStyle(document.querySelector('#priceProducts img')).opacity==='0'",'intentional product loading state');
  await shot('price-loading-preview',1280,720,.65);
  await evalPage("document.querySelector('#priceProducts .price-object').dataset.photoState='ready'");
+ // Basket photo gate: actual production card renderer and media status,
+ // no network/retailer or physical input dependency.
+ await evalPage(`(()=>{const e=id=>document.getElementById(id);e('priceRoundBody').dataset.state='answer';e('priceRoundBody').dataset.roundType='basket';e('priceRoundBody').dataset.items='2';e('priceProducts').className='price-products';const items=['Fresh pineapple','Another fresh pineapple'].map((name,i)=>({id:'basket-fixture-'+i,name,detail:'Whole fruit',category:'Grocery',cents:500,source:'Visual fixture',observed:'Test only',kind:'Sample',sourceUrl:'#price',priceListingUrl:'#price',imageUrl:'trivia/photos/pineapple.webp',imageCredit:'Local example'}));window.__visualBasket=items;e('priceProducts').replaceChildren(...items.map((item,i)=>priceProductCard(item,i,{type:'basket',items},false)));e('priceQuestion').textContent='What do both cost?';e('priceDialPanel').hidden=false;e('priceResult').hidden=true;window.__visualBasketGate=priceNewMediaGate(e('priceProducts'),items);})()`);
+ for(const [w,h] of [[1600,900],[1280,720],[390,844]]){
+  await size(w,h);await sleep(120);
+  await until("priceMediaStatus(window.__visualBasketGate)==='ready'",'both basket photos visible / clock gate ready at '+w+'×'+h);
+  const photos=await evalPage("[...document.querySelectorAll('#priceProducts img')].map(e=>e.getBoundingClientRect().toJSON())");
+  assert(photos.length===2&&photos.every(r=>r.height>=70&&r.width>=70),'basket photos have meaningful size at '+w+'×'+h);
+  console.log('Basket photo geometry '+w+' '+JSON.stringify(photos));
+ }
+ await size(1280,720);
+ await evalPage(`(()=>{const e=id=>document.getElementById(id),items=window.__visualBasket;e('priceRoundBody').dataset.state='reveal';e('priceProducts').replaceChildren(...items.map((item,i)=>priceProductCard(item,i,{type:'basket',items},true)));e('priceDialPanel').hidden=true;e('priceResult').hidden=false;})()`);
+ await until("[...document.querySelectorAll('#priceProducts img')].every(i=>i.naturalWidth>0)",'basket reveal photos');
+ const reveal=await evalPage("[...document.querySelectorAll('#priceProducts img')].map(e=>e.getBoundingClientRect().height)");
+ assert(reveal.length===2&&reveal.every(h=>h>=70),'basket reveal photos remain visible');
+ assert(await evalPage("getComputedStyle(document.querySelector('#priceProducts .price-source-link+.price-photo-credit')).display==='block'"),'price source links separated');
+ await shot('basket-reveal-fixture',1280,720,.65);
+ // Result layout fixture uses the real Trivia markup and direct-color
+ // presentation attributes without needing five physical answers.
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1#trivia'});
+ await until("document.querySelector('#triviaLobby:not([hidden])')?.getClientRects().length",'Trivia lobby');
+ for(const [w,h] of [[1600,900],[1280,720],[390,844]]){
+  await size(w,h);
+  const result=await evalPage(`(()=>{const e=id=>document.getElementById(id);e('triviaLobby').hidden=true;e('triviaPlay').hidden=true;e('triviaFinish').hidden=false;e('triviaWinner').textContent='Nice try!';e('triviaFinalScore1').textContent='0 / 5';document.body.dataset.bzDirectMenu='trivia';const buttons=[...e('triviaFinish').querySelectorAll('button')];buttons.forEach((btn,i)=>{btn.dataset.bzDirectColor=['blue','red','green'][i];btn.dataset.bzActionIcon=['↻','▦','⌂'][i]});return buttons.map(b=>({rect:b.getBoundingClientRect().toJSON(),scroll:b.scrollHeight,client:b.clientHeight}))})()`);
+  console.log('Trivia finish '+w+' '+JSON.stringify(result));
+  assert(result.every(b=>b.rect.bottom<=h+2&&b.scroll<=b.client+2),'all Trivia result buttons fit at '+w+'×'+h);
+ }
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1#remote'});
+ await until("document.querySelector('#remote:not([hidden])')?.getClientRects().length&&document.querySelector('.bz-only-hud')",'Remote surface');
+ for(const [w,h] of [[1600,900],[1280,720],[390,844]]){
+  await size(w,h);
+  const remote=await evalPage(`(()=>{const hud=document.querySelector('.bz-only-hud'),main=document.querySelector('body>main'),start=document.getElementById('remoteStart');hud.hidden=false;const hint=hud.querySelector('.bz-only-hint');window.BallZMenuKey?.navigation(hint);start.scrollIntoView({block:'nearest'});const box=e=>e.getBoundingClientRect().toJSON();return {hud:box(hud),main:box(main),start:box(start)}})()`);
+  console.log('Remote '+w+' '+JSON.stringify(remote));
+  assert(remote.main.bottom<=remote.hud.top+2&&remote.start.bottom<=remote.hud.top+2,'Remote action stays above navigation legend');
+ }
  console.log('Round 3 visual preview passed: controls, golf postcards and practice, bowling delivery, and garage. Simulated-ready UI only.');
 
  socket.close();

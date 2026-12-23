@@ -386,3 +386,65 @@ body[data-bz-ball-power]:not([data-bz-ball-power=live]):not([data-bz-ball-power=
 #bbOverlayActions button[data-kid-save-icon]::before{content:attr(data-kid-save-icon);font-size:clamp(25px,4vh,44px);line-height:1}
 #bowlOverlay[data-screen=confirm] .bowl-dialog-actions button[data-kid-action]:not([data-bz-direct-color])::before{content:attr(data-kid-action)}
 #racing .race-overlay[data-kind=confirm] .race-dialog-actions button[data-bz-action-icon]:not([data-bz-direct-color])::after{color:inherit}
+
+/* Targeted layout corrections. Preserve all game state and gesture routing. */
+@media(min-width:851px) and (min-height:560px){
+ /* Basket cards need a definite grid height. The centered single-item
+    stage collapses their zero-basis photo flex children to just the border. */
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-round-type=basket] #priceProducts{align-self:stretch;min-height:0}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-round-type=basket] #priceProducts .price-object{min-height:clamp(84px,15vh,140px)}
+}
+/* Separate the two attribution links, rather than running them together. */
+:root body.price-route #price #priceProducts .price-source-link+.price-photo-credit{display:block;margin-inline:auto}
+
+/* The Putt lesson is a different dialog from the game-selection guide.
+   Keep its header, illustration, feedback and Next action in separate rows. */
+:root #bzPuttSpacePrompt[open][data-step=lesson]{grid-template-rows:auto minmax(min-content,1fr) auto;gap:clamp(8px,1.4vh,16px);padding-block:clamp(14px,2.5vh,28px)}
+:root #bzPuttSpacePrompt[data-step=lesson] .bz-guide-main{justify-content:safe center;gap:clamp(8px,1.4vh,16px);min-height:min-content}
+:root #bzPuttSpacePrompt[data-step=lesson] .bz-guide-main>*{flex-shrink:0}
+:root #bzPuttSpacePrompt[data-step=lesson] #bzPuttSpaceTitle{font-size:clamp(32px,min(6vw,7vh),72px);line-height:1.06}
+:root #bzPuttSpacePrompt[data-step=lesson] #bzSpaceCopy{font-size:clamp(18px,3vh,29px);line-height:1.2}
+:root #bzPuttSpacePrompt[data-step=lesson] #bzSpaceCopy:empty{display:none}
+:root #bzPuttSpacePrompt[data-step=lesson] .bz-space-visual:not([hidden]){height:clamp(140px,28vh,270px);max-width:100%}
+:root #bzPuttSpacePrompt[data-step=lesson] .bz-space-cards{margin:6px auto;max-width:340px}
+:root #bzPuttSpacePrompt[data-step=lesson] .bz-space-cards .bz-guide-choice{min-height:clamp(72px,12vh,112px);padding:10px;gap:4px}
+:root #bzPuttSpacePrompt[data-step=lesson] .bz-space-cards .bz-guide-choice strong{font-size:clamp(24px,3.6vh,36px)}
+:root #bzPuttSpacePrompt[data-step=lesson] .bz-space-cards .bz-guide-choice small{font-size:clamp(16px,2.4vh,22px)}
+:root #bzPuttSpacePrompt[data-step=lesson] .bz-guide-footer:not(:has(.bz-guide-legend>*)):has(.bz-space-help:empty){display:none}
+
+/* All paint cards share a scrollable middle row, clear of the controls. */
+@media(max-width:760px){
+ #racing #raceStage .race-lobby-main:has(#raceChoices[data-step=garage]){grid-row:2;align-self:stretch;align-content:start;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding-bottom:14px}
+ #racing .race-lobby:has(#raceChoices[data-step=garage]) .race-lobby-key{grid-row:3;align-self:end}
+}
+
+/* Remote has a dedicated scroll region so the gesture legend cannot cover
+   Start practice or any subsequent control. Other utility routes are unchanged. */
+body:has(#remote:not([hidden])):has(>.bz-only-hud:not([hidden])){display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+body:has(#remote:not([hidden])):has(>.bz-only-hud:not([hidden]))>main{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body:has(#remote:not([hidden]))>.bz-only-hud:not([hidden]){position:static;transform:none;margin:6px auto max(12px,env(safe-area-inset-bottom));flex:0 0 auto;max-width:calc(100% - 24px)}
+body:has(#remote:not([hidden])):has(>.bz-only-hud:not([hidden]))>footer{display:none}
+
+/* Trivia result actions are a compact, readable group. The wider layout
+   preserves the score and fits even a 720p television without scrolling. */
+:root #trivia #triviaFinish:not([hidden]){width:min(100%,840px);max-height:none;margin:clamp(8px,2vh,22px) auto;padding:clamp(14px,2.7vh,24px);gap:clamp(8px,1.35vh,14px)}
+:root #trivia #triviaFinish h2{font-size:clamp(30px,5vh,48px)}
+:root #trivia #triviaFinish #triviaWinner::before{font-size:clamp(32px,6vh,55px)}
+:root #trivia #triviaFinish .trivia-final-scores{margin:0;gap:10px}
+:root #trivia #triviaFinish .trivia-final-scores:has(>[data-player="2"][hidden]){grid-template-columns:1fr}
+:root #trivia #triviaFinish .trivia-final-scores>div{padding:8px 12px}
+:root #trivia #triviaFinish .trivia-final-scores strong{font-size:clamp(36px,7vh,60px);line-height:1.08}
+:root body #trivia #triviaFinish>button:not([hidden]){flex:none;height:auto;min-height:74px;padding:9px 12px;font-size:clamp(18px,2vw,25px)!important;line-height:1.15;white-space:normal}
+:root body[data-bz-direct-menu=trivia] #trivia #triviaFinish>button[data-bz-direct-color][data-bz-action-icon]:not([data-bz-action-icon=""])::after{font-size:clamp(24px,3.8vh,34px)}
+@media(min-width:761px){
+ :root #trivia #triviaFinish:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ :root #trivia #triviaFinish :is(h2,.trivia-final-scores){grid-column:1/-1}
+}
+
+/* Keep result details subordinate to the main golf actions. */
+#golf #golfScorecard[data-clubcard=true]:has(>.putt-nine-card:only-child){grid-template-columns:1fr}
+#golf #golfFinish .bz-result-scorecard[open]{max-height:clamp(100px,25vh,240px);overflow:auto;overscroll-behavior:contain}
+#golf:has(#golfFinish:not([hidden])) .golf-header{width:min(100%,1060px);margin-inline:auto}
+
+/* The centered shot result already carries the full coaching message. */
+#basketball #bbStage[data-state=result]:has(#bbShotResult:not([hidden])) .bb-command{visibility:hidden}
