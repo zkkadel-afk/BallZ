@@ -427,10 +427,10 @@ function terraceRock(m,x,y,z,rx,height,rz,color,seed){
  // strata and rough, asymmetric silhouettes are produced by a real contour.
  const layers=8,segs=22,point=(i,j)=>{
   const t=i/layers,a=j/segs*TAU,edge=1+.10*Math.sin(a*3.0+seed)+.07*Math.cos(a*5.0-seed*.7)+.05*Math.sin(i*1.6+a*4.);
-  const r=(1-.35*t+.09*Math.sin(i*2.5))*edge;
-  return [x+rx*r*Math.cos(a),y+height*t+.055*Math.sin(a*3+seed),z+rz*r*Math.sin(a)];};
+  const r=(1-.35*t+.035*Math.sin(i*2.5+seed+a*1.9))*edge;
+  return [x+rx*r*Math.cos(a),y+height*t+.065*Math.sin(a*3+seed+i*.6),z+rz*r*Math.sin(a)];};
  for(let i=0;i<layers;i++)for(let j=0;j<segs;j++){
-  const a=point(i,j),b=point(i,j+1),c=point(i+1,j+1),d=point(i+1,j),col=tint(color,.81+.22*Math.sin(i*1.9+seed)**2);
+  const a=point(i,j),b=point(i,j+1),c=point(i+1,j+1),d=point(i+1,j),col=tint(color,.89+.12*Math.sin(i*1.9+seed+j*.12)**2);
   m.quad(a,b,c,d,col,36);
   if(i===layers-1)m.tri(d,c,[x,y+height+.025,z],tint(color,1.06),36,[0,1,0]);
  }
@@ -860,7 +860,7 @@ vec3 grade(vec3 c,float light){
  return clamp(display,0.,1.);
 }
 void main(){vec3 c=vColor;vec3 n=normalize(vNormal);
- if(vMat>27.5&&vMat<28.5){float r=length(vPos.xz-uBallShadow.xz)/.50;float alpha=.68*pow(max(0.,1.-smoothstep(.08,1.,r)),1.58);if(alpha<.012)discard;gl_FragColor=vec4(.035,.085,.037,alpha);return;}
+ if(vMat>27.5&&vMat<28.5){float r=length(vPos.xz-uBallShadow.xz)/.50;float alpha=.78*pow(max(0.,1.-smoothstep(.025,1.,r)),1.82);if(alpha<.012)discard;gl_FragColor=vec4(.035,.085,.037,alpha);return;}
 
 if(vMat>8.5&&vMat<9.5){float a=atan(vPos.z,vPos.x)/6.283185+.5;float u=fract(a*1.8+.53);float v=clamp(.76-(vPos.y-2.8)/62.,0.012,.988);vec3 sky=mix(uFog,uSky,smoothstep(0.,1.,(vPos.y+3.)/32.));if(uBackdropOn>.5){sky=texture2D(uBackdrop,vec2(u,v)).rgb;float seam=min(u,1.-u);if(seam<.022){vec3 other=texture2D(uBackdrop,vec2(1.-u,v)).rgb;sky=mix(mix(sky,other,.5),sky,smoothstep(0.,.022,seam));}sky*=uBackdropTint;}
  if(uArt>.5){
@@ -929,8 +929,8 @@ else if(vMat>2.5&&vMat<3.5){
   else if(uTextureOn>.5)c=mix(c,tile(q,vec2(0.,1.),1.2),.58);
   // Delicate combing marks in natural sand: no raised painted outline.
   float rake=sin(q.y*32.+noise(q*.65)*2.6+q.x*.65);
-  c*=.96+.070*smoothstep(.15,.88,rake*.5+.5);
-  if(uLandTheme==2.)c*=vec3(1.12,.88,.68);else if(uLandTheme==1.)c*=vec3(1.03,1.08,1.13);
+  c*=.965+.035*smoothstep(.15,.88,rake*.5+.5);
+  if(uLandTheme==2.)c*=vec3(1.02,.97,.88);else if(uLandTheme==1.)c*=vec3(1.03,1.08,1.13);
  }
 else if(vMat>3.5&&vMat<4.5){
   vec2 q=vPos.xz;float t=uTime*.34,a=noise(q*2.1+vec2(t*.4,t*.23)),b=noise(q*4.3+vec2(-t*.5,t*.32));
@@ -956,8 +956,8 @@ else if(vMat>4.5&&vMat<5.5){
   float radius=length(delta),pit=1.-smoothstep(.045,.090,radius);
   // Normal points into each shallow depression, not out like a raised dot.
   float rim=(1.-smoothstep(.064,.094,radius))*smoothstep(.006,.055,radius);
-  vec3 dent=normalize(n+.24*rim*(uBallOrient*delta)/max(radius,.001));
-  c*=1.-.23*pit;
+  vec3 dent=normalize(n+.13*rim*(uBallOrient*delta)/max(radius,.001));
+  c*=1.-.11*pit;
   c+=vec3(.095)*pow(max(dot(dent,H),0.),39.);
   light=.49+.14*hemi+.48*max(dot(dent,L),0.)*mix(.37,1.,shade);
 

@@ -41,7 +41,9 @@ function arena(c,w,h,side){
   // On small portrait views crop horizontally instead of squeezing fans.
   const aw=arenaPhoto.naturalWidth,ah=arenaPhoto.naturalHeight,dh=h*.57,sw=Math.min(aw,ah*w/dh*1.22),left=(aw-sw)/2;
   c.drawImage(arenaPhoto,left,0,sw,ah,0,0,w,dh);
-  c.fillStyle=gradient(c,0,h*.34,0,dh,[[0,'#06142000'],[1,'#0e213966']]);c.fillRect(0,h*.34,w,dh-h*.34);return;
+  // Tint the crowd and the court as one arena; the brighter floor and hoop
+  // remain the focal point, not the photograph behind the action.
+  c.fillStyle=gradient(c,0,0,0,dh,[[0,'#09182a22'],[.55,'#1023320a'],[1,'#11273d82']]);c.fillRect(0,0,w,dh);return;
  }
  // Steel roof trusses, overhead light banks, two tiers of packed seats.
  for(let i=0;i<12;i++){const x=i*w/11;stroke(c,[{x:x+(x-w*.5)*.20,y:0},{x:x,y:h*.115}], '#060f1dbb',Math.max(2,w*.005))}
@@ -69,7 +71,12 @@ function court(c,g,side){
  // Far-side LED barrier has real height and parallax, and masks the static
  // crowds precisely at the end of the moving court.
  const wallZ=L+1.65,p=g.point(0,0,wallZ);
- c.fillStyle=gradient(c,0,p.y,0,h,[[0,'#966c42'],[.32,'#b98c58'],[1,'#ecbf88']]);ground(c,g,[[-15,near],[15,near],[15,end],[-15,end]],c.fillStyle);
+ // A real dark synthetic courtside floor with a separate hardwood court.
+ // All marks are painted scenery; no playable boundary is changed.
+ const surround=gradient(c,0,p.y,0,h,[[0,'#23364b'],[.38,'#17283a'],[1,'#101a27']]);
+ ground(c,g,[[-15,near],[15,near],[15,end],[-15,end]],surround);
+ const timber=gradient(c,0,p.y,0,h,[[0,'#b78c5d'],[.38,'#e4b97d'],[1,'#d3a168']]);
+ box(c,g,-9.10,near,9.10,L+1.65,timber);
  // Oak plank grain. Stable world-space variation, no animation shimmer.
  const cellZ=1.24,cellX=.27;
  for(let iz=Math.floor(Math.max(0,near)/cellZ);iz<=Math.ceil(L/cellZ);iz++){
@@ -84,9 +91,22 @@ function court(c,g,side){
  }
  // Dark out-of-bounds apron and accurately projected paint.
  const lineCol='#fff0d8dd',key=side?'#243c65':'#125479',keyAlt=side?'#125479':'#243c65';
- box(c,g,-9,0,-HALF,L,'#162b3aaf');box(c,g,HALF,0,9,L,'#162b3aaf');
- box(c,g,-HALF,L,HALF,L+1.6,'#153048a0');
- if(near<0)box(c,g,-HALF,near,HALF,0,'#153048a0');
+ box(c,g,-9,0,-HALF,L,'#1c3145ed');box(c,g,HALF,0,9,L,'#1c3145ed');
+ // Subtle sideline strips, courtside runner and bench markings in perspective.
+ for(const sideSign of [-1,1]){
+  const inner=sideSign*(HALF+.16),outer=sideSign*8.82;
+  groundLine(c,g,[[inner,Math.max(0,near)],[inner,L]],'#a6bbcc73',1.35);
+  groundLine(c,g,[[outer,Math.max(0,near)],[outer,L]],'#7ea7c46b',1.6);
+  for(let z=1.4;z<L-1;z+=1.9){
+   if(z+.6<near)continue;
+   box(c,g,Math.min(sideSign*7.8,sideSign*8.65),z,Math.max(sideSign*7.8,sideSign*8.65),z+.58,'#7898b018','#b4d7e030',.8);
+  }
+  for(const x of [sideSign*9.3,sideSign*10.5]){
+   groundLine(c,g,[[x,Math.max(0,near)],[x,L+.8]],'#91abc52a',1);
+  }
+ }
+ box(c,g,-HALF,L,HALF,L+1.6,'#152a3deb');
+ if(near<0)box(c,g,-HALF,near,HALF,0,'#152a3deb');
  for(const [z0,z1,col] of [[0,3.7,keyAlt],[L-3.7,L,key]]){box(c,g,-1.70,z0,1.70,z1,col+'e5',lineCol,1.65)}
  groundLine(c,g,[[-HALF,Math.max(0,near)],[-HALF,L],[HALF,L],[HALF,Math.max(0,near)]],lineCol,2.5);
  if(near<0)groundLine(c,g,[[-HALF,0],[HALF,0]],lineCol,2.4);
@@ -104,7 +124,12 @@ function court(c,g,side){
  c.save();c.globalCompositeOperation='screen';for(const x of [-2.9,2.9]){const z=Math.max(near,L-5),a=g.point(x,0,z),q=g.point(x,0,L-1.5);if(a.depth>0&&q.depth>0){const gr=gradient(c,a.x,a.y,q.x,q.y,[[0,'#ffdcb100'],[.55,'#fff1ce40'],[1,'#fffaf600']]);ground(c,g,[[x-.65,z],[x+.65,z],[x+.25,L-1.5],[x-.25,L-1.5]],gr)}}c.restore();
  // Far apron walls on top of floor.
  const back=[[-12,0,wallZ],[12,0,wallZ],[12,1.12,wallZ],[-12,1.12,wallZ]].map(v=>g.point(...v));poly(c,back,'#112b40','#38546d',2);
- for(let x=-10;x<10;x+=2){const a=g.point(x,.18,wallZ-.01),b=g.point(x+1.86,.84,wallZ-.01);poly(c,[a,g.point(x+1.86,.18,wallZ-.01),b,g.point(x,.84,wallZ-.01)],'#20435d','#416584',1)}
+ for(let x=-10;x<10;x+=2){const a=g.point(x,.18,wallZ-.01),b=g.point(x+1.86,.84,wallZ-.01);
+  const screen=gradient(c,a.x,a.y,b.x,b.y,[[0,'#152c47'],[.55,'#285475'],[1,'#14314a']]);
+  poly(c,[a,g.point(x+1.86,.18,wallZ-.01),b,g.point(x,.84,wallZ-.01)],screen,'#526d8266',1);
+  stroke(c,[g.point(x+.13,.40,wallZ-.022),g.point(x+1.74,.40,wallZ-.022)],x%4===0?'#79b9e094':'#6cd0d188',1.7);
+  stroke(c,[g.point(x+.13,.50,wallZ-.022),g.point(x+1.74,.50,wallZ-.022)],'#b4dded26',.8)
+ }
  stroke(c,[g.point(-12,1.09,wallZ-.01),g.point(12,1.09,wallZ-.01)],'#71a8cd',2.6);
 }
 function hoopBack(c,g,lit,perfect=false){
@@ -141,7 +166,7 @@ function floorArrow(c,g,x,z,direction=1){
  stroke(c,[base,tip],'#dcff9d',Math.max(2.4,tip.s*.085));stroke(c,[left,tip,right],'#dcff9d',Math.max(2.4,tip.s*.075))
 }
 function sideArrow(c,x,y,sign,size){stroke(c,[{x:x-sign*size*.57,y},{x:x+sign*size*.5,y}],'#caff80',Math.max(2.8,size*.19));stroke(c,[{x:x+sign*size*.10,y:y-size*.32},{x:x+sign*size*.53,y},{x:x+sign*size*.10,y:y+size*.32}],'#caff80',Math.max(2.8,size*.17))}
-function projectShadow(c,g,x,z,r=.38){const p=g.point(x,0,z);if(p.depth<.67)return;ellipse(c,p.x,p.y,r*p.s*1.18,r*p.s*.31,'#16223421');ellipse(c,p.x,p.y,r*p.s*.85,r*p.s*.23,'#101a293c');ellipse(c,p.x,p.y,r*p.s*.6,r*p.s*.13,'#10192942')}
+function projectShadow(c,g,x,z,r=.38){const p=g.point(x,0,z);if(p.depth<.67)return;ellipse(c,p.x,p.y,r*p.s*1.28,r*p.s*.33,'#10203425');ellipse(c,p.x,p.y,r*p.s*.92,r*p.s*.23,'#0d182d4b');ellipse(c,p.x,p.y,r*p.s*.64,r*p.s*.13,'#10192966')}
 // Skeleton is purely visual: gesture events and match movement remain untouched.
 // Walking/shuffling is driven by distance actually covered, not wall clock time.
 function advanceGait(previous,x,z,dt,defend=false,noMotion=false){
@@ -180,12 +205,12 @@ const vSub=(a,b)=>a.map((v,i)=>v-b[i]),vAdd=(a,b)=>a.map((v,i)=>v+b[i]),vScale=(
 function shadeColor(rgb,light){return 'rgb('+rgb.map(v=>Math.round(clamp(v*light,0,255))).join(',')+')'}
 function athlete(c,g,{x,z,team,gait,back=true,action='idle',ballY=.85,shootProgress=0,noMotion=false,handSide=1,handX=.48,number:jerseyNumber=null,controlled=team==='you',lite=false}){
  const p=g.point(x,0,z);if(p.depth<.72||p.x<-g.w*.35||p.x>g.w*1.35)return;
- const scale=p.s,blue=team==='you',skin=blue?[190,130,91]:[137,88,63],jersey=blue?[17,115,202]:[198,49,65],trim=blue?[94,205,247]:[251,144,153],hair=blue?[37,27,24]:[25,21,20],sole=[225,234,241],sneaker=[29,42,57],pose=poseAthlete({gait,back,action,ballY,shootProgress,noMotion,handSide,handX}),faces=[];
+ const scale=p.s,blue=team==='you',variant=(Number(jerseyNumber)||2)%3,skin=[[177,115,79],[142,89,61],[218,157,113]][variant],jersey=blue?[23,113,201]:[192,42,65],trim=blue?[122,213,247]:[255,174,170],hair=[[37,27,24],[25,21,20],[64,43,32]][variant],sole=[225,234,241],sneaker=blue?[23,37,55]:[40,28,40],pose=poseAthlete({gait,back,action,ballY,shootProgress,noMotion,handSide,handX}),faces=[];
  const P=pt=>g.point(x+pt[0],pt[1],z+pt[2]);
  projectShadow(c,g,x,z,.54);
- const face=(pts,color,normal=null,accent=1)=>{const ps=pts.map(P);if(ps.some(p=>p.depth<.5))return;let n=normal||vUnit(vCross(vSub(pts[1],pts[0]),vSub(pts[2],pts[0]))),center=pts.reduce((a,p)=>vAdd(a,p),[0,0,0]).map(v=>v/pts.length);const eye=vUnit([g.cx-x-center[0],g.cy-center[1],g.cz-z-center[2]]);if(vDot(n,eye)<-.035)return;const l=clamp(.70+vDot(n,[-.39,.82,-.41])*.34, .51,1.20);faces.push({ps,depth:ps.reduce((a,p)=>a+p.depth,0)/ps.length,fill:shadeColor(color,l*accent)})};
+ const face=(pts,color,normal=null,accent=1)=>{const ps=pts.map(P);if(ps.some(p=>p.depth<.5))return;let n=normal||vUnit(vCross(vSub(pts[1],pts[0]),vSub(pts[2],pts[0]))),center=pts.reduce((a,p)=>vAdd(a,p),[0,0,0]).map(v=>v/pts.length);const eye=vUnit([g.cx-x-center[0],g.cy-center[1],g.cz-z-center[2]]);if(vDot(n,eye)<-.035)return;const l=clamp(.78+vDot(n,[-.39,.82,-.41])*.32+.06*Math.max(0,n[2]),.55,1.20);faces.push({ps,depth:ps.reduce((a,p)=>a+p.depth,0)/ps.length,fill:shadeColor(color,l*accent)})};
  // Tapered eight-sided body parts, light calculated from their real surface normals.
- function tube(a,b,ra,rb,col,aspect=1,n=8){if(lite)n=Math.min(n,5);const u=vUnit(vSub(b,a)),v=vUnit(vCross(u,Math.abs(u[0])>.85?[0,0,1]:[1,0,0])),w=vUnit(vCross(u,v)),ring=(p,r,i)=>{const th=i*TAU/n;return vAdd(p,vAdd(vScale(v,Math.cos(th)*r),vScale(w,Math.sin(th)*r*aspect)))};
+ function tube(a,b,ra,rb,col,aspect=1,n=8){if(lite)n=Math.min(n,6);const u=vUnit(vSub(b,a)),v=vUnit(vCross(u,Math.abs(u[0])>.85?[0,0,1]:[1,0,0])),w=vUnit(vCross(u,v)),ring=(p,r,i)=>{const th=i*TAU/n;return vAdd(p,vAdd(vScale(v,Math.cos(th)*r),vScale(w,Math.sin(th)*r*aspect)))};
  for(let i=0;i<n;i++){const s=ring(a,ra,i),t=ring(a,ra,i+1),aa=ring(b,rb,i),bb=ring(b,rb,i+1),normal=vUnit(vAdd(vSub(s,a),vSub(t,a)));face([s,t,bb,aa],col,normal)}
  face(Array.from({length:n},(_,i)=>ring(a,ra,i)),col,vScale(u,-1));face(Array.from({length:n},(_,i)=>ring(b,rb,i)),col,u)}
  function body(rings,col,n=10){if(lite)n=Math.min(n,7);const ring=(r,i)=>[Math.cos(i*TAU/n)*r[1],r[0],r[3]+Math.sin(i*TAU/n)*r[2]];for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){const a=rings[j],b=rings[j+1],theta=(i+.5)*TAU/n;face([ring(a,i),ring(a,i+1),ring(b,i+1),ring(b,i)],col,[Math.cos(theta),0,Math.sin(theta)])}}
@@ -199,12 +224,14 @@ function athlete(c,g,{x,z,team,gait,back=true,action='idle',ballY=.85,shootProgr
  }
  body([[hipY-.04,.19,.125,0],[hipY+.09,.183,.122,lean*.18],[shoulderY-.23,.214,.139,lean*.7],[shoulderY,.26,.145,lean],[shoulderY+.09,.167,.11,lean]],jersey,12);
  body([[hipY-.035,.194,.128,0],[hipY+.005,.194,.128,0]],trim,12);
+ // Narrow collar piping and a lower jersey hem, not additional pose joints.
+ body([[shoulderY+.065,.177,.12,lean],[shoulderY+.09,.169,.112,lean]],trim,10);
  tube([0,shoulderY+.035,lean],[0,head[1]-.083,head[2]],.078,.071,skin,1.0);
  sphere(head,.115,.145,.112,skin,true);
  for(const side of [-1,1])sphere([side*.116,head[1]-.015,head[2]],.024,.043,.025,skin);
  // Sort geometry from farthest to nearest, so limbs occlude naturally.
  faces.sort((a,b)=>b.depth-a.depth);for(const f of faces)poly(c,f.ps,f.fill,f.fill,.48);
- const number=P([0,mix(hipY,shoulderY,.58),lean*.65-.147]);c.font='900 '+Math.max(9,scale*.20)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#effaff';c.fillText(jerseyNumber??(blue?'2':'8'),number.x,number.y);
+ const number=P([0,mix(hipY,shoulderY,.58),lean*.65-.147]);c.font='900 '+Math.max(9,scale*.20)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#effaff';c.strokeStyle=blue?'#174376':'#752d3a';c.lineWidth=Math.max(.7,scale*.018);c.strokeText(jerseyNumber??(blue?'2':'8'),number.x,number.y);c.fillText(jerseyNumber??(blue?'2':'8'),number.x,number.y);
  if(!back){const eye=P([0,head[1]+.012,head[2]-.107]);for(const s of [-1,1])circle(c,eye.x+s*scale*.043,eye.y,Math.max(.65,scale*.009),'#211b1a');const mouth=P([0,head[1]-.063,head[2]-.094]);stroke(c,[{x:mouth.x-scale*.026,y:mouth.y},{x:mouth.x+scale*.026,y:mouth.y}],'#623b36',Math.max(.6,scale*.010))}
  if(blue&&controlled){const y=p.y+scale*.14;ellipse(c,p.x,y,scale*.40,scale*.078,'#56bdff38');c.strokeStyle='#c0e9ff';c.lineWidth=Math.max(1.6,scale*.022);c.beginPath();c.ellipse(p.x,y,scale*.43,scale*.09,0,0,TAU);c.stroke()}
 }
@@ -345,5 +372,19 @@ class CameraScene{
   return g
  }
 }
-return {CameraScene,cameraGeometry,shotPosition,shotFlightPosition,advanceGait,poseAthlete,L,HALF,LX,RIM_Z,RIM_Y};
+function paintCard(canvas){
+ const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,g=cameraGeometry(w,h,0,6.8,{closer:true,team:true});
+ arena(c,w,h,0);court(c,g,0);hoopBack(c,g,true);
+ const players=[
+  {x:-1.65,z:10.2,team:'rival',number:'12',action:'defend'},
+  {x:1.9,z:10.8,team:'rival',number:'23',action:'contest'},
+  {x:0.88,z:9.2,team:'rival',number:'8',action:'defend'},
+  {x:-2.65,z:7.2,team:'you',number:'5',action:'gather'},
+  {x:2.6,z:7.65,team:'you',number:'11',action:'idle'},
+  {x:-.40,z:5.8,team:'you',number:'2',action:'dribble'}
+ ];
+ players.sort((a,b)=>b.z-a.z);for(const player of players)athlete(c,g,{...player,back:player.team==='you',controlled:false,noMotion:true});
+ ball(c,g,.08,.84,6.0,[.7,.22,.68]);hoopNet(c,g,true,true,0);
+}
+return {CameraScene,cameraGeometry,shotPosition,shotFlightPosition,advanceGait,poseAthlete,paintCard,L,HALF,LX,RIM_Z,RIM_Y};
 });

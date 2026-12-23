@@ -227,6 +227,8 @@ function controls(){
 }
 function render(){
  const stage=$g('Play'),physical=golfPhysical,paused=golfPause||!!golfMenuMode;
+ const modeParent=golfPause&&!golfMenuMode&&stage.dataset.inspect==='false'?$g('Bottom').querySelector('.golf-command'):$g('Bottom');
+ if(modeParent&&mode.parentElement!==modeParent)modeParent.prepend(mode);
  mode.dataset.mode=physical?(golfConnected?'ball':'lost'):'manual';
  const text=physical?(golfConnected?'Ball2 active':'Ball2 disconnected'):'Manual controls';
  if(mode.textContent!==text)mode.textContent=text;
