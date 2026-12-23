@@ -128,7 +128,7 @@
    if(r==='twin-live'){clear();if(hint.textContent!=='Shake or tap green for menu')hint.textContent='Shake or tap green for menu';exit.hidden=true;return;}
    exit.hidden=false;
    const directSurface=r==='price-results'||r==='price-bonus-result'||(r==='price-demo'&&!get('priceMenu')?.hidden);
-   const copy=directSurface?'Use the color on each action':r.includes('resume')?'Hold still · Tap blue to resume':r==='price-loading'?'Loading… · Shake or toss to cancel':'Red / blue: browse · Green: choose · Shake or toss to go back';if(copy.startsWith('Red / blue:')&&win.BallZMenuKey){if(!hint.querySelector('.bz-menu-cell'))win.BallZMenuKey.navigation(hint);}
+   const copy=directSurface?'Use the color on each action':r.includes('resume')?'Hold still · Tap blue to resume':r==='price-loading'?'Loading… · Toss to cancel':'Red / blue: browse · Green: choose · Toss to go back';if(copy.startsWith('Red / blue:')&&win.BallZMenuKey){if(!hint.querySelector('.bz-menu-cell'))win.BallZMenuKey.navigation(hint);}
    else if(hint.textContent!==copy){hint.textContent=copy;hint.classList.remove('bz-menu-key');}
    if(!active){clear();return;}
    const list=items(r);
@@ -146,6 +146,7 @@
    return {key:r+':'+kind,kind,host:r==='price-results'?get('priceFinish')?.querySelector?.('.price-final-actions'):undefined,items:list.map(b=>({...direct.item(b,undefined,()=>activate(b)),nativeConfirm:['priceRestart','priceEnd'].includes(b.id)}))};
   });
   function handle(action){
+   if(action==='menu'&&!editor.open&&route()!=='twin-live')return true;
    if((action==='back'||action==='menu')&&direct?.cancel?.('ball-only'))return true;
    if(!editor.open&&direct?.dispatch('ball-only',action))return true;
    if(action==='left'||action==='right')direct?.cancelSelection?.('ball-only');

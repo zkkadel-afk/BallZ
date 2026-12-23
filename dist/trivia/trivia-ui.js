@@ -95,6 +95,7 @@
   return {key:kind,kind,items:directMenu.build(list).map(x=>({...x,confirmTwice:kind==='pause'&&x.id==='triviaNewGame'}))};
  });
  function menuAction(action){
+  if(action==='menu')return;
   if((action==='back'||action==='menu')&&directMenu?.cancel('trivia'))return;
   if(directMenu?.dispatch('trivia',action))return;
   const list=visibleButtons();if(!list.length)return;

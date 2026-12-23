@@ -18,7 +18,7 @@ function select(){clock+=2300;assert(prompt.action('select'));}
 function finish(style){for(let i=0;i<lessons(style).length;i++){assert(prompt.open);assert.equal(selections.length,0);const instruction=dialog.dataset.instruction;prompt.action('select');assert.equal(dialog.dataset.instruction,instruction,'immediate green cannot advance');select();}assert(!prompt.open);}
 show();assert.equal(selections.length,0);assert.equal(dialog.dataset.step,'mode');select();assert.equal(dialog.dataset.step,'lesson');
 finish('roll');assert.deepEqual(selections.pop(),{style:'roll'});
-show();prompt.action('right');select();finish('toss');assert.deepEqual(selections.pop(),{style:'toss'});
+show();clock+=2300;prompt.action('menu');assert(prompt.open&&dialog.dataset.step==='mode','undisplayed shake cannot leave setup');prompt.action('right');select();finish('toss');assert.deepEqual(selections.pop(),{style:'toss'});
 show();select();prompt.action('back');assert.equal(dialog.dataset.step,'ready','caught toss skips immediately during lesson narration');assert.equal(selections.length,0,'a skip never launches');dialog.querySelector('[data-space-cancel]').onclick();assert.equal(dialog.dataset.step,'mode');clock+=2300;prompt.action('back');assert(!prompt.open);
 show();prompt.observe('home',true);assert(!prompt.open);show();prompt.observe('golf',false);assert(!prompt.open);
 // Tutorial and gameplay share the same detector and useful readiness/retry cues.

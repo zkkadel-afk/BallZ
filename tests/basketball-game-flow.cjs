@@ -53,7 +53,7 @@ function harness({paired=false,store=new Map()}={}){
  return {api,get,tick,current,store,phase(next){api.setReady(next)},event(a){callbacks.onAction(a)},motionReady(){callbacks.onReady({mode})},motionAim(v){callbacks.onAim(v)},motionFault(r){callbacks.onFault(r)},hold(v){recovering=v;callbacks.onDiagnostic({event:v?'hold':'recovered',cause:'stale'})},mode:()=>mode,home:()=>home};
 }
 {
- const h=harness();h.api.enter();assert.equal(h.api.state,'lobby');assert(!h.get('basketballLobby').hidden);
+ const h=harness();h.api.enter();assert.equal(h.api.state,'lobby');assert(!h.get('basketballLobby').hidden);h.event('menu');assert.equal(h.api.state,'lobby','undisplayed shake cannot leave basketball lobby');
  h.api.startDemo();assert.equal(h.api.state,'aim');assert(h.get('basketballLobby').hidden);assert.equal(h.get('bbMenuHint').textContent,'Esc');
  let score=0;
  for(const {distance:d,targetX} of Physics.SHOT_SPOTS){
@@ -66,7 +66,7 @@ function harness({paired=false,store=new Map()}={}){
   assert.equal(h.api.state,d===5.8?'finish':'aim');
  }
  assert.equal(h.store.get('ballz-hoop-best-v1'),'11');h.event('select');assert.equal(h.api.state,'aim','replay after round');
- h.event('menu');assert.equal(h.api.state,'paused');h.event('select');assert.equal(h.api.state,'aim');
+ h.event('menu');assert.equal(h.api.state,'paused');h.event('menu');assert.equal(h.api.state,'paused','undisplayed shake cannot resume basketball');h.event('select');assert.equal(h.api.state,'aim');
 }
 {
  const h=harness({paired:true});h.api.setReady(true);h.api.enter();assert.equal(h.current().id,'bbPlayBall');

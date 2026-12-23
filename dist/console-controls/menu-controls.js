@@ -23,7 +23,7 @@
  const chooseKey=legend.querySelector('[data-gesture=select] b');if(chooseKey)chooseKey.textContent='Choose';
  const backCopy=legend.querySelector('[data-gesture=back] small');if(backCopy)backCopy.textContent='Toss';
  const panelKeys=document.createElement('div');panelKeys.className='bz-panel-keys';panelKeys.setAttribute('aria-label','Ball menu controls');
- panelKeys.innerHTML='<span><i class="bz-key-blue"></i><i class="bz-key-red"></i> Move</span><span><i class="bz-key-green"></i> Choose</span><span> Toss · Back</span>';
+ panelKeys.innerHTML='<span><i class="bz-key-blue"></i><i class="bz-key-red"></i> Move</span><span><i class="bz-key-green"></i> Choose</span><span data-bz-panel-back> Toss · Back</span><span data-bz-panel-close> Shake · Close</span>';
  shellPanel.append(panelKeys);
  const remoteLegend=legend.cloneNode(true);remoteLegend.hidden=false;get('remote')?.querySelector('.remote-intro')?.after(remoteLegend);
  const remoteBack=remoteLegend.querySelector('[data-gesture=back] b');if(remoteBack)remoteBack.textContent='Back';
@@ -334,6 +334,16 @@
   if(action==='left'||action==='right')confirm?.cancelSelection?.();
   // Clearing a stale confirmation must never swallow a tutorial skip.
   const instructional=guide.open||practice.open||tutorial?.open||window.BallZPuttSpacePrompt?.canSkip||window.BallZGuidedSetup?.canSkip;
+  // Ignore an unadvertised gesture before it can cancel confirmation or
+  // change focus. The console root closes with shake; child panels go back
+  // with toss. Other instruction/extra owners retain their own commands.
+  const separateOwner=instructional||extra?.editorOpen||extraRoute()||window.BallZGuidedSetup?.open||window.BallZPuttSpacePrompt?.open||tutorial?.open;
+  if(!separateOwner){
+   if(onHome()&&shellPanel.open){
+    const root=shellPanel.dataset.panel==='console';
+    if((action==='menu'&&!root)||(action==='back'&&root))return;
+   }else if(!onHome()&&action==='menu')return;
+  }
   if((action==='back'||action==='menu')&&confirm?.cancelSelection?.()&&!(action==='back'&&instructional))return;
   if(guide.open){
    if(action==='back'){dismissGuide();session.resetPipeline(now());return;}
@@ -353,7 +363,7 @@
   if(!onHome()){
    if(guide.open)return;
    const target=lobby?.legend();if(target)illuminate(action,target);
-   if(action==='back'||action==='menu'){cue('back');showPage('home');sync();return;}
+   if(action==='back'){cue('back');showPage('home');sync();return;}
    lobby?.handle(action);return;
   }
   illuminate(action);
@@ -371,7 +381,7 @@
     else if(action==='select'){const el=list[at],run=()=>extra?extra.activate(el):el.click();if(confirm?.select?.(el,run,'utility')===false)return;if(!confirm?.select)run();if(extra?.editorOpen)return;const after=utilityItems();if(after.length){const focused=after.indexOf(document.activeElement);utilityChoose(after,focused>=0?focused:Math.min(at,after.length-1));}}
     return;
    }
-   const tiles=prepareLibrary();if(!tiles.length){cue('unavailable');setHint('Shake or toss to go back',1300);return;}
+   const tiles=prepareLibrary();if(!tiles.length){cue('unavailable');setHint('Toss to go back',1300);return;}
    if(action==='left'||action==='right'){cue(action);libraryFocus(tiles,libraryIndex+(action==='right'?1:-1));}
    else if(action==='select'&&tiles[libraryIndex]){const item=tiles[libraryIndex];if(confirm?.select?.(item,undefined,'library')===false)return;if(!confirm?.select)item.click();if(item.matches('summary')){cue('select');const after=prepareLibrary();libraryFocus(after,after.indexOf(item));}else clearFocus();}
    return;
