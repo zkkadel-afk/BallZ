@@ -10,7 +10,7 @@ const alignmentReadGate=window.BallZInstructionGate?.create({readMs:2500});
 // Store only successful calibration familiarity, never pose or gyro bias.
 // Warm reconnects also recognize existing players from older releases.
 const alignedBalls=new Set();
-let alignmentPromptTimer=null;
+let alignmentPromptTimer=null,quietRecoveryPose=false;
 function knownAlignedBall(id){
  if(!id)return false;if(alignedBalls.has(id))return true;
  try{return localStorage.getItem('ballz-aligned-v1:'+id)==='1'}catch{return false}
@@ -20,7 +20,7 @@ function rememberAlignedBall(id){
 }
 function configureAlignment(id,warm,readyRecovery=false){
  const returning=!!warm||knownAlignedBall(id)||!!id&&id===alignmentDeviceId&&alignmentReadMs===0;
- alignmentDeviceId=id;alignmentReadMs=returning?0:2500;alignmentSamples=readyRecovery&&returning?400:2800; // 3.5s of fresh samples at 800Hz on startup
+ alignmentDeviceId=id;alignmentReadMs=returning?0:2500;quietRecoveryPose=!!readyRecovery&&returning;alignmentSamples=quietRecoveryPose?400:2800; // 3.5s of fresh samples at 800Hz on startup
 }
 function resetAlignmentRead(){alignmentReadGate?.reset(alignmentReadMs);}
 
@@ -36,12 +36,15 @@ function matrixQuaternion(m){
  else {let s=Math.sqrt(1+i-x-e)*2;v=[(d-y)/s,(z+g)/s,(f+h)/s,s/4];}
  return unit(v);
 }
-// Allow 30° of red-axis tilt; true up and the projected heading are still computed from gravity.
-const ALIGNMENT_RED_TILT_LIMIT=.5;
+// Visible setup accepts blue facing up, within the same 30° pose tolerance.
+const ALIGNMENT_BLUE_UP_MIN=Math.sqrt(3)/2;
+const ALIGNMENT_RED_TILT_LIMIT=.5; // existing silent live-recovery grip
 function align(up,manual=false){
- up=unit(up);let red=[0,-1,0];if(manual&&Math.abs(dot(red,up))>ALIGNMENT_RED_TILT_LIMIT)return false;
- // Gravity provides true up. Heading is a convention unless manually matched.
- let ref=Math.abs(dot(red,up))>.97?[0,0,1]:red;
+ up=unit(up);let red=[0,-1,0];
+ if(manual&&(quietRecoveryPose?Math.abs(dot(red,up))>ALIGNMENT_RED_TILT_LIMIT:up[1]<ALIGNMENT_BLUE_UP_MIN))return false;
+ // Gravity gives true up, not player heading. Use a well-conditioned body
+ // reference for blue-up; retain the old convention during silent recovery.
+ let ref=manual&&!quietRecoveryPose?[0,0,1]:Math.abs(dot(red,up))>.97?[0,0,1]:red;
  let forward=unit(sub(ref,times(up,dot(ref,up)))),right=unit(cross(up,forward));
  q=matrixQuaternion([right,up,forward]);return true;
 }
@@ -94,7 +97,7 @@ function packet(ev){if(ev.target.uuid!==D||!device?.gatt.connected)return;const 
   if(heads.length===0)log('First motion notification received ('+b.length+' bytes)');
   if(heads.length<16)heads.push(hex(b));
   try{
-    if(!started){for(let i=0;i<b.length;i++){prefix.push(b[i]);if(prefix.length>5)prefix.shift();if(prefix.join(',')==='229,3,0,0,0'){started=true;connectionMark('header');log('Motion stream header received');finishConnectionWatchdog();decoder=new Ball2Decoder(sample);setPhase('calibrating','Hold red toward you');startLiveWatch();decoder.feed(Uint8Array.from([...prefix,...b.subarray(i+1)]));return;}}return;}
+    if(!started){for(let i=0;i<b.length;i++){prefix.push(b[i]);if(prefix.length>5)prefix.shift();if(prefix.join(',')==='229,3,0,0,0'){started=true;connectionMark('header');log('Motion stream header received');finishConnectionWatchdog();decoder=new Ball2Decoder(sample);setPhase('calibrating','Blue side up!');startLiveWatch();decoder.feed(Uint8Array.from([...prefix,...b.subarray(i+1)]));return;}}return;}
     decoder.feed(b);
   }catch(e){log('Decoder stopped: '+e.message);recoverLink('decoder-error');}
 }
@@ -216,7 +219,7 @@ function setPhase(p,detail){
    alignmentDialog.hidden=true;
    alignmentPromptTimer=setTimeout(()=>{
     alignmentPromptTimer=null;if(phase!=='calibrating')return;
-    status(detail);alignmentDialog.hidden=false;
+    quietRecoveryPose=false;stationary=null;status(detail);alignmentDialog.hidden=false;
     if(!alignmentDialog.open){try{alignmentDialog.showModal();}catch{}}
    },1200);
   }else if(p==='calibrating'&&!alignmentDialog.open){try{alignmentDialog.showModal();}catch{}}
@@ -275,7 +278,7 @@ function recoverLink(reason){
 function resetConnection(){
  abandonLink();decoder=null;liveSampleAt=null;lastAt=0;liveSampleCount=0;streamGraceUntil=0;prefix=[];heads=[];packets=lastCount=0;turns=0;q=[1,0,0,0];bias=[0,0,0];rawAccel=[0,0,0];activeUnitCorrection=null;calDone=false;cal=null;autoPending=true;stationary=null;tiltMode=false;sampleNo=0;impactDetector.reset();clearTaps();
 }
-function recenter(tilt=false){if(!started||!device?.gatt.connected)return;activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(device.id):null;autoPending=true;calDone=false;stationary=null;tiltMode=tilt;alignmentSamples=800;alignmentReadMs=knownAlignedBall(device.id)?0:alignmentReadMs;impactDetector.reset();setPhase('calibrating',tilt?'Hold the ball still for one second':'Hold red toward you');}
+function recenter(tilt=false){if(!started||!device?.gatt.connected)return;activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(device.id):null;autoPending=true;calDone=false;stationary=null;tiltMode=tilt;quietRecoveryPose=false;alignmentSamples=800;alignmentReadMs=knownAlignedBall(device.id)?0:alignmentReadMs;impactDetector.reset();setPhase('calibrating',tilt?'Hold the ball still for one second':'Blue side up!');}
 // Keep retrying the exact authorized, remembered Ball2 while the arcade
 // is visible. This does not depend on motion or advertisement API support.
 // Advertisement events can accelerate one retry; later attempts are paced
