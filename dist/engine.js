@@ -92,7 +92,7 @@ function packet(ev){if(ev.target.uuid!==D||!device?.gatt.connected)return;const 
   if(heads.length===0)log('First motion notification received ('+b.length+' bytes)');
   if(heads.length<16)heads.push(hex(b));
   try{
-    if(!started){for(let i=0;i<b.length;i++){prefix.push(b[i]);if(prefix.length>5)prefix.shift();if(prefix.join(',')==='229,3,0,0,0'){started=true;connectionMark('header');log('Motion stream header received');finishConnectionWatchdog();decoder=new Ball2Decoder(sample);setPhase('calibrating','Hold red toward you, green groove vertical');startLiveWatch();decoder.feed(Uint8Array.from([...prefix,...b.subarray(i+1)]));return;}}return;}
+    if(!started){for(let i=0;i<b.length;i++){prefix.push(b[i]);if(prefix.length>5)prefix.shift();if(prefix.join(',')==='229,3,0,0,0'){started=true;connectionMark('header');log('Motion stream header received');finishConnectionWatchdog();decoder=new Ball2Decoder(sample);setPhase('calibrating','Hold red toward you');startLiveWatch();decoder.feed(Uint8Array.from([...prefix,...b.subarray(i+1)]));return;}}return;}
     decoder.feed(b);
   }catch(e){log('Decoder stopped: '+e.message);recoverLink('decoder-error');}
 }
@@ -273,7 +273,7 @@ function recoverLink(reason){
 function resetConnection(){
  abandonLink();decoder=null;liveSampleAt=null;lastAt=0;liveSampleCount=0;streamGraceUntil=0;prefix=[];heads=[];packets=lastCount=0;turns=0;q=[1,0,0,0];bias=[0,0,0];rawAccel=[0,0,0];activeUnitCorrection=null;calDone=false;cal=null;autoPending=true;stationary=null;tiltMode=false;sampleNo=0;impactDetector.reset();clearTaps();
 }
-function recenter(tilt=false){if(!started||!device?.gatt.connected)return;activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(device.id):null;autoPending=true;calDone=false;stationary=null;tiltMode=tilt;alignmentSamples=800;alignmentReadMs=knownAlignedBall(device.id)?0:alignmentReadMs;impactDetector.reset();setPhase('calibrating',tilt?'Hold the ball still for one second':'Hold red toward you, green groove vertical');}
+function recenter(tilt=false){if(!started||!device?.gatt.connected)return;activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(device.id):null;autoPending=true;calDone=false;stationary=null;tiltMode=tilt;alignmentSamples=800;alignmentReadMs=knownAlignedBall(device.id)?0:alignmentReadMs;impactDetector.reset();setPhase('calibrating',tilt?'Hold the ball still for one second':'Hold red toward you');}
 // Keep retrying the exact authorized, remembered Ball2 while the arcade
 // is visible. This does not depend on motion or advertisement API support.
 // Advertisement events can accelerate one retry; later attempts are paced
