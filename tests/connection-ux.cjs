@@ -111,9 +111,14 @@ assert.equal(ux.momentFor(state({supported:false})),null);
 {
  const base={sampleCount:500,lastSampleAt:1000,now:1100,targetSamples:400};
  const wrong=ux.alignmentCoachView({...base,acceleration:[0,9.81,0],stationary:{n:399,a:[0,399*9.81,0]}});
- assert.equal(wrong.state,'pose');assert.equal(wrong.progress,null);assert.match(wrong.message,/turn red toward you/i);
+ assert.equal(wrong.state,'pose');assert.equal(wrong.progress,null);assert.equal(wrong.message,'','headline is the only pose instruction');assert.equal(wrong.accepted,false);
  const right=ux.alignmentCoachView({...base,acceleration:[0,0,9.81],stationary:{n:300,a:[0,0,300*9.81]}});
  assert.equal(right.state,'holding');assert.equal(right.progress,75);assert.match(right.title,/red toward you/i);
+ // A 27° tilt used to be rejected. Show green immediately, without inventing progress.
+ const relaxed=[0,9.81*.45,9.81*Math.sqrt(1-.45**2)];
+ const early=ux.alignmentCoachView({...base,acceleration:relaxed,reading:true});
+ assert.equal(early.accepted,true);assert.equal(early.progress,null);assert.equal(early.seconds,null);
+ assert.equal(ux.alignmentCoachView({...base,acceleration:[0,9.81*.6,9.81*.8]}).accepted,false);
  const startup={...base,targetSamples:2800,acceleration:[0,0,9.81]};
  const atTwo=ux.alignmentCoachView({...startup,stationary:{n:1600,a:[0,0,1600*9.81]}});
  assert.equal(atTwo.state,'holding');assert.equal(atTwo.progress,57);assert.equal(atTwo.seconds,2);
@@ -128,7 +133,8 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  // full-looking bar; it reveals the same bar when fresh samples qualify.
  const nodes=Object.fromEntries(['calibration','bzAlignmentTitle','bzAlignmentInstruction','calProgress','bzAlignmentProgress','tiltOnly'].map(id=>[id,{dataset:{},textContent:'',hidden:false,value:0}]));
  const doc={getElementById:id=>nodes[id]};
- ux.renderAlignmentCoach(doc,wrong);assert(nodes.bzAlignmentProgress.hidden);assert.equal(nodes.calProgress.textContent,'Turn red toward you');
+ ux.renderAlignmentCoach(doc,wrong);assert(nodes.bzAlignmentProgress.hidden);assert.equal(nodes.calProgress.textContent,'');assert.equal(nodes.calibration.dataset.alignmentAccepted,'false');
+ ux.renderAlignmentCoach(doc,early);assert(nodes.bzAlignmentProgress.hidden);assert.equal(nodes.calibration.dataset.alignmentAccepted,'true');
  ux.renderAlignmentCoach(doc,right);assert(nodes.tiltOnly.hidden);assert(!nodes.bzAlignmentProgress.hidden);assert.equal(nodes.bzAlignmentProgress.value,75);
  ux.renderAlignmentCoach(doc,tilt);assert(nodes.tiltOnly.hidden);assert.equal(nodes.bzAlignmentTitle.textContent,'Hold still');
 }
@@ -146,14 +152,14 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  assert.deepEqual(viewer.sample({...base,acceleration:[0,3,9.3],accepted:true}),a,'accepted grip shows the target despite permitted tilt');
  assert.equal(viewer.sample({...base,now:2501}),null,'never advertise stale motion');
  let painted=0,passed=[];const ctx={createImageData:()=>({data:new Uint8ClampedArray(16)}),putImageData:()=>painted++};
- const root={hidden:false,dataset:{alignmentState:'pose',alignmentMode:'match'}},canvas={hidden:true,width:4,height:4,getContext:()=>ctx},live={hidden:true},nodes={calibration:root,bzAlignmentBall:canvas,bzAlignmentLive:live};
+ const root={hidden:false,dataset:{alignmentState:'pose',alignmentMode:'match'}},canvas={hidden:true,width:4,height:4,getContext:()=>ctx},live={hidden:false,textContent:'Ball connected'},nodes={calibration:root,bzAlignmentBall:canvas,bzAlignmentLive:live};
  const doc={getElementById:id=>nodes[id],hidden:false},ball={sphere:()=>[],paint:(pixels,points,axis)=>passed.push(axis)};
- ux.renderAlignmentPreview(doc,{...base,sampleCount:0},ball);assert.equal(painted,1);assert(!canvas.hidden&&live.hidden,'target is visible before data');
+ ux.renderAlignmentPreview(doc,{...base,sampleCount:0},ball);assert.equal(painted,1);assert(!canvas.hidden&&!live.hidden,'target and connection status stay visible before data');
  ux.renderAlignmentPreview(doc,{...base,acceleration:[0,9.81,0],now:1100,lastSampleAt:1100},ball);assert.equal(painted,2);assert(!live.hidden);assert(near(passed[1][1],1));
  root.dataset.alignmentState='holding';
  ux.renderAlignmentPreview(doc,{...base,acceleration:[0,3,9.3],now:1200,lastSampleAt:1200},ball);assert.equal(painted,3);assert.deepEqual(passed[2],a,'countdown displays the same red-facing guide');
- ux.renderAlignmentPreview(doc,{...base,now:3000},ball);assert(live.hidden);assert.equal(painted,3);
- ux.resetAlignmentPreview(doc);assert(canvas.hidden&&live.hidden);
+ ux.renderAlignmentPreview(doc,{...base,now:3000},ball);assert(!live.hidden,'missing or invalid motion must never hide the connected badge');assert.equal(painted,3);
+ ux.resetAlignmentPreview(doc);assert(canvas.hidden&&!live.hidden);
 }
 assert.equal(ux.alignmentPercent('11% aligned'),11);
 // The ring reaches the furthest corner on desktop and portrait screens.

@@ -204,7 +204,7 @@
   if(id&&environment().ready&&connectedId()===id&&intro?.finish(id,origin)){
    document.dispatchEvent(new CustomEvent('ballz:intro-complete'));
    // Keep the existing connect/skip and colour-wave flow. Only a new
-   // player's first completion can greet; reconnects keep the visual lesson.
+   // player's first completion can greet; reconnects go straight to the arcade.
    const first=!hasSeenGuide(id);rememberGuide(id);
    const voice=window.BallZVoice,valid=()=>environment().ready&&connectedId()===id&&welcomeContext();
    if(!first||welcomed||voice?.speaking||!valid())return;
@@ -505,5 +505,5 @@
  document.addEventListener('ballz:connection-ui',()=>{if(onHome()&&(!hintUntil||now()>hintUntil))setHint(defaultHint());});
  // Route changes immediately clear input, not merely at the next frame.
  new MutationObserver(()=>{sync();if(!onHome()){clearFocus();if(!onMenu())closePractice();status.hidden=true;lastContext='';}else{lastState='settling';setHint(defaultHint());}refreshMode();}).observe(home,{attributes:true,attributeFilter:['hidden']});
- intro?.enable();sync();refreshMode(true);requestAnimationFrame(tick);
+ intro?.enable(hasSeenGuide);sync();refreshMode(true);requestAnimationFrame(tick);
 })();

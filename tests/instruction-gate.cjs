@@ -4,7 +4,7 @@ let now=0,shown=true,epoch=0;const gate=create({now:()=>now,visible:()=>shown,ep
 const source=fs.readFileSync('dist/engine.js','utf8'),native=source.slice(source.indexOf('function autoAlign('),source.indexOf('function invRotate(')),phaseFn=source.slice(source.indexOf('function setPhase('),source.indexOf('// Give ordinary packet jitter'));
 const modal={open:false,hidden:true,showModal(){assert(!this.hidden);this.open=true},close(){this.open=false}};
 const remembered=new Map(),timers=new Map();let nextTimer=0;
-const ctx={setTimeout(fn,delay){assert.equal(delay,1200);timers.set(++nextTimer,fn);return nextTimer},clearTimeout(id){timers.delete(id)},alignmentReadGate:gate,alignmentReadMs:2500,alignmentDeviceId:null,device:{id:'new-ball'},localStorage:{getItem:k=>remembered.get(k),setItem:(k,v)=>remembered.set(k,v)},mag:a=>Math.hypot(...a),sub:(a,b)=>a.map((v,i)=>v-b[i]),alignmentSamples:800,phase:'connecting',autoPending:true,stationary:null,tiltMode:false,calDone:false,bias:null,impactDetector:{reset(){}},connectionTrace:{stages:{}},connectionMark(){},recordConnectionResult(){},navigationMark(){},align(a,manual){return !manual||Math.abs(a[1]/Math.hypot(...a))<=.35},status(){},onPhase(p){modal.hidden=p!=='calibrating'},$:id=>id==='calibration'?modal:null,syncRememberedUI(){}};
+const ctx={setTimeout(fn,delay){assert.equal(delay,1200);timers.set(++nextTimer,fn);return nextTimer},clearTimeout(id){timers.delete(id)},alignmentReadGate:gate,alignmentReadMs:2500,alignmentDeviceId:null,device:{id:'new-ball'},localStorage:{getItem:k=>remembered.get(k),setItem:(k,v)=>remembered.set(k,v)},mag:a=>Math.hypot(...a),sub:(a,b)=>a.map((v,i)=>v-b[i]),alignmentSamples:800,phase:'connecting',autoPending:true,stationary:null,tiltMode:false,calDone:false,bias:null,impactDetector:{reset(){}},connectionTrace:{stages:{}},connectionMark(){},recordConnectionResult(){},navigationMark(){},align(a,manual){return !manual||Math.abs(a[1]/Math.hypot(...a))<=.5},status(){},onPhase(p){modal.hidden=p!=='calibrating'},$:id=>id==='calibration'?modal:null,syncRememberedUI(){}};
 const policy=source.slice(source.indexOf('const alignedBalls='),source.indexOf('let liveSampleAt='));
 vm.createContext(ctx);vm.runInContext(policy+native+phaseFn,ctx);
 ctx.configureAlignment('new-ball',false);
@@ -14,7 +14,7 @@ push(1600);assert(!ctx.calDone);assert.equal(ctx.stationary,null,'correct pose h
 now=2499;push(800);assert(!ctx.calDone);now=2500;push(400);assert.equal(ctx.stationary.n,400);
 shown=false;epoch++;push(40);assert.equal(ctx.stationary,null);now+=10000;shown=true;epoch++;
 push(800);assert(!ctx.calDone);now+=2500;push(1600);assert(!ctx.calDone,"two seconds cannot skip the startup challenge");push(1199);assert(!ctx.calDone);push(1);assert(ctx.calDone);assert(!modal.open,'native ready closes calibration dialog');
-ctx.calDone=false;ctx.autoPending=true;ctx.setPhase('calibrating','Red faces you');now+=2500;push(2800,[0,9.81,0]);assert(!ctx.calDone,'original pose predicate unchanged');push(2800);assert(ctx.calDone);
+ctx.calDone=false;ctx.autoPending=true;ctx.setPhase('calibrating','Red faces you');now+=2500;push(2800,[0,9.81,0]);assert(!ctx.calDone,'vertical pose still rejected');push(2800);assert(ctx.calDone);
 // Returning startup still shows the 3.5-second challenge. Only an already-ready
 // link recovery uses fresh 400-sample (0.5s) evidence, with the quiet fallback.
 function restart(id,warm,recovery=false){ctx.calDone=false;ctx.autoPending=true;ctx.stationary=null;ctx.device={id};ctx.configureAlignment(id,warm,recovery);ctx.setPhase('calibrating','Red faces you');}
@@ -31,4 +31,4 @@ restart('new-ball',false,true);push(399);shown=false;epoch++;push(50);assert.equ
 assert.equal(remembered.get('ballz-aligned-v1:new-ball'),'1');
 const coach=require('../dist/console-controls/connection-ux.js');
 assert.equal(coach.alignmentCoachView({reading:true}).message,'Waiting for motion');
-console.log('Calibration: first-time reading window, returning startup 2800 samples, ready link recovery 400 samples, same-device retry, different device, hidden-tab reset, unchanged pose checks and modal lifecycle passed.');
+console.log('Calibration: first-time reading window, returning startup 2800 samples, ready link recovery 400 samples, same-device retry, different device, hidden-tab reset, valid pose checks and modal lifecycle passed.');
