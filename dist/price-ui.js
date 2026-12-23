@@ -348,7 +348,7 @@ function priceRender(force=false){
  $('pricePass').hidden=!priceAwaitingPass;$('priceRoundBody').hidden=priceAwaitingPass;
  if(priceAwaitingPass){priceText('pricePassTitle','Pass to '+s.player.name);priceText('pricePassHint',(PGame.turnDuration(state,r.type,priceMode)/1000)+'-second timer starts when you choose Ready.');priceText('pricePassNotice',priceClockNotice);$('pricePassNotice').hidden=!priceClockNotice;}
  const retry=priceCanRetry(),retryLabel=s.answers.length?'Retry previous prediction':'Retry guess';
- $('priceRetryPass').hidden=!retry;priceText('priceRetryPass',retryLabel);$('priceRetryPrediction').hidden=!retry;priceText('priceRetryPrediction',retryLabel);
+ $('priceRetryPass').hidden=!retry;priceText('priceRetryPass',pricePhysical&&!priceDirect?'Tap red · '+retryLabel:retryLabel);$('priceRetryPrediction').hidden=!retry;priceText('priceRetryPrediction',retryLabel);
  priceText('priceTurnNotice',priceClockNotice);$('priceTurnNotice').hidden=!priceClockNotice;
  $('priceDialPanel').hidden=!(state==='answer'&&r.type!=='duel'||state==='estimate');
  $('priceDuelPanel').hidden=!(state==='answer'&&r.type==='duel');
@@ -416,9 +416,9 @@ function priceReset(){priceStore?.clear();priceQuickDemoActive=false;priceClearB
 function priceReplayReady(){return !priceBonusScreen&&pricePhysical&&priceSession?.state==='finished'&&page==='price'&&pricePhaseValue==='ready'&&!pricePaused&&priceInput.enabled;}
 function priceReplayNew(){const physical=pricePhysical,quickDemo=priceQuickDemoActive;priceReset();return priceStart(physical,quickDemo);}
 let priceMenuFocus=0,priceMenuBridge=null;
-function priceMenuKeys(){return priceMenuMode==='menu'?['priceContinue','priceMenuArcade',...($('priceRetryMenu')&&priceCanRetry()?['priceRetryMenu']:[]),'priceRestart','priceEnd']:['priceConfirm','priceCancel'];}
+function priceMenuKeys(){return priceMenuMode==='menu'?['priceContinue','priceMenuArcade',...($('priceRetryMenu')&&priceCanRetry()&&!pricePhysical?['priceRetryMenu']:[]),'priceRestart','priceEnd']:['priceConfirm','priceCancel'];}
 function priceMenuFocusAt(index){const keys=priceMenuKeys();priceMenuFocus=(index+keys.length)%keys.length;for(const id of ['priceContinue','priceRetryMenu','priceRestart','priceEnd','priceMenuArcade','priceConfirm','priceCancel'])$(id)?.classList.toggle('bz-motion-focus',id===keys[priceMenuFocus]);try{$(keys[priceMenuFocus]).focus({preventScroll:true});}catch{}}
-function priceOpenMenu(){priceMenuBridge?.stop();if(!priceSession||priceSession.state==='finished'||page!=='price')return;priceMenuMode='menu';if($('priceRetryMenu'))$('priceRetryMenu').hidden=!priceCanRetry();priceSuspendClock();$('priceMenu').hidden=false;$('priceMenuOptions').hidden=false;$('priceMenuConfirm').hidden=true;priceText('priceMenuTitle','Paused');priceText('priceMenuMessage','');if($('priceMenuHelp')){$('priceMenuHelp').hidden=false;priceText('priceMenuHelp',pricePhysical?'Twist to set your guess · Green to lock · Red or blue to choose a product.':'Use − / + or arrow keys to set your guess · Enter to lock · R / B to choose.');}priceAudio.setScene('off');priceCooldown=performance.now()+700;priceEventsLog('menu-open');priceMenuFocusAt(0)}
+function priceOpenMenu(){priceMenuBridge?.stop();if(!priceSession||priceSession.state==='finished'||page!=='price')return;priceMenuMode='menu';if($('priceRetryMenu'))$('priceRetryMenu').hidden=pricePhysical||!priceCanRetry();priceSuspendClock();$('priceMenu').hidden=false;$('priceMenuOptions').hidden=false;$('priceMenuConfirm').hidden=true;priceText('priceMenuTitle','Paused');priceText('priceMenuMessage','');if($('priceMenuHelp')){$('priceMenuHelp').hidden=false;priceText('priceMenuHelp',pricePhysical?'Twist to set your guess · Green to lock · Red or blue to choose a product.':'Use − / + or arrow keys to set your guess · Enter to lock · R / B to choose.');}priceAudio.setScene('off');priceCooldown=performance.now()+700;priceEventsLog('menu-open');priceMenuFocusAt(0)}
 function priceCloseMenu(resume=true){priceMenuBridge?.stop();const was=priceMenuMode;priceMenuMode='';$('priceMenu').hidden=true;if(was&&resume&&priceSession&&!pricePaused&&page==='price'){priceCooldown=performance.now()+700;priceDisplayClock();priceAudio.setScene(priceSession.state==='reveal'?'reveal':'play');}}
 function priceAskMenu(mode){if(!priceMenuMode||!['restart','end'].includes(mode))return;priceMenuMode=mode;if($('priceMenuHelp'))$('priceMenuHelp').hidden=true;$('priceMenuOptions').hidden=true;$('priceMenuConfirm').hidden=false;priceText('priceMenuTitle',mode==='restart'?'Restart game?':'End game?');priceText('priceMenuMessage',pricePhysical?'Tap red to confirm · Blue, shake or toss to go back.':mode==='restart'?priceMode==='daily'?'Restart today’s challenge and reset every score.':'Start with new products and reset every score.':'Finish now and keep the scores from completed rounds.');priceCooldown=performance.now()+700;priceMenuFocusAt(1)}
 function priceConfirmMenu(){const mode=priceMenuMode;if(mode==='restart'){priceEventsLog('restart-confirmed');priceCloseMenu(false);return priceReplayNew();}if(mode==='end'){priceEventsLog('end-game-confirmed');priceCloseMenu(false);priceEndedEarly=true;priceSession.state='finished';priceFinish();}}
@@ -426,6 +426,7 @@ function priceMenuInput(){return pricePhysical&&!!priceMenuMode&&!!priceSession&
 const priceDirect=globalThis.BallZDirectMenu;
 priceDirect?.register('price-native',()=>{
  if(page!=='price'||!pricePhysical||pricePhaseValue!=='ready'||globalThis.BallZBallOnly?.priceOwns())return null;
+ if(priceAwaitingPass&&!pricePaused&&!priceMenuMode)return {key:'pass:'+priceSession?.turn,kind:'short',items:priceDirect.build(priceDirect.byIds(['pricePassGo','priceRetryPass'])).map(x=>({...x,color:x.id==='pricePassGo'?'green':'red'}))};
  if(priceMenuInput())return {key:priceMenuMode,kind:priceMenuMode==='menu'?'pause':'confirm',items:priceDirect.build(priceDirect.byIds(priceMenuKeys())).map(x=>({...x,nativeConfirm:['priceRestart','priceEnd'].includes(x.id)}))};
  if(priceBonusPauseMode==='manual')return {key:'bonus-pause',kind:'pause',items:priceDirect.build(priceDirect.byIds(['priceBonusResume']))};
  if(!priceBonusScreen&&priceSession?.state==='finished')return {key:'results',kind:'results',items:priceDirect.build(priceDirect.byIds(['priceBonusEnter','priceReplay','priceFinishLobby']))};
@@ -492,7 +493,7 @@ function priceFrame(now){
  const signals=priceInput.drain(),s=priceSession;
  if(signals.events.some(e=>e.type==='flight'||e.type==='signalLost')){pricePause('Ball left your hand or signal became invalid. Hold it securely, then resume.');return;}
  if(now>=priceCooldown&&signals.events.some(e=>e.type==='pause')){if(priceDirect?.cancelSelection?.())return;priceOpenMenu();return;}
- if(priceAwaitingPass){if(now>=priceCooldown){const tap=signals.events.find(e=>e.type==='tap');if(tap?.color==='groove'){const b=$('pricePassGo');priceDirect?.select?.(b,pricePassReady,'price-pass')??pricePassReady();}}return;}
+ if(priceAwaitingPass){if(now>=priceCooldown){const tap=signals.events.find(e=>e.type==='tap');if(tap&&priceDirect?.dispatch('price-native',tap.color))return;if(tap?.color==='red'&&priceCanRetry()){priceRetryPrevious();return;}if(tap?.color==='groove'){const b=$('pricePassGo');priceDirect?.select?.(b,pricePassReady,'price-pass')??pricePassReady();}}return;}
  if(priceTickClock(now))return;
  if(now<priceCooldown||priceClock.duration&&priceClock.last===null)return;
  if(s.state==='estimate'||s.state==='answer'&&s.current.type!=='duel'){

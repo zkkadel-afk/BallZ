@@ -160,7 +160,7 @@
   $('triviaPause').hidden=false;$('triviaPlay').inert=true;root.querySelector('.trivia-header').inert=true;
   const changed=requiredReady()&&!samePlayers(),canResume=requiredReady()&&samePlayers()&&!document.hidden;
   text($('triviaPauseStatus'),changed?'Different ball connected. Start a new game.':canResume?(multiplayer?'Both balls are ready.':'Your ball is ready.'):pausedWhy);
-  $('triviaResume').disabled=!canResume;$('triviaReconnect1').hidden=primary().ready||!primary().supported||['connecting','reconnecting','calibrating'].includes(primary().phase);
+  $('triviaNewGame').textContent=canResume?'Restart':'New game';$('triviaResume').disabled=!canResume;$('triviaReconnect1').hidden=primary().ready||!primary().supported||['connecting','reconnecting','calibrating'].includes(primary().phase);
   $('triviaPauseGuest').hidden=!multiplayer||!primary().ready||link.snapshot().ready;
  }
  function resume(){
@@ -269,7 +269,7 @@
  }
  function connectPrimary(){const p=primary();if(p.ready)return;if(navigator.userActivation?.isActive===false)return;$('connect')?.click();}
  $('triviaConnect1').addEventListener('click',connectPrimary);$('triviaReconnect1').addEventListener('click',connectPrimary);
- $('triviaStart').addEventListener('click',start);$('triviaReplay').addEventListener('click',()=>{lobby();start();});$('triviaNewGame').addEventListener('click',()=>lobby());
+ $('triviaStart').addEventListener('click',start);$('triviaReplay').addEventListener('click',()=>{lobby();start();});$('triviaNewGame').addEventListener('click',()=>{const again=requiredReady()&&samePlayers();lobby();if(again)start();});
  $('triviaResume').addEventListener('click',resume);$('triviaChangeMode').addEventListener('click',()=>lobby());$('triviaMenu').addEventListener('click',()=>pause('Game paused.'));
  for(const b of root.querySelectorAll('[data-trivia-mode]'))b.addEventListener('click',()=>selectMode(b.dataset.triviaMode));
  root.addEventListener('click',e=>{const b=e.target.closest('button'),list=visibleButtons();if(b&&list.includes(b))focusMenu(list.indexOf(b),false);});

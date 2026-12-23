@@ -72,7 +72,7 @@ function option(id,title,sub,fn,primary=false,parent=lobby){const b=document.cre
 // One static gameplay-inspired image per selection card. Existing renderers,
  // isolated from match state and input, draw at a small fixed resolution.
 function courtCardArt(button,renderer){
- try{if(!renderer?.paintCard)return;const image=document.createElement('canvas');image.width=720;image.height=360;image.className='cg-card-art';image.setAttribute('aria-hidden','true');renderer.paintCard(image);button.prepend(image)}catch{}
+ try{if(renderer&&renderer===window.BallZArcadeCourt){const photo=document.createElement('img');photo.className='cg-card-art';photo.alt='';photo.src='court-games/shootout-hall.webp';button.prepend(photo);return}if(!renderer?.paintCard)return;const image=document.createElement('canvas');image.width=720;image.height=360;image.className='cg-card-art';image.setAttribute('aria-hidden','true');renderer.paintCard(image);button.prepend(image)}catch{}
 }
 function hub(){window.BallZVoice?.stop('court-games');state='hub';physical=false;lastWords='';lobby.innerHTML='<div class="cg-cards" id="cgCards" role="group" aria-label="Basketball modes"></div>';const cards=$('cgCards');
  const b=option('cgFull','Full Court','3v3 basketball',()=>{if(ready){mode='full';start(true,false)}else setup('full')},false,cards);b.className='cg-card cg-full';courtCardArt(b,window.BallZFullCourtCamera);if(ready)b.dataset.bzConfirm='twice';
@@ -108,12 +108,12 @@ function fullHighlight(m){
 function fullCue(m){
  if(m.phase==='basket'){
   if(!onCourtResult(m))return ['Shot in the air','Watch the rim.','wait',false];
-  const r=m.shotResult,detail='+'+r.points+' points'+(physical?' · '+r.turns.toFixed(2)+' spins':'');
+  const r=m.shotResult,detail='+'+r.points+' points';
   return [r.giveAndGo?'GIVE & GO!':r.assisted?'TEAM BASKET!':r.perfect?'PERFECT!':r.points===3?'THREE-POINTER!':'SWISH!',detail+(r.assisted?' · Assist':'')+(r.perfectStreak>1?' · '+r.perfectStreak+' in a row':''),'success',true]
  }
  if(m.phase==='miss'){
   if(!onCourtResult(m))return ['Watch your shot','','wait',false];
-  const result=m.shotResult,detail=result.kind==='short'||result.kind==='long'?result.turns.toFixed(2)+' spins · '+(result.kind==='long'?'Spin a little less.':'Spin a little more.')+' '+spinRange+' counts.':result.turns.toFixed(2)+' spins · '+(result.aimQuality==='early'?'Blue tap early':result.aimQuality==='late'?'Blue tap late':'Tap blue when the needle reaches green');
+  const result=m.shotResult,detail=result.kind==='short'||result.kind==='long'?(result.kind==='long'?'Spin a little less.':'Spin a little more.')+' Aim for three turns.':(result.aimQuality==='early'?'Tap blue a little later.':result.aimQuality==='late'?'Tap blue a little sooner.':'Tap blue when the needle reaches green');
   return [result.kind==='short'?'Short!':result.kind==='long'?'Long!':result.kind==='wide'?'Airball!':'Off the rim!',detail,'wait',false]
  }
  if(m.phase==='pass')return [m.passFlight?.open?'Great pass!':'Pass!','Ball moving to your teammate.','wait',true];
@@ -164,7 +164,7 @@ function update(){if(!active())return;
   if(physical&&['flight','catch'].includes(shotGate.phase)){cue('Toss in progress','Reading your toss.');return}
   if(physical&&shotGate.lastAttempt){cue('Try again!','Toss gently.');return}
   if(arcade.last&&arcade.resultAge<(arcade.last.perfect?.72:.35)){
-   const r=arcade.last,detail=physical?r.turns.toFixed(2)+' spins'+(!r.make?' · 0.8–1.2 needed':''):r.make?'Keep shooting!':'Try again';
+   const r=arcade.last,detail=r.make?'Keep shooting!':physical?(r.kind==='short'?'Spin a little more.':r.kind==='long'?'Spin a little less.':'Try one smooth turn.'):'Try again';
    cue(r.perfect?'PERFECT!':r.make?'SWISH!':r.kind==='short'?'Short!':r.kind==='long'?'Long!':'Off the rim!',detail+(r.perfectStreak>1?' · '+r.perfectStreak+' in a row':''),r.make);return
   }
   if(!arcade.started){cue('Ready? Shoot!',physical?'Clear space. Gentle one-spin toss.':'Press Space. Clock starts on your first shot.');return}
@@ -198,15 +198,16 @@ function readRoom(t){
 function setRoomSource(source){if(source!==null&&typeof source!=='function')return false;if(active())return false;roomSource=source;return true}
 function doShot(){if(physical&&(shotGate.phase!=='released'||!match.aimLock))return;if(!match.shoot(physical?shotGate.turns:undefined))return;feedback=0;celebrated=false;setupNav('motion');wake?.reset();courtPending.push('release')}
 function pause(reason=''){if(!active())return;pausedState=state;state='pause';courtMix();window.BallZVoice?.stop('court-games');drawPause(reason)}
-function drawPause(reason=''){layout();text('cgOverlayTitle','Paused');text('cgOverlayText',reason);const p=$('cgOverlayActions');p.innerHTML='';if(!physical||ready)option('cgResume','Resume','',resume,true,p);else {const b=option('cgWait','Reconnect Ball2','Your score is safe',()=>document.getElementById('connect')?.click(),true,p);window.BallZPlatform?.bindRecovery(b);}option('cgQuit','Game setup','Ends this round',()=>setup(mode),false,p);option('cgHome','Home','',()=>showPage('home'),false,p);prefer(physical&&!ready?'cgWait':'cgResume')}
+function drawPause(reason=''){layout();text('cgOverlayTitle','Paused');text('cgOverlayText',reason);const p=$('cgOverlayActions');p.innerHTML='';if(!physical||ready)option('cgResume','Resume','',resume,true,p);else {const b=option('cgWait','Reconnect Ball2','Your score is safe',()=>document.getElementById('connect')?.click(),true,p);window.BallZPlatform?.bindRecovery(b);}option('cgQuit','Restart','Start this round over',confirmRestart,false,p);option('cgHome','Home','',()=>showPage('home'),false,p);prefer(physical&&!ready?'cgWait':'cgResume')}
+function confirmRestart(){const p=$('cgOverlayActions');p.innerHTML='';text('cgOverlayTitle','Start over?');text('cgOverlayText','Your current score will reset.');option('cgKeep','Keep playing','',()=>drawPause(),true,p);option('cgRestartNow','Restart','',()=>start(physical,air),false,p);prefer('cgKeep');}
 function resume(){if(physical&&!ready)return;state=pausedState||'play';if(physical&&mode==='full'&&match?.phase==='shoot'&&!match.aimLock)prepareShot();resetMotion();lastWords='';layout();update()}
 function finish(){const previousBest=best();state='finish';if(mode==='full'){updateFullScore(match);score=match.score;safeStore('ballz-court-best-full',Math.max(score,best()))}else{score=arcade.score;safeStore('ballz-court-best-arcade',Math.max(score,best()))}layout();text('cgOverlayTitle',mode==='arcade'?'Time’s up!':match.score===match.opponent?'Tie game!':match.score>match.opponent?'You win!':'Great game!');text('cgOverlayText',mode==='arcade'?score+(score===1?' basket':' baskets')+' · Best '+best():match.score+' – '+match.opponent+' · '+match.passes+' passes · '+match.assists+' assists · '+match.steals+' steals · '+match.blocks+' blocks');{const result=$('cgOverlayText');const resultScore=document.createElement('span');resultScore.className='kid-result-score';resultScore.textContent=mode==='arcade'?score+(score===1?' basket':' baskets'):match.score+' – '+match.opponent;const detail=document.createElement('span');detail.className='kid-result-detail';detail.textContent=mode==='arcade'?'Best '+best():match.passes+' passes · '+match.assists+' assists · '+match.steals+' steals · '+match.blocks+' blocks';result.replaceChildren(resultScore,detail)}if(mode==='full'){const award=document.createElement('div');award.className='fc-awards';award.setAttribute('aria-label','Match completed');award.textContent='★ ★ ★';$('cgOverlayText').append(award)}const p=$('cgOverlayActions');p.innerHTML='';option('cgAgain','Play again','',()=>start(physical,air),true,p);option('cgChooseAgain','Choose another court','',hub,false,p);option('cgFinishHome','Home','',()=>showPage('home'),false,p);prefer('cgAgain');if(physical){const round=mode==='full'?match:arcade,title=mode==='arcade'?(previousBest>0&&score>previousBest?'New high score':''):match.score>match.opponent?'You win!':match.score===match.opponent?'Tie game!':'Great game!';if(title)window.BallZVoice?.courtCue?.(mode,title,{round,valid:()=>visible&&physical&&state==='finish'&&(mode==='full'?match:arcade)===round})}}
 const directMenu=window.BallZDirectMenu;
 directMenu?.register('court',()=>{
  if(!visible||!ready)return null;
- return ['pause','finish'].includes(state)?{key:state+':'+mode,kind:state==='finish'?'results':'pause',items:directMenu.build(buttons())}:null;
+ return ['pause','finish'].includes(state)?{key:state+':'+mode+':'+$('cgOverlayTitle').textContent,kind:state==='finish'?'results':$('cgRestartNow')?.getClientRects().length?'confirm':'pause',items:directMenu.build(buttons()).map(x=>({...x,nativeConfirm:x.id==='cgQuit'}))}:null;
 });
-function action(a){if(!visible)return;if(menu()){if((a==='menu'||a==='back')&&directMenu?.cancel('court'))return;if(directMenu?.dispatch('court',a))return;if(a==='left'||a==='right'){directMenu?.cancelSelection?.('court');tone('move');select(focus+(a==='right'?1:-1),true)}else if(a==='select'){const b=buttons()[focus];if(b)directMenu?.select?.(b,undefined,'court')??b.click()}else if(a==='menu'||a==='back'){if(state==='pause')resume();else if(state==='hub')showPage('home');else hub()}return}
+function action(a){if(!visible)return;if(menu()){if((a==='menu'||a==='back')&&directMenu?.cancel('court'))return;if(directMenu?.dispatch('court',a))return;if(a==='left'||a==='right'){directMenu?.cancelSelection?.('court');tone('move');select(focus+(a==='right'?1:-1),true)}else if(a==='select'){const b=buttons()[focus];if(b)directMenu?.select?.(b,undefined,'court')??b.click()}else if(a==='menu'||a==='back'){if(state==='pause'){if($('cgRestartNow'))drawPause();else resume()}else if(state==='hub')showPage('home');else hub()}return}
  if(a==='menu'){pause();return}
  if(mode==='arcade'){if(!physical&&a==='select')arcadeShot();update();return}
  if(['pass','pass-red','pass-blue'].includes(a)&&!physical){doPass(a==='pass'?undefined:a.slice(5));update();return}

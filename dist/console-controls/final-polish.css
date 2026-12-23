@@ -1,0 +1,86 @@
+/* Final child-first visual pass. Gameplay state, physics, sensor ownership,
+   provenance and accessibility semantics remain with existing game code. */
+body[data-bz-direct-menu] #golfMenuOptions :is(#golfFull,#golfGameSound){display:none!important}
+#court-games[data-fc-input=ball] #cgSpinRead{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+#court-games #cgRestartNow::before{content:'↻'}
+#court-games #cgKeep::before{content:'▶'}
+#court-games #cgQuit:not([data-bz-direct-color])::before{content:'↻'}
+/* One large demonstration, with visual progress immediately underneath.
+   The arcade hoop occupies the center; the coach stays on the far left. */
+@media(min-width:900px) and (min-height:560px){
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching]{width:clamp(250px,23vw,374px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;justify-items:center;gap:8px}
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] #cgPrompt{grid-column:1;grid-row:1;text-align:center}
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] .bz-live-motion{grid-column:1;grid-row:2;width:100%;height:auto;max-height:clamp(130px,23vh,216px);aspect-ratio:8/5;object-fit:contain}
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] #cgProgress{grid-column:1;grid-row:3;justify-self:center}
+ #court-games[data-mode=arcade][data-state=play] #cgProgress i{width:42px;height:42px;font-size:21px}
+ #court-games[data-mode=full][data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching]{grid-template-columns:minmax(0,1fr) minmax(120px,43%)}
+ #court-games[data-mode=full][data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching] .bz-live-motion{max-height:190px}
+ #racing [data-state=race] .race-coach[data-bz-coaching]{grid-template-columns:minmax(0,1fr) minmax(120px,45%)}
+ #racing [data-state=race] .race-coach[data-bz-coaching] .bz-live-motion{max-height:145px}
+ #golfPlay .golf-coach-top[data-bz-coaching] .bz-live-motion{flex-basis:clamp(150px,19vw,260px);width:clamp(150px,19vw,260px);max-height:160px}
+}
+#bzWelcome .bz-guide-art[data-bz-coaching] > :not(.bz-live-motion){display:none!important}
+#bzWelcome .bz-guide-art[data-bz-coaching] .bz-live-motion{position:relative;inset:auto;transform:none;width:100%;max-height:100%;height:auto;object-fit:contain}
+#bzWelcome .bz-guide-art[data-bz-coaching]{width:100%;height:clamp(95px,19vh,165px);display:grid;place-items:center}
+#bzWelcome .bz-guide-step strong{font-size:clamp(19px,2.1vw,28px)}
+#bzWelcome .bz-guide-step small{font-size:clamp(15px,1.5vw,20px)}
+/* Game shelf and all-purpose console menu use the same large card treatment.
+   The parent's settings and engineering pages intentionally remain compact. */
+#bzConsole #bzPanel[data-panel=library]{width:min(1160px,94vw);padding:clamp(20px,3vw,44px);background:radial-gradient(ellipse at 50% 0%,#263746,#101c26 74%)}
+#bzConsole #bzPanel[data-panel=library] .bz-library-ready{gap:18px}
+#bzConsole #bzPanel[data-panel=library] .bz-tile{aspect-ratio:1.45;border-radius:20px}
+#bzConsole #bzPanel[data-panel=library] .bz-tile-name{font-size:clamp(25px,3.5vw,48px)}
+#bzConsole #bzPanel[data-panel=console]{width:min(1080px,94vw);padding:clamp(20px,3vw,44px)}
+#bzConsole #bzPanel[data-panel=console] #bzPanelBody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action{min-height:clamp(120px,22vh,205px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;padding:18px;margin:0;border-radius:21px;text-align:center;background:linear-gradient(150deg,#29475c,#13212d)}
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action::after{display:none}
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action::before{display:block;font-size:clamp(38px,5vw,72px);line-height:1;color:#ccf88c;content:'⚙';position:static;transform:none}
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action[data-console-icon=ball]::before{width:clamp(46px,6vw,72px);height:clamp(46px,6vw,72px);border-radius:50%;content:'';background:radial-gradient(circle at 27% 25%,#fff8,transparent 48%),linear-gradient(90deg,#e9536a 0 47%,#b9fa45 47% 54%,#407cef 54%);box-shadow:inset -4px -8px 14px #0006}
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action[data-console-icon=players]::before{content:'● ●';font-size:clamp(28px,4.5vw,60px);letter-spacing:-.15em;color:#9edcff}
+#bzConsole #bzPanel[data-panel=controller] .bz-main-ball .bz-pair-orb{width:64px;height:64px;flex-basis:64px}
+#bzConsole #bzPanel[data-panel=controller] .bz-main-ball{padding:20px;border-radius:20px}
+#bzConsole #bzPanel[data-panel=controller] .bz-ball-actions .bz-menu-action{min-height:78px;border-radius:17px;background:linear-gradient(150deg,#213644,#14232c)}
+/* Course choice is a number-first map, not a wall of names. */
+#bzGuidedSetup[data-step=hole] #bzGuideChoices .bz-guide-choice{gap:3px;min-height:clamp(60px,10.5vh,105px)}
+#bzGuidedSetup[data-step=hole] #bzGuideChoices .bz-guide-choice strong{font-size:clamp(24px,3.2vw,46px);line-height:1}
+#bzGuidedSetup[data-step=hole] #bzGuideChoices .bz-guide-choice small{font-size:clamp(11px,1.3vw,17px);line-height:1.1}
+#bzGuidedSetup[data-step=hole] #bzGuideChoices .bz-guide-choice.bz-guide-focus small{color:inherit}
+#bzGuidedSetup[data-step=course] .bz-guide-art{background:#304856}
+/* Match the selection stage to the selected track instead of showing the
+   inexpensive fallback polygons while panoramic textures decode. */
+:root #racing #raceStage[data-state=setup] .race-scrim{display:block!important;opacity:1!important;background:linear-gradient(180deg,#06142166,#08152332 30%,#091726b5 65%,#08121cf7),url(../racing/assets/course-coast.webp) center 40%/cover}
+:root #racing #raceStage[data-state=setup][data-course=alpine] .race-scrim{background-image:linear-gradient(180deg,#06142166,#08152332 30%,#091726b5 65%,#08121cf7),url(../racing/assets/course-alpine.webp)}
+:root #racing #raceStage[data-state=setup][data-course=metro] .race-scrim{background-image:linear-gradient(180deg,#06142166,#08152332 30%,#091726b5 65%,#08121cf7),url(../racing/assets/course-metro.webp)}
+#racing #raceStage[data-state=setup] .race-lobby-main{margin-bottom:clamp(10px,2vh,25px)}
+/* Price This: one studio backdrop, product spotlight and a readable result.
+   Real retailer photography and its attribution remain visible. */
+body.price-route:has(#pricePlay:not([hidden])) #price{background:radial-gradient(ellipse at 35% 22%,#36566a 0%,#152840 45%,#0a1426 85%)}
+body.price-route:has(#pricePlay:not([hidden])) #price #priceRoundBody{background:transparent}
+body.price-route:has(#pricePlay:not([hidden])) #price #priceRoundBody .price-product{background:linear-gradient(155deg,#314861,#172d42 76%);border:1px solid #dac28583;border-radius:24px;box-shadow:0 12px 32px #03081266}
+body.price-route:has(#pricePlay:not([hidden])) #price .price-object{background:radial-gradient(ellipse at 50% 38%,#fffef8,#eee9df 88%)}
+body.price-route:has(#pricePlay:not([hidden])) #price .price-object.photo-loading{background:radial-gradient(ellipse at 50% 38%,#dce7ec,#98aab6)}
+body.price-route:has(#pricePlay:not([hidden])) #price #priceQuestion{font-size:clamp(27px,3.2vw,48px);font-weight:900;letter-spacing:-.035em;color:#fff9e8}
+body.price-route:has(#pricePlay:not([hidden])) #price #priceResult{background:radial-gradient(ellipse at 50% 8%,#446778,#16283e 75%);border:2px solid #d8b778;border-radius:24px}
+body.price-route:has(#pricePlay:not([hidden])) #price #priceResultSummary{font-size:clamp(17px,1.7vw,26px);line-height:1.22;font-weight:750;color:#f4fbff}
+body.price-route:has(#pricePlay:not([hidden])) #price #priceAnswer{font-size:clamp(48px,7vw,100px);color:#ffe5a4;text-shadow:0 4px 22px #ffda7459}
+body.price-physical #price :is(#priceMute,#priceTV){display:none!important}
+/* Fit Trivia's existing lobby as a single screen in living-room aspect ratios.
+   Allow ordinary vertical flow on compact screens and when browser zoomed in. */
+@media(min-width:850px) and (min-height:560px){
+ html:is([data-ballz-route=trivia],[data-ballz-route=trivia-duel]) body:has(#triviaLobby:not([hidden]))>#app,
+ html:is([data-ballz-route=trivia],[data-ballz-route=trivia-duel]) body:has(#triviaLobby:not([hidden]))>main{min-height:0}
+ html:is([data-ballz-route=trivia],[data-ballz-route=trivia-duel]) body:has(#triviaLobby:not([hidden])) #trivia{position:fixed;inset:0;z-index:81;max-width:none;width:100%;height:100dvh;display:flex;flex-direction:column;padding:clamp(20px,3vw,46px);background:linear-gradient(90deg,#0d172283,#091724e8),url(../console-shell/art/trivia.webp) center/cover;overflow:auto}
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-header{width:100%;max-width:1200px;margin:0 auto 14px}
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby{width:100%;max-width:1200px;flex:1;min-height:0;align-items:center;gap:clamp(16px,3vw,38px)}
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art{min-height:0;height:min(64vh,550px)}
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-setup{gap:clamp(8px,1.25vh,14px);padding:clamp(15px,2.6vw,35px);max-height:100%;overflow:auto}
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-modes button{min-height:clamp(75px,14vh,125px)}
+}
+@media(max-width:600px){
+ #bzConsole #bzPanel[data-panel=console] #bzPanelBody{grid-template-columns:1fr}
+ #bzConsole #bzPanel[data-panel=console] .bz-menu-action{min-height:84px;flex-direction:row}
+ #bzConsole #bzPanel[data-panel=library] .bz-tile-name{font-size:22px}
+}
+/* Do not briefly flash unassigned pointer-only utility buttons in a ball pause. */
+#golfPlay[data-physical=true] #golfMenuOptions :is(#golfFull,#golfGameSound){display:none!important}
+body.price-route:has(#pricePlay:not([hidden])) #price{background:radial-gradient(ellipse at 35% 18%,#36566a82,transparent 52%),linear-gradient(90deg,#071424db,#101f35eb),url(../console-shell/art/price-this.webp) center/cover}

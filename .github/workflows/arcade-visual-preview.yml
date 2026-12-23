@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'dist/court-games/arcade-scene.js'
+      - 'dist/court-games/game.js'
+      - 'dist/console-controls/final-polish.css'
       - 'dist/court-games/shootout-hall.webp'
       - 'dist/console-controls/arcade-shootout.css'
       - 'tests/arcade-visual-preview.cjs'

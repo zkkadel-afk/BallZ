@@ -282,7 +282,7 @@ console.log('Coral Coast finale: quiet soundtrack and acceleration, mute, pause,
  h.tick(60);assert.equal(h.api.state,'results');assert(h.get('raceDialogInner').querySelector('.race-replay-tip'));assert(h.get('raceDialogInner').querySelector('.race-medal-burst'));assert.equal(h.get('raceDialogInner').querySelectorAll('button[data-choice]').length,3);
  h.api.leave();h.api.enter();h.event('right');h.event('select');h.tick(4);
  assert.equal(h.sim().track.id,'alpine');assert.equal(h.get('raceStage').dataset.coastHud,'false');assert(h.get('raceFieldMarkers').hidden);assert(h.get('raceStartLights').hidden);
- h.event('back');assert.equal(h.get('raceDialogInner').querySelectorAll('button[data-choice]').length,4,'Alpine pause unchanged');
+ h.event('back');assert.equal(h.get('raceDialogInner').querySelectorAll('button[data-choice]').length,3,'Alpine pause uses the same three actions');assert(h.get('raceDialogInner').textContent.includes('Home'));
 }
 {
  for(const oldSetting of ['false','true']){
