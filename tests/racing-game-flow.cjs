@@ -120,7 +120,7 @@ console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, 
  h.motionReady();h.motionSteer(-.6);h.tick(.3);h.motionFault('stale');h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');
  h.motionReady();h.motionSteer(-.6);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
  h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Center the ball');
- h.motionSteer(0);h.tick(.55);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
+ h.motionSteer(0);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Tilt forward');h.motionThrottle(.55);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Tilt back');h.motionThrottle(-.25);h.tick(.55);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
 }
 {
  const h=harness({paired:true});h.api.enter();h.get('raceHelp').click();h.event('select');h.phase(false);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
@@ -182,7 +182,7 @@ console.log('Racing actual menu action dispatch: course browsing, red restart co
 
 {
  const h=harness({paired:true,direct:true});h.api.enter();h.event('select');h.tick(.5);h.event('select');
- assert.equal(h.get('raceDialogTitle').textContent,'Get ready');
+ assert.equal(h.get('raceDialogTitle').textContent,'Your ball is your steering wheel!');
  assert.equal(h.get('raceInstruction').textContent,'Tilt to steer');
  h.tick(.1);assert.equal(h.get('raceAlignBall').attrs['aria-label'],'Live Ball2 orientation');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');
@@ -245,12 +245,12 @@ console.log('World Tour: three tracks, progression and Aurora championship liver
  h.api.startDemo();h.tick(4);assert.equal(h.api.state,'race');const song=h.music();
  assert(song&&!song.paused&&song.src.includes('turbo-tags.mp3'));assert(song.volume<=.07);
  const r=h.sim();r.progress=r.track.length-130;r.rivals[0].progress=r.progress+8;r.rivals[1].progress=r.progress-75;r.rivals[2].progress=r.progress-80;
- h.tick(.5);assert(h.get('raceRemaining').textContent.includes('Comet'));assert(song.volume>.065&&song.volume<=.11);assert(song.playbackRate>1&&song.playbackRate<=1.075);
+ h.tick(.5);assert(!h.get('raceRemaining')&&!h.get('raceFieldLegend'));assert(song.volume>.065&&song.volume<=.11);assert(song.playbackRate>1&&song.playbackRate<=1.075);
  h.mute(true);assert(song.paused);h.mute(false);assert(!song.paused);
  h.event('back');assert(song.paused);h.event('select');h.tick(3);assert(!song.paused);
  h.hide(true);assert(song.paused);h.hide(false);h.event('select');h.tick(3);
  h.tick(10);assert.equal(h.api.state,'results');assert(song.paused);
- assert(/ahead of|behind|Photo finish/.test(h.get('raceDialogInner').textContent),'actual finish margin');
+ assert(/ahead|behind|Photo finish/.test(h.get('raceDialogInner').textContent),'actual finish margin');
  h.api.leave();assert(song.paused);
 }
 {
@@ -263,11 +263,11 @@ console.log('Coral Coast finale: quiet soundtrack and acceleration, mute, pause,
  assert.equal(h.api.state,'countdown');assert.equal(h.get('raceStartLights').dataset.count,'3');assert(!h.get('raceIntroRivals').hidden);assert(h.lastFrame().reveal>0);
  assert.equal(h.get('raceSpeed').textContent,'0');h.tick(1);assert.equal(h.get('raceStartLights').dataset.count,'2');assert(h.lastFrame().reveal<.4);
  h.tick(1);assert.equal(h.get('raceStartLights').dataset.count,'1');assert.equal(h.lastFrame().reveal,0);
- h.tick(1);assert.equal(h.api.state,'race','intro fits existing countdown');assert(!h.get('raceFieldMarkers').hidden);assert(!h.get('raceFieldLegend').hidden);
+ h.tick(1);assert.equal(h.api.state,'race','intro fits existing countdown');assert(!h.get('raceFieldMarkers').hidden);assert(!h.get('raceFieldLegend'));
  const r=h.sim();r.progress=500;r.rivals[0].progress=700;r.rivals[1].progress=350;r.rivals[2].progress=800;h.tick(.05);
- const left=id=>parseFloat(h.get(id).style.left);
- assert(left('raceMarker1')<left('raceMarkerYou')&&left('raceMarker0')>left('raceMarkerYou')&&left('raceMarker2')>left('raceMarker0'));
- assert(h.get('raceProgress').parentElement.attrs['aria-valuetext'].includes('Comet'));
+ const y=id=>Number(h.get(id).attrs.cy);
+ assert(y('raceMarker1')>y('raceMarkerYou')&&y('raceMarker0')<y('raceMarkerYou')&&y('raceMarker2')<y('raceMarker0'));
+ assert(h.get('raceMapRoad').attrs.points.split(' ').length===65);assert(!h.get('raceRemaining'));
  const assertCleanHud=()=>{
   assert.equal(h.get('raceStage').dataset.coastHud,'true');assert(!h.get('raceCoach').hidden,'keeps the color-coded steering guide');
   for(const id of ['raceGear','raceSection','raceCornerScore','raceDriver','racePower'])assert(h.get(id).hidden,id+' is not competing with live guidance');
@@ -281,7 +281,7 @@ console.log('Coral Coast finale: quiet soundtrack and acceleration, mute, pause,
  assert.equal(h.lastFrame().boostStyle,'star');assert.equal(h.get('raceToast').dataset.boostStyle,'star');
  h.tick(60);assert.equal(h.api.state,'results');assert(h.get('raceDialogInner').querySelector('.race-replay-tip'));assert(h.get('raceDialogInner').querySelector('.race-medal-burst'));assert.equal(h.get('raceDialogInner').querySelectorAll('button[data-choice]').length,3);
  h.api.leave();h.api.enter();h.event('right');h.event('select');h.tick(4);
- assert.equal(h.sim().track.id,'alpine');assert.equal(h.get('raceStage').dataset.coastHud,'false');assert(h.get('raceFieldMarkers').hidden);assert(h.get('raceStartLights').hidden);
+ assert.equal(h.sim().track.id,'alpine');assert.equal(h.get('raceStage').dataset.coastHud,'false');assert(!h.get('raceFieldMarkers').hidden);assert(h.get('raceStartLights').hidden);
  h.event('back');assert.equal(h.get('raceDialogInner').querySelectorAll('button[data-choice]').length,3,'Alpine pause uses the same three actions');assert(h.get('raceDialogInner').textContent.includes('Home'));
 }
 {
@@ -350,7 +350,8 @@ console.log('Actual Racing + actual controller: brief signal hold freezes race, 
  const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);
  assert.equal(h.api.state,'race');
  assert(!h.get('raceCoach').hidden);assert(h.get('raceCoachDistance').textContent.includes('NEXT STAR'));
- h.motionThrottle(1);h.tick(65);assert.equal(h.api.state,'results');
+ for(let k=0;k<4200&&h.api.state==='race';k++){const r=h.sim(),b=r.nextBrake,g=r.nextMarker,curve=r.track.curve(r.progress+24),target=g&&g.distance-r.progress<100?g.lane:curve*.5;h.motionThrottle(b&&b.distance-r.progress<30?-.30:1);h.motionSteer(Math.max(-1,Math.min(1,(target-r.lane)*1.8+curve*.17-r.lateral*.40)));h.tick(1/60)}
+ assert.equal(h.api.state,'results');assert.equal(h.sim().position,1,'a skillful driver still earns the winning narration');
  assert.deepEqual(h.spoken.filter(e=>e.state==='race').map(e=>e.words),['Game on']);
  assert(h.spoken.some(e=>e.state==='align'&&/steady/i.test(e.words)));
  assert(h.spoken.some(e=>e.state==='results'&&/driving|win|race/i.test(e.words)));

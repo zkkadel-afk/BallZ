@@ -91,17 +91,16 @@ root.innerHTML=`
    <div class="race-instructions">
     <strong id="raceInstruction">Turn Ball2 to steer</strong><span id="raceHint">Drive through green gates.</span>
     <div id="raceCoach" class="race-coach" hidden><span id="raceCoachDistance">NEXT STAR</span><strong id="raceCoachPrompt">Hold this line</strong><div class="race-lane-guide" aria-hidden="true"><i id="raceGateZone"></i><i id="raceCarMarker"></i></div></div>
-    <div class="race-progress" role="progressbar" aria-label="Race progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="raceProgress"></i><div id="raceFieldMarkers" class="race-field-markers" aria-hidden="true" hidden><b id="raceMarkerYou" class="marker-you"></b><b id="raceMarker0" class="marker-comet"></b><b id="raceMarker1" class="marker-echo"></b><b id="raceMarker2" class="marker-bolt"></b></div></div>
-    <div id="raceFieldLegend" class="race-field-legend" hidden><b class="marker-you">You</b><b class="marker-comet">Comet</b><b class="marker-echo">Echo</b><b class="marker-bolt">Bolt</b></div>
-    <span id="raceRemaining">Finish ahead</span>
+
    </div>
    <div class="race-hud-actions">
     <div class="race-live-guide race-physical" aria-label="Your live Ball2"><canvas id="raceHudBall" width="100" height="100"></canvas><div class="race-steer-track"><i id="raceSteerIndicator"></i></div><small>YOUR BALL</small></div>
     <button type="button" class="race-quiet race-pause-button" id="racePause"><span>Ⅱ</span> Pause<span class="race-physical" id="racePauseHint"> · Tap blue twice</span><span class="race-demo"> · Esc</span></button>
+    <div class="race-minimap" id="raceMap" role="img" aria-label="Track map"><svg viewBox="0 0 120 150" aria-hidden="true"><polyline id="raceMapEdge" fill="none" stroke="#7899ae" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline><polyline id="raceMapRoad" fill="none" stroke="#24384b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></polyline><g id="raceFieldMarkers"><rect id="raceMapFinish" width="12" height="6" rx="2" fill="#fff"></rect><circle id="raceMarker0" r="4" fill="#fa8b51"></circle><circle id="raceMarker1" r="4" fill="#67c9fa"></circle><circle id="raceMarker2" r="4" fill="#b8a1ff"></circle><circle id="raceMarkerYou" r="6" fill="#ccfa53" stroke="#f7ffd9" stroke-width="2"></circle></g></svg></div>
    </div>
   </div>
   <div class="race-hud-bottom">
-   <div class="race-speed"><strong id="raceSpeed">0</strong><span>km/h</span><span id="raceGear" hidden></span><i id="raceBoostTrack"><i id="raceBoost"></i></i><small id="raceBoostLabel">AUTO THROTTLE</small><div id="racePower" class="race-power" hidden><span id="racePowerLabel"></span><i><i id="racePowerFill"></i></i></div></div>
+   <div class="race-speed"><div class="race-speed-dial" aria-hidden="true"><i id="raceSpeedNeedle"></i></div><strong id="raceSpeed">0</strong><span>km/h</span><span id="raceGear" hidden></span><i id="raceBoostTrack"><i id="raceBoost"></i></i><small id="raceBoostLabel">AUTO THROTTLE</small><div id="racePower" class="race-power" hidden><span id="racePowerLabel"></span><i><i id="racePowerFill"></i></i></div></div>
    <div class="race-corner-score" id="raceCornerScore" hidden><span>CLEAN CORNERS</span><strong id="raceCornerHits">0 / 6</strong></div><div class="race-star-score"><span aria-hidden="true">✦</span><strong id="raceStars">0</strong><small id="raceStarMax">/ 5</small></div>
   </div>
   <div class="race-touch race-demo" id="raceTouch"><button aria-label="Steer left" type="button" data-steer="-1">‹</button><button aria-label="Steer right" type="button" data-steer="1">›</button></div>
@@ -113,7 +112,7 @@ root.innerHTML=`
    <div class="race-dialog-inner" id="raceDialogInner"></div>
   </div>
  </div>
- <div class="race-countdown" role="status" id="raceCountdown" hidden><div class="race-start-lights" id="raceStartLights" data-count="3" aria-hidden="true" hidden><i></i><i></i><i></i></div><span id="raceCountText">3</span><small id="raceCountHint">Ready?</small><div id="raceIntroRivals" class="race-intro-rivals" hidden><div class="marker-comet"><b>Comet</b><em>Boost seeker</em></div><div class="marker-echo"><b>Echo</b><em>Careful cornering</em></div><div class="marker-bolt"><b>Bolt</b><em>Fast finisher</em></div></div></div>
+ <div class="race-countdown" role="status" id="raceCountdown" hidden><div class="race-start-lights" id="raceStartLights" data-count="3" aria-hidden="true" hidden><i></i><i></i><i></i></div><span id="raceCountText">3</span><small id="raceCountHint">Ready?</small><div id="raceIntroRivals" class="race-intro-rivals" hidden><div class="marker-comet"></div><div class="marker-echo"></div><div class="marker-bolt"></div></div></div>
 </div>`;
 const stage=$('raceStage'), lobby=$('racingLobby'), hud=$('raceHUD'), overlay=$('raceOverlay'), choices=$('raceChoices'), dialog=$('raceDialogInner'), canvas=$('raceCanvas');
 function setText(id,txt){const n=$(id);if(n&&n.textContent!==String(txt))n.textContent=String(txt)}
@@ -369,19 +368,19 @@ function help(){
   const visual=doc.createElement('div');visual.className='race-help-icon';visual.setAttribute('aria-hidden','true');visual.innerHTML=art;
   const a=doc.createElement('strong'),b=doc.createElement('span');a.textContent=title;b.textContent=detail;cell.append(visual,a,b);info.append(cell);
  }
- panel.before(info);button(panel,'Practice steering','',startPractice,{primary:true});button(panel,'Back to setup','',()=>{hideDialog();focusChoice(choiceIndex)});focusChoice(0);
+ panel.before(info);button(panel,'Practice driving','',startPractice,{primary:true});button(panel,'Back to setup','',()=>{hideDialog();focusChoice(choiceIndex)});focusChoice(0);
 }
 function practicePrompt(){
  if(practice?.physical)practiceRead?.reset();
  if(!practice)return;
  const step=practice.step,physical=practice.physical;
- setText('racePracticePrompt',!practice.settled?'Hold still':step===0?'Turn left':step===1?'Turn right':'Center the ball');
- setText('racePracticeDetail',!practice.settled?'Both hands on the ball.':physical?'':
+ setText('racePracticePrompt',!practice.settled?'Hold still':step===0?'Turn left':step===1?'Turn right':step===2?'Center the ball':step===3?'Tilt forward':'Tilt back');
+ setText('racePracticeDetail',!practice.settled?'Both hands on the ball.':physical?(step===3?'Speed up':step===4?'Slow down':''):
    (step===0?'Hold the left arrow.':step===1?'Hold the right arrow.':'Release the arrows.'));
  const p=$('racePracticeSteps');if(p)p.dataset.step=String(step);
  if(practice.settled&&physical){
   const shown=practice;window.BallZVoice?.discard?.('racing');
-  if(!shown.spoken.has(step)&&speak(step===0?'Turn left.':step===1?'Turn right.':'Hold your ball level.',false,()=>practice===shown&&shown.settled&&shown.step===step))shown.spoken.add(step);
+  if(step<3&&!shown.spoken.has(step)&&speak(step===0?'Turn left.':step===1?'Turn right.':'Hold your ball level.',false,()=>practice===shown&&shown.settled&&shown.step===step))shown.spoken.add(step);
  }
 }
 function previousPractice(){
@@ -390,12 +389,12 @@ function previousPractice(){
 }
 function startPractice(){
  if(!sceneInit())return;
- hideDialog();keyboard.clear();touch=0;steer=0;sim=null;
+ hideDialog();keyboard.clear();touch=0;steer=0;throttle=0;sim=null;
  practice={physical:ready,settled:!ready,step:0,held:0,lane:0,spoken:new Set()};
  setState('practice');scene?.setPreview?.(false);
- const panel=openDialog('Steering practice',null,{kind:'practice',menu:false});
+ const panel=openDialog('Practice driving',null,{kind:'practice',menu:false});
  const guide=doc.createElement('div');guide.className='race-practice-guide';
- guide.innerHTML='<div id="racePracticeSteps" class="race-practice-steps" data-step="0"><span>Left</span><span>Right</span><span>Center</span></div><strong id="racePracticePrompt" aria-live="polite">Hold Ball2 steady</strong><p id="racePracticeDetail"></p><canvas id="raceAlignBall" width="180" height="180" aria-label="Your steering ball"></canvas><div class="race-practice-meter" aria-hidden="true"><i id="racePracticeNeedle"></i></div><div class="race-align-progress"><i id="racePracticeProgress"></i></div>';
+ guide.innerHTML='<div id="racePracticeSteps" class="race-practice-steps" data-step="0"><span>Left</span><span>Right</span><span>Center</span>'+ (practice.physical?'<span>Faster</span><span>Brake</span>':'') +'</div><strong id="racePracticePrompt" aria-live="polite">Hold Ball2 steady</strong><p id="racePracticeDetail"></p><canvas id="raceAlignBall" width="180" height="180" aria-label="Your steering ball"></canvas><div class="race-practice-meter" aria-hidden="true"><i id="racePracticeNeedle"></i></div><div class="race-align-progress"><i id="racePracticeProgress"></i></div>';
  panel.before(guide);
  if(!practice.physical){
   for(const [title,direction] of [['Hold left',-1],['Hold right',1]]){
@@ -414,15 +413,16 @@ function practiceFrame(dt){
  const p=practice;if(!p)return;
  if(!p.physical)steer=keyboardSteer();
  p.lane=clamp(p.lane+(steer*1.5-p.lane*.9)*dt,-.88,.88);
- const needle=$('racePracticeNeedle');if(needle)needle.style.left=(50+steer*45)+'%';
+ const needle=$('racePracticeNeedle');if(needle)needle.style.left=(50+(p.step>=3?throttle:steer)*45)+'%';
  if(!p.physical)ballCanvas($('raceAlignBall'),[Math.cos(steer*.64),-Math.sin(steer*.64),0]);
  const readyNow=p.settled&&(!p.physical||controls?.snapshot?.().state==='ready');
- const match=readyNow&&(!p.physical||!practiceRead||practiceRead.ready())&&(p.step===0?steer<-.25:p.step===1?steer>.25:Math.abs(steer)<.10);
+ const match=readyNow&&(!p.physical||!practiceRead||practiceRead.ready())&&(p.step===0?steer<-.25:p.step===1?steer>.25:p.step===2?Math.abs(steer)<.10:p.step===3?throttle>.30:throttle<-.15);
  p.held=match?p.held+dt:0;
  $('racePracticeProgress').style.width=Math.min(100,p.held/.45*100)+'%';
  if(p.held>=.45){
   cue('star');p.held=0;p.step++;
-  if(p.step>=3){
+  if(p.step>=(p.physical?5:3)){
+   if(p.physical)write('ballz-race-driving-practice-v1',true);
    showSetup('track');const panel=openDialog('You’re ready to race!',null,{kind:'help'});
    button(panel,'Pick a track','',()=>{hideDialog();focusChoice(0)},{primary:true});focusChoice(0);return;
   }
@@ -448,12 +448,13 @@ const gripRead=window.BallZInstructionGate?.create({readMs:2500}),practiceRead=w
 let gripReading=false;
 function align(resume){
  hideDialog();setState('align');resumeRace=!!resume;screenStatus='';alignReadyAt=0;
- openDialog('Get ready',null,{kind:'align',menu:false});
+ openDialog('Your ball is your steering wheel!',null,{kind:'align',menu:false});
  const figure=doc.createElement('div');figure.className='race-align-figure';
- figure.innerHTML=`<div class="race-align-orb"><div class="race-grip-label">Your ball <small class="race-align-live" hidden>Live</small></div><canvas id="raceAlignBall" width="220" height="220" aria-label="Ball2 grip illustration"></canvas></div><b class="race-grip-arrow" aria-hidden="true">→</b><div class="race-align-orb race-grip-target"><div class="race-grip-label">Hold like this</div><canvas id="raceGripTarget" width="220" height="220" aria-label="Red side toward you with the green groove upright"></canvas></div>`;
+ figure.innerHTML=`<div class="race-align-orb"><div class="race-grip-label">Your ball <small class="race-align-live" hidden>Live</small></div><canvas id="raceAlignBall" width="220" height="220" aria-label="Ball2 grip illustration"></canvas></div><b class="race-grip-arrow" aria-hidden="true">→</b><div class="race-align-orb race-grip-target"><div class="race-grip-label">Red toward you</div><canvas id="raceGripTarget" width="220" height="220" aria-label="Red side toward you with the green groove upright"></canvas><svg class="race-grip-hands" viewBox="0 0 240 180" aria-hidden="true"><g><path d="M18 118 L7 149 L34 161 L49 132 Z" fill="#487b9c" stroke="#23465e" stroke-width="3"/><path d="M25 128 Q19 118 26 108 L44 90 Q52 85 58 91 Q61 97 55 103 L49 109 L62 99 Q70 95 74 101 Q77 107 69 114 L63 119 Q72 115 74 123 Q74 129 67 134 Q47 150 33 141 Z" fill="#efbd94" stroke="#a86d4b" stroke-width="3" stroke-linejoin="round"/></g><g transform="translate(240 0) scale(-1 1)"><path d="M18 118 L7 149 L34 161 L49 132 Z" fill="#487b9c" stroke="#23465e" stroke-width="3"/><path d="M25 128 Q19 118 26 108 L44 90 Q52 85 58 91 Q61 97 55 103 L49 109 L62 99 Q70 95 74 101 Q77 107 69 114 L63 119 Q72 115 74 123 Q74 129 67 134 Q47 150 33 141 Z" fill="#efbd94" stroke="#a86d4b" stroke-width="3" stroke-linejoin="round"/></g></svg><small>Both hands · green stripe upright</small></div>`;
  const status=doc.createElement('div');status.className='race-align-meter';status.innerHTML='<div class="race-align-progress"><i id="raceAlignProgress"></i></div><p id="raceAlignStatus" role="status">Hold still.</p>';
- const panel=dialog.querySelector('.race-dialog-actions');panel.before(figure,status);ballCanvas($('raceAlignBall'),[.42,0,-.9075]);ballCanvas($('raceGripTarget'),[Math.sqrt(3)/2,0,-.5],true);
+ const panel=dialog.querySelector('.race-dialog-actions');const driving=doc.createElement('div');driving.className='race-driving-guide';driving.innerHTML='<div><b>↶</b><strong>Turn left</strong></div><div><b>↷</b><strong>Turn right</strong></div><div><b>↑</b><strong>Tilt forward</strong><small>Speed up</small></div><div><b>↓</b><strong>Tilt back</strong><small>Slow down</small></div>';panel.before(figure,driving,status);ballCanvas($('raceAlignBall'),[.42,0,-.9075]);ballCanvas($('raceGripTarget'),[Math.sqrt(3)/2,0,-.5],true);
  const back=doc.createElement('button');back.type='button';back.className='race-quiet';back.textContent='Cancel · Esc';back.onclick=()=>pause('Ready when you are.',false,'alignment-cancel');panel.append(back);
+ if(!resume&&!read('ballz-race-driving-practice-v1',false)){const lesson=doc.createElement('button');lesson.type='button';lesson.className='race-quiet';lesson.textContent='Practice driving';lesson.onclick=startPractice;panel.append(lesson)}
  setText('raceInstruction','Tilt to steer');setText('raceHint','Tilt to steer · Forward faster · Back to reverse');
  if(!resume&&ready&&!gripTaught&&speak('Keep Ball2 steady in your hands.'))gripTaught=true;
  if(!ready){pause('Ball2 disconnected.',true,'connection');return}
@@ -557,33 +558,34 @@ const ordinal=n=>[,'st','nd','rd'][n]||'th';
 const styleValue=(n,k,v)=>{if(n.style[k]!==v)n.style[k]=v};
 const dataValue=(n,k,v)=>{v=String(v);if(n.dataset[k]!==v)n.dataset[k]=v};
 const percent=v=>Math.round(v*10)/10+'%';
-function closestRival(r){
- const rivals=r?.rivals||[];
- return rivals.reduce((best,o)=>!best||Math.abs(o.progress-r.progress)<Math.abs(best.progress-r.progress)?o:best,null);
-}
 function finishMargin(r){
  if(!r?.flagship||!r.done)return '';
  if(r.position===1){
   const other=[...r.rivals].sort((a,b)=>b.progress-a.progress)[0];
   if(!other)return '';
   const gap=Math.max(0,r.track.length-other.progress);
-  return gap<1?'Photo finish · '+other.name+' right behind you':'Finished '+Math.round(gap)+' m ahead of '+other.name;
+  return gap<1?'Photo finish!':'Finished '+Math.round(gap)+' m ahead';
  }
  const other=r.rivals.filter(o=>o.finished!==null&&o.finished<r.time).sort((a,b)=>b.finished-a.finished)[0];
  if(!other)return '';
  const gap=r.time-other.finished;
- return (gap<.5?'Photo finish · ':'')+gap.toFixed(2)+'s behind '+other.name;
+ return (gap<.5?'Photo finish · ':'')+gap.toFixed(2)+'s behind';
 }
+let mapTrack=null,mapPoints=[];
 function paintField(){
- const shown=!!sim.flagship;
- $('raceFieldMarkers').hidden=!shown;$('raceFieldLegend').hidden=!shown;
- if(!shown){const bar=$('raceProgress').parentElement;if(bar.dataset.field){bar.dataset.field='';bar.removeAttribute?.('aria-valuetext');}return;}
- const length=sim.track.length;
- const marker=(id,p)=>styleValue($(id),'left',percent(clamp(p/length*100,0,100)));
+ const track=sim.track, length=track.length;
+ if(mapTrack!==track){
+  mapTrack=track;let x=0;
+  const raw=Array.from({length:65},(_,i)=>{const t=i/64;x+=track.curve(t*length);return [x,t]});
+  const min=Math.min(...raw.map(p=>p[0])),max=Math.max(...raw.map(p=>p[0])),span=Math.max(1,max-min);
+  mapPoints=raw.map(([x,t])=>[18+84*(x-min)/span,134-118*t]);
+  const points=mapPoints.map(p=>p.join(',')).join(' ');
+  for(const id of ['raceMapEdge','raceMapRoad'])$(id).setAttribute('points',points);
+  const end=mapPoints.at(-1);$('raceMapFinish').setAttribute('x',end[0]-6);$('raceMapFinish').setAttribute('y',end[1]-3);
+ }
+ const marker=(id,p)=>{const t=clamp(p/length,0,1)*64,i=Math.min(63,Math.floor(t)),a=mapPoints[i],b=mapPoints[i+1],f=t-i,n=$(id);n.setAttribute('cx',a[0]+(b[0]-a[0])*f);n.setAttribute('cy',a[1]+(b[1]-a[1])*f)};
  marker('raceMarkerYou',sim.progress);
- for(const rival of sim.rivals)if($('raceMarker'+rival.id))marker('raceMarker'+rival.id,rival.progress);
- const desc='You '+Math.round(sim.progress/length*100)+'%; '+sim.rivals.map(r=>r.name+' '+Math.round(clamp(r.progress/length,0,1)*100)+'%').join('; ');
- const bar=$('raceProgress').parentElement;if(bar.dataset.field!==desc){bar.dataset.field=desc;bar.setAttribute('aria-valuetext',desc)}
+ for(const rival of sim.rivals)marker('raceMarker'+rival.id,rival.progress);
 }
 function paintHud(){
  if(!sim)return;
@@ -595,23 +597,26 @@ function paintHud(){
  $('raceSection').hidden=true; $('raceCornerScore').hidden=!cornerGoal; $('raceGear').hidden=true;
  if(coast&&cornerGoal)setText('raceCornerHits',Math.min(sim.cornerHits,cornerGoal)+' / '+cornerGoal);
  stage.dataset.flagship=String(coast);
- if(ghost){const g=Physics.ghostAt(ghost,sim.time);$('raceGhostDelta').hidden=!g||(coast&&!(state==='race'&&sim.remaining<=230));if(g){const d=Math.round(sim.progress-g.progress);setText('raceGhostDelta',Math.abs(d)<2?'PB · EVEN':'PB · '+Math.abs(d)+' m '+(d>0?'AHEAD':'BEHIND'));$('raceGhostDelta').dataset.ahead=String(d>=0)}}else $('raceGhostDelta').hidden=true;setText('raceSpeed',sim.flagship&&state==='countdown'&&sim.time===0?0:Math.round(Math.abs(sim.speed)*3.6));setText('raceStars',sim.stars);const finale=sim.flagship&&state==='race'&&sim.remaining<=230;
+ if(ghost){const g=Physics.ghostAt(ghost,sim.time);$('raceGhostDelta').hidden=!g||(coast&&!(state==='race'&&sim.remaining<=230));if(g){const d=Math.round(sim.progress-g.progress);setText('raceGhostDelta',Math.abs(d)<2?'PB · EVEN':d>0?'PB · AHEAD':'PB · BEHIND');$('raceGhostDelta').dataset.ahead=String(d>=0)}}else $('raceGhostDelta').hidden=true;setText('raceSpeed',sim.flagship&&state==='countdown'&&sim.time===0?0:Math.round(Math.abs(sim.speed)*3.6));setText('raceStars',sim.stars);const finale=sim.flagship&&state==='race'&&sim.remaining<=230;
  dataValue(stage,'finale',finale);
- const rival=finale?closestRival(sim):null, gap=rival?Math.round(rival.progress-sim.progress):0;
- const battle=rival&&Math.abs(gap)<=45&&rival.finished===null?(Math.abs(gap)<2?rival.name+' neck & neck':rival.name+' '+Math.abs(gap)+' m '+(gap>0?'ahead':'behind')):'';
- setText('raceRemaining',Math.round(sim.remaining)+' m to finish'+(battle?' · '+battle:finale?' · FINAL STRETCH':''));
  paintField();
- const progress=clamp(sim.progress/sim.track.length*100,0,100),fill=$('raceProgress');styleValue(fill,'width',percent(progress));const whole=String(Math.round(progress));if(fill.dataset.value!==whole){fill.dataset.value=whole;fill.parentElement.setAttribute('aria-valuenow',whole)}
+ const speed=sim.flagship&&state==='countdown'&&sim.time===0?0:Math.abs(sim.speed)*3.6;
+ styleValue($('raceSpeedNeedle'),'transform','rotate('+(-130+260*clamp(speed/200,0,1))+'deg)');
+ dataValue($('raceSpeedNeedle').parentElement,'braking',config.physical&&throttle<-.05);
  const charge=Math.max(sim.draft||0,sim.flow||0);
  const hasCharge=sim.kart&&state==='race'&&charge>=.08&&sim.boost<=.05;
  const charging=coast&&hasCharge&&sim.boost<=.01&&!(config.physical&&(sim.reverseIntent||throttle<-.05));
- const normalLabel=config.physical?(sim.reverseIntent?(sim.speed>.2?'BRAKE':'REVERSE'):throttle<-.05?'BRAKE':sim.boost>.01?'BOOST':throttle>.95?'FULL SPEED':'GO'):(sim.boost>.01?'BOOST':'AUTO THROTTLE');
+ const normalLabel=config.physical?(sim.reverseIntent?(sim.speed>.2?'BRAKE':'REVERSE'):throttle<-.05?'BRAKE':sim.boost>.01?'BOOST':throttle>.05?'SPEEDING UP':'CRUISE'):(sim.boost>.01?'BOOST':'AUTO THROTTLE');
  styleValue($('raceBoost'),'width',percent((charging?charge:sim.boost)*100));
  setText('raceBoostLabel',charging?(sim.draft>=sim.flow?'BOOST CHARGING':'TURN BOOST CHARGING'):normalLabel);dataValue(stage,'boost',sim.boost>.03);dataValue(stage,'charging',charging);
  $('racePower').hidden=coast||!hasCharge;
  if(!$('racePower').hidden){setText('racePowerLabel',sim.draft>=sim.flow?'Boost charging':'Boost charging');styleValue($('racePowerFill'),'width',percent(charge*100))}
  styleValue($('raceSteerIndicator'),'left',percent(50+steer*44));
  if(state==='race'){
+  const hazard=sim.nextBrake;
+  if(hazard&&hazard.distance-sim.progress<100){
+   setText('raceCoachDistance',hazard.label+' · '+Math.round(hazard.limit*3.6)+' km/h');setText('raceCoachPrompt',sim.speed<=hazard.limit?'HOLD SPEED':'SLOW DOWN');dataValue($('raceCoach'),'direction','brake');window.BallZLiveCoach?.hide($('raceCoach'));return;
+  }
   const g=sim.nextMarker;
   if(g){
    const delta=g.lane-sim.lane,reach=g.width/2+(config.mode==='easy'?.10:0),distance=Math.max(0,Math.round(g.distance-sim.progress));
@@ -620,7 +625,7 @@ function paintHud(){
    // but never says HOLD outside the actual collection window.
    const threshold=sim.flagship?Math.max(.05,reach-(coachNear?.008:.025)):Math.min(reach,Math.max(.18,g.width*.32)+(coachNear?.015:0));
    const near=coachNear=Math.abs(delta)<=threshold;
-   const isStar=g.id.includes('-g'),padName=sim.kart?({surge:'BOOST PAD',glide:'GLIDE RAMP',fastlane:'FAST LANE'}[g.kind]||'BOOST PAD'):'BOOST PAD';dataValue($('raceCoach'),'urgency',sim.flagship&&near&&distance>65?'calm':'active');setText('raceCoachDistance',(isStar?'NEXT STAR':padName)+' · '+distance+' m');
+   const isStar=g.id.includes('-g'),padName=sim.kart?({surge:'BOOST PAD',glide:'GLIDE RAMP',fastlane:'FAST LANE'}[g.kind]||'BOOST PAD'):'BOOST PAD';dataValue($('raceCoach'),'urgency',sim.flagship&&near&&distance>65?'calm':'active');setText('raceCoachDistance',isStar?'NEXT STAR':padName);
    setText('raceCoachPrompt',near?(config.physical?'HOLD STEADY':'HOLD THIS LINE'):delta<0?(config.physical?'TILT LEFT':'STEER LEFT'):(config.physical?'TILT RIGHT':'STEER RIGHT'));
    dataValue($('raceCoach'),'direction',near?'center':delta<0?'left':'right');
    if(config.physical&&ready){
@@ -653,6 +658,8 @@ function eventFeedback(){
   else if(e.type==='draft'){toast('DRAFT BOOST!','boost',1100);cue('boost')}
   else if(e.type==='flow'){toast('SMOOTH TURN BOOST!','corner',1100);cue('corner')}
   else if(e.type==='pass'&&events.length===1&&$('raceToast').hidden){toast(e.position===1?'YOU’RE LEADING!':'NICE PASS!','reward',1000);if(sim.flagship)cue('pass')}
+  else if(e.type==='brake-good'){toast('GREAT BRAKING! · BOOST','corner',1000);cue('corner')}
+  else if(e.type==='brake-hit'){toast('Nice try · keep driving','miss',950)}
   else if(e.type==='corner'){toast('CLEAN CORNER!','corner',850);cue('corner')}
   else if(e.type==='miss'){toast('Missed star · keep racing','miss',850)}
   else if(e.type==='edge'){toast('Turn back to the road','edge',1100);cue('edge')}
@@ -991,6 +998,6 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keyboard.delete(e.key));window.addEventListener('blur',()=>{keyboard.clear();touch=0});
 doc.addEventListener('visibilitychange',()=>{if(!active)return;last=0;sceneKey='';if(doc.hidden){keyboard.clear();touch=0;if(state==='practice')showSetup('track');else if(['align','countdown','race'].includes(state))pause('Paused while away.',false,'tab-hidden');else stopEngine()}else if(['setup','paused','results'].includes(state))navMode()});
 window.BallZMasterSound?.subscribe?.(muted=>{if(muted){stopEngine();window.BallZVoice?.stop('racing');}else if(active&&state==='race')startEngine()});
-window.BallZRacing={enter,leave,setReady,sample,action,startDemo,diagnostics:raceDiagnostics,resumeSaved:restore,discardSaved:discard,openSetup:()=>showSetup('track'),get state(){return state},get setup(){return state==='setup'},get active(){return active},get hasSaved(){const s=savedRace();return !!s&&(window.BallZDevDemo!==false||s.config.physical)}};
+window.BallZRacing={enter,leave,setReady,sample,action,startDemo,diagnostics:raceDiagnostics,resumeSaved:restore,discardSaved:discard,savedSummary:()=>{const s=savedRace();return s?(Physics.TRACKS[s.config.course]?.name||'Race')+' · '+Math.round(clamp(s.sim.progress/Physics.resolveTrack(s.config.course,s.sim).length,0,1)*100)+'% complete':null},openSetup:()=>showSetup('track'),get state(){return state},get setup(){return state==='setup'},get active(){return active},get hasSaved(){const s=savedRace();return !!s&&(window.BallZDevDemo!==false||s.config.physical)}};
 })();
 

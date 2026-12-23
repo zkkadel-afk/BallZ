@@ -494,3 +494,51 @@
 #racing .race-motion-hold{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;
  padding:10px 19px;border-radius:999px;background:#081a2be8;border:1px solid #d7efff5c;color:#e8f3ff;font-size:clamp(16px,2vw,27px);font-weight:800;box-shadow:0 6px 20px #0007}
 #racing .race-pause-diagnostics{align-self:center;min-height:44px;padding:6px 13px;font-size:clamp(12px,1.15vw,16px);background:#0c1c2b88;border-color:#d7ebff35;color:#d5e4f1;font-weight:650}
+
+/* Keep the horizon and the entire racing line open. Compact edge HUD. */
+#racing #raceHUD .race-hud-top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-items:start;gap:12px}
+#racing #raceHUD .race-hud-actions{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:flex-end;max-width:none}
+#racing #raceHUD .race-minimap{width:clamp(86px,11vw,152px);padding:6px;background:#071823dc;border:1px solid #9cbed34a;border-radius:15px;box-shadow:0 7px 20px #0005}
+#racing #raceHUD .race-minimap svg{display:block;width:100%;height:auto;overflow:visible}
+#racing #raceHUD .race-live-guide{display:none}
+#racing #raceHUD .race-stats{grid-column:1;grid-row:1}
+#racing #raceHUD .race-instructions{grid-column:1;grid-row:2;justify-self:start;max-width:clamp(115px,17vw,220px);padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;gap:0}
+#racing #raceHUD .race-instructions>strong,#racing #raceHUD .race-instructions>span{display:none}
+#racing #raceHUD .race-coach:not([hidden]){display:grid;grid-template-columns:1fr!important;gap:3px;padding:8px 11px;text-align:left;border-radius:11px;background:#0a1a28e8;border:1px solid #aabdce6b;box-shadow:0 5px 15px #0005;width:auto;min-width:0}
+#racing #raceHUD .race-coach>span{font-size:clamp(10px,1vw,14px);letter-spacing:.03em}
+#racing #raceHUD .race-coach>strong{font-size:clamp(15px,1.6vw,23px);line-height:1.05;white-space:normal}
+#racing #raceHUD .race-coach .race-lane-guide,#racing #raceHUD .race-coach .bz-live-motion{display:none!important}
+#racing #raceHUD .race-coach[data-direction=brake]{border-color:#ffbb5e;background:#442a19e8}
+#racing #raceHUD .race-coach[data-direction=brake]>strong{color:#ffda85}
+#racing #raceHUD .race-speed{display:grid;grid-template-columns:auto auto;gap:2px 5px;min-width:clamp(114px,13vw,184px);padding:8px 12px;border-left-width:1px;border-radius:17px}
+#racing #raceHUD .race-speed-dial{grid-column:1/-1;position:relative;width:100%;height:auto;aspect-ratio:1.65;overflow:hidden;margin-bottom:-3px}
+#racing #raceHUD .race-speed-dial::before{content:'';position:absolute;inset:2px 5% auto;height:auto;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 230deg,#62b6ff 0 70deg,#cefb57 70deg 190deg,#ffae55 190deg 260deg,transparent 260deg);mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+#racing #raceHUD .race-speed-dial::after{content:'';position:absolute;left:50%;top:73%;width:12px;height:12px;transform:translate(-50%,-50%);background:#e1f1ff;border-radius:50%;box-shadow:0 1px 5px #0009}
+#racing #raceHUD #raceSpeedNeedle{position:absolute;z-index:1;left:calc(50% - 2px);top:8%;height:65%;width:4px;background:#fff;border-radius:5px;transform-origin:50% 100%;transform:rotate(-130deg);transition:transform .12s linear;box-shadow:0 0 4px #fff7}
+#racing #raceHUD .race-speed-dial[data-braking=true] #raceSpeedNeedle{background:#ffab5c;box-shadow:0 0 7px #ffae62}
+#racing #raceHUD .race-speed>strong{font-size:clamp(32px,4vw,60px)}
+#racing #raceHUD .race-speed>span{font-size:clamp(11px,1.2vw,16px)}
+#racing #raceHUD .race-speed>small{font-size:clamp(10px,1vw,15px);color:#e0f8b5}
+#racing #raceHUD .race-toast:not([hidden]){left:auto;right:var(--pad);bottom:calc(var(--pad) + 88px);top:auto;transform:none;max-width:24vw;text-align:right;font-size:clamp(12px,1.5vw,20px);padding:7px 10px;border-radius:10px;animation:none}
+#racing .race-driving-guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(720px,100%);margin:auto}
+#racing .race-driving-guide>div{display:grid;justify-items:center;align-content:center;gap:2px;padding:8px 6px;border-radius:12px;background:#142838ec;border:1px solid #a6c8d844;color:#f4fbff;text-align:center}
+#racing .race-driving-guide b{font-size:clamp(25px,4vw,48px);line-height:1;color:#cdff74}
+#racing .race-driving-guide strong{font-size:clamp(13px,1.5vw,20px)}
+#racing .race-driving-guide small,#racing .race-grip-target>small{font-weight:750;font-size:clamp(11px,1.2vw,16px);color:#d9e8eb}
+#racing .race-practice-steps{flex-wrap:wrap}
+#racing .race-practice-steps[data-step="3"] span:nth-child(4),#racing .race-practice-steps[data-step="4"] span:nth-child(5){background:#cefa55;color:#182709}
+#racing .race-intro-rivals>div{width:17px;height:17px;border-radius:50%;padding:0;border:0;box-shadow:0 0 12px currentColor;background:currentColor}
+@media(max-width:680px){#racing #raceHUD .race-minimap{width:82px}#racing #raceHUD .race-hud-top{gap:5px}#racing #raceHUD .race-instructions{max-width:130px}#racing #raceHUD .race-toast:not([hidden]){max-width:35vw}#racing .race-driving-guide{gap:4px}#racing .race-driving-guide>div{padding:5px 3px}}
+@media(max-height:650px){#racing .race-driving-guide b{font-size:24px}#racing .race-driving-guide>div{padding:3px}#racing #raceHUD .race-speed-dial{max-height:75px}#racing #raceHUD .race-minimap{width:clamp(64px,9vw,112px)}}
+
+#racing #raceOverlay[data-kind=align] .race-align-figure{--race-grip-size:clamp(82px,min(23vh,27vw),220px);width:min(650px,100%);align-items:start}
+#racing #raceOverlay[data-kind=align] .race-grip-arrow{align-self:center}
+#racing #raceOverlay .race-grip-target{position:relative}
+#racing #raceOverlay .race-grip-hands{position:absolute;width:calc(var(--race-grip-size)*1.65);height:calc(var(--race-grip-size)*1.24);top:calc(1.25em + 12px);left:50%;transform:translateX(-50%);pointer-events:none;overflow:visible;filter:drop-shadow(0 4px 3px #0009)}
+#racing #raceOverlay[data-kind=align] .race-dialog h2{font-size:clamp(27px,4vw,53px)}
+#racing #raceOverlay[data-kind=align] .race-dialog-inner{gap:clamp(6px,1.2vh,12px)}
+#racing #raceOverlay .race-driving-guide b{display:grid;place-items:center;min-width:1.4em}
+@media(prefers-reduced-motion:no-preference){#racing #raceOverlay .race-driving-guide>div:nth-child(-n+2) b{animation:race-wheel-demo 2s ease-in-out infinite}#racing #raceOverlay .race-driving-guide>div:nth-child(n+3) b{animation:race-pedal-demo 1.7s ease-in-out infinite}}
+@keyframes race-wheel-demo{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes race-pedal-demo{0%,100%{transform:translateY(3px)}50%{transform:translateY(-3px)}}
+@media(max-height:650px){#racing #raceOverlay[data-kind=align] .race-align-figure{--race-grip-size:clamp(68px,22vh,145px)}#racing #raceOverlay[data-kind=align] .race-dialog h2{font-size:clamp(23px,4vw,37px)}}

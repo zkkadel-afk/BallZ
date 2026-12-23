@@ -94,6 +94,7 @@
       const {track,mode}=this;
       this.progress=0;this.speed=9;this.steer=0;this.lane=0;this.lateral=0;this.time=0;this.boostTime=0;this.stars=0;this.padHits=0;this.done=false;this.offroad=false;this.events=[];
       this.flagship=this.track.revision===FLAGSHIP_REV;this.kart=(saved?saved.kart===true:config.kart===true)&&!config.legacyCoast;this.coastChallenge=this.flagship&&this.kart&&(!saved||saved.coastChallenge===true);this.draft=0;this.flow=0;this.draftCooldown=0;this.flowLocked=false;this.hop=0;this.burstTime=0;this.passCooldown=0;this.heading=0;this.grip=1;this.slip=0;this.gear=1;this.cornerHits=0;this.cornerScores={};this.finishedCorners=new Set();this.reverseIntent=false;
+      this.brakeChallenges=saved?saved.brakeChallenges===true:config.physical===true&&config.players===1&&!Number.isInteger(config.cup);const brakeAt={coast:[222,610,1110],alpine:[209,485,870],metro:[232,615,1000]}[track.id];this.brakes=this.brakeChallenges&&!config.legacyCoast&&brakeAt?[{distance:brakeAt[0],label:"TIGHT TURN",kind:"cones",limit:19},{distance:brakeAt[1],label:"WET ROAD",kind:"puddle",limit:18},{distance:brakeAt[2],label:"CROSSING",kind:"barrier",limit:17}]:[];this.brakePassed=new Set();this.brakePenalty=0;
       this.trace=[[0,0,0]];this.visited=new Set();this.rivals=COLORS.map((color,i)=>({id:String(i),name:NAMES[i],color,progress:5-i*7,speed:8.2-i*.3,lane:[-.58,.58,-.32][i],target:mode.ai[i]+(this.kart&&track.id==='metro'&&mode.id==='turbo'&&i===2?2.5:0),boost:0,turn:0,finished:null}));
       if(saved)this.restore(saved);
     }
@@ -102,6 +103,7 @@
     get position(){const p=this.progress;return 1+this.rivals.filter(r=>r.progress>p+1e-5 ||(r.finished!==null&&this.done&&r.finished<this.time)).length}
     get remaining(){return Math.max(0,this.track.length-this.progress)}
     get nextMarker(){return [...this.track.gates,...this.track.pads].filter(g=>!this.visited.has(g.id)&&g.distance>this.progress).sort((a,b)=>a.distance-b.distance)[0]||null}
+    get nextBrake(){return this.brakes.find(b=>!this.brakePassed.has(b.distance)&&b.distance>this.progress)||null}
     get nextGate(){return this.track.gates.find(g=>!this.visited.has(g.id)&&g.distance>this.progress)||null}
     drain(){const e=this.events;this.events=[];return e}
     _step(dt,rawSteer,throttle){
@@ -155,9 +157,18 @@
         speedTarget=throttle>=0?Math.min(55,cruise*(1+.23*throttle)):
           throttle>=-.5?cruise*(1+2*throttle):-MAX_REVERSE*(-throttle-.5)*2;
       }
+      if(this.brakePenalty>0){this.brakePenalty=Math.max(0,this.brakePenalty-dt);speedTarget=Math.min(speedTarget,19);}
       this.speed=smooth(this.speed,speedTarget,1-Math.exp(-(manual?(throttle<0?8:2.8):1.8)*dt));
       this.progress=Math.max(0,prev+this.speed*dt);this.time=t0+dt;
       if(this.progress===0&&this.speed<0)this.speed=0;
+      // A visibly marked speed checkpoint rewards a slow approach with an
+      // exit boost. Fast crossings lose momentum but never crash/reset.
+      for(const b of this.brakes){
+        if(this.brakePassed.has(b.distance)||prev>=b.distance||this.progress<b.distance)continue;
+        this.brakePassed.add(b.distance);
+        if(this.speed<=b.limit){this.boostTime=Math.max(this.boostTime,2.15);this.events.push({type:'brake-good',kind:b.kind});}
+        else{this.speed=b.limit*.60;this.boostTime=0;this.brakePenalty=2.5;this.events.push({type:'brake-hit',kind:b.kind});}
+      }
       if(this.flagship){
         for(const corner of this.track.corners){
           if(!this.finishedCorners.has(corner.at)&&this.progress>prev&&prev>=corner.at-40&&prev<corner.exit){
@@ -248,13 +259,13 @@
     frame(phase='race'){
       return {course:this.track.id,progress:this.progress,speed:this.speed,steer:this.steer,lane:this.lane,phase,distance:this.track.length,track:this.track,
         opponents:this.rivals.filter(r=>r.finished===null||r.progress>this.progress).map(({progress,lane,color,name,id,speed,boost,turn})=>({progress,lane,color,name,id,speed,boost:boost/1.5,steer:turn})),
-        time:this.time,boost:this.boost,kart:this.kart,hop:this.hop,heading:this.heading,slip:this.slip,gear:this.gear,corners:this.cornerHits,section:this.section?.name||'',stars:this.stars,visited:[...this.visited],offroad:this.offroad,status:this.done?'Finish!':''};
+        brakes:this.brakes.filter(b=>!this.brakePassed.has(b.distance)),time:this.time,boost:this.boost,kart:this.kart,hop:this.hop,heading:this.heading,slip:this.slip,gear:this.gear,corners:this.cornerHits,section:this.section?.name||'',stars:this.stars,visited:[...this.visited],offroad:this.offroad,status:this.done?'Finish!':''};
     }
     result(){return {time:this.time,position:this.position,stars:this.stars,pads:this.padHits,corners:this.cornerHits}}
-    save(){return {kart:this.kart,coastChallenge:this.coastChallenge,draft:this.draft,flow:this.flow,draftCooldown:this.draftCooldown,flowLocked:this.flowLocked,hop:this.hop,burstTime:this.burstTime,passCooldown:this.passCooldown,revision:this.track.revision||1,heading:this.heading,grip:this.grip,slip:this.slip,gear:this.gear,cornerHits:this.cornerHits,cornerScores:this.cornerScores,finishedCorners:[...this.finishedCorners],progress:this.progress,speed:this.speed,steer:this.steer,lane:this.lane,lateral:this.lateral,time:this.time,boostTime:this.boostTime,stars:this.stars,padHits:this.padHits,done:this.done,trace:this.trace,visited:[...this.visited],rivals:this.rivals.map(r=>({...r}))}}
+    save(){return {brakePenalty:this.brakePenalty,brakeChallenges:this.brakeChallenges,brakePassed:[...this.brakePassed],kart:this.kart,coastChallenge:this.coastChallenge,draft:this.draft,flow:this.flow,draftCooldown:this.draftCooldown,flowLocked:this.flowLocked,hop:this.hop,burstTime:this.burstTime,passCooldown:this.passCooldown,revision:this.track.revision||1,heading:this.heading,grip:this.grip,slip:this.slip,gear:this.gear,cornerHits:this.cornerHits,cornerScores:this.cornerScores,finishedCorners:[...this.finishedCorners],progress:this.progress,speed:this.speed,steer:this.steer,lane:this.lane,lateral:this.lateral,time:this.time,boostTime:this.boostTime,stars:this.stars,padHits:this.padHits,done:this.done,trace:this.trace,visited:[...this.visited],rivals:this.rivals.map(r=>({...r}))}}
     restore(s){
       if(!s||typeof s!=='object'||!Number.isFinite(s.progress)||!Number.isFinite(s.time))return false;
-      this.progress=safe(s.progress,0,this.track.length,0);this.speed=safe(s.speed,-MAX_REVERSE,55,9);this.steer=safe(s.steer,-1,1,0);
+      this.progress=safe(s.progress,0,this.track.length,0);this.brakePenalty=safe(s.brakePenalty,0,2.5,0);this.brakePassed=new Set(this.brakes.filter(b=>b.distance<=this.progress||s.brakePassed?.includes?.(b.distance)).map(b=>b.distance));this.speed=safe(s.speed,-MAX_REVERSE,55,9);this.steer=safe(s.steer,-1,1,0);
       this.heading=safe(s.heading,-2,2,0);this.grip=safe(s.grip,.5,1,1);this.slip=safe(s.slip,0,1,0);this.gear=Math.round(safe(s.gear,1,5,1));this.cornerHits=Math.round(safe(s.cornerHits,0,6,0));
       this.finishedCorners=new Set(Array.isArray(s.finishedCorners)?s.finishedCorners.filter(id=>this.track.corners?.some(c=>c.at===id)):(this.track.corners||[]).filter(c=>c.exit<=this.progress).map(c=>c.at));
       this.cornerScores={};for(const c of this.track.corners||[]){const v=s.cornerScores?.[c.at];if(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))this.cornerScores[c.at]=[safe(v[0],0,60,0),safe(v[1],0,60,0)]}
