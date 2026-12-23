@@ -8,12 +8,12 @@
  'use strict';
  const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success']);
  const TAU=Math.PI*2;
- const colors={red:'#ef5367',blue:'#4389ed',green:'#bcf552',skin:'#e8b98d',edge:'#a46c49',sleeve:'#426f96',arrow:'#d9ff93'};
+ const colors={red:'#ef5367',blue:'#4389ed',green:'#bcf552',skin:'#e8b98d',edge:'#a46c49',sleeve:'#426f96',arrow:'#d9ff93',shake:'#ffd166',toss:'#d6aaff'};
  function line(c,pts,color,width=4){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
  function disk(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=fill;c.fill()}
  function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke()}}
  function arrow(c,x,y,dx,dy,color=colors.arrow,alpha=1){c.save();c.globalAlpha=alpha;c.translate(x,y);c.rotate(Math.atan2(dy,dx));line(c,[[-15,0],[12,0]],'#081421',8);line(c,[[-15,0],[12,0]],color,4.5);line(c,[[3,-9],[14,0],[3,9]],'#081421',8);line(c,[[3,-9],[14,0],[3,9]],color,4.5);c.restore()}
- function spin(c,x,y,phase){const a=-2.8+phase*.7,r=42,b=a+Math.PI*1.1;c.save();c.strokeStyle='#091725';c.lineWidth=7;c.beginPath();c.arc(x,y,r,a,b);c.stroke();c.strokeStyle=colors.arrow;c.lineWidth=3.5;c.beginPath();c.arc(x,y,r,a,b);c.stroke();c.restore();arrow(c,x+Math.cos(b)*r,y+Math.sin(b)*r,-Math.sin(b),Math.cos(b))}
+ function spin(c,x,y,phase,color=colors.arrow){const a=-2.8+phase*.7,r=42,b=a+Math.PI*1.1;c.save();c.strokeStyle='#091725';c.lineWidth=7;c.beginPath();c.arc(x,y,r,a,b);c.stroke();c.strokeStyle=color;c.lineWidth=3.5;c.beginPath();c.arc(x,y,r,a,b);c.stroke();c.restore();arrow(c,x+Math.cos(b)*r,y+Math.sin(b)*r,-Math.sin(b),Math.cos(b),color)}
  // Distinct wrists, palms and fingers cradle the actual illustrated ball.
  function hand(c,x,y,side,angle=0){
   c.save();c.translate(x,y);c.rotate(angle);c.scale(side,1);
@@ -61,7 +61,7 @@
   else if(toss){hand(c,91,107,1,.12);hand(c,149,107,-1,-.12)}
   else if(roll){hand(c,91,107,1,.12);hand(c,149,107,-1,-.12)}
   ball(c,x,y,a,blueUp,radius);
-  if(gesture==='shake'){arrow(c,47,74,-1,0);arrow(c,193,74,1,0)}
+  if(gesture==='shake'){arrow(c,47,74,-1,0,colors.shake);arrow(c,193,74,1,0,colors.shake)}
   else if(gesture==='dribble'){arrow(c,190,104,0,1,colors.arrow,reduced||cycle<.5?1:.25);arrow(c,190,44,0,-1,colors.arrow,reduced||cycle>=.5?1:.25)}
   else if(['up','raise','pickup','floor'].includes(gesture))arrow(c,190,gesture==='floor'?100:46,0,gesture==='floor'?1:-1);
   else if(gesture==='tilt'){arrow(c,48,75,-1,0);arrow(c,192,75,1,0)}
@@ -70,7 +70,7 @@
   else if(gesture==='pass')arrow(c,120,28,1,0);
   else if(gesture.startsWith('cross-'))arrow(c,gesture.endsWith('left')?43:197,73,gesture.endsWith('left')?-1:1,0);
   else if(roll){if(gesture==='steer'&&(reduced||cycle<.5)){arrow(c,52,36,-1,0);arrow(c,188,36,1,0)}else arrow(c,190,57,0,-1)}
-  else if(toss){arrow(c,192,47,0,-1);if(gesture!=='toss-plain')spin(c,x,y,cycle)}
+  else if(toss){arrow(c,192,47,0,-1,colors.toss);if(gesture!=='toss-plain')spin(c,x,y,cycle,colors.toss)}
   else if(gesture==='twist'||gesture==='twist-only'||gesture==='power'){
    c.beginPath();c.ellipse(x,y,50,15,0,.08,Math.PI-.08);c.strokeStyle='#071421';c.lineWidth=7;c.stroke();c.strokeStyle=colors.arrow;c.lineWidth=3.5;c.stroke();
    arrow(c,73,79,-1,-.5);

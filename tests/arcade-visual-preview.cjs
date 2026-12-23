@@ -71,7 +71,13 @@ async function main(){
  console.log('Guide gallery '+JSON.stringify(gallery));assert.equal(gallery.cards.length,5);
  assert(gallery.art.every(b=>b.width>=120&&b.height>=80),'large, readable motion demonstrations');
  assert(gallery.cards[3].y>gallery.cards[0].y,'balanced second row');assert(gallery.art.every((b,i)=>b.bottom<=gallery.cards[i].bottom-28),'illustrations leave a separate caption row');
+ assert.deepEqual(await evalPage("[...document.querySelectorAll('#bzWelcome .bz-guide-step strong')].map(x=>x.textContent)"),['Tap red','Tap blue','Tap green','Shake','Toss']);
  await shot('control-guide',1280,720,.7);
+ await evalPage("document.querySelector('#bzWelcome .bz-guide-close').click();window.BallZConsolePresentation.openConsoleMenu();document.querySelector('#bzPanel [data-console-icon=settings]').click()");
+ await until("document.querySelector('#bzPanel[open][data-panel=settings]')",'settings stage');
+ const settings=await evalPage("(()=>{const p=document.querySelector('#bzPanel');return {overflow:p.scrollHeight-p.clientHeight,width:p.getBoundingClientRect().width,switches:p.querySelectorAll('button[aria-pressed]').length}})()");
+ console.log('Settings layout '+JSON.stringify(settings));assert(settings.width>600&&settings.overflow<5&&settings.switches>=3,'settings fits a TV with consistent toggles');
+ await sleep(250);await shot('settings',1280,720,.65);
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-golf#golf'});
  await until("document.querySelector('#bzGuidedSetup[data-step=course][open] .bz-guide-art')?.complete",'golf course selection');
  const courses=await evalPage(`(()=>{const d=document.getElementById('bzGuidedSetup'),c=[...d.querySelectorAll('#bzGuideChoices img')];return {count:c.length,art:c.map(x=>[x.naturalWidth,x.getBoundingClientRect().height]),scroll:d.scrollHeight-d.clientHeight}})()`);
@@ -79,6 +85,8 @@ async function main(){
  await shot('golf-postcards',1280,720,.7);
  await evalPage("document.querySelector('#bzGuideChoices button').click()");
  await until("document.querySelector('#bzGuidedSetup[data-step=round] #bzGuideChoices button:nth-child(4)')",'golf round choices');
+ await sleep(180);const round=await evalPage("[...document.querySelectorAll('#bzGuideChoices button')].map(x=>x.getBoundingClientRect().toJSON())");
+ console.log('Golf round grid '+JSON.stringify(round));await shot('golf-round-choice',1280,720,.65);assert.equal(round.length,4);assert(Math.abs(round[0].y-round[1].y)<5&&Math.abs(round[2].y-round[3].y)<5&&round[2].y>round[1].y,'balanced 2 x 2 round choices');
  await evalPage("document.querySelector('#bzGuideChoices button:nth-child(4)').click()");
  await until("document.querySelectorAll('#bzGuidedSetup[data-step=hole] #bzGuideChoices button').length===18&&document.querySelector('#bzHolePreview strong')?.textContent",'practice hole map');
  const preview=await evalPage("document.getElementById('bzHolePreview').getBoundingClientRect().toJSON()");assert(preview.width>100&&preview.height>20,'selected hole preview is visible');
@@ -96,6 +104,8 @@ async function main(){
  await evalPage("window.BallZRacing.setReady(true);window.BallZRacing.openSetup();document.getElementById('raceMoreOptions').click();document.getElementById('raceGarage').click()");
  await until("document.querySelectorAll('#raceChoices .race-paint-card').length>1",'garage showroom');
  assert(await evalPage("document.querySelector('#raceChoices [data-equipped=true]')?.getClientRects().length>0"),'equipped kart shown');
+ const garage=await evalPage("(()=>{const s=document.getElementById('raceGarageShowcase'),c=s.querySelector('canvas');return {shown:!s.hidden,name:document.getElementById('raceShowcaseName').textContent,hero:c.getBoundingClientRect().toJSON(),last:[...document.querySelectorAll('#raceChoices button')].at(-1).getBoundingClientRect().toJSON()}})()");
+ console.log('Garage showcase '+JSON.stringify(garage));assert(garage.shown&&garage.name&&garage.hero.height>=140&&garage.last.bottom<=720,'real kart showcase and livery row fit TV');
  await shot('garage',1280,720,.7);
  await evalPage("window.BallZRacing.startDemo()");
  await until("['race','countdown','align'].includes(document.getElementById('raceStage').dataset.state)",'actual racing scene');
@@ -108,7 +118,15 @@ async function main(){
  await until("document.querySelector('#priceProducts img')?.naturalWidth>0&&document.querySelector('#priceResult').getClientRects().length",'local reveal fixture');
  const price=await evalPage(`(()=>{const b=id=>document.getElementById(id).getBoundingClientRect().toJSON();return {product:b('priceProducts'),answer:b('priceResult'),next:b('priceNext'),photo:document.querySelector('#priceProducts img').getBoundingClientRect().toJSON()}})()`);
  console.log('Price stage '+JSON.stringify(price));assert(price.answer.width>=225&&price.photo.width>90&&price.next.bottom<=720,'price, photo and next action fit on TV');
+ assert(await evalPage("document.querySelector('#priceProducts .price-object').dataset.photoState==='ready'"),'real loaded photo immediately visible');
  await sleep(550);await shot('price-reveal-fixture',1280,720,.7);
+ await size(1920,1080);await sleep(150);
+ const wide=await evalPage("(()=>{const b=id=>document.getElementById(id).getBoundingClientRect().toJSON();return {next:b('priceNext'),result:b('priceResult'),product:b('priceProducts')}})()");
+ assert(wide.next.bottom<=1080&&wide.product.bottom<=1080&&wide.result.width>=300,'price stage fit at 1080p');
+ await shot('price-reveal-1080',1920,1080,.52);
+ await size(1280,720);await evalPage("document.querySelector('#priceProducts .price-object').dataset.photoState='loading'");await until("getComputedStyle(document.querySelector('#priceProducts img')).opacity==='0'",'intentional product loading state');
+ await shot('price-loading-preview',1280,720,.65);
+ await evalPage("document.querySelector('#priceProducts .price-object').dataset.photoState='ready'");
  console.log('Round 3 visual preview passed: controls, golf postcards and practice, bowling delivery, and garage. Simulated-ready UI only.');
 
  socket.close();

@@ -92,7 +92,7 @@
   </dialog>`;
   home.append(launcher);
   }
-  window.BallZMasterSound?.subscribe(()=>{const button=$('bzPanelBody')?.querySelector('[data-master-sound] strong');if(button)button.textContent=window.BallZMasterSound.label;});
+  window.BallZMasterSound?.subscribe(()=>{const button=$('bzPanelBody')?.querySelector('[data-master-sound]');if(button){button.querySelector('strong').textContent=window.BallZMasterSound.muted?'Sound: Off':'Sound: On';button.setAttribute('aria-pressed',String(!window.BallZMasterSound.muted));}});
   const title=$('bzTitle'), desc=$('bzDescription'), cat=$('bzCategory'), shelf=$('bzShelf'), play=$('bzPlay'), panel=$('bzPanel'), panelBody=$('bzPanelBody'), consoleMenu=$('bzConsoleMenu');
   // The connection service presents native state only. These access labels
   // distinguish demos from motion games without adding another router or gate.
@@ -355,16 +355,16 @@
       document.addEventListener('ballz:connection-ui',onConnection);
       stopPairUpdates=()=>{pairObserver?.disconnect();document.removeEventListener('ballz:connection-ui',onConnection);};
     }else{
-      const master=window.BallZMasterSound;if(master){const audio=menuButton(master.label,'All BallZ audio.',()=>{master.toggle();audio.querySelector('strong').textContent=master.label;});audio.dataset.masterSound='true';panelBody.append(audio);}
+      const master=window.BallZMasterSound;if(master){const audio=menuButton(master.muted?'Sound: Off':'Sound: On','All BallZ audio.',()=>{master.toggle();audio.querySelector('strong').textContent=master.muted?'Sound: Off':'Sound: On';audio.setAttribute('aria-pressed',String(!master.muted));});audio.dataset.masterSound='true';audio.setAttribute('aria-pressed',String(!master.muted));panelBody.append(audio);}
       const motion=menuButton(prefs.reduce?'Reduced motion: On':'Reduced motion: Off','Limit menu animations. System preferences are respected.',()=>{prefs.reduce=!prefs.reduce;save();launcher.classList.toggle('bz-reduce',reduce());motion.querySelector('strong').textContent=prefs.reduce?'Reduced motion: On':'Reduced motion: Off';motion.setAttribute('aria-pressed',String(prefs.reduce));window.BallZQuickPreview?.stop();});motion.setAttribute('aria-pressed',String(prefs.reduce));panelBody.append(motion);
       const preview=menuButton(prefs.previews?'Game previews: On':'Game previews: Off','Show a short, silent preview as you browse.',()=>{prefs.previews=!prefs.previews;save();preview.querySelector('strong').textContent=prefs.previews?'Game previews: On':'Game previews: Off';preview.setAttribute('aria-pressed',String(prefs.previews));window.BallZQuickPreview?.stop();});preview.setAttribute('aria-pressed',String(prefs.previews));panelBody.append(preview);
       const soundtrack=window.BallZArcadeMusic;
       if(soundtrack?.ownsGameMusic){
        const music=menuButton('Music: '+(soundtrack.musicEnabled?'On':'Off'),'Background music only.',()=>{soundtrack.setMusicEnabled(!soundtrack.musicEnabled);music.querySelector('strong').textContent='Music: '+(soundtrack.musicEnabled?'On':'Off');music.setAttribute('aria-pressed',String(soundtrack.musicEnabled));});music.setAttribute('aria-pressed',String(soundtrack.musicEnabled));panelBody.append(music);
-       panelBody.append(soundtrack.credits());
       }
-      if(!$('bzPreviewToggle')?.hidden)panelBody.append(menuButton('Game preview','Play or stop the selected game preview.',()=>{panel.close();$('bzPreviewToggle')?.click();}));
+      if(!$('bzPreviewToggle')?.hidden)panelBody.append(menuButton('Preview selected game','Play or stop the preview now.',()=>{panel.close();$('bzPreviewToggle')?.click();}));
       const tv=menuButton(document.fullscreenElement||document.body.dataset.bzTvLayout==='true'?'Exit TV mode':'TV mode','Larger text for playing across the room.',()=>{panel.close();toggleFullscreen();});panelBody.append(tv);
+      if(soundtrack?.ownsGameMusic)panelBody.append(soundtrack.credits());
     }
     if(!panel.open)panel.showModal();
     consoleMenu?.setAttribute('aria-expanded',String(name!=='library'));

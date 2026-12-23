@@ -72,6 +72,7 @@ root.innerHTML=`
   </header>
   <div class="race-lobby-main">
    <div class="race-lobby-title"><div class="race-input-label" id="raceInputLabel"></div><h1 id="raceQuestion">Pick your track</h1><p id="raceDescription">Choose where to race.</p></div>
+   <div id="raceGarageShowcase" class="race-garage-showcase" hidden><canvas width="780" height="310" aria-hidden="true"></canvas><div><strong id="raceShowcaseName"></strong><span id="raceShowcaseStatus"></span></div></div>
    <div class="race-choices" id="raceChoices"></div>
    <div class="race-options" id="raceOptions"><button type="button" class="race-quiet" id="raceSpeedChoice">Joyride</button><button type="button" class="race-quiet" id="raceCup">Coral Cup</button><button type="button" class="race-quiet" id="raceTour">World Tour</button><button type="button" class="race-quiet" id="raceGarage">Garage</button><button type="button" class="race-quiet" id="raceParty">Pass &amp; play</button><button type="button" class="race-quiet" id="raceMoreOptions">Race options · Joyride</button></div>
    <div class="race-resume-row" id="raceResumeRow" hidden><button class="race-choice race-resume" data-choice type="button" id="raceResume"><span>Play</span><span id="raceResumeDetail"></span></button></div>
@@ -148,11 +149,18 @@ function menuItems(){
   const items=overlay.hidden?[...choices.querySelectorAll('button[data-choice]'),$('raceSpeedChoice'),$('raceCup'),$('raceTour'),$('raceGarage'),$('raceParty'),$('raceMoreOptions'),$('raceResume'),$('raceHelp'),$('raceBack'),$('raceConnect')]:[...group.querySelectorAll('button[data-choice]')];
   return items.filter(n=>n&&!n.disabled&&!n.hidden&&!n.closest('[hidden]')&&n.getClientRects().length);
 }
+function showGaragePaint(p){
+ const host=$('raceGarageShowcase');if(!host||host.hidden||!p)return;
+ const selected=currentPaint(ready);host.style.setProperty?.('--kart-paint',p.color);
+ setText('raceShowcaseName',p.name);setText('raceShowcaseStatus',p.id===selected.id?'Equipped':unlocked(p,ready)?'Ready to equip':p.need);
+ const preview=host.querySelector('canvas');if(preview)window.BallZRacingScene?.kartPreview?.(preview,p.color);
+}
 function focusChoice(i,{scroll=false,dom=false}={}){
   const buttons=menuItems();choiceIndex=clamp(i|0,0,Math.max(0,buttons.length-1));
   for(let k=0;k<buttons.length;k++){const b=buttons[k];b.classList.toggle('race-focused',k===choiceIndex);b.setAttribute('aria-current',k===choiceIndex?'true':'false')}
   const b=buttons[choiceIndex];if(b){
    if(dom)b.focus({preventScroll:true});if(scroll)b.scrollIntoView({block:'nearest',inline:'nearest'});
+   if(state==='setup'&&step==='garage'&&b.dataset.paint)showGaragePaint(PAINTS.find(p=>p.id===b.dataset.paint));
    if(state==='setup'&&step==='track'&&overlay.hidden&&b.dataset.course){if(previewCourse!==b.dataset.course){previewCourse=b.dataset.course;stage.dataset.course=previewCourse;previewAt=0;previewTime=0;}}
   }
 }
@@ -193,7 +201,7 @@ function discard(){write(STORE,null);sim=null}
 function showSetup(next='track'){
   window.BallZVoice?.stop('racing');
   hideDialog();practice=null;sim=null;config.kart=!partySetup;steer=0;keyboard.clear();touch=0;setState('setup');step=next;scene?.setPreview?.(true);$('raceOptions').hidden=!['track','options'].includes(next);$('raceOptions').dataset.step=next;const advanced=next==='options';$('raceSpeedChoice').hidden=!advanced;$('raceCup').hidden=!advanced;$('raceTour').hidden=!advanced;setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');$('raceGarage').hidden=!advanced;$('raceParty').hidden=next!=='track';$('raceMoreOptions').hidden=next!=='track'||partySetup;setText('raceMoreOptions','Race options · '+Physics.MODES[config.mode].name);setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceSpeedChoice','Speed: '+Physics.MODES[config.mode].name);setText('raceParty',partySetup?'Back to solo':'Pass & play');setText('raceBack',next==='track'&&!partySetup?'Home':'Back');
-  inputBadge();navMode();choices.replaceChildren();choices.dataset.step=step;$('raceResumeRow').hidden=true;
+  inputBadge();navMode();choices.replaceChildren();choices.dataset.step=step;$('raceGarageShowcase').hidden=step!=='garage'||!ready&&window.BallZDevDemo===false;$('raceResumeRow').hidden=true;
   if(!ready&&window.BallZDevDemo===false){$('raceOptions').hidden=true;$('raceParty').hidden=true;$('raceMoreOptions').hidden=true;setText('raceQuestion','Connect your ball');setText('raceDescription',navigator.bluetooth?'Connect to start racing.':'Open BallZ in desktop Chrome to connect your ball.');if(navigator.bluetooth)button(choices,'Connect your ball','',()=>$('connect')?.click(),{primary:true});focusChoice(0);return;}
   let preferred=0;const track=Physics.TRACKS[config.course];
   if(next==='track'){
@@ -236,10 +244,10 @@ function showSetup(next='track'){
    }
   }else if(next==='garage'){
    previewCourse='coast';const chosen=currentPaint(ready);
-   setText('raceQuestion','Your garage');setText('raceDescription','Earn medals and win cups to unlock liveries.');
+   setText('raceQuestion','Your garage');setText('raceDescription','Earn medals and win cups to unlock liveries.');showGaragePaint(chosen);
    for(const [i,p] of PAINTS.entries()){
     const open=unlocked(p,ready);
-    const b=button(choices,p.name,open?(p.id===chosen.id?'Equipped':'Equip livery'):p.need,()=>{const g=objectStore(GARAGE);g[inputKey(ready)]=p.id;write(GARAGE,g);showSetup('garage')},{extra:'race-paint-card'});
+    const b=button(choices,p.name,open?(p.id===chosen.id?'Equipped':'Equip livery'):p.need,()=>{const g=objectStore(GARAGE);g[inputKey(ready)]=p.id;write(GARAGE,g);showSetup('garage')},{extra:'race-paint-card'});b.dataset.paint=p.id;
     const swatch=doc.createElement('span');swatch.className='race-paint-swatch';swatch.style.background=p.color;swatch.setAttribute('aria-hidden','true');
     if(window.BallZRacingScene?.kartPreview){const preview=doc.createElement('canvas');preview.width=260;preview.height=132;preview.className='race-kart-preview';preview.setAttribute('aria-hidden','true');if(window.BallZRacingScene.kartPreview(preview,p.color))b.prepend(preview);else b.prepend(swatch)}else b.prepend(swatch);b.disabled=!open;b.dataset.equipped=String(p.id===chosen.id);if(p.id===chosen.id)preferred=menuItems().indexOf(b);
    }
