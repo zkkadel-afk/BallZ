@@ -67,7 +67,7 @@ function priceControlLabels(physical){
  for(const [id,label] of Object.entries(labels))if($(id))priceText(id,label);
 }
 function priceModeChoice(){const v=$('priceEdition').value;return v==='daily'?'daily':v==='family'?'family':'party';}
-function priceModeLabel(choice){return choice==='daily'?'Daily Challenge':choice==='family'?'Family Pace':'Classic Game';}
+function priceModeLabel(choice){return choice==='daily'?'Daily':choice==='family'?'Family':'Quick';}
 function priceLobbyInfo(){const count=Number($('pricePeople').value)||2;for(const option of $('priceLength').options){const label={quick:'Quick',standard:'Standard',long:'Long'}[option.value];option.textContent=label+' · '+PGame.roundCount(count,option.value)+' rounds';}const choice=priceModeChoice(),total=PriceData.seed.length;priceText('pricePackStatus',choice==='daily'?'Same challenge today for this format · '+total+' products in the catalogue':total+' real-priced products · '+(choice==='family'?'15s dial / basket · 8s prediction · 6s duel':'shuffled each game'));if(!priceSession)priceText('priceEditionStatus',priceModeLabel(choice));}
 $('pricePeople').onchange=$('priceEdition').onchange=priceLobbyInfo;priceLobbyInfo();
 function priceEventsLog(action,detail='',actor=priceSession?.turn??0){priceEvents.push({time:new Date().toISOString(),action,detail,round:priceSession?.index??0,player:actor});if(priceEvents.length>300)priceEvents.shift()}

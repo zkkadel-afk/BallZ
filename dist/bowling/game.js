@@ -151,14 +151,14 @@ function bestKey(){return 'ballz-bowling-best-'+config.frames+'-'+config.mode;}
 function personalBest(){return Number(read(bestKey(),0))||0;}
 function buttons(){const list=[...(overlay.hidden?(state==='setup'?setup:state==='handoff'?$('bowlOverlayBody'):root):$('bowlOverlayBody')).querySelectorAll('button[data-bowl-choice]')];if(state==='setup'&&overlay.hidden&&ready)list.push($('bowlSetupHelp'));return list.filter(b=>!b.disabled&&!b.hidden&&b.getClientRects().length);}
 function highlight(){const list=buttons();focus=clamp(focus,0,Math.max(0,list.length-1));for(const b of root.querySelectorAll('.bowl-focused'))if(b!==list[focus]){b.classList.remove('bowl-focused');b.setAttribute('aria-current','false')}list.forEach((b,i)=>{b.classList.toggle('bowl-focused',i===focus);b.setAttribute('aria-current',i===focus?'true':'false')});}
-function chooseButton(container,{title,desc='',theme='',icon='',primary=false,click}){const b=document.createElement('button');b.type='button';b.className='bowl-choice'+(theme?' bowl-theme-choice':'')+(primary?' bowl-primary-choice':'');b.dataset.bowlChoice='';if(container.classList.contains('bowl-dialog-actions')){const mark=({Resume:'▶',Continue:'▶',Restart:'↻','Restart round':'↻','Keep playing':'▶','Start over':'↻','Bowl again':'↻','Play again':'↻',Home:'⌂','Choose alley':'▦','Scorecard':'▤'})[title];if(mark)b.dataset.kidAction=mark}if(theme)b.dataset.theme=theme;const strong=document.createElement('strong');strong.textContent=title;const sm=document.createElement('span');sm.textContent=desc;if(icon){const i=document.createElement('i');i.textContent=icon;b.append(i);if(/^(Solo|\d+ players)$/.test(title))b.dataset.kidPlayers=String(icon)}b.append(strong);if(desc)b.append(sm);b.onclick=()=>{if(window.BallZConsoleTone)window.BallZConsoleTone('confirm');else tone('select');click()};container.append(b);return b}
+function chooseButton(container,{title,desc='',theme='',icon='',primary=false,click}){const b=document.createElement('button');b.type='button';b.className='bowl-choice'+(theme?' bowl-theme-choice':'')+(primary?' bowl-primary-choice':'');b.dataset.bowlChoice='';if(container.classList.contains('bowl-dialog-actions')){const mark=({Resume:'▶',Continue:'▶',Restart:'↻','Restart round':'↻','New round':'↻','Keep playing':'▶','Start over':'↻','Bowl again':'↻','Play again':'↻',Home:'⌂','Choose alley':'▦','Scorecard':'▤'})[title];if(mark)b.dataset.kidAction=mark}if(theme)b.dataset.theme=theme;const strong=document.createElement('strong');strong.textContent=title;const sm=document.createElement('span');sm.textContent=desc;if(icon){const i=document.createElement('i');i.textContent=icon;b.append(i);if(/^(Solo|\d+ players)$/.test(title))b.dataset.kidPlayers=String(icon)}b.append(strong);if(desc)b.append(sm);b.onclick=()=>{if(window.BallZConsoleTone)window.BallZConsoleTone('confirm');else tone('select');click()};container.append(b);return b}
 function showSetup(s='alley'){if(!init())return;resumePending=false;clearBanner();overlay.hidden=true;setState('setup');step=s;choices.dataset.step=s;focus=0;choices.replaceChildren();$('bowlResumeArea').replaceChildren();const q=$('bowlQuestion'),sub=$('bowlSub');let preferred=s==='mode'&&config.mode==='demo'?1:0;
  $('bowlBack').textContent=s==='alley'?'Home':'Back';renderSetupKey();
  $('bowlConnect').hidden=ready||!navigator.bluetooth||window.BallZDevDemo===false;$('bowlSetupHelp').hidden=!ready&&window.BallZDevDemo===false;const add=(title,desc,click,options={})=>chooseButton(choices,{title,desc,click,...options});
  if(!ready&&window.BallZDevDemo===false){q.textContent='Connect your ball';sub.textContent=navigator.bluetooth?'Connect to start bowling.':'Open BallZ in desktop Chrome to connect your ball.';if(navigator.bluetooth)add('Connect your ball','',()=>$('connect')?.click(),{primary:true});highlight();return;}
  if(s==='alley'){
  q.textContent='Choose your alley';sub.textContent='';
- Object.entries(themes).forEach(([id,t],i)=>{if(config.theme===id)preferred=i;add(t.name,t.desc,()=>{setTheme(id);showSetup('players')},{theme:id});});
+ Object.entries(themes).forEach(([id,t],i)=>{if(config.theme===id)preferred=i;add(t.name,'',()=>{setTheme(id);showSetup('players')},{theme:id});});
  saved=read(STORE,null);
  if(savedRoundValid(saved)&&(window.BallZDevDemo!==false||saved.config.mode!=='demo')){preferred=Object.keys(themes).length;const b=chooseButton($('bowlResumeArea'),{title:'Continue',desc:savedRoundDescription(saved),click:restore,primary:true});b.dataset.bowlChoice='';}
  }else if(s==='players'){q.textContent='Players';sub.textContent='';for(let n=1;n<=4;n++){if(config.players===n)preferred=n-1;add(n===1?'Solo':`${n} players`,'',()=>{config.players=n;showSetup('frames')},{icon:String(n)});}}
@@ -206,9 +206,9 @@ function saveDeck(mask){if(!match||match.finished)return;write(STORE,{config:{..
 function newMatch(force=false){
  if(!init())return;
  if(!force&&state==='setup'&&savedRoundValid(read(STORE,null))){
-  showOverlay('Start a new round?','You have a saved round. Keep it or start over.',[
-   {title:'Keep saved round',click:restore,primary:true},
-   {title:'Start new round',click:()=>newMatch(true)}
+  showOverlay('Start a new round?','This replaces your saved round.',[
+   {title:'Continue',click:restore,primary:true},
+   {title:'New round',click:()=>newMatch(true)}
   ]);return
  }
  resumePending=false;write(PREF,config);setTheme(config.theme);match=new window.BallZBowlingPhysics.Match(config.players,config.frames);

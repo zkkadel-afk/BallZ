@@ -228,7 +228,7 @@ function golfResumeRefresh(){
  $('golfStartBall').textContent=saved&&!button.hidden&&saved.index<saved.length?'New round':'Play';
  if(!saved)return;
  const name=BallZTour.worlds[saved.region].name,route=PuttRoundSave.routeName(saved.route);
- gt('golfResumeLabel',saved.index===saved.length?'View scorecard':'Play');
+ gt('golfResumeLabel',saved.index===saved.length?'View scorecard':'Continue');
  gt('golfResumeDetail',name+' · '+route+' · '+(saved.index===saved.length?'Complete':'Hole '+(saved.offset+saved.index+1))+(button.disabled?(golfConnected&&wrongBall?' · Original Ball2 needed':' · Ball2 needed'):''));
 }
 function golfRestoreRound(){

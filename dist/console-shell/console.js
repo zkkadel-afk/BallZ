@@ -218,13 +218,25 @@
     clearChoiceCue();if(!tile)return;cueTile=tile;tile.dataset.choiceCue='true';
     cueTimer=setTimeout(clearChoiceCue,245);
   }
+  // Warm only the selected game's existing choice art, at low priority.
+  const warmedChoiceArt=new Set(), choiceArt={
+    bowling:['art/bowling.webp','../bowling/assets/neon.webp','../bowling/assets/alpine.webp'],
+    racing:['../racing/assets/course-coast.webp','../racing/assets/course-alpine.webp','../racing/assets/course-metro.webp'],
+    golf:['forest','lagoon','desert','sunset','night'].map(n=>'art/courses/'+n+'.webp')
+  };
+  function warmChoiceArt(id){
+    if(typeof Image!=='function'||window.navigator?.connection?.saveData||warmedChoiceArt.has(id)||!choiceArt[id])return;
+    warmedChoiceArt.add(id);
+    const warm=()=>choiceArt[id].forEach(path=>{const image=new Image();image.fetchPriority='low';image.src=new URL(path,scriptBase).href});
+    if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(warm,{timeout:1000});else warm();
+  }
   function select(entry,sound=false,kind=null){
     const changed=current.id!==entry.id;
     if(sound&&(changed||kind==='confirm'))tone(kind||directionFor(entry));
     current=entry;prefs.selected=entry.id;save();
     title.textContent=entry.title;desc.textContent=entry.desc;syncHeroConnection();
     $('bzUpcoming').hidden=!entry.coming;const previewToggle=$('bzPreviewToggle');if(previewToggle)previewToggle.hidden=entry.coming||!['golf','price','racing','basketball','court-games'].includes(entry.id);
-    scene(entry);rebuildShelf();if(changed&&sound){title.closest('.bz-hero-copy')?.animate?.([{opacity:.72,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:reduce()?0:210,easing:'ease-out'});window.BallZQuickPreview?.select(entry.id);}
+    scene(entry);warmChoiceArt(entry.id);rebuildShelf();if(changed&&sound){title.closest('.bz-hero-copy')?.animate?.([{opacity:.72,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:reduce()?0:210,easing:'ease-out'});window.BallZQuickPreview?.select(entry.id);}
     const selected=shelf.querySelector('.bz-active');
     if(changed&&sound)choiceCue(selected);
     if(selected && shelf.scrollWidth>shelf.clientWidth){shelf.scrollTo({left:Math.max(0,selected.offsetLeft-shelf.offsetLeft-(shelf.clientWidth-selected.clientWidth)/2),behavior:!sound||reduce()?'instant':'smooth'});}

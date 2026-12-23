@@ -68,14 +68,14 @@ root.innerHTML=`
   <header class="race-topbar">
    <button type="button" class="race-quiet" id="raceBack">Home</button>
    <div class="race-wordmark">BallZ<span>Racing</span></div>
-   <div class="race-top-actions"><button type="button" class="race-quiet" id="raceConnect" hidden>Connect Ball2</button><button type="button" class="race-quiet" id="raceHelp">Learn to steer</button></div>
+   <div class="race-top-actions"><button type="button" class="race-quiet" id="raceConnect" hidden>Connect Ball2</button><button type="button" class="race-quiet" id="raceHelp" aria-label="Controls">Controls</button></div>
   </header>
   <div class="race-lobby-main">
    <div class="race-lobby-title"><div class="race-input-label" id="raceInputLabel"></div><h1 id="raceQuestion">Pick your track</h1><p id="raceDescription">Choose where to race.</p></div>
    <div id="raceGarageShowcase" class="race-garage-showcase" hidden><canvas width="780" height="310" aria-hidden="true"></canvas><div><strong id="raceShowcaseName"></strong><span id="raceShowcaseStatus"></span></div></div>
    <div class="race-choices" id="raceChoices"></div>
    <div class="race-options" id="raceOptions"><button type="button" class="race-quiet" id="raceSpeedChoice">Joyride</button><button type="button" class="race-quiet" id="raceCup">Coral Cup</button><button type="button" class="race-quiet" id="raceTour">World Tour</button><button type="button" class="race-quiet" id="raceGarage">Garage</button><button type="button" class="race-quiet" id="raceParty">Pass &amp; play</button><button type="button" class="race-quiet" id="raceMoreOptions">Race options · Joyride</button></div>
-   <div class="race-resume-row" id="raceResumeRow" hidden><button class="race-choice race-resume" data-choice type="button" id="raceResume"><span>Play</span><span id="raceResumeDetail"></span></button></div>
+   <div class="race-resume-row" id="raceResumeRow" hidden><button class="race-choice race-resume" data-choice type="button" id="raceResume"><span>Continue</span><span id="raceResumeDetail"></span></button></div>
   </div>
   <div class="race-key race-lobby-key" data-key="nav" aria-label="Racing menu controls">
    <span class="race-physical"><i class="red"></i>Tap red <b>Left</b></span><span class="race-physical"><i class="blue"></i>Tap blue <b>Right</b></span><span class="race-physical"><i class="green"></i>Tap green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span>
@@ -433,8 +433,8 @@ function newSeries(physical,confirmed=false){
  if(!sceneInit())return;
  if(!confirmed&&savedRace()){
   const panel=openDialog('Start a new race?','This will replace your saved race.',{kind:'confirm'});
-  button(panel,'Keep saved race','',()=>{hideDialog();showSetup('track')},{primary:true});
-  button(panel,'New race','',()=>newSeries(physical,true));
+  button(panel,'Keep saved race','',()=>{hideDialog();showSetup('track')},{primary:true}).dataset.bzActionIcon='↩';
+  button(panel,'New race','',()=>newSeries(physical,true)).dataset.bzActionIcon='↻';
   focusChoice(0);navMode();return;
  }
  discard();driver=0;results=[];config.legacyCoast=false;config.kart=config.players===1;config.physical=!!physical;write(PREF,config);startDriver();
