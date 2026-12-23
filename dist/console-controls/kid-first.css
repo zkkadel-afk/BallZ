@@ -254,7 +254,7 @@ body[data-bz-direct-menu] button[data-bz-replay=true]{outline-width:3px!importan
 }
 :root body:not([data-bz-direct-menu]) #court-games:is([data-state=pause],[data-state=finish]) #cgOverlayActions button,
 :root body:not([data-bz-direct-menu]) #bowlOverlay:is([data-screen=paused],[data-screen=summary],[data-screen=confirm]) .bowl-dialog-actions button{
-  flex:0 1 clamp(145px,26vw,285px)!important;max-width:100%!important;width:auto!important;min-height:clamp(100px,18vh,165px)!important;
+  flex:1 1 160px!important;max-width:285px!important;width:auto!important;min-height:clamp(100px,18vh,165px)!important;
   display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;text-align:center!important;border-radius:20px!important;
 }
 :root body:not([data-bz-direct-menu]) #court-games:is([data-state=pause],[data-state=finish]) #cgOverlayActions button strong,
@@ -275,4 +275,8 @@ body[data-bz-direct-menu] button[data-bz-replay=true]{outline-width:3px!importan
   #bzGuidedSetup:not([data-lesson=true]) #bzGuideChoices .bz-guide-choice{flex-basis:140px}
   :root body:not([data-bz-direct-menu]) #court-games:is([data-state=pause],[data-state=finish]) #cgOverlayActions button,
   :root body:not([data-bz-direct-menu]) #bowlOverlay:is([data-screen=paused],[data-screen=summary],[data-screen=confirm]) .bowl-dialog-actions button{flex-basis:135px!important;min-height:96px!important}
+}
+
+@media(min-width:720px){
+ #bzGuidedSetup:not([data-lesson=true]) #bzGuideTitle{text-align:center;align-self:center}
 }
