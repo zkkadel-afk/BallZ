@@ -13,6 +13,7 @@ function verify(multi,primaryReady,guestReady,expectedReady,guestVisible){
  assert.equal(info.ready,expectedReady);
  assert.equal(get('triviaStart').disabled,!expectedReady);
  assert.equal(get('triviaGuestSlot').hidden,!guestVisible);
+ assert.equal(get('triviaPairing').hidden,!multi&&primaryReady,'ready solo card is redundant; retain connection recovery and duel setup');
  if(!multi){assert.equal(info.ids.length,1);assert(!/two balls|ball 2/i.test(get('triviaLobbyStatus').textContent));}
  else assert.equal(info.ids.length,2);
 }

@@ -69,7 +69,9 @@
   if(first){text(first,p.ready?'Ready':p.phase==='calibrating'?'Hold ball still':p.phase==='ready'?'Waiting for motion':p.phase==='connecting'||p.phase==='reconnecting'?'Connecting…':'Not connected');
    firstBtn.hidden=p.ready||!p.supported||['connecting','reconnecting','calibrating'].includes(p.phase);firstBtn.disabled=firstBtn.hidden;text(firstBtn,p.phase==='ready'?'Reconnect':'Connect');}
   
-  $('triviaGuestSlot').hidden=!multiplayer;
+  // Solo play needs no redundant card after the primary ball is ready.
+  $('triviaPairing').hidden=!multiplayer&&p.ready;
+  $('triviaGuestSlot').hidden=!multiplayer||!p.ready;
   const play=$('triviaStart');if(play)play.disabled=loading||!requiredReady();
   if($('triviaLobbyStatus'))text($('triviaLobbyStatus'),loading?'Getting questions ready…':!p.supported?'Use Chrome with Bluetooth.':requiredReady()?(multiplayer?'Both balls ready.':'Ready to play.') :!p.ready?'Connect and align Ball2.':'Connect second ball.');
  }
@@ -258,8 +260,8 @@
    root.dataset.mode=multiplayer?'duel':'solo';
    root.dataset.reduced=String(!!window.BallZConsolePresentation?.reduced||window.matchMedia('(prefers-reduced-motion: reduce)').matches);
    text($('triviaHeroLine'),multiplayer?'Guess first.':'Make your guess.');
-   text($('triviaHeroCopy'),multiplayer?'2 players · 5 questions':'5 questions');
-   text($('triviaFirstLabel'),multiplayer?'Player 1':'Your ball');
+   text($('triviaHeroCopy'),(multiplayer?'2 players · ':'')+game.QUESTION_COUNT+' questions');
+   text($('triviaFirstLabel'),multiplayer?'Player 1':'Ball2');
    text($('triviaPlayerLabel'),multiplayer?'Player 1':'Your score');
    text($('triviaPlayerChip'),multiplayer?'P1':'You');
    text($('triviaFinalLabel'),multiplayer?'Player 1':'Correct answers');
