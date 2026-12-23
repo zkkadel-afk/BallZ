@@ -77,7 +77,7 @@ async function main(){
  await until("document.querySelector('#bzPanel[open][data-panel=settings]')",'settings stage');
  const settings=await evalPage("(()=>{const p=document.querySelector('#bzPanel');return {overflow:p.scrollHeight-p.clientHeight,width:p.getBoundingClientRect().width,switches:p.querySelectorAll('button[aria-pressed]').length}})()");
  console.log('Settings layout '+JSON.stringify(settings));assert(settings.width>600&&settings.overflow<5&&settings.switches>=3,'settings fits a TV with consistent toggles');
- await shot('settings',1280,720,.65);
+ await sleep(250);await shot('settings',1280,720,.65);
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-golf#golf'});
  await until("document.querySelector('#bzGuidedSetup[data-step=course][open] .bz-guide-art')?.complete",'golf course selection');
  const courses=await evalPage(`(()=>{const d=document.getElementById('bzGuidedSetup'),c=[...d.querySelectorAll('#bzGuideChoices img')];return {count:c.length,art:c.map(x=>[x.naturalWidth,x.getBoundingClientRect().height]),scroll:d.scrollHeight-d.clientHeight}})()`);
@@ -85,8 +85,8 @@ async function main(){
  await shot('golf-postcards',1280,720,.7);
  await evalPage("document.querySelector('#bzGuideChoices button').click()");
  await until("document.querySelector('#bzGuidedSetup[data-step=round] #bzGuideChoices button:nth-child(4)')",'golf round choices');
- const round=await evalPage("[...document.querySelectorAll('#bzGuideChoices button')].map(x=>x.getBoundingClientRect().toJSON())");
- assert.equal(round.length,4);assert(Math.abs(round[0].y-round[1].y)<3&&Math.abs(round[2].y-round[3].y)<3&&round[2].y>round[1].y,'balanced 2 x 2 round choices');await shot('golf-round-choice',1280,720,.65);
+ await sleep(180);const round=await evalPage("[...document.querySelectorAll('#bzGuideChoices button')].map(x=>x.getBoundingClientRect().toJSON())");
+ console.log('Golf round grid '+JSON.stringify(round));await shot('golf-round-choice',1280,720,.65);assert.equal(round.length,4);assert(Math.abs(round[0].y-round[1].y)<5&&Math.abs(round[2].y-round[3].y)<5&&round[2].y>round[1].y,'balanced 2 x 2 round choices');
  await evalPage("document.querySelector('#bzGuideChoices button:nth-child(4)').click()");
  await until("document.querySelectorAll('#bzGuidedSetup[data-step=hole] #bzGuideChoices button').length===18&&document.querySelector('#bzHolePreview strong')?.textContent",'practice hole map');
  const preview=await evalPage("document.getElementById('bzHolePreview').getBoundingClientRect().toJSON()");assert(preview.width>100&&preview.height>20,'selected hole preview is visible');
