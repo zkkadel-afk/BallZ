@@ -113,7 +113,7 @@ function physicalPrompt(message){
   [/Twist for power/,'Twist for power','Tap green to bowl.','blue'],
   [/Toss upward/,'Toss gently','Toss upward in a small arc.',''],
   [/Gentle upward toss/,'Tossing…','Watch your shot.',''],
-  [/ready to toss|toss upward/,'Hold the ball still','Get ready to toss.',''],
+  [/ready to toss|toss upward/,'Toss gently','Toss upward in a small arc.',''],
   [/Signal paused/,'Hold still','Waiting for ball signal.','']
  ];
  const cue=cues.find(([pattern])=>pattern.test(message));
@@ -124,8 +124,8 @@ function physicalPrompt(message){
   [/Tilt to aim|slightly longer/,'steer','Roll the ball.'],
   [/Twist to aim/,'twist','Tap green.'],
   [/Twist for power/,'power','Tap green.'],
-  [/Toss upward gently/,'toss-plain','A tiny toss, and catch.'],
-  [/ready to toss|Hold still · toss upward|Signal paused/,'hold','Keep Ball2 steady in your hands.'],
+  [/Toss upward gently/,'toss-plain','Toss.'],
+  [/Signal paused/,'hold','Keep Ball2 steady in your hands.'],
   [/Pick up Ball2/,'pickup','']
  ].find(([pattern])=>pattern.test(message));
  deliveryCoach(lesson?.[1],lesson?.[2]);

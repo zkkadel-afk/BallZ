@@ -29,7 +29,7 @@ rootHidden=false;coach.show(host,'left',{...opt,words:'Turn left.'});playing=fal
 callbacks=[...queue.values()];queue.clear();time+=40;callbacks.forEach(fn=>fn(time));assert.equal(queue.size,0,'stopped game does not animate');assert(!spoken.at(-1).opts.valid());
 const clipContext={window:{}};vm.runInNewContext(fs.readFileSync('dist/console-shell/voice-pack.js','utf8'),clipContext);
 const pack=clipContext.window.BallZVoicePack;
-for(const words of ["Let's play.",'You did it.','Keep Ball2 steady in your hands.','Tap blue.','Tap green.','Roll the ball.','A tiny toss, and catch.','Tip red down. Turn left.','Tip blue down. Turn right.','Hold your ball level.'])assert(pack[words.toLowerCase().replace(/[.!?]+$/,'')],'recorded Ryan cue '+words);
+for(const words of ["Let's play.",'You did it.','Keep Ball2 steady in your hands.','Tap blue.','Tap green.','Roll the ball.','Toss.','Tip red down. Turn left.','Tip blue down. Turn right.','Hold your ball level.'])assert(pack[words.toLowerCase().replace(/[.!?]+$/,'')],'recorded Ryan cue '+words);
 const entry=fs.readFileSync('dist/index.html','utf8');assert.equal(entry,fs.readFileSync('dist/putt-club.html','utf8'));
 assert(entry.indexOf('console-controls/live-coach.js')<entry.indexOf('court-games/game.js'));
 assert(entry.includes('console-controls/live-coach.css'));

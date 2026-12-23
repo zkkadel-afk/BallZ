@@ -139,6 +139,7 @@
  // Menu Select needs a gentle wrist shake, not the stronger shared gameplay
  // episode. Sustained alternating direction plus quiet release remain mandatory.
  const MENU_SELECT=Object.freeze({minMeanG:.40,minDeltaG:.56,activeFraction:.56,minWindows:7,minSpan:.18,minReversals:3,settle:.12,menuSelect:true});
+ const PRACTICE_SHAKE=Object.freeze({...MENU_SELECT,minMeanG:.30,minDeltaG:.44,minWindows:6,minSpan:.125,minReversals:2,prearm:.06,immediate:true});
  // A gameplay-only double-blue gesture. The regular tap classifier and menu
  // shake behavior remain untouched. Both pole taps must be separate impacts
  // during a steady grip; rotation, low-g, mixed colors and gaps cancel a pair.
@@ -199,7 +200,7 @@
    const delta=a.map((x,k)=>(x-this.base[k])/9.81),strength=Math.hypot(...delta);
    // Match the shared detector's short baseline time constant at 800 Hz.
    const alpha=1-Math.pow(.985,dt*800);this.base=this.base.map((x,k)=>x+alpha*(a[k]-x));
-   this.quiet=gravity>.82&&gravity<1.18&&speed<.85&&strength<.35?this.quiet+dt:0;
+   this.quiet=gravity>.82&&gravity<1.18&&speed<(c.immediate?3:.85)&&strength<(c.immediate?.50:.35)?this.quiet+dt:0;
    this.detector.push(a);if(this.detector.episodes.length){this.detector.episodes.length=0;this.lastEpisode=time;}
    this.winTime+=dt;for(let k=0;k<3;k++)this.sum[k]+=delta[k]*dt;if(strength>=c.minDeltaG)this.activeTime+=dt;
    if(this.winTime+1e-9>=c.window){
@@ -216,7 +217,7 @@
    if(this.group){
     const group=this.group;
     if((!(c.menuSelect&&group.qualified)&&time-group.start>c.maxDuration)||time-group.last>c.settleTimeout){this.group=null;this.armed=false;this.lastEpisode=-Infinity;}
-    else if(group.qualified&&this.quiet>=c.settle&&time-group.last>=c.settle){this.reset();return {wake:true};}
+    else if(group.qualified&&(c.immediate||this.quiet>=c.settle&&time-group.last>=c.settle)){this.reset();return {wake:true};}
     else if(!group.qualified&&this.quiet>=c.prearm){this.group=null;this.lastEpisode=-Infinity;}
    }
    if(!this.group&&this.quiet>=c.prearm)this.armed=true;
@@ -234,20 +235,31 @@
  }
  // Button-style launcher navigation: one command per intentional gesture.
  // Reuse classified color taps and the qualified shake detector. Menu
- // tosses have no force/airtime ceiling: a launch, actual free flight and
- // a settled catch are required, and falls or lost samples fail closed.
+ // tosses have no force/airtime ceiling: a launch plus actual free flight
+ // emits Back immediately. The follow-through is suppressed across routes.
  // Gameplay pause input retains its original flight safeguards.
  class ButtonNavigation {
-  constructor(input,Shake,{tossChoice=false}={}){this.input=input;this.input.buttonNavigation=true;this.shake=new WakeGesture(Shake,MENU_SELECT);this.tossChoice=tossChoice;this.stop();}
+  constructor(input,Shake,{tossChoice=false}={}){this.input=input;this.input.buttonNavigation=true;this.Shake=Shake;this.shake=new WakeGesture(Shake,MENU_SELECT);this.tossChoice=tossChoice;this.tossTail=null;this.practiceExpected=null;this.stop();}
   setGameplayPause(enabled){this.gameplayPause=!!enabled;this.input.setGameplayPause?.(this.gameplayPause);this.shake.reset();}
-  start(){this.active=true;this.input.start();this.shake.reset();this.clock=0;this.gravity=null;this.armed=false;this.tossArmed=false;this.tossQuiet=0;this.tossGravity=null;this.tossRetryUntil=0;this.quiet=0;this.selectRearm=false;this.coolUntil=0;this.lift=0;this.liftAt=-Infinity;this.low=0;this.launch=false;this.flight=null;this.pending=null;this.fault=null;this.tapQueue=[];}
+  setPracticeGesture(action){if(this.practiceExpected===action)return;this.practiceExpected=action;this.shake=new WakeGesture(this.Shake,action==='menu'?PRACTICE_SHAKE:MENU_SELECT);}
+  startInput(){this.input.start();if(this.practiceExpected&&this.input.tapDetector?.thresholds){this.input.tapDetector.thresholds={...this.input.tapDetector.thresholds,onset:1.05,peak:1.65,edge:.65};}}
+  start(){this.active=true;this.startInput();this.shake.reset();this.clock=0;this.gravity=null;this.armed=false;this.tossArmed=false;this.tossQuiet=0;this.tossGravity=null;this.tossRetryUntil=0;this.quiet=0;this.selectRearm=false;this.coolUntil=0;this.lift=0;this.liftAt=-Infinity;this.low=0;this.launch=false;this.flight=null;this.pending=null;this.fault=null;this.tapQueue=[];}
   stop(){this.active=false;this.input.stop();this.shake.reset();this.fault=null;this.pending=null;this.flight=null;this.tapQueue=[];}
-  block(action=null){this.pending=action;this.tapQueue=[];this.armed=false;this.tossArmed=action==='back'&&(!this.gameplayPause||this.tossChoice);this.tossQuiet=0;this.tossRetryUntil=0;this.quiet=0;this.selectRearm=action==='select';this.coolUntil=this.clock+.16;this.lift=0;this.liftAt=-Infinity;this.low=0;this.flight=null;this.input.start();this.shake.reset();}
+  block(action=null){this.pending=action;this.tapQueue=[];this.armed=false;this.tossArmed=action==='back'&&(!this.gameplayPause||this.tossChoice);this.tossQuiet=0;this.tossRetryUntil=0;this.quiet=0;this.selectRearm=action==='select';this.coolUntil=this.clock+.16;this.lift=0;this.liftAt=-Infinity;this.low=0;this.flight=null;this.startInput();this.shake.reset();}
   push(a,g,dt,up){
    if(!this.active||this.fault)return;
    if(!Array.isArray(a)||a.length!==3||!a.every(Number.isFinite)||!Number.isFinite(dt)||dt<=0||dt>.05||!projectYaw(g,up)){this.fault='signalLost';return;}
    this.clock+=dt;
-   const mag=Math.hypot(...a)/9.81,spd=Math.hypot(...g),still=this.selectRearm?mag>.77&&mag<1.23&&spd<2.7:mag>.82&&mag<1.18&&spd<.85;
+   const mag=Math.hypot(...a)/9.81,spd=Math.hypot(...g),still=this.practiceExpected?mag>.72&&mag<1.35&&spd<3.5:this.selectRearm?mag>.77&&mag<1.23&&spd<2.7:mag>.82&&mag<1.18&&spd<.85;
+   // The command already happened at release. Ignore the same toss's
+   // flight and landing, even if its action reset the navigation pipeline.
+   // Normal supported motion re-enables controls; no still hold required.
+   if(this.tossTail){
+    const air=menuAirMagnitude(a,g,mag);
+    this.tossTail.support=air>.75&&mag<1.35&&spd<8?this.tossTail.support+dt:0;
+    if(this.tossTail.support>=.16){this.tossTail=null;this.tossArmed=true;this.armed=false;this.quiet=0;this.tossGravity=mag>.8&&mag<1.2?mag:1;this.gravity=unit(a);this.startInput();this.shake.reset();}
+    return;
+   }
    this.quiet=still?this.quiet+dt:0;
    if(still){const u=unit(a),f=1-Math.exp(-dt/.075);this.gravity=this.gravity?unit(this.gravity.map((v,k)=>v+f*(u[k]-v))):u;}
    const menuToss=!this.gameplayPause||this.tossChoice;
@@ -255,11 +267,11 @@
    // menu tap cooldowns. Measure a small lift/catch relative to this ball's
    // held acceleration, not a fixed factory gravity or a particular pose.
    if(menuToss&&!this.flight&&!this.low){
-    if(mag>.80&&mag<1.20&&spd<2.0){
+    if(mag>.80&&mag<1.20){
      if(this.tossGravity==null)this.tossGravity=mag;
      if(Math.abs(mag-this.tossGravity)<.055){
       this.tossGravity+=(mag-this.tossGravity)*(1-Math.exp(-dt/.35));
-      this.tossQuiet+=dt;if(this.tossQuiet>=.065)this.tossArmed=true;
+      this.tossQuiet+=dt;this.tossArmed=true;
      }else this.tossQuiet=0;
     }else this.tossQuiet=0;
    }
@@ -290,6 +302,7 @@
     // low-g interval or tap rebound still requires the original fault gate.
     if(this.low>=(menuToss?(this.launch?.040:.060):.12)){
      if(!this.launch){this.fault='flight';return;}
+     if(menuToss){this.block('back');this.tossTail={support:0};return;}
      this.flight={start:this.clock-this.low,low:this.low,landed:false,held:0};
      this.pending=null;this.tapQueue=[];this.input.stop();this.shake.reset();
      return;
@@ -305,7 +318,7 @@
     this.lift+=dt;if(this.lift>=(menuToss?.018:.022))this.liftAt=this.clock;
    }else this.lift=0;
    const shake=this.gameplayPause?null:this.shake.push(a,g,dt,up);
-   if(!this.armed&&this.clock>=this.coolUntil&&this.quiet>=(this.selectRearm?.065:.16)){this.armed=true;this.selectRearm=false;this.input.start();}
+   if(!this.armed&&this.clock>=this.coolUntil&&this.quiet>=(this.practiceExpected?.045:this.selectRearm?.065:.16)){this.armed=true;this.selectRearm=false;this.startInput();}
    if(!this.armed)return;
    if(shake?.wake){this.block('menu');return;}
    this.input.push(a,g,dt);
@@ -324,7 +337,7 @@
    // and legacy basketball re-aim) deliberately retain their named pole actions.
    for(const tap of events.filter(e=>e.type==='tap'&&['blue','red','groove'].includes(e.color)))this.tapQueue.push({action:tap.color==='groove'?'select':tap.color===(this.gameplayPause?'blue':'red')?'right':'left',at:this.clock});
    while(this.tapQueue.length&&this.clock-this.tapQueue[0].at>.65)this.tapQueue.shift();
-   if(this.low||this.shake.group)return;
+   if(this.low||this.shake.group&&!(this.practiceExpected&&this.tapQueue[0]?.action===this.practiceExpected&&!this.shake.group.qualified))return;
    if(this.tapQueue.length&&this.clock-this.tapQueue[0].at>=.045){
     const {action}=this.tapQueue.shift();if(action==='select'){this.block(action);return;}if(!this.pending)this.pending=action;
    }
@@ -333,10 +346,11 @@
    // Discard ordinary taps/shakes captured while reading. A toss in progress
    // and its pending Back command survive the gate opening.
    if(this.pending!=='back')this.pending=null;
-   this.tapQueue=[];this.shake.reset();
-   if(this.active&&!this.flight&&!this.fault)this.input.start();
+   // Keep in-progress physical classifiers warm. Resetting them just as
+   // the words become actionable swallowed the first deliberate gesture.
+   this.tapQueue=[];
   }
-  frame(){if(!this.active)return {state:'off',action:null};if(this.fault){const reason=this.fault;this.stop();return {state:'off',action:'fault',reason};}const action=this.pending;this.pending=null;return {state:this.armed&&!this.flight?'ready':'settling',action};}
+  frame(){if(!this.active)return {state:'off',action:null};if(this.fault){const reason=this.fault;this.stop();return {state:'off',action:'fault',reason};}const action=this.pending;this.pending=null;return {state:this.armed&&!this.flight&&!this.tossTail?'ready':'settling',action};}
  }
  // Menu-only adapter for legacy native overlays. Preserve their existing
  // color mappings, confirmation, and actions while using exactly the
@@ -397,7 +411,7 @@
     // Slow frames during art/3D rendering must not swallow a completed twist.
     // Carry at most one command into the next render; faults purge it.
     this.navElapsed+=Number.isFinite(dt)?dt:0;
-    if(this.nav.fault||this.navElapsed+1e-9>=.02){
+    if(this.nav.fault||this.nav.pending==='back'||this.navElapsed+1e-9>=.02){
      this.navElapsed=0;const result=this.nav.frame();this.navState=result.state;
      if(result.action==='fault'){this.mouse(now,result.reason);return;}
      if(result.action==='left'||result.action==='right'){
@@ -414,8 +428,9 @@
     if(this.autoHold==='recover'){
      const valid=Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)&&Number.isFinite(dt)&&dt>0&&dt<=.05&&projectYaw(g,up);
      const gravity=valid?Math.hypot(...a)/9.81:0;
-     this.recoverQuiet=valid&&gravity>.85&&gravity<1.15&&Math.hypot(...g)<.6?this.recoverQuiet+dt:0;
-     if(this.recoverQuiet>=.45)this.activate(now,'recover');
+     const flightRecovery=this.reason==='flight'&&this.nav instanceof ButtonNavigation;
+     this.recoverQuiet=valid&&(flightRecovery?gravity>.72&&gravity<1.4:gravity>.85&&gravity<1.15&&Math.hypot(...g)<.6)?this.recoverQuiet+dt:0;
+     if(this.recoverQuiet>=(flightRecovery?.08:.45))this.activate(now,'recover');
     }
     return;
    }
@@ -424,7 +439,7 @@
   }
   tossFeedback(){
    if(!this.listening)return '';
-   if(this.mode==='mouse'&&this.autoHold==='recover'&&this.reason==='flight')return 'Hold still · Retry';
+   if(this.mode==='mouse'&&this.autoHold==='recover'&&this.reason==='flight')return 'Try tossing again';
    if(this.mode!=='ball'||this.waiting)return '';
    if(this.nav.flight)return 'Toss detected';
    if(this.nav.tossRetryUntil>this.nav.clock)return 'Try tossing again';

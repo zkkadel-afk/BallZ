@@ -78,7 +78,7 @@
   guideDevice=null;for(const host of guide.querySelectorAll('.bz-guide-art[data-bz-coaching]'))window.BallZLiveCoach?.hide(host);if(guide.open)guide.close();
  }
  let guideChoice=1;
- const guideRead=window.BallZInstructionGate?.create(),practiceRead=window.BallZInstructionGate?.create();
+ const guideRead=window.BallZInstructionGate?.create(),practiceRead=window.BallZInstructionGate?.create({readMs:1000});
  function chooseGuide(index,move=true){guideChoice=(index+2)%2;const buttons=[guide.querySelector('.bz-guide-skip'),guide.querySelector('.bz-guide-done')];buttons.forEach((b,i)=>b.classList.toggle('bz-guide-focus',i===guideChoice));if(move)buttons[guideChoice].focus({preventScroll:true});}
  function openGuide(id=null){if(guide.open)return;window.BallZQuickPreview?.stop();guideDevice=id;guide.dataset.onboarding=String(!!id);guide.querySelector('#bzWelcomeTitle').textContent=id?'Your ball is ready.':'How to use Ball2';const canPractice=environment().ready&&!environment().remote;guide.querySelector('.bz-guide-done').textContent=canPractice?'Try controls':'Got it';guide.querySelector('.bz-guide-skip').textContent=canPractice?'Toss · Skip':'Done';guide.querySelector('.bz-guide-skip').hidden=!canPractice;guide.showModal();const steps=[...guide.querySelectorAll('.bz-guide-step')];const gestures=['tap-side-blue','tap-red','tap-green','shake','toss-plain'];steps.forEach((step,i)=>{if(i===4)step.querySelector('small').textContent=onMenu()?'Mute / unmute':'Back';window.BallZLiveCoach?.show(step.querySelector('.bz-guide-art'),gestures[i],{session:'controls-guide',valid:()=>guide.open});});guideRead?.reset();if(canPractice)chooseGuide(1);}
 
@@ -153,7 +153,7 @@
   const connection=window.BallZConnectionUX?.snapshot();
   return env.remote?'Turn off BallZ Remote first.':!env.ready?(connection?.supported===false?(window.BallZDevDemo===false?'Open BallZ in desktop Chrome to connect your ball':'Try a demo with your mouse or keyboard'):connection?.phase==='calibrating'?'Hold your ball still to align':connection?.phase==='connecting'||connection?.phase==='reconnecting'||connection?.restoring?'Getting your ball ready…':(window.BallZDevDemo===false?'Connect your ball to play':'Connect your ball, or try a demo')):(session.autoHold==='recover'?'Hold the ball still to resume controls':'Ball controls paused · Mouse and keyboard ready');
  }
- function closePractice(){practiceRun++;practiceAdvancing=false;introActiveId=null;clearTimeout(practiceAdvanceTimer);practiceAdvanceTimer=0;stopPracticeVoice();if(practice.open)practice.close();}
+ function closePractice(){session.nav.setPracticeGesture?.(null);practiceRun++;practiceAdvancing=false;introActiveId=null;clearTimeout(practiceAdvanceTimer);practiceAdvanceTimer=0;stopPracticeVoice();if(practice.open)practice.close();}
  function refreshMode(force=false){
   const owner=remoteNavLive()?'remote':session.mode;
   const ready=environment().ready;
@@ -164,7 +164,7 @@
    // A tiny failed catch or interrupted signal may temporarily suspend the
    // detector. Keep the current first-time lesson open while it recovers.
    if(!introActiveId||!ready||!onMenu())closePractice();
-   else if(practice.open){practice.dataset.recovering='true';get('bzPracticeFeedback').textContent='Hold still';}
+   else if(practice.open){practice.dataset.recovering='true';get('bzPracticeFeedback').textContent=session.reason==='flight'?'Try again':'Hold still';}
    lobby?.clear();
   }else if(practice.open&&practice.dataset.recovering==='true'){delete practice.dataset.recovering;get('bzPracticeFeedback').textContent=practiceAdvancing?'Nice!':'';}
   launcher.dataset.controlMode=controlled()?'ball':'mouse';
@@ -218,7 +218,7 @@
   ['right','Tap red','Right','Tap red.'],
   ['select','Tap green','Choose','Tap green to choose.'],
   ['menu','Shake','Menu','Shake.'],
-  ['back','Toss','Open BallZ','A tiny toss.']
+  ['back','Toss','Open BallZ','Toss.']
  ];
  function paintPracticeSkip(){
   const skip=get('bzPracticeSkip');
@@ -227,7 +227,7 @@
  function paintCharge(count){practice.querySelectorAll('.bz-practice-charge i').forEach((part,i)=>part.dataset.charged=String(i<count));}
  function showPracticeStep(){
   const move=practiceMoves[step];if(!move)return;
-  practiceRead?.reset();
+  session.nav.setPracticeGesture?.(move[0]);practiceRead?.reset();
   clearTimeout(practiceAdvanceTimer);practiceAdvanceTimer=0;paintPracticeSkip();
   practice.dataset.move=move[0];practice.dataset.progress=(step+1)+' / '+practiceMoves.length;delete practice.dataset.success;delete practice.dataset.recovering;
   get('bzPracticeBack').hidden=step===0;get('bzPracticeBack').textContent=move[0]==='menu'?'Tap red · Back':'Shake · Back';get('bzPracticeMove').textContent=move[1];get('bzPracticeFeedback').textContent='';
@@ -263,7 +263,7 @@
  }
  function practiceAction(action){
   if(!practice.open||document.hidden)return;
-  // A completed caught toss is an explicit skip, even while narration is
+  // A released toss is an explicit skip, even while narration is
   // playing. All other practice actions still wait for the reading gate.
   if(action==='back'){finishPractice();return;}
   if(practiceRead&&!practiceRead.ready())return;
@@ -483,7 +483,7 @@
    wasHome=true;wasListening=listening;
    syncContext();
    // Keep the toss recognizer alive while instructions are visible. A
-   // deliberate caught toss may skip during reading; taps/shakes may not.
+   // deliberate released toss may skip during reading; taps/shakes may not.
    const gateReady=practice.open?practiceRead?.ready():guide.open?guideRead?.ready():window.BallZPuttSpacePrompt?.open?window.BallZPuttSpacePrompt.inputReady?.():tutorial?.open?tutorial.inputReady?.():window.BallZGuidedSetup?.open?window.BallZGuidedSetup.inputReady?.():true;
    const result=session.instructionFrame(now(),gateReady!==false);refreshMode();
    if(gateReady===false){

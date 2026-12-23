@@ -9,18 +9,18 @@ for(const dt of [.00125,.01,.02]){
  arm();push(shot,{g:[20,0,0],spd:20},.7,dt);assert.equal(shot.phase,'ready','hand spin not a release');
  arm();push(shot,liftSignal,.04,dt);push(shot,{mag:.62,vertical:.62,g:[20,0,0],spd:20},.3,dt);assert.equal(shot.phase,'ready','supported flick never enters flight');
  launch();assert.equal(push(shot,spinning,.30,dt),null,'airborne rotation is provisional, no shot yet');assert.equal(shot.phase,'flight');assert(Math.abs(shot.turns-3)<.02);
- assert.equal(push(shot,liftSignal,.04,dt),null,'catch-like pulse is not a shot yet');assert.equal(shot.phase,'catch');
- assert.equal(push(shot,{},.18,dt),'shot','only qualified flight plus catch-like settle commits');
+ assert.equal(push(shot,liftSignal,.04,dt),'shot','qualified flight commits at sustained flight end');assert.equal(shot.phase,'released');
+ assert.equal(push(shot,{},.18,dt),null,'no catch or settle required');
  assert.equal(shot.phase,'released');assert(Math.abs(shot.turns-3)<.02);assert(!push(shot,spinning,.09,dt),'one shot per release');
  arm();assert.equal(push(shot,spinning,.12,dt),'retry','drop without upward lift fails');
  launch();push(shot,spinning,.05,dt);assert.equal(push(shot,liftSignal,.04,dt),'retry','brief hand unload cannot qualify even with fast spin');
  launch();push(shot,{mag:.12,vertical:.12},.16,dt);assert.equal(push(shot,liftSignal,.04,dt),'retry','nonspinning toss can retry');
- launch();push(shot,spinning,.10,dt);push(shot,{...spinning,g:[0,-20*Math.PI,0]},.10,dt);push(shot,{...spinning,g:[0,0,20*Math.PI]},.10,dt);assert(Math.abs(shot.turns-3)<.02,'forward, backwards and changed-axis rotation all add equally');push(shot,liftSignal,.04,dt);assert.equal(push(shot,{},.18,dt),'shot');
- launch();push(shot,spinning,.14,dt);push(shot,{...spinning,g:[-20*Math.PI,0,0]},.14,dt);assert(Math.abs(shot.turns-2.8)<.02,'opposite rotation adds instead of cancelling');push(shot,liftSignal,.04,dt);assert.equal(push(shot,{},.18,dt),'shot');
+ launch();push(shot,spinning,.10,dt);push(shot,{...spinning,g:[0,-20*Math.PI,0]},.10,dt);push(shot,{...spinning,g:[0,0,20*Math.PI]},.10,dt);assert(Math.abs(shot.turns-3)<.02,'forward, backwards and changed-axis rotation all add equally');assert.equal(push(shot,liftSignal,.04,dt),'shot');assert.equal(push(shot,{},.18,dt),null);
+ launch();push(shot,spinning,.14,dt);push(shot,{...spinning,g:[-20*Math.PI,0,0]},.14,dt);assert(Math.abs(shot.turns-2.8)<.02,'opposite rotation adds instead of cancelling');assert.equal(push(shot,liftSignal,.04,dt),'shot');assert.equal(push(shot,{},.18,dt),null);
  launch();push(shot,spinning,.30,dt);assert.equal(push(shot,{},.48,dt),'shot','soft return without impact completes exactly one shot');assert(!push(shot,{},.48,dt),'no duplicate after soft return');
- launch();push(shot,spinning,.30,dt);assert(!push(shot,{mag:5.4,vertical:5.4},.04,dt),'impact alone cannot score');assert.equal(push(shot,{},.18,dt),'shot','catch magnitude does not erase valid flight');
- launch();push(shot,spinning,.30,dt);push(shot,liftSignal,.04,dt);assert.equal(push(shot,spinning,.06,dt),'retry','second unload during recovery fails closed');
- launch();assert.equal(push(shot,spinning,.96,dt),null,'recorded-length flight does not expire');assert(Math.abs(shot.turns-9.6)<.03);push(shot,liftSignal,.04,dt);assert.equal(push(shot,{},.18,dt),'shot');
+ launch();push(shot,spinning,.30,dt);assert.equal(push(shot,{mag:5.4,vertical:5.4},.04,dt),'shot','landing magnitude does not erase valid flight');assert.equal(push(shot,{},.18,dt),null);
+ launch();push(shot,spinning,.30,dt);assert.equal(push(shot,liftSignal,.04,dt),'shot');assert.equal(push(shot,spinning,.06,dt),null,'second unload cannot duplicate a committed shot');
+ launch();assert.equal(push(shot,spinning,.96,dt),null,'recorded-length flight does not expire');assert(Math.abs(shot.turns-9.6)<.03);assert.equal(push(shot,liftSignal,.04,dt),'shot');assert.equal(push(shot,{},.18,dt),null);
 }
 // A repeating in-hand down/up rhythm need not stop between bounces.
 for(const dt of [.00125,.01,.02]){
@@ -198,8 +198,8 @@ function runtime({narration=false,devDemo=true,realPause=false}={}){
  assert.equal(h.root.dataset.fcPhase,'shoot','three turns in flight alone cannot register a shot');assert.equal(h.picture().score,0);
  assert.equal(h.picture().shotStage,'flight');assert(h.get('cgKey').textContent.includes('3 spins'));assert(!h.get('cgProgress').hidden,'live spin progress visible');
  assert(h.picture().axis.every((x,i)=>Math.abs(x-Pose.axis(q1)[i])<1e-6),'render uses current sample, not predicted quaternion');
- h.sample(.04,1);assert.equal(h.picture().score,0,'soft return still provisional');
- h.sample(.16);assert.equal(h.root.dataset.fcPhase,'basket','validated recovery commits once');assert.equal(h.picture().score,2);assert(Math.abs(h.picture().shotResult.turns-3)<.02);
+ h.sample(.04,1);assert.equal(h.picture().score,2,'sustained flight end commits without hold');
+ h.sample(.16);assert.equal(h.root.dataset.fcPhase,'basket','qualified flight commits once');assert.equal(h.picture().score,2);assert(Math.abs(h.picture().shotResult.turns-3)<.02);
  assert.equal(h.get('fcYou').textContent,'0','visual scoreboard waits for rim');
  assert.equal(h.root.dataset.fcQuiet,'true');assert.equal(h.root.dataset.fcHighlight,'none');assert.equal(h.get('cgTitle').textContent,'Shot in the air');
  h.sample(.88);assert.equal(h.get('fcYou').textContent,'2');assert.equal(h.root.dataset.fcHighlight,h.picture().shotResult.perfect?'perfect':'make');
@@ -298,7 +298,7 @@ console.log('Actual Full Court runtime: motion samples animate the ball before c
  assert(!h.get('cgKey').textContent.includes('Catch'));
  h.sample(.30,1,[26,0,0]);assert.equal(h.picture().attempts,0,'held spin cannot start the clock');
  h.sample(.25);h.sample(.05,1.55);h.sample(.08,.12,[2*Math.PI/.24,0,0]);h.sample(.08,.12,[0,-2*Math.PI/.24,0]);h.sample(.08,.12,[0,0,2*Math.PI/.24]);assert(h.get('cgSpinRead').hidden,'no numerical spin overlay during shooting');h.sample(.04,1.55);
- assert.equal(h.picture().attempts,0);h.sample(.17);assert.equal(h.picture().attempts,1);assert.equal(h.picture().arcade,0);
+ assert.equal(h.picture().attempts,1,'flight end commits immediately');h.sample(.17);assert.equal(h.picture().attempts,1);assert.equal(h.picture().arcade,0);
  h.sample(.75);assert.equal(h.picture().arcade,1);assert.equal(h.get('cgPoints').textContent,'1');
  h.api.setReady(false);const time=h.picture().remaining;h.advance(2);assert.equal(h.api.state,'pause');h.api.setReady(true);h.get('cgResume').click();h.sample(.1);assert(Math.abs(h.picture().remaining-time)<.2);assert.equal(h.picture().arcade,1);
  h.sample(30);assert.equal(h.api.state,'finish');assert(h.get('cgOverlayText').textContent.includes('1 🏀'));

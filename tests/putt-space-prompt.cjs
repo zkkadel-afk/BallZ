@@ -25,11 +25,11 @@ show();prompt.observe('home',true);assert(!prompt.open);show();prompt.observe('g
 show();prompt.action('right');select();for(let i=0;i<3;i++){select();}
 clock+=2300;const feedback=dialog.querySelector('.bz-space-feedback');
 function tossSamples(a,seconds){for(let i=0;i<Math.ceil(seconds*800);i++)prompt.sample(a,[0,0,0],[1,0,0,0],1/800);}
-assert.equal(feedback.textContent,'Hold Ball2 still.');
+assert.equal(feedback.textContent,'Toss gently.');
 tossSamples([0,9.81,0],.19);assert.equal(feedback.textContent,'Ready — toss gently.');
 tossSamples([0,11.81,0],.08);tossSamples([0,0,0],.05);assert.match(feedback.textContent,/not counted/);
 tossSamples([0,9.81,0],.19);assert.equal(feedback.textContent,'Try tossing again.');
-tossSamples([0,13.81,0],.11);tossSamples([0,0,0],.05);assert.equal(feedback.textContent,'Toss detected.');
+tossSamples([0,13.81,0],.11);tossSamples([0,0,0],.05);assert.equal(feedback.textContent,'Toss registered!');
 tossSamples([0,0,0],.05);tossSamples([0,28,0],.01);tossSamples([0,9.81,0],.34);
 assert.equal(feedback.textContent,'Toss registered!');assert.equal(feedback.dataset.detected,'true');const held=dialog.dataset.instruction;prompt.action('select');assert.equal(dialog.dataset.instruction,held,'rebound green cannot advance');clock+=5000;assert.equal(dialog.dataset.instruction,held,'no automatic advance after a successful toss');prompt.action('select');assert.notEqual(dialog.dataset.instruction,held);prompt.observe('home',true);
 for(const f of ['index','putt-club']){
@@ -58,6 +58,6 @@ clock+=2300;prompt.action('select');assert.equal(dialog.dataset.step,'lesson');s
 show();prompt.action('right');select();for(let i=0;i<3;i++)select();clock+=2300;
 assert.equal(dialog.dataset.instruction,'lesson:3');
 tossSamples([0,9.81,0],.20);tossSamples([0,13.81,0],.11);tossSamples([0,0,0],.12);tossSamples([0,21,0],.018);tossSamples([0,9.81,0],.17);
-assert.equal(dialog.querySelector('.bz-space-feedback').textContent,'Toss detected.');
+assert.equal(dialog.querySelector('.bz-space-feedback').textContent,'Toss registered!');
 assert(prompt.canSkip);prompt.action('back');assert.equal(dialog.dataset.step,'ready');assert.equal(selections.length,0);prompt.observe('home',true);
 console.log('Caught menu toss skips even while the independent toss-power tutorial is waiting for recovery.');

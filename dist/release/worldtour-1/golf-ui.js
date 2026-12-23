@@ -376,7 +376,7 @@ function golfTopCoach(){
  const waiting=/detected|registered|Tossing/i.test(title);
  if(!lesson||waiting||el.hidden||golfPause||golfMenuMode||!golfConnected)coach?.hide(el);
  else{
-  const round=golfResults,words=({blue:'Keep Ball2 steady in your hands.',steer:'Roll the ball.',roll:'Roll the ball.',twist:'Tap green.',power:'Tap green.',toss:'A tiny toss, and catch.',green:'You did it.'})[move];
+  const round=golfResults,words=({blue:'Keep Ball2 steady in your hands.',steer:'Roll the ball.',roll:'Roll the ball.',twist:'Tap green.',power:'Tap green.',toss:'Toss.',green:'You did it.'})[move];
   coach?.show(el,lesson,{session:round,channel:'golf',words,success:move==='green',valid:()=>golfPhysical&&golfConnected&&!golfPause&&!golfMenuMode&&golfResults===round&&!$('golfPlay').hidden&&!el.hidden});
  }
 
@@ -399,7 +399,7 @@ function golfRender(){
   if(['aim','power','floor','toss'].includes(phase))gt('golfStep',golfBandLabel());
   if(phase==='aim'){gt('golfPrompt',golfShort()?'Precision aim':'Aim your toss');gt('golfInstruction','Blue up. Twist. Green to lock.');}
   else if(phase==='power'){gt('golfPrompt','Set power');gt('golfInstruction','Twist slowly. Green to putt.');}
-  else if(phase==='toss'){gt('golfPrompt','Hold Ball2 still');gt('golfInstruction','Aim locked. Hold still.');}
+  else if(phase==='toss'){gt('golfPrompt','Hold Ball2 still');gt('golfInstruction','Aim locked. Toss gently.');}
   else if(phase==='floor'){gt('golfPrompt','Set Ball2 down');gt('golfInstruction','Green down. Red right.');}
  }
  $('golfAimControls').hidden=phase!=='aim';$('golfPowerControls').hidden=phase!=='power';$('golfBlue').hidden=!['aim','power'].includes(phase);$('golfRed').hidden=phase!=='power';
@@ -498,8 +498,8 @@ function golfRollDraw(){
  if(golfHybrid()){
   const toss=golfState==='toss',input=toss?golfToss:golfSpaceRoll,state=input?.state;
   if(!input)return;
-  const title=toss?(state==='place'?'Hold Ball2 still':state==='ready'?(input.retry?'Toss again':'Toss gently'):state==='spent'?'Toss registered!':'Tossing…'):(state==='ready'?'Tilt to aim':state==='motion'?'Roll detected!':'Set Ball2 down');
-  const instruction=toss?(state==='place'?(input.retry?'Toss not counted. Try again.':'Aim locked. Hold still.'):state==='ready'?'Toss gently upward.':'Toss registered.'):(state==='ready'?'Roll gently when ready.':state==='motion'?'Watch your shot.':'Green down. Red right.');
+  const title=toss?(state==='place'?'Toss gently':state==='ready'?(input.retry?'Toss again':'Toss gently'):state==='spent'?'Toss registered!':'Tossing…'):(state==='ready'?'Tilt to aim':state==='motion'?'Roll detected!':'Set Ball2 down');
+  const instruction=toss?(state==='place'?(input.retry?'Toss not counted. Try again.':'Aim locked. Toss gently.'):state==='ready'?'Toss gently upward.':'Toss registered.'):(state==='ready'?'Roll gently when ready.':state==='motion'?'Watch your shot.':'Green down. Red right.');
   const raw=toss?(input.result?.power||0):(input.candidate?BallZRollLab.powerFor(input.candidate.peak,input.fullScale):input.result?.power||0);
   const measured=raw?BallZPuttMotion.motionPower(raw,golfShotBand()):0;
   gt('golfPrompt',title);gt('golfInstruction',instruction);gt('golfRollTitle',title);gt('golfRollText',instruction);gt('golfRollCancel','Change aim · red');

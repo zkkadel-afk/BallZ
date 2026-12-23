@@ -11,7 +11,7 @@ function toss(accel,duration){
 const soft=toss(5,.12),medium=toss(8,.15),strong=toss(12,.20);
 assert(soft.result.power<medium.result.power);assert(medium.result.power<strong.result.power);assert.equal(strong.result.power,100);
 const shot=medium.result;feed(medium,[0,0,0],.2);assert(!medium.recovered);
-feed(medium,[0,30,0],.016);feed(medium,[0,9.81,0],.22);assert(!medium.recovered);feed(medium,[0,9.81,0],.1);assert(medium.recovered);assert.equal(medium.result,shot);
+feed(medium,[0,30,0],.016);feed(medium,[0,9.81,0],.03,[0,3,0]);assert(!medium.recovered);feed(medium,[0,9.81,0],.04,[0,3,0]);assert(medium.recovered,'moving supported grip re-arms without stillness');assert.equal(medium.result,shot);
 feed(medium,[0,25,0],.2);assert.equal(medium.result,shot,'no second launch before rearm');
 for(const [a,time,b] of [[[0,0,0],.3,[0,25,0]],[[20,9.81,0],.2,[0,0,0]],[[0,35,0],.008,[0,0,0]],[[0,13,0],.04,[0,0,0]]]){
  const t=new TossInput();ready(t);feed(t,a,time);feed(t,b,.15);feed(t,[0,9.81,0],.3);assert(!t.result,'drop, lateral shake, impact, weak impulse cannot launch');
