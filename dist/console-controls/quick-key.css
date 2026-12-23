@@ -7,8 +7,8 @@ body .bz-quick-key{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem 
 #bzPanel .bz-panel-head{margin-bottom:6px}
 #bowlSetup:has(.bz-quick-key) #bowlSetupHint{display:none}
 body.bz-console-home .bz-control-legend .bz-gesture-copy small{font-size:clamp(14px,1.1vw,19px)}
-body .bz-control-legend [data-gesture=left] small{color:#ffadb3}
-body .bz-control-legend [data-gesture=right] small{color:#a6d6ff}
+body .bz-control-legend [data-gesture=left] small{color:#a6d6ff}
+body .bz-control-legend [data-gesture=right] small{color:#ffadb3}
 body .bz-control-legend [data-gesture=select] small{color:#ceff87}
 @media(prefers-reduced-motion:no-preference){.bz-key-remind{animation:bzKeyRemind .8s ease-out 2}@keyframes bzKeyRemind{50%{box-shadow:0 0 0 3px #bcf94f,0 0 24px #b6fe534d}}}
 @media(max-height:620px),(max-width:600px){body .bz-quick-key{gap:3px 10px;padding:5px;margin:3px auto;font-size:14px}}

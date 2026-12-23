@@ -8,7 +8,6 @@ window.BallZVoicePack=Object.freeze({
  "take your time. tap green to skip": "console-shell/voice/ryan-06-take-your-time-tap-green-to-skip.mp3",
  "you did it": "console-shell/voice/ryan-07-you-did-it.mp3",
  "tap red or blue to move. green to choose": "console-shell/voice/ryan-08-tap-red-or-blue-to-move-green-to-choose.mp3",
- "tap red to go up, blue to go down. green to choose": "console-shell/voice/ryan-09-tap-red-to-go-up-blue-to-go-down-green-to-choose.mp3",
  "tip red down. turn left": "console-shell/voice/ryan-10-tip-red-down-turn-left.mp3",
  "tip blue down. turn right": "console-shell/voice/ryan-11-tip-blue-down-turn-right.mp3",
  "hold your ball level": "console-shell/voice/ryan-12-hold-your-ball-level.mp3",

@@ -8,7 +8,7 @@ tests=(
   guided-cinema putt-space-prompt more-games-focus racing-game-flow
   basketball-game-flow court-games full-court-live arcade-shot-clarity arcade-shootout-flow basketball-score-perfect arcade-music master-sound
   putt-controls console-home-navigation bowling-controls bowling-physics
-  my-ball-menu direct-color-menu sports-hud-polish live-coach gesture-legend
+  my-ball-menu direct-color-menu sports-hud-polish live-coach gesture-legend red-is-right
 )
 for test in "${tests[@]}"; do
   printf '\n=== %s ===\n' "$test"

@@ -49,7 +49,7 @@ const t1=toss(4.3),t2=toss(9);assert(t1.launch[0].power<t2.launch[0].power);
 t2.c.startShot();t2.feed(.16,zero,blue,[0,0,0]);t2.feed(.01,zero,blue,[0,35,0]);assert.equal(t2.c.state,'retrieving');t2.feed(.35);assert.equal(t2.c.state,'dial');assert.equal(t2.launch.length,1);
 {const x=setup('toss');x.c.startShot();x.feed(.39);x.tap('green');x.feed(.22);x.feed(.20,zero,blue,[0,0,0]);x.feed(.015,zero,blue,[0,35,0]);assert.equal(x.launch.length,0,'fall and catch cannot count');}
 // Existing menu gestures are routed once during an exclusive Bowling nav session.
-{const x=setup('twist');x.c.navigation();x.feed(.35);x.tap('red');x.tap('blue');x.tap('green');assert.deepEqual(x.actions,['left','right','select']);assert.equal(x.launch.length,0);x.c.stop();x.tap('green');assert.deepEqual(x.actions,['left','right','select']);}
+{const x=setup('twist');x.c.navigation();x.feed(.35);x.tap('red');x.tap('blue');x.tap('green');assert.deepEqual(x.actions,['right','left','select']);assert.equal(x.launch.length,0);x.c.stop();x.tap('green');assert.deepEqual(x.actions,['right','left','select']);}
 console.log('Bowling motion: compact/open roll power, bounded tilt aim, explicit one-shot arming, pickup and catch guards, invalid/stale/impact rejection, seated twist, toss and exclusive Ball2 menu navigation passed (synthetic).');
 
 // Bowling's 18 m lane calls for milliradian steering rather than golf's

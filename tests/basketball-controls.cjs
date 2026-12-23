@@ -27,7 +27,7 @@ function setup(mode='aim'){
  t.feed(.35);t.doubleBlue();assert(t.actions.includes('menu'),'double tap available after steady grip');
 }
 {
- const t=setup('menu');t.feed(.35);t.tap('red');t.tap('blue');t.tap('green');assert.deepEqual(t.actions,['left','right','select']);
+ const t=setup('menu');t.feed(.35);t.tap('red');t.tap('blue');t.tap('green');assert.deepEqual(t.actions,['right','left','select']);
  t.c.activate('off');t.tap('green');assert.equal(t.actions.length,3,'route exit disables detectors');
 }
 {

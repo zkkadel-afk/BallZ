@@ -42,7 +42,7 @@ guide.observe('home',false,{profile:'guest'});
 // Separate physical ball always gets the motion lesson unless it opts out.
 guide.observe('price',true,{profile:'ball:new'});select();select();select();assert.equal(step(),'price-aim');now+=2300;
 for(let i=0;i<25;i++)guide.sample([0,9.81,0],[0,2,0],[0,1,0],.01);assert.equal(n('bzGuideFeedback').textContent,'Tap green');guide.action('select');assert.equal(step(),'price-aim','immediate green ignored');nextTimer();assert.equal(step(),'price-lock');
-select();assert.equal(step(),'price-duel');now+=2300;guide.action('right');nextTimer();assert.equal(launches,3);
+select();assert.equal(step(),'price-duel');now+=2300;guide.action('left');nextTimer();assert.equal(launches,3);
 // An instant solo demo shares the cinematic loader and has recovery actions if loading fails.
 guide.observe('home',false,{profile:'guest'});global.page='price';global.priceLoading=true;
 win.BallZQuickPriceDemo={pending:true,available:()=>true,start:()=>true};
@@ -70,7 +70,7 @@ console.log('Returning Putt Club players retain explicit safety confirmation and
 guide.observe('home',false,{profile:'guest'});guide.observe('price',true,{profile:'ball:back-test'});select();select();select();assert.equal(step(),'price-aim');select();assert.equal(step(),'price-lock');
 now+=2300;guide.action('left');assert.equal(step(),'price-aim');select();select();assert.equal(step(),'price-duel');
 now+=2300;guide.action('menu');assert.equal(step(),'price-lock');select();assert.equal(step(),'price-duel');
-now+=2300;guide.action('right');now+=1000;guide.action('left');assert.equal(step(),'price-lock','red goes back after completing a final two-color lesson');
+now+=2300;guide.action('right');assert.equal(step(),'price-duel','red does not complete the blue lesson');guide.action('left');now+=1000;guide.action('right');assert.equal(step(),'price-lock','red goes back after completing a final two-color lesson');
 console.log('Guided setup: one intentional tap, reading window, shake or red rewinds exactly one instruction.');
 
 const launchesBeforeSkip=launches;guide.action('back');assert.equal(step(),'launch','one toss skips remaining instructions');assert.equal(launches,launchesBeforeSkip,'skip never launches a game');select();assert.equal(launches,launchesBeforeSkip+1);

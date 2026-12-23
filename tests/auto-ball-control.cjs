@@ -18,21 +18,21 @@ change({ready:false});feed(.4);assert.equal(s.mode,'mouse');
 change({ready:true});assert.equal(s.mode,'ball');assert.equal(s.reason,'auto');
 assert.equal(draw().state,'settling');feed(.008,[0,-4*G,G]);feed(.4);
 assert.deepEqual(actions,[],'movement before the quiet settle is not a command');
-tap(-1);assert.deepEqual(actions,['right'],'first deliberate tap works without a shake');
+tap(-1);assert.deepEqual(actions,['left'],'first deliberate tap works without a shake');
 // The current BallZ control legend assigns SHAKE to Menu and GREEN to
 // Choose. Automatic ownership must not remap either gesture to activation.
-shake();assert.deepEqual(actions,['right','menu'],'shake opens Menu once, not Select or Activate');
+shake();assert.deepEqual(actions,['left','menu'],'shake opens Menu once, not Select or Activate');
 feed(.008,[4*G,0,G]);feed(.62);
-assert.deepEqual(actions,['right','menu','select'],'green still chooses after the shake');
+assert.deepEqual(actions,['left','menu','select'],'green still chooses after the shake');
 let n=actions.length;
 change({home:false});shake();assert.equal(actions.length,n,'game route receives no menu input');
-change({home:true});feed(.4);tap(1);assert.equal(actions.at(-1),'left');
+change({home:true});feed(.4);tap(1);assert.equal(actions.at(-1),'right');
 n=actions.length;now+=1600;assert.equal(draw().state,'waiting');feed(.4);tap(-1);assert.equal(actions.length,n+1);
 s.mouse(now,'manual');assert.equal(s.mode,'mouse');n=actions.length;shake();tap(-1);assert.equal(actions.length,n);assert.equal(s.mode,'mouse','manual pause does not self-reactivate');
 change({home:false});change({home:true});assert.equal(s.mode,'mouse','explicit pause survives navigation');
-s.activate(now,'manual');feed(.4);tap(1);assert.equal(actions.at(-1),'left');
+s.activate(now,'manual');feed(.4);tap(1);assert.equal(actions.at(-1),'right');
 n=actions.length;feed(.02,[NaN,0,G]);assert.equal(s.mode,'mouse');assert.equal(s.autoHold,'recover');feed(.30);assert.equal(s.mode,'mouse');feed(.3,[2*G,0,G]);assert.equal(s.mode,'mouse');feed(.6);assert.equal(s.mode,'ball');assert.equal(s.reason,'recover');assert.equal(actions.length,n,'quiet fault recovery emits no selection');
-feed(.3);tap(-1);assert.equal(actions.at(-1),'right');
+feed(.3);tap(-1);assert.equal(actions.at(-1),'left');
 change({visible:false});assert.equal(s.mode,'mouse');change({visible:true});assert.equal(s.mode,'ball');assert.equal(draw().state,'settling');
 change({remote:true});assert.equal(s.mode,'mouse');change({remote:false});assert.equal(s.mode,'ball');
 change({ready:false});assert.equal(s.mode,'mouse');change({ready:true});assert.equal(s.mode,'ball','reconnect automatically restores menu control');

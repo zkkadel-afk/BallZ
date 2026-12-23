@@ -11,8 +11,8 @@ body[data-bz-ball-power=training] #bzGuidedSetup .bz-guide-art{filter:grayscale(
 }
 #bzBallPractice[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(8px,1.7vh,22px)}
 #bzBallPractice::backdrop{background:#e4edf0;backdrop-filter:none}
-#bzBallPractice[data-move=left]{--bz-intro-accent:#bb233a}
-#bzBallPractice[data-move=right]{--bz-intro-accent:#185cd4}
+#bzBallPractice[data-move=left]{--bz-intro-accent:#185cd4}
+#bzBallPractice[data-move=right]{--bz-intro-accent:#bb233a}
 #bzBallPractice[data-move=select],#bzBallPractice[data-move=done]{--bz-intro-accent:#258234}
 #bzBallPractice .bz-panel-head{align-items:center;justify-content:space-between;padding:0}
 #bzBallPractice .bz-panel-head h2{font-size:clamp(24px,3.2vw,49px);font-weight:950;letter-spacing:-.075em;color:#153735;margin:0}
@@ -33,8 +33,8 @@ body[data-bz-ball-power=training] #bzGuidedSetup .bz-guide-art{filter:grayscale(
  box-shadow:inset -9px -13px 33px #15203e4d,0 20px 42px #1d354536;filter:saturate(1.18);
 }
 #bzBallPractice .bz-practice-touch{display:none;position:absolute;top:50%;width:clamp(42px,6vw,86px);height:auto;aspect-ratio:1;transform:translate(-50%,-50%);border:5px solid #fff;border-radius:50%;background:#fff4;box-shadow:0 0 0 4px var(--bz-intro-accent),0 0 0 15px color-mix(in srgb,var(--bz-intro-accent) 24%,transparent)}
-#bzBallPractice[data-move=left] .bz-practice-touch{display:block;left:31%;right:auto;animation:bz-child-tap 1.5s ease-in-out infinite}
-#bzBallPractice[data-move=right] .bz-practice-touch{display:block;left:69%;right:auto;animation:bz-child-tap 1.5s ease-in-out infinite}
+#bzBallPractice[data-move=left] .bz-practice-touch{display:block;left:69%;right:auto;animation:bz-child-tap 1.5s ease-in-out infinite}
+#bzBallPractice[data-move=right] .bz-practice-touch{display:block;left:31%;right:auto;animation:bz-child-tap 1.5s ease-in-out infinite}
 #bzBallPractice[data-move=select] .bz-practice-touch{display:block;left:50%;right:auto;animation:bz-child-tap 1.5s ease-in-out infinite}
 #bzBallPractice .bz-practice-touch::after{content:'👆';position:absolute;left:45%;top:45%;font-size:clamp(43px,6.5vw,94px);line-height:1;filter:drop-shadow(0 2px 3px #12283145);transform:rotate(-17deg)}
 @keyframes bz-child-tap{0%,100%{transform:translate(-50%,-50%) scale(.91)}45%{transform:translate(-50%,-50%) scale(1.06)}}

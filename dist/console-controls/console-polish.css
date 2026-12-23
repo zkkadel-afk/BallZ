@@ -9,8 +9,8 @@ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-co
 body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-control-legend[data-pulse=right] [data-gesture=right],
 body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-control-legend[data-pulse=select] [data-gesture=select],
 body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) .bz-control-legend[data-pulse=back] [data-gesture=back]{box-shadow:inset 0 0 0 2px currentColor,0 0 12px #fff1}
-.bz-control-legend[data-pulse=left] [data-gesture=left]{color:#ff9eab}
-.bz-control-legend[data-pulse=right] [data-gesture=right]{color:#a9caff}
+.bz-control-legend[data-pulse=left] [data-gesture=left]{color:#a9caff}
+.bz-control-legend[data-pulse=right] [data-gesture=right]{color:#ff9eab}
 .bz-control-legend:is([data-pulse=select],[data-pulse=back]) [data-gesture]{--bz-ack:#d8ff9c}
 .bz-control-legend[data-pulse=select] [data-gesture=select],.bz-control-legend[data-pulse=back] [data-gesture=back]{color:var(--bz-ack)}
 /* Keep the artwork gently dimmed while idle. Controls never move, fade or lock. */

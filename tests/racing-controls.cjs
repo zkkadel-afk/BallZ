@@ -90,9 +90,9 @@ function setup(mode='steer',initial=0){
 {
  const t=setup('nav');t.feed(.45);assert.equal(t.c.state,'ready');
  t.tap('red');t.tap('blue');t.tap('green');
- assert.deepEqual(t.actions,['left','right','select'],'menu uses shared color actions');
+ assert.deepEqual(t.actions,['right','left','select'],'menu uses shared color actions');
  assert(t.steers.every(v=>v===0),'menu never sends steering');
- t.shake();assert.deepEqual(t.actions,['left','right','select','menu']);
+ t.shake();assert.deepEqual(t.actions,['right','left','select','menu']);
  t.feed(.5);t.feed(.27,0,[0,0,0]);t.feed(.30);assert(!t.actions.includes('back'),'drop cannot back');
  t.c.activate('off');t.tap('green');
  assert(!t.actions.slice(4).length,'leaving racing stops the input route');

@@ -5,7 +5,7 @@
  const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZDirectMenu=api;
 })(globalThis,function(root){
  'use strict';
- const colors=['red','blue','green'],alias={left:'red',right:'blue',select:'green',groove:'green',red:'red',blue:'blue',green:'green'};
+ const colors=['red','blue','green'],alias={left:'blue',right:'red',select:'green',groove:'green',red:'red',blue:'blue',green:'green'};
  const providers=new Map();let context='',contextAt=0,page=0,painted='',busy=false,pager=null,decorated=[],pending=null,pendingAt=0,selection=null;
  const now=()=>root.performance?.now?.()??Date.now(),CONFIRM_MIN=450,CONFIRM_MAX=8000;
  const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
@@ -112,8 +112,9 @@
   if(key!==context){context=key;contextAt=now();page=0;pending=null;}
   const map=layout(s.items,page,s.moreLabel,s.kind);page=map.index;return map;
  }
- function dispatch(owner,action){
-  const color=alias[action];if(!color)return false;
+ function dispatch(owner,action,source='ball'){
+  // Keyboard keeps its existing direct-action shortcuts; physical navigation is blue-left/red-right.
+  const color=source==='keyboard'&&action==='left'?'red':source==='keyboard'&&action==='right'?'blue':alias[action];if(!color)return false;
   const s=snapshot(owner);if(!s)return false;
   const map=prepare(s),choice=map.slots[color];
   if(busy)return true;if(!choice){pending=null;painted='';refresh();return true;}
