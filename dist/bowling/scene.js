@@ -65,12 +65,26 @@ void main(){
  if(vM>2.5&&vM<3.5){gl_FragColor=vec4(c,1.);return;}
  vec3 l=normalize(uLight),h=normalize(l+view);
  float ceilingPulse=.5+.5*cos((vP.z+1.8)*2.15);
- float lighting=.64+.31*max(0.,dot(n,l))+.13*max(0.,dot(n,normalize(vec3(1.,.5,1.))));
+ float lighting=.52+.38*max(0.,dot(n,l))+.15*max(0.,dot(n,normalize(vec3(1.,.5,1.))));
+ float fixture=pow(.5+.5*cos((vP.z+1.8)*2.15),3.);
+ float wallEdge=smoothstep(2.0,4.1,abs(vP.x));
+ float bounce=(1.-smoothstep(.05,1.2,vP.y))*.10;
+ lighting+=bounce;
  if(uVenue>.5&&uVenue<1.5)lighting-=.11;
  lighting+=.10*ceilingPulse*max(0.,n.y);
  // Soft interior light pools and gentle ambient occlusion near walls/floor.
  float occlusion=(1.-smoothstep(.02,.48,vP.y))*(1.-abs(n.y))*.18;
- c*=max(.58,lighting-occlusion);
+ c*=max(.46,lighting-occlusion-wallEdge*(1.-smoothstep(.05,.8,vP.y))*.12);
+ // Luminous pools tie the venue design to the lane; side walls stay softer.
+ float facing=max(0.,n.y);
+ if(uVenue<.5){
+  c*=vec3(1.03,.98,.91)*(.93+.14*fixture*facing);
+  c+=vec3(.085,.044,.016)*fixture*(.35+.65*facing);
+  c+=vec3(.025,.037,.054)*wallEdge*smoothstep(.7,2.6,vP.y);
+ }else if(uVenue<1.5){
+  float spill=(.25+.75*fixture)*wallEdge;
+  c+=uAccent*spill*.095+uGlow*fixture*facing*.055;
+ }
  if(uVenue>1.5){
   // Baked-style warm practicals, cool mountaintop fill, and grounded edge shadows.
   // Evaluated on the existing mesh: no shadow maps or additional draw passes.
@@ -87,6 +101,10 @@ void main(){
   float grain=sin(vP.x*172.+sin(vP.z*.72)*.7)*.018+sin(vP.x*390.+vP.z*.21)*.012;
   grain+=sin(vP.x*292.+sin(vP.z*1.4)*1.3)*.007;
   c+=grain;
+  // Varnish is darker at the edges of each lane and catches overhead lights.
+  float edge=abs(fract((vP.x+.78)/1.56)-.5);
+  c*=1.-.16*smoothstep(.29,.49,edge);
+  c+=uGlow*fixture*.025;
   vec3 ray=reflect(-view,n);
   float travel=(2.70-vP.y)/max(.10,ray.y);
   vec2 hit=vP.xz+ray.xz*travel;
@@ -585,12 +603,24 @@ class BallZBowlingScene{
  }
  render2D(state,shot){
   const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,p=this.palette,ball=state.ball||{},pins=state.pins||[];
-  ctx.fillStyle=p.sky;ctx.fillRect(0,0,w,h);
-  const horizon=h*.36,depth=z=>1/(1+Math.max(0,z-this.follow/SZ)*.25),proj=(x,z,y=0)=>{const d=depth(z);return [w*.5+x*w*.32*d,horizon+(h*.49-y*h*.36)*d,d]};
+  // A low-cost illustrated alley for systems without WebGL. Same existing
+  // projection and pins/ball positions; only the scenery behind them changes.
+  const cool=this.theme==='neon',lodge=this.theme==='alpine',horizon=h*.36;
+  const room=ctx.createLinearGradient(0,0,0,h);room.addColorStop(0,cool?'#09172d':lodge?'#30241f':'#19242d');room.addColorStop(.40,cool?'#263e68':lodge?'#61472f':'#3a5058');room.addColorStop(1,'#111c24');ctx.fillStyle=room;ctx.fillRect(0,0,w,h);
+  const ambient=ctx.createRadialGradient(w*.5,horizon,8,w*.5,horizon,w*.52);ambient.addColorStop(0,cool?'#5b79c988':lodge?'#edbb794f':'#d0aa7060');ambient.addColorStop(1,'#0000');ctx.fillStyle=ambient;ctx.fillRect(0,0,w,h*.72);
+  // Suspended practicals run toward the pin deck. Three distinctly colored
+  // lane surrounds are painted behind the original wood strip projection.
+  for(let j=0;j<7;j++){const t=j/6,d=.18+.82*t*t,y=horizon-(h*.32)*d;ctx.fillStyle=cool?'#25345b':lodge?'#4f3629':'#33434a';ctx.fillRect(w*.5-w*.54*d,y,w*1.08*d,Math.max(2,h*.025*d));ctx.fillStyle=cool?'#7fc7ff':lodge?'#ffd5a1':'#ffeed3';ctx.fillRect(w*.5-w*.23*d,y,w*.46*d,Math.max(2,h*.009*d))}
+  const deckY=horizon+h*.49/(1+19.5*.25);
+  for(const side of [-1,1]){const x=w*.5+side*w*.17;ctx.fillStyle=cool?'#193053':lodge?'#60442d':'#455b62';ctx.fillRect(x-w*.072,deckY-h*.11,w*.144,h*.11);ctx.fillStyle=cool?'#72cfff':lodge?'#e8ba75':'#e7dfb2';ctx.fillRect(x-w*.068,deckY-h*.105,w*.136,Math.max(2,h*.008))}
+  ctx.fillStyle='#0c1722';ctx.fillRect(w*.5-w*.06,deckY-h*.085,w*.12,h*.085);ctx.fillStyle=cool?'#8dceff':lodge?'#f1ca92':'#f5e8bb';ctx.fillRect(w*.5-w*.06,deckY-h*.085,w*.12,Math.max(3,h*.013));
+  const depth=z=>1/(1+Math.max(0,z-this.follow/SZ)*.25),proj=(x,z,y=0)=>{const d=depth(z);return [w*.5+x*w*.32*d,horizon+(h*.49-y*h*.36)*d,d]};
   const polygon=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach((a,i)=>i?ctx.lineTo(...a):ctx.moveTo(...a));ctx.closePath();ctx.fill()};
   for(let lane=-1;lane<=1;lane++)for(let i=0;i<23;i++){const l=lane*1.56-.533+i/23*1.066,r=l+1.066/23;polygon([proj(l,0).slice(0,2),proj(r,0).slice(0,2),proj(r,19.5).slice(0,2),proj(l,19.5).slice(0,2)],i%3===0?p.board2:p.board)}
+  const wash=ctx.createLinearGradient(0,horizon,0,h);wash.addColorStop(0,'#111e285c');wash.addColorStop(.5,'#0000');wash.addColorStop(1,'#2c19122f');
+  for(let lane=-1;lane<=1;lane++){const l=lane*1.56-.533,r=l+1.066;polygon([proj(l,0).slice(0,2),proj(r,0).slice(0,2),proj(r,19.5).slice(0,2),proj(l,19.5).slice(0,2)],wash)}
   for(const pinData of [...pins].sort((a,b)=>b.z-a.z)){if(pinData.visible===false)continue;const [x,y,d]=proj(pinData.x,pinData.z),s=h*.085*d;ctx.save();ctx.translate(x,y);ctx.rotate((pinData.fall||0)*Math.PI*.46);ctx.fillStyle='#f8f1dd';ctx.beginPath();ctx.moveTo(-s*.20,0);ctx.bezierCurveTo(-s*.37,-s*.46,-s*.08,-s*.62,-s*.1,-s*.82);ctx.bezierCurveTo(-s*.28,-s*1.11,s*.28,-s*1.11,s*.10,-s*.82);ctx.bezierCurveTo(s*.08,-s*.62,s*.37,-s*.46,s*.20,0);ctx.fill();ctx.fillStyle='#b53f3c';ctx.fillRect(-s*.12,-s*.72,s*.24,s*.105);ctx.restore()}
-  if(ball.visible!==false||!shot){let [x,y,d]=proj(!shot&&Number.isFinite(state.position)?state.position:Number(ball.x)||0,Number(ball.z)||0),r=h*.045*d;root.BallZLivingBall.draw(ctx,x,y-r,r,this.ballAxis)}
+  if(ball.visible!==false||!shot){let [x,y,d]=proj(!shot&&Number.isFinite(state.position)?state.position:Number(ball.x)||0,Number(ball.z)||0),r=h*.045*d;ctx.fillStyle='#10182075';ctx.beginPath();ctx.ellipse(x,y,r*1.08,r*.27,0,0,Math.PI*2);ctx.fill();root.BallZLivingBall.draw(ctx,x,y-r,r,this.ballAxis)}
  }
 }
 root.BallZBowlingScene=BallZBowlingScene;

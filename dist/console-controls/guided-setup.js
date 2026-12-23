@@ -49,6 +49,7 @@
   const get=id=>doc.getElementById(id),d=doc.createElement('dialog');
   d.id='bzGuidedSetup';d.setAttribute('aria-labelledby','bzGuideTitle');d.innerHTML='<header class="bz-guide-head"><button type="button" class="bz-guide-back">Back</button><strong id="bzGuideGame"></strong><div class="bz-guide-tools"><button type="button" id="bzGuideOptions" hidden>Options</button><span id="bzGuideProgress"></span></div></header><main class="bz-guide-main"><h1 id="bzGuideTitle"></h1><p id="bzGuideCopy"></p><div id="bzGuideVisual" hidden></div><div id="bzGuideFeedback" role="status" aria-live="polite" hidden></div><div id="bzGuideChoices"></div></main><footer class="bz-guide-footer"><div class="bz-guide-legend"><span>Red / blue: browse · Green: choose</span></div><p id="bzGuideFooter"></p></footer>';
   doc.body.append(d);
+  let holePreviewNode=null;
   const choices=get('bzGuideChoices'),visual=get('bzGuideVisual'),heading=get('bzGuideTitle'),copy=get('bzGuideCopy'),back=d.querySelector('.bz-guide-back');
   let covered=false,route='',step='',ready=false,focus=0,buttons=[],actions=[],advanced=false,waiting=false,quickPriceEntry=false,rememberedSave=false,repeat=false,review=false,profile=null,known=false,lessonSucceeded=false,practiceMotion=null,lessonGesture='',lessonStarted=0;
   let storage;try{storage=win.localStorage;}catch{}const progress=createProgress(storage);
@@ -67,9 +68,18 @@
   function steps(){return plan(route,{saved:rememberedSave,practice:get('golfLength')?.value==='1',players:Number(get('pricePeople')?.value)||1,ready,repeat,learn:review||!known,guest:!ready});}
   function show(){if(!d.open&&!doc.querySelector('dialog[open]:not(#bzGuidedSetup)')){try{d.showModal();}catch{}}}
   function close(){win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));if(d.open)d.close();}
-  function choose(index,move=true){if(!buttons.length)return;focus=(index+buttons.length)%buttons.length;buttons.forEach((b,i)=>{b.classList.toggle('bz-guide-focus',i===focus);b.setAttribute('aria-current',i===focus?'true':'false');b.tabIndex=i===focus?0:-1;});if(move){try{buttons[focus].focus({preventScroll:true});buttons[focus].scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}catch{}}}
+  function choose(index,move=true){if(!buttons.length)return;focus=(index+buttons.length)%buttons.length;buttons.forEach((b,i)=>{b.classList.toggle('bz-guide-focus',i===focus);b.setAttribute('aria-current',i===focus?'true':'false');b.tabIndex=i===focus?0:-1;});if(step==='hole')holePreview(buttons[focus]);if(move){try{buttons[focus].focus({preventScroll:true});buttons[focus].scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}catch{}}}
+  function holePreview(b){
+   const preview=holePreviewNode;if(!preview||!b?.dataset.hole)return;
+   const i=Number(b.dataset.hole),region=typeof golfRegion==='number'?golfRegion:0;
+   const course=win.BallZTour?.hole(region,i,get('golfDifficulty')?.value||'club');
+   if(!course||preview.dataset.hole===b.dataset.hole)return;
+   preview.dataset.hole=b.dataset.hole;
+   preview.querySelector('strong').textContent='Hole '+(i+1)+' · '+course.name+' · Par '+course.par;
+   if(win.BallZGolfWorld?.mini&&win.BallZGolf?.newBall)win.BallZGolfWorld.mini(preview.querySelector('canvas'),course,win.BallZGolf.newBall(course),0,{});
+  }
   function add(label,detail,action,opts={}){
-   const b=doc.createElement('button');b.type='button';if(opts.players)b.dataset.kidPlayers=String(opts.players);b.className='bz-guide-choice'+(opts.art?' bz-guide-art-choice':'');if(opts.art){const art=doc.createElement('img');art.className='bz-guide-art';art.alt='';art.draggable=false;art.decoding='async';art.src=opts.art;b.append(art);}
+   const b=doc.createElement('button');b.type='button';if(opts.hole!==undefined){b.dataset.hole=opts.hole;b.addEventListener('pointerenter',()=>holePreview(b));b.addEventListener('focus',()=>holePreview(b));}if(opts.players)b.dataset.kidPlayers=String(opts.players);b.className='bz-guide-choice'+(opts.art?' bz-guide-art-choice':'');if(opts.art){const art=doc.createElement('img');art.className='bz-guide-art';art.alt='';art.draggable=false;art.decoding='async';art.loading='eager';art.src=opts.art;b.append(art);}
    const name=doc.createElement('strong');name.textContent=label;b.append(name);
    if(detail){const small=doc.createElement('small');small.textContent=detail;b.append(small);}
    b.addEventListener('click',()=>{if(!d.open||waiting)return;if(lessonSucceeded){next();return;}choose(buttons.indexOf(b),false);action();});
@@ -107,7 +117,7 @@
    practiceMotion=createPractice();lessonStarted=win.performance.now();readGate?.reset();
    if(ready){
     instruction(symbol);
-    if(symbol==='duel'){visual.replaceChildren();visual.innerHTML='<div class="bz-lesson-pair"><div class="bz-lesson-red"><span aria-hidden="true">🍎</span>Apple</div><div class="bz-lesson-blue"><span aria-hidden="true">🚲</span>Bike</div></div>';}
+    if(symbol==='duel'){visual.replaceChildren();visual.innerHTML='<div class="bz-lesson-pair"><div class="bz-lesson-red"><span class="bz-product-icon bz-product-apple" aria-hidden="true"></span>Apple</div><div class="bz-lesson-blue"><span class="bz-product-icon bz-product-bike" aria-hidden="true"><i></i></span>Bike</div></div>';}
     if(symbol==='match'){visual.replaceChildren();const mark=doc.createElement('div');mark.className='bz-lesson-target';mark.textContent='BLUE';visual.append(mark);}
     add('Next','Tap green',next);
    }else{
@@ -139,7 +149,7 @@
    footer.innerHTML=ready?'<span><i class="red"></i>Tap red · Left</span><span><i class="blue"></i>Tap blue · Right</span><span><i class="green"></i>Tap green · Choose</span><span>'+(options.hidden?'Shake or toss · Back':'Shake · Options</span><span>Toss · Back')+'</span>':'<span>Click · Choose</span><span>Esc · Back</span>';
    win.BallZMenuKey?.decorate(footer);
 
-   back.textContent=(step===seq[0]?'Home':'Back')+(ready&&!lessons[step]?' · Toss':'');options.textContent=lessons[step]?(ready?'Toss · Skip':'Skip tutorial'):route==='price'?(ready?'Advanced options · Shake':'Advanced options'):ready?'Options · Shake':'Options';win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));visual.hidden=true;choices.replaceChildren();buttons=[];actions=[];focus=0;
+   back.textContent=(step===seq[0]?'Home':'Back')+(ready&&!lessons[step]?' · Toss':'');options.textContent=lessons[step]?(ready?'Toss · Skip':'Skip tutorial'):route==='price'?(ready?'Advanced options · Shake':'Advanced options'):ready?'Options · Shake':'Options';win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));visual.hidden=true;holePreviewNode?.remove?.();holePreviewNode=null;choices.replaceChildren();buttons=[];actions=[];focus=0;
    get('bzGuideFooter').textContent='';
    if(waiting){heading.textContent='Getting your game ready…';copy.textContent=get('priceLobbyStatus')?.textContent||'Please wait';get('bzGuideProgress').textContent='';footer.textContent='Back to cancel';d.dataset.loading='true';return;}delete d.dataset.loading;
    if(quickPriceEntry&&step==='launch'){
@@ -153,7 +163,7 @@
     if(known&&route==='price')add('Learn controls','',()=>{review=true;step='price-aim';render();});
    }else if(step==='resume'){
     heading.textContent='Continue or start new?';copy.textContent='';
-    const b=get('golfResumeRound');if(b&&!b.disabled&&!b.hidden)add('Play',get('golfResumeDetail')?.textContent||'',()=>{close();b.click();},{selected:true});
+    const b=get('golfResumeRound');if(b&&!b.disabled&&!b.hidden)add('Continue',get('golfResumeDetail')?.textContent||'',()=>{close();b.click();},{selected:true});
     else if(supported()&&!ready)add('Connect your ball','Use the original ball to continue.',()=>get('connect')?.click());
     add('New round','',()=>{step='course';render();});
    }else if(step==='course'){
@@ -165,7 +175,8 @@
     for(const [v,name,detail] of [['9','Front 9',''],['back','Back 9',''],['18','All 18',''],['1','Practice','1 hole']])add(name,detail,()=>{select('golfLength',v);next();},{selected:get('golfLength').value===v});
    }else if(step==='hole'){
     heading.textContent='Pick a hole';copy.textContent='';
-    const n=get('golfPractice');for(const o of n.options){const match=o.textContent.match(/^\s*(\d+)\s*·\s*(.*)$/);add(match?match[1]:o.textContent,match?match[2]:'',()=>{select('golfPractice',o.value);next();},{selected:n.value===o.value});}
+    const preview=doc.createElement('div');preview.id='bzHolePreview';preview.className='bz-hole-preview';preview.innerHTML='<canvas width="256" height="168" aria-hidden="true"></canvas><strong></strong>';holePreviewNode=preview;choices.before?.(preview);
+    const n=get('golfPractice');for(const o of n.options){const match=o.textContent.match(/^\s*(\d+)\s*·\s*(.*)$/);add(match?match[1]:o.textContent,match?match[2]:'',()=>{select('golfPractice',o.value);next();},{selected:n.value===o.value,hole:o.value});}
    }else if(['players','mode','length'].includes(step)){
     const id={players:'pricePeople',mode:'priceEdition',length:'priceLength'}[step],n=get(id);
     heading.textContent={players:'Players',mode:'Pick a game',length:'Rounds'}[step];copy.textContent={players:'',mode:'',length:''}[step];

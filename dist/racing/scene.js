@@ -662,8 +662,8 @@ class Scene {
     dx=(w-dw)*.5-P.curve*w*.042+Math.sin(time*.035)*w*.008,dy=horizon-dh*(theme.id==='coast'?.57:.64);
    g.drawImage(img,dx,dy,dw,dh);
    // Roadside foreground blends with the existing artwork's far atmosphere.
-   const mist=gradient(g,0,horizon-h*.15,0,horizon+h*.25,[[0,'rgba(177,209,213,0)'],[1,fade(theme.fog,.40)]]);
-   g.fillStyle=mist;g.fillRect(0,horizon-h*.15,w,h*.40);
+   const mist=gradient(g,0,horizon-h*.11,0,horizon+h*.19,[[0,fade(theme.fog,0)],[.38,fade(theme.fog,.13)],[.70,fade(theme.fog,.28)],[1,fade(theme.fog,0)] ]);
+   g.fillStyle=mist;g.fillRect(0,horizon-h*.11,w,h*.30);
   }else{
    drawRidge(g,w,horizon-h*.04,theme.fog,39,'#96b7c6',h*.31);
    drawRidge(g,w,horizon,theme.fog,11,'#6495a0',h*.23);
@@ -715,12 +715,12 @@ class Scene {
   }
   for(let i=road.length-2;i>=0;i--){
    const a=road[i],b=road[i+1];if(!a||!b||a.y<=b.y||b.y>h+10||a.y<-3)continue;
-   const z=(a.z+b.z)*.5,section=P.flagship?state.track.sections.find(q=>z>=q.from&&z<q.to)?.id:'',inTunnel=['temple','temple2'].includes(section),bridge=section==='bridge',alternation=(Math.floor(z/8)&1),fog=Math.pow(clamp(a.d/LOOK,0,1),1.2)*.73;
+   const z=(a.z+b.z)*.5,section=P.flagship?state.track.sections.find(q=>z>=q.from&&z<q.to)?.id:'',inTunnel=['temple','temple2'].includes(section),bridge=section==='bridge',alternation=(Math.floor(z/8)&1),fog=Math.pow(clamp(a.d/LOOK,0,1),1.05)*.85;
    const nearYL=Math.max(-100,a.y),farYL=Math.max(-100,b.y);
    // Ground plane fills both sides of road, obeying hill occlusion.
    // Fade the world floor into the actual landscape at the horizon,
    // rather than cutting a horizontal opaque strip across the panorama.
-   const horizonAlpha=clamp((LOOK-a.d)/240,0,1), terrainBlend=Math.sin(z*.035)*.5+.5;
+   const horizonFade=clamp((LOOK-a.d)/300,0,1),horizonAlpha=horizonFade*horizonFade*(3-2*horizonFade), terrainBlend=Math.sin(z*.035)*.5+.5;
    const terrain=inTunnel?'#263f40':bridge?tinted('#1499a7',theme.fog,fog):paint(mix(mix(theme.land[0],theme.land[1],terrainBlend),theme.farGround,fog));
    if(!P.flagship){g.globalAlpha=horizonAlpha;g.fillStyle=terrain;g.fillRect(0,farYL,w,nearYL-farYL+1.6);g.globalAlpha=1;}
    if(!P.flagship&&theme.id!=='metro'&&!inTunnel&&!bridge&&a.d<(P.flagship?82:116)&&planeTexture(g,tex.grass,a,b,.58*clamp((116-a.d)/65,0,1),4.5)){
@@ -757,7 +757,11 @@ class Scene {
    }
    // Shoulder shadow and bevel give pavement a physical thickness.
    strip(g,a,b,-1.18,1.18,tinted(theme.shoulder,theme.fog,fog));
-   if(a.s>3.2)strip(g,a,b,-1.10,1.10,tinted('#293641',theme.fog,fog));
+   if(a.s>3.2){
+    strip(g,a,b,-1.10,1.10,tinted('#293641',theme.fog,fog));
+    strip(g,a,b,-1.165,-1.12,fade('#e2e5d2',.22*(1-fog)));
+    strip(g,a,b,1.12,1.165,fade('#141d26',.28*(1-fog)));
+   }
    strip(g,a,b,-1,1,inTunnel?paint(mix(mix('#273b42','#796e50',.08+.12*Math.pow(Math.cos(z*Math.PI/12),2)),theme.fog,fog)):tinted(theme.asphalt[alternation],theme.fog,fog));
    if(a.d<(P.flagship?48:75)&&planeTexture(g,tex.road,a,b,.24*clamp((75-a.d)/45,0,1),3.2)){
     strip(g,a,b,-.94,.94,tex.road);g.globalAlpha=1;
@@ -771,6 +775,10 @@ class Scene {
    strip(g,a,b,-.925,-.91,tinted(theme.edge,theme.fog,fog));
    strip(g,a,b,.91,.925,tinted(theme.edge,theme.fog,fog));
    // Subtle tire-worn strips under lane wheels and road sheen at night.
+   if(a.s>4&&!inTunnel){
+    const shadow=.045+.07*Math.pow(.5+.5*Math.sin(z*.15),3);
+    strip(g,a,b,-.91,.91,fade(theme.id==='metro'?'#487cbe':'#1f3540',shadow*(1-fog)));
+   }
    if(a.s>5)for(const lane of [-.62,0,.62]){
     strip(g,a,b,lane-.12,lane+.12,tinted(theme.id==='metro'?'#263044':'#46535b',theme.fog,fog*.95));
     if(a.s>10){
@@ -859,6 +867,13 @@ class Scene {
   if(this.flagship&&!this.reduced&&(dynamic||Math.abs(this.cameraLook)>.002)){const lean=clamp(this.cameraLook*(.025+.028*this.cameraMotion)+num(state.heading)*.009,-.048,.048);g.translate(w/2,h/2);const cover=Math.cos(lean)+Math.abs(Math.sin(lean))*Math.max(w/h,h/w);const zoom=Math.max(cover,1+this.cameraMotion*.025);g.scale(zoom,zoom);g.rotate(lean);g.translate(-w/2,-h/2);}
   this.background(theme,P,state.time);
   this.road(theme,P,state);
+  // A narrow transparent atmosphere band removes the abrupt panoramic
+  // floor boundary. Foreground objects are still rendered at full contrast.
+  if(theme.id!=='metro'){
+   const y=P.horizon,bandHeight=h*.10;
+   const air=gradient(g,0,y-bandHeight,0,y+bandHeight,[[0,fade(theme.fog,0)],[.45,fade(theme.fog,.30)],[.62,fade(theme.fog,.24)],[1,fade(theme.fog,0)]]);
+   g.fillStyle=air;g.fillRect(0,y-bandHeight,w,bandHeight*2);
+  }
   const list=scenery(g,P,theme,this.atlas,state);
   const car=P.at(state.progress,state.lane*HALF);
   // Draw our own car at its actual world depth; foreground obstacles may occlude
