@@ -11,6 +11,10 @@ for(const f of ['dist/index.html','dist/putt-club.html']){
  assert.equal(embedded[1],css,f+' embeds the exact canonical gesture-legend.css');
  assert(html.indexOf('bzGestureLegendStyle')>html.indexOf('kid-first.css'));
 }
+assert.match(css,/--bz-legend-shake:#ffd166/);
+assert.match(css,/--bz-legend-toss:#d6aaff/);
+const {face}=require('../dist/console-controls/menu-key.js');
+assert.match(face('both','Back'),/bz-legend-shake">Shake<\/span> or <span class="bz-legend-toss">toss<\/span>/);
 assert.match(css,/border:1\.5px solid var\(--bz-legend-edge\)/);
 assert.match(css,/border-top:2px solid currentColor;\s*border-right:2px solid currentColor;transform:rotate\(-45deg\)/);
 assert.doesNotMatch(css,/(?:^|[;{])\s*display\s*:/,'leave existing legend visibility rules untouched');
@@ -39,7 +43,7 @@ async function main(){
    assert.match(result.border,/^rgba\(165, 203, 82, 0\.70?\d*\)$/,name+' has soft lime outline');
    assert(result.items.every(c=>c.s>=c.b&&c.b>=14),name+' readable labels and gesture text');
    assert(result.items.every(c=>!c.overflow),name+' no text overflow: '+JSON.stringify(result.items.filter(c=>c.overflow)));
-   for(const [gesture,ink] of [['left','rgb(255, 154, 167)'],['right','rgb(152, 198, 255)'],['select','rgb(196, 255, 89)']]){
+   for(const [gesture,ink] of [['left','rgb(255, 154, 167)'],['right','rgb(152, 198, 255)'],['select','rgb(196, 255, 89)'],['menu','rgb(255, 209, 102)'],['back','rgb(214, 170, 255)']]){
     const item=result.items.find(c=>c.gesture===gesture);
     assert.equal(item.ink,ink);assert.equal(item.wrap,'nowrap');
    }

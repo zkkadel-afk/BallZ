@@ -23,7 +23,8 @@
  function face(kind,action,key){
   const [pose,instruction]=gesture[kind]||['',''];
   if(kind==='key')return '<span class="bz-menu-keycap">'+escape(key)+'</span><span class="bz-menu-copy"><b>'+escape(action)+'</b><small>'+escape(key)+'</small></span>';
-  return '<i class="bz-gesture-art" aria-hidden="true"><i class="bz-gesture-ball"></i><i class="bz-gesture-mark"></i></i><span class="bz-menu-copy"><b>'+escape(action)+'</b><small>'+escape(instruction)+'</small></span>';
+  const label=kind==='both'?'<span class="bz-legend-shake">Shake</span> or <span class="bz-legend-toss">toss</span>':escape(instruction);
+  return '<i class="bz-gesture-art" aria-hidden="true"><i class="bz-gesture-ball"></i><i class="bz-gesture-mark"></i></i><span class="bz-menu-copy"><b>'+escape(action)+'</b><small>'+label+'</small></span>';
  }
  function paint(item,kind,action,key){
   if(!action)return;

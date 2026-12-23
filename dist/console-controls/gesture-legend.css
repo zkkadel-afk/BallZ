@@ -6,6 +6,8 @@
  --bz-legend-red:#ff9aa7;
  --bz-legend-blue:#98c6ff;
  --bz-legend-green:#c4ff59;
+ --bz-legend-shake:#ffd166;
+ --bz-legend-toss:#d6aaff;
 }
 body .bz-control-legend,
 body .bz-menu-key:has(>.bz-menu-cell):not(.bz-only-hint){
@@ -36,14 +38,23 @@ body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=right] 
 body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=select] small{color:var(--bz-legend-green)!important}
 body :is(.bz-control-legend .bz-control-step,.bz-menu-cell):is([data-gesture=left],[data-gesture=right],[data-gesture=select]) small{white-space:nowrap!important}
 
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=menu] small,
+body .bz-menu-cell .bz-legend-shake{color:var(--bz-legend-shake)!important}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=back] small,
+body .bz-menu-cell .bz-legend-toss{color:var(--bz-legend-toss)!important}
+body .bz-menu-cell[data-gesture=back] small:has(.bz-legend-shake){color:var(--bz-legend-ink)!important}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=menu] .bz-gesture-mark{
+ color:var(--bz-legend-shake)!important;border-color:var(--bz-legend-shake)!important;
+}
+
 /* The toss direction is vertical, beside the existing Ball2 artwork. */
 body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=back] .bz-gesture-ball{
  left:3px!important;top:9px!important;
 }
 body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=back] .bz-gesture-mark{
  inset:5px 4px auto auto!important;width:2px!important;height:24px!important;
- border:0!important;border-radius:1px!important;background:var(--bz-legend-green)!important;
- transform:none!important;color:var(--bz-legend-green)!important;
+ border:0!important;border-radius:1px!important;background:var(--bz-legend-toss)!important;
+ transform:none!important;color:var(--bz-legend-toss)!important;
 }
 body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=back] .bz-gesture-mark::after{
  content:"";position:absolute;inset:0 -3px auto auto!important;
