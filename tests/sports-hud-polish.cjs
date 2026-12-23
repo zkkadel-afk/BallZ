@@ -1,0 +1,45 @@
+/* Presentation-only regression checks: the existing game state owns the HUD. */
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const file=p=>fs.readFileSync(p,'utf8');
+const index=file('dist/index.html'), putt=file('dist/putt-club.html');
+assert.equal(index,putt,'both active entry pages stay in sync');
+assert.match(index,/<div class="golf-hud-right"><div class="golf-hud-side">[^\n]+\n\s*<div class="golf-map" id="golfMap">/);
+assert.match(index,/<button id="golfResume"[^>]*>Resume<\/button><div class="golf-connection-overlay" id="golfConnectionOverlay"/);
+for(const id of ['golfMap','golfResume','golfReconnect','golfConnectionOverlay'])assert.equal((index.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
+const golf=file('dist/golf-ui.js');
+assert.equal(golf,file('dist/release/worldtour-1/golf-ui.js'));
+const resumeSource=golf.slice(golf.indexOf('function golfResumePrompt(){'),golf.indexOf('function golfSuspend('));
+const resume=(physical,connected,reason)=>{
+ const labels={},button={dataset:{}};
+ const ctx={golfPhysical:physical,golfConnected:connected,golfPauseReason:reason,gt:(id,t)=>labels[id]=t,$:()=>button,golfTopCoach:()=>{}};
+ vm.runInNewContext(resumeSource+'\ngolfResumePrompt()',ctx);
+ return [labels,button.dataset.bzNativeBlue];
+};
+let [labels,blue]=resume(true,true,'Ball disconnected. Connect to continue.');
+assert.equal(blue,'true');assert.equal(labels.golfResume,'Tap blue to resume');assert.match(labels.golfLive,/Your round is safe.*Hold your ball still/);assert(!labels.golfLive.includes('Tap blue'));
+[labels,blue]=resume(true,true,'Signal paused. Hold the ball still, then resume.');
+assert.equal(labels.golfLive,'Signal paused. Hold the ball still, then resume.');
+[labels,blue]=resume(true,false,'Ball disconnected. Connect to continue.');
+assert.equal(blue,'false');assert.match(labels.golfLive,/Connect to continue/);
+[labels,blue]=resume(false,false,'Game paused while away.');
+assert.equal(blue,'false');assert.equal(labels.golfResume,'Resume');assert.equal(labels.golfLive,'Game paused while away.');
+const bowl=file('dist/bowling/game.js');
+assert.match(bowl,/<div class="bowl-hud-center"><div class="bowl-scorebox"><small>TOTAL SCORE<\/small>.*?<div class="bowl-frame-strip" id="bowlFrames">/);
+const promptSource=bowl.slice(bowl.indexOf('function physicalPrompt(message){'),bowl.indexOf('function showDeliveryPrompt(){'));
+const meter={hidden:true};let cue;
+const ctx={state:'aim',$:()=>meter,setPrompt:(...args)=>cue=args};
+vm.runInNewContext(promptSource,ctx);
+for(const msg of ['Green down. Red right. Hold still.','Blue side up. Hold still.','Twist to aim · tap green to lock','Pick up Ball2 · blue side up if needed.','Hold Ball2 still · ready to toss']){
+ ctx.physicalPrompt(msg);assert.equal(meter.hidden,true,msg);
+}
+for(const msg of ['Tilt to aim · roll forward gently','Twist for power · tap green to roll','Toss upward · catch Ball2','Gentle upward toss','Roll detected!']){
+ ctx.physicalPrompt(msg);assert.equal(meter.hidden,false,msg);
+}
+ctx.state='rolling';ctx.physicalPrompt('Roll detected!');assert(meter.hidden,'no power bar during the virtual shot');
+assert.equal(cue[0],'Watch the lane');
+const css=file('dist/console-controls/sports-visual-polish.css');
+assert.match(css,/golf-hud-right #golfMap\{position:static/);
+assert.match(css,/data-paused=true\]\[data-inspect=false\]:has\(#golfResume:not\(\[hidden\]\)\)/);
+assert.match(css,/\.bowl-hud-center\{min-width:0;display:flex;flex-direction:column/);
+assert.match(css,/\.race-field-markers \.marker-bolt\{top:21px\}/);
+console.log('Sports HUD: synchronized entries, one Putt recovery reason/action, layout grouping, and contextual bowling meter passed.');

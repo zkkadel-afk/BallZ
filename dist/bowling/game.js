@@ -23,10 +23,9 @@ root.innerHTML=`<div class="bowl-stage" id="bowlStage" data-mode="setup" data-th
  <section id="bowlHUD" class="bowl-hud" hidden>
    <div class="bowl-hud-top">
      <div class="bowl-turn"><span id="bowlAlley">The Club</span><strong id="bowlTurn">Player 1</strong><div class="bowl-turn-small"><span id="bowlFrame">Frame 1 of 10</span><span id="bowlBall">Ball 1</span></div></div>
-     <div class="bowl-scorebox"><small>SCORE</small><strong id="bowlTotal">0</strong><span id="bowlBest" hidden></span></div>
+     <div class="bowl-hud-center"><div class="bowl-scorebox"><small>TOTAL SCORE</small><strong id="bowlTotal">0</strong><span id="bowlBest" hidden></span></div><div class="bowl-frame-strip" id="bowlFrames"></div></div>
      <div class="bowl-top-right"><div class="bowl-pinbox"><div class="bowl-pinmap" id="bowlPinmap" aria-label="Standing pins"></div><span id="bowlPinfall" class="bowl-pinfall" aria-live="polite">10 standing</span></div><button class="bowl-button" id="bowlScoreBtn">Scorecard</button><button class="bowl-button" id="bowlMenuBtn">Ⅱ Menu</button></div>
    </div>
-   <div class="bowl-frame-strip" id="bowlFrames"></div>
    <div class="bowl-command" id="bowlCommand">
       <div id="bowlPose" class="bowl-pose" hidden aria-hidden="true"></div><div class="bowl-instruction" aria-live="polite"><strong id="bowlPrompt">Aim your shot</strong><span id="bowlDetail">Choose a direction, then bowl.</span></div>
       <div class="bowl-meter" id="bowlMotionMeter" hidden><small id="bowlMeterLabel">POWER</small><div class="bowl-meter-track"><span id="bowlMeterFill"></span></div><strong id="bowlPowerVal">66%</strong></div>
@@ -113,6 +112,8 @@ function physicalPrompt(message){
  ];
  const cue=cues.find(([pattern])=>pattern.test(message));
  if(cue)setPrompt(cue[1],cue[2],cue[3]);else setPrompt(message,'');
+ // The meter is useful only once the delivery or power input is active.
+ $('bowlMotionMeter').hidden=state!=='aim'||!(/Tilt to aim|slightly longer|Roll detected|Twist for power|Toss upward|Gentle upward toss/.test(message));
 }
 function showDeliveryPrompt(){
  $('bowlCommand').hidden=!physical();$('bowlMotionMeter').hidden=true;$('bowlDemoControls').hidden=true;
@@ -192,7 +193,7 @@ function newMatch(force=false){
  resumePending=false;write(PREF,config);setTheme(config.theme);match=new window.BallZBowlingPhysics.Match(config.players,config.frames);
  history=[];streaks=Array(config.players).fill(0);lane.rack();controls.configure(config.mode==='demo'?'roll':config.mode,{space:config.space});overlay.hidden=true;clearBanner();persist();beginShot(false)
 }
-function beginShot(rack=true){if(!visible||!match||match.finished)return;if(rack)lane.rack();overlay.hidden=true;clearBanner();setState('aim');shotStartPins=lane.pins.filter(p=>p.standing).length;shotDown=0;dragAim=false;aim=0;position=0;power=66;$('bowlAimInput').value=0;$('bowlPowerInput').value=66;$('bowlDemoControls').hidden=physical();$('bowlMotionMeter').hidden=!physical();$('bowlCommand').hidden=false;updateMeter();updateHUD();
+function beginShot(rack=true){if(!visible||!match||match.finished)return;if(rack)lane.rack();overlay.hidden=true;clearBanner();setState('aim');shotStartPins=lane.pins.filter(p=>p.standing).length;shotDown=0;dragAim=false;aim=0;position=0;power=66;$('bowlAimInput').value=0;$('bowlPowerInput').value=66;$('bowlDemoControls').hidden=physical();$('bowlMotionMeter').hidden=true;$('bowlCommand').hidden=false;updateMeter();updateHUD();
  if(physical()){if(!ready){pausedFrom='aim';pauseGame('Ball disconnected','connection');return}setPrompt('Get the ball ready','Hold it still.');controls.startShot(aim);}
  else{controls.stop();setPrompt('Aim your shot','Tap the lane or adjust direction, then bowl.');}
 }

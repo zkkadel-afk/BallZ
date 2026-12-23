@@ -131,3 +131,154 @@ body.price-route:has(#priceLobby[hidden]) #price #pricePassHint{font-size:clamp(
  .bz-sport-visual{height:64px}.bz-sport-ball{--sport-ball-size:58px}
  #trivia #triviaLobby .trivia-lobby-art{min-height:320px}
 }
+
+/* Course-first sports HUD refinement. Keep each game's real input, score,
+   recovery and menu state; reserve space instead of guessing overlay offsets. */
+#golfPlay .golf-hud-right{
+ position:absolute;z-index:3;right:max(var(--hud-inset,14px),env(safe-area-inset-right));
+ top:calc(max(var(--hud-inset,14px),env(safe-area-inset-top)) + 76px);
+ display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(58%,420px);pointer-events:none
+}
+#golfPlay .golf-hud-right .golf-hud-side{
+ position:static;inset:auto;max-width:100%;pointer-events:auto
+}
+#golfPlay .golf-hud-right #golfMap{position:static;inset:auto;flex:none}
+#golfPlay .golf-coach-top:not([hidden]){
+ background:#101f27f0;color:#f3f8ef;border:1px solid #d3e5cd3b;
+ box-shadow:0 6px 24px #071b2266;padding:clamp(10px,1.1vw,17px);
+ width:clamp(184px,17vw,285px);border-radius:17px;gap:6px
+}
+#golfPlay .golf-coach-visual{height:clamp(70px,7.3vw,115px)}
+#golfPlay .golf-coach-orb{width:clamp(58px,6.6vw,104px)}
+#golfPlay #golfCoachTitle{font-size:clamp(23px,2.05vw,36px);color:#fff}
+#golfPlay #golfCoachDetail{font-size:clamp(16px,1.45vw,23px);color:#dcebe3}
+#golfPlay .golf-coach-band{color:#c8ed9e}
+#golfPlay .golf-coach-motion{color:#cbff76;text-shadow:0 1px 3px #081b12}
+#golfPlay .golf-coach-power:not([hidden]){color:#f2fce9}
+#golfPlay .golf-coach-power>span{background:#ffffff24}
+#golfPlay .golf-coach-action:not([hidden]){box-shadow:none}
+#golfPlay .golf-recovery-title{display:none}
+#golfPlay .golf-command .golf-connection-overlay{position:static;inset:auto;transform:none}
+/* A suspended round is not the manual pause menu or course overview.
+    The existing reason and resume/reconnect controls are the only foreground UI. */
+#golf:has(#golfMenu[hidden]) #golfPlay[data-paused=true][data-inspect=false]:has(#golfResume:not([hidden])) :is(.golf-coach-top,.golf-hud-right,.golf-hud-top,.golf-tour-progress,#golfHoleResult,#golfToast){
+ visibility:hidden;pointer-events:none
+}
+#golf:has(#golfMenu[hidden]) #golfPlay[data-paused=true][data-inspect=false]:has(#golfResume:not([hidden])) .golf-bottom{
+ position:absolute;inset:0;transform:none;width:100%;max-width:none;height:100%;display:grid;place-items:center;
+ padding:clamp(12px,3vw,40px);z-index:20;box-sizing:border-box;background:#07161de0;visibility:visible;pointer-events:auto
+}
+#golf:has(#golfMenu[hidden]) #golfPlay[data-paused=true][data-inspect=false]:has(#golfResume:not([hidden])) .golf-command{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;
+ gap:clamp(10px,2vh,22px);width:min(100%,660px);max-width:100%;padding:clamp(20px,4vw,44px);
+ border-radius:22px;background:#10252e;border:1px solid #cbdde846;box-shadow:0 16px 70px #0005
+}
+#golf:has(#golfMenu[hidden]) #golfPlay[data-paused=true][data-inspect=false]:has(#golfResume:not([hidden])) .golf-command>*:not(.golf-recovery-title):not(#golfLive):not(#golfResume):not(#golfConnectionOverlay){display:none!important}
+#golf:has(#golfMenu[hidden]) #golfPlay[data-paused=true][data-inspect=false]:has(#golfResume:not([hidden])) .golf-command::before{display:none}
+#golf:has(#golfMenu[hidden]) #golfPlay[data-paused=true][data-inspect=false]:has(#golfResume:not([hidden])) .golf-recovery-title{
+ display:block;font-size:clamp(34px,5vw,64px);line-height:1.06;color:#fff;margin:0
+}
+#golf:has(#golfMenu[hidden]) #golfPlay[data-paused=true][data-inspect=false]:has(#golfResume:not([hidden])) #golfLive{
+ order:1;display:block;font-size:clamp(16px,1.8vw,24px)!important;line-height:1.35;margin:0;color:#deebf3
+}
+#golf:has(#golfMenu[hidden]) #golfPlay[data-paused=true][data-inspect=false]:has(#golfResume:not([hidden])) :is(#golfResume,#golfConnectionOverlay){
+ order:2;align-self:center;width:min(100%,350px);margin:0
+}
+#golf:has(#golfMenu[hidden]) #golfPlay[data-paused=true][data-inspect=false]:has(#golfResume:not([hidden])) :is(#golfResume,#golfReconnect){
+ min-height:clamp(52px,8vh,82px);width:100%;font-size:clamp(18px,2.2vw,28px);white-space:normal
+}
+#golf:has(#golfMenu[hidden]) #golfPlay[data-paused=true][data-inspect=false]:has(#golfConnectionOverlay:not([hidden])) #golfResume:disabled{display:none!important}
+@media(max-width:550px),(orientation:portrait) and (max-width:900px){
+ #golfPlay .golf-hud-right{top:calc(max(10px,env(safe-area-inset-top)) + 65px);max-width:calc(100% - 24px);gap:5px}
+ #golfPlay .golf-coach-top:not([hidden]){width:auto;padding:10px;gap:10px}
+ #golfPlay .golf-coach-visual{height:75px;flex-basis:72px}
+ #golfPlay .golf-coach-orb{width:62px}
+}
+@media(max-height:570px) and (min-width:551px){
+ #golfPlay .golf-hud-right{top:64px;gap:5px}
+ #golfPlay .golf-coach-top:not([hidden]){padding:9px;gap:4px}
+ #golfPlay .golf-coach-visual{height:64px}
+}
+/* Bowling: score and frames now travel together, even with a personal best.
+    Compact delivery instructions retain the original live meter and controls. */
+#bowling .bowl-hud-top{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.45fr) minmax(0,1fr);align-items:start;gap:clamp(6px,1vw,12px)
+}
+#bowling .bowl-turn{min-width:0;justify-self:start;max-width:100%}
+#bowling .bowl-hud-center{min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+#bowling .bowl-scorebox{position:static;transform:none;min-width:0;max-width:100%}
+#bowling .bowl-top-right{justify-self:end}
+#bowling .bowl-frame-strip{
+ position:static;transform:none;max-width:100%;width:max-content;box-sizing:border-box;gap:3px
+}
+#bowling .bowl-frame{min-width:0;flex:1 1 auto;padding:4px 6px}
+#bowling .bowl-frame:last-child{flex-grow:1.2}
+#bowling .bowl-frame strong{font-size:clamp(11px,1.15vw,17px)}
+#bowling [data-input=ball] .bowl-command{
+ display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 12px;align-items:center;width:min(37vw,460px);
+ padding:clamp(12px,1.3vw,18px)
+}
+#bowling [data-input=ball] .bowl-command:has(#bowlPose[hidden]){grid-template-columns:minmax(0,1fr)}
+#bowling [data-input=ball] .bowl-instruction{min-width:0}
+#bowling [data-input=ball] .bowl-instruction strong{font-size:clamp(22px,2.2vw,34px);text-wrap:initial}
+#bowling [data-input=ball] .bowl-instruction span{font-size:clamp(16px,1.4vw,22px)}
+#bowling [data-input=ball] .bowl-meter{grid-column:1/-1;width:100%;max-width:none;gap:3px 10px}
+@media(max-width:900px){
+ #bowling .bowl-hud-top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);row-gap:6px}
+ #bowling .bowl-hud-center{display:contents}
+ #bowling .bowl-scorebox{grid-column:2;grid-row:1}
+ #bowling .bowl-frame-strip{grid-column:1/-1;grid-row:2;justify-self:center;gap:2px}
+ #bowling .bowl-top-right{grid-column:3;grid-row:1}
+ #bowling .bowl-frame{padding:3px 5px}
+}
+@media(max-width:720px){
+ #bowling [data-input=ball] .bowl-command{width:auto}
+ #bowling .bowl-turn{padding:8px}
+ #bowling .bowl-turn-small{flex-wrap:wrap;gap:3px 6px}
+ #bowling .bowl-frame{padding:3px 4px}
+ #bowling .bowl-top-right .bowl-button{padding:6px 7px;white-space:normal}
+}
+/* The court/cabinet gets more width on TVs; retain a separate coaching
+    column (never overlay a target), full-width portrait and demo controls. */
+#court-games[data-state=play] .cg-shell{padding:clamp(7px,1.15vw,18px);gap:clamp(5px,.9vh,10px)}
+#court-games[data-state=play] .cg-key{padding:5px 10px;gap:4px 14px;border-radius:9px;font-size:clamp(13px,1.1vw,17px)}
+#court-games[data-state=setup] .cg-options{grid-template-columns:minmax(0,1fr);max-width:540px}
+#court-games[data-state=setup] .cg-options button small:empty{display:none}
+#court-games[data-state=setup] .cg-options button{min-height:clamp(76px,12vh,112px);text-align:center}
+@media(min-width:741px) and (orientation:landscape){
+ #court-games[data-mode=full][data-fc-input=ball] .cg-play{grid-template-columns:minmax(208px,22%) minmax(0,1fr)}
+ #court-games[data-mode=arcade][data-fc-input=ball] .cg-play{grid-template-columns:minmax(180px,20%) minmax(0,1fr)}
+ #court-games[data-fc-input=ball]:is([data-mode=full],[data-mode=arcade]) .cg-coach{padding:clamp(8px,1vw,17px);gap:clamp(6px,1vh,12px)}
+ #court-games[data-fc-input=ball]:is([data-mode=full],[data-mode=arcade]) .cg-prompt h2{font-size:clamp(23px,2.55vw,39px)}
+ #court-games[data-fc-input=ball]:is([data-mode=full],[data-mode=arcade]) .cg-prompt p{font-size:clamp(15px,1.35vw,21px);margin-top:6px}
+ #court-games[data-fc-input=ball][data-mode=full] #fcGesture{height:clamp(80px,20vh,176px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #court-games[data-state=play] .cg-shell{padding:6px;gap:4px}
+ #court-games[data-fc-input=ball][data-mode=full] #fcGesture{height:clamp(52px,16vh,86px)}
+}
+/* Race sightline: one low-profile coach and a slim field tracker. Preserve
+    the four distinct racers even at identical progress and the lane target. */
+#racing [data-state=race] .race-instructions{padding:5px 7px;gap:4px}
+#racing [data-state=race] .race-coach,
+#racing [data-flagship=true][data-state=race] .race-coach[data-urgency=calm]{
+ grid-template-columns:minmax(0,1fr) minmax(65px,.72fr);text-align:left;gap:2px 8px;padding:6px 9px;
+ border-width:1px;box-shadow:none
+}
+#racing [data-state=race] .race-coach>strong,
+#racing [data-flagship=true][data-state=race] .race-coach[data-urgency=calm]>strong{
+ font-size:clamp(17px,1.65vw,26px);line-height:1.12;grid-column:1
+}
+#racing [data-state=race] .race-coach>span{font-size:clamp(12px,1.05vw,16px);grid-column:1}
+#racing [data-state=race] .race-coach[data-direction=left]>strong::before{content:'← ';color:#ff8d9c}
+#racing [data-state=race] .race-coach[data-direction=right]>strong::before{content:'→ ';color:#a9ceff}
+#racing [data-state=race] .race-lane-guide{grid-column:2;grid-row:1/3;min-width:0}
+#racing [data-state=race] .race-coach[data-direction=finish]{grid-template-columns:1fr;text-align:center}
+#racing [data-flagship=true][data-state=race] .race-progress{height:31px;background:repeating-linear-gradient(to bottom,#162c39 0 6px,#294453 6px 7px)}
+#racing [data-flagship=true][data-state=race] .race-field-markers b{height:6px;width:10px}
+#racing [data-flagship=true][data-state=race] .race-field-markers .marker-you{top:0;height:7px;width:12px}
+#racing [data-flagship=true][data-state=race] .race-field-markers .marker-comet{top:7px}
+#racing [data-flagship=true][data-state=race] .race-field-markers .marker-echo{top:14px}
+#racing [data-flagship=true][data-state=race] .race-field-markers .marker-bolt{top:21px}
+#racing [data-state=race] .race-speed{min-width:clamp(110px,12vw,175px);padding:8px 12px}
+#racing [data-state=race] .race-speed>strong{font-size:clamp(38px,5vw,76px)}
