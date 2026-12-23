@@ -16,7 +16,7 @@ const readyConfig=c=>c&&Physics?.TRACKS[c.course]&&Physics.MODES[c.mode]&&[1,2,3
 const defaults={course:'coast',mode:'easy',players:1,physical:false};
 const initial=read(PREF,defaults);
 let introActive=false,boostStyle='',introDrawAt=0;
-let config=readyConfig(initial)?{...initial}:{...defaults};
+let config=readyConfig(initial)?{...initial,players:1}:{...defaults};
 const recordKey=(c,physical=c.physical)=>c.course+(c.course==='coast'?'-r'+Physics.FLAGSHIP_REV:'')+'-'+c.mode+'-'+(physical?'ball':'demo')+(c.kart?'-kart':'');
 const recordRank={bronze:1,silver:2,gold:3};
 const recordMap=()=>{const r=read(RECORDS,{});return r&&typeof r==='object'&&!Array.isArray(r)?r:{}};
@@ -55,7 +55,7 @@ function startCup(index,physical=ready){
  newSeries(physical);
 }
 let sceneKey='',previewTime=0,hudState='',audioAt=0,coachGate='',coachNear=false;
-let partySetup=false,ghost=null,recordEligible=true,lastGear=1,finalCue=false,racePaint=PAINTS[0].color;
+let ghost=null,recordEligible=true,lastGear=1,finalCue=false,racePaint=PAINTS[0].color;
 
 let motionHold=null,skipRecoveryFrame=false;
 let gripTaught=false;
@@ -75,7 +75,7 @@ root.innerHTML=`
    <div class="race-lobby-title"><div class="race-input-label" id="raceInputLabel"></div><h1 id="raceQuestion">Pick your track</h1><p id="raceDescription">Choose where to race.</p></div>
    <div id="raceGarageShowcase" class="race-garage-showcase" hidden><canvas width="780" height="310" aria-hidden="true"></canvas><div><strong id="raceShowcaseName"></strong><span id="raceShowcaseStatus"></span></div></div>
    <div class="race-choices" id="raceChoices"></div>
-   <div class="race-options" id="raceOptions"><button type="button" class="race-quiet" id="raceSpeedChoice">Joyride</button><button type="button" class="race-quiet" id="raceCup">Coral Cup</button><button type="button" class="race-quiet" id="raceTour">World Tour</button><button type="button" class="race-quiet" id="raceGarage">Garage</button><button type="button" class="race-quiet" id="raceParty">Pass &amp; play</button><button type="button" class="race-quiet" id="raceMoreOptions">Race options · Joyride</button></div>
+   <div class="race-options" id="raceOptions"><button type="button" class="race-quiet" id="raceSpeedChoice">Joyride</button><button type="button" class="race-quiet" id="raceCup">Coral Cup</button><button type="button" class="race-quiet" id="raceTour">World Tour</button><button type="button" class="race-quiet" id="raceGarage">Garage</button><button type="button" class="race-quiet" id="raceMoreOptions">Race options · Joyride</button></div>
    <div class="race-resume-row" id="raceResumeRow" hidden><button class="race-choice race-resume" data-choice type="button" id="raceResume"><span>Continue</span><span id="raceResumeDetail"></span></button></div>
   </div>
   <div class="race-key race-lobby-key" data-key="nav" aria-label="Racing menu controls">
@@ -146,7 +146,7 @@ function steerMode(){
 function stopControls(){controls?.activate('off');keyboard.clear();touch=0}
 function menuItems(){
   const group=overlay.hidden?lobby:dialog;
-  const items=overlay.hidden?[...choices.querySelectorAll('button[data-choice]'),$('raceSpeedChoice'),$('raceCup'),$('raceTour'),$('raceGarage'),$('raceParty'),$('raceMoreOptions'),$('raceResume'),$('raceHelp'),$('raceBack'),$('raceConnect')]:[...group.querySelectorAll('button[data-choice]')];
+  const items=overlay.hidden?[...choices.querySelectorAll('button[data-choice]'),$('raceSpeedChoice'),$('raceCup'),$('raceTour'),$('raceGarage'),$('raceMoreOptions'),$('raceResume'),$('raceHelp'),$('raceBack'),$('raceConnect')]:[...group.querySelectorAll('button[data-choice]')];
   return items.filter(n=>n&&!n.disabled&&!n.hidden&&!n.closest('[hidden]')&&n.getClientRects().length);
 }
 function showGaragePaint(p){
@@ -191,7 +191,7 @@ function openDialog(title,detail,{kind='menu',menu=true}={}){
 }
 function hideDialog(){overlay.hidden=true;overlay.dataset.kind='';dialog.replaceChildren();confirmExit=''}
 function savedRace(){
-  const s=read(STORE,null);return s?.v===1&&readyConfig(s.config)&&Number.isInteger(s.driver)&&s.driver>=0&&s.driver<s.config.players&&Array.isArray(s.results)&&s.sim&&Number.isFinite(s.sim.progress)&&Number.isFinite(s.sim.time)?s:null;
+  const s=read(STORE,null);return s?.v===1&&readyConfig(s.config)&&s.config.players===1&&Number.isInteger(s.driver)&&s.driver>=0&&s.driver<s.config.players&&Array.isArray(s.results)&&s.sim&&Number.isFinite(s.sim.progress)&&Number.isFinite(s.sim.time)?s:null;
 }
 function save(){
   if(!sim||sim.done||state==='setup'||state==='results'||state==='handoff')return;
@@ -200,16 +200,16 @@ function save(){
 function discard(){write(STORE,null);sim=null}
 function showSetup(next='track'){
   window.BallZVoice?.stop('racing');
-  hideDialog();practice=null;sim=null;config.kart=!partySetup;steer=0;keyboard.clear();touch=0;setState('setup');step=next;scene?.setPreview?.(true);$('raceOptions').hidden=!['track','options'].includes(next);$('raceOptions').dataset.step=next;const advanced=next==='options';$('raceSpeedChoice').hidden=!advanced;$('raceCup').hidden=!advanced;$('raceTour').hidden=!advanced;setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');$('raceGarage').hidden=!advanced;$('raceParty').hidden=next!=='track';$('raceMoreOptions').hidden=next!=='track'||partySetup;setText('raceMoreOptions','Race options · '+Physics.MODES[config.mode].name);setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceSpeedChoice','Speed: '+Physics.MODES[config.mode].name);setText('raceParty',partySetup?'Back to solo':'Pass & play');setText('raceBack',next==='track'&&!partySetup?'Home':'Back');
+  hideDialog();practice=null;sim=null;config.kart=true;steer=0;keyboard.clear();touch=0;setState('setup');step=next;scene?.setPreview?.(true);$('raceOptions').hidden=!['track','options'].includes(next);$('raceOptions').dataset.step=next;const advanced=next==='options';$('raceSpeedChoice').hidden=!advanced;$('raceCup').hidden=!advanced;$('raceTour').hidden=!advanced;setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');$('raceGarage').hidden=!advanced;$('raceMoreOptions').hidden=next!=='track';setText('raceMoreOptions','Race options · '+Physics.MODES[config.mode].name);setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceSpeedChoice','Speed: '+Physics.MODES[config.mode].name);setText('raceBack',next==='track'?'Home':'Back');
   inputBadge();navMode();choices.replaceChildren();choices.dataset.step=step;$('raceGarageShowcase').hidden=step!=='garage'||!ready&&window.BallZDevDemo===false;$('raceResumeRow').hidden=true;
-  if(!ready&&window.BallZDevDemo===false){$('raceOptions').hidden=true;$('raceParty').hidden=true;$('raceMoreOptions').hidden=true;setText('raceQuestion','Connect your ball');setText('raceDescription',navigator.bluetooth?'Connect to start racing.':'Open BallZ in desktop Chrome to connect your ball.');if(navigator.bluetooth)button(choices,'Connect your ball','',()=>$('connect')?.click(),{primary:true});focusChoice(0);return;}
+  if(!ready&&window.BallZDevDemo===false){$('raceOptions').hidden=true;$('raceMoreOptions').hidden=true;setText('raceQuestion','Connect your ball');setText('raceDescription',navigator.bluetooth?'Connect to start racing.':'Open BallZ in desktop Chrome to connect your ball.');if(navigator.bluetooth)button(choices,'Connect your ball','',()=>$('connect')?.click(),{primary:true});focusChoice(0);return;}
   let preferred=0;const track=Physics.TRACKS[config.course];
   if(next==='track'){
    previewCourse=config.course;
-   setText('raceQuestion',partySetup?'Pass & play':'Pick your track');setText('raceDescription',partySetup?'Share one ball':'');
+   setText('raceQuestion','Pick your track');setText('raceDescription','');
    Object.values(Physics.TRACKS).forEach((t,i)=>{
     if(t.id===config.course)preferred=i;
-    const b=button(choices,t.name,'',()=>{config.course=t.id;config.cup=null;previewCourse=t.id;if(partySetup)showSetup('mode');else{config.players=1;newSeries(ready)}},{course:t.id,extra:'race-course'});if(!partySetup)b.dataset.bzConfirm=savedRace()?'once':'twice';
+    const b=button(choices,t.name,'',()=>{config.course=t.id;config.cup=null;previewCourse=t.id;config.players=1;newSeries(ready)},{course:t.id,extra:'race-course'});b.dataset.bzConfirm=savedRace()?'once':'twice';
     const art=doc.createElement('span');art.className='race-card-art';art.setAttribute('aria-hidden','true');
     const thumbnail=doc.createElement('canvas');thumbnail.width=410;thumbnail.height=210;thumbnail.dataset.previewCourse=t.id;
     art.append(thumbnail);b.prepend(art);
@@ -229,7 +229,7 @@ function showSetup(next='track'){
    setText('raceQuestion','Choose your speed');setText('raceDescription',track.name);
    Object.values(Physics.MODES).forEach((m,i)=>{
     if(config.mode===m.id)preferred=i;
-    const time=recordFor({...config,mode:m.id},ready)?.time;button(choices,m.name,m.desc+(Number.isFinite(time)?' · Best '+Physics.formatTime(time):''),()=>{config.mode=m.id;if(!partySetup)write(PREF,{...config,players:1});showSetup(partySetup?'players':'track')},{extra:'race-mode-'+m.id,graphic:m.id==='easy'?'✦':'⚡'});
+    const time=recordFor({...config,mode:m.id},ready)?.time;button(choices,m.name,m.desc+(Number.isFinite(time)?' · Best '+Physics.formatTime(time):''),()=>{config.mode=m.id;write(PREF,{...config,players:1});showSetup('track')},{extra:'race-mode-'+m.id,graphic:m.id==='easy'?'✦':'⚡'});
    });
   }else if(next==='cup'||next==='tour'){
    const tour=next==='tour',offset=tour?3:0,level=cupLevel(ready,tour);
@@ -251,18 +251,13 @@ function showSetup(next='track'){
     const swatch=doc.createElement('span');swatch.className='race-paint-swatch';swatch.style.background=p.color;swatch.setAttribute('aria-hidden','true');
     if(window.BallZRacingScene?.kartPreview){const preview=doc.createElement('canvas');preview.width=260;preview.height=132;preview.className='race-kart-preview';preview.setAttribute('aria-hidden','true');if(window.BallZRacingScene.kartPreview(preview,p.color))b.prepend(preview);else b.prepend(swatch)}else b.prepend(swatch);b.disabled=!open;b.dataset.equipped=String(p.id===chosen.id);if(p.id===chosen.id)preferred=menuItems().indexOf(b);
    }
-  }else{
-   setText('raceQuestion','Who’s racing?');setText('raceDescription','Take turns with one Ball2.');
-   for(let i=1;i<=4;i++){
-    if(config.players===i)preferred=i-1;
-    button(choices,i===1?'Solo':i+' drivers','',()=>{config.players=i;newSeries(ready)},{graphic:String(i),extra:'race-driver-card'}).dataset.bzConfirm=savedRace()?'once':'twice';
-   }
+
   }
   stage.dataset.course=previewCourse=(next==='cup'||next==='tour'||next==='garage')?'coast':config.course;racePaint=currentPaint(ready).color;focusChoice(preferred);previewAt=0;sceneKey='';
 }
 function backSetup(){
  if(!overlay.hidden){hideDialog();focusChoice(choiceIndex);return}
- if(step==='options')showSetup('track');else if(step==='cup'||step==='tour'||step==='garage')showSetup('options');else if(step==='players')showSetup('mode');else if(step==='mode')showSetup(partySetup?'track':'options');else if(partySetup){partySetup=false;showSetup('track')}else goHome();
+ if(step==='options')showSetup('track');else if(step==='cup'||step==='tour'||step==='garage')showSetup('options');else if(step==='mode')showSetup('options');else goHome();
 }
 const thumbCache=new Map();
 function drawThumbnail(target,id){
@@ -470,7 +465,7 @@ function newSeries(physical,confirmed=false){
   button(panel,'New race','',()=>newSeries(physical,true)).dataset.bzActionIcon='↻';
   focusChoice(0);navMode();return;
  }
- discard();driver=0;results=[];config.legacyCoast=false;config.kart=config.players===1;config.physical=!!physical;write(PREF,config);startDriver();
+ discard();driver=0;results=[];config.legacyCoast=false;config.players=1;config.kart=true;config.physical=!!physical;write(PREF,config);startDriver();
 }
 function startDriver(){
  window.BallZVoice?.stop('racing');write(STORE,null);hideDialog();coachGate='';coachNear=false;sim=new Physics.Race(config);recordEligible=!config.legacyCoast;racePaint=currentPaint(config.physical).color;finalCue=false;boostStyle='';lastGear=sim.gear;loadGhost();resumeRace=false;steer=0;touch=0;keyboard.clear();lastSave=0;freshRecord=false;renderError=false;stage.dataset.course=config.course;
@@ -997,7 +992,7 @@ function speak(words,result=false,relevant=()=>true){
   valid:()=>active&&sim===race&&state===currentState&&!doc.hidden&&relevant()});
 }
 function enter(){
- if(active)return;active=true;partySetup=false;ready=(typeof phase!=='undefined'&&typeof calDone!=='undefined')?phase==='ready'&&!!calDone:!!window.BallZConnectionUX?.snapshot?.()?.ready;buildControls();
+ if(active)return;active=true;ready=(typeof phase!=='undefined'&&typeof calDone!=='undefined')?phase==='ready'&&!!calDone:!!window.BallZConnectionUX?.snapshot?.()?.ready;buildControls();
  if(!sceneInit())return;renderError=false;last=0;lastDraw=0;sceneKey='';previewTime=0;hudState='';audioAt=0;inputBadge();showSetup('track');if(!loop)loop=requestAnimationFrame(frame);
 }
 function leave(){
@@ -1022,7 +1017,7 @@ function startDemo(){
  if(!active)enter();if(!scene)return;
  const s=savedRace();
  if(s){if(!s.config.physical)restore();else showSetup('track');return}
- partySetup=false;config={...config,cup:null,course:Physics.TRACKS[config.course]?config.course:'coast',mode:'easy',players:1,physical:false};newSeries(false);
+ config={...config,cup:null,course:Physics.TRACKS[config.course]?config.course:'coast',mode:'easy',players:1,physical:false};newSeries(false);
 }
 attachChoice($('raceBack'),backSetup);attachChoice($('raceHelp'),help);attachChoice($('raceConnect'),connect);$('racePause').onclick=()=>pause('',false,'screen-button');
 attachChoice($('raceResume'),restore);
@@ -1031,7 +1026,6 @@ attachChoice($('raceSpeedChoice'),()=>showSetup('mode'));
 attachChoice($('raceCup'),()=>showSetup('cup'));
 attachChoice($('raceTour'),()=>showSetup('tour'));
 attachChoice($('raceGarage'),()=>showSetup('garage'));
-attachChoice($('raceParty'),()=>{partySetup=!partySetup;showSetup('track')});
 for(const b of $('raceTouch').querySelectorAll('button')){
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(!active||state!=='race'||config.physical)return;touch=Number(b.dataset.steer);b.setPointerCapture?.(e.pointerId);b.classList.add('pressed')});
  for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,()=>{touch=0;b.classList.remove('pressed')});

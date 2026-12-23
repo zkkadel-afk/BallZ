@@ -99,12 +99,19 @@ const saveKey='ballz-racing-sprint-v1';
  h.event('select');assert.equal(h.store.get(saveKey),save,'safe default preserves save');
 }
 {
- const h=harness();h.api.enter();h.get('raceParty').click();h.event('select');h.event('select');h.event('right');h.event('select');
- h.tick(65);assert.equal(h.api.state,'results');let s=JSON.parse(h.store.get(saveKey));assert(s.sim.done);assert.equal(s.results.length,1);assert.equal(s.driver,0);
- h.api.leave();h.api.enter();h.api.resumeSaved();assert.equal(h.api.state,'results','resume local series between drivers');
- h.event('select');assert.equal(h.api.state,'countdown');h.tick(65);assert.equal(h.api.state,'results');assert(!h.store.has(saveKey),'series complete clears saved round');
+ // Old multiplayer data is left alone until a new solo race, but cannot resume.
+ const oldConfig={course:'metro',mode:'turbo',players:2,physical:false};
+ const old=JSON.stringify({v:1,config:oldConfig,driver:0,results:[],sim:new Physics.Race(oldConfig).save()});
+ const store=new Map([[saveKey,old],['ballz-racing-pref-v1',JSON.stringify(oldConfig)]]);
+ const h=harness({store});h.api.enter();assert.equal(h.get('raceParty'),null);
+ assert.equal(h.current().dataset.course,'metro','retains the old track preference');
+ assert.equal(h.api.hasSaved,false);assert(h.get('raceResumeRow').hidden);
+ h.api.resumeSaved();assert.equal(h.api.state,'setup');assert.equal(store.get(saveKey),old);
+ h.event('select');assert.equal(h.api.state,'countdown');h.tick(4);
+ assert.equal(JSON.parse(store.get(saveKey)).config.players,1);
+ assert.equal(JSON.parse(store.get(saveKey)).config.mode,'turbo');
 }
-console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, stale/connection pause, fresh resume, safe saved-race replacement and local multiplayer handoff verified.');
+console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, stale/connection pause, fresh resume, safe saved-race replacement and solo-only entry and legacy multiplayer save isolation verified.');
 
 {
  const h=harness();h.api.enter();h.get('raceHelp').click();h.event('select');
@@ -304,10 +311,10 @@ console.log('Coral race-day: no added countdown delay, camera reveal/reduced mot
 {
  const h=harness({paired:true});h.api.enter();
  assert(h.get('raceSpeedChoice').hidden&&h.get('raceCup').hidden&&h.get('raceTour').hidden&&h.get('raceGarage').hidden);
- for(let i=0;i<4;i++)h.event('right');
+ for(let i=0;i<3;i++)h.event('right');
  assert.equal(h.current().id,'raceMoreOptions');h.event('select');
- assert.equal(h.get('raceQuestion').textContent,'Race options');assert(!h.get('raceSpeedChoice').hidden&&!h.get('raceGarage').hidden&&h.get('raceParty').hidden);
- assert.equal(h.get('raceBack').textContent,'Back');h.get('raceBack').click();
+ assert.equal(h.get('raceQuestion').textContent,'Race options');assert(!h.get('raceSpeedChoice').hidden&&!h.get('raceGarage').hidden&&h.get('raceParty')===null);
+ assert.equal(h.get('raceBack').textContent,'Back');h.get('raceSpeedChoice').click();assert.equal(h.get('raceQuestion').textContent,'Choose your speed');assert.equal(Physics.MODES.turbo.name,'Turbo');h.get('raceBack').click();h.get('raceBack').click();
  assert.equal(h.get('raceQuestion').textContent,'Pick your track');assert(h.get('raceSpeedChoice').hidden);
  assert.equal(h.get('raceBack').textContent,'Home');
 }
