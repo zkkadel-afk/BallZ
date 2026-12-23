@@ -282,3 +282,102 @@ body.price-route:has(#priceLobby[hidden]) #price #pricePassHint{font-size:clamp(
 #racing [data-flagship=true][data-state=race] .race-field-markers .marker-bolt{top:21px}
 #racing [data-state=race] .race-speed{min-width:clamp(110px,12vw,175px);padding:8px 12px}
 #racing [data-state=race] .race-speed>strong{font-size:clamp(38px,5vw,76px)}
+
+/* Creative polish — the game is the hero. Quiet chrome in play, distinct
+   venue palettes, and visual emphasis driven only by existing game states. */
+/* Home: keep the interactive guide and its pulse acknowledgements, but make
+   the shelf, not a glowing frame around the guide, the point of attention. */
+#bzConsole .bz-control-legend:not(:hover):not(:focus-visible){
+ background:#111b20d9;border-color:#dcece41c;box-shadow:none
+}
+#bzConsole .bz-shelf .bz-tile.bz-active{
+ border-color:transparent;outline:3px solid var(--bz-lime);outline-offset:1px;box-shadow:none
+}
+@media(min-width:900px) and (min-height:700px){
+ #bzConsole .bz-control-legend{width:min(100%,760px)}
+ #bzConsole .bz-control-legend .bz-gesture-art{transform:scale(1.23);margin:4px}
+ #bzConsole .bz-control-legend .bz-control-step{gap:9px}
+}
+/* A healthy connection is reassurance, not a competing call to action.
+   No disconnected, aligning, restoring or error state is suppressed. */
+body.bz-console-home>.bar .bz-connection-ux[data-state=ready]{
+ box-shadow:none;border-color:#bad6c94d
+}
+body.bz-console-home>.bar .bz-connection-ux[data-state=ready] .bz-connection-title{color:#d9f7c5}
+#court-games[data-state=play][data-fc-input=ball] #cgLive:not([hidden]){
+ font-size:clamp(12px,1.05vw,16px);font-weight:650;color:#b8d9c8
+}
+/* Golf: understated clubhouse scorecard. The existing world accent follows
+   the course, including the nighttime and desert palettes. */
+#golfPlay .golf-score{box-shadow:none}
+#golfPlay .golf-score small{color:#e5eee4}
+#golfPlay #golfStrokes{color:var(--world-accent,#c6e4a7)}
+#golfPlay #golfHoleResult:not([hidden]){border-top:3px solid var(--world-accent,#c6e4a7)}
+#golfPlay #golfHoleResultTitle{color:#f6faed;font-weight:950;letter-spacing:-.045em}
+#golfPlay #golfHoleResult:not([hidden]) #golfHoleResultScore{color:#dbeadc;font-variant-numeric:tabular-nums}
+/* Bowling: bowling-alley scoreboard, cool neon against the lane; celebrate
+   strikes and spares distinctly without exaggerating ordinary pinfall. */
+#bowling #bowlStage .bowl-scorebox,#bowling #bowlStage .bowl-frame-strip{
+ background:#101729ed;border-color:#9caeec4d;box-shadow:none
+}
+#bowling #bowlStage .bowl-scorebox strong{color:#fff7de}
+#bowling #bowlStage[data-theme=neon] .bowl-scorebox{border-top-color:#cf9bff}
+#bowling #bowlStage[data-theme=alpine] .bowl-scorebox{border-top-color:#b8e9f9}
+#bowling .bowl-banner[data-kind=strike] strong{
+ color:#edffaf;text-shadow:0 4px 1px #2c4821,0 0 38px #ccff8380
+}
+#bowling .bowl-banner[data-kind=spare] strong{
+ background:#10313d;border-color:#9af4ea;color:#c9fff4
+}
+/* Basketball: full court gets a sports-broadcast scoreboard; the timed
+   arcade cabinet gets warm orange on score, not on physical gesture cues. */
+#court-games[data-state=play][data-mode=full] .fc-team{box-shadow:none;border-radius:10px}
+#court-games[data-state=play][data-mode=full] .fc-us{background:#154775;border-bottom:3px solid #81c8ff}
+#court-games[data-state=play][data-mode=full] .fc-rival{background:#5d3043;border-bottom:3px solid #ff9daf}
+#court-games[data-state=play][data-mode=arcade] .cg-score{
+ background:#191827;border-color:#ffc18d66;box-shadow:none
+}
+#court-games[data-mode=arcade] .cg-score b,#basketball .bb-score strong{color:#ffcd91}
+#court-games[data-state=play][data-mode=arcade] .cg-coach{
+ background:linear-gradient(165deg,#282332,#111a29)
+}
+#court-games[data-state=play] .cg-prompt[data-success=true] h2{
+ color:#d7ffa0;text-shadow:0 2px 14px #bdf26b45
+}
+/* Racing: track-colored instrumentation, low-profile traffic lights with
+   a readable numeric countdown (never dependent on color or sound). */
+#racing [data-state=race] :is(.race-place,.race-run-info,.race-speed){box-shadow:none}
+#racing [data-state=race] .race-place>strong{color:var(--track-accent,#a8edf1)}
+#racing [data-state=race] .race-speed>strong{font-variant-numeric:tabular-nums}
+#racing [data-coral-start=true] #raceCountdown:has(#raceStartLights:not([hidden])) #raceCountText{
+ font-size:clamp(48px,min(9vw,13vh),112px);line-height:1;letter-spacing:-.035em
+}
+#racing [data-coral-start=true] #raceCountdown:has(#raceStartLights:not([hidden])) #raceCountHint{
+ font-size:clamp(17px,2.1vw,30px);margin-top:0
+}
+/* Price This!: indigo and warm studio gold frame the actual price. Keep
+   the active player, timer and physical control colors unambiguous. */
+body.price-route:has(#priceLobby[hidden]) #price .price-scoreboard{background:#17172aed;box-shadow:none}
+body.price-route:has(#priceLobby[hidden]) #price .price-score-person:not(.active){background:#222337;border-color:#69708e5c}
+body.price-route:has(#priceLobby[hidden]) #price .price-score-person.active{border-color:#c3f68a}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-state=reveal] #priceResultLabel{color:#ffdc98}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-state=reveal] #priceAnswer{
+ color:#fff6dc;font-variant-numeric:tabular-nums
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceFinish:not([hidden]) #priceWinner{
+ color:#fff4d8;letter-spacing:-.045em
+}
+/* Only existing positive/result states animate, once on appearance.
+   Use opacity/transform only; no extra timers, particles or audio calls. */
+@keyframes bzCreativeMoment{from{opacity:.72;transform:translateY(5px) scale(.97)}to{opacity:1;transform:none}}
+#golfPlay #golfHoleResult:not([hidden]) #golfHoleResultTitle,
+#court-games[data-state=play] .cg-prompt[data-success=true] h2,
+body.price-route #price #priceFinish:not([hidden]) #priceWinner{
+ animation:bzCreativeMoment .28s cubic-bezier(.18,.8,.25,1) both
+}
+@media(prefers-reduced-motion:reduce){
+ #golfPlay #golfHoleResultTitle,#court-games .cg-prompt h2,#price #priceWinner{animation:none!important}
+}
+body:has(#bzConsole.bz-reduce) :is(#golfPlay #golfHoleResultTitle,#court-games .cg-prompt h2,#price #priceWinner){
+ animation:none!important
+}
