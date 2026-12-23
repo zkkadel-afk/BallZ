@@ -86,19 +86,25 @@
       "index": 5,
       "cue": "Toss.",
       "spoken_text": "Toss.",
-      "asset": "ryan-05-toss-v2.mp3",
+      "asset": "ryan-05-toss-v3.mp3",
       "category": "neutral",
       "existing": true,
-      "seconds": 1.512,
-      "mean_dbfs": -25.2,
-      "peak_dbfs": -5.4,
+      "seconds": 1.72,
+      "mean_dbfs": -25.7,
+      "peak_dbfs": -5.2,
       "tempo": 1.0,
-      "gain_db": 0,
-      "sha256": "2926e5734a3752b7601ae9d69c7710d69089094cdbe5046ada7ac0b386a921db",
+      "gain_db": 1.5,
+      "sha256": "2c7c180858a70dc6e1cec1bef9c33d003d8f3eba956cbe35ccd6d330c40eed02",
       "asr_check": null,
       "asr_match": null,
       "qa_transcription_match": null,
-      "derived_from": "ryan-05-a-tiny-toss-and-catch.mp3; full-speed trim 0.49–0.893s, 1.0s silent tail"
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "3404714",
+        "silent_tail_seconds": 1
+      }
     },
     {
       "index": 6,
@@ -1546,37 +1552,49 @@
       "index": 90,
       "cue": "Tap blue for left.",
       "spoken_text": "Tap blue for left.",
-      "asset": "ryan-90-tap-blue-for-left.mp3",
+      "asset": "ryan-90-tap-blue-for-left-v2.mp3",
       "category": "neutral",
       "existing": true,
-      "seconds": 1.584,
-      "mean_dbfs": -21.7,
-      "peak_dbfs": -5.3,
+      "seconds": 1.2,
+      "mean_dbfs": -21.4,
+      "peak_dbfs": -5.6,
       "tempo": 1.0,
-      "gain_db": 0,
-      "sha256": "ed1fbd084f02f52dfa3799511b2a6521f9b37ed3163882cc7b5770854b2f7029",
+      "gain_db": -0.7,
+      "sha256": "933f1cf34230d27676ad7d7c428970515fd3b688888b0de75df9594374b9d31d",
       "asr_check": null,
       "asr_match": null,
       "qa_transcription_match": null,
-      "derived_from": "Existing stock Ryan recordings 82 (Tap blue), 89 (for), 76 (left); edited words"
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "3404714",
+        "silent_tail_seconds": 0
+      }
     },
     {
       "index": 91,
       "cue": "Tap red for right.",
       "spoken_text": "Tap red for right.",
-      "asset": "ryan-91-tap-red-for-right.mp3",
+      "asset": "ryan-91-tap-red-for-right-v2.mp3",
       "category": "neutral",
       "existing": true,
-      "seconds": 1.536,
-      "mean_dbfs": -21.5,
-      "peak_dbfs": -6.1,
+      "seconds": 1.2,
+      "mean_dbfs": -22.5,
+      "peak_dbfs": -5.2,
       "tempo": 1.0,
-      "gain_db": 0,
-      "sha256": "7c18a7f4cf4142f3e3e9b6b443c1d03bc3d21c6fb31b7bed8f27cf23cde9ec5b",
+      "gain_db": 1.1,
+      "sha256": "10ae33431f88815d158b53dc6dabc4d0715ca894da2ead86e73abdfa95b03e55",
       "asr_check": null,
       "asr_match": null,
       "qa_transcription_match": null,
-      "derived_from": "Existing stock Ryan recordings 81 (Tap red), 89 (for), 77 (right); edited words"
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "3404714",
+        "silent_tail_seconds": 0
+      }
     }
   ]
 }

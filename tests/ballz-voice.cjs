@@ -75,6 +75,12 @@ assert.equal(familyCue('Hold steady'),'Keep Ball2 steady in your hands.');
 time+=3000;assert(official.speak('Great job!'));assert.equal(audio.src,manifest['well played']);official.stop();
 time+=3000;assert(official.speak('Hold steady'));assert.equal(audio.src,manifest['keep ball2 steady in your hands']);official.stop();
 assert(report.clips.find(c=>c.cue==='Toss.').seconds>=1.4,'the full toss recording includes its one-second tail');
+for(const cue of ['Tap blue for left.','Tap red for right.','Toss.']){
+ const clip=report.clips.find(c=>c.cue===cue);
+ assert.equal(clip.synthesis.speaker,'Ryan');assert.equal(clip.synthesis.model_revision,report.model_revision);
+ assert.equal(clip.synthesis.complete_utterance,true);assert.equal(clip.tempo,1);
+ assert.equal(clip.synthesis.silent_tail_seconds,cue==='Toss.'?1:0);
+}
 for(const cue of ['Tap blue for left.','Tap red for right.'])assert(manifest[normalize(cue)],'new directions use the approved recorded voice');
 console.log('Active family voice allowlist, retired/blocked phrases, approved replacements, recorded asset integrity, levels and no alternate voice verified.');
 
