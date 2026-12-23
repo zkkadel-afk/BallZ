@@ -55,8 +55,8 @@
    readGate?.reset(step==='lesson'?2200:500);cards.replaceChildren();items=[];actions=[];focus=0;win.BallZLiveCoach?.hide(visual);visual.hidden=true;lab=null;twisted=0;learnt=false;lastSample=null;const feedback=q('.bz-space-feedback');feedback.hidden=true;feedback.textContent='';delete feedback.dataset.detected;dialog.dataset.step=step;dialog.dataset.instruction=step+':'+index;
    const title=q('#bzPuttSpaceTitle'),copy=q('#bzSpaceCopy'),progress=q('#bzSpaceProgress'),help=q('.bz-space-help');
    if(step==='replace'){
-    title.textContent='Replace saved round?';copy.textContent='Your saved round will be replaced.';progress.textContent='';help.textContent='';
-    add('Keep saved round','',close,true);add('Start new round','',()=>{replace=false;if(physical){step='mode';render();}else{const start=callback;close();start?.(null);}});
+    title.textContent='New round?';copy.textContent='Your saved round will be replaced.';progress.textContent='';help.textContent='';
+    add('Keep round','',close,true);add('New round','',()=>{replace=false;if(physical){step='mode';render();}else{const start=callback;close();start?.(null);}});
    }else if(step==='mode'){
     title.textContent='How will you play?';copy.textContent='';progress.textContent='';help.textContent='';
     for(const [v,name,detail] of spacesCopy)add(name,detail,()=>{style=v;enterLessons();},v===style);

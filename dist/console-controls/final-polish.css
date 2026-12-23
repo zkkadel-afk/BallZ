@@ -354,3 +354,35 @@ html:has(#bzPuttSpacePrompt[open]),body:has(#bzPuttSpacePrompt[open]){overflow:h
  :root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-state=reveal][data-round-type=duel] .price-object{max-height:29vh}
  :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts:not(.single) .price-product-info{padding:6px 5px 3px;flex:none}
 }
+
+/* Living-room clarity: small, purely presentational changes. */
+body[data-bz-ball-power]:not([data-bz-ball-power=live]):not([data-bz-ball-power=aligning]):not([data-bz-ball-power=training]) #bzConsole{
+ --bz-world-power:grayscale(.48) brightness(.94);
+}
+:root #bzGuidedSetup[data-step=players] .bz-guide-main{width:min(1100px,100%)}
+:root #bzGuidedSetup[data-step=players] #bzGuideChoices[data-count="4"],
+:root #bowling #bowlChoices[data-step=players]:has(>button:nth-child(4):last-child),
+:root #racing .race-choices[data-step=players]:has(>button:nth-child(4):last-child),
+:root #bbOverlayActions:has(>button[data-kid-players]:nth-child(4):last-child){
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:1100px!important;width:100%;gap:12px;
+}
+@media(min-width:720px){
+ :root #bzGuidedSetup[data-step=players] #bzGuideChoices[data-count="4"],
+ :root #bowling #bowlChoices[data-step=players]:has(>button:nth-child(4):last-child),
+ :root #racing .race-choices[data-step=players]:has(>button:nth-child(4):last-child),
+ :root #bbOverlayActions:has(>button[data-kid-players]:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+:root #bzGuidedSetup[data-step=players] #bzGuideChoices[data-count="4"]>.bz-guide-choice,
+:root #bowling #bowlChoices[data-step=players]>.bowl-choice,
+:root #racing .race-choices[data-step=players]>.race-choice{
+ grid-column:auto!important;grid-row:auto!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box;
+}
+:root :is(#raceHelp,#bowlSetupHelp,#bbHelp){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+:root :is(#raceHelp,#bowlSetupHelp,#bbHelp)[hidden]{display:none!important}
+:root :is(#raceHelp,#bowlSetupHelp,#bbHelp)::before{content:'?';display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:1.35em;height:1.35em;font-weight:900;line-height:1}
+#racing #raceResume:not([hidden])>span:first-child::before,#bowling #bowlResumeArea button strong::before,#basketball #bbResume strong::before{content:'▶';margin-inline-end:.45em}
+#bzPuttSpacePrompt[data-step=replace] .bz-space-cards button:first-child::before{content:'↩';font-size:clamp(25px,4vh,44px);line-height:1}
+#bzPuttSpacePrompt[data-step=replace] .bz-space-cards button:nth-child(2)::before{content:'↻';font-size:clamp(25px,4vh,44px);line-height:1}
+#bbOverlayActions button[data-kid-save-icon]::before{content:attr(data-kid-save-icon);font-size:clamp(25px,4vh,44px);line-height:1}
+#bowlOverlay[data-screen=confirm] .bowl-dialog-actions button[data-kid-action]:not([data-bz-direct-color])::before{content:attr(data-kid-action)}
+#racing .race-overlay[data-kind=confirm] .race-dialog-actions button[data-bz-action-icon]:not([data-bz-direct-color])::after{color:inherit}

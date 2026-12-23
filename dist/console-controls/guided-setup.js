@@ -62,7 +62,7 @@
   function tutorialDone(){progress.mark(profile,route);}
   function rememberLabel(){
    if(route==='golf'){const course=get('golfCourses')?.querySelector('button[aria-pressed="true"] span')?.textContent||'Last course',round={9:'Front 9',back:'Back 9',18:'All 18'}[get('golfLength')?.value]||'';return [course,round].filter(Boolean).join(' · ');}
-   const players=get('pricePeople')?.value||'1',len=get('priceLength')?.selectedOptions?.[0]?.textContent||'',mode=({daily:'Daily Challenge',family:'Family Pace',party:'Classic Game'})[get('priceEdition')?.value]||'';return [players==='1'?'Solo':players+' players',mode,len].filter(Boolean).join(' · ');
+   const players=get('pricePeople')?.value||'1',len=get('priceLength')?.selectedOptions?.[0]?.textContent||'',mode=({daily:'Daily',family:'Family',party:'Quick'})[get('priceEdition')?.value]||'';return [players==='1'?'Solo':players+' players',mode,len].filter(Boolean).join(' · ');
   }
   const saved=()=>route==='golf'&&get('golfResumeRound')&&!get('golfResumeRound').hidden;
   function steps(){return plan(route,{saved:rememberedSave,practice:get('golfLength')?.value==='1',players:Number(get('pricePeople')?.value)||1,ready,repeat,learn:review||!known,guest:!ready});}
@@ -162,7 +162,7 @@
     add('New setup','',next);
     if(known&&route==='price')add('Learn controls','',()=>{review=true;step='price-aim';render();});
    }else if(step==='resume'){
-    heading.textContent='Continue or start new?';copy.textContent='';
+    heading.textContent='Play a round';copy.textContent='';
     const b=get('golfResumeRound');if(b&&!b.disabled&&!b.hidden)add('Continue',get('golfResumeDetail')?.textContent||'',()=>{close();b.click();},{selected:true});
     else if(supported()&&!ready)add('Connect your ball','Use the original ball to continue.',()=>get('connect')?.click());
     add('New round','',()=>{step='course';render();});
@@ -180,7 +180,7 @@
    }else if(['players','mode','length'].includes(step)){
     const id={players:'pricePeople',mode:'priceEdition',length:'priceLength'}[step],n=get(id);
     heading.textContent={players:'Players',mode:'Pick a game',length:'Rounds'}[step];copy.textContent={players:'',mode:'',length:''}[step];
-    for(const o of n.options)if(!o.disabled&&!o.hidden)add(o.textContent,step==='mode'?({party:'Quick',family:'More time',daily:'Today’s game'})[o.value]||'':'',()=>{select(id,o.value);next();},{selected:n.value===o.value,players:step==='players'?Number(o.value):0});
+    for(const o of n.options)if(!o.disabled&&!o.hidden)add(o.textContent,'',()=>{select(id,o.value);next();},{selected:n.value===o.value,players:step==='players'?Number(o.value):0});
    }else if(lessons[step]){
     practiceLesson();
    }else if(step==='launch'){

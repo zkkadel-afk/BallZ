@@ -18,10 +18,10 @@ root.innerHTML=`<div class="bb-stage" id="bbStage" data-state="lobby" data-input
     <div class="bb-hero-copy"><div class="bb-game-kind">BASKETBALL</div><h1>Hoop<span> Club</span></h1><p>Five shots. Find your aim, tap to shoot, and beat your best.</p><div class="bb-personal-best"><span>Personal best</span><strong id="bbBest">0</strong><small>PTS</small></div></div>
     <div class="bb-lobby-options">
      <button class="bb-play bb-primary" id="bbPlayBall" data-bb-choice hidden><strong>Play</strong><span>Lean, lock, and shoot</span></button>
-     <button class="bb-play bb-primary" id="bbResume" data-bb-choice hidden><strong>Play</strong><span>Pick up where you left off</span></button>
+     <button class="bb-play bb-primary" id="bbResume" data-bb-choice hidden><strong>Continue</strong></button>
      <button class="bb-play" id="bbDemo" data-bb-choice><strong>Try a demo</strong><span>Mouse, keys, or touch</span></button>
      <button class="bb-play" id="bbParty" data-bb-choice><strong>Play together</strong><span>2–5 players · pass & play</span></button>
-     <button class="bb-play" id="bbMoreGames" data-bb-choice><strong>Basketball modes</strong><span>Full Court &amp; Arcade Basketball</span></button><button class="bb-button bb-help-button" id="bbHelp" data-bb-choice>How to play</button>
+     <button class="bb-play" id="bbMoreGames" data-bb-choice><strong>Basketball modes</strong><span>Full Court &amp; Arcade Basketball</span></button><button class="bb-button bb-help-button" id="bbHelp" data-bb-choice aria-label="Controls">Controls</button>
     </div>
    </div>
    <footer class="bb-key" aria-label="Menu controls"><span class="bb-key-demo"><b>← →</b> Choose</span><span class="bb-key-demo"><b>Enter</b> Select</span><span class="bb-key-demo"><b>Esc</b> Back</span><span class="bb-key-ball"><i class="bb-red"></i> Tap red <b>Previous</b></span><span class="bb-key-ball"><i class="bb-blue"></i> Tap blue <b>Next</b></span><span class="bb-key-ball"><i class="bb-green"></i> Tap green <b>Choose</b></span><span class="bb-key-ball"><b>Shake or toss</b> to go back</span></footer>
@@ -151,8 +151,8 @@ function requestRound(useBall,players=1){
  if(!useBall&&window.BallZDevDemo===false)return;
  if(returnRound&&round){
   confirmBack=showLobby;setState('confirm');controlMenu();panel('Start a new game?','Your unfinished game will be replaced.');
-  menuButton('Keep my game','Back to your saved shots',showLobby,true);
-  menuButton('Start new','',()=>newRound(useBall,players));setFocus(0);return;
+  menuButton('Keep game','',showLobby,true).dataset.kidSaveIcon='↩';
+  menuButton('Start new','',()=>newRound(useBall,players)).dataset.kidSaveIcon='↻';setFocus(0);return;
  }
  newRound(useBall,players);
 }
