@@ -51,7 +51,7 @@ async function main(){
  await confirmationCue('#cgArcade',true,false,true);
  await shot('confirm-court-card',1600,900,.65);
  await evalPage("delete document.getElementById('cgArcade').dataset.bzMenuConfirm");
- await size(390,844);await sleep(100);await confirmationCue('#cgArcade',true);
+ await size(390,844);await sleep(100);await confirmationCue('#cgArcade');
  await size(1600,900);await sleep(100);
  await evalPage("document.getElementById('cgArcade').click()");
  await until("document.getElementById('court-games').dataset.state==='play'&&document.getElementById('cgCoach').dataset.bzCoaching==='toss'",'physical-mode coach and scene');
