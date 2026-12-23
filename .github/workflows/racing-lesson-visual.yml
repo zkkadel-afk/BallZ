@@ -1,0 +1,36 @@
+name: Racing lesson visual confirmation
+on:
+  push:
+    branches: [ai/chatgpt/racing-lesson-visual-check-v2]
+    paths:
+      - '.github/workflows/racing-lesson-visual.yml'
+      - 'tests/racing-lesson-visual.cjs'
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inspect real Chrome layouts
+        continue-on-error: true
+        id: preview
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/ballz-server.log 2>&1 &
+          google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/lesson-chrome" about:blank >/tmp/chrome.log 2>&1 &
+          node tests/racing-lesson-visual.cjs racing-lesson-preview 2>&1 | tee /tmp/lesson-preview.log
+          exit ${PIPESTATUS[0]}
+      - name: Store screenshots only on the temporary review branch
+        if: always()
+        run: |
+          mkdir -p racing-lesson-preview
+          cp /tmp/lesson-preview.log racing-lesson-preview/report.txt
+          git config user.name "BallZ visual reviewer"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add racing-lesson-preview
+          git commit -m "Record real browser lesson inspection"
+          git push origin HEAD:refs/heads/ai/chatgpt/racing-lesson-visual-check-v2
