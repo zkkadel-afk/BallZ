@@ -9,7 +9,7 @@ function onPhase(p,detail){window.BallZConnectionUX?.resetAlignmentPreview?.(doc
  $('connectionStatus').textContent=labels[p];$('connectionDetail').textContent=detail;
  const connection=$('connect').closest?.('.connection');if(connection)connection.dataset.state=p;
  $('connectionDot').className='dot '+(p==='ready'?'ready':p==='disconnected'||p==='error'?'':'wait');
- $('connect').hidden=['ready','calibrating','connecting','reconnecting'].includes(p);$('disconnect').hidden=p==='disconnected';$('calibration').hidden=p!=='calibrating';
+ $('connect').hidden=['ready','calibrating','connecting','reconnecting'].includes(p);$('disconnect').hidden=p==='disconnected'||p==='error';$('calibration').hidden=p!=='calibrating';
  $('heroConnect').textContent=p==='ready'?'Open motion lab':p==='disconnected'||p==='error'?'Connect your ball':'Connecting…';
  $('heroConnect').disabled=['connecting','calibrating','reconnecting'].includes(p);
  $('colorStart').disabled=p!=='ready'||round?.type==='color';$('spinStart').disabled=p!=='ready'||round?.type==='spin';$('recenter').disabled=p!=='ready';
