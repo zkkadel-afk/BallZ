@@ -26,11 +26,11 @@ function loadPhoto(){
  im.src=ART;
 }
 function photoGeom(w,h){
- const top=w<h*.9?Math.min(140,h*.16):0,sy=(h-top)/PHOTO_H,sx=sy*Math.min(1.12,Math.max(1,w/(PHOTO_W*sy))),left=(w-PHOTO_W*sx)/2;
- const map=(x,y)=>[left+x*sx,top+y*sy];
+ const top=w<h*.9?Math.min(100,h*.10):0,base=(h-top)/PHOTO_H,sy=base*1.18,sx=sy*Math.min(1.05,Math.max(1,w/(PHOTO_W*sy))),left=(w-PHOTO_W*sx)/2,split=470,lower=(h-top-split*sy)/(PHOTO_H-split);
+ const map=(x,y)=>[left+x*sx,top+(y<=split?y*sy:split*sy+(y-split)*lower)];
  const yCoord=y=>y<=196?253+(y-196)*1.35:y<=444?253+(y-196)*(447/248):y<=477?700+(y-444)*(177/33):877+(y-477)*1.65;
  const at=(x,y)=>map(836+x*1.72,yCoord(y));
- return {w,h,at,map,scale:sy*1.55,sx,sy,left,photo:true,cx:w/2,top,rim:map(836,253),rimRx:120*sx,rimRy:32*sy,back:map(836,149),near:map(836,918)};
+ return {w,h,at,map,scale:base*1.55,sx,sy,split,lower,left,photo:true,cx:w/2,top,rim:map(836,253),rimRx:120*sx,rimRy:32*sy,back:map(836,149),near:map(836,918)};
 }
 function photoBackdrop(c,g){
  const {w,h,sx,sy,left,top}=g,aw=PHOTO_W*sx;
@@ -42,7 +42,8 @@ function photoBackdrop(c,g){
   c.drawImage(photo,-4,-(hh-h)/2,w+8,hh);c.restore();
   c.fillStyle='#08091088';c.fillRect(0,0,w,h);
  }
- c.drawImage(photo,left,top,aw,PHOTO_H*sy);
+ c.drawImage(photo,0,0,PHOTO_W,g.split,left,top,aw,g.split*sy);
+ c.drawImage(photo,0,g.split,PHOTO_W,PHOTO_H-g.split,left,top+g.split*sy,aw,(PHOTO_H-g.split)*g.lower);
  if(top){c.fillStyle=grad(c,0,top,0,top+45,[[0,'#0a0a0d'],[1,'#0a0a0d00']]);c.fillRect(0,top,w,45)}
  if(left>1){
   const fade=Math.min(32,left*.7),lg=grad(c,left,0,left+fade,0,[[0,'#0a0b11aa'],[1,'#0a0b1100']]),rg=grad(c,left+aw-fade,0,left+aw,0,[[0,'#0a0b1100'],[1,'#0a0b11aa']]);
@@ -56,7 +57,7 @@ function texture(){
  if(ballTexture||!root.document?.createElement)return ballTexture;
  const tex=root.document.createElement('canvas');const n=224;tex.width=tex.height=n;
  const c=tex.getContext('2d');if(!c?.createImageData)return null;
- const im=c.createImageData(n,n),d=im.data;
+ const im=c.createImageData(n,n);if(!im?.data)return null;const d=im.data;
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
   const x=(i+.5-n/2)/(n/2-1),y=(j+.5-n/2)/(n/2-1),rr=x*x+y*y,k=(j*n+i)*4;
   if(rr>1)continue;
@@ -88,7 +89,7 @@ function swishNet(c,g,age){
  // Animate the actual net plate in narrow horizontal strips, easing back
  // to its exact original pixels. The dark rear panel masks the tiny flex.
  if(age<0||age>.42)return;
- const a=Math.sin(age*25)*(1-age/.42)*5;
+ const a=Math.sin(age*25)*(1-age/.42)*11;
  for(let y=289;y<446;y+=8){
   const sh=a*Math.sin((y-289)/157*Math.PI),hh=Math.min(8,446-y),[x,yy]=g.map(710+sh,y);
   c.drawImage(photo,710,y,252,hh,x,yy,252*g.sx,hh*g.sy);
@@ -172,29 +173,63 @@ function net(c,g,react=0,front=false,perfect=false){
   c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI);c.strokeStyle=perfect?'#d6ffac':'#ff9d4d';c.lineWidth=6*k;c.stroke();
  }
 }
-function shotPose(g,s){
- const {at:p,scale:k}=g;if(s.age<.55){const t=clamp(s.age/.55,0,1),[x,y]=p(mix(0,s.offset*136,t),mix(444,196-s.depth*58,t)-Math.sin(Math.PI*t)*172);return {x,y,r:mix(39,20,t)*k,angle:t*s.turns*TAU}}
- const u=clamp((s.age-.55)/.57,0,1),bounce=s.make?0:Math.sin(Math.PI*u)*46,xx=mix(s.offset*136,s.make?((s.id%3)-1)*92:s.offset*155,u),yy=mix(196-s.depth*58,470,u)-bounce;
- const [x,y]=p(xx,yy);return {x,y,r:mix(20,36,u)*k,angle:s.turns*TAU+u*7}
+// Every outcome has a separate, continuous path. In particular a miss
+// never passes down the center of the net. Arrival matches model scoring.
+function shotPose(g,s,hoop=s.hoop||0){
+ const {at:p,scale:k}=g,t=clamp(s.age/.68,0,1),side=s.side||1,base=s.hoop||0;
+ const contactX=s.make?base:s.kind==='short'?side*93:base+side*(s.kind==='long'?83:65);
+ const contactY=s.make?196:s.kind==='short'?264:s.kind==='long'?154:190;
+ let x,y,r,through=false;
+ if(s.age<.68){
+  x=mix(0,contactX,t);y=mix(438,contactY,t)-Math.sin(Math.PI*t)*(s.kind==='short'?75:150);r=mix(41,21,t);
+  if(s.kind==='bank'&&t>.55){if(t<.7){const v=(t-.55)/.15;x=mix(base*.55,base+side*48,v);y=mix(mix(438,196,.55)-Math.sin(Math.PI*.55)*150,140,v)}else{const v=(t-.7)/.30;x=mix(base+side*48,base,v);y=mix(140,196,v)}}
+  through=s.make&&s.age>.58;
+ }else{
+  const u=clamp((s.age-.68)/.36,0,1),v=clamp((s.age-1.04)/.48,0,1);
+  const exit=side*(s.make?72:155);
+  if(s.make){x=mix(hoop,exit,u*u);y=mix(196,340,u);through=u<.58}
+  else{x=mix(contactX,exit,u);y=mix(contactY,340,u)-Math.sin(Math.PI*u)*(s.kind==='short'?16:54)}
+  r=mix(21,27,u);
+  if(s.age>=1.04){x=mix(exit,0,v);y=mix(340,438,v);r=mix(27,41,v)}
+ }
+ const [px,py]=p(x,y);return {x:px,y:py,r:r*k,angle:s.turns*TAU*t+Math.max(0,s.age-.68)*13,through};
+}
+function hoopFeedback(c,g,round,noMotion){
+ const r=round.last,a=round.resultAge;if(!r||a>.85)return;
+ const [x,y]=g.rim,rx=g.rimRx||70*g.scale,ry=g.rimRy||19*g.scale;
+ c.save();c.globalAlpha=Math.min(1,(.85-a)*3);
+ if(r.make){
+  const hot=r.streak>=5;ellipse(c,x,y,rx,ry,null,hot?'#ffbb40':'#aaff81',Math.max(3,rx*.055));
+  if(hot)Perfect?.draw(c,x,y,rx,ry,a,r.streak,noMotion);
+  const label=r.streak>=3?'+'+1+'  ·  '+r.streak+'🔥':'+1';c.textAlign='center';c.textBaseline='middle';c.font='950 '+Math.max(24,rx*.7)+'px system-ui';c.lineWidth=5;c.strokeStyle='#10251a';c.strokeText(label,x,y-ry-rx*.38-(noMotion?0:a*rx*.28));c.fillStyle='#dfffad';c.fillText(label,x,y-ry-rx*.38-(noMotion?0:a*rx*.28));
+ }else{
+  // Brief contact spark on the actual side of the miss, not a fake basket.
+  const q=shotPose(g,{...r,age:.68},round.hoopAt?.()||0);
+  if(r.contact!=='floor'&&a<.30){c.globalAlpha=1-a/.30;for(let i=0;i<5;i++){const angle=i*TAU/5;path(c,[[q.x+Math.cos(angle)*q.r,q.y+Math.sin(angle)*q.r],[q.x+Math.cos(angle)*q.r*1.6,q.y+Math.sin(angle)*q.r*1.6]],null,'#ffcb80',2)}}
+ }
+ c.restore()
 }
 class Scene{
  constructor(canvas){this.canvas=canvas;this.cache=null;this.media=root.matchMedia?.('(prefers-reduced-motion: reduce)');loadPhoto()}
  draw({round,gate,liveOffset=0,axis=[1,0,0]}){
   const el=this.canvas,r=el.getBoundingClientRect(),w=r.width||el.clientWidth||el.width,h=r.height||el.clientHeight||el.height,dp=Math.min(2,root.devicePixelRatio||1);
   if(w<4||h<4)return;if(el.width!==Math.round(w*dp)||el.height!==Math.round(h*dp)){el.width=Math.round(w*dp);el.height=Math.round(h*dp)}
-  const c=el.getContext('2d');c.setTransform(dp,0,0,dp,0,0);const g=photo?photoGeom(w,h):geom(w,h),{at:p,scale:k}=g,key=w+':'+h+':'+dp+':'+!!photo;
-  if(this.cache?.key!==key){const off=root.document.createElement('canvas');off.width=el.width;off.height=el.height;const x=off.getContext('2d');x.setTransform(dp,0,0,dp,0,0);if(photo)photoBackdrop(x,g);else cabinet(x,g);this.cache={key,off}}
+  const c=el.getContext('2d');c.setTransform(dp,0,0,dp,0,0);const usePhoto=!!photo&&round.challenge!=='moving',g=usePhoto?photoGeom(w,h):geom(w,h),{at:p,scale:k}=g,key=w+':'+h+':'+dp+':'+usePhoto;
+  if(this.cache?.key!==key){const off=root.document.createElement('canvas');off.width=el.width;off.height=el.height;const x=off.getContext('2d');x.setTransform(dp,0,0,dp,0,0);if(usePhoto)photoBackdrop(x,g);else cabinet(x,g);this.cache={key,off}}
   c.drawImage(this.cache.off,0,0,w,h);
+  if(round.theme){c.fillStyle=round.theme===1?'#513b9a26':'#0ca88c25';c.fillRect(0,0,w,h)}
+  const hoop=round.hoopAt?.()||0;if(round.challenge==='moving')g.rim=p(hoop,196);
   const noMotion=this.media?.matches||!!root.document?.querySelector?.('#bzConsole')?.classList.contains('bz-reduce'),perfect=Perfect?.active(round.last,round.resultAge),react=round.last?.make&&round.resultAge<.22&&!noMotion?Math.sin(round.resultAge*31)*5:0;
   if(g.photo&&round.last?.make&&!noMotion)swishNet(c,g,round.resultAge);
   if(perfect)Perfect.draw(c,g.rim[0],g.rim[1],g.rimRx||70*k,g.rimRy||19*k,round.resultAge,round.last.perfectStreak,noMotion);
   if(!g.photo)net(c,g,react,false,perfect);
   for(let i=0;i<3;i++){const [x,y]=p((i-1)*94,477+(i===1?2:0)),rr=(g.photo?33:32)*k;groundShadow(c,x,y+rr*.76,rr);ball(c,x,y,rr,i*.77)}
-  for(const s of round.shots){const q=shotPose(g,s);if(s.age>.86)groundShadow(c,q.x,q.y+q.r*.7,q.r,.43);ball(c,q.x,q.y,q.r,q.angle)}
-  if(g.photo){if(round.shots.length)foregroundRim(c,g)}else net(c,g,react,true,perfect);
+  for(const s of round.shots){const q=shotPose(g,s,hoop);if(s.age>1.04)groundShadow(c,q.x,q.y+q.r*.7,q.r,.43);ball(c,q.x,q.y,q.r,q.angle);if(g.photo&&q.through)foregroundRim(c,g)}
+  if(!g.photo)net(c,g,react,true,perfect);
+  hoopFeedback(c,g,round,noMotion);
   // Existing live lift and axis are displayed, not used to score. Scale
   // the visual lift independently so the held ball stays above the trough.
-  if(round.accepting&&gate?.phase!=='flight'&&gate?.phase!=='catch'){
+  if(round.accepting&&!round.shots.length&&gate?.phase!=='flight'&&gate?.phase!=='catch'){
    const [x,y0]=p(0,g.photo?438:438-clamp(liveOffset,-1,1)*36),y=g.photo?y0-clamp(liveOffset,-1,1)*45*k:y0,rr=41*k;
    groundShadow(c,x,g.photo?p(0,444)[1]+rr*.6:y+rr,rr,.45);ball(c,x,y,rr,Math.atan2(axis[1]||0,axis[0]||1));
   }
@@ -208,3 +243,4 @@ function paintCard(canvas){
 }
 return {Scene,geom,photoGeom,shotPose,paintCard};
 });
+

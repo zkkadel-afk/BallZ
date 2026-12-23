@@ -16,8 +16,24 @@ let visible=false,ready=false,state='hub',mode='arcade',physical=false,air=false
 const active=()=>state==='play', menu=()=>!active(), live=()=>visible&&ready&&!document.hidden;
 const text=(id,t)=>{if($(id).textContent!==String(t))$(id).textContent=t};
 const safeStore=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-const best=()=>{try{return Number(localStorage.getItem('ballz-court-best-'+mode))||0}catch{return 0}};
-let coachDribbles=0;
+const best=()=>{try{return Number(localStorage.getItem(mode==='arcade'?arcadeRecordKey():'ballz-court-best-'+mode))||0}catch{return 0}};
+let coachDribbles=0,arcadeChallenge='classic',arcadeTheme=0,familyFirst=null;
+const arcadeRecordKey=()=> 'ballz-court-best-arcade'+(arcadeChallenge==='classic'?'':'-'+arcadeChallenge);
+function readArcade(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function arcadeRecords(){return readArcade('ballz-arcade-scores-'+arcadeChallenge,[])}
+function arcadeValue(){return arcadeChallenge==='streak'?arcade.bestStreak:arcade.score}
+function arcadeModes(){
+ state='setup';mode='arcade';layout();lobby.innerHTML='<h1>Pick a challenge</h1><div class="cg-options" id="cgOptions"></div>';const p=$('cgOptions'),useBall=physical&&ready;
+ const choose=(kind)=>{arcadeChallenge=kind;familyFirst=null;start(useBall,false)};
+ option('cgClassic','30 seconds','',()=>choose('classic'),true,p);
+ option('cgStreak','Streak','',()=>choose('streak'),false,p);
+ option('cgMoving','Moving hoop','',()=>choose('moving'),false,p);
+ option('cgFamily','Family challenge','2 players',()=>choose('family'),false,p);
+ const unlocked=Math.min(2,Math.floor(readArcade('ballz-arcade-lifetime',0)/10));
+ if(unlocked)option('cgTheme','Court lights', ['Classic','Neon','Glow'][arcadeTheme],()=>{arcadeTheme=(arcadeTheme+1)%(unlocked+1);safeStore('ballz-arcade-theme',arcadeTheme);arcadeModes()},false,p);
+ option('cgRecords','High scores','',()=>{lobby.innerHTML='<h1>High scores</h1><div class="cg-options" id="cgOptions"></div>';const list=$('cgOptions');for(const n of arcadeRecords()){const row=document.createElement('div');row.className='cg-record';row.textContent='🏀 '+n;list.append(row)}option('cgRecordsBack','Back','',arcadeModes,true,list);prefer('cgRecordsBack')},false,p);option('cgModeBack','Back','',hub,false,p);prefer('cgClassic')
+}
+
 function liveCourtCoach(gesture,title,success=false){
  const host=$('cgCoach'),coach=window.BallZLiveCoach;root.dataset.fcLearning=String(mode==='full'&&physical&&coachDribbles<3&&match?.phase==='drive');
  if(!physical||!ready||!active()){coach?.hide(host);return}
@@ -46,6 +62,8 @@ function courtSound(kind,streak=1){
   if(kind==='bounce'||kind==='rivalBounce'){const v=kind==='bounce'?1:.55;note(145,63,.15,.25*v);noise(760,1.1,.08,.13*v)}
   if(kind==='squeak'){noise(2600,4,.11,.12);note(1050,560,.07,.022)}
   if(kind==='rim'){note(690,530,.10,.12);noise(1800,2.8,.12,.15)}
+  if(kind==='board'){note(240,95,.13,.13);noise(950,1.3,.12,.09)}
+  if(kind==='buzzer'){note(390,290,.24,.11)}
   if(kind==='release')noise(1250,.8,.15,.075);
   if(kind==='rivalSwish')noise(2100,.6,.26,.20);
   if(kind==='swish'||kind==='three'){noise(2100,.6,.24,.22);noise(720,.45,.70,.13,.05);note(587,587,.17,.06,.08);note(880,880,.28,.058,.16);if(mode==='full'){noise(1150,.75,.75,.17,.045);note(1175,1175,.25,.044,.24);if(kind==='three'){note(1397,1397,.27,.055,.31);noise(900,.75,.78,.19,.13)}}}
@@ -54,7 +72,7 @@ function courtSound(kind,streak=1){
  }catch{}
 }
 function keyHTML(ball,game=false){if(!game){if(!ball)return '<span>← → / ↑ ↓ Choose</span><span>Enter · Select</span><span>Esc · Back</span>';if(state==='setup')return '<span><i class="cg-green"></i>Tap green · Play</span><span>Shake or toss · Back</span>';return '<span><i class="cg-red"></i>Tap red · Left</span><span><i class="cg-blue"></i>Tap blue · Right</span><span><i class="cg-green"></i>Tap green · Choose</span><span>Shake or toss · Back</span>';}
- if(mode==='arcade')return ball?'<span>Toss · 1 spin any direction · Repeat</span><span>Tap blue twice · Pause</span>':'Space · Shoot · Esc to pause';
+ if(mode==='arcade')return ball?'<span>Toss · 1 spin</span><span>Tap blue twice · Pause</span>':'Space · Shoot · Esc to pause';
  if(!ball){const p=match?.phase;return (p==='drive'?'<span>Space · Dribble</span><span>Q / E · Pass</span>':p==='shoot'?'<span>Space · Shoot</span>':p==='defend'?'<span>← → Defend</span>':'<span>Watch the play</span>')+'<span>Esc · Pause</span>'}
  const phase=match?.phase;
  if(phase==='drive'&&coachDribbles<3)return '<span>Tap blue twice · Pause</span>';
@@ -76,7 +94,7 @@ function courtCardArt(button,renderer){
 }
 function hub(){window.BallZVoice?.stop('court-games');state='hub';physical=false;lastWords='';lobby.innerHTML='<div class="cg-cards" id="cgCards" role="group" aria-label="Basketball modes"></div>';const cards=$('cgCards');
  const b=option('cgFull','Full Court','3v3 basketball',()=>{if(ready){mode='full';start(true,false)}else setup('full')},false,cards);b.className='cg-card cg-full';courtCardArt(b,window.BallZFullCourtCamera);if(ready)b.dataset.bzConfirm='twice';
- const a=option('cgArcade','Arcade Basketball','30-second shootout',()=>{if(ready){mode='arcade';start(true,false)}else setup('arcade')},false,cards);a.className='cg-card cg-school';courtCardArt(a,window.BallZArcadeCourt);if(ready)a.dataset.bzConfirm='twice';
+ const a=option('cgArcade','Arcade Basketball','30-second shootout',()=>{arcadeChallenge='classic';familyFirst=null;arcadeTheme=Math.min(readArcade('ballz-arcade-theme',0),Math.min(2,Math.floor(readArcade('ballz-arcade-lifetime',0)/10)));if(ready){mode='arcade';start(true,false)}else setup('arcade')},false,cards);a.className='cg-card cg-school';courtCardArt(a,window.BallZArcadeCourt);if(ready)a.dataset.bzConfirm='twice';
  layout();prefer('cgArcade')}
 function setup(m){window.BallZVoice?.stop('court-games');mode=m;state='setup';physical=false;air=false;const dev=window.BallZDevDemo!==false;const title=ready?'':dev?'Try a demo':'Ball2 required';lobby.innerHTML=(title?'<h1>'+title+'</h1>':'')+'<p>'+(m==='arcade'?(ready||!dev?'Clear some space. Make a gentle one-spin toss.':'Press Space to shoot.')+' 30 seconds from the first shot.':(ready||!dev?'Hold Ball2 in your hands, red on your left and blue on your right. Dribble down and up to move toward the hoop.':'Space to dribble and shoot · Arrow keys to defend'))+'</p><div class="cg-options" id="cgOptions"></div>';const opts=$('cgOptions');
  if(ready)option('cgBall','Play','',()=>start(true,false),true,opts);
@@ -84,7 +102,7 @@ function setup(m){window.BallZVoice?.stop('court-games');mode=m;state='setup';ph
  else if(navigator.bluetooth)option('cgConnectStart','Connect your ball','',()=>$('connect')?.click(),true,opts);
  else {const p=document.createElement('p');p.textContent='Open BallZ in desktop Chrome to connect your ball.';opts.append(p);}
  layout();prefer(ready?'cgBall':dev?'cgDemoStart':'cgConnectStart')}
-function start(useBall,useAir){if(useBall&&!ready||!useBall&&window.BallZDevDemo===false){setup(mode);return}window.BallZVoice?.stop('court-games');physical=useBall;air=false;state='play';coachDribbles=0;score=0;baskets=0;virtualShot=null;flight=0;feedback=0;demoTurns=0;match=mode==='full'?new M.Match({junior:true,motionPlay:true,skillShots:useBall,liveCourt:true,teamPlay:true,dynamicTeam:true,timedAim:useBall,dribblesPerDrive:3}):null;arcade=mode==='arcade'?new M.ArcadeRound():null;arcadeTick=-1;turns=null;dribble=new M.Dribble({rhythm:mode==='full'&&useBall,directional:mode==='full'&&useBall});shotGate=new M.SpinShot(mode==='arcade'?{minTurns:.12}:undefined);liveLift=new M.LiveLift();sweep=new M.SideSweep();raise=new M.GuardRaise();passPush=new M.PassPush();aimMeter=null;aimTap=new M.BlueAimTap(typeof ImpactDetector==='function'?ImpactDetector:null);roomEnabled=true;lastRoomFrame=0;lastRivalBeat=-1;lastPhase='';lastWords='';lastProgress=-1;drawDribbles=0;dribblePulse=0;retryPulse=0;celebrated=false;lastFullKey='';fullScene?.reset();resetMotion();layout();update();tone('confirm')}
+function start(useBall,useAir){if(useBall&&!ready||!useBall&&window.BallZDevDemo===false){setup(mode);return}window.BallZVoice?.stop('court-games');physical=useBall;air=false;state='play';coachDribbles=0;score=0;baskets=0;virtualShot=null;flight=0;feedback=0;demoTurns=0;match=mode==='full'?new M.Match({junior:true,motionPlay:true,skillShots:useBall,liveCourt:true,teamPlay:true,dynamicTeam:true,timedAim:useBall,dribblesPerDrive:3}):null;arcade=mode==='arcade'?new M.ArcadeRound({challenge:arcadeChallenge,theme:arcadeTheme}):null;arcadeTick=-1;turns=null;dribble=new M.Dribble({rhythm:mode==='full'&&useBall,directional:mode==='full'&&useBall});shotGate=new M.SpinShot(mode==='arcade'?{minTurns:.12}:undefined);liveLift=new M.LiveLift();sweep=new M.SideSweep();raise=new M.GuardRaise();passPush=new M.PassPush();aimMeter=null;aimTap=new M.BlueAimTap(typeof ImpactDetector==='function'?ImpactDetector:null);roomEnabled=true;lastRoomFrame=0;lastRivalBeat=-1;lastPhase='';lastWords='';lastProgress=-1;drawDribbles=0;dribblePulse=0;retryPulse=0;celebrated=false;lastFullKey='';fullScene?.reset();resetMotion();layout();update();tone('confirm')}
 function arcadeShot(){if(!active()||!arcade||(!arcade.accepting&&!arcade.pendingRelease)||physical&&(shotGate.phase!=='released'||!arcade.pendingRelease))return false;const ok=arcade.shoot(physical?shotGate.turns:1,0);if(ok){courtSound('release');shotGate.reset(true);wake?.reset();lastWords=''}return ok}
 function progress(n,goal=3,checks=false){const value=Math.round(n*20)/20,key=value+':'+goal+':'+checks;if(key===lastProgress)return;lastProgress=key;[...$('cgProgress').children].forEach((p,i)=>{const done=value>=i+1;p.hidden=i>=goal;p.classList.toggle('on',done);p.classList.toggle('fc-next',checks&&i===Math.floor(value));p.textContent=checks?(done?'✓':'•'):String(i+1);p.style.setProperty('--fill',Math.round(M.clamp(value-i,0,1)*100)+'%')})}
 function spinRead(n,goal){text('cgSpinRead',Math.max(0,n).toFixed(2)+' / '+goal+' spin'+(goal===1?'':'s'));$('cgSpinRead').hidden=false}
@@ -159,16 +177,17 @@ function updateFullScore(m){
  [...$('fcRounds').children].forEach((p,i)=>{p.classList.toggle('done',i<m.possession);p.classList.toggle('now',i===m.possession)});
 }
 function update(){if(!active())return;
- if(mode==='arcade'){$('cgAim').hidden=true;$('fcGesture').hidden=true;$('fcDefense').hidden=true;$('cgProgress').hidden=!physical;$('cgSpinRead').hidden=!physical;if(physical){$('cgProgress').dataset.kind='spin';$('cgProgress').setAttribute('aria-label','Airborne spins, target one');const latest=arcade.shots.at(-1),shown=shotGate.phase==='flight'||shotGate.phase==='catch'?shotGate.turns:latest&&latest.age<.85?latest.turns:(shotGate.lastAttempt?.turns??shotGate.turns);progress(Math.min(1,shown),1);spinRead(shown,1)}$('cgLeft').hidden=true;$('cgRight').hidden=true;$('cgPass').hidden=true;$('cgAct').hidden=false;$('cgAct').disabled=!arcade.accepting;text('cgAct','Shoot');text('cgPoints',arcade.score);text('cgRound',Math.ceil(arcade.remaining)+'s');text('cgOther','Best '+Math.max(best(),arcade.score));root.dataset.arcadeUrgent=String(arcade.started&&arcade.remaining<=5);root.dataset.arcadeRunning=String(arcade.started);
-  if(!arcade.accepting){cue('Time!','Last shot counts.');return}
-  if(physical&&['flight','catch'].includes(shotGate.phase)){cue('Toss in progress','Reading your toss.');return}
-  if(physical&&shotGate.lastAttempt){cue('Try again!','Toss gently.');return}
-  if(arcade.last&&arcade.resultAge<(arcade.last.perfect?.72:.35)){
-   const r=arcade.last,detail=r.make?'Keep shooting!':physical?(r.kind==='short'?'Spin a little more.':r.kind==='long'?'Spin a little less.':'Try one smooth turn.'):'Try again';
-   cue(r.perfect?'PERFECT!':r.make?'SWISH!':r.kind==='short'?'Short!':r.kind==='long'?'Long!':'Off the rim!',detail+(r.perfectStreak>1?' · '+r.perfectStreak+' in a row':''),r.make);return
-  }
-  if(!arcade.started){cue('Ready? Shoot!',physical?'Clear space. Gentle one-spin toss.':'Press Space. Clock starts on your first shot.');return}
-  cue('Shoot again!',physical?'Toss. 1 spin, any direction.':'Press Shoot.');return
+ if(mode==='arcade'){
+  $('cgAim').hidden=true;$('fcGesture').hidden=true;$('fcDefense').hidden=true;$('cgProgress').hidden=true;$('cgSpinRead').hidden=true;
+  $('cgLeft').hidden=true;$('cgRight').hidden=true;$('cgPass').hidden=true;$('cgAct').hidden=false;$('cgAct').disabled=!arcade.accepting;text('cgAct','Shoot');
+  text('cgPoints',arcade.score);text('cgRound',Math.ceil(arcade.remaining)+'s');text('cgOther',arcadeChallenge==='family'?'Player '+(familyFirst===null?'1':'2'):arcadeChallenge==='streak'?'Streak '+arcade.streak:'Best '+Math.max(best(),arcade.score));
+  root.dataset.arcadeUrgent=String(arcade.started&&arcade.remaining<=5);root.dataset.arcadeRunning=String(arcade.started);
+  const idle=!arcade.shots.length&&!['flight','catch'].includes(shotGate.phase);
+  const teach=physical&&arcade.accepting&&idle&&(!arcade.started||(arcade.misses>=2&&arcade.resultAge<2.4)||!!shotGate.lastAttempt);
+  root.dataset.arcadeTeach=String(teach);
+  if(teach){const title=!arcade.started?'Gentle toss':arcade.last?.kind==='short'?'One full spin':'One smooth spin';text('cgTitle',title);text('cgDetail','');liveCourtCoach('toss',title)}
+  else{window.BallZLiveCoach?.hide($('cgCoach'));text('cgTitle','');text('cgDetail','')}
+  return
  }
  const m=match;updateFullScore(m);syncFullKey();showAim(m);$('fcGesture').hidden=!physical||['basket','miss','stop','opponent','pass'].includes(m.phase);
  root.dataset.fcDribblePreview=String(physical&&m.phase==='drive'&&dribble.phase==='down');
@@ -201,7 +220,21 @@ function pause(reason=''){if(!active())return;pausedState=state;state='pause';co
 function drawPause(reason=''){layout();text('cgOverlayTitle','Paused');text('cgOverlayText',reason);const p=$('cgOverlayActions');p.innerHTML='';if(!physical||ready)option('cgResume','Resume','',resume,true,p);else {const b=option('cgWait','Reconnect Ball2','Your score is safe',()=>document.getElementById('connect')?.click(),true,p);window.BallZPlatform?.bindRecovery(b);}option('cgQuit','Restart','Start this round over',confirmRestart,false,p);option('cgHome','Home','',()=>showPage('home'),false,p);prefer(physical&&!ready?'cgWait':'cgResume')}
 function confirmRestart(){const p=$('cgOverlayActions');p.innerHTML='';text('cgOverlayTitle','Start over?');text('cgOverlayText','Your current score will reset.');option('cgKeep','Keep playing','',()=>drawPause(),true,p);option('cgRestartNow','Restart','',()=>start(physical,air),false,p);prefer('cgKeep');}
 function resume(){if(physical&&!ready)return;state=pausedState||'play';if(physical&&mode==='full'&&match?.phase==='shoot'&&!match.aimLock)prepareShot();resetMotion();lastWords='';layout();update()}
-function finish(){const previousBest=best();state='finish';if(mode==='full'){updateFullScore(match);score=match.score;safeStore('ballz-court-best-full',Math.max(score,best()))}else{score=arcade.score;safeStore('ballz-court-best-arcade',Math.max(score,best()))}layout();text('cgOverlayTitle',mode==='arcade'?'Time’s up!':match.score===match.opponent?'Tie game!':match.score>match.opponent?'You win!':'Great game!');text('cgOverlayText',mode==='arcade'?score+(score===1?' basket':' baskets')+' · Best '+best():match.score+' – '+match.opponent+' · '+match.passes+' passes · '+match.assists+' assists · '+match.steals+' steals · '+match.blocks+' blocks');{const result=$('cgOverlayText');const resultScore=document.createElement('span');resultScore.className='kid-result-score';resultScore.textContent=mode==='arcade'?score+(score===1?' basket':' baskets'):match.score+' – '+match.opponent;const detail=document.createElement('span');detail.className='kid-result-detail';detail.textContent=mode==='arcade'?'Best '+best():match.passes+' passes · '+match.assists+' assists · '+match.steals+' steals · '+match.blocks+' blocks';result.replaceChildren(resultScore,detail)}if(mode==='full'){const award=document.createElement('div');award.className='fc-awards';award.setAttribute('aria-label','Match completed');award.textContent='★ ★ ★';$('cgOverlayText').append(award)}const p=$('cgOverlayActions');p.innerHTML='';option('cgAgain','Play again','',()=>start(physical,air),true,p);option('cgChooseAgain','Choose another court','',hub,false,p);option('cgFinishHome','Home','',()=>showPage('home'),false,p);prefer('cgAgain');if(physical){const round=mode==='full'?match:arcade,title=mode==='arcade'?(previousBest>0&&score>previousBest?'New high score':''):match.score>match.opponent?'You win!':match.score===match.opponent?'Tie game!':'Great game!';if(title)window.BallZVoice?.courtCue?.(mode,title,{round,valid:()=>visible&&physical&&state==='finish'&&(mode==='full'?match:arcade)===round})}}
+function finishArcade(){
+ const previousBest=best(),value=arcadeValue(),record=value>previousBest;
+ safeStore(arcadeRecordKey(),Math.max(value,previousBest));
+ const records=[...arcadeRecords(),value].sort((a,b)=>b-a).slice(0,5);safeStore('ballz-arcade-scores-'+arcadeChallenge,JSON.stringify(records));
+ safeStore('ballz-arcade-lifetime',readArcade('ballz-arcade-lifetime',0)+arcade.score);
+ score=arcade.score;if(record)courtSound('perfect',5);state='finish';layout();
+ const isFamily=arcadeChallenge==='family',first=isFamily&&familyFirst===null;
+ const title=first?'Pass the ball':isFamily?(familyFirst===score?'Tie game!':'Player '+(familyFirst>score?'1':'2')+' wins!'):record?'New record!':'Time’s up!';
+ text('cgOverlayTitle',title);const result=$('cgOverlayText'),big=document.createElement('span'),detail=document.createElement('span');big.className='kid-result-score';big.textContent=isFamily&&!first?familyFirst+' – '+score:arcadeChallenge==='streak'?arcade.bestStreak+' in a row':score+' 🏀';detail.className='kid-result-detail';detail.textContent=isFamily?'': 'Best '+best()+'  ·  Streak '+arcade.bestStreak;result.replaceChildren(big,detail);
+ const p=$('cgOverlayActions');p.innerHTML='';
+ if(first){familyFirst=score;option('cgAgain','Player 2','Tap green',()=>start(physical,false),true,p)}
+ else{option('cgAgain','Play again','',()=>{familyFirst=null;start(physical,false)},true,p);option('cgChooseAgain','Challenges','',arcadeModes,false,p)}
+ option('cgFinishHome','Home','',()=>showPage('home'),false,p);prefer('cgAgain');
+}
+function finish(){if(mode==='arcade'){finishArcade();return}const previousBest=best();state='finish';if(mode==='full'){updateFullScore(match);score=match.score;safeStore('ballz-court-best-full',Math.max(score,best()))}else{score=arcade.score;safeStore('ballz-court-best-arcade',Math.max(score,best()))}layout();text('cgOverlayTitle',mode==='arcade'?'Time’s up!':match.score===match.opponent?'Tie game!':match.score>match.opponent?'You win!':'Great game!');text('cgOverlayText',mode==='arcade'?score+(score===1?' basket':' baskets')+' · Best '+best():match.score+' – '+match.opponent+' · '+match.passes+' passes · '+match.assists+' assists · '+match.steals+' steals · '+match.blocks+' blocks');{const result=$('cgOverlayText');const resultScore=document.createElement('span');resultScore.className='kid-result-score';resultScore.textContent=mode==='arcade'?score+(score===1?' basket':' baskets'):match.score+' – '+match.opponent;const detail=document.createElement('span');detail.className='kid-result-detail';detail.textContent=mode==='arcade'?'Best '+best():match.passes+' passes · '+match.assists+' assists · '+match.steals+' steals · '+match.blocks+' blocks';result.replaceChildren(resultScore,detail)}if(mode==='full'){const award=document.createElement('div');award.className='fc-awards';award.setAttribute('aria-label','Match completed');award.textContent='★ ★ ★';$('cgOverlayText').append(award)}const p=$('cgOverlayActions');p.innerHTML='';option('cgAgain','Play again','',()=>start(physical,air),true,p);option('cgChooseAgain','Choose another court','',hub,false,p);option('cgFinishHome','Home','',()=>showPage('home'),false,p);prefer('cgAgain');if(physical){const round=mode==='full'?match:arcade,title=mode==='arcade'?(previousBest>0&&score>previousBest?'New high score':''):match.score>match.opponent?'You win!':match.score===match.opponent?'Tie game!':'Great game!';if(title)window.BallZVoice?.courtCue?.(mode,title,{round,valid:()=>visible&&physical&&state==='finish'&&(mode==='full'?match:arcade)===round})}}
 const directMenu=window.BallZDirectMenu;
 directMenu?.register('court',()=>{
  if(!visible||!ready)return null;
@@ -292,8 +325,8 @@ function frame(t){raf=0;if(!visible)return;const realDt=lastFrame?Math.max(0,(t-
   if(mode==='full'&&courtPending.length){for(const kind of courtPending.splice(0))courtSound(kind)}
   if(mode==='arcade'){
    const wasAccepting=arcade.accepting,events=arcade.tick(realDt);
-   for(const result of events){if(result.make)courtSound(result.perfect?'perfect':'swish',result.perfectStreak);else if(result.kind==='rim-out'||result.kind==='long')courtSound('rim')}
-   if(wasAccepting&&!arcade.accepting){tone('confirm');const round=arcade;if(physical)window.BallZVoice?.courtCue?.(mode,'Time!',{round,valid:()=>visible&&physical&&active()&&arcade===round&&!round.accepting});}
+   for(const result of events){if(result.make){if(result.kind==='bank')courtSound('board');courtSound(result.streak>=5||result.perfect?'perfect':'swish',result.streak)}else courtSound(result.contact==='board'?'board':result.contact==='rim'?'rim':'bounce')}
+   if(wasAccepting&&!arcade.accepting){courtSound('buzzer');const round=arcade;if(physical)window.BallZVoice?.courtCue?.(mode,'Time!',{round,valid:()=>visible&&physical&&active()&&arcade===round&&!round.accepting});}
    const clock=Math.ceil(arcade.remaining);if(arcade.started&&clock!==arcadeTick&&clock>0&&clock<=5)tone('move');arcadeTick=clock;
    arcadeScene?.draw({round:arcade,gate:shotGate,liveOffset,axis:ballAxis});
    if(arcade.done){update();finish()}
@@ -324,4 +357,5 @@ document.addEventListener('visibilitychange',()=>{if(visible&&document.hidden){i
 window.BallZPlatform?.register('court-games',{resumeLabel:()=>state==='pause'?'Continue game':null});
 window.BallZCourtGames={enter,leave,setReady,setRoomSource,sample:physicalSample,get state(){return state},get active(){return visible}};
 })();
+
 

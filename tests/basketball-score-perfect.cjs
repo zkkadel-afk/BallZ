@@ -6,8 +6,8 @@ const cases=(w)=>[
 ];
 for(const [turns,make,perfect] of cases(M.SPIN_WINDOWS.arcade)){
  const r=new M.ArcadeRound();assert(r.shoot(turns));assert.equal(r.score,0);
- r.tick(.54);assert.equal(r.score,0);r.tick(.02);
- assert.equal(r.last.make,make,'Arcade '+turns);assert.equal(r.last.perfect,perfect);assert.equal(r.score,Number(make));assert.equal(r.last.kind,make?'swish':turns<.8?'short':'long');
+ r.tick(.67);assert.equal(r.score,0);r.tick(.02);
+ assert.equal(r.last.make,make,'Arcade '+turns);assert.equal(r.last.perfect,perfect);assert.equal(r.score,Number(make));assert.equal(r.last.kind,make?(perfect||Math.abs(turns-1)<.22?'swish':'bank'):Math.abs(turns-1)<.67?'rim-out':turns<1?'short':'long');
 }
 function nextShot(m,turns,aim=.5){
  for(let i=0;i<m.driveGoal;i++)assert(m.dribble());
@@ -24,7 +24,7 @@ for(const aim of [.06,.94]){const r=nextShot(fresh(),3,aim);assert(!r.make&&!r.p
 for(const turns of [2.5,3.5])assert(nextShot(fresh(),turns,.64).make,'green aim accepts the whole legal spin window');
 const a=new M.ArcadeRound();
 for(const [t,streak] of [[1,1],[1.02,2],[.98,3],[.85,0],[1,1],[1.3,0],[1,1]]){
- const before=a.score;assert(a.shoot(t));a.tick(.56);assert.equal(a.last.perfectStreak,streak);assert.equal(a.score-before,a.last.make?1:0)
+ const before=a.score;assert(a.shoot(t));a.tick(.69);assert.equal(a.last.perfectStreak,streak);assert.equal(a.score-before,a.last.make?1:0)
 }
 const m=fresh();for(const [t,streak] of [[3,1],[2.9,2],[3.1,3],[2.6,0],[3,1],[3.6,0]]){
  assert.equal(nextShot(m,t).perfectStreak,streak);m.next();m.stop();m.next()
@@ -45,8 +45,9 @@ paths=0;F.draw(ctx,100,100,30,8,.25,3,false);assert(paths>single);
 paths=0;F.draw(ctx,100,100,30,8,.25,3,true);assert.equal(paths,0,'reduced motion uses steady glow, no flames');
 assert(!F.active({perfect:false},0));assert(!F.active({perfect:true},F.LIFE));assert(F.active({perfect:true},0));
 const arcade=new A.Scene(canvas()),round=new M.ArcadeRound();round.shoot(1);round.tick(.3);colors=[];arcade.draw({round,gate:{phase:'ready'}});assert(!colors.includes('#70ff8c'),'no celebration before rim');
-round.tick(.26);colors=[];arcade.draw({round,gate:{phase:'ready'}});assert(colors.includes('#70ff8c'),'perfect rim is green');assert(colors.includes('#b4ff9a'),'perfect net is green');
+round.tick(.39);colors=[];arcade.draw({round,gate:{phase:'ready'}});assert(colors.includes('#70ff8c'),'perfect rim is green');assert(colors.includes('#b4ff9a'),'perfect net is green');
 round.tick(.73);colors=[];arcade.draw({round,gate:{phase:'ready'}});assert(!colors.includes('#70ff8c'),'perfect effect expires');
 const full=fresh(),c=new C.CameraScene();nextShot(full,3);const draw=f=>c.draw(ctx,960,540,1,full,{t:1000,dt:.016,feedback:f,dribbles:3,pulse:0,axis:[1,0,0],physical:true,liveOffset:0,shotStage:'ready'});
 colors=[];draw(.4);assert(!colors.includes('#b9ff9f'));colors=[];draw(.9);assert(colors.includes('#b9ff9f'),'full court perfect net lights up on arrival');colors=[];draw(1.55);assert(!colors.includes('#b9ff9f'));
 console.log('Inclusive make/perfect boundaries, aim-independent spin window with Full Court aim check, no streak bonus, streak reset, landed-only green rim/net, tiered flame effect, expiry and reduced-motion fallback passed.');
+

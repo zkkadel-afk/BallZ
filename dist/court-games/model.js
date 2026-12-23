@@ -301,35 +301,39 @@ class PassPush{
 // the clock; accepted shots resolve even if the buzzer sounds mid-flight.
 // Each confirmed release is one attempt, and only a made rim arrival scores.
 // Scoring uses measured turns after the independent detector confirms a toss.
-const SPIN_WINDOWS=Object.freeze({arcade:Object.freeze({min:.8,max:1.2,perfectMin:.95,perfectMax:1.05,target:1}),full:Object.freeze({min:2.5,max:3.5,perfectMin:2.9,perfectMax:3.1,target:3})});
+const SPIN_WINDOWS=Object.freeze({arcade:Object.freeze({min:.58,max:1.48,perfectMin:.92,perfectMax:1.08,target:1}),full:Object.freeze({min:2.5,max:3.5,perfectMin:2.9,perfectMax:3.1,target:3})});
 const inWindow=(n,min,max)=>n>=min-1e-9&&n<=max+1e-9;
 const spinGrade=(turns,window)=>inWindow(turns,window.perfectMin,window.perfectMax)?'perfect':inWindow(turns,window.min,window.max)?'make':turns<window.min?'short':'long';
+// Arcade-only scoring: forgiving classic window, tighter optional moving target.
+const ARCADE_FLIGHT=.68,ARCADE_RETURN=1.52;
 class ArcadeRound{
- constructor(){this.perfectStreak=0;this.remaining=30;this.started=false;this.pendingRelease=false;this.score=0;this.attempts=0;this.shots=[];this.last=null;this.resultAge=0}
+ constructor({challenge='classic',theme=0}={}){this.challenge=challenge;this.theme=theme;this.perfectStreak=0;this.streak=0;this.bestStreak=0;this.misses=0;this.remaining=30;this.started=false;this.pendingRelease=false;this.score=0;this.attempts=0;this.shots=[];this.last=null;this.resultAge=0;this.elapsed=0}
  get accepting(){return this.remaining>0}
- // Reserve only a release that began while the clock was running.
- // The catch and virtual shot may resolve after the buzzer; retry/cancel
- // consumes the reservation and cannot start a new post-buzzer attempt.
- get done(){return !this.accepting&&!this.pendingRelease&&!this.shots.some(s=>!s.resolved)}
+ get done(){return !this.accepting&&!this.pendingRelease&&!this.shots.length}
+ hoopAt(time=this.elapsed){return this.challenge==='moving'?Math.sin(time*1.65)*88:0}
  beginRelease(){if(!this.accepting||this.pendingRelease)return false;this.pendingRelease=true;return true}
  cancelRelease(){this.pendingRelease=false}
  shoot(turns,aim=0){
-  const allowed=this.accepting||this.pendingRelease;
-  this.cancelRelease();
+  const allowed=this.accepting||this.pendingRelease;this.cancelRelease();
   if(!allowed||!Number.isFinite(turns)||turns<.12||!Number.isFinite(aim))return false;
   this.started=true;this.attempts++;
-  const grade=spinGrade(turns,SPIN_WINDOWS.arcade),make=grade==='perfect'||grade==='make',perfect=grade==='perfect';
-  // Legal shots reach the opening; out-of-range shots clearly fall short or long.
-  const depth=make?(turns-1)*.20:Math.sign(turns-1)*clamp(.55+Math.abs(turns-1)*.32,.55,.95),
-   offset=make?clamp(aim*.12,-.10,.10):clamp(aim*.56,-.75,.75),kind=make?'swish':grade;
-  this.shots.push({id:this.attempts,turns,offset,depth,make,perfect,kind,age:0,resolved:false,perfectStreak:0});return true
+  const moving=this.challenge==='moving',shift=moving?this.hoopAt(this.elapsed+ARCADE_FLIGHT)/88*.24:0,window=moving?{min:.83+shift,max:1.17+shift,perfectMin:.95+shift,perfectMax:1.05+shift}:SPIN_WINDOWS.arcade;
+  const grade=spinGrade(turns,window),make=grade==='perfect'||grade==='make',perfect=grade==='perfect';
+  const kind=make?(perfect||Math.abs(turns-1)<.22?'swish':'bank'):Math.abs(turns-1)<.67?'rim-out':grade;
+  const side=this.attempts%2?1:-1,hoop=this.hoopAt(this.elapsed+ARCADE_FLIGHT);
+  const contact=kind==='bank'?'board':kind==='long'?'board':kind==='short'?'floor':kind==='rim-out'?'rim':'net';
+  this.shots.push({id:this.attempts,turns,side,hoop,make,perfect,kind,contact,age:0,resolved:false,perfectStreak:0,streak:0});return true
  }
  tick(dt){
   if(!Number.isFinite(dt)||dt<=0)return [];
-  if(this.started)this.remaining=Math.max(0,this.remaining-dt);
+  if(this.started){this.remaining=Math.max(0,this.remaining-dt);this.elapsed+=dt}
   this.resultAge+=dt;const events=[];
-  for(const shot of this.shots){shot.age+=dt;if(!shot.resolved&&shot.age>=.55){shot.resolved=true;if(shot.make)this.score++;this.perfectStreak=shot.perfect?this.perfectStreak+1:0;shot.perfectStreak=this.perfectStreak;this.last=shot;this.resultAge=0;events.push(shot)}}
-  this.shots=this.shots.filter(s=>s.age<1.12);return events
+  for(const shot of this.shots){shot.age+=dt;if(!shot.resolved&&shot.age>=ARCADE_FLIGHT){
+   shot.resolved=true;if(shot.make){this.score++;this.streak++;this.misses=0}else{this.streak=0;this.misses++}
+   this.bestStreak=Math.max(this.bestStreak,this.streak);this.perfectStreak=shot.perfect?this.perfectStreak+1:0;
+   shot.streak=this.streak;shot.perfectStreak=this.perfectStreak;this.last=shot;this.resultAge=Math.max(0,shot.age-ARCADE_FLIGHT);events.push(shot)
+  }}
+  this.shots=this.shots.filter(s=>s.age<ARCADE_RETURN);return events
  }
 }
 // Geometry matches the arcade-size 3-point arc in the courtside renderer.
@@ -601,3 +605,4 @@ class Match{
 }
 return {sample,Turns,Dribble,SpinShot,AimMeter,BlueAimTap,LiveLift,SideSweep,GuardRaise,PassPush,ArcadeRound,Match,COURT,shotValue,SHOT_TURNS,SPIN_WINDOWS,TAU,clamp};
 });
+
