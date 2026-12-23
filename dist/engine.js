@@ -10,7 +10,12 @@ const alignmentReadGate=window.BallZInstructionGate?.create({readMs:2500});
 // Store only successful calibration familiarity, never pose or gyro bias.
 // Warm reconnects also recognize existing players from older releases.
 const alignedBalls=new Set();
-let alignmentPromptTimer=null,quietRecoveryPose=false;
+let alignmentPromptTimer=null,quietRecoveryPose=false,alignmentStats=null;
+function alignmentTiming(){
+ if(!alignmentStats)return null;
+ const {startedAt,...stats}=alignmentStats;
+ return {...stats,elapsedMs:stats.elapsedMs??Math.max(0,Math.round(performance.now()-startedAt))};
+}
 function knownAlignedBall(id){
  if(!id)return false;if(alignedBalls.has(id))return true;
  try{return localStorage.getItem('ballz-aligned-v1:'+id)==='1'}catch{return false}
@@ -50,15 +55,17 @@ function align(up,manual=false){
 }
 function autoAlign(v,a){
  if(!autoPending)return;
- if(alignmentReadGate&&!alignmentReadGate.ready()){stationary=null;return;}
+ const stats=alignmentStats??(alignmentStats={startedAt:performance.now(),targetSamples:alignmentSamples,samples:0,readGate:0,gyroRejected:0,gravityRejected:0,shiftRejected:0,poseRejected:0,longestHold:0});
+ stats.samples++;
+ if(alignmentReadGate&&!alignmentReadGate.ready()){stats.readGate++;stationary=null;return;}
  const g=mag(v),m=mag(a);
- if(g>.85||m<8.4||m>11.2){stationary=null;return;}
+ if(g>.85||m<8.4||m>11.2){if(g>.85)stats.gyroRejected++;else stats.gravityRejected++;stationary=null;return;}
  if(!stationary)stationary={n:0,sum:[0,0,0],a:[0,0,0],first:[...a]};
- if(mag(sub(a,stationary.first))>.9){stationary=null;return;}
- stationary.n++;for(let i=0;i<3;i++){stationary.sum[i]+=v[i];stationary.a[i]+=a[i];}
+ if(mag(sub(a,stationary.first))>.9){stats.shiftRejected++;stationary=null;return;}
+ stationary.n++;if(stationary.n>stats.longestHold)stats.longestHold=stationary.n;for(let i=0;i<3;i++){stationary.sum[i]+=v[i];stationary.a[i]+=a[i];}
  if(stationary.n>=alignmentSamples){
    const avg=stationary.a.map(x=>x/stationary.n);
-   if(!align(avg,!tiltMode)){stationary=null;return;}bias=stationary.sum.map(x=>x/stationary.n);impactDetector.reset(avg);
+   if(!align(avg,!tiltMode)){stats.poseRejected++;stationary=null;return;}stats.elapsedMs=Math.max(0,Math.round(performance.now()-stats.startedAt));bias=stationary.sum.map(x=>x/stationary.n);impactDetector.reset(avg);
    stationary=null;autoPending=false;calDone=true;rememberAlignedBall(device?.id);navigationMark('firstReadyMs');if(connectionTrace?.stages.ready===undefined){connectionMark('ready');recordConnectionResult('ready');}setPhase('ready',tiltMode?'Tilt aligned · heading approximate':'View matched · ready to play');
  }
 }
@@ -84,7 +91,7 @@ function sample(g,a){
    liveSampleAt=lastAt=performance.now();
    if(++liveSampleCount===200){
     connectionMark('liveStream');navigationMark('firstStableStreamMs');retryCount=0;autoConnecting=false;pickerNeeded=false;
-    wakeRetryUsed=false;wakeBackoff=0;stopWakeWatch();
+    wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;stopWakeWatch();
    }
   }
   if(!cal)autoAlign(v,accel);
@@ -102,6 +109,7 @@ function packet(ev){if(ev.target.uuid!==D||!device?.gatt.connected)return;const 
     decoder.feed(b);
   }catch(e){log('Decoder stopped: '+e.message);recoverLink('decoder-error');}
 }
+let rangeRecovery=false,fastGattUsed=false,fastGattTimer=null;
 let phase='disconnected',wanted=false,retryTimer=null,retryCount=0,epoch=0,timeout=null,settlePending=null,pickerNeeded=false,wakeWatch=null,wakeCandidate=null,wakeRetryUsed=false,wakePoll=null,wakeBackoff=0,stopDiscovery=null,chooseAmongBalls=false,knownBallChoices=[],resumeAfterPageShow=false;
 let rememberedDevice=null,restoring=false,manualPause=false,autoConnecting=false,lastRestore=-Infinity,permissionLookup=null,nativePermissionLookup=null,nativePermissionWake=null,reauthorizeId=null;
 let permissionRetryTimer=null,permissionRetryPending=false,permissionRetryBackoff=0;
@@ -294,14 +302,20 @@ function recoverLink(reason){
  scheduleReconnect(wasLive);
 }
 function resetConnection(){
- abandonLink();decoder=null;liveSampleAt=null;lastAt=0;liveSampleCount=0;streamGraceUntil=0;prefix=[];heads=[];packets=lastCount=0;turns=0;q=[1,0,0,0];bias=[0,0,0];rawAccel=[0,0,0];activeUnitCorrection=null;calDone=false;cal=null;autoPending=true;stationary=null;tiltMode=false;sampleNo=0;impactDetector.reset();clearTaps();
+ abandonLink();decoder=null;liveSampleAt=null;lastAt=0;liveSampleCount=0;streamGraceUntil=0;prefix=[];heads=[];packets=lastCount=0;turns=0;q=[1,0,0,0];bias=[0,0,0];rawAccel=[0,0,0];activeUnitCorrection=null;calDone=false;cal=null;autoPending=true;stationary=null;alignmentStats=null;tiltMode=false;sampleNo=0;impactDetector.reset();clearTaps();
 }
-function recenter(tilt=false){if(!started||!device?.gatt.connected)return;activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(device.id):null;autoPending=true;calDone=false;stationary=null;tiltMode=tilt;quietRecoveryPose=false;alignmentSamples=800;alignmentReadMs=knownAlignedBall(device.id)?0:alignmentReadMs;impactDetector.reset();setPhase('calibrating',tilt?'Hold the ball still for one second':'Blue side up!');}
+function recenter(tilt=false){if(!started||!device?.gatt.connected)return;activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(device.id):null;autoPending=true;calDone=false;stationary=null;alignmentStats=null;tiltMode=tilt;quietRecoveryPose=false;alignmentSamples=800;alignmentReadMs=knownAlignedBall(device.id)?0:alignmentReadMs;impactDetector.reset();setPhase('calibrating',tilt?'Hold the ball still for one second':'Blue side up!');}
 // Keep retrying the exact authorized, remembered Ball2 while the arcade
 // is visible. This does not depend on motion or advertisement API support.
 // Advertisement events can accelerate one retry; later attempts are paced
 // to avoid a tight loop against an advertising but unreachable peripheral.
 const BACKGROUND_RETRY_DELAYS=[2000,3000,5000,8000,10000];
+// Rapid false out-of-range errors on a nearby, awake saved Ball2 need
+// a short recovery burst, not seconds of idle backoff. After that, pace
+// attempts normally so a genuinely sleeping ball does not cause a tight loop.
+const RANGE_RETRY_DELAYS=[300,700];
+const FAST_GATT_RECOVERY_MS=3000;
+function clearFastGattTimer(){clearTimeout(fastGattTimer);fastGattTimer=null;}
 function stopWakeWatch(clearCandidate=true){
  if(clearCandidate)wakeCandidate=null;
  if(wakePoll!==null){clearTimeout(wakePoll);wakePoll=null;}
@@ -320,13 +334,13 @@ function passiveReconnect(d,source){
  startConnectionTrace(source==='advertisement'?'nearby':'automatic-retry');
  retryCount=0;wanted=true;autoConnecting=true;openDevice(d);
 }
-function startWakeWatch(d,quick=false){
+function startWakeWatch(d,quick=false,afterFastTimeout=false){
  if(!permittedRetry(d))return;
  wakeCandidate=d;
  if(document.hidden||wanted||busy)return;
  if(wakePoll===null){
   const slot=wakeBackoff++;
-  const wait=quick&&slot===0?750:BACKGROUND_RETRY_DELAYS[Math.min(slot,BACKGROUND_RETRY_DELAYS.length-1)];
+  const wait=afterFastTimeout?300:quick&&slot<RANGE_RETRY_DELAYS.length?RANGE_RETRY_DELAYS[slot]:BACKGROUND_RETRY_DELAYS[Math.min(Math.max(0,slot-(rangeRecovery?RANGE_RETRY_DELAYS.length:0)),BACKGROUND_RETRY_DELAYS.length-1)];
   const poll=setTimeout(()=>{
    if(wakePoll!==poll)return;
    wakePoll=null;passiveReconnect(d,'timer');
@@ -406,7 +420,7 @@ function connectionMark(stage){
 function connectionTiming(){
  if(!connectionTrace)return null;
  const {mode,stages,attempts,preflight,startedAt}=connectionTrace,ready=stages.ready;
- return {mode,...(mode==='restore'?{navigationToReadyMs:ready===undefined?null:Math.round(startedAt+ready),navigationToArcadeMs:arcadeBootAt===null?null:Math.round(arcadeBootAt)}:{}),...(preflight?{preflight:preflight.timing()}:{}),motionMs:stages.firstSample??null,totalMs:ready??Math.max(0,Math.round(performance.now()-connectionTrace.startedAt)),stages:{...stages},attempts:attempts.map(a=>({...a,stages:{...a.stages}}))};
+ return {mode,...(mode==='restore'?{navigationToReadyMs:ready===undefined?null:Math.round(startedAt+ready),navigationToArcadeMs:arcadeBootAt===null?null:Math.round(arcadeBootAt)}:{}),...(preflight?{preflight:preflight.timing()}:{}),alignment:alignmentTiming(),motionMs:stages.firstSample??null,totalMs:ready??Math.max(0,Math.round(performance.now()-connectionTrace.startedAt)),stages:{...stages},attempts:attempts.map(a=>({...a,stages:{...a.stages}}))};
 }
 // Small local-only history makes real-hardware latency and failure
 // distributions easy to report across reloads. No device identifier is kept.
@@ -424,27 +438,28 @@ function recordConnectionResult(result){
  }catch{}
 }
 function connectionReport(){
- return {build:'continuous-startup-v5',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
+ return {build:'physical-recovery-v6',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
   health:{phase,link:!!device?.gatt.connected,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),recoveries:streamRecoveries,lastRecoveryReason}};
 }
 let streamRecoveryTimer=null,startupAcknowledged=0;
 function cancelStreamRecovery(){clearTimeout(streamRecoveryTimer);streamRecoveryTimer=null;}
 function connectionDiagnostics(){
- return {build:'continuous-startup-v5',timing:connectionTiming(),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
+ return {build:'physical-recovery-v6',timing:connectionTiming(),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
 }
 function finishConnectionWatchdog(){
- cancelStreamRecovery();clearTimeout(timeout);timeout=null;
+ cancelStreamRecovery();clearFastGattTimer();clearTimeout(timeout);timeout=null;
  if(settlePending){const settle=settlePending;settlePending=null;settle();}
 }
-function connectionTimedOut(){
- connectionMark('timeout');recordConnectionResult('timeout');++epoch;wanted=false;busy=false;autoConnecting=false;manualPause=true;pickerNeeded=!permittedRetry(rememberedDevice);
+function connectionTimedOut(fastGatt=false){
+ connectionMark(fastGatt?'gattFastTimeout':'timeout');recordConnectionResult(fastGatt?'gatt-fast-timeout':'timeout');++epoch;wanted=false;busy=false;autoConnecting=false;manualPause=true;pickerNeeded=!permittedRetry(rememberedDevice);
  clearTimeout(retryTimer);retryTimer=null;finishConnectionWatchdog();
  abandonLink();
- log('Bluetooth connection timed out before motion data arrived. Startup acknowledgements: '+startupAcknowledged+'/8; motion notifications: '+packets+'.');
+ log(fastGatt?'Saved ball GATT stalled after out-of-range; cancelling for one prompt retry.':'Bluetooth connection timed out before motion data arrived. Startup acknowledgements: '+startupAcknowledged+'/8; motion notifications: '+packets+'.');
  // Disconnect even if connected is false: Chrome may have a pending connect.
  try{device?.gatt.disconnect()}catch{}
  setPhase('disconnected',pickerNeeded?'Connection timed out · select your ball in Bluetooth if needed':'Listening for your saved ball nearby · reconnecting automatically');
- startWakeWatch(rememberedDevice);
+ if(fastGatt)wakeRetryUsed=true; // Let native cancellation settle before the next request.
+ startWakeWatch(rememberedDevice,false,fastGatt);
 }
 function waitForSavedBall(result,quick=false){
  recordConnectionResult(result);wanted=false;busy=false;autoConnecting=false;manualPause=true;pickerNeeded=!permittedRetry(rememberedDevice);
@@ -483,6 +498,17 @@ async function openDevice(d){
  }
  let settle;const cancelled=new Promise(resolve=>{settle=resolve;settlePending=resolve;});
  const active=()=>run===epoch&&wanted&&device===d;
+ // A single fast cancellation after a reported range error, only while
+ // native GATT itself remains unopened. Once linked, keep the original
+ // full deadline for discovery, subscriptions, commands and valid motion.
+ if(warm&&rangeRecovery&&!fastGattUsed&&permittedRetry(d)){
+  clearFastGattTimer();
+  fastGattTimer=setTimeout(()=>{
+   fastGattTimer=null;
+   if(!active()||d.gatt.connected||linkEstablished)return;
+   fastGattUsed=true;connectionTimedOut(true);
+  },FAST_GATT_RECOVERY_MS);
+ }
  // Keep the proven Ball2 command bytes and notification ordering unchanged.
  // A failed stream start may leave the peripheral connected but not sending
  // a fresh header. Repeat the same initialization on that link at most once.
@@ -508,6 +534,7 @@ async function openDevice(d){
  }
  function failed(e){
   if(!active())return;
+  clearFastGattTimer();
   const beforeLink=!linkEstablished&&!d.gatt.connected;
   connectionMark('attemptFailed');const attempt=connectionTrace?.attempts.at(-1);if(attempt)attempt.errorName=e.name;
   abandonLink();log(e.name+': '+e.message);
@@ -518,7 +545,7 @@ async function openDevice(d){
   }else if(beforeLink&&e.name==='NetworkError'&&/no longer in range|not in range/i.test(e.message)&&permittedRetry(d)){
    // An authorized device is not necessarily advertising. Stop hammering
    // GATT and listen immediately; timed attempts also work without scan APIs.
-   connectionMark('notReachable');waitForSavedBall('not-reachable',true);
+   rangeRecovery=true;connectionMark('notReachable');waitForSavedBall('not-reachable',true);
   }else{try{if(d.gatt.connected)d.gatt.disconnect()}catch{}scheduleReconnect();}
  }
  const handshake=async()=>{
@@ -539,7 +566,7 @@ async function openDevice(d){
   if(!g||!g.connected){prepared=null;preflightReused=false;g=d.gatt.connected?d.gatt:await d.gatt.connect();}
   if(!active()){if(g.connected&&(!wanted||device!==d))g.disconnect();return;}
   if(!g.connected)throw Error('Bluetooth link closed during setup');
-  linkEstablished=true;connectionMark('gattConnected');
+  clearFastGattTimer();linkEstablished=true;connectionMark('gattConnected');
   const earlyLinkMs=preflightReused?preflight?.timing?.()?.gattConnected:null;
   if(navigationConnection.firstLinkMs===null&&Number.isFinite(earlyLinkMs))navigationConnection.firstLinkMs=Math.round(preflight.startedAt+earlyLinkMs);
   else navigationMark('firstLinkMs');log('Bluetooth GATT link opened');
@@ -578,7 +605,7 @@ async function chooseDevice(forceChooser=false){
  if(other)window.BallZBluetoothPreflight?.cancel?.();
  if(stopDiscovery)stopDiscovery();
  if(device?.gatt.connected||wanted)disconnectBall();
- stopWakeWatch();stopPermissionRetry();wakeRetryUsed=false;wakeBackoff=0;manualPause=false;autoConnecting=false;retryCount=0;
+ stopWakeWatch();stopPermissionRetry();wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;manualPause=false;autoConnecting=false;retryCount=0;
  // A BluetoothDevice handle still authorized in this tab can reconnect without the chooser.
  startConnectionTrace(other?'chooser':'connect');
  if(!other&&rememberedDevice?.gatt){
@@ -666,7 +693,7 @@ async function restoreDevice(){
  }finally{restoring=false;}
 }
 function disconnectBall(){
- connectionMark('cancelled');recordConnectionResult('cancelled');window.BallZBluetoothPreflight?.cancel?.();if(stopDiscovery)stopDiscovery();chooseAmongBalls=false;knownBallChoices=[];stopWakeWatch();stopPermissionRetry();wakeRetryUsed=false;wakeBackoff=0;
+ connectionMark('cancelled');recordConnectionResult('cancelled');window.BallZBluetoothPreflight?.cancel?.();if(stopDiscovery)stopDiscovery();chooseAmongBalls=false;knownBallChoices=[];stopWakeWatch();stopPermissionRetry();wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;
  if(phase==='connecting'||phase==='reconnecting')pickerNeeded=!!reauthorizeId;
  manualPause=true;autoConnecting=false;wanted=false;++epoch;
  finishConnectionWatchdog();clearTimeout(retryTimer);retryTimer=null;abandonLink();busy=false;
