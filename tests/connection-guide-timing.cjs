@@ -14,21 +14,22 @@ const ready={ready:true,id:'ball-one',eligible:true},cold={ready:false,id:null,e
  assert.deepEqual(gate.takeOrigin(),{left:20,top:25,width:300,height:300});assert.equal(gate.takeOrigin(),null,'no stale origin for returning ball');
  assert(!gate.observe(ready),'no second lesson in the same live session');
  gate.observe(cold);assert(!gate.observe(ready),'completed ball skips the lesson on reconnect');
- const other={...ready,id:'ball-two'};assert(gate.observe(other),'different ball needs its own lesson');
- gate.observe(cold);assert(gate.observe(other),'disconnect during lesson does not mark it learnt');
- assert(!gate.observe({...other,eligible:false}),'never block active game');
- assert(!gate.observe(other),'no surprise tutorial on subsequent route in same live connection');
+ const other={...ready,id:'ball-two'};assert(!gate.observe(other),'one lesson total per visit, even if the ball changes');
 }
 {
- const gate=create();gate.enable(id=>id==='ball-one');assert(!gate.observe(ready),'refresh skips the lesson for a persistently remembered ball');
- assert(gate.observe({...ready,id:'new-ball'}),'new device still receives the lesson');
- assert(gate.finish('new-ball'));assert(!gate.observe({...ready,id:'new-ball'}),'skip/completion releases the same connection');gate.observe(cold);assert(!gate.observe({...ready,id:'new-ball'}),'skip suppresses the next connection');
+ const gate=create();gate.enable(id=>id==='ball-one');assert(gate.observe(ready),'a remembered ball still receives the lesson on a fresh visit');
+ gate.observe(cold);assert(gate.observe(ready),'disconnect before completion does not mark the visit complete');
+ assert(!gate.observe({...ready,eligible:false}),'never interrupt an active game');
+ assert(gate.observe(ready),'eligible menu can resume a pending lesson');
+ assert(gate.finish('ball-one'));assert(!gate.observe(ready),'skip and completion release the same connection');
+ gate.observe(cold);assert(!gate.observe(ready),'reconnect after completion does not repeat the lesson');
+ const fresh=create();fresh.enable();assert(fresh.observe(ready),'next page visit starts a new lesson');
 }
 const source=fs.readFileSync('dist/console-controls/menu-controls.js','utf8'),update=source.slice(source.indexOf(' function updateGuide(){'),source.indexOf(' // Reuse the browser'));
 function setup(){
  const state={ready:false,visible:true,menu:true,id:'test-ball',remote:false},guide={open:false},practice={open:false},session={listening:true},opened=[];
  const intro=create();intro.enable();
- const ctx={guide,practice,session,intro,introActiveId:null,environment:()=>state,onMenu:()=>state.menu,welcomeContext:()=>state.menu,connectedId:()=>state.id,page:'home',dismissGuide:()=>{guide.open=false},closePractice:()=>{practice.open=false;ctx.introActiveId=null},startPractice:id=>{practice.open=true;ctx.introActiveId=id;opened.push(id)}};
+ const ctx={guide,practice,session,intro,introActiveId:null,environment:()=>state,onMenu:()=>state.menu,welcomeContext:()=>state.menu,tryWelcome(){},connectedId:()=>state.id,page:'home',dismissGuide:()=>{guide.open=false},closePractice:()=>{practice.open=false;ctx.introActiveId=null},startPractice:id=>{practice.open=true;ctx.introActiveId=id;opened.push(id)}};
  vm.createContext(ctx);vm.runInContext(update,ctx);
  return {state,session,guide,practice,intro,opened,step:props=>{Object.assign(state,props);ctx.updateGuide()}};
 }
@@ -47,38 +48,40 @@ function setup(){
  t.step({ready:true});assert(t.practice.open,'resume lesson after interrupted connection');
 }
 {
- const t=setup();t.step({ready:true,menu:false});assert(!t.practice.open);t.step({menu:true});assert(!t.practice.open,'do not interrupt a game or pop up unexpectedly on return');
+ const t=setup();t.step({ready:true,menu:false});assert(!t.practice.open);t.step({menu:true});assert(t.practice.open,'tutorial begins when menu is eligible, not inside the game');
 }
 
 {
- const finish=source.slice(source.indexOf(' function finishPractice(){'),source.indexOf(' const practiceMoves='));
- const state={ready:true,id:'test-ball'},intro=create();intro.enable();intro.observe({ready:true,id:state.id,eligible:true});
- const calls=[],practice={open:true,querySelector:()=>null},seen=new Set();
- let menu=true,queuedValid;
- const voice={speaking:false,stop:channel=>calls.push('stop:'+channel),speak:(words,opts)=>{assert.equal(opts.channel,'welcome');assert.equal(opts.priority,0);assert(opts.valid());queuedValid=opts.valid;calls.push(words);return true;}};
- const ctx={practice,intro,introActiveId:state.id,environment:()=>state,connectedId:()=>state.id,closePractice:()=>{practice.open=false;ctx.introActiveId=null},session:{resetPipeline(){}},now:()=>0,lastState:'',setHint(){},defaultHint:()=>'',onHome:()=>menu,welcomeContext:()=>menu&&!practice.open,toggle:{focus(){}},shelf:{querySelector:()=>({focus(){}})},document:{dispatchEvent:e=>calls.push(e.type)},CustomEvent:function(type){this.type=type},window:{BallZVoice:voice},hasSeenGuide:id=>seen.has(id),rememberGuide:id=>seen.add(id),welcomed:false,sessionStorage:{setItem(){}}};
- vm.createContext(ctx);vm.runInContext(finish,ctx);ctx.finishPractice();
- assert.deepEqual(calls,['ballz:intro-complete','Welcome to BallZ! Ready for an adventure?','Tap red or blue to move. Green to choose.'],'welcome and controls are low priority; never globally stop an active game');
- menu=false;assert(!queuedValid(),'leaving home invalidates queued menu narration');menu=true;
- ctx.finishPractice();assert.equal(calls.length,3,'no duplicate greeting');
- const reconnect=id=>{intro.observe({ready:false,id:null,eligible:true});state.id=id;intro.observe({ready:true,id,eligible:true});ctx.introActiveId=id;practice.open=true;ctx.finishPractice()};
- reconnect(state.id);assert.equal(calls.length,3,'returning ball has no automatic lesson or greeting');
- reconnect('other');assert.equal(calls.length,4,'at most one welcome per session even with another ball');
- ctx.welcomed=false;voice.speaking=true;reconnect('busy');assert.equal(calls.length,5,'welcome never interrupts a useful active line');
- voice.speaking=false;state.ready=false;reconnect('disconnected');assert.equal(calls.length,5,'disconnect cannot trigger a welcome');
-
+ const finish=source.slice(source.indexOf(' function tryWelcome(){'),source.indexOf(' const practiceMoves='));
+ function setupWelcome(busy=false){
+  const state={ready:true,id:'test-ball'},intro=create();intro.enable();intro.observe({ready:true,id:state.id,eligible:true});
+  const calls=[],practice={open:true,querySelector:()=>null};let menu=true,queuedValid;
+  const voice={speaking:busy,speak:(words,opts)=>{assert.equal(opts.channel,'welcome');assert.equal(opts.priority,0);assert(opts.valid());queuedValid=opts.valid;calls.push(words);return true;}};
+  const ctx={practice,intro,introActiveId:state.id,environment:()=>state,connectedId:()=>state.id,closePractice:()=>{practice.open=false;ctx.introActiveId=null},session:{resetPipeline(){}},now:()=>0,lastState:'',setHint(){},defaultHint:()=>'',onHome:()=>menu,welcomeContext:()=>menu&&!practice.open,shelf:{querySelector:()=>({focus(){}})},document:{dispatchEvent:e=>calls.push(e.type)},CustomEvent:function(type){this.type=type},window:{BallZVoice:voice},welcomePending:false};
+  vm.createContext(ctx);vm.runInContext(finish,ctx);
+  return {ctx,calls,state,voice,intro,practice,leave:()=>{menu=false},valid:()=>queuedValid()};
+ }
+ const t=setupWelcome();t.ctx.finishPractice();
+ assert.deepEqual(t.calls,['ballz:intro-complete','Welcome to BallZ! Ready for an adventure?'],'one immediate greeting after the lesson, no redundant control narration');
+ t.ctx.tryWelcome();t.ctx.finishPractice();assert.equal(t.calls.length,2,'no duplicate greeting');
+ t.leave();assert(!t.valid(),'leaving the menu invalidates the greeting');
+ const b=setupWelcome(true);b.ctx.finishPractice();assert.deepEqual(b.calls,['ballz:intro-complete'],'busy voice does not lose the greeting');
+ b.voice.speaking=false;b.ctx.tryWelcome();assert.deepEqual(b.calls,t.calls,'deferred greeting plays at the first quiet moment');
+ b.ctx.tryWelcome();assert.equal(b.calls.length,2);
+ const d=setupWelcome();d.state.ready=false;d.ctx.finishPractice();assert.equal(d.calls.length,0,'disconnect cannot trigger welcome');
 }
 for(const f of ['index','putt-club']){const html=fs.readFileSync('dist/'+f+'.html','utf8');assert(html.indexOf('connect-intro.js?')<html.indexOf('menu-controls.js?'));assert(html.indexOf('menu-controls.js?')<html.indexOf('connection-ux.js?'));assert(html.includes('connect-intro.css?'));}
 const ux=fs.readFileSync('dist/console-controls/connection-ux.js','utf8');
 assert(ux.includes("doc.addEventListener('ballz:intro-complete',render)"));
 assert(ux.includes("win.BallZConnectIntro?.takeOrigin()"));
 assert(source.includes("closePractice();session.resetPipeline(now())"));
-assert(source.includes('intro?.enable(hasSeenGuide)'),'automatic lesson consults persisted completion');
+assert(source.includes('intro?.enable()'),'automatic lesson is visit-scoped, not persisted');
+assert(!source.includes('ballz-host-welcome-v1'),'no session-storage welcome suppression across visits');
 assert(source.includes("get('bzPracticeSkip').addEventListener('click',finishPractice)"),'corner Skip always exits the entire lesson');
-console.log('First native-ready connection per ball -> five single moves -> completion -> colour wave; identity, interrupted sessions, hidden tabs, detector readiness, reduced dependencies, and repeat connection checks passed.');
+console.log('First native-ready connection per visit -> five single moves -> completion -> colour wave; identity, interrupted sessions, hidden tabs, detector readiness, reduced dependencies, and repeat connection checks passed.');
 
 // Revisit a step without repeating voice; an explicit new practice can teach
-// again, while remembered devices skip automatic practice.
+// again, including returning devices.
 {
  const fn=source.slice(source.indexOf(' function speakPractice('),source.indexOf(' window.BallZMasterSound?.subscribe',source.indexOf(' function speakPractice(')));
  const calls=[],valids=[],ctx={step:0,practiceRun:1,practice:{open:true},practiceAdvancing:false,practiceVoiceEnabled:true,practiceSpoken:new Set(),window:{BallZVoice:{discard(){},speak(words,opts){assert(opts.valid());calls.push(words);valids.push(opts.valid);return true}}}};
@@ -86,7 +89,7 @@ console.log('First native-ready connection per ball -> five single moves -> comp
  ctx.speakPractice('Tap red');ctx.speakPractice('Tap red');assert.deepEqual(calls,['Tap red']);
  ctx.step=1;assert(!valids[0]());ctx.speakPractice('Tap blue');ctx.step=0;ctx.speakPractice('Tap red');assert.deepEqual(calls,['Tap red','Tap blue']);
  ctx.practiceRun++;assert(!valids[0](),'a previous tutorial run is stale');
- ctx.practiceSpoken.clear();ctx.practiceVoiceEnabled=false;ctx.speakPractice('Tap red');assert.equal(calls.length,2,'returning device keeps visual lesson only');
+ ctx.practiceSpoken.clear();ctx.practiceVoiceEnabled=false;ctx.speakPractice('Tap red');assert.equal(calls.length,2,'explicit voice gate remains honored');
 }
 // Use the actual visual-key refresher, including long idle waits on different
 // menus. The reminder must still animate without consulting the narrator.
@@ -99,4 +102,4 @@ console.log('First native-ready connection per ball -> five single moves -> comp
  clock+=10000;refresh();assert.equal(animated,1);location.hash='#racing';refresh();clock+=10000;refresh();assert.equal(animated,2);
  assert.equal(requests,0,'idle menu hints remain entirely visual');
 }
-console.log('Narrator onboarding: each step once, stale run rejected, returning practice silent; idle keys animate without speech.');
+console.log('Narrator onboarding: each step once, stale run rejected, returning visits narrate the tutorial; idle keys animate without speech.');
