@@ -10,6 +10,24 @@ const presentation={selectGame(id,kind){games.forEach(t=>{t.classList.remove('bz
 let onHome=true;const context=vm.createContext({shelf:{querySelectorAll:()=>games},window:{BallZConsolePresentation:presentation},master,paintMuteKey(){},shellPanel:panel,play,ball:()=>true,navigable:()=>true,remoteNavLive:()=>false,session:{listening:true,resetPipeline(){resets++}},guide:{open:false},practice:{open:false},tutorial:null,extra:null,extraRoute:()=>'',introActiveId:null,playerPanel:null,onHome:()=>onHome,lobby:{legend:()=>null},showPage:()=>lobbyBack++,sync(){},now:()=>0,cue:v=>cues.push(v),illuminate(){},setHint:v=>hint=v,defaultHint:()=>'',clearFocus(){},utilityItems:()=>[],prepareLibrary:()=>[]});
 vm.runInContext(nav+handle,context);
 const act=context.handle;
+// Exercise physical color -> existing cursor dispatcher from the actual middle of the shelf.
+{
+ const {ButtonNavigation}=require('../dist/console-controls/motion-menu-core');
+ const {MotionInput}=require('../dist/release/worldtour-1/internet-engine');
+ const {ImpactDetector,ShakeDetector}=require('../dist/release/worldtour-1/motion-events');
+ const nav=new ButtonNavigation(new MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector);
+ const G=9.81,dt=1/800,base=[0,0,G],up=[0,0,1],zero=[0,0,0];
+ const feed=(sec,a=base)=>{for(let i=0;i<Math.round(sec/dt);i++){nav.push(a,zero,dt,up);const {action}=nav.frame();if(action)act(action)}};
+ const tap=color=>{const a=color==='green'?[4*G,0,G]:[0,(color==='red'?4:-4)*G,G];feed(.008,a);feed(.65)};
+ presentation.selectGame('court-games','right');nav.start();feed(.45);
+ tap('blue');assert.equal(focused,games[1],'blue moves exactly one game left');
+ tap('red');assert.equal(focused,games[2],'red moves exactly one game right');
+ tap('green');assert.equal(launched,1,'green selects the focused game');launched=0;
+ tap('blue');tap('blue');tap('blue');assert.equal(focused,games[0]);assert.equal(cues.at(-1),'edge','blue respects left boundary');
+ tap('red');tap('red');tap('red');tap('red');tap('red');assert.equal(focused,games[4]);assert.equal(cues.at(-1),'edge','red respects right boundary');
+ assert.equal(opened,0);
+ presentation.selectGame('golf','left');focused=null;cues.length=0;
+}
 act('left');assert.equal(cues.at(-1),'edge');assert.equal(opened,0);
 for(const target of games.slice(1)){act('right');assert.equal(focused,target)}
 act('right');assert.equal(cues.at(-1),'edge');assert.equal(focused,games[4]);assert.equal(opened,0,'cannot browse past More Games into settings');

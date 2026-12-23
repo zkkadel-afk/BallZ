@@ -164,17 +164,17 @@ console.log('Coral Coast green gate and hold-line instruction agree.');
 
 {
  const h=harness({paired:true,direct:true});h.api.enter();
- h.event('left');assert.equal(h.api.state,'setup','red browses without launching a course');
- h.event('right');assert.equal(h.api.state,'setup','blue browses without launching a course');
+ h.event('left');assert.equal(h.api.state,'setup','blue browses without launching a course');
+ h.event('right');assert.equal(h.api.state,'setup','red browses without launching a course');
  h.event('select');assert.equal(h.api.state,'setup','first green arms choice');h.tick(.5);h.event('select');assert.equal(h.api.state,'align','fresh green confirms highlighted course');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');h.tick(1);
  h.event('menu');assert.equal(h.api.state,'paused');
- const before=h.sim();h.event('left');assert.equal(h.get('raceDialogTitle').textContent,'Start over?');assert.equal(h.sim(),before,'first red asks, does not restart');
- h.event('right');assert.equal(h.get('raceDialogTitle').textContent,'Paused','blue cancels the confirmation');
- h.event('right');assert.equal(h.api.state,'align','one blue resumes');
+ const before=h.sim();h.event('right');assert.equal(h.get('raceDialogTitle').textContent,'Start over?');assert.equal(h.sim(),before,'first red asks, does not restart');
+ h.event('left');assert.equal(h.get('raceDialogTitle').textContent,'Paused','blue cancels the confirmation');
+ h.event('left');assert.equal(h.api.state,'align','one blue resumes');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');h.tick(1);h.api.leave();
  h.api.enter();assert.equal(h.api.state,'setup');
- h.event('right');assert.equal(h.api.state,'setup','lobby blue browses rather than opening saved race');
+ h.event('right');assert.equal(h.api.state,'setup','lobby red browses rather than opening saved race');
  h.get('raceResume').click();assert.equal(h.api.state,'paused','saved Alpine race remains accessible without changed flow');
  h.api.leave();
 }

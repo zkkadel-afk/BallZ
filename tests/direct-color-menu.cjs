@@ -16,10 +16,10 @@ const confirmation=[D.custom('confirm','Restart',()=>{hits.push('confirmed');kin
 D.register('test',()=>({key:kind,kind,items:kind==='confirm'?confirmation:items}));
 for(const action of ['left','right','select'])assert(!D.dispatch('test',action),'ordinary menu falls through to original cursor');
 assert.deepEqual(hits,[]);
-kind='pause';assert(D.dispatch('test','right'));assert.deepEqual(hits,['resume'],'resume is immediate');
-assert(D.dispatch('test','left'));assert.deepEqual(hits,['resume','ask']);
-time+=500;assert(D.dispatch('test','left'));assert.deepEqual(hits,['resume','ask','confirmed'],'same red confirms in distinct screen');
-assert(!D.dispatch('test','left'),'no pause command outside pause');
+kind='pause';assert(D.dispatch('test','left'));assert.deepEqual(hits,['resume'],'resume is immediate');
+assert(D.dispatch('test','right'));assert.deepEqual(hits,['resume','ask']);
+time+=500;assert(D.dispatch('test','right'));assert.deepEqual(hits,['resume','ask','confirmed'],'same red confirms in distinct screen');
+assert(!D.dispatch('test','right'),'no pause command outside pause');
 console.log('Direct color menus: pause-only ownership, red restart/end and same-red confirmation, blue resume/cancel, access to every option, cursor fall-through passed.');
 const fs=require('node:fs'),vm=require('node:vm');
 {
@@ -75,8 +75,8 @@ console.log('Inline red-again confirmation protects existing one-step End match.
  assert.equal(set.size,4,'all result options remain reachable');
  let count=0,available=true;
  D.register('results-test',()=>available?{key:'bronze',kind:'results',items:[D.custom('again','Race again',()=>count++),setup,home]}:null);
- D.dispatch('results-test','right');assert.equal(count,1,'replay is immediate after results');available=false;
- assert(!D.dispatch('results-test','right'));
+ D.dispatch('results-test','left');assert.equal(count,1,'replay is immediate after results');available=false;
+ assert(!D.dispatch('results-test','left'));
 }
 {
  let count=0;

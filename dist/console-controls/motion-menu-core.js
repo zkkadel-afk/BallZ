@@ -320,7 +320,9 @@
    // shake window. Preserve the classified tap while those candidates resolve;
    // sustained low-g, qualified shakes and stale commands still discard it.
    if(this.low>=.04||this.shake.group?.qualified){this.tapQueue=[];return;}
-   for(const tap of events.filter(e=>e.type==='tap'&&['blue','red','groove'].includes(e.color)))this.tapQueue.push({action:tap.color==='groove'?'select':tap.color==='blue'?'right':'left',at:this.clock});
+   // Navigation: blue is previous, red is next. Gameplay consumers (trivia answers
+   // and legacy basketball re-aim) deliberately retain their named pole actions.
+   for(const tap of events.filter(e=>e.type==='tap'&&['blue','red','groove'].includes(e.color)))this.tapQueue.push({action:tap.color==='groove'?'select':tap.color===(this.gameplayPause?'blue':'red')?'right':'left',at:this.clock});
    while(this.tapQueue.length&&this.clock-this.tapQueue[0].at>.65)this.tapQueue.shift();
    if(this.low||this.shake.group)return;
    if(this.tapQueue.length&&this.clock-this.tapQueue[0].at>=.045){
@@ -350,7 +352,7 @@
    const e=this.nav.frame();
    if(e.action==='fault')this.target.events.push({type:e.reason==='flight'?'flight':'signalLost'});
    else if(e.action==='menu'||e.action==='back')this.target.events.push({type:'shake',gesture:e.action==='back'?'toss':'shake'});
-   else if(e.action)this.target.events.push({type:'tap',color:e.action==='left'?'red':e.action==='right'?'blue':'groove'});
+   else if(e.action)this.target.events.push({type:'tap',color:e.action==='left'?'blue':e.action==='right'?'red':'groove'});
    return true;
   }
  }

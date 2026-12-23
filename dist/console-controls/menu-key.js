@@ -3,7 +3,7 @@
 (function(root){
  'use strict';
  const gesture={
-  red:['left','Tap red'],blue:['right','Tap blue'],green:['select','Tap green'],
+  blue:['left','Tap blue'],red:['right','Tap red'],green:['select','Tap green'],
   shake:['menu','Shake'],toss:['back','Toss'],both:['back','Shake or toss']
  };
  const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
@@ -47,7 +47,7 @@
  }
  function navigation(host,{vertical=false,close=false,options=false}={}){
   if(!host)return;
-  host.innerHTML='<span>Tap red · '+(vertical?'Up':'Left')+'</span><span>Tap blue · '+(vertical?'Down':'Right')+'</span><span>Tap green · Choose</span>'+(options?'<span>Shake · Options</span><span>Toss · Back</span>':'<span>Shake or toss · '+(close?'Close':'Back')+'</span>');
+  host.innerHTML='<span>Tap blue · '+(vertical?'Up':'Left')+'</span><span>Tap red · '+(vertical?'Down':'Right')+'</span><span>Tap green · Choose</span>'+(options?'<span>Shake · Options</span><span>Toss · Back</span>':'<span>Shake or toss · '+(close?'Close':'Back')+'</span>');
   decorate(host);
  }
  root.BallZMenuKey={decorate,navigation,parse,face};

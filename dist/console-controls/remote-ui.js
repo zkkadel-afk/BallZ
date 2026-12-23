@@ -2,7 +2,7 @@
    practice records observations without causing site navigation. */
 const remoteMotion=new RemoteMotion(),remotePages=['studio','lab','home','remote'];
 const remoteTitles={studio:'Calibrate',lab:'Motion Lab',home:'Home',remote:'Remote'};
-const remoteTests=[['btnLeft','Tap red — left'],['btnRight','Tap blue — right'],['btnSelect','Green tap — select'],['btnBack','Toss — back'],['mouseLeft','Tilt left — cursor left'],['mouseRight','Tilt right — cursor right'],['mouseUp','Tilt forward — cursor up'],['mouseDown','Tilt backward — cursor down'],['mouseClick','Aim at target and tap blue']];
+const remoteTests=[['btnLeft','Tap blue — left'],['btnRight','Tap red — right'],['btnSelect','Green tap — select'],['btnBack','Toss — back'],['mouseLeft','Tilt left — cursor left'],['mouseRight','Tilt right — cursor right'],['mouseUp','Tilt forward — cursor up'],['mouseDown','Tilt backward — cursor down'],['mouseClick','Aim at target and tap blue']];
 let remoteOn=false,remoteIsPractice=true,remoteReady=false,remotePhaseValue='disconnected',remoteLog=[],remoteDone={},remoteLastAt=0,remoteLastFrame=0,remoteLastScroll=0,remotePointer={x:0,y:0},remoteAim={x:0,y:0},remoteHighlight=null,remoteHistory=[],remoteGesture=null,remoteDeviceKey='',remoteConfig={},remoteScrollTotal=0;
 const remoteText=(id,t)=>{const el=$(id);if(el.textContent!==t)el.textContent=t;};
 function remoteStorageKey(){return 'ballz-remote-v1:'+encodeURIComponent(studioDeviceId||'none');}
@@ -19,7 +19,7 @@ function remoteUpdateUI(){
  const s=!remoteOn?'Remote off':remoteMotion.state==='align'?'Finding your neutral grip':remoteReady?(remoteIsPractice?'Practice active':'Live remote active'):'Waiting for motion';
  remoteText('remoteState',s);$('remoteState').dataset.active=String(remoteOn);$('remoteStart').disabled=remoteOn||!remoteAllowed();$('remoteAlign').disabled=!remoteOn;$('remoteStop').disabled=!remoteOn;$('remoteLive').disabled=!remoteOn||!remoteReady||!remoteIsPractice;$('remotePractice').disabled=!remoteOn||remoteIsPractice;$('remoteFloating').hidden=!remoteOn||remoteIsPractice;
  document.body.classList.toggle('remote-live',remoteOn&&!remoteIsPractice);$('remoteNav').setAttribute('aria-pressed',String(remoteMotion.mode==='nav'));$('remoteMouse').setAttribute('aria-pressed',String(remoteMotion.mode==='mouse'));remoteText('remoteModeTitle',remoteMotion.mode==='nav'?'Navigation':'Air Mouse');remoteText('remotePadLabel',remoteIsPractice?'Practice area':'Live website control');$('remoteTarget').hidden=!remoteOn||!remoteIsPractice||remoteMotion.mode!=='mouse';$('remotePracticeCursor').hidden=!remoteOn||!remoteIsPractice||remoteMotion.mode!=='mouse';$('remoteCursor').hidden=!remoteOn||remoteIsPractice||!remoteReady||remoteMotion.mode!=='mouse'||!!remoteGesture;
- remoteText('remoteFloatStatus',remoteMotion.mode==='mouse'?'Air Mouse active':'Navigation active');remoteText('remoteFloatHint',remoteGesture?'Listening for a shortcut…':remoteMotion.state==='align'?'Hold a steady neutral grip':remoteMotion.mode==='nav'?'Red left · Blue right · Green select · Shake menu · Toss back':'Blue selects · Red goes back');remoteGestureUI();
+ remoteText('remoteFloatStatus',remoteMotion.mode==='mouse'?'Air Mouse active':'Navigation active');remoteText('remoteFloatHint',remoteGesture?'Listening for a shortcut…':remoteMotion.state==='align'?'Hold a steady neutral grip':remoteMotion.mode==='nav'?'Blue left · Red right · Green select · Shake menu · Toss back':'Blue selects · Red goes back');remoteGestureUI();
 }
 function remoteSetPointer(){const rect=$('remotePad').getBoundingClientRect();remotePointer=remoteIsPractice?{x:rect.width*.5,y:rect.height*.5}:{x:innerWidth*.5,y:innerHeight*.43};remoteAim={...remotePointer};}
 function remoteAlignGrip(){
@@ -69,11 +69,11 @@ function remoteGoBack(){let p;while(remoteHistory.length&&!p){const a=remoteHist
 function remotePracticeClick(){const a=$('remotePad').getBoundingClientRect(),b=$('remoteTarget').getBoundingClientRect(),x=remotePointer.x+a.left,y=remotePointer.y+a.top;if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom){remotePass('mouseClick','Cursor within target when blue tapped');remoteText('remoteGuide','Target selected! Your Air Mouse test is complete when all five checks are green.');}else remoteText('remoteGuide','Move the dot onto the green target, hold still, then tap blue.');}
 let remotePracticeBack=false;
 function remoteAction(kind){
- if(kind==='aligned'){remotePracticeBack=false;remoteReady=true;remoteSetPointer();remoteText('remoteGuide',remoteMotion.mode==='nav'?'Ready! Tap red to go left, blue to go right, tap green to select. Toss twice to leave practice.':'Ready! Tilt the ball gently in each direction, move the dot onto the target, then tap blue. Shake to leave practice.');remoteText('remoteCommand','Grip centered');remoteUpdateUI();return;}
+ if(kind==='aligned'){remotePracticeBack=false;remoteReady=true;remoteSetPointer();remoteText('remoteGuide',remoteMotion.mode==='nav'?'Ready! Tap blue to go left, red to go right, tap green to select. Toss twice to leave practice.':'Ready! Tilt the ball gently in each direction, move the dot onto the target, then tap blue. Shake to leave practice.');remoteText('remoteCommand','Grip centered');remoteUpdateUI();return;}
  if(kind==='flight'||kind==='invalid'){remoteStop('Remote turned off: flight or invalid data detected. Hold the ball and start again.');return;}
  if(!remoteReady||document.getElementById?.('bzWelcome')?.open)return;
  if(kind==='shortcut'){if($('remoteGestureEnable').checked)remoteBeginGesture();else remoteText('remoteCommand','Groove tap — shortcuts not enabled');return;}
- const labels=remoteMotion.mode==='nav'?{left:'Red tap — left',right:'Blue tap — right',select:'Green tap — select',back:'Toss — back',menu:'Shake — menu'}:{select:'Blue tap — select',back:'Red tap — back',home:'Shake — home'};
+ const labels=remoteMotion.mode==='nav'?{left:'Blue tap — left',right:'Red tap — right',select:'Green tap — select',back:'Toss — back',menu:'Shake — menu'}:{select:'Blue tap — select',back:'Red tap — back',home:'Shake — home'};
  if(remoteIsPractice){
   if(remoteMotion.mode==='nav'&&kind==='back'){if(remotePracticeBack){remoteStop('Practice complete. Choose a control or return home.');return;}remotePracticeBack=true;remoteText('remoteGuide','Toss again to leave practice.');}
   if(remoteMotion.mode==='mouse'&&(kind==='home'||kind==='back')){remoteStop('Practice ended. Choose a control or return home.');return;}
@@ -110,8 +110,8 @@ function remoteFrame(now){
   if(remoteIsPractice){const dx=remotePointer.x-remoteAim.x,dy=remotePointer.y-remoteAim.y;if(Math.abs(dx)>34){remotePass(dx<0?'mouseLeft':'mouseRight','Cursor traveled '+Math.round(Math.abs(dx))+' px');remoteAim.x=remotePointer.x;}if(Math.abs(dy)>34){remotePass(dy<0?'mouseUp':'mouseDown','Cursor traveled '+Math.round(Math.abs(dy))+' px');remoteAim.y=remotePointer.y;}remoteText('remoteSignal','Tilt to move • Blue to select');}
   $('remoteMeter').style.width=Math.min(100,Math.hypot(o.vx,o.vy)/7)+'%';
  }
- if(!remoteIsPractice&&remoteMotion.mode==='nav'&&page==='home'&&typeof window.BallZConsoleRemoteAction==='function'){remoteRemoveHighlight();remoteText('remoteFloatHint','Red left · Blue right · Green select · Shake menu · Toss back');}
- else if(!remoteIsPractice){remoteHighlightTarget(remoteTargetForMode());const el=remoteHighlight;remoteText('remoteFloatHint',el?(remoteMotion.mode==='nav'?'Green select · Shake menus: ':'Blue selects: ')+el.textContent.trim().slice(0,32):remoteMotion.mode==='mouse'?'Aim at a page button or section':'Red left · Blue right · Green select · Shake menu · Toss back');}
+ if(!remoteIsPractice&&remoteMotion.mode==='nav'&&page==='home'&&typeof window.BallZConsoleRemoteAction==='function'){remoteRemoveHighlight();remoteText('remoteFloatHint','Blue left · Red right · Green select · Shake menu · Toss back');}
+ else if(!remoteIsPractice){remoteHighlightTarget(remoteTargetForMode());const el=remoteHighlight;remoteText('remoteFloatHint',el?(remoteMotion.mode==='nav'?'Green select · Shake menus: ':'Blue selects: ')+el.textContent.trim().slice(0,32):remoteMotion.mode==='mouse'?'Aim at a page button or section':'Blue left · Red right · Green select · Shake menu · Toss back');}
 }
 function remoteModels(){return (studioSaved.gestures||[]).filter(m=>Array.isArray(m.examples)&&m.examples.length>=3);}
 function remoteEligible(){return remoteModels().filter(m=>gestureLength(m)===Number($('remoteGestureDuration').value));}

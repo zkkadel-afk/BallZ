@@ -78,7 +78,7 @@ root.innerHTML=`
    <div class="race-resume-row" id="raceResumeRow" hidden><button class="race-choice race-resume" data-choice type="button" id="raceResume"><span>Continue</span><span id="raceResumeDetail"></span></button></div>
   </div>
   <div class="race-key race-lobby-key" data-key="nav" aria-label="Racing menu controls">
-   <span class="race-physical"><i class="red"></i>Tap red <b>Left</b></span><span class="race-physical"><i class="blue"></i>Tap blue <b>Right</b></span><span class="race-physical"><i class="green"></i>Tap green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span>
+   <span class="race-physical"><i class="blue"></i>Tap blue <b>Left</b></span><span class="race-physical"><i class="red"></i>Tap red <b>Right</b></span><span class="race-physical"><i class="green"></i>Tap green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span>
    <span class="race-demo"><b>← →</b> Choose</span><span class="race-demo"><b>Enter</b> Select</span><span class="race-demo"><b>Esc</b> Back</span>
   </div>
  </section>
@@ -180,7 +180,7 @@ function button(parent,title,sub,click,{primary=false,extra='',course='',graphic
 }
 function menuKey(container){
   const key=doc.createElement('div');key.className='race-key race-dialog-key';key.setAttribute('aria-label','Menu controls');
-  key.innerHTML='<span class="race-physical"><i class="red"></i>Red <b>Left</b></span><span class="race-physical"><i class="blue"></i>Blue <b>Right</b></span><span class="race-physical"><i class="green"></i>Green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span><span class="race-demo"><b>← →</b> Move</span><span class="race-demo"><b>Enter</b> Choose</span><span class="race-demo"><b>Esc</b> Back</span>';
+  key.innerHTML='<span class="race-physical"><i class="blue"></i>Blue <b>Left</b></span><span class="race-physical"><i class="red"></i>Red <b>Right</b></span><span class="race-physical"><i class="green"></i>Green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span><span class="race-demo"><b>← →</b> Move</span><span class="race-demo"><b>Enter</b> Choose</span><span class="race-demo"><b>Esc</b> Back</span>';
   window.BallZMenuKey?.decorate(key);container.append(key);
 }
 function openDialog(title,detail,{kind='menu',menu=true}={}){
@@ -769,7 +769,7 @@ function action(a,source='ball'){
  }
  if(!overlay.hidden&&overlay.dataset.kind==='align')return;
  if((state==='setup'||state==='paused'||state==='results')&&['left','right','select'].includes(a)){
-  if(directMenu?.dispatch('racing',a))return;
+  if(directMenu?.dispatch('racing',a,source))return;
   const list=menuItems();if(!list.length)return;
   if(a==='left'||a==='right'){directMenu?.cancelSelection?.('racing');const n=clamp(choiceIndex+(a==='right'?1:-1),0,list.length-1);cue(n===choiceIndex?'unavailable':a);focusChoice(n,{scroll:true})}
   if(a==='select'){const b=list[choiceIndex];if(b)directMenu?.select?.(b,undefined,'racing')??b.click();}
@@ -985,7 +985,7 @@ window.addEventListener('keydown',e=>{
  if(k==='Escape'){e.preventDefault();if(!e.repeat)action('back','keyboard');return}
  if((state==='race'&&!config.physical||state==='practice'&&!practice?.physical)&&['ArrowLeft','ArrowRight','a','d'].includes(k)){e.preventDefault();keyboard.add(k);return}
  if(!e.repeat&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(k)&&['setup','paused','results'].includes(state)){
-  e.preventDefault();action(k==='ArrowLeft'||k==='ArrowUp'?'left':k==='ArrowRight'||k==='ArrowDown'?'right':'select');
+  e.preventDefault();action(k==='ArrowLeft'||k==='ArrowUp'?'left':k==='ArrowRight'||k==='ArrowDown'?'right':'select','keyboard');
  }
 });
 window.addEventListener('keyup',e=>keyboard.delete(e.key));window.addEventListener('blur',()=>{keyboard.clear();touch=0});

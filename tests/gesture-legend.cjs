@@ -43,9 +43,10 @@ async function main(){
    assert.match(result.border,/^rgba\(165, 203, 82, 0\.70?\d*\)$/,name+' has soft lime outline');
    assert(result.items.every(c=>c.s>=c.b&&c.b>=14),name+' readable labels and gesture text');
    assert(result.items.every(c=>!c.overflow),name+' no text overflow: '+JSON.stringify(result.items.filter(c=>c.overflow)));
-   for(const [gesture,ink] of [['left','rgb(255, 154, 167)'],['right','rgb(152, 198, 255)'],['select','rgb(196, 255, 89)'],['menu','rgb(255, 209, 102)'],['back','rgb(214, 170, 255)']]){
+   for(const [gesture,ink] of [['left','rgb(152, 198, 255)'],['right','rgb(255, 154, 167)'],['select','rgb(196, 255, 89)'],['menu','rgb(255, 209, 102)'],['back','rgb(214, 170, 255)']]){
     const item=result.items.find(c=>c.gesture===gesture);
     assert.equal(item.ink,ink);assert.equal(item.wrap,'nowrap');
+    if(gesture==='left'||gesture==='right')assert.equal(item.action,gesture==='left'?'Tap blue':'Tap red',name+' direction instructions match physical input');
    }
    const toss=result.items.find(c=>c.gesture==='back');
    assert.match(toss.arrow,/matrix\(0\.707107, -0\.707107, 0\.707107, 0\.707107/,'arrowhead points upward');

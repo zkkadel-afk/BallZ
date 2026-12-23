@@ -67,8 +67,8 @@ body:has(#bzConsole.bz-reduce) #calibration .bz-grip-direction{animation:none!im
  color:#f5f8ff;background:radial-gradient(ellipse at 50% 48%,#121b2bf5 0%,#11192be6 40%,#10182aa6 70%,#0a132b61 100%),url('../console-shell/art/motion-canvas.webp') center/cover no-repeat;
  padding:clamp(14px,2.8vw,38px);overflow:auto;
 }
-#bzBallPractice[data-move=left],body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzBallPractice[data-move=left]{--bz-lesson-color:#ff7181;--bz-intro-accent:#ff7181}
-#bzBallPractice[data-move=right],body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzBallPractice[data-move=right]{--bz-lesson-color:#71acff;--bz-intro-accent:#71acff}
+#bzBallPractice[data-move=left],body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzBallPractice[data-move=left]{--bz-lesson-color:#71acff;--bz-intro-accent:#71acff}
+#bzBallPractice[data-move=right],body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzBallPractice[data-move=right]{--bz-lesson-color:#ff7181;--bz-intro-accent:#ff7181}
 #bzBallPractice[data-move=select],body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzBallPractice[data-move=select]{--bz-lesson-color:#c8ff62;--bz-intro-accent:#c8ff62}
 #bzBallPractice[open],#bzBallPractice[data-intro=true][open]{grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.7vh,20px);padding-bottom:clamp(16px,2.8vh,34px)}
 #bzBallPractice .bz-panel-head{min-height:50px}

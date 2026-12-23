@@ -6,6 +6,8 @@ Ryan is the independently synthesized, built-in English male voice in Qwen3-TTS-
 
 The pre-recorded host plays local level-matched audio only. The official voice pack never falls back to a different system voice; when a cue is unavailable, the visual instruction remains. The shared host does not queue or overlap audio, follows master mute and page visibility, and stops on screen exit. The phrase bank does not automatically add or trigger any voice in a game.
 
+The former red-up/blue-down navigation sentence is retired. No exact blue-up/red-down recording exists; use the existing neutral movement cue and distinct “Tap blue” / “Tap red” clips, with the correct visual instructions. The original recording is retained as an archive only.
+
 ## Core cue script (39 existing game and lobby cues)
 
 - Tap the red side.

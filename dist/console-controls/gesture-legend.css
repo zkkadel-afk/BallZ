@@ -33,10 +33,10 @@ body .bz-menu-cell .bz-menu-copy small{
  font-size:clamp(18px,1.55vw,24px)!important;font-weight:800!important;
  line-height:1.15!important;color:var(--bz-legend-ink)!important;
 }
-body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=left] small{color:var(--bz-legend-red)!important}
-body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=right] small{color:var(--bz-legend-blue)!important}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=left] small{color:var(--bz-legend-blue)!important}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=right] small{color:var(--bz-legend-red)!important}
 body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=select] small{color:var(--bz-legend-green)!important}
-body :is(.bz-control-legend .bz-control-step,.bz-menu-cell):is([data-gesture=left],[data-gesture=right],[data-gesture=select]) small{white-space:nowrap!important}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell):is([data-gesture=left],[data-gesture=right],[data-gesture=select],[data-gesture=menu],[data-gesture=back]) small:not(:has(.bz-legend-shake)){white-space:nowrap!important}
 
 body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=menu] small,
 body .bz-menu-cell .bz-legend-shake{color:var(--bz-legend-shake)!important}

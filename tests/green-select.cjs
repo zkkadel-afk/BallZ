@@ -15,7 +15,7 @@ function replay(c,scale=1,priceDial=false){
  for(let i=0;i<700;i++)step(baseline,[0,0,0]);
  return {actions,events};
 }
-const expectation={red:['red','left'],blue:['blue','right'],groove:['groove','select'],lightRed:['red','left'],lightBlue:['blue','right'],lightGroove:['groove','select']};
+const expectation={red:['red','right'],blue:['blue','left'],groove:['groove','select'],lightRed:['red','right'],lightBlue:['blue','left'],lightGroove:['groove','select']};
 for(const c of [...load('prototype-round3-replay'),...load('prototype-sensitive-validation')]){
  const result=replay(c),ex=expectation[c.id];
  if(ex||['quiet','shake','double'].includes(c.id))assert.deepEqual(replay(c,1,true),result,c.id+' Price dial must retain real tap/shake behavior');

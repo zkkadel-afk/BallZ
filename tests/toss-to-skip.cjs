@@ -38,7 +38,7 @@ for(const cadence of [1,16,87,400]){
 // Brief supported pre-arm, then small release even before ordinary tap arming.
 {const t=session();t.feed(.09);t.toss({push:1.25,air:.10,catchG:1.2});assert.deepEqual(t.actions,['back']);}
 // Normal controls still wait through reading; no queued action crosses gate.
-{const t=session();t.feed(.45);t.feed(.010,[0,4*G,G]);t.feed(.4);assert.deepEqual(t.actions,[]);t.feed(1.6);assert.deepEqual(t.actions,[]);t.feed(.010,[0,4*G,G]);t.feed(.65);assert.deepEqual(t.actions,['left']);}
+{const t=session();t.feed(.45);t.feed(.010,[0,4*G,G]);t.feed(.4);assert.deepEqual(t.actions,[]);t.feed(1.6);assert.deepEqual(t.actions,[]);t.feed(.010,[0,4*G,G]);t.feed(.65);assert.deepEqual(t.actions,['right']);}
 for(const name of ['drop','held lift','unpowered brief low g','still in flight','gap','route exit']){
  const t=session();t.feed(.4);
  if(name==='drop')t.feed(.20,zero);

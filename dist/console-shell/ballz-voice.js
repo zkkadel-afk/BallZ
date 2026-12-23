@@ -14,7 +14,8 @@
  const RETIRED=Object.freeze([
   'hold the ball steady to keep going','keep going','so close','a little more power','a little less power',
   "let's see what you've got","you've got this",'great job','perfect','hold steady',
-  'hold your ball in both hands','keep your ball steady'
+  'hold your ball in both hands','keep your ball steady',
+  'tap red to go up, blue to go down. green to choose'
  ]);
  const SAFE_REPLACEMENTS=Object.freeze({
   'hold the ball steady to keep going':'Keep Ball2 steady in your hands.',

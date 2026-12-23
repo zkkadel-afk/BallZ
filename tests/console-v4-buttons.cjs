@@ -23,10 +23,10 @@ for(const cadence of [1,16,87,500]){
  const t=setup(base,false);
  t.feed(.85,shake,zero,up,cadence);t.feed(.60,base,zero,up,cadence);
  assert.equal(t.s.mode,'ball');assert.deepEqual(t.actions,[],'first shake activates without selecting');
- t.tap('blue');t.tap('red');t.tap('blue');assert.deepEqual(t.actions,['right','left','right']);
- t.doShake();assert.deepEqual(t.actions,['right','left','right','menu']);
- t.toss();assert.deepEqual(t.actions,['right','left','right','menu','back']);assert.equal(t.s.mode,'ball');
- t.tap('red');assert.equal(t.actions.at(-1),'left','rearmed after catch');
+ t.tap('blue');t.tap('red');t.tap('blue');assert.deepEqual(t.actions,['left','right','left']);
+ t.doShake();assert.deepEqual(t.actions,['left','right','left','menu']);
+ t.toss();assert.deepEqual(t.actions,['left','right','left','menu','back']);assert.equal(t.s.mode,'ball');
+ t.tap('red');assert.equal(t.actions.at(-1),'right','rearmed after catch');
 }
 for(const [label,replay] of [
  ['rotation',t=>t.feed(1.2,base,[0,0,3])],
@@ -54,7 +54,7 @@ for(const [label,launch,air,gyro,catchG] of [
  t.feed(.018,[0,0,catchG*G]);t.feed(.65);
  assert.deepEqual(t.actions,['back'],label+' must count exactly once');
  t.feed(.65);assert.deepEqual(t.actions,['back'],label+' must not repeat on hold');
- t.tap('blue');assert.deepEqual(t.actions,['back','right'],label+' must rearm after catch');
+ t.tap('blue');assert.deepEqual(t.actions,['back','left'],label+' must rearm after catch');
 }
 // Physical recordings: capture-specific quiet gravity gives an independent grip.
 const captures=name=>JSON.parse(z.gunzipSync(fs.readFileSync(path.join(__dirname,'fixtures',name+'.json.gz')))).captures;
@@ -62,8 +62,8 @@ for(const c of captures('prototype-round3-replay').filter(c=>['lightBlue','light
  const a=c.rows.slice(0,200).reduce((v,r)=>v.map((s,k)=>s+r[k]/200),[0,0,0]),t=setup(a);
  for(const row of c.rows)t.feed(dt,row.slice(0,3),row.slice(3,6),unit(a));t.feed(.85,a);
  console.log(c.id,t.actions);
- if(c.id==='lightBlue')assert(t.actions.includes('right'));
- if(c.id==='lightRed')assert(t.actions.includes('left'));
+ if(c.id==='lightBlue')assert(t.actions.includes('left'));
+ if(c.id==='lightRed')assert(t.actions.includes('right'));
  if(c.id==='shake')assert(t.actions.includes('menu'));
  if(c.id!=='shake')assert(!t.actions.includes('menu')&&!t.actions.includes('back'),c.id);
  if(['groove','lightGroove'].includes(c.id))assert(t.actions.includes('select'),'green groove selects: '+c.id);
@@ -84,7 +84,7 @@ for(const c of captures('prototype-flight-movement').filter(c=>['flight','airtim
 {
  const m=new RemoteMotion(),events=[];attachRemoteButtons(m,input(),ShakeDetector);m.arm();
  function feed(sec,a=base,g=zero){for(let i=0;i<Math.round(sec/dt);i++){m.push(typeof a==='function'?a(i*dt):a,g);events.push(...m.drain().events);}}
- feed(1.2);assert(events.includes('aligned'));events.length=0;feed(.008,[0,-4*G,G]);feed(.65);feed(.008,[0,4*G,G]);feed(.65);feed(.85,shake);feed(.65);feed(.07,[0,0,2.8*G]);feed(.25,zero);assert(!events.includes('back'));feed(.02,[0,0,5*G]);feed(.5);assert.deepEqual(events,['right','left','menu','back']);
+ feed(1.2);assert(events.includes('aligned'));events.length=0;feed(.008,[0,-4*G,G]);feed(.65);feed(.008,[0,4*G,G]);feed(.65);feed(.85,shake);feed(.65);feed(.07,[0,0,2.8*G]);feed(.25,zero);assert(!events.includes('back'));feed(.02,[0,0,5*G]);feed(.5);assert.deepEqual(events,['left','right','menu','back']);
  m.setMode('mouse');feed(1.3);events.length=0;feed(.008,[0,-4*G,G]);feed(.85);assert(events.includes('select'),'air mouse retains original blue select');
 }
 console.log('Button-style navigation passed: wake, left/right taps, shake menu, catch-to-back, shutdown, route isolation and Air Mouse regression.');
@@ -98,7 +98,7 @@ for(const cadence of [1,16,87,500]){
  assert.deepEqual(t.actions,[],'ordinary minor movements not selections');
  t.feed(.5);t.feed(.70,x=>[1.2*G*Math.sin(x*2*Math.PI*5),0,G]);t.feed(.65);
  assert.deepEqual(t.actions,['menu'],'sub-shared-threshold controlled shake');
- t.tap('blue');t.tap('red');assert.deepEqual(t.actions,['menu','right','left']);
+ t.tap('blue');t.tap('red');assert.deepEqual(t.actions,['menu','left','right']);
 }
 console.log('Gentler 1.2g menu shake accepted; minor movement, color taps and one menu action per gesture preserved.');
 
@@ -118,13 +118,13 @@ for(const cadence of [1,16,87,500]){
  t.feed(.55,i=>{const p=pulses.find(p=>i>=p.at&&i<p.at+.008);return [0,p?p.color*p.force*G:0,G]},zero,up,cadence);
  t.feed(.2,base,zero,up,cadence);
  for(let i=0;i<6;i++)t.frame();
- assert.deepEqual(t.actions,['left','left','left','right'],'rapid mixed-strength navigation cadence '+cadence);
+ assert.deepEqual(t.actions,['right','right','right','left'],'rapid mixed-strength navigation cadence '+cadence);
 }
 {
  const t=setup();
  t.feed(.22,i=>[0,i<.008?18*G:i<.025?-5*G:i<.04?3*G:0,G],zero);
  t.feed(.3);
- assert.deepEqual(t.actions,['left'],'hard tap and ringing count only once');
+ assert.deepEqual(t.actions,['right'],'hard tap and ringing count only once');
 }
 console.log('Rapid 130ms taps, firm/soft taps, single-hit rebound and slow-frame FIFO passed.');
 
@@ -140,7 +140,7 @@ for(const cadence of [1,16,87,500]){
   t.feed(.45,base,zero,up,cadence);
   for(let i=0;i<6;i++)t.frame();
  }
- assert.deepEqual(short.actions,['left'],'brief low-g rebound still delivers red tap '+cadence);
+ assert.deepEqual(short.actions,['right'],'brief low-g rebound still delivers red tap '+cadence);
  assert.deepEqual(long.actions,[],'sustained low-g still discards pending tap '+cadence);
 }
 console.log('Red tap survives brief low-g rebound; sustained low-g still vetoes navigation.');

@@ -78,7 +78,7 @@ pauseTick(10,'groove');assert(!run('golfPause'));assert.equal(run('golfShots'),0
 step(100,blue);assert.equal(run('golfShots'),0,'post-resume tap guard');
 step(800,'golfMotion.events.push({type:"shake"})');assert.equal(run('golfMenuMode'),'');
 step(800,'golfMotion.events.push({type:"pause"})');assert.equal(run('golfMenuMode'),'menu');assert(!$('golfInspect').hidden);
-step(800,blue);step(800,'golfMotion.events.push({type:"tap",color:"groove"})');assert.equal(run('golfMenuMode'),'overview');assert.equal(run('golfCameraMode'),'overview');assert.equal($('golfPlay').dataset.inspect,'true');
+step(800,'golfMotion.events.push({type:"tap",color:"red"})');step(800,'golfMotion.events.push({type:"tap",color:"groove"})');assert.equal(run('golfMenuMode'),'overview');assert.equal(run('golfCameraMode'),'overview');assert.equal($('golfPlay').dataset.inspect,'true');
 step(800,'golfMotion.rawTwist=.2;'+blue);assert.equal(run('golfAim'),.7);assert.equal(run('golfPower'),32);assert.equal(run('golfShots'),0);
 step(800,'golfMotion.events.push({type:"tap",color:"groove"})');assert.equal(run('golfMenuMode'),'');assert.equal(run('golfCameraMode'),'pov');assert.equal(run('golfState'),'power');
 step(100,blue);assert.equal(run('golfShots'),0,'inspection exit guard');

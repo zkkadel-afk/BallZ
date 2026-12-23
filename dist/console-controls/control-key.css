@@ -32,10 +32,10 @@ body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-gesture-a
  width:25px;height:25px;left:4.5px;top:4.5px;box-shadow:inset -2px -3px 5px #0a101b55,0 2px 6px #0006;
 }
 .bz-control-legend .bz-control-step:is([data-gesture=left],[data-gesture=right],[data-gesture=select]) .bz-gesture-mark{
- display:block;position:absolute;inset:auto;top:13px;left:8px;width:9px;height:9px;
+ display:block;position:absolute;inset:auto;top:13px;left:20px;width:9px;height:9px;
  border:2px solid #fff;border-radius:50%;background:transparent;transform:none;box-shadow:0 0 0 3px #ffffff25;
 }
-.bz-control-legend .bz-control-step[data-gesture=right] .bz-gesture-mark{left:20px}
+.bz-control-legend .bz-control-step[data-gesture=right] .bz-gesture-mark{left:8px}
 .bz-control-legend .bz-control-step[data-gesture=select] .bz-gesture-mark{left:14px;width:7px;height:7px;top:14px}
 .bz-control-legend .bz-control-step:is([data-gesture=left],[data-gesture=right],[data-gesture=select]) .bz-gesture-mark::after{display:none}
 .bz-control-legend .bz-control-step[data-gesture=menu] .bz-gesture-mark{inset:3px -1px;border:1.5px dashed #d0ff93;border-top:0;border-bottom:0;transform:rotate(12deg)}

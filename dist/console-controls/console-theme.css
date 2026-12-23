@@ -68,8 +68,8 @@
 }
 #bzWelcome[data-onboarding=true] .bz-guide-bottom .bz-guide-focus {background:var(--bz-console-lime);color:#142208;border-color:#293a16}
 #bzBallPractice #bzPracticeSkip small {color:var(--bz-console-muted)}
-#bzBallPractice[data-move=left]{--bz-intro-accent:#ff7181}
-#bzBallPractice[data-move=right]{--bz-intro-accent:#71acff}
+#bzBallPractice[data-move=left]{--bz-intro-accent:#71acff}
+#bzBallPractice[data-move=right]{--bz-intro-accent:#ff7181}
 #bzBallPractice[data-move=select],#bzBallPractice[data-move=done]{--bz-intro-accent:var(--bz-console-lime)}
 #bzBallPractice[data-move=done] #bzPracticeMove,
 #bzBallPractice[data-success=true] .bz-practice-scene p,#bzBallPractice #bzPracticeFeedback {color:var(--bz-console-lime)}

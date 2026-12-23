@@ -137,12 +137,12 @@
    if(action==='back'){close();return true;}
    if(readGate&&!readGate.ready())return true;
    if(action==='menu'){if(!overview&&index>0)previous();return true;}
-   if(!overview&&index>0&&action==='left'&&(completed||!colorPractice())){previous();return true;}
+   if(!overview&&index>0&&(completed?action==='right':!colorPractice()&&action==='left')){previous();return true;}
    if(completed){if(action==='select')advance();return true;}
    if(overview){if(action==='select'){cue('select');advance();}return true;}
    if(action==='select'){if(['lock','putt','price-lock'].includes(current()?.kind))demonstrate('green',true);else{cue('select');advance();}return true;}
    if(action==='left'||action==='right'){
-    if(current()?.tap)demonstrate(action==='left'?'red':'blue',true);
+    if(current()?.tap)demonstrate(action==='left'?'blue':'red',true);
     else demonstrate();
     return true;
    }

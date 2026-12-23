@@ -7,8 +7,8 @@ body[data-bz-game-menu]:not([data-bz-game-menu=""])>.bar .connection .bz-pair-or
 body[data-bz-game-menu]:not([data-bz-game-menu=""])>.bar .connection .dot{display:none}
 body[data-bz-game-menu]:not([data-bz-game-menu=""])>.bar .connection[data-state=ready] .bz-pair-orb{outline:2px solid #b9fa454a;outline-offset:3px}
 body[data-bz-game-menu]:not([data-bz-game-menu=""])>.bar .connection[data-bz-connection-owner=ball] .bz-pair-orb{outline-color:#b9fa45}
-body[data-bz-living-pulse=left]{--bz-living-signal:#ff6578}
-body[data-bz-living-pulse=right]{--bz-living-signal:#619eff}
+body[data-bz-living-pulse=left]{--bz-living-signal:#619eff}
+body[data-bz-living-pulse=right]{--bz-living-signal:#ff6578}
 body:is([data-bz-living-pulse=select],[data-bz-living-pulse=back],[data-bz-living-pulse=wake]){--bz-living-signal:#b9fa45}
 body[data-bz-living-pulse] .bz-pair-orb[data-living=true]{box-shadow:0 0 0 3px var(--bz-living-signal),0 0 17px var(--bz-living-signal)!important}
 body.bz-console-home #bzConsole .bz-backdrop::after{background:radial-gradient(ellipse at var(--bz-atmos-x,65%) var(--bz-atmos-y,37%),rgb(221 255 177 / var(--bz-atmos-opacity,0)),transparent 48%),linear-gradient(90deg,#090e10d9 0%,#090e1090 28%,#090e1018 69%,#090e1000 100%),linear-gradient(0deg,#0d1114 0%,#0d1114fa 12%,#0d1114c7 35%,#0d111400 70%)}

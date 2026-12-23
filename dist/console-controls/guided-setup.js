@@ -146,7 +146,7 @@
    if(courseArt){try{d.style.setProperty('--bz-stage-art','url("'+new URL(courseArt,doc.baseURI).href+'")');}catch{d.style.removeProperty('--bz-stage-art');}}else d.style.removeProperty('--bz-stage-art');
    d.dataset.lesson=String(!!lessons[step]);delete d.dataset.lessonSuccess;lessonSucceeded=false;lessonGesture='';practiceMotion=null;feedback.hidden=true;feedback.textContent='';
    options.hidden=waiting||(!lessons[step]&&!['golf','price'].includes(route));
-   footer.innerHTML=ready?'<span><i class="red"></i>Tap red · Left</span><span><i class="blue"></i>Tap blue · Right</span><span><i class="green"></i>Tap green · Choose</span><span>'+(options.hidden?'Shake or toss · Back':'Shake · Options</span><span>Toss · Back')+'</span>':'<span>Click · Choose</span><span>Esc · Back</span>';
+   footer.innerHTML=ready?'<span><i class="blue"></i>Tap blue · Left</span><span><i class="red"></i>Tap red · Right</span><span><i class="green"></i>Tap green · Choose</span><span>'+(options.hidden?'Shake or toss · Back':'Shake · Options</span><span>Toss · Back')+'</span>':'<span>Click · Choose</span><span>Esc · Back</span>';
    win.BallZMenuKey?.decorate(footer);
 
    back.textContent=(step===seq[0]?'Home':'Back')+(ready&&!lessons[step]?' · Toss':'');options.textContent=lessons[step]?(ready?'Toss · Skip':'Skip tutorial'):route==='price'?(ready?'Advanced options · Shake':'Advanced options'):ready?'Options · Shake':'Options';win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));visual.hidden=true;holePreviewNode?.remove?.();holePreviewNode=null;choices.replaceChildren();buttons=[];actions=[];focus=0;
@@ -232,7 +232,7 @@
    if(readGate&&!readGate.ready())return true;
    if(ready&&lessons[step]){
     if(action==='menu'){if(lessonBack())previous();return true;}
-    if(lessonBack()&&action==='left'&&(lessonSucceeded||!lessonColorPractice())){previous();return true;}
+    if(lessonBack()&&(lessonSucceeded?action==='right':!lessonColorPractice()&&action==='left')){previous();return true;}
    }
    if(lessonSucceeded){if(action==='select')next();return true;}
    if(action==='back'){previous();return true;}
@@ -240,8 +240,8 @@
    if(waiting||lessonSucceeded)return true;
    if(ready&&lessons[step]){
     if(['green','pass'].includes(lessonGesture)&&action==='select'){success(false,true);return true;}
-    if(['match','duel','predict'].includes(lessonGesture)&&action==='right'){success(false,true);return true;}
-    if(['match','duel','predict'].includes(lessonGesture)&&action==='left'){feedback.hidden=false;feedback.textContent='Try blue.';return true;}
+    if(['match','duel','predict'].includes(lessonGesture)&&action==='left'){success(false,true);return true;}
+    if(['match','duel','predict'].includes(lessonGesture)&&action==='right'){feedback.hidden=false;feedback.textContent='Try blue.';return true;}
     if(action==='select')next(); // the displayed Next action is already intentional
     return true;
    }
