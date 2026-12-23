@@ -48,21 +48,58 @@ class Dribble{
  // then the confirmed reversal brings it back. No inferred floor contact.
  get bounce(){if(!this.rhythm)return 0;return this.phase==='return'?clamp(1-this.age/.20,0,1):this.phase==='down'?clamp(.34+this.age/.18,0,1):this.phase==='ready'?clamp(this.drive/.055,0,1)*.34:0}
  get preview(){return this.phase==='down'?clamp(.20+this.age/.23,0,.85):this.phase==='ready'?clamp(this.drive/.055,0,1)*.20:0}
- reset(){this.phase='settle';this.quiet=0;this.age=0;this.drive=0;this.rebound=0;this.low=0;this.cool=0;this.peak=0}
+ reset(){this.phase=this.directional?'ready':'settle';this.quiet=0;this.age=0;this.drive=0;this.rebound=0;this.low=0;this.cool=0;this.peak=0;this.downImpulse=0;this.downSide=0;this.upImpulse=0;this.upSide=0;this.gap=0;this.spinTime=0}
+ // The game already requires a stable starting grip. Measure the two
+ // lobes of the actual stroke rather than demanding consecutive perfect
+ // samples or a second still period after every missed/crossed stroke.
+ pushDirected(s){
+  const dt=s.dt,v=s.vertical-1,h=Math.max(0,Math.sqrt(Math.max(0,s.mag*s.mag-s.vertical*s.vertical))-.05);
+  this.age+=dt;
+  if(this.phase==='return'){
+   if(this.age<.045)return false;
+   if(v<-.09||this.age>=.20)this.reset();else return false;
+  }
+  if(this.phase==='ready'){
+   if(v<-.09&&s.mag<1.35){
+    this.drive+=dt;this.downImpulse+=-v*dt;this.downSide+=h*dt;this.low+=s.mag<.40?dt:0;this.gap=0;
+    this.spinTime+=s.spd>9?dt:0;
+    if(this.spinTime>.045){this.reset();return false}
+    if(this.drive>=.045-1e-9&&this.downImpulse>=.008&&this.downImpulse>=this.downSide*1.04){
+     this.phase='down';this.age=0;this.gap=0;
+    }else if(this.drive>.45)this.reset();
+   }else if(this.drive){
+    this.gap+=dt;this.downSide+=h*dt;
+    if(this.gap>.045||v>.09)this.reset();
+   }
+   return false;
+  }
+  if(this.age>.75){this.reset();return false}
+  this.spinTime=Math.max(0,this.spinTime+(s.spd>9?dt:-dt));
+  if(this.spinTime>.045){this.reset();return false}
+  if(v<-.09){this.downImpulse+=-v*dt;this.downSide+=h*dt;this.low+=s.mag<.40?dt:0}
+  else if(v>.09){
+   this.rebound+=dt;this.upImpulse+=v*dt;this.upSide+=h*dt;
+   // Some supported downward/upward motions are soft, whereas a real
+   // bounce can return a very brief impact after a qualified unload.
+   // Neither a standalone impact nor a lateral shake can award travel.
+   const reversal=this.rebound>=.018-1e-9&&this.upImpulse>=.007;
+   const quickBounce=this.low>=.035&&v>=.90&&v>=h*.95;
+   if((reversal||quickBounce)&&this.downImpulse>=this.downSide*1.04&&this.upImpulse>=this.upSide*.95){
+    this.phase='return';this.age=0;this.drive=0;this.quiet=0;return true;
+   }
+  }else this.downSide+=h*dt;
+  return false;
+ }
  push(s){
-  // Full Court only: don't allow the same diagonal/lateral shake to be
-  // treated as a downward stroke and upward reversal. Project measured
-  // acceleration onto gravity, not the ball's body axes.
-  const vertical=Math.abs(s.vertical-1),horizontal=Math.sqrt(Math.max(0,s.mag*s.mag-s.vertical*s.vertical));
-  if(this.directional&&((horizontal>.16&&horizontal>vertical*.72)||(s.spd>6&&vertical>.16))){this.reset();return false}
-  const downTime=this.directional?.080:.055,reboundTime=this.directional?.035:.025;
+  if(this.directional)return this.pushDirected(s);
+  const downTime=.055,reboundTime=.025;
   this.age+=s.dt;this.cool=Math.max(0,this.cool-s.dt);const quiet=s.mag>.84&&s.mag<1.16&&s.spd<1.3;
   if(this.phase==='settle'){this.quiet=quiet?this.quiet+s.dt:0;if(this.quiet>=.16&&!this.cool){this.phase='ready';this.age=0}return false}
   if(this.age>1.25&&this.phase!=='ready'){this.reset();return false}
   if(this.phase==='ready'){if(s.vertical<.80&&s.mag<1.25){this.drive+=s.dt;if(this.drive>=downTime){this.phase='down';this.age=0;this.rebound=0;this.low=0;this.peak=0}}else this.drive=0;return false}
   if(this.phase==='down'){
    if(s.mag<.35){this.low+=s.dt;if(this.low>.85){this.reset();return false}}
-   else if(s.vertical>1.16||(this.low>=.025&&s.mag>1.45)){this.rebound+=s.dt;this.peak=Math.max(this.peak,s.mag);if(this.rebound>=reboundTime||(!this.directional&&this.peak>=2.1)){this.phase='return';this.quiet=0;this.age=0;this.drive=0;if(this.rhythm)return true}}
+   else if(s.vertical>1.16||(this.low>=.025&&s.mag>1.45)){this.rebound+=s.dt;this.peak=Math.max(this.peak,s.mag);if(this.rebound>=reboundTime||this.peak>=2.1){this.phase='return';this.quiet=0;this.age=0;this.drive=0;if(this.rhythm)return true}}
    else if(this.age>.85){this.reset()}
    return false
   }

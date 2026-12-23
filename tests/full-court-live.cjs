@@ -36,6 +36,29 @@ for(const dt of [.00125,.01,.02]){
  assert.equal(rhythm.bounce,0,'ball returns to hand');
  rhythm.reset();push(rhythm,{},.25,dt);push(rhythm,{mag:.60,vertical:.60},.1,dt);assert(push(rhythm,{mag:9,vertical:9},.02,dt),'a qualified downstroke can rebound without an arbitrary force cutoff');assert(!push(rhythm,{},.4,dt),'rebound only counts once');
 }
+// The production directional detector must tolerate ordinary wrist drift,
+// gentle acceleration, short catch impacts, and no additional arm/pause.
+for(const dt of [.00125,.01,.02]){
+ const d=new M.Dribble({rhythm:true,directional:true});
+ const motion=(vertical,horizontal,seconds,spd=0)=>push(d,{vertical,mag:Math.hypot(vertical,horizontal),spd},seconds,dt);
+ assert(!motion(2.5,0,.04),'standalone impact cannot advance');
+ assert(!motion(.82,.10,.10),'gentle downstroke alone cannot advance');
+ assert(motion(1.20,.12,.07),'gentle supported rebound counts');
+ motion(1,0,.12);
+ assert(!motion(.65,.08,.035),'first part of a downstroke');
+ motion(.98,.30,.02,5); // Brief sideways/rotation sample must not erase the stroke.
+ assert(!motion(.62,.09,.05));
+ assert(motion(1.40,.14,.04),'noisy wrist motion counts');
+ motion(1,0,.12);
+ assert(!motion(.10,.05,.10),'low-g unload alone does not award a dribble');
+ assert(motion(3.2,.22,.02),'qualified downstroke plus short bounce impact counts');
+ motion(1,0,.18);
+ for(let i=0;i<4;i++){
+  assert(!motion(.60,.65,.10));assert(!motion(1.50,.65,.07));motion(1,0,.15);
+ }
+ d.reset();
+ assert(!motion(.70,.07,.08));assert(motion(1.32,.07,.04),'recovery requires no separate still period');
+}
 const skill=new M.Match({junior:true,motionPlay:true,skillShots:true});
 skill.dribble();skill.aimShot(.98);assert(!skill.aimOnTarget);assert(skill.shoot(3));assert.equal(skill.phase,'miss');assert.equal(skill.score,0);assert(!skill.shoot());const locked=skill.shotResult.offset;skill.aimShot(-1);assert.equal(skill.shotResult.offset,locked,'aim is frozen after release');skill.next();skill.steer(skill.target);skill.tick(1.5);skill.next();
 skill.dribble();skill.dribble();skill.aimShot(skill.aimTarget);assert(skill.aimOnTarget);skill.shoot(3);assert.equal(skill.phase,'basket');assert.equal(skill.score,2);
@@ -207,12 +230,25 @@ function runtime({narration=false,devDemo=true}={}){
  // fooled the former down/up detector must not award any dribbles.
  for(let i=0;i<5;i++){h.sample(.12,.60,[0,0,0],neutral,.65);h.sample(.07,1.50,[0,0,0],neutral,-.65);h.sample(.20)}
  assert.equal(h.picture().count,0,'mixed-axis shaking cannot run down court');
- for(let i=0;i<4;i++){h.sample(.06,.60);h.sample(.05,1.50);h.sample(.18)}
- assert.equal(h.picture().count,0,'brief vertical shakes cannot count as deliberate strokes');
+ for(let i=0;i<4;i++){h.sample(.025,.60);h.sample(.025,1.50);h.sample(.18)}
+ assert.equal(h.picture().count,0,'very brief vertical flicks cannot count as deliberate strokes');
  h.sample(.25);for(let i=1;i<=3;i++){h.sample(.12,.60,[0,0,0],neutral,.08);h.sample(.07,1.50,[0,0,0],neutral,-.08);h.sample(.20);assert.equal(h.picture().count,i)}
  assert.equal(h.picture().phase,'shoot','three actual directed down/up strokes are required');
  console.log('Full Court anti-shake: repeated crossovers, diagonal shakes and short flicks earn zero distance; 3 sustained vertical dribbles reach the shot.');
 }
+{
+ const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgFull').click();h.sample(.24);
+ // Begin as soon as the initial ready grip is accepted; no hidden wait.
+ const q=[Math.SQRT1_2,0,0,Math.SQRT1_2];
+ h.sample(.10,.82,[0,0,0],q,.10);h.sample(.07,1.20,[0,0,0],q,-.12);
+ assert.equal(h.picture().count,1,'soft first dribble after ready counts');
+ h.sample(.12);
+ h.sample(.035,.65,[0,0,0],q,.08);h.sample(.02,.98,[0,0,0],q,.30);h.sample(.05,.62,[0,0,0],q,.09);
+ h.sample(.04,1.40,[0,0,0],q,-.14);assert.equal(h.picture().count,2,'brief lateral noise during a downstroke does not erase it');
+ h.sample(.15);h.sample(.10,.10);h.sample(.01,3.2);assert.equal(h.picture().count,3,'quick rebound after unload counts');assert.equal(h.picture().phase,'shoot');
+ console.log('Full Court: gentle strokes, brief sideways noise and quick rebounds advance without additional stillness.');
+}
+
 {
  const h=runtime();let forward=.25,valid=true;
  assert(h.api.setRoomSource(({phase,round})=>({calibrated:true,valid,phase,round,lane:.15,forward,at:h.now()})));
