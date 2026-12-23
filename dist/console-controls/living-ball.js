@@ -49,42 +49,70 @@
   // A visual-only gyro noise floor. Slow tilt remains observable through
   // gravity; very slow yaw and sensor bias cannot be distinguished at startup.
   const TURN_SPEED=.16,GRAVITY_STILL=.02,GRAVITY_MS=120,TILT_DEADBAND=.025;
-  // Use the same averaged, accepted reference as the calibration countdown.
-  // A raw gyro may drift until calibration has measured its bias, and even
-  // a perfectly held ball can report a few degrees of accelerometer offset.
-  const HOLD_SAMPLES=120,HOLD_GRAVITY=.055,HOLD_RATE=.85,BLUE_UP_MIN=Math.sqrt(3)/2;
+  // Stationary is a property of *any* pose, not just the accepted blue-up
+  // pose. Until bias is known, a changing native quaternion on its own is
+  // not evidence of a turn. Latch once and consume (but don't render) drift.
+  const HOLD_SAMPLES=120,HOLD_GRAVITY=.055,HOLD_RATE=.85,RATE_CHANGE=.25;
+  const BLUE_UP_MIN=Math.sqrt(3)/2,NEAR_POLE=Math.cos(Math.PI/30);
   let pose=null,previous=null,previousTime=null,count=0,gravityAnchor=null,gravitySince=0,held=null,blockedAt=0;
-  function reset(){pose=previous=null;previousTime=null;count=0;gravityAnchor=null;gravitySince=0;held=null;blockedAt=0;}
+  let filteredGravity=null,filteredGyro=null,lastGravityAt=-Infinity;
+  const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+  function reset(){
+   pose=previous=null;previousTime=null;count=0;gravityAnchor=held=filteredGravity=filteredGyro=null;
+   gravitySince=blockedAt=0;lastGravityAt=-Infinity;
+  }
   function sample({quaternion,acceleration,gyro,stationary,tiltOnly=false,sampleCount=0,lastSampleAt,now=0}={}){
    if(!sampleCount||!Number.isFinite(lastSampleAt)||now-lastSampleAt>1000)return null;
    const q=normalized(quaternion);if(!q)return null;
    if(sampleCount<count)reset();count=sampleCount;
    const gravity=gravityDirection(acceleration);
+   const realRate=Array.isArray(gyro)&&gyro.length===3&&gyro.every(Number.isFinite);
+   const rate=realRate?Math.hypot(...gyro):Infinity;
+   const blendVector=(old,next)=>old?old.map((v,i)=>v+(next[i]-v)*.25):next.slice();
+   if(realRate)filteredGyro=blendVector(filteredGyro,gyro);
+   if(gravity){
+    filteredGravity=blendVector(filteredGravity,gravity);lastGravityAt=now;
+    if(!gravityAnchor||distance(gravity,gravityAnchor)>GRAVITY_STILL){gravityAnchor=gravity;gravitySince=now;}
+   }else gravityAnchor=null;
    const n=stationary?.n||0;
-   const rate=Array.isArray(gyro)&&gyro.length===3&&gyro.every(Number.isFinite)?Math.hypot(...gyro):Infinity;
-   const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+   const average=n>=HOLD_SAMPLES&&Array.isArray(stationary.a)?gravityDirection(stationary.a.map(v=>v/n)):null;
    if(n<blockedAt)blockedAt=0;
-   if(held&&(!gravity||rate>HOLD_RATE||distance(gravity,held.gravity)>HOLD_GRAVITY)){
-    held=null;blockedAt=n;
+   let released=false;
+   if(held&&(
+    now-lastGravityAt>120||
+    (gravity&&distance(gravity,held.gravity)>.11)||
+    (filteredGravity&&distance(filteredGravity,held.gravity)>HOLD_GRAVITY)||
+    (filteredGyro&&(Math.hypot(...filteredGyro)>HOLD_RATE||distance(filteredGyro,held.gyro)>RATE_CHANGE))
+   )){
+    held=null;blockedAt=n;released=true;
    }
-   // Require actual native stillness, not merely a quaternion near vertical.
-   // Latch the measured reference once; never chase individual noisy samples.
-   if(!held&&!tiltOnly&&!blockedAt&&n>=HOLD_SAMPLES&&rate<=HOLD_RATE&&gravity){
-    const average=gravityDirection(stationary.a.map(v=>v/n));
-    if(average&&average[1]>=BLUE_UP_MIN&&distance(gravity,average)<=HOLD_GRAVITY){
-     held={gravity:average};
-     if(!pose)pose=normalized(multiply(startupReference(q,average),q));
-     pose=normalized(multiply(gravityCorrection(pose,[0,1,0]),pose))||pose;
-    }
+   // Seed an honest still pose immediately, then re-latch only when gravity
+   // and the current measured rate are steady. Native stillness works even
+   // when the player has the red side up or is outside the acceptance angle,
+   // and the latch survives the native countdown's periodic resets.
+   if(!held&&!released&&realRate&&gravity&&rate<=HOLD_RATE&&
+     (!pose||(!blockedAt&&(average||now-gravitySince>=GRAVITY_MS)))){
+    const reference=average&&distance(gravity,average)<=HOLD_GRAVITY?average:gravity;
+    if(!pose)pose=normalized(multiply(startupReference(q,reference),q));
+    else if(distance(rotateVector(pose,reference),[0,1,0])>TILT_DEADBAND)
+     pose=normalized(multiply(gravityCorrection(pose,reference),pose))||pose;
+    held={gravity:reference,gyro:filteredGyro.slice(),axis:axis(pose),accepted:false};
    }
    if(held){
+    // Near either pole, sensor mounting/noise must not skew the seam.
+    // Only the real accepted blue-up hold may use the wider calibration tolerance.
+    const accepted=!tiltOnly&&average&&average[1]>=BLUE_UP_MIN;
+    const pole=accepted?1:held.gravity[1]>NEAR_POLE?1:held.gravity[1]<-NEAR_POLE?-1:0;
+    if(pole&&(!held.accepted||accepted)){
+     const a=[0,pole,0];
+     if(distance(held.axis,a)>1e-9){
+      pose=normalized(multiply(gravityCorrection(pose,[0,pole,0]),pose))||pose;
+      held.axis=a;
+     }
+     if(accepted)held.accepted=true;
+    }
     previous=q;previousTime=now;
-    gravityAnchor=held.gravity;gravitySince=now;
-    return [0,1,0];
-   }
-   if(!gravity){gravityAnchor=null;}
-   else if(!gravityAnchor||Math.hypot(...gravity.map((v,i)=>v-gravityAnchor[i]))>GRAVITY_STILL){
-    gravityAnchor=gravity;gravitySince=now;
+    return held.axis;
    }
    if(!pose){
     if(!gravity)return null;
@@ -97,6 +125,8 @@
     // Consume every native delta, even ones we suppress. Otherwise ignored
     // drift accumulates and jumps the preview on the next deliberate turn.
     if(speed>=TURN_SPEED)pose=normalized(multiply(pose,delta))||pose;
+    if(released&&gravity&&speed<TURN_SPEED)
+     pose=normalized(multiply(gravityCorrection(pose,gravity),pose))||pose;
     // Stable gravity restores the real tilt, even at slow speeds. Don't
     // treat transient linear acceleration or hand tremor as rotation.
     if(gravity&&now-gravitySince>=GRAVITY_MS){
