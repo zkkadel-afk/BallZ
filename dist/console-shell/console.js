@@ -271,8 +271,7 @@
        menuButton('Settings','Music, display and preferences.',()=>openPanel('settings')),
        menuButton('2-Ball','Play together.',()=>openPanel('multiplayer'))
       );
-      const master=window.BallZMasterSound;
-      if(master){const audio=menuButton(master.label,'All BallZ audio.',()=>{master.toggle();audio.querySelector('strong').textContent=master.label;});audio.dataset.masterSound='true';panelBody.append(audio);}
+      for(const [index,icon] of ['ball','settings','players'].entries())panelBody.children[index].dataset.consoleIcon=icon;
     }else if(name==='library'){
       const ready=document.createElement('div');ready.className='bz-library-grid bz-library-ready';libraryEntries.forEach(e=>ready.append(tile(e,true)));panelBody.append(ready);
     }else if(name==='multiplayer'){
@@ -356,6 +355,7 @@
       document.addEventListener('ballz:connection-ui',onConnection);
       stopPairUpdates=()=>{pairObserver?.disconnect();document.removeEventListener('ballz:connection-ui',onConnection);};
     }else{
+      const master=window.BallZMasterSound;if(master){const audio=menuButton(master.label,'All BallZ audio.',()=>{master.toggle();audio.querySelector('strong').textContent=master.label;});audio.dataset.masterSound='true';panelBody.append(audio);}
       const motion=menuButton(prefs.reduce?'Reduced motion: On':'Reduced motion: Off','Limit menu animations. System preferences are respected.',()=>{prefs.reduce=!prefs.reduce;save();launcher.classList.toggle('bz-reduce',reduce());motion.querySelector('strong').textContent=prefs.reduce?'Reduced motion: On':'Reduced motion: Off';motion.setAttribute('aria-pressed',String(prefs.reduce));window.BallZQuickPreview?.stop();});motion.setAttribute('aria-pressed',String(prefs.reduce));panelBody.append(motion);
       const preview=menuButton(prefs.previews?'Game previews: On':'Game previews: Off','Show a short, silent preview as you browse.',()=>{prefs.previews=!prefs.previews;save();preview.querySelector('strong').textContent=prefs.previews?'Game previews: On':'Game previews: Off';preview.setAttribute('aria-pressed',String(prefs.previews));window.BallZQuickPreview?.stop();});preview.setAttribute('aria-pressed',String(prefs.previews));panelBody.append(preview);
       const soundtrack=window.BallZArcadeMusic;

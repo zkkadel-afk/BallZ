@@ -79,12 +79,12 @@
  function hasSeenGuide(id){if(guideSeen.has(id))return true;try{if(localStorage.getItem(guideKey+encodeURIComponent(id))==='yes'){guideSeen.add(id);return true;}}catch{}return false;}
  function dismissGuide(remember=true){
   if(remember&&guideDevice)rememberGuide(guideDevice);
-  guideDevice=null;if(guide.open)guide.close();
+  guideDevice=null;for(const host of guide.querySelectorAll('.bz-guide-art[data-bz-coaching]'))window.BallZLiveCoach?.hide(host);if(guide.open)guide.close();
  }
  let guideChoice=1;
  const guideRead=window.BallZInstructionGate?.create(),practiceRead=window.BallZInstructionGate?.create();
  function chooseGuide(index,move=true){guideChoice=(index+2)%2;const buttons=[guide.querySelector('.bz-guide-skip'),guide.querySelector('.bz-guide-done')];buttons.forEach((b,i)=>b.classList.toggle('bz-guide-focus',i===guideChoice));if(move)buttons[guideChoice].focus({preventScroll:true});}
- function openGuide(id=null){if(guide.open)return;window.BallZQuickPreview?.stop();guideDevice=id;guide.dataset.onboarding=String(!!id);guide.querySelector('#bzWelcomeTitle').textContent=id?'Your ball is ready.':'How to use Ball2';const canPractice=environment().ready&&!environment().remote;guide.querySelector('.bz-guide-done').textContent=canPractice?'Try controls':'Got it';guide.querySelector('.bz-guide-skip').textContent=canPractice?'Toss · Skip':'Done';guide.querySelector('.bz-guide-skip').hidden=!canPractice;guide.showModal();guideRead?.reset();if(canPractice)chooseGuide(1);}
+ function openGuide(id=null){if(guide.open)return;window.BallZQuickPreview?.stop();guideDevice=id;guide.dataset.onboarding=String(!!id);guide.querySelector('#bzWelcomeTitle').textContent=id?'Your ball is ready.':'How to use Ball2';const canPractice=environment().ready&&!environment().remote;guide.querySelector('.bz-guide-done').textContent=canPractice?'Try controls':'Got it';guide.querySelector('.bz-guide-skip').textContent=canPractice?'Toss · Skip':'Done';guide.querySelector('.bz-guide-skip').hidden=!canPractice;guide.showModal();const steps=[...guide.querySelectorAll('.bz-guide-step')];const gestures=['tap-red','tap-side-blue','tap-green','toss-plain','shake'];steps.forEach((step,i)=>{if(i===3)step.querySelector('small').textContent=onMenu()?'Mute / unmute':'Back';window.BallZLiveCoach?.show(step.querySelector('.bz-guide-art'),gestures[i],{session:'controls-guide',valid:()=>guide.open});});guideRead?.reset();if(canPractice)chooseGuide(1);}
 
  guide.querySelector('.bz-guide-close').addEventListener('click',()=>dismissGuide());
  guide.querySelector('.bz-guide-done').addEventListener('click',()=>{const start=environment().ready&&!environment().remote&&onMenu();dismissGuide();if(start)startPractice();});

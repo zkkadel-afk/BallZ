@@ -272,7 +272,7 @@ function sceneInit(){
  if(scene)return true;
  try{
   if(!Physics||!window.BallZRacingScene?.create)throw Error('Racing renderer is not available');
-  scene=window.BallZRacingScene.create(canvas);
+  scene=window.BallZRacingScene.create(canvas);scene?.preload?.();
   scene?.preload?.();
   if(!scene||typeof scene.render!=='function')throw Error('Racing renderer did not initialize');
   return true;
@@ -489,10 +489,7 @@ function pause(reason='',auto=false,cause='manual'){
   button(panel,'Switch to keyboard','Keep race',()=>{config.physical=false;config.cup=null;recordEligible=false;ghost=null;resume()},{primary:!navigator.bluetooth});
  }else button(panel,'Resume','',resume,{primary:true});
  button(panel,'Restart race','',()=>askExit('restart'));
- button(panel,'Choose track','',()=>{save();showSetup('track')});
- // A solo Coral Coast pause fits on a single red/blue/green menu.
- // Track selection still saves progress and has its own Arcade exit.
- if(!sim?.flagship||config.players>1||config.physical&&!ready)button(panel,'Home','',()=>{save();goHome()});
+ button(panel,'Home','',()=>{save();goHome()});
  if(config.physical){
   const details=doc.createElement('button');details.type='button';details.className='race-quiet race-pause-diagnostics';details.textContent='Copy pause details';
   details.onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(raceDiagnostics(),null,2));details.textContent='Copied';}catch{details.textContent='Copy unavailable';}};
@@ -735,7 +732,7 @@ function presentResults(result,announce=true){
  else if(Number.isInteger(result.cup)&&result.cupPassed&&result.cup%3<2)button(panel,'Next heat',CUP_HEATS[result.cup+1].goal,()=>startCup(result.cup+1,config.physical),{primary:true});
  else if(Number.isInteger(result.cup)&&!result.cupPassed)button(panel,'Retry heat',CUP_HEATS[result.cup].goal,()=>startCup(result.cup,config.physical),{primary:true});
  else button(panel,'Race again','',()=>{config.cup=null;newSeries(config.physical)},{primary:true});
- if(!sim.flagship&&!multi&&!Number.isInteger(result.cup)&&medal==='gold'&&config.mode==='easy')button(panel,'Try Turbo','Faster rivals · tighter steering',()=>{config.mode='turbo';newSeries(config.physical)});
+ // Turbo is available in Race options; keep the results actions on one page.
  button(panel,'Choose track','',()=>showSetup());button(panel,'Home','',goHome);focusChoice(0);
  if(!announce)return;
  if(champion)speak('You win',true);
