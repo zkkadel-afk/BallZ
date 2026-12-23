@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('n
 const file=p=>fs.readFileSync(p,'utf8');
 const index=file('dist/index.html'), putt=file('dist/putt-club.html');
 assert.equal(index,putt,'both active entry pages stay in sync');
-assert.match(index,/<div class="golf-hud-right"><div class="golf-hud-side">[^\n]+\n\s*<div class="golf-map" id="golfMap">/);
+assert.match(index,/<div class="golf-hud-right"><div class="golf-score">[^\n]+?<div class="golf-hud-side">[^\n]+\n\s*<div class="golf-map" id="golfMap">/);
 assert.match(index,/<button id="golfResume"[^>]*>Resume<\/button><div class="golf-connection-overlay" id="golfConnectionOverlay"/);
 for(const id of ['golfMap','golfResume','golfReconnect','golfConnectionOverlay'])assert.equal((index.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
 const golf=file('dist/golf-ui.js');
@@ -44,7 +44,7 @@ assert.match(css,/\.bowl-hud-center\{min-width:0;display:flex;flex-direction:col
 assert.match(css,/\.race-field-markers \.marker-bolt\{top:21px\}/);
 console.log('Sports HUD: synchronized entries, one Putt recovery reason/action, layout grouping, and contextual bowling meter passed.');
 // Creative styling uses the existing state machine, never new input timers.
-assert.match(index,/sports-visual-polish\.css\?v=3-creative-tv/);
+assert.match(index,/sports-visual-polish\.css\?v=4-courtside/);
 assert.match(css,/#bzConsole \.bz-shelf \.bz-tile\.bz-active\{\s*border-color:transparent;outline:3px solid/);
 assert.match(css,/\.bz-connection-ux\[data-state=ready\]/);
 assert.match(css,/#raceCountdown:has\(#raceStartLights:not\(\[hidden\]\)\) #raceCountText/);
@@ -53,3 +53,19 @@ assert.match(css,/#priceFinish:not\(\[hidden\]\) #priceWinner/);
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\s*#golfPlay #golfHoleResultTitle,#court-games \.cg-prompt h2,#price #priceWinner\{animation:none!important\}/);
 assert.match(css,/body:has\(#bzConsole\.bz-reduce\) :is\(#golfPlay #golfHoleResultTitle,#court-games \.cg-prompt h2,#price #priceWinner\)/);
 console.log('Creative polish: shared focus, ready-only connection treatment, state-scoped result effects, readable race count, and reduced-motion overrides passed.');
+
+// Screenshot follow-up: score shares its column, recovery owns the actual
+// input badge, and Full Court keeps the score/controls together.
+assert.match(index,/<div class="golf-hud-right"><div class="golf-score">/);
+assert.match(css,/\.golf-hud-right\{top:max\(var\(--hud-inset/);
+assert.match(css,/#golfInputMode\{\s*order:-1;align-self:center/);
+assert.match(file('dist/putt-experience.js'),/modeParent\.prepend\(mode\)/);
+assert.match(css,/\.bz-menu-action:is\(\.bz-motion-focus,\.bz-only-focus\) :is\(strong,span\)\{color:#17260a!important\}/);
+const court=file('dist/court-games/game.js');
+assert.match(court,/<header class="cg-top">[^\n]+id="fcScore"[^\n]+<\/header>/);
+assert.match(court,/courtCardArt\(b,window\.BallZFullCourtCamera\)/);
+assert.match(court,/courtCardArt\(a,window\.BallZArcadeCourt\)/);
+assert.equal(typeof require('../dist/court-games/full-court-camera.js').paintCard,'function');
+assert.equal(typeof require('../dist/court-games/arcade-scene.js').paintCard,'function');
+assert.equal(file('dist/golf-world.js'),file('dist/release/worldtour-1/golf-world.js'));
+console.log('Screenshot pass: grouped score, recovery status, high contrast menu, court header and static mode art passed.');

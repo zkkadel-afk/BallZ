@@ -69,5 +69,11 @@ class Scene{
   if(round.accepting&&gate?.phase!=='flight'&&gate?.phase!=='catch'){const [x,y]=p(0,438-clamp(liveOffset,-1,1)*36);ball(c,x,y,41*k,Math.atan2(axis[1]||0,axis[0]||1))}
  }
 }
-return {Scene,geom,shotPose};
+function paintCard(canvas){
+ const c=canvas.getContext('2d'),g=geom(canvas.width,canvas.height),{at:p,scale:k}=g;
+ cabinet(c,g);net(c,g,0,false);
+ for(let i=0;i<3;i++){const [x,y]=p((i-1)*94,477);ellipse(c,x,y+19*k,33*k,8*k,'#020d176e');ball(c,x,y,32*k,i*.52)}
+ const [x,y]=p(-66,286);ball(c,x,y,29*k,.55);net(c,g,0,true);
+}
+return {Scene,geom,shotPose,paintCard};
 });

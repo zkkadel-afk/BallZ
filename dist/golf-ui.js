@@ -452,7 +452,7 @@ function golfReplay(confirmed=false){const physical=golfPhysical,variant=(golfVa
 let golfPauseReason='',golfResumeReadyAt=0;
 function golfResumePrompt(){
  gt('golfResume',golfPhysical&&golfConnected?'Tap blue to resume':'Resume');if($('golfResume').dataset)$('golfResume').dataset.bzNativeBlue=String(golfPhysical&&golfConnected);
- const reason=golfPhysical&&golfConnected&&golfPauseReason.startsWith('Ball disconnected')?'Welcome back! Your round is safe.':golfPauseReason;
+ const reason=golfPhysical&&golfConnected?(golfPauseReason.startsWith('Ball disconnected')?'Welcome back! Your round is safe.':golfPauseReason.startsWith('Game paused while away')?'Paused while away. Your round is safe.':golfPauseReason):golfPauseReason;
  gt('golfLive',reason+(golfPhysical&&golfConnected&&!/hold .*still/i.test(reason)?' Hold your ball still.':''));golfTopCoach();
 }
 function golfSuspend(msg,cause='manual'){golfSkipIntro();if(['lobby','finished'].includes(golfState))return;if(golfPhysical&&!golfPause)golfLog('pause',cause,{rejected:golfRejected,gapMs:Math.round(performance.now()-golfLastSample)});golfHold=null;golfSaveRound();golfCloseMenu(false);golfPause=true;golfPauseReason=msg;golfMotion.stop();golfResumeReadyAt=0;golfFoley('off');golfAudio.setScene('off');golfRender();golfResumePrompt();golfDirty=true}
