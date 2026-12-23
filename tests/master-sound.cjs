@@ -22,5 +22,5 @@ api.setMuted(true);assert.equal(audio.master.gain.value,0);assert.equal(audio.mu
 api.setMuted(false);assert(audio.master.gain.value>0);assert.equal(audio.volume,.28);
 audio.configure({muted:true});api.setMuted(true);api.setMuted(false);assert.equal(audio.master.gain.value,0,'game-local mute remains respected');
 delete global.BallZMasterSound;
-for(const file of ['index','putt-club']){const h=fs.readFileSync('dist/'+file+'.html','utf8');assert.equal((h.match(/id="bzMasterMute"/g)||[]).length,1);assert(h.indexOf('master-sound.js?v=126-start-on')<h.indexOf('arcade-music.js?v=game-soundtrack1'));assert(h.indexOf('show-audio.js?v=')>=0&&h.indexOf('master-sound.js?v=126-start-on')<h.indexOf('show-audio.js?v='));}
+for(const file of ['index','putt-club']){const h=fs.readFileSync('dist/'+file+'.html','utf8');assert.equal((h.match(/id="bzMasterMute"/g)||[]).length,1);assert(h.indexOf('master-sound.js?v=126-start-on')<h.indexOf('arcade-music.js?v=no-side-quest-1'));assert(h.indexOf('show-audio.js?v=')>=0&&h.indexOf('master-sound.js?v=126-start-on')<h.indexOf('show-audio.js?v='));}
 console.log('Every visit defaults on, old mute values ignored, tab-local Mute/Unmute, immediate game mixer silence, preserved local volume/mute, and script order passed.');
