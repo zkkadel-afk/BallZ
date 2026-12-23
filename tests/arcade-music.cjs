@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const M=require('../dist/console-shell/arcade-music');
-assert.deepEqual(M.tracks,['double-bounce','coconut-cove','paper-kites','turbo-tags','open-road','first-light','window-seat','neon-relay','side-quest','moonlit-pool']);
+assert.deepEqual(M.tracks,['double-bounce','coconut-cove','paper-kites','turbo-tags','open-road','first-light','window-seat','neon-relay','moonlit-pool']);
 const count=M.tracks.length,source=i=>M.tracks[i]+'.mp3';
 assert.equal(M.sceneRoute({home:true,visible:[]}), 'home');
 assert.equal(M.sceneRoute({hidden:true,home:true}),null);
@@ -8,7 +8,7 @@ assert.equal(M.sceneRoute({visible:['studio']}),null,'diagnostic pages have no s
 for(const game of ['golf','price','color','spin','twin','bowling','trivia','racing','basketball']){assert.equal(M.sceneRoute({visible:[game]}),game);assert(M.collections[game].length>=2);assert(M.menuScene({menu:game,visible:true,lobby:false}));}
 assert.equal(M.sceneRoute({visible:['court-games']}),'basketball');
 const allSongs=Object.values(M.collections).flat();assert.equal(new Set(allSongs).size,allSongs.length,'no track shared between game identities');
-// Simulate thirty independent page loads with deterministic random values.
+// Simulate three full rotations across independent page loads with deterministic random values.
 // Even an RNG that always returns zero cannot repeat the previous track.
 const values=new Map(),storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
 const selections=Array.from({length:count*3},()=>M.createPlaylist(storage,()=>0).next());
@@ -18,6 +18,11 @@ const fresh=()=>M.createPlaylist(null,()=>.99999);
 const playlist=fresh(),cycle=Array.from({length:count*2},()=>playlist.next());
 assert.equal(new Set(cycle.slice(0,count)).size,count);assert.equal(new Set(cycle.slice(count)).size,count);assert.notEqual(cycle[count-1],cycle[count]);
 const migrated=M.createPlaylist({getItem:()=>JSON.stringify({last:'afterglow',remaining:['night-swim']}),setItem(){}},()=>0);assert.equal(new Set(Array.from({length:count},()=>migrated.next())).size,count);
+// A saved playlist from before removal must never select Side Quest again.
+for(const old of [{last:'side-quest',remaining:['moonlit-pool']},{last:'first-light',remaining:['side-quest','moonlit-pool']}]){
+ const previous=M.createPlaylist({getItem:()=>JSON.stringify(old),setItem(){}},()=>0);
+ assert(Array.from({length:count*2},()=>previous.next()).every(song=>M.tracks.includes(song)&&song!=='side-quest'));
+}
 const unavailable={getItem(){throw Error('storage unavailable')},setItem(){throw Error('storage unavailable')}};
 assert(M.tracks.includes(M.createPlaylist(unavailable).next()));
 let playing=false,plays=0,loads=0,pauses=0,saved,events={},timers=new Map(),clock=0,src='';
@@ -61,7 +66,7 @@ const flush=async()=>{await Promise.resolve();for(let i=0;i<16;i++)for(const f o
  d.hidden=true;home.hidden=false;observer();assert(skip.hidden,'backgrounded tabs must be silent');
  delete global.MutationObserver;
  for(const name of M.tracks){const file=path.join(__dirname,'../dist/console-shell/music',name+'.mp3');assert(fs.statSync(file).size>750000,name);}
- for(const name of ['index','putt-club']){const html=fs.readFileSync('dist/'+name+'.html','utf8');const music=html.indexOf('arcade-music.js?v=game-soundtrack1'),consoleScript=html.indexOf('console-shell/console.js?');assert(music>=0&&consoleScript>music);assert(html.indexOf('music-catalog.js?v=game-soundtrack1')<music);assert(!html.includes('id="bzNextSong"'), "No next-song option in the console");}
+ for(const name of ['index','putt-club']){const html=fs.readFileSync('dist/'+name+'.html','utf8');const music=html.indexOf('arcade-music.js?v=no-side-quest-1'),consoleScript=html.indexOf('console-shell/console.js?');assert(music>=0&&consoleScript>music);assert(html.indexOf('music-catalog.js?v=game-soundtrack1')<music);assert(!html.includes('id="bzNextSong"'), "No next-song option in the console");}
  for(const song of M.catalog){assert(song.title&&song.artist&&song.source.startsWith('https://')&&song.licenseUrl.startsWith('https://'));assert(fs.statSync(path.join(__dirname,'../dist/console-shell/music',song.file)).size>50000, 'bundled '+song.title);}
  // Fade between real game collections; while a transition is in progress,
  // narration and rapid routes must affect the desired song, not revive old audio.
