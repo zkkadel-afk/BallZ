@@ -158,8 +158,8 @@
     play.hidden=!!current.coming||(!internalDemo&&!current.library&&!state.ready);
     const quick=internalDemo&&quickPuttAvailable(state),quickPrice=internalDemo&&quickPriceAvailable(state),quickBowl=current.id==='bowling'&&(internalDemo&&!state.ready&&!state.restoring||state.ready&&window.BallZBowlingEntry?.hasSaved);
     const quickRace=current.id==='racing'&&(internalDemo&&!state.ready&&!state.restoring||state.ready&&window.BallZRacing?.hasSaved);
-    setup.hidden=!(quick||quickPrice||quickBowl||quickRace);
-    const setupLabel=quickPrice||quickBowl||quickRace?'Game setup':'Choose course';
+    setup.hidden=!(quick||quickPrice||quickBowl);
+    const setupLabel=quickPrice||quickBowl?'Game setup':'Choose course';
     if(setup.textContent!==setupLabel)setup.textContent=setupLabel;
     if(quick)play.setAttribute('aria-label','Try demo — one hole, no ball needed');
     else if(quickBowl&&!window.BallZBowlingEntry?.hasSaved)play.setAttribute('aria-label','Try demo — three frames, no ball needed');
