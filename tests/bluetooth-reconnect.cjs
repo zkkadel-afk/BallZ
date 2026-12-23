@@ -510,7 +510,7 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   assert.ok(t.run('q.every(Number.isFinite) && Math.abs(Math.hypot(...q)-1)<1e-6'),'blue-up calibration produces a valid quaternion');
   assert.ok(t.run('Math.abs(invRotate([0,1,0])[1]-Math.sqrt(1-.45**2))<1e-6'),'calibration preserves gravity direction');
  }
- // Visible startup: gentle 10-degree drift preserves progress, a short
+ // Visible startup: gentle 20-degree drift preserves progress, a short
  // gyro spike pauses without biasing calibration, and larger/sustained
  // motion still resets. Require all 2800 qualifying samples.
  {
@@ -520,16 +520,16 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   t.run('for(let i=0;i<100;i++)autoAlign([1.2,0,0],[0,9.81*Math.cos(Math.PI/12),9.81*Math.sin(Math.PI/12)])');
   assert.equal(t.run('stationary.n'),1400,'brief movement pauses the ring');
   assert.equal(t.run('alignmentTiming().briefMotionSamples'),100);
-  t.run('for(let i=0;i<1399;i++)autoAlign([.02,0,0],[0,9.81*Math.cos(Math.PI/18),9.81*Math.sin(Math.PI/18)])');
+  t.run('for(let i=0;i<1399;i++)autoAlign([.02,0,0],[0,9.81*Math.cos(Math.PI/9),9.81*Math.sin(Math.PI/9)])');
   assert.equal(t.run('stationary.n'),2799);assert.equal(t.run('calDone'),false);
-  t.run('autoAlign([.02,0,0],[0,9.81*Math.cos(Math.PI/18),9.81*Math.sin(Math.PI/18)])');
+  t.run('autoAlign([.02,0,0],[0,9.81*Math.cos(Math.PI/9),9.81*Math.sin(Math.PI/9)])');
   assert.equal(t.run('calDone'),true);assert.ok(Math.abs(t.run('bias[0]')-.02)<1e-8,'moving samples never affect gyro bias');
  }
  {
   const t=setup();t.run("configureAlignment('returning',true);phase='calibrating'");
   t.run('for(let i=0;i<1000;i++)autoAlign([0,0,0],[0,9.81,0])');
-  t.run('autoAlign([0,0,0],[0,9.81*Math.cos(Math.PI/15),9.81*Math.sin(Math.PI/15)])');
-  assert.equal(t.run('stationary'),null,'12 degree drift resets the hold');
+  t.run('autoAlign([0,0,0],[0,9.81*Math.cos(Math.PI*21/180),9.81*Math.sin(Math.PI*21/180)])');
+  assert.equal(t.run('stationary'),null,'21 degree drift resets the hold');
   t.run('for(let i=0;i<1000;i++)autoAlign([0,0,0],[0,9.81,0])');
   t.run('for(let i=0;i<161;i++)autoAlign([1.2,0,0],[0,9.81,0])');
   assert.equal(t.run('stationary'),null,'sustained movement resets the hold');
