@@ -259,7 +259,7 @@
   function route(id){if(!$(id))return;window.BallZQuickPreview?.stop();panel.close();tone('confirm');go(id);}
   function openPanel(name,origin){
     window.BallZQuickPreview?.stop();tone('open');if(!panel.open)pendingFocus=origin||document.activeElement;panel.dataset.panel=name;
-    $('bzPanelTitle').textContent=name==='console'?'Console Menu':name==='library'?'More Games':name==='controller'?'My Ball':name==='multiplayer'?'2-Ball games':'Console settings';
+    $('bzPanelTitle').textContent=name==='console'?'Menu':name==='library'?'More Games':name==='controller'?'My Ball':name==='multiplayer'?'2-Ball games':'Console settings';
     const close=panel.querySelector('.bz-close');
     close.textContent='Back';
     close.setAttribute('aria-label',['library','console'].includes(name)?'Back to Home':'Back');
@@ -315,7 +315,7 @@
       cancelSwitch.addEventListener('click',cancel);
       confirmation.append(question,confirmSwitch,cancelSwitch);list.append(practice,align,switchBall,confirmation,ownership);panelBody.append(list);
       const advanced=document.createElement('details');advanced.className='bz-ball-advanced';
-      const summary=document.createElement('summary');summary.textContent='Advanced tools';advanced.append(summary);
+      const summary=document.createElement('summary');summary.textContent='Grown-ups';advanced.append(summary);
       if($('studio'))advanced.append(menuButton('Sensor calibration','Fine-tune ball alignment.',()=>route('studio')));
       if($('lab'))advanced.append(menuButton('Motion Lab','Explore live sensor data and motion.',()=>route('lab')));
       if($('twin'))advanced.append(menuButton('Ball Twin','Your ball. Your movements. A virtual twin.',()=>launch({entry:soloEntries.find(e=>e.id==='twin')})));

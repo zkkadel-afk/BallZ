@@ -108,7 +108,7 @@ console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, 
  const h=harness();h.api.enter();h.get('raceHelp').click();h.event('select');
  assert.equal(h.api.state,'practice');assert.equal(h.get('racePracticePrompt').textContent,'Turn left');
  h.key('ArrowLeft');h.tick(.55);h.key('ArrowLeft','keyup');assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
- h.key('ArrowRight');h.tick(.55);h.key('ArrowRight','keyup');assert.equal(h.get('racePracticePrompt').textContent,'Back to the middle');
+ h.key('ArrowRight');h.tick(.55);h.key('ArrowRight','keyup');assert.equal(h.get('racePracticePrompt').textContent,'Center the ball');
  h.tick(.55);assert.equal(h.api.state,'setup');assert.equal(h.get('raceDialogTitle').textContent,'You’re ready to race!');
  assert(!h.store.has(saveKey));h.event('select');h.api.startDemo();h.tick(3.5);
  assert(!h.get('raceCoach').hidden);assert(h.get('raceCoachDistance').textContent.includes('NEXT STAR'));assert.equal(h.get('raceCoach').dataset.direction,'left');
@@ -116,10 +116,10 @@ console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, 
 }
 {
  const h=harness({paired:true});h.api.enter();h.get('raceHelp').click();h.event('select');assert.equal(h.api.state,'practice');
- h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold Ball2 steady');
- h.motionReady();h.motionSteer(-.6);h.tick(.3);h.motionFault('stale');h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold Ball2 steady');
+ h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');
+ h.motionReady();h.motionSteer(-.6);h.tick(.3);h.motionFault('stale');h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');
  h.motionReady();h.motionSteer(-.6);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
- h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Back to the middle');
+ h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Center the ball');
  h.motionSteer(0);h.tick(.55);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
 }
 {
@@ -169,7 +169,7 @@ console.log('Coral Coast green gate and hold-line instruction agree.');
  h.event('select');assert.equal(h.api.state,'setup','first green arms choice');h.tick(.5);h.event('select');assert.equal(h.api.state,'align','fresh green confirms highlighted course');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');h.tick(1);
  h.event('menu');assert.equal(h.api.state,'paused');
- const before=h.sim();h.event('left');assert.equal(h.get('raceDialogTitle').textContent,'Restart this race?');assert.equal(h.sim(),before,'first red asks, does not restart');
+ const before=h.sim();h.event('left');assert.equal(h.get('raceDialogTitle').textContent,'Start over?');assert.equal(h.sim(),before,'first red asks, does not restart');
  h.event('right');assert.equal(h.get('raceDialogTitle').textContent,'Paused','blue cancels the confirmation');
  h.event('right');assert.equal(h.api.state,'align','one blue resumes');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');h.tick(1);h.api.leave();
