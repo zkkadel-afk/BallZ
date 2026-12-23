@@ -175,7 +175,10 @@ class Scene{
   }
   if(gesture==='tap'){c.beginPath();c.arc(x,y,r*1.17+p*r*.13,0,TAU);c.strokeStyle='#bfff75';c.lineWidth=3.5;c.stroke();const px=x+r*.70,py=y+r*1.23;disk(c,px,py,r*.18,'#bfff75');for(let k=0;k<2;k++){c.beginPath();c.arc(px,py,r*(.26+k*.14+p*.10),0,TAU);c.strokeStyle='#c8ff79a0';c.lineWidth=2;c.stroke()}line(c,px+r*.17,py+r*.19,px+r*.40,py+r*.42,'#f1f7ff',r*.12)}
   if(gesture==='success'){glow(c,x,y,r*2,'#aaff5b70');for(let i=0;i<5;i++){const a=i*TAU/5;star(c,x+Math.cos(a)*r*1.5,y+Math.sin(a)*r*1.35,r*.19,'#eaff9b')}}
-  const lift=physical&&!noMotion&&['dribble','toss','raise'].includes(gesture)?liveOffset*r*.65:!physical&&!noMotion&&gesture==='toss'?p*r*.38:0;drawBall(c,x,y-lift,r,axis,y+r*.69);
+  const lift=physical&&!noMotion&&['dribble','toss','raise'].includes(gesture)?liveOffset*r*.65:!physical&&!noMotion&&gesture==='toss'?p*r*.38:0;// The coach illustrates the requested grip, not a second copy of the
+  // live controller. The gameplay ball still reflects actual orientation.
+  const grip=physical&&['dribble','cross-left','cross-right','left','right','raise'].includes(gesture)?(gesture==='left'?[.83,.55,0]:gesture==='right'?[.83,-.55,0]:[1,0,0]):axis;
+  drawBall(c,x,y-lift,r,grip,y+r*.69);
  }
 }
 return {Scene,courtGeometry};

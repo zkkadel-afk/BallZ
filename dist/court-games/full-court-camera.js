@@ -331,6 +331,7 @@ function athleteAtlas(team,number,second){
 function selectAthletePose(p){
  const action=p.action,q=p.gait||{},progress=p.shootProgress||0,ballY=p.ballY??.91,id=Number(p.number),dark=[5,12,23].includes(id),second=loaded(athletePhotoB),run=second&&!p.noMotion&&q.effort>.38,step=!p.noMotion&&Math.sin(q.phase||0)<0;
  let pick;
+ if(p.running&&second&&!p.noMotion)return {index:p.back===false?13:9,mirror:step};
  if(p.back!==false){
   if(action==='shoot'||action==='contest'||action==='celebrate')pick={index:2,mirror:false};
   else if(action==='pass')pick={index:3,mirror:(p.passSide||1)<0};
@@ -370,7 +371,7 @@ function spriteRig(g,p,pick=selectAthletePose(p)){
  const foot=g.point(p.x,jump,p.z),head=g.point(p.x,height+jump,p.z),sy=(foot.y-head.y)/(a.foot[1]-a.top),sx=sy*(isTall?.94:1),sign=mirror?-1:1;
  if(!Number.isFinite(sy)||sy<=0)return null;
  const total=a.foot[1]-a.top,mid=a.foot[0],anchors=SOCKETS[index],lean=motion?clamp((q.lateral||0)*.052+step*.023,-.075,.075)*groundPoint.s:0;
- const dribble=action==='dribble',guard=action==='defend'||action==='contest',run=action==='idle'&&effort>.12;
+ const dribble=action==='dribble',guard=action==='defend'||action==='contest',run=!!p.running||action==='idle'&&effort>.12,activeWrist=(p.handSide||1)*sign>0?1:0;
  // Each arm and each leg receives a distinct weighted local displacement.
  // These small joint excursions preserve fabric/anatomy and eliminate the
  // "whole cutout sliding" effect. Feet alternate stance instead of bouncing
@@ -378,7 +379,7 @@ function spriteRig(g,p,pick=selectAthletePose(p)){
  const d=anchors.map(([x,y],i)=>{
   const side=i%2?1:-1,wave=Math.sin(cycle+(i%2?Math.PI:0));
   let dx=0,dy=0;
-  if(motion&&i>=2){dx=side*total*.014*effort+wave*total*.028*effort;dy=-Math.max(0,Math.cos(cycle+(i%2?Math.PI:0)))*effort*total*(guard?.025:.058)}
+  if(motion&&i>=2){dx=side*total*.014*effort+wave*total*(run?.052:.028)*effort;dy=-Math.max(0,Math.cos(cycle+(i%2?Math.PI:0)))*effort*total*(run?.108:guard?.025:.058)}
   if(motion&&i<2){
    dx=side*total*(guard?.014:.006)*Math.sin(beat*2.1+i*2.7);
    dy=(run?wave*.045*effort:Math.sin(beat*1.8+i)*.012)*total;
@@ -386,7 +387,7 @@ function spriteRig(g,p,pick=selectAthletePose(p)){
   }
   // Move the dribbling hand to the real rendered ball height. Front poses
   // have their right hand on the other side of the texture.
-  if(dribble&&i===1){
+  if(dribble&&i===activeWrist){
    const rest=(a.foot[1]-y)/total*height,target=clamp((p.ballY??.91)+.15,.40,1.10);
    dy=clamp((rest-target)/height,-.31,.16)*total;
    dx+=total*.025*(1-clamp((p.ballY??.91)/.91,0,1));
@@ -406,7 +407,7 @@ function spriteRig(g,p,pick=selectAthletePose(p)){
  // stay attached even at the top of a bounce, rather than approximating
  // a joint from tiny screen-space offsets.
  if(dribble){
-  const [hx,hy]=anchors[1];
+  const [hx,hy]=anchors[activeWrist];
   const pin=(v,q)=>{let index=1;for(let i=2;i<v.length-1;i++)if(Math.abs(v[i]-q)<Math.abs(v[index]-q))index=i;if(q>v[0]+2&&q<v.at(-1)-2)v[index]=q;v.sort((a,b)=>a-b)};
   pin(xs,hx);pin(ys,hy);
  }
@@ -690,15 +691,23 @@ class CameraScene{
    placed.push(p);
    p.gait=advanceGait(old,p.x,p.z,seconds,p.action==='defend',noMotion);
    p.idlePhase=t/(650+(p.id??0)*91)+(p.id??0)*2.27+(p.team==='rival'?1.31:0);
+   // Distance-driven alternating running poses, including the final
+   // approach to the shooting spot. Never run merely because a gesture
+   // was recognized: actual projected forward travel must be occurring.
+   const forward=p.gait.forward||0,effort=p.gait.effort||0,
+    approach=(p.team==='you'&&['drive','shoot'].includes(phase)&&m.dribbles>0&&!shooting),
+    chasing=p.team==='rival'&&phase==='defend'&&p.action==='dribble';
+   p.running=!noMotion&&(approach||chasing||p.action==='idle')&&Math.abs(forward)>.16&&effort>.27;
+   if(p.running&&p.controlled&&approach)p.action='dribble';
    // Once a real dribble begins, stay in the athletic low stance until
    // the gather. Height follows the wrist mesh rather than flipping
    // artwork on every single bounce. Mirror only on hand changes.
    let pick=selectAthletePose(p);
-   if(p.action==='dribble'&&(prev?.dribble||p.ballY<.70)){
+   if(!p.running&&p.action==='dribble'&&(prev?.dribble||p.ballY<.70)){
     pick={index:p.back===false?6:1,mirror:p.handSide<0};
    }
    p.rig=spriteRig(g,p,pick);
-   this.players[key]={x:p.x,z:p.z,gait:p.gait,dribble:p.action==='dribble'&&(prev?.dribble||p.ballY<.70)};
+   this.players[key]={x:p.x,z:p.z,gait:p.gait,running:p.running,dribble:p.action==='dribble'&&(prev?.dribble||p.ballY<.70)};
   }
   people.sort((a,b)=>b.z-a.z);
   const owner=defense&&phase!=='stop'?people.find(p=>p.team==='rival'&&(!m.teamPlay||p.id===m.rivalPlayer)):people.find(p=>p.team==='you'&&(!m.teamPlay||p.id===m.activePlayer));
