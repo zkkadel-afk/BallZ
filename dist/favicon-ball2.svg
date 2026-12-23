@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="ball"><circle cx="32" cy="32" r="29"/></clipPath>
+    <radialGradient id="light" cx="29%" cy="20%" r="83%">
+      <stop stop-color="#fff" stop-opacity=".42"/>
+      <stop offset=".38" stop-color="#fff" stop-opacity=".04"/>
+      <stop offset=".72" stop-color="#081629" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#081629" stop-opacity=".42"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#ball)">
+    <path fill="#3975ee" d="M0 0h32v64H0z"/>
+    <path fill="#eb5369" d="M32 0h32v64H32z"/>
+    <path fill="#bafb45" d="M28 0h8v64h-8z"/>
+    <circle cx="32" cy="32" r="29" fill="url(#light)"/>
+  </g>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#162237" stroke-width="2"/>
+</svg>
