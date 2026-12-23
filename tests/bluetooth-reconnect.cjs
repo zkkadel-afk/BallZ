@@ -443,8 +443,9 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
  }
  {
   const t=setup();t.run("alignmentSamples=800;phase='calibrating'");
-  t.run('for(let i=0;i<799;i++)autoAlign([0,0,0],[0,0,9.81])');assert.equal(t.run('calDone'),false);
-  t.run('autoAlign([0,0,0],[0,0,9.81])');assert.equal(t.run('calDone'),true,'initial/manual alignment remains full length');
+  t.run('for(let i=0;i<800;i++)autoAlign([0,0,0],[0,9.81*.6,9.81*.8])');assert.equal(t.run('calDone'),false,'excessive tilt still fails actual native alignment');
+  t.run('for(let i=0;i<799;i++)autoAlign([0,0,0],[0,9.81*.45,9.81*Math.sqrt(1-.45**2)])');assert.equal(t.run('calDone'),false);
+  t.run('autoAlign([0,0,0],[0,9.81*.45,9.81*Math.sqrt(1-.45**2)])');assert.equal(t.run('calDone'),true,'relaxed grip is accepted only after the full stationary window');
  }
  console.log('Bluetooth reconnect: saved-device matching, no unexpected chooser, cancel, switch, revoked permission, bounded retries, stalled native GATT calls, stream timeout, targeted advertisement discovery, automatic timed recovery without movement, cancel recovery, startup bytes and per-ball calibration all passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

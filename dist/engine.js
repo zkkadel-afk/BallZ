@@ -36,8 +36,10 @@ function matrixQuaternion(m){
  else {let s=Math.sqrt(1+i-x-e)*2;v=[(d-y)/s,(z+g)/s,(f+h)/s,s/4];}
  return unit(v);
 }
+// Allow 30° of red-axis tilt; true up and the projected heading are still computed from gravity.
+const ALIGNMENT_RED_TILT_LIMIT=.5;
 function align(up,manual=false){
- up=unit(up);let red=[0,-1,0];if(manual&&Math.abs(dot(red,up))>.35)return false;
+ up=unit(up);let red=[0,-1,0];if(manual&&Math.abs(dot(red,up))>ALIGNMENT_RED_TILT_LIMIT)return false;
  // Gravity provides true up. Heading is a convention unless manually matched.
  let ref=Math.abs(dot(red,up))>.97?[0,0,1]:red;
  let forward=unit(sub(ref,times(up,dot(ref,up)))),right=unit(cross(up,forward));

@@ -80,17 +80,20 @@
  // native align() routine, without changing its actual sample/pose gates.
  function alignmentCoachView({tiltOnly=false,sampleCount=0,lastSampleAt=0,now=0,acceleration=[],stationary=null,targetSamples=800,reading=false}={}){
   const mode=tiltOnly?'tilt':'match',title=tiltOnly?'Hold still':'Red toward you!';
-  const view=(state,message,progress=null,seconds=null)=>({mode,title,state,message,progress,seconds});
+  const view=(state,message,progress=null,seconds=null,accepted=false)=>({mode,title,state,message,progress,seconds,accepted});
   if(!sampleCount||!Number.isFinite(lastSampleAt)||now-lastSampleAt>1000)return view('waiting','Waiting for motion');
   const n=stationary?.n||0;
   const avg=n>0&&Array.isArray(stationary.a)?stationary.a.map(v=>v/n):acceleration;
   const magnitude=Array.isArray(avg)?Math.hypot(...avg):0;
   // Native alignment requires a horizontal red-blue axis, not observable yaw.
-  if(!tiltOnly&&magnitude>=8.4&&magnitude<=11.2&&Math.abs(avg[1]/magnitude)>.35)return view('pose','Turn red toward you');
-  if(reading||!n)return view('moving','Hold the ball still');
+  const limit=typeof ALIGNMENT_RED_TILT_LIMIT!=='undefined'?ALIGNMENT_RED_TILT_LIMIT:.5;
+  const measurable=magnitude>=8.4&&magnitude<=11.2;
+  if(!tiltOnly&&measurable&&Math.abs(avg[1]/magnitude)>limit)return view('pose','');
+  const accepted=measurable&&(tiltOnly||Math.abs(avg[1]/magnitude)<=limit);
+  if(reading||!n||!accepted)return view('moving','Hold still!',null,null,accepted);
   const progress=Math.min(99,Math.max(0,Math.floor(n*100/Math.max(1,targetSamples))));
   const confirming=!tiltOnly&&targetSamples>=2800&&n>=targetSamples-400;
-  return view(confirming?'confirming':'holding',confirming?'Perfect!':'Hold still!',progress,Math.max(1,Math.ceil((targetSamples-n)/800)));
+  return view(confirming?'confirming':'holding',confirming?'Perfect!':'Hold still!',progress,Math.max(1,Math.ceil((targetSamples-n)/800)),accepted);
  }
  // Before alignment, gravity tells us tilt but not the player's heading.
  // Show a red-facing reference with measured tilt, not arbitrary gyro yaw.
@@ -110,11 +113,11 @@
  const alignmentPreviews=new WeakMap();
  function resetAlignmentPreview(doc){
   alignmentPreviews.delete(doc);
-  const canvas=doc.getElementById('bzAlignmentBall'),live=doc.getElementById('bzAlignmentLive');
-  if(canvas)canvas.hidden=true;if(live)live.hidden=true;
+  const canvas=doc.getElementById('bzAlignmentBall');
+  if(canvas)canvas.hidden=true;
  }
  function renderAlignmentPreview(doc,input,ball){
-  const root=doc.getElementById('calibration'),canvas=doc.getElementById('bzAlignmentBall'),live=doc.getElementById('bzAlignmentLive');
+  const root=doc.getElementById('calibration'),canvas=doc.getElementById('bzAlignmentBall');
   if(!root||root.hidden||doc.hidden||!canvas||!ball?.sphere||!ball?.paint)return;
   let state=alignmentPreviews.get(doc);
   if(!state){
@@ -124,7 +127,6 @@
   }
   const accepted=root.dataset.alignmentMode!=='tilt'&&['holding','confirming'].includes(root.dataset.alignmentState);
   const measured=state.preview.sample({...input,accepted}),axis=measured||RED_FACING_AXIS;
-  if(live)live.hidden=!measured;
   if(input.now-state.paintAt>=32&&(!state.axis||axis.some((v,i)=>Math.abs(v-state.axis[i])>.0015))){
    ball.paint(state.pixels.data,state.points,axis);state.ctx.putImageData(state.pixels,0,0);state.axis=axis;state.paintAt=input.now;
   }
@@ -135,6 +137,7 @@
   if(!root||!status||!bar)return;
   if(root.dataset.alignmentState!==view.state)root.dataset.alignmentState=view.state;
   if(root.dataset.alignmentMode!==view.mode)root.dataset.alignmentMode=view.mode;
+  if(root.dataset.alignmentAccepted!==String(view.accepted))root.dataset.alignmentAccepted=String(view.accepted);
   const set=(node,copy)=>{if(node&&node.textContent!==copy)node.textContent=copy;};
   set(title,view.title);set(status,view.message);
   const count=get('bzAlignmentCountdown');if(count){const holding=view.seconds!==null;count.hidden=!holding;set(count,holding?String(view.seconds):'');}
