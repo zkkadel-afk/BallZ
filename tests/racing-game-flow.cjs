@@ -120,8 +120,8 @@ console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, 
  h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');
  h.motionReady();h.motionSteer(-.6);h.tick(.3);h.motionFault('stale');h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');
  h.motionReady();h.motionSteer(-.6);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
- h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Go faster');
- h.motionSteer(0);h.motionThrottle(.55);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Slow down');h.motionThrottle(-.25);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');h.tick(.6);assert.equal(h.api.state,'practice','must release throttle');h.motionThrottle(0);h.tick(.55);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
+ h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Tilt forward');
+ h.motionSteer(0);h.motionThrottle(.55);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Tilt backward');h.motionThrottle(-.25);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Hold level');assert(!h.get('racePracticeMatch').hidden);h.tick(.6);assert.equal(h.api.state,'practice','requires fresh grip');h.motionReady();h.tick(.55);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
 }
 {
  const h=harness({paired:true});h.api.enter();h.get('raceHelp').click();h.event('select');h.phase(false);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
@@ -183,7 +183,7 @@ console.log('Racing actual menu action dispatch: course browsing, red restart co
 
 {
  const h=harness({paired:true,direct:true});h.api.enter();h.event('select');h.tick(.5);h.event('select');
- assert.equal(h.get('raceDialogTitle').textContent,'Hold like this');
+ assert.equal(h.get('raceDialogTitle').textContent,'Red facing you');
  assert.equal(h.get('raceInstruction').textContent,'Tilt to steer');
  h.tick(.1);assert.equal(h.get('raceAlignBall').attrs['aria-label'],'Live Ball2 orientation');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');
@@ -375,18 +375,18 @@ console.log('Racing narrator: routine resume and ordinary non-winning result sta
 
 {
  const h=harness({paired:true,firstLesson:true});h.api.enter();h.event('select');const race=h.sim();
- assert.equal(h.get('raceDialogTitle').textContent,'Hold like this');assert(!h.get('raceDialogInner').querySelector('.race-driving-guide'));
+ assert.equal(h.get('raceDialogTitle').textContent,'Red facing you');assert(!h.get('raceDialogInner').querySelector('.race-driving-guide'));
  h.motionReady();h.tick(1);assert.equal(h.api.state,'practice');assert.equal(h.coach.gesture,'drive-left');assert.equal(h.sim(),race);
  h.motionSteer(-.7);h.tick(.55);assert.equal(h.coach.gesture,'drive-right');
  h.motionSteer(.7);h.tick(.55);assert.equal(h.coach.gesture,'drive-forward');
  h.motionSteer(0);h.motionThrottle(.6);h.tick(.55);assert.equal(h.coach.gesture,'drive-back');
- h.motionThrottle(-.6);h.tick(.55);assert.equal(h.coach.gesture,'drive-hold');h.tick(.6);assert.equal(h.api.state,'practice');
- h.motionThrottle(0);h.tick(.55);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);assert.equal(race.time,0);
+ h.motionThrottle(-.6);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Hold level');assert(!h.get('racePracticeMatch').hidden);h.tick(.6);assert.equal(h.api.state,'practice');assert.equal(h.recenters(),2);
+ h.motionReady();h.tick(.55);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);assert.equal(race.time,0);
  assert.equal(h.store.get('ballz-race-driving-practice-v1'),'true');
 }
 {
  const h=harness({paired:true,firstLesson:true});h.api.enter();h.event('select');h.motionReady();h.tick(1);const race=h.sim();
- h.get('racePracticeSkip').click();assert.equal(h.api.state,'align');assert.equal(h.sim(),race);h.tick(2);assert.equal(h.api.state,'align');
+ assert.equal(h.get('racePracticeSkip').textContent,'Skip · Tap green');h.event('lesson-skip');assert.equal(h.api.state,'align');assert.equal(h.sim(),race);h.tick(2);assert.equal(h.api.state,'align');
  h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);
 }
 console.log('First racing lesson: one animated action at a time, fresh neutral before launch, skip safely re-aligns, race preserved.');
@@ -401,4 +401,21 @@ console.log('First racing lesson: one animated action at a time, fresh neutral b
  assert.match(h.get('raceToast').textContent,/BOING/);assert(r.brakePenalty>0);assert.equal(dial.dataset.bump,'none');
  assert.equal(h.spoken.filter(e=>e.words==='Slow down! Speed bump ahead!').length,1);
  console.log('Speed bump warning, one Ryan cue, matching safe-speed feedback, playful stall and post-bump HUD verified.');
+}
+
+{
+ // Real controller at the same 800 Hz as the hardware. The final grip may
+ // differ from the original one; the old <.10 throttle gate stranded players.
+ const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});const rad=Math.PI/180;
+ h.api.enter();h.event('select');h.feedMotion(4,0,10*rad);
+ assert.equal(h.api.state,'practice');assert.equal(h.get('racePracticePrompt').textContent,'Turn left');
+ h.feedMotion(3,-15*rad,10*rad);assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
+ h.feedMotion(3,15*rad,10*rad);assert.equal(h.get('racePracticePrompt').textContent,'Tilt forward');
+ assert.match(h.get('racePracticeDetail').textContent,/Go faster/);
+ h.feedMotion(3,0,32*rad);assert.equal(h.get('racePracticePrompt').textContent,'Tilt backward');
+ assert.match(h.get('racePracticeDetail').textContent,/Slow down/);
+ h.feedMotion(3,0,-12*rad);assert.equal(h.get('racePracticePrompt').textContent,'Hold level');assert(!h.get('racePracticeMatch').hidden);
+ h.feedMotion(3,0,-8*rad);assert.equal(h.api.state,'countdown','fresh level grip succeeds despite different pitch than initial grip');
+ assert(Math.abs(h.actualControls().neutral+8*rad)<.01);assert(Math.abs(h.actualControls().throttle)<.1);
+ console.log('Real 800 Hz tutorial: final fresh grip with different pitch reaches countdown; explicit movement and result labels.');
 }

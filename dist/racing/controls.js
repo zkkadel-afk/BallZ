@@ -95,7 +95,7 @@
    this.mode='off';this.ready=false;this.state='off';this.reason=null;
    this.message='';this.neutral=null;this.neutralUp=null;this.progress=0;this.steer=0;this.throttle=0;
    this.lastSent=NaN;this.lastThrottle=NaN;this.sendAge=0;this.lastAt=null;this.faulted=false;
-   this.driving=false;this.recovery=null;this.invalidStreak=0;this.rejectedSamples=0;
+   this.driving=false;this.lessonSkip=false;this.recovery=null;this.invalidStreak=0;this.rejectedSamples=0;
    this.quiet=0;this.neutralSum=0;this.upSum=[0,0];this.neutralTime=0;this.low=0;this.navAge=0;
    const {Impact,Shake,Internet,Menu}=deps();
    this.available=!!(Impact&&Shake&&Internet?.MotionInput&&Menu?.ButtonNavigation&&Menu?.BluePauseGesture);
@@ -168,6 +168,7 @@
    if(this.mode==='steer')this.begin();
    return this;
   }
+  setLessonSkip(enabled){this.lessonSkip=!!enabled;}
   setDriving(enabled){
    enabled=!!enabled;if(enabled===this.driving)return this;
    this.driving=enabled;this.recovery=null;this.invalidStreak=0;
@@ -286,9 +287,10 @@
    // Pause must also work before the first neutral has been acquired.
    // Only two deliberate blue taps are consumed by this detector.
    const firstBlue=this.pause.first,blueClock=this.pause.clock;
-   const pause=this.pause.push(a,g,dt,up);
+   const pause=this.pause.push(a,g,dt,up,false,this.lessonSkip);
    this.pauseHint(this.pause.waiting);
    if(pause?.fault){this.interrupt(pause.fault==='flight'?'flight':'invalid',MESSAGE.unsafe);return;}
+   if(pause?.tap==='green'&&this.lessonSkip){this.emit('onAction','lesson-skip');return;}
    if(pause?.pause){
     this.emit('onDiagnostic',{event:'double-blue',pairGapMs:firstBlue===null?null:Math.round((blueClock+dt-firstBlue)*1000),gyroRadPerSec:Number(speed.toFixed(2)),gravityG:Number(ratio.toFixed(2)),steer:Number(this.steer.toFixed(2)),throttle:Number(this.throttle.toFixed(2))});
     this.reportSteer(0,true);this.emit('onAction','menu');return;
