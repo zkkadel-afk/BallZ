@@ -245,3 +245,112 @@ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-celebratio
  :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product{align-content:center;justify-items:center}
  :root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceResult{background:radial-gradient(ellipse at 50% 25%,#526c82,#233c57 50%,#13263d 78%);border-width:3px}
 }
+
+/* Round 4: finish the weak supporting stages, not the flagship hero screens.
+   All treatments are scoped to existing screens and existing game state. */
+:root #bzConsole #bzPanel[data-panel=settings]{width:min(940px,94vw);max-height:calc(100dvh - 36px);padding:clamp(14px,2.4vw,30px);overflow:auto}
+:root #bzConsole #bzPanel[data-panel=settings] #bzPanelBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}
+#bzConsole #bzPanel[data-panel=settings] .bz-menu-action{margin:0;min-height:82px;text-align:left;padding:12px 68px 12px 16px;background:linear-gradient(140deg,#2b4554,#142731);border:1px solid #a3cbdf36;border-radius:15px}
+#bzConsole #bzPanel[data-panel=settings] .bz-menu-action strong{font-size:clamp(17px,2vw,24px)}
+#bzConsole #bzPanel[data-panel=settings] .bz-menu-action span{font-size:clamp(12px,1.1vw,15px);line-height:1.3}
+#bzConsole #bzPanel[data-panel=settings] .bz-music-credits{grid-column:1/-1}
+#bzConsole #bzPanel[data-panel=settings] .bz-music-credits summary{min-height:54px}
+@media(max-width:600px){:root #bzConsole #bzPanel[data-panel=settings] #bzPanelBody{grid-template-columns:1fr}#bzConsole #bzPanel[data-panel=settings] .bz-menu-action{min-height:66px}}
+/* Material-consistent original console icons, with the real Ball2 palette. */
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action[data-console-icon=players]::before{background:radial-gradient(ellipse at 14% 22%,#fff9 0,transparent 25%),radial-gradient(ellipse at 65% 22%,#fff9 0,transparent 25%),radial-gradient(ellipse at 50% 85%,#0009,transparent 70%),repeating-linear-gradient(95deg,#eb4960 0 22%,#caff59 22% 28%,#3d7ee8 28% 50%)}
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action[data-console-icon=settings]::before{content:'';width:clamp(45px,6vw,68px);height:clamp(45px,6vw,68px);background:radial-gradient(circle,#162e41 0 23%,#89b6d3 24% 28%,#d5eefc 29%,#678fae 72%,#c6e7f6 90%);clip-path:polygon(40% 0,60% 0,64% 14%,76% 19%,90% 13%,100% 30%,90% 41%,90% 59%,100% 70%,90% 87%,76% 81%,64% 86%,60% 100%,40% 100%,36% 86%,24% 81%,10% 87%,0 70%,10% 59%,10% 41%,0 30%,10% 13%,24% 19%,36% 14%);text-shadow:none;filter:drop-shadow(0 4px 4px #061623)}
+#bzWelcome .bz-guide-step:nth-child(4) .bz-guide-symbol{color:#ffd166}
+#bzWelcome .bz-guide-step:nth-child(5) .bz-guide-symbol{color:#d6aaff}
+
+/* Two balanced round choices per row; one calm, viewport-fit warning. */
+html:has(#bzPuttSpacePrompt[open]),body:has(#bzPuttSpacePrompt[open]){overflow:hidden}
+:root #bzPuttSpacePrompt[data-step=replace]{overflow:auto;box-sizing:border-box}
+:root #bzPuttSpacePrompt[data-step=replace] .bz-guide-main{width:min(720px,91vw);max-height:none;min-height:0;height:auto;gap:clamp(10px,2vh,20px);padding:clamp(18px,3vh,32px);align-self:center}
+:root #bzPuttSpacePrompt[data-step=replace] #bzPuttSpaceTitle{font-size:clamp(27px,min(5vw,7vh),54px)!important;line-height:1.08;max-width:100%;margin:0;text-wrap:balance}
+:root #bzPuttSpacePrompt[data-step=replace] #bzSpaceCopy{font-size:clamp(16px,2.8vh,24px)!important;line-height:1.25;margin:0}
+:root #bzPuttSpacePrompt[data-step=replace] .bz-space-cards{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:root #bzPuttSpacePrompt[data-step=replace] .bz-guide-choice{min-height:clamp(72px,13vh,116px)!important;padding:12px!important}
+:root #bzPuttSpacePrompt[data-step=replace] .bz-guide-choice strong{font-size:clamp(18px,3.3vh,28px)!important;line-height:1.12}
+:root #bzGuidedSetup[data-route=golf][data-step=round] #bzGuideChoices{grid-template-columns:repeat(2,minmax(0,1fr));width:min(850px,94vw);gap:12px}
+:root #bzGuidedSetup[data-route=golf][data-step=round] #bzGuideChoices .bz-guide-choice{grid-column:auto!important;width:100%;max-width:none;min-height:clamp(90px,19vh,160px);display:flex;align-items:center;justify-content:center;gap:7px}
+:root #bzGuidedSetup[data-route=golf][data-step=round] .bz-guide-choice::before{content:'⚑';font-size:clamp(25px,5vh,48px);line-height:1;color:#c9efab;text-shadow:0 3px 5px #0005}
+:root #bzGuidedSetup[data-route=golf][data-step=round] .bz-guide-choice:last-child::before{content:'◎'}
+:root #bzGuidedSetup[data-route=golf][data-step=round] .bz-guide-choice.bz-guide-focus::before{color:#243b15;text-shadow:none}
+@media(max-width:420px){:root #bzPuttSpacePrompt[data-step=replace] .bz-space-cards{grid-template-columns:1fr}:root #bzGuidedSetup[data-route=golf][data-step=round] #bzGuideChoices .bz-guide-choice{min-height:90px}}
+:root #bowling #bowlChoices:is([data-step=players],[data-step=frames]){max-width:850px;margin-inline:auto;gap:12px}
+:root #bowling #bowlChoices:is([data-step=players],[data-step=frames]) .bowl-choice{align-items:center;justify-content:center;text-align:center;min-height:clamp(92px,16vh,148px);gap:7px}
+:root #bowling #bowlChoices[data-step=players] .bowl-choice[data-kid-players]::after{margin:0;color:#c9f78a}
+:root #bowling #bowlChoices[data-step=players] .bowl-choice.bowl-focused[data-kid-players]::after{color:#1c3919!important;filter:none}
+:root #bowling #bowlChoices[data-step=frames] .bowl-choice::before{content:'● ● ●';font-size:clamp(14px,2.3vw,25px);letter-spacing:.14em;color:#c9f78a}
+:root #bowling #bowlChoices[data-step=frames] .bowl-choice:last-child::before{content:'● ● ● ● ●';text-shadow:0 -12px currentColor;transform:translateY(6px);margin-bottom:5px}
+:root #bowling #bowlChoices[data-step=frames] .bowl-choice.bowl-focused::before{color:#1c3919}
+:root #court-games[data-state=hub] .cg-card:has(.cg-card-art) :is(strong,small){align-self:flex-start!important;text-align:left!important;margin-inline:0!important;justify-self:start!important}
+:root #court-games[data-state=hub] .cg-top{display:grid;grid-template-columns:1fr auto 1fr}
+:root #court-games[data-state=hub] .cg-top button{justify-self:start}
+:root #court-games[data-state=hub] .cg-top strong{grid-column:2;justify-self:center}
+@media(min-width:850px) and (min-height:560px){
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art{height:min(56vh,470px);background:radial-gradient(ellipse at 50% 40%,#34555e,#0a2230)}
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art::before{background-position:center;background-size:contain;background-repeat:no-repeat}
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art::after{background:linear-gradient(0deg,#081924ee,transparent 30%)}
+ #trivia #triviaGuestSlot:not([hidden]) .bz-pair-card{margin-top:5px}
+}
+
+/* Showroom: one real existing kart rendered large, existing livery choices
+   and requirements below it. Left/right focus updates this presentation only. */
+#racing #raceGarageShowcase:not([hidden]){display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:center;gap:10px;background:radial-gradient(ellipse at 35% 75%,color-mix(in srgb,var(--kart-paint,#dce5e9) 25%,#293e50),transparent 60%),linear-gradient(160deg,#1c3548,#0b1927);border-radius:22px;border:1px solid #a9c7d95c;box-shadow:0 12px 30px #01050a88;overflow:hidden;padding:8px 18px}
+#racing #raceGarageShowcase canvas{display:block;width:100%;height:clamp(115px,29vh,280px);object-fit:contain;filter:drop-shadow(0 8px 8px #0009)}
+#racing #raceGarageShowcase strong{display:block;font-size:clamp(27px,4vw,57px);line-height:1.04;letter-spacing:-.04em}
+#racing #raceGarageShowcase span{display:block;color:#d8eeb9;font-size:clamp(14px,1.65vw,22px);font-weight:700;margin-top:7px}
+#racing .race-lobby-main:has(.race-choices[data-step=garage]){align-self:center;gap:clamp(7px,1.1vh,14px);width:min(92vw,1200px)}
+#racing .race-lobby-main:has(.race-choices[data-step=garage]) .race-lobby-title h1{font-size:clamp(29px,5vh,51px)}
+#racing .race-lobby-main:has(.race-choices[data-step=garage]) .race-lobby-title p{margin-top:0;font-size:clamp(14px,1.7vh,19px)}
+#racing .race-choices[data-step=garage] .race-paint-card{min-height:clamp(105px,19vh,180px);padding:7px 9px;gap:3px}
+#racing .race-choices[data-step=garage] .race-kart-preview{height:clamp(56px,10vh,100px);object-fit:contain}
+#racing .race-choices[data-step=garage] .race-paint-card strong{font-size:clamp(16px,2vw,25px)}
+#racing .race-choices[data-step=garage] .race-paint-card small{font-size:clamp(11px,1.15vw,15px)}
+#racing .race-lobby-main:has(.race-options[data-step=options]){width:min(92vw,940px);align-self:center}
+#racing .race-lobby-main:has(.race-options[data-step=options]) .race-lobby-title{margin-inline:0}
+#racing .race-options[data-step=options] .race-quiet::before{color:#d4f2be;text-shadow:0 3px 5px #0006}
+#racing .race-options[data-step=options] .race-quiet.race-focused::before{color:#203b13;text-shadow:none}
+#racing #raceCup::before{content:'';width:1.15em;height:1.1em;background:linear-gradient(#ffd88d,#b97523);clip-path:polygon(0 8%,22% 8%,22% 0,78% 0,78% 8%,100% 8%,94% 44%,72% 59%,57% 65%,57% 85%,77% 85%,77% 100%,23% 100%,23% 85%,43% 85%,43% 65%,28% 59%,6% 44%,0 8%,11% 20%,14% 39%,27% 48%,22% 20%,11% 20%,0 8%,100% 8%,89% 20%,78% 20%,73% 48%,86% 39%,89% 20%,100% 8%)}
+#racing #raceTour::before{content:'';width:1.08em;height:1.08em;box-sizing:border-box;border:2px solid currentColor;border-radius:50%;background:linear-gradient(0deg,transparent 27%,currentColor 28% 32%,transparent 33% 67%,currentColor 68% 72%,transparent 73%),radial-gradient(ellipse 34% 100%,transparent 68%,currentColor 72% 78%,transparent 83%)}
+#racing #raceGarage::before{content:'';width:1.25em;height:.9em;background:currentColor;clip-path:polygon(0 38%,16% 33%,30% 0,70% 0,84% 33%,100% 38%,100% 91%,77% 91%,77% 72%,23% 72%,23% 91%,0 91%)}
+@media(max-width:720px){#racing #raceGarageShowcase:not([hidden]){grid-template-columns:1fr;text-align:center;padding:8px}#racing #raceGarageShowcase canvas{height:120px}#racing .race-choices[data-step=garage] .race-paint-card{min-height:95px}}
+
+/* Price This — original game-show artwork becomes the studio. Product photos
+   remain authentic, uncropped and fully visible the moment they decode. */
+:root body.price-route:has(#priceLobby[hidden]) #price{background:radial-gradient(ellipse at 28% 24%,#c8ac6740,transparent 45%),radial-gradient(ellipse at 76% 25%,#7aa7d539,transparent 47%),linear-gradient(0deg,#07131ce6,#0e2339b2 45%,#0b172a8c),url(../console-shell/art/price-this.webp) center/cover!important}
+:root body.price-route:has(#priceLobby[hidden]) #price .price-scoreboard{background:linear-gradient(180deg,#193650f0,#102237ec);border:1px solid #dec38a66;box-shadow:0 5px 18px #060c1b88;border-radius:13px;padding:clamp(4px,.65vh,7px) 14px}
+:root body.price-route:has(#priceLobby[hidden]) #price .price-prompt h2{font-size:clamp(26px,min(4vw,5.9vh),54px);line-height:1.05;text-shadow:0 3px 10px #03101f;letter-spacing:-.035em}
+:root body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product{background:radial-gradient(ellipse at 50% 28%,#536d838c,transparent 65%),linear-gradient(180deg,#1c344ad9,#10263cfa);border:1px solid #e1c68b99;border-radius:24px;box-shadow:inset 0 -7px #0a1c2c,0 12px 25px #030b1588;position:relative;overflow:hidden}
+:root body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product.red{border-color:#ef718c;background:radial-gradient(ellipse at 50% 24%,#b54a654d,transparent 70%),linear-gradient(180deg,#332d49ed,#251c35fa);box-shadow:inset 0 -7px #471b33,0 10px 25px #030b1588}
+:root body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product.blue{border-color:#6bb9ff;background:radial-gradient(ellipse at 50% 24%,#3889b94d,transparent 70%),linear-gradient(180deg,#244563ed,#132d46fa);box-shadow:inset 0 -7px #143959,0 10px 25px #030b1588}
+:root body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-object{position:relative;border:4px solid #d3d8d7;border-bottom:7px solid #8397a5;border-radius:16px;background:#fff;box-shadow:0 7px #071623,0 14px 22px #040b14a0;overflow:hidden}
+:root body.price-route #price .price-object:is([data-photo-state=loading],[data-photo-state=unavailable],.photo-loading,.photo-unavailable){background:radial-gradient(ellipse at 50% 35%,#47657d,#132d43 80%)!important;border-color:#738b9d!important}
+:root body.price-route #price .price-object:is([data-photo-state=loading],[data-photo-state=unavailable],.photo-loading) img{opacity:0}
+:root body.price-route #price .price-object:is([data-photo-state=loading],[data-photo-state=unavailable],.photo-loading)::after{content:'Loading photo…';position:absolute;inset:0;display:grid;place-items:center;color:#e9f6ff;font-size:clamp(13px,1.8vw,22px);font-weight:800;background:radial-gradient(circle at center,#b8d7eb2b,transparent 58%);pointer-events:none}
+:root body.price-route #price .price-object[data-photo-state=unavailable]::after{content:'Replacing photo…'}
+:root body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product-info{text-align:center;align-items:center;justify-content:center;gap:4px;padding:8px 8px 5px;max-width:100%;width:100%}
+:root body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product-info h3{font-size:clamp(17px,min(2.4vw,3.5vh),32px);line-height:1.12;text-wrap:balance;margin:0;color:#fff8e7}
+:root body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product-info p{font-size:clamp(12px,min(1.4vw,2.2vh),18px);line-height:1.2;margin:0;color:#d5e5f1}
+:root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceResult{align-self:center;min-height:0;padding:clamp(12px,2.3vw,30px);background:radial-gradient(ellipse at 50% 15%,#4f6682,#182f4b 65%,#0a1b2e)!important;border:3px solid #f4cf80;border-radius:22px;box-shadow:inset 0 0 0 5px #26374c,inset 0 0 25px #d8bc673a,0 8px #081522,0 16px 34px #030a1477;gap:clamp(6px,1vh,12px)}
+:root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceAnswer{font-size:clamp(44px,min(8.7vw,13vh),126px);line-height:.98;color:#ffe3a1;letter-spacing:-.05em;text-shadow:0 4px 0 #8e6a31,0 0 24px #ffdb8a88}
+:root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-round-type=duel] #priceAnswer{font-size:clamp(25px,min(5vw,6.5vh),62px);line-height:1.05}
+:root body.price-route:has(#priceLobby[hidden]) #price :is(.price-dial-panel,.price-prediction,#priceFinish,#priceBonusReady,#priceBonusResult,#pricePass:not([hidden])){border-color:#edc77e9c;border-radius:22px;background:radial-gradient(ellipse at 50% 5%,#48627c,#172c45 70%);box-shadow:0 9px 22px #03101f8c}
+:root body.price-route:has(#priceLobby[hidden]) #price :is(#priceWinner,#priceBonusScore){color:#ffe4a1;font-weight:950;text-shadow:0 4px 0 #7e5f3c,0 0 20px #ffe39955}
+:root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-celebration=bullseye] #priceResult{border-color:#eaff99;box-shadow:inset 0 0 0 5px #3b514a,0 0 45px #caff7066,0 9px #081522}
+:root body.price-route:has(#priceLobby[hidden]) #price .price-motion-footer:has(#priceResume:not([hidden])){max-width:min(850px,95%);align-self:center;border-radius:15px;padding:5px 14px;gap:6px}
+@media(min-width:851px) and (min-height:560px){
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody:not([data-round-type=duel]) .price-stage-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(20px,3.2vw,54px);width:min(100%,1380px);margin-inline:auto}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single{align-self:center}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product{display:flex!important;flex-direction:column;justify-content:center;align-items:center;padding:clamp(12px,2vh,22px);gap:clamp(7px,1vh,12px);height:auto;min-height:0}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-object{width:min(100%,44vh)!important;height:clamp(155px,37vh,440px)!important;flex:none!important;max-width:100%;margin:0 auto!important}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product-info{padding:7px 12px 4px;flex:none;max-width:100%;align-items:center;text-align:center}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts:not(.single) .price-product,
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceBonusProducts .price-product{justify-content:center;align-items:center;gap:clamp(6px,1vh,12px);padding:clamp(10px,1.5vh,18px)}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts:not(.single) .price-object,
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceBonusProducts .price-object{width:min(100%,38vh)!important;max-height:36vh;min-height:0;flex:1 1 0}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-state=reveal][data-round-type=duel] .price-object{max-height:29vh}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts:not(.single) .price-product-info{padding:6px 5px 3px;flex:none}
+}
