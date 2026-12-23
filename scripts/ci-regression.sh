@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tests=(
+  instruction-gate connection-ux bluetooth-reconnect
   ballz-voice connection-guide-timing connect-intro-ball-skip toss-to-skip
   guided-cinema putt-space-prompt more-games-focus racing-game-flow
   basketball-game-flow court-games full-court-live arcade-music master-sound

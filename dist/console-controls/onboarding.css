@@ -11,54 +11,53 @@ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calib
  font-size:clamp(2.8rem,7.3vw,6rem);font-style:italic;letter-spacing:-.065em;line-height:.99;
  color:#f7fbff;text-shadow:0 4px 30px #050919af;
 }
-/* Equal-sized views, one stationary target and one live preview.
-   The arrow points from the actual ball to the physical starting grip. */
+/* One live ball, with an upright ghost guide rather than a second ball.
+   The ring measures fresh stationary samples, never a cosmetic timer. */
 #calibration .bz-align-visual{
- --bz-start-size:clamp(94px,min(33vh,35vw),300px);
- --bz-start-pad:clamp(8px,1.2vw,16px);
- display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
- align-items:center;justify-items:center;width:min(850px,100%);gap:clamp(7px,2vw,30px);
+ --bz-start-size:clamp(150px,min(43vh,58vw),370px);
+ --bz-start-pad:clamp(10px,1.4vw,19px);
+ display:grid;place-items:center;width:100%;
 }
-#calibration .bz-align-hero,#calibration .bz-grip-reference{
- display:grid;grid-template-rows:auto auto;justify-items:center;gap:clamp(8px,1.6vh,17px);min-width:0;text-align:center;
-}
-#calibration .bz-align-hero{grid-column:1}
-#calibration .bz-grip-reference{grid-column:3}
-#calibration .bz-align-label{
- display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
- font-size:clamp(20px,2.8vw,36px);font-weight:850;line-height:1.16;color:#f6f9ff;text-shadow:0 2px 12px #0008;
- min-height:1.25em;
-}
-#calibration .bz-grip-reference .bz-align-label{color:#c8ff62}
-#calibration #bzAlignmentLive{
- position:static;transform:none;font-size:clamp(10px,1vw,14px);letter-spacing:.04em;color:#c8ff62;
-}
+#calibration .bz-align-hero{display:grid;justify-items:center;gap:clamp(10px,2vh,20px);min-width:0}
+#calibration .bz-align-label{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;font-size:clamp(16px,2.2vw,26px);font-weight:750;color:#e7f0ff;text-align:center}
+#calibration #bzAlignmentLive{position:static;transform:none;font-size:clamp(10px,1vw,14px);letter-spacing:.05em;color:#c8ff62}
 #calibration #bzAlignmentLive::before{width:7px;height:7px;margin-right:4px}
-#calibration .bz-grip-direction{
- grid-column:2;align-self:end;display:grid;place-items:center;height:calc(var(--bz-start-size) + 2*var(--bz-start-pad));
- color:#c8ff62;font-size:clamp(28px,4vw,56px);font-weight:850;text-shadow:0 0 18px #b9fa4540;
-}
-#calibration .bz-align-orbit,#calibration .bz-grip-target{
- position:relative;display:grid;place-items:center;padding:var(--bz-start-pad);border-radius:50%;
-}
-#calibration .bz-align-orbit{box-shadow:0 0 60px #4596ff30}
-#calibration .bz-align-orbit::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#b9fa45 var(--bz-grip-progress,0%),#c7e8ff38 0);mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));pointer-events:none}
-#calibration[data-alignment-state=holding] .bz-align-orbit{box-shadow:0 0 80px #a8f03d32}
-#calibration .bz-grip-target{outline:2px solid #c8ff62;outline-offset:-2px;background:#b9fa4509;box-shadow:0 0 32px #b9fa4528}
-#calibration .bz-align-orb,#calibration .bz-grip-example{
- width:var(--bz-start-size);aspect-ratio:1;border-radius:50%;box-shadow:0 18px 45px #0008,0 0 45px #5aa4ee18;
-}
-#calibration .bz-grip-example{
- background:radial-gradient(circle at 24% 20%,#fff5,transparent 45%),linear-gradient(90deg,#e54155 0 70%,#adf037 70% 76%,#3571e6 76%);
-}
-#calibration .bz-grip-example canvas{display:block;width:100%;height:100%;border-radius:50%}
-#calibration .bz-grip-example:has(canvas:not([hidden])){background:none}
-#calibration .bz-grip-example canvas[hidden]{display:none}
+#calibration .bz-align-orbit{position:relative;display:grid;place-items:center;padding:var(--bz-start-pad);border-radius:50%;box-shadow:0 0 70px #4596ff38}
+#calibration .bz-align-orbit::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#c8ff62 var(--bz-grip-progress,0%),#c7e8ff38 0);mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px));pointer-events:none}
+#calibration:is([data-alignment-state=holding],[data-alignment-state=confirming]) .bz-align-orbit{box-shadow:0 0 75px #b9fa453c}
+#calibration .bz-align-orb{width:var(--bz-start-size);aspect-ratio:1;border-radius:50%;box-shadow:0 18px 45px #0008,0 0 45px #5aa4ee18}
+#calibration .bz-grip-guide{position:absolute;inset:4% 5%;border-radius:50%;border:2px dashed #d7ff9180;pointer-events:none;opacity:.9}
+#calibration .bz-grip-guide::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:0;border-left:4px dashed #d7ff91b0;filter:drop-shadow(0 0 8px #b9fa45);transform:translateX(-50%)}
+#calibration .bz-grip-direction{position:absolute;right:-9%;top:17%;width:clamp(44px,7vw,82px);aspect-ratio:1;display:none;place-items:center;color:#c8ff62;font-size:clamp(38px,6vw,72px);line-height:1;font-weight:900;background:#102137ed;border:2px solid #c8ff6260;border-radius:50%;text-shadow:0 0 18px #b9fa4560;box-shadow:0 6px 20px #0007}
+#calibration[data-alignment-state=pose] .bz-grip-direction{display:grid;animation:bz-grip-turn 1.2s ease-in-out infinite}
+#calibration[data-tilt-direction=counterclockwise] .bz-grip-direction{font-size:0}
+#calibration[data-tilt-direction=counterclockwise] .bz-grip-direction::after{content:"↺";font-size:clamp(38px,6vw,72px)}
+@keyframes bz-grip-turn{50%{translate:0 -5px;scale:1.08}}
+#calibration .bz-grip-check,#calibration #bzAlignmentCountdown{position:absolute;bottom:0;right:0;width:clamp(48px,7vw,82px);aspect-ratio:1;display:grid;place-items:center;background:#c8ff62;color:#142507;font-weight:950;font-size:clamp(28px,4.5vw,52px);border:4px solid #17243b;border-radius:50%;box-shadow:0 5px 24px #0008;font-variant-numeric:tabular-nums}
+#calibration .bz-grip-check,#calibration #bzAlignmentCountdown[hidden]{display:none}
+#calibration[data-alignment-state=confirming] .bz-grip-check{display:grid}
+#calibration[data-alignment-state=confirming] #bzAlignmentCountdown{display:none}
+#calibration:not([data-alignment-state=pose]) .bz-grip-guide{opacity:.28}
+#calibration[data-alignment-mode=tilt] :is(.bz-grip-guide,.bz-grip-cue,.bz-grip-direction){display:none}
 #calibration .bz-align-track{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#calibration #calProgress,body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #calProgress{font-size:clamp(1.35rem,3.4vw,2.55rem);font-weight:850;color:#f0f7ff}
-#calibration[data-alignment-state=holding] #calProgress{color:#c8ff62}
+#calibration #calProgress,body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #calProgress{font-size:clamp(1.4rem,3.8vw,2.8rem);font-weight:900;color:#f0f7ff}
+#calibration:is([data-alignment-state=holding],[data-alignment-state=confirming]) #calProgress{color:#c8ff62}
 #calibration #bzAlignCancel{color:#e8efff;border:1px solid #c9d9ff35;background:#111e3080}
 #calibration .bz-cal-copy{gap:clamp(9px,1.8vh,20px)}
+/* A matching startup stage while the physical connection is being made. */
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search]:not([hidden]){
+ inset:0;transform:none;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:20px;
+ display:grid;place-content:center;justify-items:center;gap:clamp(18px,3vh,32px);text-align:center;border:0;border-radius:0;
+ background:radial-gradient(ellipse at 50% 48%,#101b2afc 0%,#111a2bf0 47%,#10182ac7 72%,#0b112670 100%),url('../console-shell/art/motion-canvas.webp') center/cover no-repeat;
+}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb{width:clamp(110px,min(35vh,50vw),280px);height:auto;aspect-ratio:1;box-shadow:inset -14px -16px 25px #0007,0 0 65px #4596ff45}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb::before{inset:-12px;border-width:7px}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] h2{font-size:clamp(2rem,min(7vw,8vh),5rem);font-style:italic;letter-spacing:-.06em;font-weight:900}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] p{font-size:clamp(16px,2vw,24px)}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-track{height:7px;width:min(280px,65vw);margin:14px auto 0}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-action{margin:0;min-height:44px;padding:10px 24px;border-radius:999px}
+body:has(#bzConsole.bz-reduce) #calibration .bz-grip-direction{animation:none!important}
+@media(prefers-reduced-motion:reduce){#calibration .bz-grip-direction{animation:none!important}}
 
 /* Continuous onboarding stage. Real practice success lights up the lesson bar. */
 #bzBallPractice,body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzBallPractice{
@@ -89,16 +88,15 @@ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calib
 #bzBallPractice:not([data-intro=true]) .bz-close{display:none}
 #bzBallPractice[data-move=menu] .bz-practice-motion::before,#bzBallPractice[data-move=menu] .bz-practice-motion::after,#bzBallPractice[data-move=back] .bz-practice-motion::before{color:#c8ff62}
 @media(max-width:600px){
- #calibration .bz-align-visual{--bz-start-size:clamp(80px,31vw,190px);--bz-start-pad:7px;gap:5px}
- #calibration .bz-align-label{font-size:clamp(15px,3.9vw,23px);gap:3px;flex-wrap:wrap;white-space:normal;min-height:2.4em}
+ #calibration .bz-align-visual{--bz-start-size:clamp(145px,min(42vh,65vw),260px);--bz-start-pad:10px;gap:5px}
+ #calibration .bz-align-label{font-size:clamp(15px,3.9vw,23px);gap:5px;flex-wrap:wrap;white-space:normal}
  #calibration #bzAlignmentLive{font-size:10px}
- #calibration .bz-grip-direction{font-size:26px}
  #bzBallPractice .bz-practice-art{width:clamp(146px,min(42vh,70vw),320px)}
 }
 @media(max-height:470px){
  #calibration:not([hidden]),body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration:not([hidden]){gap:9px;padding:10px}
  #calibration #bzAlignmentTitle,body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration #bzAlignmentTitle{font-size:clamp(1.7rem,7vh,3rem)}
- #calibration .bz-align-visual{--bz-start-size:clamp(76px,min(31vh,31vw),145px);--bz-start-pad:6px}
+ #calibration .bz-align-visual{--bz-start-size:clamp(95px,min(37vh,48vw),175px);--bz-start-pad:8px}
  #calibration .bz-align-label{font-size:clamp(15px,5vh,23px)}
  #calibration .bz-cal-copy{gap:6px}
  #bzBallPractice[open],#bzBallPractice[data-intro=true][open]{padding:10px 20px;gap:4px}
