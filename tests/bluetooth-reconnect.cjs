@@ -158,11 +158,42 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   d.gatt.connect=async()=>{calls++;throw Object.assign(Error('Bluetooth Device is no longer in range.'),{name:'NetworkError'})};
   d.watchAdvertisements=async()=>{watchStarts++};d.addEventListener=(type,fn)=>{if(type==='advertisementreceived')heard=fn};
   t=setup({id:d.id,allowed:[d]});await t.run('restoreDevice()');assert.equal(calls,1);assert.equal(watchStarts,1);
-  assert.equal(t.run('phase'),'disconnected');assert.equal(t.run('retryTimer'),null);assert.equal(t.timers.get(t.run('wakePoll')).ms,750);assert.equal(t.permissions.length,0);
+  assert.equal(t.run('phase'),'disconnected');assert.equal(t.run('retryTimer'),null);assert.equal(t.timers.get(t.run('wakePoll')).ms,300);assert.equal(t.permissions.length,0);
   heard({device:d});for(let i=0;i<30;i++)await Promise.resolve();assert.equal(calls,2);
   const timer=t.run('wakePoll');t.timers.get(timer).fn();for(let i=0;i<30;i++)await Promise.resolve();
   assert.equal(calls,3);assert.equal(watchStarts,2);assert.equal(t.permissions.length,0);
   heard({device:d});for(let i=0;i<30;i++)await Promise.resolve();assert.equal(calls,4,'a newly observed advertisement can accelerate another connection');
+ }
+ // Physical trace: an awake remembered ball is rejected immediately,
+ // then native GATT stalls. Retry promptly, cancel only the first stalled
+ // pre-link attempt, and keep full discovery/stream deadlines thereafter.
+ {
+  const d=ball('false-range');let calls=0,disconnects=0,late;
+  d.gatt.connect=()=>{calls++;if(calls<=2)return Promise.reject(Object.assign(Error('Bluetooth Device is no longer in range.'),{name:'NetworkError'}));return new Promise(r=>{late=r})};
+  d.gatt.disconnect=function(){disconnects++;this.connected=false};
+  t=setup({id:d.id,allowed:[d]});await t.run('restoreDevice()');
+  const poll=async ms=>{const id=t.run('wakePoll'),task=t.timers.get(id);assert.equal(task.ms,ms);t.timers.delete(id);task.fn();for(let i=0;i<25;i++)await Promise.resolve()};
+  await poll(300);assert.equal(calls,2);
+  await poll(700);assert.equal(calls,3);
+  const fast=t.run('fastGattTimer');assert.equal(t.timers.get(fast).ms,3000);
+  const old=late;t.timers.get(fast).fn();t.timers.delete(fast);
+  assert.equal(disconnects,1);assert.equal(t.run('connectionReport().recent.at(-1).result'),'gatt-fast-timeout');
+  await poll(300);assert.equal(calls,4);assert.equal(t.run('fastGattTimer'),null);
+  assert.equal(t.timers.get(t.run('timeout')).ms,10000);
+  old(d.gatt);for(let i=0;i<20;i++)await Promise.resolve();
+  assert.equal(t.run('wanted'),true);assert.equal(disconnects,1);assert.equal(t.permissions.length,0);
+  t.run('disconnectBall()');
+ }
+ // Once GATT opens, the shorter recovery timer must not truncate the
+ // service/notification/stream initialization deadline.
+ {
+  const d=ball('range-then-link');let calls=0;
+  d.gatt.connect=async()=>{if(++calls===1)throw Object.assign(Error('not in range'),{name:'NetworkError'});d.gatt.connected=true;return d.gatt};
+  d.gatt.getPrimaryService=()=>new Promise(()=>{});
+  t=setup({id:d.id,allowed:[d]});await t.run('restoreDevice()');
+  t.timers.get(t.run('wakePoll')).fn();for(let i=0;i<25;i++)await Promise.resolve();
+  assert.equal(t.run('linkEstablished'),true);assert.equal(t.run('fastGattTimer'),null);
+  assert.equal(t.timers.get(t.run('timeout')).ms,10000);t.run('disconnectBall()');
  }
  // Cancel/manual reconnect stops passive discovery; a rejected browser watch
  // leaves a normal, usable manual reconnect action.
@@ -475,6 +506,7 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   t.run('for(let i=0;i<800;i++)autoAlign([0,0,0],[0,9.81*.8,9.81*.6])');assert.equal(t.run('calDone'),false,'excessive tilt still fails actual native alignment');
   t.run('for(let i=0;i<799;i++)autoAlign([0,0,0],[0,9.81*Math.sqrt(1-.45**2),9.81*.45])');assert.equal(t.run('calDone'),false);
   t.run('autoAlign([0,0,0],[0,9.81*Math.sqrt(1-.45**2),9.81*.45])');assert.equal(t.run('calDone'),true,'relaxed blue-up grip is accepted only after the full stationary window');
+  assert.equal(t.run('alignmentTiming().poseRejected'),3);assert.equal(t.run('alignmentTiming().longestHold'),800);assert.equal(t.run('alignmentTiming().samples'),3200);
   assert.ok(t.run('q.every(Number.isFinite) && Math.abs(Math.hypot(...q)-1)<1e-6'),'blue-up calibration produces a valid quaternion');
   assert.ok(t.run('Math.abs(invRotate([0,1,0])[1]-Math.sqrt(1-.45**2))<1e-6'),'calibration preserves gravity direction');
  }
