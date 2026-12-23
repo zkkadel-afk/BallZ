@@ -172,7 +172,7 @@
    if(ok){courtSpoken.set(group,now());if(group==='grip')courtGripTaught=true;if(group==='praise'||group==='grip')courtLastPlay=now();if(group==='praise')courtPraise++;}
    return ok;
   }
-  return {speak,stop,discard,subscribe,courtCue,get speaking(){return !!active;},get channel(){return active?.channel||null;},get voice(){return selected?.name||null;}};
+  return {speak,stop,discard,subscribe,courtCue,get speaking(){return !!active;},get channel(){return active?.channel||null;},get activeCue(){return active?.key||null;},get voice(){return selected?.name||null;}};
  }
  function mount(win,doc){
   const api=create({synthesis:win.speechSynthesis,Utterance:win.SpeechSynthesisUtterance,

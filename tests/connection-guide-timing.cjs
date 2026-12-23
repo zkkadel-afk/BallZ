@@ -74,7 +74,7 @@ for(const f of ['index','putt-club']){const html=fs.readFileSync('dist/'+f+'.htm
 const ux=fs.readFileSync('dist/console-controls/connection-ux.js','utf8');
 assert(ux.includes("doc.addEventListener('ballz:intro-complete',render)"));
 assert(ux.includes("win.BallZConnectIntro?.takeOrigin()"));
-assert(source.includes("closePractice();session.resetPipeline(now())"));
+assert(source.includes("closePractice(true);session.resetPipeline(now())"));
 assert(source.includes('intro?.enable()'),'automatic lesson is visit-scoped, not persisted');
 assert(!source.includes('ballz-host-welcome-v1'),'no session-storage welcome suppression across visits');
 assert(source.includes("get('bzPracticeSkip').addEventListener('click',finishPractice)"),'corner Skip always exits the entire lesson');
@@ -103,3 +103,15 @@ console.log('First native-ready connection per visit -> five single moves -> com
  assert.equal(requests,0,'idle menu hints remain entirely visual');
 }
 console.log('Narrator onboarding: each step once, stale run rejected, returning visits narrate the tutorial; idle keys animate without speech.');
+
+// Completing the tutorial does not cut a playing Toss clip, but other exit
+// paths and other cues still stop normally; never retain stale pending speech.
+{
+ const fn=source.slice(source.indexOf(' function stopPracticeVoice('),source.indexOf(' function speakPractice('));
+ const calls=[],voice={channel:'practice',activeCue:'toss',discard:c=>calls.push(['discard',c]),stop:c=>calls.push(['stop',c])};
+ const ctx={window:{BallZVoice:voice}};vm.createContext(ctx);vm.runInContext(fn,ctx);
+ ctx.stopPracticeVoice(true);assert.deepEqual(calls,[['discard','practice']]);
+ ctx.stopPracticeVoice();voice.activeCue='shake';ctx.stopPracticeVoice(true);
+ assert.deepEqual(calls.slice(1),[['stop','practice'],['stop','practice']]);
+ assert(source.includes("'Tap blue for left.'")&&source.includes("'Tap red for right.'"));
+}

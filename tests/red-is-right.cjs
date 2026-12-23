@@ -42,7 +42,7 @@ for(const f of ['index.html','putt-club.html']){
  assert(html.includes('<b>Left</b><small>Tap blue</small>'));assert(html.includes('<b>Right</b><small>Tap red</small>'));
 }
 const menu=fs.readFileSync('dist/console-controls/menu-controls.js','utf8');
-assert(menu.includes("['left','Tap blue','Left','Tap blue.']"));assert(menu.includes("['right','Tap red','Right','Tap red.']"));
+assert(menu.includes("['left','Tap blue','Left','Tap blue for left.']"));assert(menu.includes("['right','Tap red','Right','Tap red for right.']"));
 assert(menu.includes("gestures=['tap-side-blue','tap-red','tap-green'"),'guide animation depicts the same physical colors as the text');
 const style=fs.readFileSync('dist/console-controls/gesture-legend.css','utf8');
 assert.match(style,/\[data-gesture=left\] small\{color:var\(--bz-legend-blue\)/);
