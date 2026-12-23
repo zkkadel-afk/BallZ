@@ -81,7 +81,7 @@ function init(){if(lane)return true;try{lane=new window.BallZBowlingPhysics.Lane
  onDiagnostic:e=>{if(visible&&physical())bowlLog(e.event,e.cause,e)},
  onMenu:()=>{if(!visible)return;if(['paused','setup','summary','handoff'].includes(state))action('menu');else if(state==='aim'||state==='rolling'||state==='result')pauseGame('','double-blue');},
  onAction:action
- });return true;}catch(e){console.error('Bowling initialization',e);$('bowlQuestion').textContent='Bowling could not load';$('bowlSub').textContent='Return to the arcade and try again.';return false;}}
+ });return true;}catch(e){console.error('Bowling initialization',e);$('bowlQuestion').textContent='Bowling could not load';$('bowlSub').textContent='Return home and try again.';return false;}}
 function setTheme(id){config.theme=themes[id]?id:'club';stage.dataset.theme=config.theme;scene?.setTheme(config.theme);$('bowlAlley').textContent=themes[config.theme].name;}
 function setState(s){if(s!=='aim')window.BallZLiveCoach?.hide($('bowlCommand'));state=s;stage.dataset.mode=s;stage.dataset.input=physical()?'ball':'demo';$('bowlMenuBtn').textContent=physical()?'Ⅱ Pause · Tap blue twice':'Ⅱ Pause · Esc';setup.hidden=s!=='setup';hud.hidden=s==='setup';}
 function renderSetupKey(){

@@ -1,7 +1,7 @@
 /* Browser-only remote controller. Actions are restricted to a safe allowlist;
    practice records observations without causing site navigation. */
 const remoteMotion=new RemoteMotion(),remotePages=['studio','lab','home','remote'];
-const remoteTitles={studio:'Calibrate',lab:'Motion Lab',home:'Arcade',remote:'Remote'};
+const remoteTitles={studio:'Calibrate',lab:'Motion Lab',home:'Home',remote:'Remote'};
 const remoteTests=[['scrollDown','Roll forward — scroll down'],['scrollUp','Roll backward — scroll up'],['left','Tilt left — previous page'],['right','Tilt right — next page'],['select','Tap blue — select'],['back','Tap red — go back'],['home','Shake — return home'],['mouseLeft','Tilt left — cursor left'],['mouseRight','Tilt right — cursor right'],['mouseUp','Tilt forward — cursor up'],['mouseDown','Tilt backward — cursor down'],['mouseClick','Aim at target and tap blue']];
 let remoteOn=false,remoteIsPractice=true,remoteReady=false,remotePhaseValue='disconnected',remoteLog=[],remoteDone={},remoteLastAt=0,remoteLastFrame=0,remoteLastScroll=0,remotePointer={x:0,y:0},remoteAim={x:0,y:0},remoteHighlight=null,remoteHistory=[],remoteGesture=null,remoteDeviceKey='',remoteConfig={},remoteScrollTotal=0;
 const remoteText=(id,t)=>{const el=$(id);if(el.textContent!==t)el.textContent=t;};

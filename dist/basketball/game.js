@@ -13,7 +13,7 @@ const store=v=>{try{localStorage.setItem(BEST,String(v))}catch{}};
 root.innerHTML=`<div class="bb-stage" id="bbStage" data-state="lobby" data-input="demo">
  <canvas id="bbCanvas" aria-label="Hoop Club basketball arena"></canvas>
  <section class="bb-lobby" id="basketballLobby" aria-label="Hoop Club setup">
-   <header class="bb-lobby-header"><button class="bb-button" id="bbBack" data-bb-choice>Arcade</button><span class="bb-wordmark">BALL<span>Z</span></span><button class="bb-button" id="bbConnect" data-bb-choice>Connect Ball2</button><span class="bb-connected" id="bbConnected" hidden>Ball2 ready</span></header>
+   <header class="bb-lobby-header"><button class="bb-button" id="bbBack" data-bb-choice>Home</button><span class="bb-wordmark">BALL<span>Z</span></span><button class="bb-button" id="bbConnect" data-bb-choice>Connect Ball2</button><span class="bb-connected" id="bbConnected" hidden>Ball2 ready</span></header>
    <div class="bb-lobby-content">
     <div class="bb-hero-copy"><div class="bb-game-kind">BASKETBALL</div><h1>Hoop<span> Club</span></h1><p>Five shots. Find your aim, tap to shoot, and beat your best.</p><div class="bb-personal-best"><span>Personal best</span><strong id="bbBest">0</strong><small>PTS</small></div></div>
     <div class="bb-lobby-options">
@@ -272,7 +272,7 @@ function drawPause(){
  if(!allow&&navigator.bluetooth){const b=menuButton('Reconnect Ball2','Keep your score',()=>document.getElementById('connect')?.click());window.BallZPlatform?.bindRecovery(b);}
  if(!allow&&window.BallZDevDemo!==false)menuButton('Continue demo','Use mouse or keyboard',()=>{physical=false;resume()});
  menuButton('Restart this game','Start from Player 1',()=>{const players=series.players,useBall=physical;confirmBack=()=>{setState('paused');panel('Game paused','');drawPause()};setState('confirm');controlMenu();panel('Restart this game?','All shots in this game will be cleared.');menuButton('Keep playing','',confirmBack,true);menuButton('Restart','',()=>newRound(useBall,players)).disabled=useBall&&!ready;setFocus(0)});
- menuButton('Arcade','',goHome);setFocus(0);
+ menuButton('Home','',goHome);setFocus(0);
 }
 function controlMenu(){controls?.setReady(ready).activate(ready?'menu':'off')}
 function resume(){
@@ -303,7 +303,7 @@ function showHandoff(){
  menuButton('Player '+(series.player+2)+' · Ready',allow?'Start five fresh shots':'Reconnect Ball2 first',()=>{series.player++;startPlayer(physical)},true).disabled=!allow;
  if(!allow&&navigator.bluetooth)menuButton('Reconnect Ball2','Keep all scores',()=>document.getElementById('connect')?.click());
  if(!allow&&window.BallZDevDemo!==false)menuButton('Continue with keyboard','Same players and score',()=>{series.player++;startPlayer(false)});
- menuButton('Arcade','Continue later',goHome);setFocus(0);
+ menuButton('Home','Continue later',goHome);setFocus(0);
 }
 function finish(){
  if(!round)return;
@@ -321,7 +321,7 @@ function finish(){
   if(total.score>best&&best>0)say('New high score!',true);else if(total.made===LIMIT)say('Well played.',true);
  }
  menuButton('Play again',series.players>1?'Same players':'Beat '+Math.max(total.score,best)+' points',()=>{if(physical&&!ready)showLobby();else newRound(physical,series.players)},true);
- menuButton('Game setup','Choose a new game',showLobby);menuButton('Arcade','Choose another game',goHome);setFocus(0);
+ menuButton('Game setup','Choose a new game',showLobby);menuButton('Home','Choose another game',goHome);setFocus(0);
 }
 function help(){
  setState('help');controlMenu();panel('How to shoot',ready?'Keep Ball2 safely in both hands.':'');
@@ -355,7 +355,7 @@ const directMenu=window.BallZDirectMenu;
 directMenu?.register('basketball',()=>{
  if(!visible||!ready||!['paused','confirm','finish','handoff','help'].includes(state))return null;
  const items=directMenu.build(buttons());
- if(state==='handoff'||state==='help')return {key:state,kind:'short',items:items.map(x=>({...x,color:/^(Player |Got it)/.test(x.label)?'green':/Arcade/.test(x.label)?'red':'blue'}))};
+ if(state==='handoff'||state==='help')return {key:state,kind:'short',items:items.map(x=>({...x,color:/^(Player |Got it)/.test(x.label)?'green':/^Home$/.test(x.label)?'red':'blue'}))};
  if(state==='confirm'&&!/Restart this game/i.test($('bbOverlayTitle')?.textContent||''))return {key:'replace',kind:'confirm',items:items.map(x=>({...x,color:/Start new/.test(x.label)?'red':'blue'}))};
  return {key:state,kind:state==='finish'?'results':state==='confirm'?'confirm':'pause',items:items.map(x=>({...x,nativeConfirm:x.label==='Restart this game'}))};
 });

@@ -139,11 +139,11 @@
    footer.innerHTML=ready?'<span><i class="red"></i>Tap red · Left</span><span><i class="blue"></i>Tap blue · Right</span><span><i class="green"></i>Tap green · Choose</span><span>'+(options.hidden?'Shake or toss · Back':'Shake · Options</span><span>Toss · Back')+'</span>':'<span>Click · Choose</span><span>Esc · Back</span>';
    win.BallZMenuKey?.decorate(footer);
 
-   back.textContent=(step===seq[0]?'Arcade':'Back')+(ready&&!lessons[step]?' · Toss':'');options.textContent=lessons[step]?(ready?'Toss · Skip':'Skip tutorial'):route==='price'?(ready?'Advanced options · Shake':'Advanced options'):ready?'Options · Shake':'Options';win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));visual.hidden=true;choices.replaceChildren();buttons=[];actions=[];focus=0;
+   back.textContent=(step===seq[0]?'Home':'Back')+(ready&&!lessons[step]?' · Toss':'');options.textContent=lessons[step]?(ready?'Toss · Skip':'Skip tutorial'):route==='price'?(ready?'Advanced options · Shake':'Advanced options'):ready?'Options · Shake':'Options';win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));visual.hidden=true;choices.replaceChildren();buttons=[];actions=[];focus=0;
    get('bzGuideFooter').textContent='';
    if(waiting){heading.textContent='Getting your game ready…';copy.textContent=get('priceLobbyStatus')?.textContent||'Please wait';get('bzGuideProgress').textContent='';footer.textContent='Back to cancel';d.dataset.loading='true';return;}delete d.dataset.loading;
    if(quickPriceEntry&&step==='launch'){
-    back.textContent='Arcade';heading.textContent='Couldn’t start the demo';copy.textContent=get('priceLobbyStatus')?.textContent||'Please try again.';
+    back.textContent='Home';heading.textContent='Couldn’t start the demo';copy.textContent=get('priceLobbyStatus')?.textContent||'Please try again.';
     if(win.BallZQuickPriceDemo?.available())add('Try again','Solo · 5 rounds',()=>{if(!win.BallZQuickPriceDemo.start())render();},{selected:true});
     add('Game setup','',()=>{quickPriceEntry=false;step=steps()[0];render();});
    }else if(step==='repeat'){

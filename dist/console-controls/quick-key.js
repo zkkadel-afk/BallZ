@@ -3,7 +3,7 @@
  const el=id=>document.getElementById(id);
  const visible=n=>n&&n.getClientRects().length>0;
  const seen=new WeakMap();
- function guide(anchor,back='',vertical=false,show=true,available=true,guest='Click a choice · Arcade to go back'){
+ function guide(anchor,back='',vertical=false,show=true,available=true,guest='Click a choice · Home to go back'){
   if(!anchor)return;
   let key=seen.get(anchor);
   if(!key){
@@ -34,7 +34,7 @@
   guide(lobby,'Shake or toss to go back',false,!direct&&visible(lobby),live);
   // Result choices carry their own color labels in ball mode. With a mouse,
   // keep the escape route visible rather than inventing a gesture.
-  for(const [id,copy] of [['golfFinish','Game setup · Back to course selection'],['priceFinish','Game setup · Back to game selection'],['triviaFinish','Back to arcade · Return to games']]){
+  for(const [id,copy] of [['golfFinish','Game setup · Back to course selection'],['priceFinish','Game setup · Back to game selection'],['triviaFinish','Home · Return to games']]){
    const host=el(id);if(!host)continue;
    let key=host.querySelector(':scope > .bz-screen-key');
    const show=!direct&&visible(host)&&!live;

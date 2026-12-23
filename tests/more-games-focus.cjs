@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const shell=fs.readFileSync('dist/console-shell/console.js','utf8'),css=fs.readFileSync('dist/console-shell/console.css','utf8'),src=fs.readFileSync('dist/console-controls/menu-controls.js','utf8');
 const start=shell.indexOf("    const close=panel.querySelector('.bz-close');"),end=shell.indexOf('    stopPairUpdates?.();',start);
 const button={textContent:'×',setAttribute(k,v){this[k]=v}},closeCtx={panel:{querySelector:()=>button},name:'library'};
-vm.createContext(closeCtx);vm.runInContext(shell.slice(start,end),closeCtx);assert.equal(button.textContent,'Back');assert.equal(button['aria-label'],'Back to arcade');
+vm.createContext(closeCtx);vm.runInContext(shell.slice(start,end),closeCtx);assert.equal(button.textContent,'Back');assert.equal(button['aria-label'],'Back to Home');
 closeCtx.name='settings';vm.runInContext('{'+shell.slice(start,end)+'}',closeCtx);assert.equal(button.textContent,'Back');assert.equal(button['aria-label'],'Back');
 const focus=src.slice(src.indexOf(' function libraryTiles()'),src.indexOf(' let utilityFocus=null;'));
 const sync=src.slice(src.indexOf(' function syncContext()'),src.indexOf(' function tick()'));

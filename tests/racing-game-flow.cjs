@@ -307,7 +307,7 @@ console.log('Coral race-day: no added countdown delay, camera reveal/reduced mot
  assert.equal(h.get('raceQuestion').textContent,'Race options');assert(!h.get('raceSpeedChoice').hidden&&!h.get('raceGarage').hidden&&h.get('raceParty').hidden);
  assert.equal(h.get('raceBack').textContent,'Back');h.get('raceBack').click();
  assert.equal(h.get('raceQuestion').textContent,'Pick your track');assert(h.get('raceSpeedChoice').hidden);
- assert.equal(h.get('raceBack').textContent,'Arcade');
+ assert.equal(h.get('raceBack').textContent,'Home');
 }
 {
  const h=harness({paired:true});h.api.enter();h.event('select');h.motionReady();h.tick(65);

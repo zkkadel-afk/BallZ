@@ -113,6 +113,8 @@ console.log('Short handoff and instructional action colors, single-tap instructi
  for(const label of ['Continue round','Course view','Solo','Small space','Got it','Keep saved round','Next','Choose track'])assert(!D.needsConfirmation(D.custom(label,label,f),'short'),label);
  for(const label of ['Restart round','Reset calibration','End game','Disconnect Ball2','Forget ball'])assert(D.needsConfirmation(D.custom(label,label,f),'short'),label);
  assert(D.needsConfirmation(D.custom('arcade','Arcade',f),'pause'));
+ assert(D.needsConfirmation(D.custom('home','Home',f),'pause'));
+ assert(D.needsConfirmation(D.custom('home','Back to Home',f),'pause'));
  assert(!D.needsConfirmation({...D.custom('end','End game',f),nativeConfirm:true},'pause'));
  assert(!D.needsConfirmation({...D.custom('end','End game',f),confirmTwice:true},'confirm'));
  D.reset();

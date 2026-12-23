@@ -1,7 +1,7 @@
 /* Browser-only remote controller. Actions are restricted to a safe allowlist;
    practice records observations without causing site navigation. */
 const remoteMotion=new RemoteMotion(),remotePages=['studio','lab','home','remote'];
-const remoteTitles={studio:'Calibrate',lab:'Motion Lab',home:'Arcade',remote:'Remote'};
+const remoteTitles={studio:'Calibrate',lab:'Motion Lab',home:'Home',remote:'Remote'};
 const remoteTests=[['btnLeft','Tap red — left'],['btnRight','Tap blue — right'],['btnSelect','Green tap — select'],['btnBack','Toss — back'],['mouseLeft','Tilt left — cursor left'],['mouseRight','Tilt right — cursor right'],['mouseUp','Tilt forward — cursor up'],['mouseDown','Tilt backward — cursor down'],['mouseClick','Aim at target and tap blue']];
 let remoteOn=false,remoteIsPractice=true,remoteReady=false,remotePhaseValue='disconnected',remoteLog=[],remoteDone={},remoteLastAt=0,remoteLastFrame=0,remoteLastScroll=0,remotePointer={x:0,y:0},remoteAim={x:0,y:0},remoteHighlight=null,remoteHistory=[],remoteGesture=null,remoteDeviceKey='',remoteConfig={},remoteScrollTotal=0;
 const remoteText=(id,t)=>{const el=$(id);if(el.textContent!==t)el.textContent=t;};
@@ -75,8 +75,8 @@ function remoteAction(kind){
  if(kind==='shortcut'){if($('remoteGestureEnable').checked)remoteBeginGesture();else remoteText('remoteCommand','Groove tap — shortcuts not enabled');return;}
  const labels=remoteMotion.mode==='nav'?{left:'Red tap — left',right:'Blue tap — right',select:'Green tap — select',back:'Toss — back',menu:'Shake — menu'}:{select:'Blue tap — select',back:'Red tap — back',home:'Shake — home'};
  if(remoteIsPractice){
-  if(remoteMotion.mode==='nav'&&kind==='back'){if(remotePracticeBack){remoteStop('Practice complete. Choose a control or return to Arcade.');return;}remotePracticeBack=true;remoteText('remoteGuide','Toss again to leave practice.');}
-  if(remoteMotion.mode==='mouse'&&(kind==='home'||kind==='back')){remoteStop('Practice ended. Choose a control or return to Arcade.');return;}
+  if(remoteMotion.mode==='nav'&&kind==='back'){if(remotePracticeBack){remoteStop('Practice complete. Choose a control or return home.');return;}remotePracticeBack=true;remoteText('remoteGuide','Toss again to leave practice.');}
+  if(remoteMotion.mode==='mouse'&&(kind==='home'||kind==='back')){remoteStop('Practice ended. Choose a control or return home.');return;}
   if(remoteMotion.mode==='nav'&&['left','right','select','back','menu'].includes(kind)){window.BallZConsoleRemoteFeedback?.(kind);remotePass('btn'+kind[0].toUpperCase()+kind.slice(1),'Recognized in practice; no navigation');}
   else if(remoteMotion.mode==='mouse'&&kind==='select')remotePracticeClick();
   else remoteText('remoteCommand',labels[kind]||kind);

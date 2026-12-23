@@ -66,7 +66,7 @@ root.innerHTML=`
  <div class="race-scrim" aria-hidden="true"></div>
  <section class="race-lobby" id="racingLobby">
   <header class="race-topbar">
-   <button type="button" class="race-quiet" id="raceBack">Arcade</button>
+   <button type="button" class="race-quiet" id="raceBack">Home</button>
    <div class="race-wordmark">BallZ<span>Racing</span></div>
    <div class="race-top-actions"><button type="button" class="race-quiet" id="raceConnect" hidden>Connect Ball2</button><button type="button" class="race-quiet" id="raceHelp">Learn to steer</button></div>
   </header>
@@ -192,7 +192,7 @@ function save(){
 function discard(){write(STORE,null);sim=null}
 function showSetup(next='track'){
   window.BallZVoice?.stop('racing');
-  hideDialog();practice=null;sim=null;config.kart=!partySetup;steer=0;keyboard.clear();touch=0;setState('setup');step=next;scene?.setPreview?.(true);$('raceOptions').hidden=!['track','options'].includes(next);$('raceOptions').dataset.step=next;const advanced=next==='options';$('raceSpeedChoice').hidden=!advanced;$('raceCup').hidden=!advanced;$('raceTour').hidden=!advanced;setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');$('raceGarage').hidden=!advanced;$('raceParty').hidden=next!=='track';$('raceMoreOptions').hidden=next!=='track'||partySetup;setText('raceMoreOptions','Race options · '+Physics.MODES[config.mode].name);setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceSpeedChoice','Speed: '+Physics.MODES[config.mode].name);setText('raceParty',partySetup?'Back to solo':'Pass & play');setText('raceBack',next==='track'&&!partySetup?'Arcade':'Back');
+  hideDialog();practice=null;sim=null;config.kart=!partySetup;steer=0;keyboard.clear();touch=0;setState('setup');step=next;scene?.setPreview?.(true);$('raceOptions').hidden=!['track','options'].includes(next);$('raceOptions').dataset.step=next;const advanced=next==='options';$('raceSpeedChoice').hidden=!advanced;$('raceCup').hidden=!advanced;$('raceTour').hidden=!advanced;setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');$('raceGarage').hidden=!advanced;$('raceParty').hidden=next!=='track';$('raceMoreOptions').hidden=next!=='track'||partySetup;setText('raceMoreOptions','Race options · '+Physics.MODES[config.mode].name);setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceSpeedChoice','Speed: '+Physics.MODES[config.mode].name);setText('raceParty',partySetup?'Back to solo':'Pass & play');setText('raceBack',next==='track'&&!partySetup?'Home':'Back');
   inputBadge();navMode();choices.replaceChildren();choices.dataset.step=step;$('raceResumeRow').hidden=true;
   if(!ready&&window.BallZDevDemo===false){$('raceOptions').hidden=true;$('raceParty').hidden=true;$('raceMoreOptions').hidden=true;setText('raceQuestion','Connect your ball');setText('raceDescription',navigator.bluetooth?'Connect to start racing.':'Open BallZ in desktop Chrome to connect your ball.');if(navigator.bluetooth)button(choices,'Connect your ball','',()=>$('connect')?.click(),{primary:true});focusChoice(0);return;}
   let preferred=0;const track=Physics.TRACKS[config.course];
@@ -277,8 +277,8 @@ function sceneInit(){
   if(!scene||typeof scene.render!=='function')throw Error('Racing renderer did not initialize');
   return true;
  }catch(e){
-  stage.dataset.error='true';openDialog('Couldn’t open Racing','Return to the arcade and try again.',{menu:false});
-  button(dialog.querySelector('.race-dialog-actions'),'Arcade','',goHome,{primary:true});console.error('Racing scene',e);return false;
+  stage.dataset.error='true';openDialog('Couldn’t open Racing','Return home and try again.',{menu:false});
+  button(dialog.querySelector('.race-dialog-actions'),'Home','',goHome,{primary:true});console.error('Racing scene',e);return false;
  }
 }
 function raceEvent(event,details={}){
@@ -492,7 +492,7 @@ function pause(reason='',auto=false,cause='manual'){
  button(panel,'Choose track','Race saved',()=>{save();showSetup('track')});
  // A solo Coral Coast pause fits on a single red/blue/green menu.
  // Track selection still saves progress and has its own Arcade exit.
- if(!sim?.flagship||config.players>1||config.physical&&!ready)button(panel,'Arcade','Race saved',()=>{save();goHome()});
+ if(!sim?.flagship||config.players>1||config.physical&&!ready)button(panel,'Home','Race saved',()=>{save();goHome()});
  if(config.physical){
   const details=doc.createElement('button');details.type='button';details.className='race-quiet race-pause-diagnostics';details.textContent='Copy pause details';
   details.onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(raceDiagnostics(),null,2));details.textContent='Copied';}catch{details.textContent='Copy unavailable';}};
@@ -731,7 +731,7 @@ function presentResults(result,announce=true){
  else if(Number.isInteger(result.cup)&&!result.cupPassed)button(panel,'Retry heat',CUP_HEATS[result.cup].goal,()=>startCup(result.cup,config.physical),{primary:true});
  else button(panel,'Race again',!multi&&recordEligible?'Chase your best run':'',()=>{config.cup=null;newSeries(config.physical)},{primary:true});
  if(!sim.flagship&&!multi&&!Number.isInteger(result.cup)&&medal==='gold'&&config.mode==='easy')button(panel,'Try Turbo','Faster rivals · tighter steering',()=>{config.mode='turbo';newSeries(config.physical)});
- button(panel,'Choose track','',()=>showSetup());button(panel,'Arcade','',goHome);focusChoice(0);
+ button(panel,'Choose track','',()=>showSetup());button(panel,'Home','',goHome);focusChoice(0);
  if(!announce)return;
  if(champion)speak('You win',true);
  else if(more)speak('Great race! Pass the ball to the next driver.',true);

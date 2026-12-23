@@ -262,7 +262,7 @@
     $('bzPanelTitle').textContent=name==='console'?'Console Menu':name==='library'?'More Games':name==='controller'?'My Ball':name==='multiplayer'?'2-Ball games':'Console settings';
     const close=panel.querySelector('.bz-close');
     close.textContent='Back';
-    close.setAttribute('aria-label',['library','console'].includes(name)?'Back to arcade':'Back');
+    close.setAttribute('aria-label',['library','console'].includes(name)?'Back to Home':'Back');
     stopPairUpdates?.();stopPairUpdates=null;
     panelBody.replaceChildren();
     if(name==='console'){

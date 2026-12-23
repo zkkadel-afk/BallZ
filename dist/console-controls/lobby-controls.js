@@ -102,7 +102,7 @@
   const twin=get('twin');
   if(twin?.querySelector?.('.twin-stage')?.parentElement){
    const launch=doc.createElement('div');launch.className='bz-twin-lobby';
-   launch.innerHTML='<div class="game-header"><button class="quiet" type="button" data-page="home">Arcade</button><h2>Ball Twin</h2><span>Motion sandbox</span></div><div class="bz-twin-feature"><div class="bz-lobby-feature-copy"><strong>Meet your twin.</strong><p>Watch your ball move on screen, just like the one in your hands.</p></div><div class="bz-twin-launch"><h2>Motion preview</h2><button class="primary" type="button" id="bzTwinStart">Start Ball Twin</button><p class="bz-twin-next">Place your ball on the floor, red side up.</p></div></div>';
+   launch.innerHTML='<div class="game-header"><button class="quiet" type="button" data-page="home">Home</button><h2>Ball Twin</h2><span>Motion sandbox</span></div><div class="bz-twin-feature"><div class="bz-lobby-feature-copy"><strong>Meet your twin.</strong><p>Watch your ball move on screen, just like the one in your hands.</p></div><div class="bz-twin-launch"><h2>Motion preview</h2><button class="primary" type="button" id="bzTwinStart">Start Ball Twin</button><p class="bz-twin-next">Place your ball on the floor, red side up.</p></div></div>';
    twin.prepend(launch);launch.querySelector('[data-page="home"]').addEventListener('click',()=>showPage('home'));
    launch.querySelector('#bzTwinStart').addEventListener('click',()=>{if(!ready&&globalThis.BallZDevDemo===false){get('connect')?.click();return;}window.BallZTwinEntry?.start();});
   }
@@ -114,7 +114,7 @@
    const prompt=doc.createElement('div');prompt.className='bz-lobby-prompt';prompt.setAttribute('role','status');prompt.setAttribute('aria-live','polite');
    const copy=controls.querySelector('[data-gesture="select"] .bz-gesture-copy b');
    const back=controls.querySelector('[data-gesture="back"] .bz-gesture-copy b'),backSmall=controls.querySelector('[data-gesture="back"] .bz-gesture-copy small');
-   if(back)back.textContent='Back to arcade';if(backSmall)backSmall.textContent='Toss';
+   if(back)back.textContent='Home';if(backSmall)backSmall.textContent='Toss';
    const button=doc.createElement('button');button.type='button';button.className='bz-lobby-mode';button.dataset.bzLobbyMode='true';button.hidden=true;
    button.innerHTML='<span class="bz-mode-icon" aria-hidden="true"></span><span><strong>Ball paused</strong><small>Resume controls</small></span>';
    button.addEventListener('click',onToggle);
