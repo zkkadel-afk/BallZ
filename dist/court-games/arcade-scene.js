@@ -181,7 +181,7 @@ function shotPose(g,s,hoop=s.hoop||0){
  const contactY=s.make?196:s.kind==='short'?264:s.kind==='long'?154:190;
  let x,y,r,through=false;
  if(s.age<.68){
-  x=mix(0,contactX,t);y=mix(438,contactY,t)-Math.sin(Math.PI*t)*(s.kind==='short'?75:150);r=mix(41,21,t);
+  x=mix(0,contactX,t);y=mix(438,contactY,t)-Math.sin(Math.PI*t)*(s.kind==='short'?75:150);r=mix(41,29,t);
   if(s.kind==='bank'&&t>.55){if(t<.7){const v=(t-.55)/.15;x=mix(base*.55,base+side*48,v);y=mix(mix(438,196,.55)-Math.sin(Math.PI*.55)*150,140,v)}else{const v=(t-.7)/.30;x=mix(base+side*48,base,v);y=mix(140,196,v)}}
   through=s.make&&s.age>.58;
  }else{
@@ -189,7 +189,7 @@ function shotPose(g,s,hoop=s.hoop||0){
   const exit=side*(s.make?72:155);
   if(s.make){x=mix(hoop,exit,u*u);y=mix(196,340,u);through=u<.58}
   else{x=mix(contactX,exit,u);y=mix(contactY,340,u)-Math.sin(Math.PI*u)*(s.kind==='short'?16:54)}
-  r=mix(21,27,u);
+  r=mix(29,27,u);
   if(s.age>=1.04){x=mix(exit,0,v);y=mix(340,438,v);r=mix(27,41,v)}
  }
  const [px,py]=p(x,y);return {x:px,y:py,r:r*k,angle:s.turns*TAU*t+Math.max(0,s.age-.68)*13,through};
