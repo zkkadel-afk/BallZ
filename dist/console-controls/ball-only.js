@@ -41,7 +41,7 @@
   const make=(tag,cls,text)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
   const button=(label,fn)=>{const b=make('button','bz-only-choice',label);b.type='button';b.addEventListener('click',fn);return b;};
   const hud=make('div','bz-only-hud');hud.hidden=true;
-  const hint=make('span','bz-only-hint'),exit=button('Arcade',()=>goHome()),twinMenu=button('Menu',()=>openTwin());twinMenu.hidden=true;hud.append(hint,exit,twinMenu);doc.body.append(hud);
+  const hint=make('span','bz-only-hint'),exit=button('Home',()=>goHome()),twinMenu=button('Menu',()=>openTwin());twinMenu.hidden=true;hud.append(hint,exit,twinMenu);doc.body.append(hud);
   const twin=make('dialog','bz-only-dialog');twin.setAttribute('aria-label','Ball Twin menu');
   const twinTitle=make('h2','','Ball Twin'),twinList=make('div','bz-only-list'),twinLegend=make('p','bz-only-help','Tap red or blue to move · Tap green to choose · Shake or toss to close');twin.append(twinTitle,twinList,twinLegend);doc.body.append(twin);
   win.BallZMenuKey?.navigation(twinLegend,{close:true});
@@ -64,7 +64,7 @@
     const label=id==='twinTestLabel'?'Capture: '+(el.selectedOptions?.[0]?.textContent||'Choose test'):el.textContent.trim()||id;
     add(label,()=>{closeTwin();activate(el);});
    }
-   add('Arcade',()=>{closeTwin();goHome();});
+   add('Home',()=>{closeTwin();goHome();});
    twinFocus=0;twin.showModal();focusDialog(twinKeys,twinFocus);
   }
   function paintValue(){value.textContent=editorValue||'—';}
