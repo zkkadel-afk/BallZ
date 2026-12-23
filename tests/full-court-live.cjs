@@ -115,7 +115,7 @@ for(let i=0;i<3;i++){
 assert.equal(m.phase,'finish');assert.equal(m.score,6);assert.equal(m.stops,3);
 console.log('Spin shots at 50/100/800 Hz, hand spins, drops, nonspinning toss, strong impact, live vertical response, assisted drive, side switch, and controlled retreat passed.');
 
-function runtime({narration=false,devDemo=true}={}){
+function runtime({narration=false,devDemo=true,realPause=false}={}){
  let t=1000,raf=[],seq=0,picture=null,events={};
  const match=(n,s)=>{
   const m=/^([a-z]+)?(?:\.([\w-]+))?(?:\[([^\]]+)\])?$/i.exec(s.trim());
@@ -157,9 +157,9 @@ function runtime({narration=false,devDemo=true}={}){
  const document={hidden:false,getElementById:id=>byId(id),createElement:tag=>new Node(tag),addEventListener:(k,fn)=>{events[k]=fn}};
  const w={
   BallZDevDemo:devDemo,BallZCourtModel:M,BallZFullCourtCamera:C,BallZArcadeCourt:{Scene:class{draw(o){picture={arcade:o.round.score,remaining:o.round.remaining,attempts:o.round.attempts,gate:o.gate.phase}}}},BallZBasketballPhysics:require('../dist/basketball/physics.js'),BallZBasketballScene:{Scene:class{draw(){}}},
-  BallZFullCourtScene:{Scene:class{reset(){}draw(model,options){picture={phase:model.phase,score:model.score,count:model.dribbles,shotAim:model.shotAim,aimLock:model.aimLock,shotResult:model.shotResult,lane:model.lane,hand:model.hand,crossovers:model.crossovers,room:model.hasRoom,blocks:model.blocks,target:model.target,rivalStage:model.rivalStage,activePlayer:model.activePlayer,passes:model.passes,...options}}}},
+  BallZFullCourtScene:{Scene:class{reset(){}draw(model,options){picture={phase:model.phase,score:model.score,count:model.dribbles,shotAim:model.shotAim,aimLock:model.aimLock,shotResult:model.shotResult,lane:model.lane,hand:model.hand,crossovers:model.crossovers,room:model.hasRoom,blocks:model.blocks,target:model.target,rivalStage:model.rivalStage,activePlayer:model.activePlayer,passes:model.passes,passOptions:model.passOptions,passFlight:model.passFlight,possession:model.possession,assists:model.assists,...options}}}},
   BallZLivingBall:{axis:Pose.axis},BallZMasterSound:{muted:true},
-  BallZMenuMotion:{ButtonNavigation:class{start(){}stop(){}push(){}frame(){return null}},BluePauseGesture:class{reset(){}push(){return null}}},
+  BallZMenuMotion:{ButtonNavigation:class{start(){}stop(){}push(){}frame(){return null}},BluePauseGesture:realPause?require('../dist/console-controls/motion-menu-core.js').BluePauseGesture:class{reset(){}push(){return null}}},
   BallZInternet:{MotionInput:class{}}
  };
  const coaching={gesture:null,opts:null,events:[]};w.BallZLiveCoach={show(host,gesture,opts){assert(opts.valid());coaching.gesture=gesture;coaching.opts=opts;if(opts.success)coaching.events.push({gesture,words:opts.words});},hide(){coaching.gesture=null;coaching.opts=null}};
@@ -169,8 +169,8 @@ function runtime({narration=false,devDemo=true}={}){
  vm.runInNewContext(fs.readFileSync('dist/court-games/game.js','utf8'),context);
  const api=w.BallZCourtGames,q0=[Math.SQRT1_2,0,0,Math.SQRT1_2],g0=[0,0,0];
  function frame(){const q=raf;raf=[];for(const [,fn]of q)fn(t)}
- function sample(seconds,mag=1,gyro=g0,q=q0,side=0,forward=0){const [w,x,y,z]=q,a=[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)].map(v=>v*9.81*mag);a[1]+=side*9.81;const n=Math.hypot(a[0],a[2]);if(n>0){const f0=-a[2]/n,f2=a[0]/n;a[0]+=f0*forward*9.81;a[2]+=f2*forward*9.81;}
-  for(let i=0;i<Math.round(seconds/.01);i++){t+=10;api.sample(a,gyro,.01,q);frame()}
+ function sample(seconds,mag=1,gyro=g0,q=q0,side=0,forward=0,dt=.01){const [w,x,y,z]=q,a=[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)].map(v=>v*9.81*mag);a[1]+=side*9.81;const n=Math.hypot(a[0],a[2]);if(n>0){const f0=-a[2]/n,f2=a[0]/n;a[0]+=f0*forward*9.81;a[2]+=f2*forward*9.81;}
+  for(let i=0;i<Math.round(seconds/dt);i++){t+=dt*1000;api.sample(a,gyro,dt,q);frame()}
  }
  function aim(target=.5,q=q0){
   for(let i=0;i<500;i++){
@@ -509,3 +509,82 @@ console.log('Ball-first basketball: both modes require Ball2 in public use; expl
  assert.deepEqual(C.defensiveBallPosition(from,hand,C.resultMoment('stop','steal'),'steal'),hand);
  console.log('Bowling-inspired camera: TV-safe and phone-safe framing, ball-follow target, actual contact beats, floor rebound and quiet coach feedback passed.');
 }
+
+// Ball2 color passing uses the actual validated impact classifier, not
+// another unqualified threshold or fake tap callback. Pause keeps priority.
+{
+ const {BluePauseGesture}=require('../dist/console-controls/motion-menu-core.js'),{ImpactDetector}=require('../dist/motion-events.js');
+ const p=new BluePauseGesture(ImpactDetector),dt=1/800;
+ const events=[];
+ function feed(seconds,side=0,allow=true,rotation=0,mag=1){
+  for(let i=0;i<Math.round(seconds/dt);i++){
+   const e=p.push([mag*9.81,side*9.81,0],[rotation,0,0],dt,null,allow);if(e)events.push(e)
+  }
+ }
+ const reset=()=>{p.reset();events.length=0;feed(.25)};
+ reset();feed(.02,2.4);feed(.12);assert.deepEqual(events,[{tap:'red'}]);
+ reset();feed(.02,-2.4);feed(.25);assert.equal(events.length,0,'blue waits for pause window');feed(.40);assert.deepEqual(events,[{tap:'blue'}]);
+ reset();feed(.02,-2.4);feed(.20);feed(.02,-2.4);feed(.65);assert.deepEqual(events,[{pause:true}],'two blue taps only pause');
+ reset();feed(.02,-2.4);feed(.10);feed(.08,0,true,9,.12);feed(.65);assert.deepEqual(events,[],'flight cancels pending blue');
+ reset();feed(.02,-2.4);feed(.10);feed(.05,0,false);feed(.65);assert.deepEqual(events,[],'drive handoff or pass cooldown clears deferred blue');
+ reset();feed(.02,-2.4,false);feed(.75,0,false);assert.deepEqual(events,[],'single blue stays inert outside team play');
+ reset();feed(.02,2.4,false);feed(.75,0,false);assert.deepEqual(events,[],'other games retain red behavior');
+ reset();feed(.02,-2.4,false);feed(.20,0,false);feed(.02,-2.4,false);feed(.65,0,false);assert.deepEqual(events,[{pause:true}],'ordinary double-tap pause unchanged');
+}
+{
+ const m=new M.Match({junior:true,motionPlay:true,liveCourt:true,dynamicTeam:true,teamPlay:true,dribblesPerDrive:3});
+ const initial=m.passOptions.map(p=>({...p})),ids=initial.map(p=>p.id),marks=m.markDepths.slice();
+ let open=false,closed=false;
+ for(let i=0;i<220;i++){m.tick(.02);open||=m.passOptions.some(p=>p.open);closed||=m.passOptions.some(p=>!p.open);assert.deepEqual(m.passOptions.map(p=>p.id),ids)}
+ assert(m.passOptions.some((p,i)=>Math.abs(p.depth-initial[i].depth)>.06),'independent depth cuts');
+ assert(m.markDepths.some((v,i)=>Math.abs(v-marks[i])>.025),'marks react to cuts');
+ assert(open&&closed,'open passing windows earned by actual positional separation');
+ const to=m.passOptions.find(p=>p.color==='blue'&&p.available),owner=m.activePlayer;
+ assert(to);assert(m.pass(to.id));assert.equal(m.passFlight.to,to.id);assert.equal(m.activePlayer,owner,'control changes only on reception');assert.equal(m.score,0);
+ const fromDepth=m.playerDepth;m.tick(.16);assert.equal(m.activePlayer,owner);assert.equal(m.playerDepth,fromDepth);
+ m.tick(.25);assert.equal(m.activePlayer,to.id);assert(Math.abs(m.playerDepth-to.depth)<1e-8,'control follows real receiving spot');assert.equal(m.passes,1);assert.equal(m.dribbles,0);
+ assert(!m.pass(owner),'cooldown prevents instant ping pong');
+ for(let i=0;i<60;i++)m.tick(.02);
+ assert(m.pass(owner),'give-and-go returns to original teammate');m.tick(.4);
+ assert.equal(m.activePlayer,owner);assert(m.giveAndGo);assert.equal(m.assists,0);
+ for(let i=0;i<3;i++)assert(m.dribble());assert.equal(m.phase,'shoot');assert(m.shoot());
+ assert.equal(m.assists,1);assert.equal(m.giveAndGos,1);assert(m.shotResult.assisted);assert.equal(m.score,m.shotResult.points);
+ m.next();assert.equal(m.phase,'defend');m.tick(.96);m.steer(m.attackLane+.40);assert(!m.trySteal(-1),'cannot swipe from across the court');
+ m.steer(m.attackLane+.10);assert(!m.trySteal(1),'wrong direction cannot steal');assert(m.trySteal(-1));assert.equal(m.phase,'stop');assert.equal(m.steals,1);
+ m.next();assert(m.fastBreak);assert(m.playerDepth<m.driveStart);assert.equal(m.dribbles,0);assert.equal(m.passes,2);
+ // A calibrated room remains authoritative; passing isn't a position sample.
+ const r=new M.Match({junior:true,motionPlay:true,liveCourt:true,dynamicTeam:true,teamPlay:true,dribblesPerDrive:3});
+ assert(r.roomPose(.1,.15));assert(r.pass());r.tick(.4);assert.equal(r.lane,.1);assert.equal(r.roomForward,.15);assert.equal(r.dribbles,0);assert(r.hasRoom);
+ // A genuinely open cutter can get an earlier shot after the tutorial.
+ const cut=new M.Match({junior:true,motionPlay:true,liveCourt:true,dynamicTeam:true,teamPlay:true,dribblesPerDrive:3});cut.possession=1;cut.initCourt();cut.dribble();cut.teamLanes[1]=-.6;cut.teamDepths[1]=.29;cut.markLanes[1]=-.15;cut.markDepths[1]=.47;assert(cut.passOptions[0].open);assert(cut.pass(1));cut.tick(.4);assert.equal(cut.phase,'shoot');assert.equal(cut.dribbles,1);assert(cut.shotPressure<=.24);assert.equal(cut.score,0,'a smart pass unlocks a real shot, never a free basket');
+}
+{
+ const h=runtime({realPause:true});const q=[Math.SQRT1_2,0,0,Math.SQRT1_2],g=[0,0,0];
+ h.api.setRoomSource(({phase,round})=>phase==='defend'?{calibrated:true,valid:true,phase,round,lane:-.66,forward:0,at:h.now()}:null);
+ h.api.setReady(true);h.api.enter();h.get('cgFull').click();h.sample(.5);
+ const tap=(side)=>{h.sample(.02,1,g,q,side,0,1/800);};
+ const still=(s)=>h.sample(s,1,g,q,0,0,1/800);
+ tap(2.4);still(.18);assert.equal(h.picture().passes,0,'first drive keeps color passing out of the lesson');
+ for(let i=0;i<3;i++){h.sample(.12,.60);h.sample(.07,1.50);h.sample(.25)}
+ assert.equal(h.picture().phase,'shoot');h.aim(.5);h.sample(.20);h.sample(.04,1.55);h.sample(.30,.12,[20*Math.PI,0,0]);h.sample(.04,1.55);h.sample(.18);
+ assert.equal(h.picture().phase,'basket');h.sample(5.4);assert.equal(h.picture().phase,'drive');assert.equal(h.picture().possession,1);assert(h.picture().showPassHint);
+ still(.25);
+ let red=h.picture().passOptions.find(p=>p.color==='red');assert(red.available);
+ tap(2.4);still(.16);assert.equal(h.picture().phase,'pass','real red tap starts selected pass');assert.equal(h.picture().passFlight.to,red.id);
+ still(.60);assert.equal(h.picture().activePlayer,red.id);assert.equal(h.picture().passes,1);assert.equal(h.picture().count,0);
+ still(.40);let blue=h.picture().passOptions.find(p=>p.color==='blue');assert(blue.available);
+ tap(-2.4);still(.20);assert.equal(h.picture().passes,1,'single blue is deferred');still(.80);assert.equal(h.picture().activePlayer,blue.id);assert.equal(h.picture().passes,2);
+ still(.65);tap(-2.4);still(.20);tap(-2.4);still(.25);assert.equal(h.api.state,'pause');assert.equal(h.picture().passes,2,'double blue never moves possession');
+}
+{
+ const m=new M.Match({junior:true,motionPlay:true,liveCourt:true,dynamicTeam:true,teamPlay:true,dribblesPerDrive:3});
+ const axis=[.27,.82,.51],priorDoc=global.document,priorBall=global.BallZLivingBall,labels=[];
+ const grad={addColorStop(){}},common=new Proxy({fillText(s,...args){assert(args.every(Number.isFinite));if(s==='RED'||s==='BLUE')labels.push(s)}},{get(o,k){return k==='createLinearGradient'||k==='createRadialGradient'?()=>grad:k in o?o[k]:(...a)=>{assert(a.every(x=>typeof x!=='number'||Number.isFinite(x))) }},set(o,k,v){o[k]=v;return true}});
+ global.document={createElement:()=>({width:1,height:1,getContext:()=>common})};global.BallZLivingBall={draw(){}};
+ try{for(const [w,h] of [[1600,850],[390,620]]){
+  const cam=new C.CameraScene();labels.length=0;
+  for(let i=0;i<24;i++){m.tick(.18);const snap=JSON.stringify(m);cam.draw(common,w,h,1,m,{t:i*180,dt:.18,feedback:0,dribbles:0,pulse:0,axis,physical:true,liveOffset:0,shotStage:'ready',dribbleBounce:0,shotLift:0,noMotion:false,showPassHint:true,coachBounds:{left:15,right:w*.25,top:90,bottom:240}});assert.equal(JSON.stringify(m),snap)}
+  assert(labels.includes('RED')&&labels.includes('BLUE'),'both receiver colors reachable in '+w+'px layout');
+ }}finally{global.document=priorDoc;global.BallZLivingBall=priorBall}
+}
+console.log('Dynamic 3v3: moving cuts and marks, stable receiver colors, real Ball2 red/blue taps and pause priority, give-and-go, assisted basket, swipe steal, fast break, room-preserving pass, and coach-safe TV/phone badges passed.');

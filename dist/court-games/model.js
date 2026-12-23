@@ -340,7 +340,7 @@ const LANES=[-.68,.64,0],OPP=[.67,-.68,.35];
 // Keep legacy defaults for regression fixtures and leave the detectors alone.
 const JUNIOR_LANES=[0,.62,-.62],JUNIOR_OPP=[-.66,0,.66],JUNIOR_DRIBBLES=[1,2,3],JUNIOR_LIMIT=[Infinity,14,12];
 class Match{
- constructor({junior=false,motionPlay=false,skillShots=false,liveCourt=false,teamPlay=false,timedAim=false,dribblesPerDrive=null}={}){this.dribblesPerDrive=Number.isInteger(dribblesPerDrive)&&dribblesPerDrive>0?dribblesPerDrive:null;this.timedAim=!!timedAim;this.teamPlay=!!teamPlay;this.liveCourt=!!liveCourt;this.junior=!!junior;this.motionPlay=!!motionPlay;this.skillShots=!!skillShots;this.reset()}
+ constructor({junior=false,motionPlay=false,skillShots=false,liveCourt=false,teamPlay=false,dynamicTeam=false,timedAim=false,dribblesPerDrive=null}={}){this.dribblesPerDrive=Number.isInteger(dribblesPerDrive)&&dribblesPerDrive>0?dribblesPerDrive:null;this.timedAim=!!timedAim;this.teamPlay=!!teamPlay;this.dynamicTeam=!!dynamicTeam&&this.teamPlay;this.liveCourt=!!liveCourt;this.junior=!!junior;this.motionPlay=!!motionPlay;this.skillShots=!!skillShots;this.reset()}
  get totalRounds(){return this.teamPlay?6:3}
  get driveGoal(){return this.dribblesPerDrive??(this.junior?JUNIOR_DRIBBLES[Math.min(2,this.possession)]:3)}
  get shootTolerance(){return this.junior?(this.possession===0?.69:.48):.43}
@@ -352,7 +352,7 @@ class Match{
  get driveStart(){return this.motionPlay&&this.possession>0?.73:.82}
  get driveEnd(){return this.liveCourt?(this.teamPlay?[.25,.26,.38,.25,.30,.38][Math.min(5,this.possession)]:[.25,.26,.38][Math.min(2,this.possession)]):this.motionPlay?.25:.30}
  get driveFraction(){const earned=clamp(this.dribbles/this.driveGoal,0,1);return this.roomActive?Math.min(this.roomForward,earned):earned}
- get shotPoints(){return this.liveCourt?shotValue(this.lane,this.driveEnd):2}
+ get shotPoints(){return this.liveCourt?shotValue(this.lane,this.dynamicTeam?this.playerDepth:this.driveEnd):2}
  get makeTolerance(){return this.liveCourt?.20-this.shotPressure*.025:.20}
  get guardWindow(){return this.phase==='defend'&&!this.rivalPass&&this.rivalStage==='shoot'&&!this.retreating}
  get defensiveRaise(){return this.contestTimer>0}
@@ -360,7 +360,7 @@ class Match{
  get rivalDriveProgress(){return this.liveCourt?clamp(this.attackClock/this.attackDuration,0,1):clamp(this.elapsed/4.4,0,1)}
  get attackDuration(){return this.possession===0?3.5:this.possession===1?3.7:3.15}
  get rivalLane(){return this.liveCourt?(['defend','stop','opponent'].includes(this.phase)?this.attackLane:this.defenderLane):(['defend','stop','opponent'].includes(this.phase)?this.target:Math.abs(this.target)>.20?-this.target:.66)}
- get rivalDepth(){return .17+.44*this.rivalDriveProgress}
+ get rivalDepth(){return clamp(.17+.44*this.rivalDriveProgress+(this.dynamicTeam?this.rivalDepthOffset:0),.12,.87)}
  get canCross(){return this.liveCourt&&this.phase==='drive'&&this.crossTime<=0}
  get hasRoom(){return this.roomActive}
  // Tilt is a deliberate *aim* control, not a measured throw direction.
@@ -372,24 +372,42 @@ class Match{
  lockTiming(meter){if(!this.timedAim||this.phase!=='shoot'||this.aimLock||!meter?.locked||!Number.isFinite(meter.locked.offset))return false;this.aimLock={...meter.locked};return true}
  get defenseProgress(){return clamp(this.hold/this.defenseHold,0,1)}
  get inDefenseLane(){return Math.abs(this.target-this.lane)<=this.defenseTolerance}
- reset(){this.perfectStreak=0;this.possession=0;this.score=0;this.opponent=0;this.stops=0;this.dribbles=0;this.lane=0;this.hold=0;this.elapsed=0;this.phase='drive';this.result='';this.shotAim=0;this.aimLock=null;this.shotResult=null;this.target=(this.junior?JUNIOR_LANES:LANES)[0];this.crossovers=0;this.blocks=0;this.passes=0;this.steals=0;this.activePlayer=0;this.passFlight=null;this.passCooldown=0;this.teamLanes=[0,-.72,.72];this.teamClock=0;this.initCourt()}
- initCourt(){this.hand=1;this.crossTime=0;this.defenderLane=this.possession===0?.66:this.target;this.shotPressure=0;this.attackLane=0;this.attackClock=0;this.attackGoal=0;this.attackSwitch=0;this.rivalCarrier=this.possession%3;this.rivalPass=null;this.rivalPassed=false;this.rivalStage='drive';this.contestTimer=0;this.roomActive=false;this.roomForward=0;this.roomLane=0}
+ reset(){this.perfectStreak=0;this.possession=0;this.score=0;this.opponent=0;this.stops=0;this.dribbles=0;this.lane=0;this.hold=0;this.elapsed=0;this.phase='drive';this.result='';this.shotAim=0;this.aimLock=null;this.shotResult=null;this.target=(this.junior?JUNIOR_LANES:LANES)[0];this.crossovers=0;this.blocks=0;this.passes=0;this.steals=0;this.activePlayer=0;this.passFlight=null;this.passCooldown=0;this.teamLanes=[0,-.72,.72];this.teamClock=0;this.assists=0;this.giveAndGos=0;this.openLooks=0;this.fastBreak=false;this.initCourt()}
+ initCourt(){this.hand=1;this.crossTime=0;this.defenderLane=this.possession===0?.66:this.target;this.shotPressure=0;this.attackLane=0;this.attackClock=0;this.attackGoal=0;this.attackSwitch=0;this.rivalCarrier=this.possession%3;this.rivalPass=null;this.rivalPassed=false;this.rivalStage='drive';this.contestTimer=0;this.roomActive=false;this.roomForward=0;this.roomLane=0;this.depthOffset=0;this.rivalDepthOffset=0;this.defenseWings=[0,1,2].filter(id=>id!==this.rivalCarrier);this.teamDepths=[this.driveStart,this.driveStart-.07,this.driveStart-.12];this.markLanes=[0,-.52,.52];this.markDepths=this.teamDepths.map(v=>v-.11);this.possessionPasses=0;this.lastPass=null;this.openCatch=false;this.giveAndGo=false;this.teamClock=0}
  steer(v){if(Number.isFinite(v)&&(this.motionPlay?['drive','defend']:['drive','shoot','defend']).includes(this.phase))this.lane=clamp(v,-1,1)}
  // Optional room provider can supply validated normalized positions. It
  // never scores or generates a dribble/shot. The caller owns calibration.
  // Three distinct players per side. The controlled player is the actual
  // ball carrier; AI teammates space to the two open lanes and their marks
  // shade them. In defense the rival ball carrier changes by possession.
- get rivalPlayer(){return this.rivalCarrier??this.possession%3}
- get rivalWingIds(){return [0,1,2].filter(id=>id!==this.rivalPlayer)}
- rivalWingLane(id){if(this.rivalPass?.to===id)return this.rivalPass.toLane;const i=this.rivalWingIds.indexOf(id),lane=this.teamLanes[this.teamWingIds[i]];return this.attacking?this.markLane(this.teamWingIds[i]):clamp(lane*.80+(i===0?-.06:.06),-.97,.97)}
+ get rivalPlayer(){return this.dynamicTeam&&this.attacking?(this.activePlayer+this.possession)%3:this.rivalCarrier??this.possession%3}
+ get rivalWingIds(){if(this.dynamicTeam)return this.attacking?this.teamWingIds.map(id=>(id+this.possession)%3):this.defenseWings;return [0,1,2].filter(id=>id!==this.rivalPlayer)}
+ rivalWingLane(id){if(this.rivalPass?.to===id)return this.rivalPass.toLane;if(this.dynamicTeam)return this.markLanes[this.teamWingIds[this.rivalWingIds.indexOf(id)]];const i=this.rivalWingIds.indexOf(id),lane=this.teamLanes[this.teamWingIds[i]];return this.attacking?this.markLane(this.teamWingIds[i]):clamp(lane*.80+(i===0?-.06:.06),-.97,.97)}
  get attacking(){return ['drive','shoot','pass','basket','miss'].includes(this.phase)}
  get canPass(){return this.teamPlay&&this.attacking&&['drive','shoot'].includes(this.phase)&&this.passCooldown<=0}
  get teamWingIds(){return [0,1,2].filter(id=>id!==this.activePlayer)}
  wingLane(id){return this.teamLanes[id]}
- markLane(id){const i=this.teamWingIds.indexOf(id),lane=this.teamLanes[id],gap=.25+.18*Math.sin(this.teamClock*1.8+id*2.1),mark=clamp(lane+(i===0?gap:-gap),-.97,.97);if(Math.abs(mark-this.defenderLane)>=.26)return mark;const spots=[clamp(this.defenderLane-.32,-.97,.97),clamp(this.defenderLane+.32,-.97,.97)].filter(v=>Math.abs(v-this.defenderLane)>=.25);return spots.sort((a,b)=>Math.abs(a-lane)-Math.abs(b-lane))[0]??mark}
+ get baseDepth(){return this.driveStart+(this.driveEnd-this.driveStart)*this.driveFraction}
+ get playerDepth(){return clamp(this.baseDepth+(this.roomActive?0:this.depthOffset),.17,.91)}
+ wingDepth(id){return this.teamDepths[id]}
+ markDepth(id){return this.markDepths[id]}
+ // The colors belong to the two eligible receivers, never to their world
+ // position. A crossing cut cannot silently swap the requested teammate.
+ get passOptions(){return this.teamWingIds.map((id,i)=>{
+  const lane=this.wingLane(id),depth=this.wingDepth(id),space=Math.hypot(lane-this.markLane(id),(depth-this.markDepth(id))*2.2),
+   separation=Math.hypot(lane-this.lane,(depth-this.playerDepth)*2.2),
+   ballSpace=Math.hypot(lane-this.defenderLane,(depth-this.playerDepth+.11)*2.2),
+   quality=clamp(Math.min(space,ballSpace)*2.4,0,1);
+  return {id,color:i===0?'red':'blue',lane,depth,open:quality>=.62,quality,available:separation>=.19}
+ })}
+ get openReceiver(){return this.dynamicTeam?this.passOptions.filter(p=>p.available&&p.open).sort((a,b)=>b.quality-a.quality)[0]??null:null}
+ get screenHelp(){return this.dynamicTeam&&this.teamWingIds.some(id=>Math.abs(this.wingLane(id)-this.defenderLane)<.24&&Math.abs(this.wingDepth(id)-(this.playerDepth-.11))<.12&&Math.abs(this.wingLane(id)-this.lane)>=.18)}
+ get shotPressureAtPlayer(){return this.openCatch?Math.min(.24,clamp(1-Math.abs(this.defenderLane-this.lane)/.42,0,1)):clamp(1-Math.abs(this.defenderLane-this.lane)/.42,0,1)}
+
+ markLane(id){if(this.dynamicTeam)return this.markLanes[id];const i=this.teamWingIds.indexOf(id),lane=this.teamLanes[id],gap=.25+.18*Math.sin(this.teamClock*1.8+id*2.1),mark=clamp(lane+(i===0?gap:-gap),-.97,.97);if(Math.abs(mark-this.defenderLane)>=.26)return mark;const spots=[clamp(this.defenderLane-.32,-.97,.97),clamp(this.defenderLane+.32,-.97,.97)].filter(v=>Math.abs(v-this.defenderLane)>=.25);return spots.sort((a,b)=>Math.abs(a-lane)-Math.abs(b-lane))[0]??mark}
  get passTarget(){
   if(!this.teamPlay)return null;
+  if(this.dynamicTeam)return this.passOptions.filter(p=>p.available).sort((a,b)=>b.quality-a.quality||a.id-b.id)[0]?.id??null;
   const wings=this.teamWingIds;
   // Pick the teammate farther from the ball defender, then alternate.
   return wings.sort((a,b)=>(Math.abs(this.teamLanes[b]-this.defenderLane)+Math.abs(this.teamLanes[b]-this.markLane(b)))-(Math.abs(this.teamLanes[a]-this.defenderLane)+Math.abs(this.teamLanes[a]-this.markLane(a)))||a-b)[0]
@@ -397,28 +415,71 @@ class Match{
  teamTick(dt){
   if(!this.teamPlay)return;
   this.passCooldown=Math.max(0,this.passCooldown-dt);
-  if(this.phase==='pass'||this.phase==='shoot'&&this.timedAim&&!this.aimLock)return;
+  if(this.phase==='pass'||this.dynamicTeam&&this.rivalPass)return;
+  if(this.dynamicTeam){this.dynamicTeamTick(dt);return}
+  if(this.phase==='shoot'&&this.timedAim&&!this.aimLock)return;
   this.teamClock+=dt;
   this.teamLanes[this.activePlayer]=this.lane;
   const wings=this.teamWingIds,spots=this.lane<-.30?[.08,.84]:this.lane>.30?[-.84,-.08]:[-.78,.78];
   for(let i=0;i<2;i++){const id=wings[i],goal=spots[i];this.teamLanes[id]+=clamp(goal-this.teamLanes[id],-dt*.70,dt*.70)}
  }
- pass(){
+ dynamicTeamTick(dt){
+  if(!['drive','shoot','defend'].includes(this.phase))return;
+  this.teamClock+=dt;if(this.phase==='drive'&&this.openCatch&&Math.abs(this.defenderLane-this.lane)<.20&&this.crossTime<=0)this.openCatch=false;const defense=this.phase==='defend',wings=this.teamWingIds,depth=this.playerDepth;
+  this.teamLanes[this.activePlayer]=this.lane;this.teamDepths[this.activePlayer]=depth;
+  const approach=(a,b,speed)=>a+clamp(b-a,-speed*dt,speed*dt);
+  for(let i=0;i<2;i++){
+   const id=wings[i],side=i===0?-1:1,cycle=(this.teamClock+i*2.25)%5.4,
+    cut=cycle<1.65,screen=cycle>=3.6&&cycle<4.55;
+   // Alternate basket cuts, wide outlets and a short screen. Both players
+   // run independent routes; marks chase their actual positions with lag.
+   const laneGoal=defense?clamp(this.markLanes[id]+side*.05,-.88,.88):cut?side*.34:screen?clamp(this.lane+side*.30,-.85,.85):side*.82;
+   const depthGoal=defense?clamp(this.markDepths[id]+.10,.20,.86):clamp(depth+(cut?-.23:screen?-.09:.055),.18,.90);
+   if(defense){
+    const attackLane=clamp(side*(.62+.23*Math.sin(this.teamClock*1.25+i))+(this.attackLane*.16),-.91,.91),
+     attackDepth=clamp(this.rivalDepth+(cut?.19:-.075),.15,.87);
+    this.markLanes[id]=approach(this.markLanes[id],attackLane,.64);this.markDepths[id]=approach(this.markDepths[id],attackDepth,.31);
+   }
+   this.teamLanes[id]=approach(this.teamLanes[id],laneGoal,defense?.62:.83);
+   this.teamDepths[id]=approach(this.teamDepths[id],depthGoal,defense?.29:.43);
+   if(!defense){
+    const help=screen?this.lane*.20:0;
+    this.markLanes[id]=approach(this.markLanes[id],clamp(this.teamLanes[id]*.83+help,-.94,.94),.46);
+    this.markDepths[id]=approach(this.markDepths[id],clamp(this.teamDepths[id]-.075,.12,.86),.23);
+   }
+  }
+ }
+ pass(requested){
   if(!this.canPass)return false;
-  const to=this.passTarget,from=this.activePlayer,fromLane=this.lane,toLane=this.teamLanes[to];
-  if(Math.abs(toLane-fromLane)<.16)return false;
-  this.passFlight={from,to,fromLane,toLane,time:0,duration:.38,phase:this.phase};
+  const to=requested??this.passTarget,from=this.activePlayer,fromLane=this.lane,toLane=this.teamLanes[to];
+  if(!this.teamWingIds.includes(to))return false;
+  const option=this.dynamicTeam?this.passOptions.find(p=>p.id===to):null;
+  if(option?!option.available:Math.abs(toLane-fromLane)<.16)return false;
+  this.passFlight={from,to,fromLane,toLane,fromDepth:this.playerDepth,toDepth:option?.depth,open:!!option?.open,time:0,duration:.38,phase:this.phase};
   this.phase='pass';this.passCooldown=1.0;return true
  }
  completePass(){
   const p=this.passFlight;if(!p)return;
-  this.activePlayer=p.to;this.lane=p.toLane;this.teamLanes[p.from]=p.fromLane;this.teamLanes[p.to]=p.toLane;this.passes++;
+  this.activePlayer=p.to;this.lane=this.dynamicTeam&&this.roomActive?this.roomLane:p.toLane;
+  if(this.dynamicTeam){
+   this.teamDepths[p.from]=p.fromDepth;this.teamDepths[p.to]=p.toDepth;
+   this.depthOffset=this.roomActive?0:p.toDepth-this.baseDepth;
+   this.possessionPasses++;this.openCatch=p.open;
+   // Switch the primary marker with the recipient's marker. Defensive
+   // position follows the actual jersey rather than teleporting with control.
+   const previousDefender=this.defenderLane;this.defenderLane=this.markLanes[p.to];this.markLanes[p.from]=previousDefender;
+   this.markDepths[p.from]=clamp(p.fromDepth-.11,.12,.86);
+   if(p.open)this.openLooks++;
+   if(this.lastPass?.from===p.to&&this.lastPass.to===p.from)this.giveAndGo=true;
+   this.lastPass=p;
+  }this.teamLanes[p.from]=p.fromLane;this.teamLanes[p.to]=p.toLane;this.passes++;
   this.phase=p.phase;this.passFlight=null;this.hand=1;this.crossTime=.58;
-  if(this.phase==='shoot'){this.aimLock=null;this.target=this.lane;this.shotPressure=clamp(1-Math.abs(this.defenderLane-this.lane)/.42,0,1);this.shotAim=this.aimTarget}
+  if(this.dynamicTeam&&this.phase==='drive'&&this.possession>0&&this.dribbles>0&&!this.roomActive&&p.open&&this.playerDepth<=.34)this.finishDrive();
+  if(this.phase==='shoot'){this.aimLock=null;this.target=this.lane;this.shotPressure=this.dynamicTeam?this.shotPressureAtPlayer:clamp(1-Math.abs(this.defenderLane-this.lane)/.42,0,1);this.shotAim=this.aimTarget}
  }
  roomPose(lane,forward){
   if(!this.liveCourt||!['drive','defend'].includes(this.phase)||!Number.isFinite(lane)||!Number.isFinite(forward)||Math.abs(lane)>1||forward<0||forward>1)return false;
-  this.roomActive=true;this.roomLane=lane;this.roomForward=forward;this.steer(lane);
+  this.roomActive=true;this.roomLane=lane;this.roomForward=forward;this.steer(lane);if(this.dynamicTeam)this.depthOffset=0;
   if(this.phase==='drive'&&this.dribbles>=this.driveGoal&&forward>=.9)this.finishDrive();
   return true
  }
@@ -435,10 +496,15 @@ class Match{
   if(this.guardWindow&&this.inDefenseLane){this.stop('block');return true}
   return true
  }
- stop(kind='stop'){if(this.teamPlay&&kind==='stop'&&this.rivalStage==='drive'){kind='steal';this.steals++}this.stops++;if(kind==='block')this.blocks++;this.result=kind;this.phase='stop'}
+ trySteal(dir){
+  if(!this.dynamicTeam||this.phase!=='defend'||this.retreating||this.rivalStage!=='drive'||this.rivalPass||![-1,1].includes(dir)||Math.abs(this.attackLane-this.lane)>.24)return false;
+  if(Math.abs(this.attackLane-this.lane)>.04&&Math.sign(this.attackLane-this.lane)!==dir)return false;
+  this.stop('steal');return true
+ }
+ stop(kind='stop'){if(this.teamPlay&&kind==='stop'&&this.rivalStage==='drive'){kind='steal'}if(kind==='steal')this.steals++;this.stops++;if(kind==='block')this.blocks++;this.result=kind;this.phase='stop'}
  finishDrive(){
   this.phase='shoot';this.hold=0;this.aimLock=null;
-  if(this.liveCourt){this.shotPressure=this.possession===0?0:clamp(1-Math.abs(this.defenderLane-this.lane)/.42,0,1);this.target=this.lane}
+  if(this.liveCourt){this.shotPressure=this.possession===0?0:this.dynamicTeam?this.shotPressureAtPlayer:clamp(1-Math.abs(this.defenderLane-this.lane)/.42,0,1);this.target=this.lane}
   else if(this.motionPlay)this.lane=this.target;
  }
  dribble(){
@@ -467,15 +533,15 @@ class Match{
    kind=make?'swish':!spinOK?grade:Math.abs(aimOffset)<=.54?'rim-out':'wide';
   this.perfectStreak=perfect?this.perfectStreak+1:0;
   this.shotResult={offset,aimOffset,depth,turns,make,perfect,perfectStreak:this.perfectStreak,kind,aimQuality:this.aimLock?.quality||null,points:this.shotPoints,contact:!make&&(kind==='rim-out'||kind==='long')};
-  if(make)this.score+=this.shotResult.points;this.phase=make?'basket':'miss';return true
+  if(make){this.score+=this.shotResult.points;if(this.dynamicTeam&&this.possessionPasses){this.assists++;if(this.giveAndGo)this.giveAndGos++;this.shotResult.assisted=true;this.shotResult.giveAndGo=this.giveAndGo}}this.phase=make?'basket':'miss';return true
  }
  next(){
   if(this.phase==='basket'||this.phase==='miss'){
-   this.phase='defend';this.target=(this.junior?JUNIOR_OPP:OPP)[this.possession%3];this.elapsed=0;this.hold=0;this.attackClock=0;this.attackLane=this.target;this.attackGoal=this.target;this.attackSwitch=0;this.rivalCarrier=this.possession%3;this.rivalPass=null;this.rivalPassed=false;this.rivalStage='drive';this.contestTimer=0;this.roomActive=false;return true
+   this.phase='defend';this.target=(this.junior?JUNIOR_OPP:OPP)[this.possession%3];this.elapsed=0;this.hold=0;this.attackClock=0;this.attackLane=this.target;this.attackGoal=this.target;this.attackSwitch=0;this.rivalCarrier=this.possession%3;this.defenseWings=[0,1,2].filter(id=>id!==this.rivalCarrier);this.rivalDepthOffset=0;this.rivalPass=null;this.rivalPassed=false;this.rivalStage='drive';this.contestTimer=0;this.roomActive=false;return true
   }
   if(this.phase==='stop'||this.phase==='opponent'){
    this.possession++;if(this.possession>=this.totalRounds){this.phase='finish';return true}
-   this.dribbles=0;this.shotAim=0;this.shotResult=null;this.phase='drive';this.target=(this.junior?JUNIOR_LANES:LANES)[this.possession%3];this.hold=0;this.elapsed=0;this.initCourt();return true
+   this.fastBreak=this.dynamicTeam&&this.result==='steal';this.dribbles=0;this.shotAim=0;this.shotResult=null;this.phase='drive';this.target=(this.junior?JUNIOR_LANES:LANES)[this.possession%3];this.hold=0;this.elapsed=0;this.initCourt();if(this.fastBreak)this.depthOffset=-.055;return true
   }
   return false
  }
@@ -487,18 +553,22 @@ class Match{
    if(this.phase==='drive'){
     // Defender follows the ball with a reaction delay; a crossover freezes
     // their chase briefly. Later defenders close space more quickly.
-    if(this.crossTime<=0){const pace=[.28,.70,.98][Math.min(2,this.possession)],goal=clamp(this.lane+(this.possession===0?.64:0),-.94,.94);this.defenderLane+=clamp(goal-this.defenderLane,-pace*dt,pace*dt)}
+    if(this.crossTime<=0){const pace=[.28,.70,.98][Math.min(2,this.possession)]*(this.screenHelp?.48:1),goal=clamp(this.lane+(this.possession===0?.64:0),-.94,.94);this.defenderLane+=clamp(goal-this.defenderLane,-pace*dt,pace*dt)}
     return
    }
   }
   if(this.phase!=='defend')return;
   const before=this.elapsed;this.elapsed+=dt;const activeDt=this.motionPlay?Math.max(0,this.elapsed-Math.max(.95,before)):dt;if(!activeDt)return;
   if(!this.liveCourt){this.hold=this.inDefenseLane?this.hold+activeDt:Math.max(0,this.hold-activeDt*2);if(this.hold>=this.defenseHold){this.stop()}else if(this.elapsed>=this.defenseLimit){this.opponent+=2;this.phase='opponent'}return}
-  this.attackClock+=activeDt;
+  this.attackClock+=activeDt;if(this.dynamicTeam&&!this.rivalPass)this.rivalDepthOffset+=clamp(-this.rivalDepthOffset,-activeDt*.10,activeDt*.10);
   if(this.teamPlay&&this.rivalPass){
    this.rivalPass.time+=activeDt;this.hold=0;this.target=this.rivalPass.toLane;
    if(this.rivalPass.time>=this.rivalPass.duration){
-    const p=this.rivalPass;this.rivalCarrier=p.to;this.attackLane=p.toLane;this.attackGoal=p.toLane;this.attackSwitch=this.attackClock+.55;this.rivalPass=null
+    const p=this.rivalPass;if(this.dynamicTeam){
+     const slot=this.defenseWings.indexOf(p.to),mark=this.teamWingIds[slot];
+     this.defenseWings[slot]=p.from;this.markLanes[mark]=this.attackLane;this.markDepths[mark]=this.rivalDepth;
+     this.rivalDepthOffset=p.toDepth-(.17+.44*this.rivalDriveProgress);
+    }this.rivalCarrier=p.to;this.attackLane=p.toLane;this.attackGoal=p.toLane;this.attackSwitch=this.attackClock+.55;this.rivalPass=null
    }
    return
   }
@@ -506,7 +576,7 @@ class Match{
    if(this.teamPlay&&this.possession>0&&!this.rivalPassed&&this.attackClock>1.35&&this.attackClock<this.attackDuration-.65){
     this.rivalPassed=true;
     const id=this.rivalWingIds.filter(id=>Math.abs(this.rivalWingLane(id)-this.attackLane)>.25).sort((a,b)=>Math.abs(this.rivalWingLane(b)-this.lane)-Math.abs(this.rivalWingLane(a)-this.lane))[0],toLane=id===undefined?this.attackLane:this.rivalWingLane(id);
-    if(id!==undefined){this.rivalPass={from:this.rivalPlayer,to:id,toLane,time:0,duration:.32};this.target=toLane;this.hold=0;return}
+    if(id!==undefined){this.rivalPass={from:this.rivalPlayer,to:id,toLane,toDepth:this.dynamicTeam?this.markDepths[this.teamWingIds[this.rivalWingIds.indexOf(id)]]:undefined,time:0,duration:.32};this.target=toLane;this.hold=0;return}
    }
    // First possession teaches tracking without a deadline. Later the rival
    // feints away from a well-positioned player and takes a real visible shot.
