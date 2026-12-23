@@ -24,7 +24,7 @@
   if(x.confirmTwice===true||x.el?.dataset?.bzConfirm==='twice')return true;
   const name=clean(x.label);
   if(/^(restart|reset|clear (?:all|records?|history|saved|calibration)|delete|forget|disconnect|start over|end (?:game|round|race|match|session)|quit|replace)\b/i.test(name))return true;
-  if(kind==='pause'&&/^(arcade|back to arcade|game setup|choose (?:another )?(?:track|alley|court)|new (?:game|round|race|match))\b/i.test(name))return true;
+  if(kind==='pause'&&/^(home|arcade|back to arcade|game setup|choose (?:another )?(?:track|alley|court)|new (?:game|round|race|match))\b/i.test(name))return true;
   if(kind==='results'||x.el?.id==='bzPlay')return false;
   return /^(start (?:game|round|race|match|new round)|play|let[’']s play|quick play|new race)$/i.test(name);
  }
@@ -56,7 +56,7 @@
    const take=predicate=>{const i=rest.findIndex(predicate);return i<0?null:rest.splice(i,1)[0]};
    const setup=x=>/^(game setup|choose (?:track|alley|another court)|change questions)/i.test(x.label)||/finishlobby$/i.test(x.id);
    const next=x=>/^(next|play bonus|continue|play back 9|practice next|tap green)/i.test(x.label);
-   const back=x=>/arcade|^back/i.test(x.label);
+   const back=x=>/^(home|arcade|back)/i.test(x.label);
    const paged=rest.length>3;
    while(rest.length){
     const slots={red:take(setup)||take(back),blue:take(replay),green:null};
