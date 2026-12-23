@@ -100,6 +100,15 @@ assert.notEqual(restoring.title, rememberedIdle.title);
 assert.equal(state({ phase: 'ready', remembered: true, restoring: true }).restoring, false);
 
 // A visible connection sequence tracks actual native phases, not fake time.
+// Remembered startup stays on the same screen through passive polling and
+// permission recovery, and the recovery hint appears at five seconds.
+const starting=state({remembered:true,restoring:true});
+assert.equal(ux.startupMoment(starting,'',4999).detail,'Keep your ball close.');
+assert.match(ux.startupMoment(starting,'',5000).detail,/wake it up/);
+assert.equal(ux.startupMoment(listening,'Listening for your saved ball nearby',12000).kind,'search');
+assert.equal(ux.startupMoment(browserLimited,'browser cannot restore Bluetooth permission after refresh',5000).action,'Connect ball');
+assert.equal(ux.startupMoment(aligning,'',5000),null);
+assert.equal(ux.startupMoment(connectedBall,'',5000),null);
 assert.equal(ux.momentFor(state({remembered:true,restoring:true})).title,'Finding your Ball2');
 assert.equal(ux.momentFor(state({phase:'reconnecting',remembered:true})).title,'Connecting your ball');
 assert.equal(ux.momentFor(state({phase:'connecting'}),'Waiting for precision stream…').title,'Ball found');
