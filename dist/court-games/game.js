@@ -44,8 +44,8 @@ function keyHTML(ball,game=false){if(!game)return ball?'<span><i class="cg-red">
  if(mode==='arcade')return ball?'<span>Toss · 1 spin any direction · Catch gently · Repeat</span><span>Tap blue twice · Pause</span>':'Space · Shoot · Esc to pause';
  if(!ball){const p=match?.phase;return (p==='drive'?'<span>Space · Dribble</span>':p==='shoot'?'<span>Space · Shoot</span>':p==='defend'?'<span>← → Defend</span>':'<span>Watch the play</span>')+'<span>Esc · Pause</span>'}
  const phase=match?.phase;
- const move=match?.hasRoom?'<span>Follow the rival in your marked area</span><span>Raise Ball2 to contest</span>':'<span>Tip or slide Ball2 left/right</span><span>Raise Ball2 to contest</span>';
- return (phase==='pass'?'<span>Watch your teammate · Get ready</span>':phase==='drive'?(match?.hasRoom?'<span>Move through your marked area · Dribble gently</span><span>Push forward in hands · Pass</span>':'<span>Down and up · Dribble</span><span>Move Ball2 sideways · Crossover</span><span>Push forward in hands · Pass</span>'):phase==='shoot'?(match?.aimLock?'<span>Toss · 3 spins any direction</span><span>Catch gently</span><span>Push forward in hands · Pass</span>':'<span>Tap blue in green to lock aim</span><span>Then toss · 3 spins any direction</span><span>Catch gently</span><span>Push forward in hands · Pass</span>'):phase==='defend'?move:['basket','miss'].includes(phase)?'<span>Next: defend</span>':'<span>Next: dribble</span>')+(phase==='shoot'&&!match?.aimLock?'':'<span>Tap blue twice · Pause</span>')}
+ const move=match?.hasRoom?'<span>Follow the rival in your marked area</span><span>Raise Ball2 to contest</span>':'<span>Grip · Red left / blue right</span><span>Tip toward the rival · Raise to contest</span>';
+ return (phase==='pass'?'<span>Watch your teammate · Get ready</span>':phase==='drive'?(match?.hasRoom?'<span>Move through your marked area · Dribble gently</span><span>Push forward in hands · Pass</span>':'<span>Grip · Red left / blue right</span><span>Down then up · Dribble</span><span>Slide sideways · Crossover</span><span>Push forward in hands · Pass</span>'):phase==='shoot'?(match?.aimLock?'<span>Toss · 3 spins any direction</span><span>Catch gently</span><span>Push forward in hands · Pass</span>':'<span>Blue facing up · Tap blue when meter is green</span><span>Then toss · 3 spins any direction</span><span>Catch gently</span><span>Push forward in hands · Pass</span>'):phase==='defend'?move:['basket','miss'].includes(phase)?'<span>Next: defend</span>':'<span>Next: dribble</span>')+(phase==='shoot'&&!match?.aimLock?'':'<span>Tap blue twice · Pause</span>')}
 function syncFullKey(){if(mode!=='full'||!active())return;const k=keyHTML(physical,true);if(k!==lastFullKey){$('cgKey').innerHTML=k;lastFullKey=k}}
 function buttons(){return [...(overlay.hidden?root:overlay).querySelectorAll('[data-cg-choice]')].filter(b=>!b.disabled&&!b.hidden&&!b.closest('[hidden]')&&b.getClientRects().length)}
 function select(n,scroll=false){const list=buttons();focus=M.clamp(n,0,Math.max(0,list.length-1));list.forEach((b,i)=>{b.classList.toggle('cg-selected',i===focus);b.setAttribute('aria-current',i===focus?'true':'false')});if(scroll&&list[focus])list[focus].focus({preventScroll:true})}
@@ -63,13 +63,13 @@ function hub(){window.BallZVoice?.stop('court-games');state='hub';physical=false
  const b=option('cgFull','Full Court','3v3 basketball',()=>{if(ready){mode='full';start(true,false)}else setup('full')},false,cards);b.className='cg-card cg-full';courtCardArt(b,window.BallZFullCourtCamera);if(ready)b.dataset.bzConfirm='twice';
  const a=option('cgArcade','Arcade Basketball','30-second shootout',()=>setup('arcade'),false,cards);a.className='cg-card cg-school';courtCardArt(a,window.BallZArcadeCourt);
  layout();prefer('cgFull')}
-function setup(m){window.BallZVoice?.stop('court-games');mode=m;state='setup';physical=false;air=false;const dev=window.BallZDevDemo!==false;const title=ready?'Get ready':dev?'Try a demo':'Connect your ball';lobby.innerHTML='<h1>'+title+'</h1><p>'+(m==='arcade'?(ready||!dev?'Clear some space. Toss gently, spin once and catch your ball.':'Press Space to shoot.')+' 30 seconds from the first shot.':(ready||!dev?'Dribble · Pass · Shoot · Defend':'Space to dribble and shoot · Arrow keys to defend'))+'</p><div class="cg-options" id="cgOptions"></div>';const opts=$('cgOptions');
+function setup(m){window.BallZVoice?.stop('court-games');mode=m;state='setup';physical=false;air=false;const dev=window.BallZDevDemo!==false;const title=ready?'Get ready':dev?'Try a demo':'Connect your ball';lobby.innerHTML='<h1>'+title+'</h1><p>'+(m==='arcade'?(ready||!dev?'Clear some space. Toss gently, spin once and catch your ball.':'Press Space to shoot.')+' 30 seconds from the first shot.':(ready||!dev?'Hold Ball2 in your hands, red on your left and blue on your right. Dribble down and up to move toward the hoop.':'Space to dribble and shoot · Arrow keys to defend'))+'</p><div class="cg-options" id="cgOptions"></div>';const opts=$('cgOptions');
  if(ready)option('cgBall','Play',m==='arcade'?'':'Your team is ready',()=>start(true,false),true,opts);
  else if(dev)option('cgDemoStart','Play demo','No ball needed',()=>start(false,false),true,opts);
  else if(navigator.bluetooth)option('cgConnectStart','Connect your ball','',()=>$('connect')?.click(),true,opts);
  else {const p=document.createElement('p');p.textContent='Open BallZ in desktop Chrome to connect your ball.';opts.append(p);}
  layout();prefer(ready?'cgBall':dev?'cgDemoStart':'cgConnectStart')}
-function start(useBall,useAir){if(useBall&&!ready||!useBall&&window.BallZDevDemo===false){setup(mode);return}window.BallZVoice?.stop('court-games');physical=useBall;air=false;state='play';score=0;baskets=0;virtualShot=null;flight=0;feedback=0;demoTurns=0;match=mode==='full'?new M.Match({junior:true,motionPlay:true,skillShots:useBall,liveCourt:true,teamPlay:true,timedAim:useBall,dribblesPerDrive:3}):null;arcade=mode==='arcade'?new M.ArcadeRound():null;arcadeTick=-1;turns=null;dribble=new M.Dribble({rhythm:mode==='full'&&useBall});shotGate=new M.SpinShot(mode==='arcade'?{minTurns:.12}:undefined);liveLift=new M.LiveLift();sweep=new M.SideSweep();raise=new M.GuardRaise();passPush=new M.PassPush();aimMeter=null;aimTap=new M.BlueAimTap(typeof ImpactDetector==='function'?ImpactDetector:null);roomEnabled=true;lastRoomFrame=0;lastRivalBeat=-1;lastPhase='';lastWords='';lastProgress=-1;drawDribbles=0;dribblePulse=0;retryPulse=0;celebrated=false;lastFullKey='';fullScene?.reset();resetMotion();layout();update();tone('confirm')}
+function start(useBall,useAir){if(useBall&&!ready||!useBall&&window.BallZDevDemo===false){setup(mode);return}window.BallZVoice?.stop('court-games');physical=useBall;air=false;state='play';score=0;baskets=0;virtualShot=null;flight=0;feedback=0;demoTurns=0;match=mode==='full'?new M.Match({junior:true,motionPlay:true,skillShots:useBall,liveCourt:true,teamPlay:true,timedAim:useBall,dribblesPerDrive:3}):null;arcade=mode==='arcade'?new M.ArcadeRound():null;arcadeTick=-1;turns=null;dribble=new M.Dribble({rhythm:mode==='full'&&useBall,directional:mode==='full'&&useBall});shotGate=new M.SpinShot(mode==='arcade'?{minTurns:.12}:undefined);liveLift=new M.LiveLift();sweep=new M.SideSweep();raise=new M.GuardRaise();passPush=new M.PassPush();aimMeter=null;aimTap=new M.BlueAimTap(typeof ImpactDetector==='function'?ImpactDetector:null);roomEnabled=true;lastRoomFrame=0;lastRivalBeat=-1;lastPhase='';lastWords='';lastProgress=-1;drawDribbles=0;dribblePulse=0;retryPulse=0;celebrated=false;lastFullKey='';fullScene?.reset();resetMotion();layout();update();tone('confirm')}
 function arcadeShot(){if(!active()||!arcade||(!arcade.accepting&&!arcade.pendingRelease)||physical&&(shotGate.phase!=='released'||!arcade.pendingRelease))return false;const ok=arcade.shoot(physical?shotGate.turns:1,0);if(ok){courtSound('release');shotGate.reset(true);wake?.reset();lastWords=''}return ok}
 function progress(n,goal=3,checks=false){const value=Math.round(n*20)/20,key=value+':'+goal+':'+checks;if(key===lastProgress)return;lastProgress=key;[...$('cgProgress').children].forEach((p,i)=>{const done=value>=i+1;p.hidden=i>=goal;p.classList.toggle('on',done);p.textContent=checks?(done?'✓':'•'):String(i+1);p.style.setProperty('--fill',Math.round(M.clamp(value-i,0,1)*100)+'%')})}
 function spinRead(n,goal){text('cgSpinRead',Math.max(0,n).toFixed(2)+' / '+goal+' spins');$('cgSpinRead').hidden=false}
@@ -77,7 +77,7 @@ function showAim(m){
  const aim=$('cgAim'),show=physical&&m.phase==='shoot'&&!m.aimLock;
  aim.hidden=!show;root.dataset.fcAim=String(show);if(!show||!aimMeter)return;
  aim.dataset.ready=String(aimMeter.ready);aim.dataset.position=String(aimMeter.position);aim.style.setProperty('--aim-pos',Math.round(aimMeter.position*10000)/100+'%');aim.style.setProperty('--aim-band',aimMeter.band*200+'%');
- text('cgAimStatus',aimMeter.ready?'Tap blue':'Hold Ball2 steady');
+ text('cgAimStatus',aimMeter.ready?'Tap the blue side in the green zone':'Blue side up · Hold still');
 }
 function fullCue(m){
  if(m.phase==='basket'){
@@ -93,28 +93,28 @@ function fullCue(m){
  if(m.phase==='pass')return ['Pass!','You’ll control the receiver.','wait',true];
  if(m.phase==='opponent')return feedback<.78?['Rivals shoot','Watch the rim.','wait',false]:['Your ball!','Get ready to drive.','wait',false];
  if(m.phase==='stop')return m.possession===(m.teamPlay?2:0)&&feedback>.85?['Switch sides!','Next round.','wait',false]:[m.result==='block'?'Blocked!':m.result==='steal'?'Steal!':'Great stop!','You did it!','success',true];
- if(physical&&settleCue)return ['Hold still','Hold Ball2 comfortably.','hold',false];
+ if(physical&&settleCue)return ['Hold still',m.phase==='shoot'?'Blue side up. Keep the ball still.':'Red on your left, blue on your right.','hold',false];
  if(m.phase==='drive'){
   if(m.hasRoom&&m.dribbles>=m.driveGoal)return ['Move to the spot','Stay in your marked area.','wait',false];
-  if(physical&&m.crossTime>.14)return ['Nice crossover!','Keep dribbling.','dribble',true];
-  if(physical&&m.crowded)return [m.hand===1?'Cross left!':'Cross right!','Slide Ball2 sideways.',m.hand===1?'cross-left':'cross-right',false];
-  return ['Dribble!',physical?'Move the ball down, then up. Push forward to pass.':'Each dribble moves you forward.','dribble',false]
+  if(physical&&m.crossTime>.14)return ['Nice crossover!','Crossover moves sideways only. Move down, then up to advance.','dribble',true];
+  if(physical&&m.crowded)return [m.hand===1?'Cross left!':'Cross right!',(m.hand===1?'Slide left, then stop. Dribble down/up to advance.':'Slide right, then stop. Dribble down/up to advance.'),m.hand===1?'cross-left':'cross-right',false];
+  return ['Dribble!',physical?'Red left, blue right. Move down, then up in your hands. '+m.dribbles+'/'+m.driveGoal+' dribbles.':'Each dribble moves you forward.','dribble',false]
  }
- if(m.phase==='shoot'&&physical&&!m.aimLock)return ['Tap blue in green!','Lock your aim for the '+m.shotPoints+'-point shot.','tap',false];
+ if(m.phase==='shoot'&&physical&&!m.aimLock)return ['Tap blue in green!','Blue side up. Tap blue as the meter enters green.','tap',false];
  if(m.phase==='shoot'&&physical&&shotGate.phase==='flight')return ['Catch gently','Then keep the ball still.','toss',false];
  if(m.phase==='shoot'&&physical&&shotGate.phase==='catch')return ['Hold steady','Checking your shot.','hold',false];
  if(m.phase==='shoot'&&physical&&shotGate.lastAttempt&&['settle','ready'].includes(shotGate.phase)){
-  const reason=shotGate.lastAttempt.reason,tip=reason==='launch'?'Toss upward before releasing.':reason==='short toss'?'Give the ball time to spin.':reason==='catch'||reason==='recovery'?'Catch gently, then hold still.':'Hold still, then toss again.';
+  const reason=shotGate.lastAttempt.reason,tip=reason==='launch'?'Toss gently upward, then catch.':reason==='short toss'?'Aim for 3 spins in a gentle upward toss.':reason==='catch'||reason==='recovery'?'Catch gently, then hold still.':'Hold still, then toss again.';
   return ['Try again!',tip,'toss',false]
  }
- if(m.phase==='shoot'&&physical&&shotGate.phase==='settle')return ['Aim locked!',m.aimLock?.green?'Green! Hold briefly, then toss.':(m.aimLock?.quality==='early'?'Early':'Late')+' · Hold briefly, then toss.','hold',!!m.aimLock?.green];
- if(m.phase==='shoot')return [physical?'Toss + spin!':'Shoot!',physical?(m.aimLock?.green?'Green aim · 3 spins, any direction.':(m.aimLock?.quality==='early'?'Early':'Late')+' aim · 3 spins, any direction.'):'Toss + spin with Ball2.','toss',!physical||m.aimOnTarget];
+ if(m.phase==='shoot'&&physical&&shotGate.phase==='settle')return ['Aim locked!',m.aimLock?.green?'Green! Any grip. Hold briefly, then toss.':(m.aimLock?.quality==='early'?'Early':'Late')+' · Hold briefly, then toss.','hold',!!m.aimLock?.green];
+ if(m.phase==='shoot')return [physical?'Toss + spin!':'Shoot!',physical?(m.aimLock?.green?'Any grip · Toss gently, 3 spins, then catch.':(m.aimLock?.quality==='early'?'Early':'Late')+' aim · Any grip. Toss gently, 3 spins, then catch.'):'Toss + spin with Ball2.','toss',!physical||m.aimOnTarget];
  if(m.rivalPass)return ['Follow the pass!','Move in front of the receiver.','wait',false];
  if(m.retreating)return ['Get back!','Follow the rival.','wait',false];
- if(m.inDefenseLane&&m.guardWindow)return ['Hands up!','Raise Ball2 gently.','raise',true];
- if(m.inDefenseLane)return ['Stay there!','Stay in front of the rival.','hold',true];
+ if(m.inDefenseLane&&m.guardWindow)return ['Hands up!','Keep it in your hands. Lift up, then stop.','raise',true];
+ if(m.inDefenseLane)return ['Stay there!','Keep red left, blue right. Hold your position.','hold',true];
  const right=m.target>m.lane;
- return [physical&&!m.hasRoom?(right?'Tip blue down':'Tip red down'):(right?'Move right':'Move left'),'Match the rival.',right?'right':'left',false];
+ return [physical&&!m.hasRoom?(right?'Tip blue down':'Tip red down'):(right?'Move right':'Move left'),'Red left, blue right. Tilt to follow the rival.',right?'right':'left',false];
 }
 function updateFullScore(m){
  text('fcYou',m.score-(m.phase==='basket'&&feedback<.78?(m.shotResult?.points||2):0));text('fcRival',m.opponent-(m.phase==='opponent'&&feedback<.78?2:0));
@@ -206,7 +206,12 @@ function physicalSample(a,g,dt,q){
  if(['drive','defend'].includes(match.phase)&&Math.abs(neutral)<1.1&&s.mag>.65&&s.mag<1.4&&s.spd<8){const v=s.tilt-neutral,target=Math.sign(v)*M.clamp((Math.abs(v)-.06)/.47,0,1);steer+=(target-steer)*(1-Math.exp(-dt/.09));if(!match.hasRoom)match.steer(lateralBase+steer)}
  if(match.liveCourt&&['drive','defend'].includes(match.phase)){
   const direction=sweep.push(s);
-  if(direction&&(match.phase==='drive'?match.crossover(direction):match.shift(direction))){lateralBase=M.clamp(match.lane-steer,-1,1);courtPending.push('squeak')}
+  if(direction&&(match.phase==='drive'?match.crossover(direction):match.shift(direction))){
+   lateralBase=M.clamp(match.lane-steer,-1,1);courtPending.push('squeak');
+   // One physical gesture, one action. The crossover can move sideways
+   // but may not complete a pending down/up dribble on this same sample.
+   if(match.phase==='drive'){dribble.reset();return}
+  }
   if(match.phase==='defend'&&raise.push(s)&&match.contest())courtPending.push('squeak');
  }
  if(match.phase==='drive'){
@@ -251,7 +256,7 @@ function frame(t){raf=0;if(!visible)return;const realDt=lastFrame?Math.max(0,(t-
    arcadeScene?.draw({round:arcade,gate:shotGate,liveOffset,axis:ballAxis});
    if(arcade.done){update();finish()}
   }else{
-   if(match.phase!==lastPhase){lastPhase=match.phase;feedback=0;celebrated=false}retryPulse=Math.max(0,retryPulse-dt);drawDribbles+=(match.dribbles-drawDribbles)*(1-Math.exp(-dt/.16));dribblePulse=Math.max(0,dribblePulse-dt*2.45);
+   if(match.phase!==lastPhase){lastPhase=match.phase;feedback=0;celebrated=false}retryPulse=Math.max(0,retryPulse-dt);drawDribbles+=(match.dribbles-drawDribbles)*(1-Math.exp(-dt/.23));dribblePulse=Math.max(0,dribblePulse-dt*2.45);
    if(['basket','miss','stop','opponent'].includes(match.phase)){feedback+=dt;const mark=match.phase==='stop'?.04:.78;if(feedback>=mark&&!celebrated){celebrated=true;if(match.phase==='basket'){courtSound(match.shotResult?.perfect?'perfect':'swish',match.shotResult?.perfectStreak)}else if(match.phase==='miss'){if(match.shotResult?.contact||match.shotResult?.kind==='long')courtSound('rim')}else if(match.phase==='stop')courtSound(match.result==='block'?'block':'stop');else tone('move')}if(feedback>=(match.phase==='stop'?(match.possession===0?1.65:1.20):1.65)){match.next();if(match.phase==='drive')drawDribbles=0;lastPhase='';if(match.phase==='finish')finish();else{dribble.reset();shotGate.reset();if(physical){navMode='';setupNav('motion');wake?.reset();sweep?.reset();raise?.reset();passPush?.reset();lastRivalBeat=-1;lateralBase=M.clamp(match.lane-steer,-1,1);if(match.phase==='defend'){neutral=null;quiet=0;steer=0;lateralBase=match.lane;settleCue=true}}}}}
    else if(!physical||neutral!==null){
     const wasPass=match.phase==='pass';match.tick(dt);if(wasPass&&match.phase!=='pass'){steer=0;lateralBase=match.lane;passPush.reset();passPush.cool=.8;dribble.reset();if(match.phase==='shoot')prepareShot();courtPending.push('bounce')}
