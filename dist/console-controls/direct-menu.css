@@ -13,7 +13,7 @@ body[data-bz-direct-menu="court"] #cgOverlayKey,
 body[data-bz-direct-menu="court"] .cg-key,
 body[data-bz-direct-menu="trivia"] #triviaPause .trivia-key{display:none!important}
 
-button[data-bz-direct-confirm=true]::before{content:'TAP ' attr(data-bz-direct-color) ' AGAIN TO CONFIRM';white-space:normal}
+button[data-bz-direct-confirm=true]::before{content:'Tap ' attr(data-bz-direct-color) ' again';white-space:normal}
 
 /* A direct action's whole surface follows its gesture, even when an old
    game-specific selected/primary style would otherwise paint it green. */
@@ -43,7 +43,7 @@ body[data-bz-direct-menu="price-native"] #priceBonusResume[data-bz-direct-color]
  content:"TAP " attr(data-bz-direct-color)!important;width:max-content!important;height:auto!important;border-radius:7px!important;background:var(--bz-action-color)!important;color:var(--bz-action-ink)!important;
 }
 :root body[data-bz-direct-menu] :is(#price,#golf,#racing,#basketball,#bowling,#court-games,#trivia,dialog) button[data-bz-direct-confirm=true][data-bz-direct-color][data-bz-direct-color]::before{
- content:"TAP " attr(data-bz-direct-color) " AGAIN TO CONFIRM"!important;white-space:normal;
+ content:"Tap " attr(data-bz-direct-color) " again"!important;white-space:normal;
 }
 /* Before the resume detector has armed, the explicit blue cue must already
    be blue. No input timing or connection behavior changes. */
@@ -76,10 +76,44 @@ body[data-bz-direct-menu="basketball"] .bb-key{display:none!important}
  outline:2px solid #e2eeff!important;outline-offset:2px;
 }
 
-/* Confirmation on ordinary cursor menus. The focused button itself tells
-   the child exactly what to do; movement or Back removes the pending choice. */
-button[data-bz-menu-confirm]{outline:3px solid #bafb53!important;outline-offset:3px!important}
-button[data-bz-menu-confirm]::after{content:"TAP " attr(data-bz-menu-confirm) " AGAIN TO CONFIRM"!important;display:block!important;position:static!important;float:none!important;transform:none!important;flex-basis:100%;max-width:100%;width:auto!important;height:auto!important;padding:.35em .65em!important;margin:.35em 0 0!important;border-radius:7px!important;background:#bafb53!important;color:#142509!important;font-size:clamp(13px,1.2vw,16px)!important;font-weight:900!important;line-height:1.2!important;white-space:normal!important;text-transform:uppercase!important;pointer-events:none}
+/* Pending selection is a compact cue, never a full-height flex child.
+   Keep the card art and title in place; no gesture timing changes. */
+button[data-bz-menu-confirm]{outline:3px solid var(--bz-confirm-fill,#bafb53)!important;outline-offset:3px!important}
+button[data-bz-menu-confirm="blue"]{--bz-confirm-fill:#397bf0;--bz-confirm-ink:#fff}
+button[data-bz-menu-confirm="red"]{--bz-confirm-fill:#e44754;--bz-confirm-ink:#fff}
+:root body button[data-bz-menu-confirm]::after{
+ content:"Tap " attr(data-bz-menu-confirm) " again"!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;justify-self:center!important;
+ position:relative!important;inset:auto!important;z-index:3!important;float:none!important;transform:none!important;
+ flex:0 0 auto!important;grid-column:1/-1!important;grid-row:auto!important;box-sizing:border-box!important;
+ width:max-content!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ padding:.38em .75em!important;margin:0!important;border:0!important;border-radius:999px!important;
+ background:var(--bz-confirm-fill,#bafb53)!important;color:var(--bz-confirm-ink,#142509)!important;
+ font-size:clamp(13px,1.45vw,20px)!important;font-weight:850!important;line-height:1.15!important;letter-spacing:0!important;
+ text-align:center!important;text-transform:none!important;text-shadow:none!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ box-shadow:0 2px 8px #0005!important;pointer-events:none!important;
+}
+/* Illustrated destinations have room at the top, not beneath their labels.
+   The absolute pill leaves the image card's existing flex/grid layout alone. */
+:root body button:is(.cg-card,.race-course,.bowl-theme-choice,.bz-guide-art-choice)[data-bz-menu-confirm]{position:relative!important}
+:root body button:is(.cg-card,.race-course,.bowl-theme-choice,.bz-guide-art-choice)[data-bz-menu-confirm]::after{
+ position:absolute!important;inset:10px 10px auto auto!important;max-width:calc(100% - 20px)!important;grid-column:auto!important;grid-row:auto!important;
+}
+@media(max-width:480px),(max-height:520px){
+ :root body button:is(.cg-card,.race-course,.bowl-theme-choice,.bz-guide-art-choice)[data-bz-menu-confirm]::after{
+  inset:6px 6px auto auto!important;max-width:calc(100% - 12px)!important;font-size:12px!important;
+ }
+}
+/* The direct-color path uses the same wording and a content-sized cue. */
+:root body[data-bz-direct-menu] button[data-bz-direct-confirm=true][data-bz-direct-color][data-bz-direct-color][data-bz-direct-color]::before{
+ content:"Tap " attr(data-bz-direct-color) " again"!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;max-width:100%!important;
+ width:max-content!important;box-sizing:border-box!important;text-transform:none!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ text-align:center!important;letter-spacing:0!important;line-height:1.15!important;
+}
 
-button[data-bz-menu-confirm="blue"]::after{background:#397bf0!important;color:white!important}
-button[data-bz-menu-confirm="red"]::after{background:#e44754!important;color:white!important}
+/* The compact basketball hub uses a thumbnail + text grid instead of an
+   illustrated card. Give its cue a real row rather than covering the title. */
+@media(max-width:650px),(max-height:520px){
+ :root body #court-games .cg-card[data-bz-menu-confirm]{grid-template-rows:auto auto auto!important}
+ :root body #court-games .cg-card[data-bz-menu-confirm]::after{position:relative!important;inset:auto!important;grid-column:1/-1!important;grid-row:3!important;max-width:100%!important}
+}

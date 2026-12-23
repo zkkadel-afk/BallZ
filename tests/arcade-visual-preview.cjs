@@ -23,13 +23,37 @@ async function main(){
   // when the repo connector cannot materialize Actions artifacts locally.
   for(const [i,chunk] of r.data.match(/.{1,3400}/g).entries())console.log('VISUAL_PREVIEW '+name+' '+i+' '+chunk);
  }
+ // Verify the actual production cascade at the pending-selection state.
+ // Set only visual attributes synchronously, never simulate a gesture or start a game.
+ async function confirmationCue(selector,art=false,direct=false,leave=false){
+  const result=await evalPage(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});if(!b||!b.getClientRects().length)return null;
+   const box=()=>b.getBoundingClientRect(),label=b.querySelector('strong')||b,top=()=>label.getBoundingClientRect().top-box().top;
+   const before=top(),old=b.dataset.bzMenuConfirm,oldDirect=b.dataset.bzDirectConfirm,oldColor=b.dataset.bzDirectColor,oldOwner=document.body.dataset.bzDirectMenu;
+   if(${direct}){b.dataset.bzDirectColor='red';b.dataset.bzDirectConfirm='true';document.body.dataset.bzDirectMenu='court'}else b.dataset.bzMenuConfirm='green';
+   const st=getComputedStyle(b,${direct}?'::before':'::after'),r=box();
+   const info={content:st.content,width:parseFloat(st.width),height:parseFloat(st.height),cardWidth:r.width,cardHeight:r.height,position:st.position,basis:st.flexBasis,delta:Math.abs(top()-before),labelTop:top(),top:parseFloat(st.top)};
+   if(!${leave}){const restore=(el,k,v)=>v===undefined?delete el.dataset[k]:el.dataset[k]=v;restore(b,'bzMenuConfirm',old);restore(b,'bzDirectConfirm',oldDirect);restore(b,'bzDirectColor',oldColor);restore(document.body,'bzDirectMenu',oldOwner)}
+   return info;})()`);
+  console.log('Confirmation cue '+selector+' '+JSON.stringify(result));
+  assert(result&&result.content.includes('again'),'pending instruction visible: '+selector);
+  assert(result.height>0&&result.height<=60&&result.height<result.cardHeight,'compact cue: '+selector);
+  assert(result.width<=result.cardWidth+1,'cue fits: '+selector);
+  assert.equal(result.basis,'auto','never consumes an entire card');
+  if(art){assert.equal(result.position,'absolute');assert(result.delta<1,'art card label does not jump: '+selector);assert(result.top+result.height<=result.labelTop+1,'cue does not overlap title: '+selector)}
+ }
  await cdp('Page.enable');await cdp('Runtime.enable');await size(1600,900);
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1#court-games'});
  const hub="document.getElementById('cgArcade')?.getClientRects().length>0";
  await until(hub,'Basketball mode menu');
  await until("performance.getEntriesByType('resource').some(x=>x.name.includes('shootout-hall.webp')&&x.responseEnd>0)",'real scene artwork downloaded');
  await sleep(300);
- await evalPage("window.BallZCourtGames.setReady(true);document.getElementById('cgArcade').click()");
+ await evalPage("window.BallZCourtGames.setReady(true)");
+ await confirmationCue('#cgArcade',true,false,true);
+ await shot('confirm-court-card',1600,900,.65);
+ await evalPage("delete document.getElementById('cgArcade').dataset.bzMenuConfirm");
+ await size(390,844);await sleep(100);await confirmationCue('#cgArcade');
+ await size(1600,900);await sleep(100);
+ await evalPage("document.getElementById('cgArcade').click()");
  await until("document.getElementById('court-games').dataset.state==='play'&&document.getElementById('cgCoach').dataset.bzCoaching==='toss'",'physical-mode coach and scene');
  await sleep(140);
  const desktop=await evalPage(`(()=>{const b=id=>document.getElementById(id).getBoundingClientRect().toJSON(),c=document.querySelector('#cgCoach .bz-live-motion');return {canvas:b('cgCanvas'),coach:b('cgCoach'),coachCanvas:c?.getBoundingClientRect().toJSON(),coachPosition:getComputedStyle(c).position,score:b('cgScore'),stage:b('court-games'),mode:document.getElementById('court-games').dataset.fcInput,css:!!document.querySelector('link[href*="arcade-shootout.css"]')?.sheet}})()`);
@@ -44,6 +68,7 @@ async function main(){
  await size(1600,900);await sleep(150);
  await evalPage("document.getElementById('cgPause').click()");
  await until("document.querySelectorAll('#cgOverlayActions button').length===3",'three pause actions');
+ await confirmationCue('#cgQuit',false,true);
  assert.deepEqual(await evalPage("[...document.querySelectorAll('#cgOverlayActions button strong')].map(x=>x.textContent)"),['Resume','Restart','Home']);
  await sleep(200);await shot('pause',1600,900,.65);
  await evalPage("document.getElementById('cgQuit').click()");
@@ -80,11 +105,13 @@ async function main(){
  await sleep(250);await shot('settings',1280,720,.65);
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-golf#golf'});
  await until("document.querySelector('#bzGuidedSetup[data-step=course][open] .bz-guide-art')?.complete",'golf course selection');
+ await confirmationCue('#bzGuideChoices .bz-guide-art-choice',true);
  const courses=await evalPage(`(()=>{const d=document.getElementById('bzGuidedSetup'),c=[...d.querySelectorAll('#bzGuideChoices img')];return {count:c.length,art:c.map(x=>[x.naturalWidth,x.getBoundingClientRect().height]),scroll:d.scrollHeight-d.clientHeight}})()`);
  console.log('Golf postcards '+JSON.stringify(courses));assert.equal(courses.count,5);assert(courses.art.every(a=>a[0]>0&&a[1]>70),'each existing world image is visible');
  await shot('golf-postcards',1280,720,.7);
  await evalPage("document.querySelector('#bzGuideChoices button').click()");
  await until("document.querySelector('#bzGuidedSetup[data-step=round] #bzGuideChoices button:nth-child(4)')",'golf round choices');
+ await confirmationCue('#bzGuideChoices button');
  await sleep(180);const round=await evalPage("[...document.querySelectorAll('#bzGuideChoices button')].map(x=>x.getBoundingClientRect().toJSON())");
  console.log('Golf round grid '+JSON.stringify(round));await shot('golf-round-choice',1280,720,.65);assert.equal(round.length,4);assert(Math.abs(round[0].y-round[1].y)<5&&Math.abs(round[2].y-round[3].y)<5&&round[2].y>round[1].y,'balanced 2 x 2 round choices');
  await evalPage("document.querySelector('#bzGuideChoices button:nth-child(4)').click()");
@@ -93,14 +120,17 @@ async function main(){
  await shot('golf-practice',1280,720,.7);
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-bowl#bowling'});
  await until("window.BallZBowlingEntry&&document.querySelector('#bowlChoices button')",'bowling setup');
+ await confirmationCue('#bowlChoices .bowl-theme-choice',true);
  await evalPage("window.BallZBowlingEntry.phase('ready');window.BallZBowlingEntry.openSetup();document.querySelector('#bowlChoices button').click();document.querySelector('#bowlChoices button').click();document.querySelector('#bowlChoices button').click()");
  await until("document.querySelectorAll('#bowlChoices .bz-live-motion').length===4",'four existing delivery styles illustrated');
+ await confirmationCue('#bowlChoices button');
  await shot('bowling-delivery',1280,720,.7);
  await evalPage("window.BallZBowlingEntry.startDemo()");
  await until("document.getElementById('bowlStage').dataset.mode==='aim'&&document.getElementById('bowlCanvas').getClientRects().length",'actual bowling lane');
  await sleep(250);await shot('bowling-lane',1280,720,.65);
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-race#racing'});
  await until("window.BallZRacing&&document.querySelector('#raceChoices button')",'racing track stage');
+ await confirmationCue('#raceChoices .race-course',true);
  await evalPage("window.BallZRacing.setReady(true);window.BallZRacing.openSetup();document.getElementById('raceMoreOptions').click();document.getElementById('raceGarage').click()");
  await until("document.querySelectorAll('#raceChoices .race-paint-card').length>1",'garage showroom');
  assert(await evalPage("document.querySelector('#raceChoices [data-equipped=true]')?.getClientRects().length>0"),'equipped kart shown');
