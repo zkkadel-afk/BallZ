@@ -15,10 +15,9 @@
  // Native Ball Twin uses local -Y red, +Y blue, with a centered green groove.
  function axis(q){const [w,x,y,z]=q;return [2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x)];}
  function blend(a,b,t){if(!a)return b;const sign=a.reduce((s,v,i)=>s+v*b[i],0)<0?-1:1;return normalized(a.map((v,i)=>v*(1-t)+b[i]*sign*t))||b;}
- // A read-only startup camera: native q is already integrated from gyro before
- // calibration. Gravity establishes up ONLY once; heading is an arbitrary
- // view reference. Thereafter keep the full native relative rotation, never
- // fold the horizontal component or derive yaw from acceleration.
+ // Pre-calibration gyro integration has no measured bias yet. This camera
+ // follows real relative turns but does not integrate small gyro drift.
+ // Gravity independently anchors tilt; absolute heading is not observable.
  function multiply(a,b){
   const [w,x,y,z]=a,[v,i,j,k]=b;
   return [w*v-x*i-y*j-z*k,w*i+x*v+y*k-z*j,w*j-x*k+y*v+z*i,w*k+x*j-y*i+z*v];
@@ -27,38 +26,62 @@
   const [w,x,y,z]=q,[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);
   return [a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx];
  }
- function startupReference(q,acceleration){
+ function gravityDirection(acceleration){
   if(!Array.isArray(acceleration)||acceleration.length!==3||!acceleration.every(Number.isFinite))return null;
-  const m=Math.hypot(...acceleration);if(m<8.4||m>11.2)return null;
-  const [x,y,z]=rotateVector(q,acceleration.map(v=>v/m));
-  // Normalize the constructed rotation, including the upside-down case.
+  const m=Math.hypot(...acceleration);return m>=8.4&&m<=11.2?acceleration.map(v=>v/m):null;
+ }
+ function gravityCorrection(q,gravity){
+  const [x,y,z]=rotateVector(q,gravity);
   const len=Math.hypot(1+y,z,x);
-  const up=len>1e-6?[ (1+y)/len,-z/len,0,x/len ]:[0,1,0,0];
+  return len>1e-6?[(1+y)/len,-z/len,0,x/len]:[0,1,0,0];
+ }
+ function startupReference(q,gravity){
+  const up=gravityCorrection(q,gravity);
   const pole=axis(multiply(up,q)),h=Math.hypot(pole[0],pole[2]);
   if(h<.15)return up;
-  // Pick a neutral side-on initial view; the physical player heading is
-  // unknowable, but that does not prevent continuous relative tracking.
+  // Choose a neutral side-on heading at first sight; gravity can't tell
+  // which way the player faces.
   const yaw=Math.atan2(pole[2],pole[0])/2;
   return multiply([Math.cos(yaw),0,Math.sin(yaw),0],up);
  }
+ function conjugate(q){return [q[0],-q[1],-q[2],-q[3]];}
  function createPreviewPose(){
-  let reference=null,pose=null,previousTime=null,count=0;
-  function reset(){reference=pose=null;previousTime=null;count=0;}
-  function sample({quaternion,acceleration,sampleCount=0,lastSampleAt,now=0}={}){
+  // A visual-only gyro noise floor. Slow tilt remains observable through
+  // gravity; very slow yaw and sensor bias cannot be distinguished at startup.
+  const TURN_SPEED=.16,GRAVITY_STILL=.02,GRAVITY_MS=120,TILT_DEADBAND=.025;
+  let pose=null,previous=null,previousTime=null,count=0,gravityAnchor=null,gravitySince=0;
+  function reset(){pose=previous=null;previousTime=null;count=0;gravityAnchor=null;gravitySince=0;}
+  function sample({quaternion,acceleration,gyro,sampleCount=0,lastSampleAt,now=0}={}){
    if(!sampleCount||!Number.isFinite(lastSampleAt)||now-lastSampleAt>1000)return null;
    const q=normalized(quaternion);if(!q)return null;
    if(sampleCount<count)reset();count=sampleCount;
-   if(!reference){reference=startupReference(q,acceleration);if(!reference)return null;}
-   const next=normalized(multiply(reference,q));if(!next)return null;
-   const dt=previousTime===null?16:clamp(now-previousTime,0,50);previousTime=now;
-   // Native quaternion smoothing, with sign continuity (+q and -q are
-   // equivalent) and a tiny visual-only stationary threshold. No input changes.
-   if(!pose)pose=next;
-   else{
-    const sign=pose.reduce((s,v,i)=>s+v*next[i],0)<0?-1:1;
-    if(Math.hypot(...pose.map((v,i)=>v-sign*next[i]))>.0015)
-     pose=blend(pose,next,1-Math.exp(-dt/18));
+   const gravity=gravityDirection(acceleration);
+   if(!gravity){gravityAnchor=null;}
+   else if(!gravityAnchor||Math.hypot(...gravity.map((v,i)=>v-gravityAnchor[i]))>GRAVITY_STILL){
+    gravityAnchor=gravity;gravitySince=now;
    }
+   if(!pose){
+    if(!gravity)return null;
+    pose=normalized(multiply(startupReference(q,gravity),q));
+   }else{
+    const delta=normalized(multiply(conjugate(previous),q));
+    const dt=Math.max(1,now-previousTime)/1000;
+    const speed=Array.isArray(gyro)&&gyro.length===3&&gyro.every(Number.isFinite)?Math.hypot(...gyro):
+     2*Math.atan2(Math.hypot(...delta.slice(1)),Math.abs(delta[0]))/dt;
+    // Consume every native delta, even ones we suppress. Otherwise ignored
+    // drift accumulates and jumps the preview on the next deliberate turn.
+    if(speed>=TURN_SPEED)pose=normalized(multiply(pose,delta))||pose;
+    // Stable gravity restores the real tilt, even at slow speeds. Don't
+    // treat transient linear acceleration or hand tremor as rotation.
+    if(gravity&&now-gravitySince>=GRAVITY_MS){
+     const up=rotateVector(pose,gravityAnchor);
+     // For a stable gravity reference, reject even larger transverse gyro
+     // drift immediately; low-speed changes are only visible beyond noise.
+     if(speed>=TURN_SPEED||Math.hypot(up[0],up[1]-1,up[2])>TILT_DEADBAND)
+      pose=normalized(multiply(gravityCorrection(pose,gravityAnchor),pose))||pose;
+    }
+   }
+   previous=q;previousTime=now;
    return axis(pose);
   }
   return {sample,reset};

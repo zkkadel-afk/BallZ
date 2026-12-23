@@ -139,8 +139,8 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  ux.renderAlignmentCoach(doc,right);assert(nodes.tiltOnly.hidden);assert(!nodes.bzAlignmentProgress.hidden);assert.equal(nodes.bzAlignmentProgress.value,75);
  ux.renderAlignmentCoach(doc,tilt);assert(nodes.tiltOnly.hidden);assert.equal(nodes.bzAlignmentTitle.textContent,'Hold still');
 }
-// Before native calibration, establish one honest gravity reference and use
-// the already integrated native quaternion for every later movement.
+// Before native calibration, use measured gravity and real relative turns,
+// not the uncalibrated gyro drift accumulated in the native quaternion.
 {
  const model=require('../dist/console-controls/living-ball.js');
  for(const size of [72,224]){
@@ -180,6 +180,44 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  viewer.reset();assert(near(viewer.sample({...base,acceleration:[0,-9.81,0]})[1],-1),'upside-down initial pose');
  // A valid nonidentity native pose is correctly seeded from gravity.
  viewer.reset();assert(near(viewer.sample({...base,quaternion:rz(110)})[1],1));
+ // Physical ball held side-on for 60 seconds, raw gyro steadily integrating
+ // pre-calibration bias. The measured gravity never moves. Exercise each axis.
+ const rotation=(angle,axis)=>[Math.cos(angle/2),...axis.map(v=>v*Math.sin(angle/2))];
+ const held=[0,0,9.81],sideBase={...base,acceleration:held};
+ for(const direction of [[1,0,0],[0,1,0],[0,0,1]]){
+  const preview=ux.createAlignmentPreview(model);
+  const start=preview.sample({...sideBase,gyro:[0,0,0]});
+  for(let i=1;i<=3600;i++){
+   const now=1000+i*1000/60,gyro=direction.map(v=>v*.12);
+   const actual=preview.sample({...sideBase,quaternion:rotation(i*.12/60,direction),gyro,now,lastSampleAt:now,sampleCount:50+i*13});
+   assert.deepEqual(actual,start,'a stationary ball must not accumulate startup gyro drift');
+  }
+ }
+ // After 10 seconds of drift, a genuine 90-degree turn must be relative
+ // to the held pose, never jump to the old drifting native heading.
+ const preview=ux.createAlignmentPreview(model);
+ preview.sample({...sideBase,gyro:[.12,0,0]});
+ for(let i=1;i<=600;i++){
+  const now=1000+i*1000/60;
+  preview.sample({...sideBase,quaternion:rotation(i*.12/60,[1,0,0]),gyro:[.12,0,0],now,lastSampleAt:now,sampleCount:50+i*13});
+ }
+ let moved;
+ for(let i=1;i<=60;i++){
+  const angle=i*Math.PI/120,now=11000+i*1000/60;
+  moved=preview.sample({...sideBase,quaternion:rotation(1.2+angle,[1,0,0]),acceleration:[0,9.81*Math.sin(angle),9.81*Math.cos(angle)],gyro:[Math.PI/2,0,0],now,lastSampleAt:now,sampleCount:8000+i*13});
+ }
+ assert(moved[1]>.99,'the real 90-degree turn shows blue up without inherited drift');
+ // Slow physical tilt is still observed through gravity despite being below
+ // the visual gyro noise floor.
+ const slowly=ux.createAlignmentPreview(model);
+ slowly.sample({...sideBase,gyro:[0,0,0]});
+ let slow;
+ for(let i=1;i<=660;i++){
+  const angle=Math.min(1,i*.1/60),now=1000+i*1000/60;
+  slow=slowly.sample({...sideBase,quaternion:rotation(angle,[1,0,0]),acceleration:[0,9.81*Math.sin(angle),9.81*Math.cos(angle)],gyro:[i<=600?.1:0,0,0],now,lastSampleAt:now,sampleCount:50+i*13});
+ }
+ assert(Math.abs(slow[1]-Math.sin(1))<.03,'slow actual tilt follows measured gravity');
+
 
  let painted=0,passed=[],sounds=0,sizes=[];
  const ctx={createImageData:()=>({data:new Uint8ClampedArray(16)}),putImageData:()=>painted++};
