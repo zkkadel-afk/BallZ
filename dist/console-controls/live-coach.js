@@ -6,7 +6,7 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach=api.create();
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
  'use strict';
- const gestures=new Set(['hold','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success']);
+ const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success']);
  const TAU=Math.PI*2;
  const colors={red:'#ef5367',blue:'#4389ed',green:'#bcf552',skin:'#e8b98d',edge:'#a46c49',sleeve:'#426f96',arrow:'#d9ff93'};
  function line(c,pts,color,width=4){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
@@ -37,7 +37,8 @@
   c.clearRect(0,0,240,150);
   const cycle=reduced?.25:((time%2200)+2200)%2200/2200,p=(1-Math.cos(cycle*TAU))/2;
   let x=120,y=74,a=0,radius=30,blueUp=false,holding=true,floor=false,roll=false,toss=false,tap=false,turn=false;
-  if(gesture==='dribble'||gesture==='up'){y=gesture==='up'?91-34*p:53+44*p}
+  if(gesture==='shake'){x=120+Math.sin(cycle*TAU*3)*20;a=Math.sin(cycle*TAU*3)*.14;}
+  else if(gesture==='dribble'||gesture==='up'){y=gesture==='up'?91-34*p:53+44*p}
   else if(gesture==='raise'||gesture==='pickup')y=92-39*p;
   else if(gesture==='left'||gesture==='right'){a=(gesture==='left'?-1:1)*(.12+p*.48);turn=true}
   else if(gesture==='pass'){x=78+84*p;}
@@ -60,7 +61,8 @@
   else if(toss){hand(c,91,107,1,.12);hand(c,149,107,-1,-.12)}
   else if(roll){hand(c,91,107,1,.12);hand(c,149,107,-1,-.12)}
   ball(c,x,y,a,blueUp,radius);
-  if(gesture==='dribble'){arrow(c,190,104,0,1,colors.arrow,reduced||cycle<.5?1:.25);arrow(c,190,44,0,-1,colors.arrow,reduced||cycle>=.5?1:.25)}
+  if(gesture==='shake'){arrow(c,47,74,-1,0);arrow(c,193,74,1,0)}
+  else if(gesture==='dribble'){arrow(c,190,104,0,1,colors.arrow,reduced||cycle<.5?1:.25);arrow(c,190,44,0,-1,colors.arrow,reduced||cycle>=.5?1:.25)}
   else if(['up','raise','pickup','floor'].includes(gesture))arrow(c,190,gesture==='floor'?100:46,0,gesture==='floor'?1:-1);
   else if(gesture==='tilt'){arrow(c,48,75,-1,0);arrow(c,192,75,1,0)}
   else if(gesture==='red-floor'){arrow(c,190,100,0,1)}

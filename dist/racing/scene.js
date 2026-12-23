@@ -31,8 +31,8 @@ const THEMES={
   id:'coast',name:'Coral Coast',backdrop:'lagoon.webp',sky:'#288cda',fog:'#aacfdc',
   light:'#fff7d2',edge:'#f6fbf9',accent:'#45fff2',gate:'#6affcf',
   asphalt:['#46555c','#49575c'],curb:['#ffffff','#ee5b5b'],shoulder:'#a7a89a',
-  land:['#49a363','#4f9e5b'],bank:['#e8d7a6','#d8c58e'],water:['#138f9d','#1a9ba9'],
-  rail:'#e4f5f4',pole:'#586d6f',farGround:'#68b49a'
+  land:['#377d56','#43885b'],bank:['#e8d7a6','#d8c58e'],water:['#187780','#218491'],
+  rail:'#e4f5f4',pole:'#586d6f',farGround:'#76a89b'
  },
  alpine:{
   id:'alpine',name:'Alpine Run',backdrop:'forest.webp',sky:'#518fcc',fog:'#abc4cc',
@@ -653,7 +653,7 @@ class Scene {
    }
    metroSkyline(g,w,h,horizon,P.curve,time);return;
   }
-  const sky=gradient(g,0,0,0,h*.73,[[0,theme.sky],[.55,theme.fog],[1,theme.farGround]]);
+  const sky=gradient(g,0,0,0,h*.73,[[0,tinted(theme.sky,'#102b49',.13)],[.30,theme.sky],[.72,theme.fog],[1,theme.farGround]]);
   g.fillStyle=sky;g.fillRect(0,0,w,h);
   if(!this.backdrops[theme.id])this.backdrops[theme.id]=load(theme.backdrop);
   const img=this.backdrops[theme.id];
@@ -665,10 +665,11 @@ class Scene {
    const mist=gradient(g,0,horizon-h*.15,0,horizon+h*.25,[[0,'rgba(177,209,213,0)'],[1,fade(theme.fog,.40)]]);
    g.fillStyle=mist;g.fillRect(0,horizon-h*.15,w,h*.40);
   }else{
-   drawRidge(g,w,horizon,theme.fog,11,'#6495a0',h*.26);
+   drawRidge(g,w,horizon-h*.04,theme.fog,39,'#96b7c6',h*.31);
+   drawRidge(g,w,horizon,theme.fog,11,'#6495a0',h*.23);
    drawRidge(g,w,horizon+6,theme.fog,71,theme.id==='coast'?'#397c77':'#54816c',h*.15);
   }
-  glow(g,w*.12,h*.09,h*.55,theme.light,.13);
+  glow(g,w*.12,h*.09,h*.55,theme.light,.20);
  }
  textures(theme){
   const g=this.ctx,img=this.groundAtlas,k=theme.id;
@@ -758,7 +759,7 @@ class Scene {
    strip(g,a,b,-1.18,1.18,tinted(theme.shoulder,theme.fog,fog));
    if(a.s>3.2)strip(g,a,b,-1.10,1.10,tinted('#293641',theme.fog,fog));
    strip(g,a,b,-1,1,inTunnel?paint(mix(mix('#273b42','#796e50',.08+.12*Math.pow(Math.cos(z*Math.PI/12),2)),theme.fog,fog)):tinted(theme.asphalt[alternation],theme.fog,fog));
-   if(a.d<(P.flagship?48:75)&&planeTexture(g,tex.road,a,b,.16*clamp((75-a.d)/45,0,1),3.2)){
+   if(a.d<(P.flagship?48:75)&&planeTexture(g,tex.road,a,b,.24*clamp((75-a.d)/45,0,1),3.2)){
     strip(g,a,b,-.94,.94,tex.road);g.globalAlpha=1;
    }
    if(a.s<2.7){

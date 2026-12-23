@@ -152,7 +152,7 @@
     add('New setup','',next);
     if(known&&route==='price')add('Learn controls','',()=>{review=true;step='price-aim';render();});
    }else if(step==='resume'){
-    heading.textContent='Putt Club';copy.textContent='';
+    heading.textContent='Continue or start new?';copy.textContent='';
     const b=get('golfResumeRound');if(b&&!b.disabled&&!b.hidden)add('Play',get('golfResumeDetail')?.textContent||'',()=>{close();b.click();},{selected:true});
     else if(supported()&&!ready)add('Connect your ball','Use the original ball to continue.',()=>get('connect')?.click());
     add('New round','',()=>{step='course';render();});
@@ -165,7 +165,7 @@
     for(const [v,name,detail] of [['9','Front 9',''],['back','Back 9',''],['18','All 18',''],['1','Practice','1 hole']])add(name,detail,()=>{select('golfLength',v);next();},{selected:get('golfLength').value===v});
    }else if(step==='hole'){
     heading.textContent='Pick a hole';copy.textContent='';
-    const n=get('golfPractice');for(const o of n.options)add(o.textContent,'',()=>{select('golfPractice',o.value);next();},{selected:n.value===o.value});
+    const n=get('golfPractice');for(const o of n.options){const match=o.textContent.match(/^\s*(\d+)\s*·\s*(.*)$/);add(match?match[1]:o.textContent,match?match[2]:'',()=>{select('golfPractice',o.value);next();},{selected:n.value===o.value});}
    }else if(['players','mode','length'].includes(step)){
     const id={players:'pricePeople',mode:'priceEdition',length:'priceLength'}[step],n=get(id);
     heading.textContent={players:'Players',mode:'Pick a game',length:'Rounds'}[step];copy.textContent={players:'',mode:'',length:''}[step];
