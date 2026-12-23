@@ -1,4 +1,4 @@
-/* BallZ Arcade Basketball — original cabinet, ball return and rim animation.
+/* BallZ Arcade Basketball — original photoreal shootout environment and animated ball return.
    Model owns time/scoring. Renderer owns no gesture or game input. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZArcadeCourt=api})(globalThis,function(root){
 'use strict';
@@ -7,10 +7,96 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.P
 function path(c,pts,fill,stroke,width=1){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(fill){c.closePath();c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke()}}
 function grad(c,x0,y0,x1,y1,stops){const g=c.createLinearGradient(x0,y0,x1,y1);for(const [p,col] of stops)g.addColorStop(p,col);return g}
 function ellipse(c,x,y,rx,ry,col,stroke,width=1){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);if(col){c.fillStyle=col;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
-function ball(c,x,y,r,angle=0){
+function vectorBall(c,x,y,r,angle=0){
  c.save();c.translate(x,y);c.rotate(angle);const g=c.createRadialGradient(-r*.32,-r*.4,r*.05,0,0,r);
  g.addColorStop(0,'#ffbf64');g.addColorStop(.36,'#ed851f');g.addColorStop(.83,'#b54d0c');g.addColorStop(1,'#6e2c0a');ellipse(c,0,0,r,r,g,'#69300c',Math.max(1,r*.025));
  c.beginPath();c.arc(0,0,r*.97,0,TAU);c.clip();c.strokeStyle='#552b15';c.lineWidth=Math.max(1.4,r*.053);c.beginPath();c.ellipse(0,0,r*.40,r,0,0,TAU);c.stroke();c.beginPath();c.ellipse(0,0,r,r*.36,0,0,TAU);c.stroke();path(c,[[-r,0],[r,0]],null,'#542813',Math.max(1,r*.045));c.restore()
+}
+// The original scene remains a lightweight loading/error fallback. The normal
+// stage uses an original environment plate calibrated to its physical hoop.
+// The model owns shot age, spin, success and all input; only pixels change.
+const PHOTO_W=1672,PHOTO_H=941,ART='court-games/shootout-hall.webp';
+let photo=null,photoPending=false,photoFailed=false,ballTexture=null;
+const waitingCards=new Set();
+function loadPhoto(){
+ if(photo||photoPending||photoFailed||typeof root.Image!=='function')return;
+ photoPending=true;const im=new root.Image();im.decoding='async';
+ im.onload=()=>{photo=im;photoPending=false;for(const card of waitingCards)if(card.isConnected!==false)paintCard(card);waitingCards.clear()};
+ im.onerror=()=>{photoPending=false;photoFailed=true;waitingCards.clear()};
+ im.src=ART;
+}
+function photoGeom(w,h){
+ const top=w<h*.9?Math.min(140,h*.16):0,sy=(h-top)/PHOTO_H,sx=sy*Math.min(1.12,Math.max(1,w/(PHOTO_W*sy))),left=(w-PHOTO_W*sx)/2;
+ const map=(x,y)=>[left+x*sx,top+y*sy];
+ const yCoord=y=>y<=196?253+(y-196)*1.35:y<=444?253+(y-196)*(447/248):y<=477?700+(y-444)*(177/33):877+(y-477)*1.65;
+ const at=(x,y)=>map(836+x*1.72,yCoord(y));
+ return {w,h,at,map,scale:sy*1.55,sx,sy,left,photo:true,cx:w/2,top,rim:map(836,253),rimRx:120*sx,rimRy:32*sy,back:map(836,149),near:map(836,918)};
+}
+function photoBackdrop(c,g){
+ const {w,h,sx,sy,left,top}=g,aw=PHOTO_W*sx;
+ c.fillStyle='#0a0a0d';c.fillRect(0,0,w,h);
+ if(aw<w){
+  // Only ultra-wide displays need soft side extension. Never crop the hoop
+  // or the return trough; dark peripheral lighting blends the original art.
+  const cover=w/PHOTO_W,hh=PHOTO_H*cover;c.save();c.filter='blur(20px)';
+  c.drawImage(photo,-4,-(hh-h)/2,w+8,hh);c.restore();
+  c.fillStyle='#08091088';c.fillRect(0,0,w,h);
+ }
+ c.drawImage(photo,left,top,aw,PHOTO_H*sy);
+ if(top){c.fillStyle=grad(c,0,top,0,top+45,[[0,'#0a0a0d'],[1,'#0a0a0d00']]);c.fillRect(0,top,w,45)}
+ if(left>1){
+  const fade=Math.min(32,left*.7),lg=grad(c,left,0,left+fade,0,[[0,'#0a0b11aa'],[1,'#0a0b1100']]),rg=grad(c,left+aw-fade,0,left+aw,0,[[0,'#0a0b1100'],[1,'#0a0b11aa']]);
+  c.fillStyle=lg;c.fillRect(left,0,fade,h);c.fillStyle=rg;c.fillRect(left+aw-fade,0,fade,h);
+ }
+}
+// Lit leather sphere, generated once as a texture (not flat circles per
+// frame). Small pebbles, recessed seams and a constant scene-light overlay
+// keep the ball legible in both the near trough and the distant rim.
+function texture(){
+ if(ballTexture||!root.document?.createElement)return ballTexture;
+ const tex=root.document.createElement('canvas');const n=224;tex.width=tex.height=n;
+ const c=tex.getContext('2d');if(!c?.createImageData)return null;
+ const im=c.createImageData(n,n),d=im.data;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const x=(i+.5-n/2)/(n/2-1),y=(j+.5-n/2)/(n/2-1),rr=x*x+y*y,k=(j*n+i)*4;
+  if(rr>1)continue;
+  const z=Math.sqrt(Math.max(0,1-rr)),u=Math.atan2(x,z),v=Math.asin(y);
+  const seam=Math.min(Math.abs(y),Math.abs(x),Math.abs(x*.76+z*.65),Math.abs(x*.76-z*.65));
+  const lines=clamp((.025-seam)/.015,0,1),pit=Math.sin(u*190+Math.sin(v*87)*1.1)*Math.sin(v*196- Math.sin(u*92));
+  const noise=((Math.sin(i*12.9898+j*78.233)*43758.5453)%1+1)%1;
+  const pebble=(pit+.45*(noise-.5))*(.5+.5*z);
+  const light=.47+.53*z,leather=1+.12*pebble,shade=light*leather;
+  d[k]=mix(201*shade+24,34,lines);d[k+1]=mix(87*shade+12,22,lines);d[k+2]=mix(28*shade+9,17,lines);d[k+3]=Math.min(255,(1-Math.sqrt(rr))*(n/2)*255);
+ }
+ c.putImageData(im,0,0);ballTexture=tex;return tex;
+}
+function ball(c,x,y,r,angle=0){
+ const tex=texture();if(!tex){vectorBall(c,x,y,r,angle);return}
+ c.save();c.translate(x,y);c.rotate(angle);c.drawImage(tex,-r,-r,2*r,2*r);c.restore();
+ const lit=c.createRadialGradient(x-r*.42,y-r*.52,r*.02,x,y,r);
+ lit.addColorStop(0,'#fff0c94d');lit.addColorStop(.48,'#ffbf7008');lit.addColorStop(.82,'#180e080d');lit.addColorStop(1,'#0906099c');
+ ellipse(c,x,y,r*.992,r*.992,lit);
+}
+function foregroundRim(c,g){
+ // Draw only the actual photographed front tube above a passing ball.
+ // No second synthetic rim, no image-space guess at the scoring decision.
+ const {map:m}=g;const p=(x,y)=>m(x,y);c.save();c.beginPath();
+ c.moveTo(...p(715,252));c.bezierCurveTo(...p(729,270),...p(783,279),...p(836,279));c.bezierCurveTo(...p(889,279),...p(943,270),...p(957,252));
+ c.lineTo(...p(957,264));c.bezierCurveTo(...p(942,284),...p(886,291),...p(836,291));c.bezierCurveTo(...p(786,291),...p(730,284),...p(715,264));c.closePath();c.clip();c.drawImage(photo,g.left,g.top,PHOTO_W*g.sx,PHOTO_H*g.sy);c.restore();
+}
+function swishNet(c,g,age){
+ // Animate the actual net plate in narrow horizontal strips, easing back
+ // to its exact original pixels. The dark rear panel masks the tiny flex.
+ if(age<0||age>.42)return;
+ const a=Math.sin(age*25)*(1-age/.42)*5;
+ for(let y=289;y<446;y+=8){
+  const sh=a*Math.sin((y-289)/157*Math.PI),hh=Math.min(8,446-y),[x,yy]=g.map(710+sh,y);
+  c.drawImage(photo,710,y,252,hh,x,yy,252*g.sx,hh*g.sy);
+ }
+}
+function groundShadow(c,x,y,r,opacity=.55){
+ c.save();c.globalAlpha=opacity;const gr=c.createRadialGradient(x,y,1,x,y,r*1.5);gr.addColorStop(0,'#0a0505d9');gr.addColorStop(1,'#0a050500');
+ ellipse(c,x,y,r*1.3,r*.32,gr);c.restore();
 }
 function geom(w,h){const scale=Math.min(w/640,h/590),cx=w*.5,top=h*.06+Math.max(0,(h-590*scale)*.15),at=(x,y)=>[cx+x*scale,top+y*scale];return {w,h,scale,cx,top,at,rim:at(0,196),back:at(0,115),near:at(0,502)}}
 function cabinet(c,g){
@@ -92,30 +178,33 @@ function shotPose(g,s){
  const [x,y]=p(xx,yy);return {x,y,r:mix(20,36,u)*k,angle:s.turns*TAU+u*7}
 }
 class Scene{
- constructor(canvas){this.canvas=canvas;this.cache=null;this.media=root.matchMedia?.('(prefers-reduced-motion: reduce)')}
+ constructor(canvas){this.canvas=canvas;this.cache=null;this.media=root.matchMedia?.('(prefers-reduced-motion: reduce)');loadPhoto()}
  draw({round,gate,liveOffset=0,axis=[1,0,0]}){
   const el=this.canvas,r=el.getBoundingClientRect(),w=r.width||el.clientWidth||el.width,h=r.height||el.clientHeight||el.height,dp=Math.min(2,root.devicePixelRatio||1);
   if(w<4||h<4)return;if(el.width!==Math.round(w*dp)||el.height!==Math.round(h*dp)){el.width=Math.round(w*dp);el.height=Math.round(h*dp)}
-  const c=el.getContext('2d');c.setTransform(dp,0,0,dp,0,0);const g=geom(w,h),{at:p,scale:k}=g,key=w+':'+h+':'+dp;
-  if(this.cache?.key!==key){const off=root.document.createElement('canvas');off.width=el.width;off.height=el.height;const x=off.getContext('2d');x.setTransform(dp,0,0,dp,0,0);cabinet(x,g);this.cache={key,off}}
+  const c=el.getContext('2d');c.setTransform(dp,0,0,dp,0,0);const g=photo?photoGeom(w,h):geom(w,h),{at:p,scale:k}=g,key=w+':'+h+':'+dp+':'+!!photo;
+  if(this.cache?.key!==key){const off=root.document.createElement('canvas');off.width=el.width;off.height=el.height;const x=off.getContext('2d');x.setTransform(dp,0,0,dp,0,0);if(photo)photoBackdrop(x,g);else cabinet(x,g);this.cache={key,off}}
   c.drawImage(this.cache.off,0,0,w,h);
-  for(let i=0;i<3;i++){const [x,y]=p((i-1)*94,477+(i===1?5:0));ellipse(c,x,y+19*k,34*k,9*k,'#020d176e');ball(c,x,y,32*k,i*.52)}
-  const noMotion=this.media?.matches||!!root.document?.querySelector?.('#bzConsole')?.classList.contains('bz-reduce'),
-   perfect=Perfect?.active(round.last,round.resultAge),react=round.last?.make&&round.resultAge<.22&&!noMotion?Math.sin(round.resultAge*31)*5:0;
-  if(perfect)Perfect.draw(c,g.rim[0],g.rim[1],70*k,19*k,round.resultAge,round.last.perfectStreak,noMotion);
-  net(c,g,react,false,perfect);
-  for(const s of round.shots){const q=shotPose(g,s);ball(c,q.x,q.y,q.r,q.angle)}
-  net(c,g,react,true,perfect);
-  // Current ball follows the live small lift, other balls have their own
-  // independent paths. No visual position is ever used as scoring evidence.
-  if(round.accepting&&gate?.phase!=='flight'&&gate?.phase!=='catch'){const [x,y]=p(0,438-clamp(liveOffset,-1,1)*36);ball(c,x,y,41*k,Math.atan2(axis[1]||0,axis[0]||1))}
+  const noMotion=this.media?.matches||!!root.document?.querySelector?.('#bzConsole')?.classList.contains('bz-reduce'),perfect=Perfect?.active(round.last,round.resultAge),react=round.last?.make&&round.resultAge<.22&&!noMotion?Math.sin(round.resultAge*31)*5:0;
+  if(g.photo&&round.last?.make&&!noMotion)swishNet(c,g,round.resultAge);
+  if(perfect)Perfect.draw(c,g.rim[0],g.rim[1],g.rimRx||70*k,g.rimRy||19*k,round.resultAge,round.last.perfectStreak,noMotion);
+  if(!g.photo)net(c,g,react,false,perfect);
+  for(let i=0;i<3;i++){const [x,y]=p((i-1)*94,477+(i===1?2:0)),rr=(g.photo?33:32)*k;groundShadow(c,x,y+rr*.76,rr);ball(c,x,y,rr,i*.77)}
+  for(const s of round.shots){const q=shotPose(g,s);if(s.age>.86)groundShadow(c,q.x,q.y+q.r*.7,q.r,.43);ball(c,q.x,q.y,q.r,q.angle)}
+  if(g.photo){if(round.shots.length)foregroundRim(c,g)}else net(c,g,react,true,perfect);
+  // Existing live lift and axis are displayed, not used to score. Scale
+  // the visual lift independently so the held ball stays above the trough.
+  if(round.accepting&&gate?.phase!=='flight'&&gate?.phase!=='catch'){
+   const [x,y0]=p(0,g.photo?438:438-clamp(liveOffset,-1,1)*36),y=g.photo?y0-clamp(liveOffset,-1,1)*45*k:y0,rr=41*k;
+   groundShadow(c,x,g.photo?p(0,444)[1]+rr*.6:y+rr,rr,.45);ball(c,x,y,rr,Math.atan2(axis[1]||0,axis[0]||1));
+  }
  }
 }
 function paintCard(canvas){
- const c=canvas.getContext('2d'),g=geom(canvas.width,canvas.height),{at:p,scale:k}=g;
- cabinet(c,g);net(c,g,0,false);
+ const c=canvas.getContext('2d'),g=photo?photoGeom(canvas.width,canvas.height):geom(canvas.width,canvas.height),{at:p,scale:k}=g;
+ if(photo)photoBackdrop(c,g);else{cabinet(c,g);net(c,g,0,false);if(typeof root.Image==='function'&&!photoFailed)waitingCards.add(canvas);loadPhoto()}
  for(let i=0;i<3;i++){const [x,y]=p((i-1)*94,477);ellipse(c,x,y+19*k,33*k,8*k,'#020d176e');ball(c,x,y,32*k,i*.52)}
- const [x,y]=p(-66,286);ball(c,x,y,29*k,.55);net(c,g,0,true);
+ const [x,y]=p(-66,286);ball(c,x,y,29*k,.55);if(!photo)net(c,g,0,true);
 }
-return {Scene,geom,shotPose,paintCard};
+return {Scene,geom,photoGeom,shotPose,paintCard};
 });
