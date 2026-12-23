@@ -1,0 +1,3 @@
+Error: {"exceptionId":2,"text":"Uncaught","lineNumber":0,"columnNumber":0,"scriptId":"103","stackTrace":{"callFrames":[{"functionName":"","scriptId":"103","url":"","lineNumber":0,"columnNumber":0}]},"exception":{"type":"object","subtype":"error","className":"ReferenceError","description":"ReferenceError: previewMotion is not defined\n    at <anonymous>:1:1","objectId":"-4978582578817844864.2.3"}}
+    at evalPage (/home/runner/work/BallZ/BallZ/tests/racing-lesson-visual.cjs:16:154)
+    at async main (/home/runner/work/BallZ/BallZ/tests/racing-lesson-visual.cjs:34:20)
