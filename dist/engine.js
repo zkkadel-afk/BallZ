@@ -82,7 +82,7 @@ function autoAlign(v,a){
   if(stationary.pauseAt!==null&&performance.now()-stationary.pauseAt>200){stationary=null;return;}
   const f=stationary.first,fm=stationary.firstMagnitude;
   const cosine=(f[0]*a[0]+f[1]*a[1]+f[2]*a[2])/(fm*m);
-  if(cosine<Math.cos(Math.PI/18)-1e-12){stats.shiftRejected++;stationary=null;return;}
+  if(cosine<Math.cos(Math.PI/9)-1e-12){stats.shiftRejected++;stationary=null;return;}
  }
  if(!stationary)stationary={n:0,sum:[0,0,0],a:[0,0,0],first:[...a],firstMagnitude:m};
  if(!forgiving&&mag(sub(a,stationary.first))>.9){stats.shiftRejected++;stationary=null;return;}
@@ -463,13 +463,13 @@ function recordConnectionResult(result){
  }catch{}
 }
 function connectionReport(){
- return {build:'hand-tolerance-v7',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
+ return {build:'hand-tolerance-v8',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
   health:{phase,link:!!device?.gatt.connected,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),recoveries:streamRecoveries,lastRecoveryReason}};
 }
 let streamRecoveryTimer=null,startupAcknowledged=0;
 function cancelStreamRecovery(){clearTimeout(streamRecoveryTimer);streamRecoveryTimer=null;}
 function connectionDiagnostics(){
- return {build:'hand-tolerance-v7',timing:connectionTiming(),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
+ return {build:'hand-tolerance-v8',timing:connectionTiming(),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
 }
 function finishConnectionWatchdog(){
  cancelStreamRecovery();clearFastGattTimer();clearTimeout(timeout);timeout=null;
