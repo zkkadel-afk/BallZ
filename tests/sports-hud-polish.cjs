@@ -44,7 +44,7 @@ assert.match(css,/\.bowl-hud-center\{min-width:0;display:flex;flex-direction:col
 assert.match(css,/\.race-field-markers \.marker-bolt\{top:21px\}/);
 console.log('Sports HUD: synchronized entries, one Putt recovery reason/action, layout grouping, and contextual bowling meter passed.');
 // Creative styling uses the existing state machine, never new input timers.
-assert.match(index,/sports-visual-polish\.css\?v=6-night-arena/);
+assert.match(index,/sports-visual-polish\.css\?v=7-night-arena-hud/);
 assert.match(css,/#bzConsole \.bz-shelf \.bz-tile\.bz-active\{\s*border-color:transparent;outline:3px solid/);
 assert.match(css,/\.bz-connection-ux\[data-state=ready\]/);
 assert.match(css,/#raceCountdown:has\(#raceStartLights:not\(\[hidden\]\)\) #raceCountText/);
@@ -83,3 +83,5 @@ for(const name of ['arena-night.webp','athletes-arena.webp','athletes-arena-b.we
  assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
  assert(bytes.length>10000&&bytes.length<400000,'compact art '+name);
 }
+
+assert.match(css,/\[data-mode=full\]\[data-fc-input\]\[data-state=play\] \.cg-coach\{\s*top:clamp\(98px,14vh,140px\)/,'night arena coach clears header with matching specificity');
