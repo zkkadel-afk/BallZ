@@ -30,46 +30,36 @@
   const shade=c.createRadialGradient(-r*.36,-r*.48,1,0,0,r*1.18);shade.addColorStop(0,'#ffffff63');shade.addColorStop(.48,'#ffffff00');shade.addColorStop(1,'#07132999');c.fillStyle=shade;c.fillRect(-r,-r,r*2,r*2);
   c.restore();c.strokeStyle='#e3edfb9e';c.lineWidth=1.4;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
  }
- // Racing's wheel grip is red toward the driver. Steering is shown head-on;
- // pitch is shown in profile, with the driver on the right of the ball.
+ // Racing uses the approved three-dimensional BallZ sphere rather than
+ // human illustrations. Roll is head-on; pitch is an explicit side view.
  function drive(c,gesture,p){
   const pitch=gesture==='drive-forward'||gesture==='drive-back';
   const sign=gesture==='drive-left'||gesture==='drive-forward'?-1:gesture==='drive-right'||gesture==='drive-back'?1:0;
-  const angle=sign*(.08+.62*p);
-  const x=pitch?91:120,y=77,r=38;
-  if(pitch){
-   // Profile of the driver makes away/toward unambiguous.
-   rr(c,178,86,29,48,12,'#426f96','#29485f');
-   disk(c,188,60,18,colors.skin);disk(c,192,53,16,'#6e4b38');disk(c,181,62,12,colors.skin);
-   disk(c,174,60,2,'#263241');line(c,[[188,96],[159,109],[116,86]],'#29485f',17);line(c,[[188,96],[159,109],[116,86]],colors.sleeve,12);
-  }
-  c.save();c.translate(x,y);c.rotate(angle);
-  if(pitch){
-   ball(c,0,0,0,false,r);
-   hand(c,29,9,-1,.14);
-   // The hand behind the wheel is offset so the pitch motion can be seen.
-   hand(c,-26,12,1,-.12);
-  }else{
-   c.save();c.beginPath();c.arc(0,0,r,0,TAU);c.clip();
-   c.fillStyle=colors.red;c.fillRect(-r,-r,r*2,r*2);
-   c.fillStyle=colors.blue;c.beginPath();c.ellipse(0,0,r,r,0,-Math.PI/2,Math.PI/2);c.ellipse(0,0,r*.63,r,0,Math.PI/2,-Math.PI/2,true);c.fill();
-   c.strokeStyle=colors.green;c.lineWidth=5;c.beginPath();c.ellipse(0,0,r*.63,r,0,-Math.PI/2,Math.PI/2);c.stroke();
-   const shade=c.createRadialGradient(-r*.36,-r*.48,1,0,0,r*1.18);shade.addColorStop(0,'#ffffff63');shade.addColorStop(.48,'#ffffff00');shade.addColorStop(1,'#07132999');c.fillStyle=shade;c.fillRect(-r,-r,r*2,r*2);c.restore();
-   hand(c,-36,10,1,-.12);hand(c,36,10,-1,.12);
+  const angle=sign*(.06+.69*p),x=120,y=78,r=53;
+  const a=pitch?[-Math.cos(angle),Math.sin(angle),0]:[Math.sqrt(.75)*Math.cos(angle),-Math.sqrt(.75)*Math.sin(angle),-.5];
+  c.save();
+  c.beginPath();c.ellipse(x,y+r+6,r*.73,5,0,0,TAU);c.fillStyle='#06101b85';c.fill();
+  let rendered=false;try{rendered=!!root.BallZLivingBall?.draw?.(c,x,y,r,a)}catch{}
+  if(!rendered){
+   if(pitch)ball(c,x,y,angle,false,r);
+   else{
+    c.save();c.translate(x,y);c.rotate(angle);c.beginPath();c.arc(0,0,r,0,TAU);c.clip();
+    c.fillStyle=colors.red;c.fillRect(-r,-r,2*r,2*r);
+    c.fillStyle=colors.blue;c.beginPath();c.ellipse(0,0,r,r,0,-Math.PI/2,Math.PI/2);c.ellipse(0,0,r*.63,r,0,Math.PI/2,-Math.PI/2,true);c.fill();
+    c.strokeStyle=colors.green;c.lineWidth=5;c.beginPath();c.ellipse(0,0,r*.63,r,0,-Math.PI/2,Math.PI/2);c.stroke();
+    const shade=c.createRadialGradient(-r*.36,-r*.48,1,0,0,r*1.18);shade.addColorStop(0,'#ffffff63');shade.addColorStop(.48,'#ffffff00');shade.addColorStop(1,'#07132999');c.fillStyle=shade;c.fillRect(-r,-r,r*2,r*2);c.restore();
+   }
   }
   c.restore();
-  if(pitch){
-   // A little car reinforces the effect without a written second instruction.
-   const fast=gesture==='drive-forward',carX=fast?65-25*p:40-5*p;
-   if(fast){for(let i=0;i<3;i++)line(c,[[carX+22+i*8,131+i*4],[carX+36+i*8,131+i*4]],'#c4ff79',2)}
-   rr(c,carX-19,130,38,11,4,'#b5f14b','#213c29');rr(c,carX-9,122,19,10,4,'#739ba9','#254859');
-   disk(c,carX-11,141,5,'#121e2a');disk(c,carX+11,141,5,'#121e2a');
-   if(!fast){disk(c,carX+19,134,5,'#ff6871');line(c,[[carX+27,130],[carX+32,127]],'#ff9299',2);line(c,[[carX+28,137],[carX+34,139]],'#ff9299',2)}
-  }
   if(sign){
-   const start=sign<0?-Math.PI*.2:-Math.PI*.8,end=sign<0?-Math.PI*.87:-Math.PI*.13,arcRadius=54;
+   const start=sign<0?-Math.PI*.18:-Math.PI*.82,end=sign<0?-Math.PI*.85:-Math.PI*.15,arcRadius=64;
    c.save();c.strokeStyle='#081421';c.lineWidth=8;c.beginPath();c.arc(x,y,arcRadius,start,end,sign<0);c.stroke();c.strokeStyle=colors.arrow;c.lineWidth=4;c.beginPath();c.arc(x,y,arcRadius,start,end,sign<0);c.stroke();c.restore();
    arrow(c,x+Math.cos(end)*arcRadius,y+Math.sin(end)*arcRadius,-Math.sin(end)*sign,Math.cos(end)*sign);
+  }
+  if(pitch){
+   c.save();c.font='900 10px system-ui';c.fillStyle='#e1edf8';c.textAlign='center';
+   c.fillText('FRONT',35,84);c.fillText('YOU',204,84);c.restore();
+   line(c,[[55,79],[64,79]],'#dbe5f1',2);line(c,[[176,79],[184,79]],'#dbe5f1',2);
   }
  }
  // Fixed logical canvas coordinates make the same demonstration readable on

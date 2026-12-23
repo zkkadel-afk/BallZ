@@ -220,3 +220,11 @@ for(const [cause,stimulus] of [
  t.feed(.10,20*deg);assert(!t.c.snapshot().health.recovering);
 }
 console.log('Race motion recovery: isolated malformed samples ignored, sub-timeout hold and automatic tilted resume, batched data rejected until fresh, sustained loss and all safety faults still hard-pause, normal double-blue logged.');
+
+{
+ const t=setup();t.feed(.4);t.tap('green');assert.deepEqual(t.actions,[],'green never skips normal gameplay');
+ t.c.setLessonSkip(true);t.tap('green');assert.deepEqual(t.actions,['lesson-skip']);
+ t.doubleBlue();assert.deepEqual(t.actions,['lesson-skip','menu'],'blue still goes back');
+ t.c.setLessonSkip(false);t.tap('green');assert.deepEqual(t.actions,['lesson-skip','menu'],'green is lesson-only');
+ console.log('Physical lesson skip: green works only when opted in; original blue double tap remains intact.');
+}

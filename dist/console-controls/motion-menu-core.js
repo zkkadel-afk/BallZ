@@ -153,7 +153,7 @@
    if(this.detector?.thresholds)this.detector.thresholds={...this.detector.thresholds,onset:1.05,peak:1.65,edge:.65};
    this.clock=0;this.quiet=0;this.lastQuiet=-Infinity;this.turn=0;this.low=0;this.between=0;this.first=null;this.waiting=false;this.firstPass=false;
   }
-  push(a,g,dt,_up,allowPass=false){
+  push(a,g,dt,_up,allowPass=false,allowLessonSkip=false){
    if(!this.detector||!Array.isArray(a)||!Array.isArray(g)||a.length!==3||g.length!==3||!a.every(Number.isFinite)||!g.every(Number.isFinite)||!Number.isFinite(dt)||dt<=0||dt>.05){this.reset();return null;}
    this.clock+=dt;if(!allowPass)this.firstPass=false;const c=this.config,t=this.clock,mag=Math.hypot(...a)/9.81,spd=Math.hypot(...g);
    this.turn=spd>c.turnRate?this.turn+dt:Math.max(0,this.turn-2*dt);
@@ -171,8 +171,10 @@
    const hit=this.detector.push(a,g);
    if(hit){
     if(hit.color!=='blue'){
+     const green=allowLessonSkip&&hit.color==='groove'&&t-this.lastQuiet<c.quietWindow;
      const red=allowPass&&hit.color==='red'&&hit.side>c.side&&t-this.lastQuiet<c.quietWindow;
      this.first=null;this.between=0;this.firstPass=false;singleBlue=false;
+     if(green){this.waiting=false;return {tap:'green'};}
      if(red){this.waiting=false;return {tap:'red'};}
     }
     else if(hit.side<-c.side&&(t-this.lastQuiet<c.quietWindow||this.first!==null)){

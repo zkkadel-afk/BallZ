@@ -64,6 +64,9 @@
   const COLORS=['#fa8b51','#67c9fa','#b8a1ff'];
   const NAMES=['Comet','Echo','Bolt'];
   const MAX_REVERSE=12;
+  const BUMP_SAFE=90/3.6,BUMP_CRASH=105/3.6;
+  const bumpSpeedStatus=speed=>Math.abs(speed)<=BUMP_SAFE?'safe':Math.abs(speed)<=BUMP_CRASH?'caution':'fast';
+  const bumpWarningDistance=speed=>Math.max(120,Math.abs(speed)*3.8);
   const safe=(n,min,max,d)=>Number.isFinite(n)?clamp(n,min,max):d;
   const formatTime=secs=>{const centi=Math.floor(Math.max(0,secs||0)*100+1e-5),mins=Math.floor(centi/6000),s=Math.floor(centi/100)%60;return mins+':'+String(s).padStart(2,'0')+'.'+String(centi%100).padStart(2,'0')};
   // Medal thresholds make finishing welcoming, and a gold run requires both
@@ -96,7 +99,7 @@
       this.flagship=this.track.revision===FLAGSHIP_REV;this.kart=(saved?saved.kart===true:config.kart===true)&&!config.legacyCoast;this.coastChallenge=this.flagship&&this.kart&&(!saved||saved.coastChallenge===true);this.draft=0;this.flow=0;this.draftCooldown=0;this.flowLocked=false;this.hop=0;this.burstTime=0;this.passCooldown=0;this.heading=0;this.grip=1;this.slip=0;this.gear=1;this.cornerHits=0;this.cornerScores={};this.finishedCorners=new Set();this.reverseIntent=false;
       this.brakeChallenges=saved?saved.brakeChallenges===true:config.physical===true&&config.players===1&&!Number.isInteger(config.cup);
       const brakeAt={coast:[[222,19],[610,18],[1110,17]],alpine:[[209,19],[485,18],[870,17],[1080,17]],metro:[[232,19],[440,18],[615,18],[830,17],[1000,17]]}[track.id];
-      this.brakes=this.brakeChallenges&&!config.legacyCoast&&brakeAt?brakeAt.map(([distance,limit])=>({distance,label:"SPEED BUMP AHEAD",kind:"speed-bump",limit})):[];
+      this.brakes=this.brakeChallenges&&!config.legacyCoast&&brakeAt?brakeAt.map(([distance,rivalLimit])=>({distance,label:"SPEED BUMP AHEAD",kind:"speed-bump",limit:BUMP_SAFE,crashLimit:BUMP_CRASH,rivalLimit})):[];
       this.brakePassed=new Set();this.brakePenalty=0;
       this.trace=[[0,0,0]];this.visited=new Set();this.rivals=COLORS.map((color,i)=>({id:String(i),name:NAMES[i],color,progress:5-i*7,speed:8.2-i*.3,lane:[-.58,.58,-.32][i],target:mode.ai[i]+(this.kart&&track.id==='metro'&&mode.id==='turbo'&&i===2?2.5:0),boost:0,turn:0,finished:null}));
       if(saved)this.restore(saved);
@@ -141,7 +144,7 @@
       if(off&&!this.offroad)this.events.push({type:'edge'});
       this.offroad=off;
       const bonus=(this.boostTime>0?12.2:0)+(this.kart&&this.burstTime>0?3.5:0);this.boostTime=Math.max(0,this.boostTime-dt);
-      if(this.kart){this.hop=Math.max(0,this.hop-dt);this.burstTime=Math.max(0,this.burstTime-dt);this.passCooldown=Math.max(0,this.passCooldown-dt)}
+      this.hop=Math.max(0,this.hop-dt);if(this.kart){this.burstTime=Math.max(0,this.burstTime-dt);this.passCooldown=Math.max(0,this.passCooldown-dt)}
       let speedTarget=(this.mode.target+bonus)*(1-(1-this.mode.roadMin)*grass);
       if(this.flagship){
         // Smooth, inside-line driving carries speed through the bend.
@@ -156,7 +159,10 @@
       if(manual){
         // Guardrails limit lateral travel only. Forward speed depends on
         // pitch and earned boosts, never on touching the edge of the lane.
-        const cruise=this.mode.target+bonus;
+        // During the marked approach, deliberate braking overrides earned boosts.
+        const bump=this.nextBrake;
+        const brakingForBump=throttle<0&&bump&&bump.distance-prev<=bumpWarningDistance(this.speed);
+        const cruise=this.mode.target+(brakingForBump?0:bonus);
         speedTarget=throttle>=0?Math.min(55,cruise*(1+.23*throttle)):
           throttle>=-.5?cruise*(1+2*throttle):-MAX_REVERSE*(-throttle-.5)*2;
       }
@@ -170,7 +176,9 @@
       for(const b of this.brakes){
         if(this.brakePassed.has(b.distance)||prev>=b.distance||this.progress<b.distance)continue;
         this.brakePassed.add(b.distance);
-        if(this.speed<=b.limit){this.boostTime=Math.max(this.boostTime,2.15);this.events.push({type:'brake-good',kind:b.kind});}
+        const crossing=bumpSpeedStatus(this.speed);
+        if(crossing==='safe'){this.boostTime=Math.max(this.boostTime,2.15);this.events.push({type:'brake-good',kind:b.kind});}
+        else if(crossing==='caution'){this.hop=Math.max(this.hop,.42);this.events.push({type:'brake-soft',kind:b.kind});}
         else{this.speed=Math.min(5.5,b.limit*.30);this.boostTime=0;this.brakePenalty=1.2;this.events.push({type:'brake-hit',kind:b.kind});}
       }
       if(this.flagship){
@@ -238,7 +246,7 @@
         }
         r.lane=smooth(r.lane,targetLane,Math.min(1,dt*(this.flagship?1.65:1.4)));
         const bump=this.brakes.find(b=>b.distance>=r.progress&&b.distance-r.progress<25);
-        if(bump)targetSpeed=Math.min(targetSpeed,bump.limit-.7);
+        if(bump)targetSpeed=Math.min(targetSpeed,bump.rivalLimit-.7);
         const v0=r.progress;
         r.speed=smooth(r.speed,targetSpeed,1-Math.exp(-(bump?6:1.65)*dt));
         r.progress+=r.speed*dt;
@@ -284,5 +292,5 @@
       return true;
     }
   }
-  return {Race,TRACKS,MODES,formatTime,medal,validTrace,ghostAt,resolveTrack,FLAGSHIP_REV};
+  return {Race,TRACKS,MODES,bumpSpeedStatus,bumpWarningDistance,formatTime,medal,validTrace,ghostAt,resolveTrack,FLAGSHIP_REV};
 });

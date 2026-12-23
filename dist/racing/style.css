@@ -577,16 +577,37 @@
 #racing #raceHUD .race-coach[data-direction=brake]>strong{grid-column:2;font-size:clamp(19px,2vw,30px);color:#ffdb7b;text-wrap:balance}
 #racing #raceHUD .race-coach[data-direction=brake][data-bump=safe]{border-color:#b8f45e;background:#183523f2}
 #racing #raceHUD .race-coach[data-direction=brake][data-bump=safe]>strong{color:#cfff8a}
-#racing #raceHUD .race-speed-dial:is([data-bump=fast],[data-bump=safe])::before{background:conic-gradient(from 230deg,#baf45c 0 var(--race-safe-arc,80deg),#ffb84e var(--race-safe-arc,80deg) 260deg,transparent 260deg)}
-#racing #raceHUD .race-speed[data-bump=fast]{border-color:#ffc055;box-shadow:0 0 20px #ffb34155}
-#racing #raceHUD .race-speed[data-bump=fast]>strong,#racing #raceHUD .race-speed-dial[data-bump=fast] #raceSpeedNeedle{color:#ffcc69}
-#racing #raceHUD .race-speed-dial[data-bump=fast] #raceSpeedNeedle{background:#ffbc52;box-shadow:0 0 8px #ffc55e}
+#racing #raceHUD .race-speed-dial:is([data-bump=fast],[data-bump=caution],[data-bump=safe])::before{background:conic-gradient(from 230deg,#baf45c 0 var(--race-safe-arc,117deg),#ffb84e var(--race-safe-arc,117deg) var(--race-crash-arc,137deg),#ff6969 var(--race-crash-arc,137deg) 260deg,transparent 260deg)}
+#racing #raceHUD .race-speed:is([data-bump=fast],[data-bump=caution]){border-color:#ffc055;box-shadow:0 0 20px #ffb34155}
+#racing #raceHUD .race-speed:is([data-bump=fast],[data-bump=caution])>strong,#racing #raceHUD .race-speed-dial:is([data-bump=fast],[data-bump=caution]) #raceSpeedNeedle{color:#ffcc69}
+#racing #raceHUD .race-speed-dial:is([data-bump=fast],[data-bump=caution]) #raceSpeedNeedle{background:#ffbc52;box-shadow:0 0 8px #ffc55e}
+#racing #raceHUD .race-speed[data-bump=fast]{border-color:#ff6969}
+#racing #raceHUD .race-speed[data-bump=fast]>strong{color:#ff9898}
+#racing #raceHUD .race-speed-dial[data-bump=fast] #raceSpeedNeedle{background:#ff6969;box-shadow:0 0 8px #ff6969}
 #racing #raceHUD .race-speed[data-bump=safe]{border-color:#b8f45e;box-shadow:0 0 16px #b8f45e30}
 #racing #raceHUD .race-speed[data-bump=safe]>strong{color:#ccff80}
 #racing #raceHUD .race-speed-dial[data-bump=safe] #raceSpeedNeedle{background:#c7fd72;box-shadow:0 0 8px #ccff7b}
 #racing #raceHUD .race-toast[data-kind=bump-hit]{color:#ffe1a0;background:#402a20f0;border:1px solid #ffc565}
-@media(prefers-reduced-motion:no-preference){#racing #raceHUD .race-speed[data-bump=fast]{animation:race-bump-warning 1.35s ease-in-out infinite}}
+@media(prefers-reduced-motion:no-preference){#racing #raceHUD .race-speed:is([data-bump=fast],[data-bump=caution]){animation:race-bump-warning 1.35s ease-in-out infinite}}
 @keyframes race-bump-warning{0%,100%{box-shadow:0 0 8px #ffb34140}50%{box-shadow:0 0 24px #ffb34190}}
 @media(max-width:680px){#racing #raceHUD .race-coach[data-direction=brake]{grid-template-columns:25px 1fr!important;gap:3px 7px;padding:7px}#racing #raceHUD .race-coach[data-direction=brake] .race-bump-symbol{transform:rotate(45deg) scale(.7);transform-origin:center;margin:0}#racing #raceHUD .race-coach[data-direction=brake]>span{font-size:11px}#racing #raceHUD .race-coach[data-direction=brake]>strong{font-size:17px}}
 
 #racing #raceHUD .race-instructions:has(.race-coach[data-direction=brake]){max-width:clamp(150px,21vw,250px)}
+
+/* Full-size ball-only coaching; scope above the late arcade-overlay rules. */
+#racing #raceOverlay[data-kind=practice] .race-practice-art{width:min(100%,600px,76vh);aspect-ratio:8/5;justify-self:center}
+#racing #raceOverlay[data-kind=practice] .race-practice-art canvas{width:100%;max-width:100%;height:auto;max-height:none;display:block}
+#racing #raceOverlay[data-kind=practice] .race-practice-art[hidden],#racing #raceOverlay[data-kind=practice] .race-practice-match[hidden],#racing #raceOverlay[data-kind=practice] #racePracticeGrip[hidden]{display:none}
+#racing #raceOverlay[data-kind=practice] .race-practice-guide{gap:clamp(5px,1vh,12px)}
+#racing #raceOverlay[data-kind=practice] #racePracticeDetail{font-size:clamp(18px,2.4vw,32px);font-weight:800;color:#cfff87;margin:0}
+#racing #raceOverlay[data-kind=practice] #racePracticeGrip{font-size:clamp(14px,1.7vw,22px);color:#e0edf6;font-weight:800}
+#racing #raceOverlay[data-kind=practice] .race-practice-match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(8px,2vw,24px);width:min(640px,100%);margin:8px auto}
+#racing #raceOverlay[data-kind=practice] .race-practice-match>div{display:grid;justify-items:center;gap:8px;min-width:0}
+#racing #raceOverlay[data-kind=practice] .race-practice-match span{color:#f5fbff;font-size:clamp(16px,2vw,28px);font-weight:850}
+#racing #raceOverlay[data-kind=practice] .race-practice-match>div:last-child span{color:#c8ff62}
+#racing #raceOverlay[data-kind=practice] .race-practice-match canvas{width:clamp(90px,min(30vw,26vh),250px);height:auto;aspect-ratio:1;border-radius:50%;outline:2px solid #d0e4f54a;outline-offset:3px}
+#racing #raceOverlay[data-kind=practice] .race-practice-match>div:last-child canvas{outline-color:#c8ff62}
+#racing #raceOverlay[data-kind=practice] .race-practice-match>b{font-size:clamp(24px,4vw,48px);color:#c8ff62}
+#racing #raceOverlay[data-kind=practice] .race-practice-steps span{min-width:0;width:clamp(27px,5vw,58px);height:8px}
+#racing #raceOverlay[data-kind=practice] .race-dialog-actions button{font-weight:850;font-size:clamp(14px,1.5vw,20px);min-height:44px}
+@media(max-height:650px){#racing #raceOverlay[data-kind=practice] .race-practice-art{width:min(100%,480px,61vh)}#racing #raceOverlay[data-kind=practice] #racePracticeDetail{font-size:clamp(14px,3vh,21px)}}
