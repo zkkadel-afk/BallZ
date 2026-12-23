@@ -328,6 +328,41 @@ function athleteAtlas(team,number,second){
   c.putImageData(img,0,0);atlasVariants.set(key,off);return off
  }catch{return photo}
 }
+// Print jersey identity into a pose-local texture before the athlete mesh is
+// deformed. Original blue material acts as a cloth mask; ink cannot float
+// over skin, other athletes or the transparent edges of an animated pose.
+const jerseyTextures=new Map();
+function jerseyTexture(atlas,p,index,mirror){
+ const a=ATHLETES[index],[bx,by,w,h]=a.box,number=Number(p.number);
+ const fallback={image:atlas,ox:0,oy:0};
+ if(!number)return fallback;
+ const key=[p.team,number,index,Number(mirror)].join(':');
+ if(jerseyTextures.has(key))return jerseyTextures.get(key);
+ try{
+  const make=()=>{const v=root.document.createElement('canvas');v.width=w;v.height=h;return v};
+  const cloth=make(),c=cloth.getContext('2d',{willReadFrequently:true}),mark=make(),m=mark.getContext('2d',{willReadFrequently:true});
+  c.drawImage(atlas,bx,by,w,h,0,0,w,h);
+  const img=c.getImageData(0,0,w,h),d=img.data;
+  m.drawImage(index>=8?athletePhotoB:athletePhoto,bx,by,w,h,0,0,w,h);
+  const source=m.getImageData(0,0,w,h).data;
+  m.clearRect(0,0,w,h);
+  m.save();m.translate(a.tag[0]-bx,a.tag[1]-by);m.rotate(a.angle);m.scale(mirror?-1:1,1);
+  m.textAlign='center';m.textBaseline='middle';m.fillStyle='#fff';
+  m.font='bold 13px Arial, sans-serif';m.fillText(p.team==='you'?'BALLZ':'RIVALS',0,-29);
+  m.font='bold 43px Arial, sans-serif';m.fillText(String(number),0,4);m.restore();
+  const ink=m.getImageData(0,0,w,h).data;
+  for(let i=0;i<d.length;i+=4){
+   if(!ink[i+3]||!d[i+3])continue;
+   const mask=clamp((source[i+2]-source[i]-8)/24,0,1)*clamp((source[i+2]-source[i+1]-3)/14,0,1);
+   const alpha=ink[i+3]/255*mask,shade=clamp(.73+(d[i]*.21+d[i+1]*.72+d[i+2]*.07)/255*.44,.73,1);
+   d[i]=mix(d[i],248*shade,alpha);d[i+1]=mix(d[i+1],249*shade,alpha);d[i+2]=mix(d[i+2],243*shade,alpha);
+  }
+  c.putImageData(img,0,0);
+  const texture={image:cloth,ox:bx,oy:by};
+  if(jerseyTextures.size>=48)jerseyTextures.delete(jerseyTextures.keys().next().value);
+  jerseyTextures.set(key,texture);return texture;
+ }catch{return fallback}
+}
 function selectAthletePose(p){
  const action=p.action,q=p.gait||{},progress=p.shootProgress||0,ballY=p.ballY??.91,id=Number(p.number),dark=[5,12,23].includes(id),second=loaded(athletePhotoB),run=second&&!p.noMotion&&q.effort>.38,step=!p.noMotion&&Math.sin(q.phase||0)<0;
  let pick;
@@ -424,11 +459,11 @@ function spriteRig(g,p,pick=selectAthletePose(p)){
    if(index===15)return {x:(left.x+right.x)/2,y:(left.y+right.y)/2+groundPoint.s*.04}}
   const v=hands[which<0?0:1];return {x:v.x,y:v.y+groundPoint.s*.115}
  }
- return {index,mirror,atlas,a,map,mapped,xs,ys,socket,groundPoint,foot,sx,sy,sign,effort,step,anchors};
+ return {index,mirror,atlas,material:jerseyTexture(atlas,p,index,mirror),a,map,mapped,xs,ys,socket,groundPoint,foot,sx,sy,sign,effort,step,anchors};
 }
 // Piecewise-affine textured mesh; shared vertices keep limbs attached. The
 // narrow seam overlap is below a screen pixel and avoids cracks in motion.
-function textureTriangle(c,atlas,src,dst){
+function textureTriangle(c,atlas,src,dst,ox=0,oy=0){
  const [a,b,d]=src,[A,B,D]=dst,ux=b.x-a.x,uy=b.y-a.y,vx=d.x-a.x,vy=d.y-a.y,det=ux*vy-uy*vx;
  if(Math.abs(det)<1e-6)return;
  const ax=((B.x-A.x)*vy-(D.x-A.x)*uy)/det,bx=((B.y-A.y)*vy-(D.y-A.y)*uy)/det,
@@ -438,15 +473,16 @@ function textureTriangle(c,atlas,src,dst){
  c.save();path(c,dst.map(p=>({x:p.x+(p.x-mid.x)*.012,y:p.y+(p.y-mid.y)*.012})),true);c.clip();
  c.transform(ax,bx,cx,dx,tx,ty);
  const x=Math.min(a.x,b.x,d.x),y=Math.min(a.y,b.y,d.y),w=Math.max(a.x,b.x,d.x)-x,h=Math.max(a.y,b.y,d.y)-y;
- c.drawImage(atlas,x,y,w,h,x,y,w,h);c.restore()
+ c.drawImage(atlas,x-ox,y-oy,w,h,x,y,w,h);c.restore()
 }
 function spriteAthlete(c,g,p){
  const rig=p.rig||spriteRig(g,p);if(!rig)return false;
- const {index,atlas,a,map,groundPoint,foot,sx,sy,sign}=rig,{x,z,team,number,controlled}=p;
+ const {material,a,map,groundPoint,foot,sx,sy,sign}=rig,{x,z,team,controlled}=p;
+ const {image,ox,oy}=material;
  if(groundPoint.depth<.72||groundPoint.x<-g.w*.3||groundPoint.x>g.w*1.3)return true;
  const [bx,by,bw,bh]=a.box,dx=(bx-a.foot[0])*sx,dy=(by-a.foot[1])*sy,dw=bw*sx,dh=bh*sy;
  projectShadow(c,g,x,z,.48);
- c.save();c.translate(groundPoint.x,groundPoint.y+1);c.scale(sign,-.18);c.globalAlpha=.05;c.drawImage(atlas,bx,by,bw,bh,dx,dy,dw,dh);c.restore();
+ c.save();c.translate(groundPoint.x,groundPoint.y+1);c.scale(sign,-.18);c.globalAlpha=.05;c.drawImage(image,bx-ox,by-oy,bw,bh,dx,dy,dw,dh);c.restore();
  for(const j of rig.anchors.slice(2)){const f=rig.mapped(...j);const v=g.atDepth(f.x,groundPoint.y,z);projectShadow(c,g,v.x,z,.14)}
  if(team==='you'&&controlled){
   const rr=clamp(groundPoint.s*.39,10,53);c.save();c.globalAlpha=.95;ellipse(c,groundPoint.x,groundPoint.y+groundPoint.s*.06,rr,rr*.25,'#57dcff15');
@@ -458,13 +494,7 @@ function spriteAthlete(c,g,p){
  // at the far basket. This avoids a heavyweight graphics engine.
  const {xs,ys}=rig,nx=xs.length-1,ny=ys.length-1,grid=[];
  for(let j=0;j<=ny;j++){grid[j]=[];for(let i=0;i<=nx;i++){const v={x:xs[i],y:ys[j]};grid[j][i]={v,p:map(v.x,v.y)}}}
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=grid[j][i],r=grid[j][i+1],s=grid[j+1][i],t=grid[j+1][i+1];for(const tri of [[q,r,t],[q,t,s]])textureTriangle(c,atlas,tri.map(v=>v.v),tri.map(v=>v.p))}
- if(number){
-  const tag=rig.mapped(...a.tag);c.save();c.translate(tag.x,tag.y);c.rotate(a.angle*sign);
-  const nsize=clamp(sy*47,8,33);c.textAlign='center';c.textBaseline='middle';c.lineWidth=Math.max(.45,nsize*.055);c.strokeStyle=team==='you'?'#14325b95':'#56142590';c.fillStyle='#eff3ed';
-  if(nsize>12){c.font='bold '+(nsize*.29)+'px Arial, sans-serif';c.fillText(team==='you'?'BALLZ':'RIVALS',0,-nsize*.64)}
-  c.font='bold '+nsize+'px Arial, sans-serif';c.strokeText(number,0,nsize*.12);c.fillText(number,0,nsize*.12);c.restore()
- }
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=grid[j][i],r=grid[j][i+1],s=grid[j+1][i],t=grid[j+1][i+1];for(const tri of [[q,r,t],[q,t,s]])textureTriangle(c,image,tri.map(v=>v.v),tri.map(v=>v.p),ox,oy)}
  return true
 }
 

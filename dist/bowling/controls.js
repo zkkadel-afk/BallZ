@@ -166,14 +166,14 @@ class BowlingControls{
  recoveryStatus(){
   if(this.recovery==='roll'){
    this.status(this.retrieve.state==='stop'?'Let Ball2 come to rest.':this.retrieve.state==='collect'?'Pick up Ball2 · blue side up if needed.':this.state==='navigation'?'Hold Ball2 still.':'Place Ball2 on the green groove.');
-  }else this.status(this.recovery==='toss'?'Catch Ball2. Hold still.':'Hold Ball2 still.');
+  }else this.status(this.recovery==='toss'?'Toss registered.':'Hold Ball2 still.');
  }
  launch(angle,power){
   if(!['roll','dial','toss'].includes(this.state)||this.recovery)return;
   this.publishAim(angle,true);this.publishPower(power,true);this.recovery=this.mode;
   if(this.mode==='roll'){this.retrieve.reset();this.resetPinch();}
   this.recoveryQuiet=0;if(this.motion?.enabled)this.motion.stop();this.pending=false;this.state='spent';
-  this.status(this.mode==='roll'?'Let Ball2 come to rest.':this.mode==='toss'?'Catch Ball2. Hold still.':'Nice roll! Hold still.');
+  this.status(this.mode==='roll'?'Let Ball2 come to rest.':this.mode==='toss'?'Toss registered.':'Nice roll! Hold still.');
   // Floor rotation about the green groove is forward roll, NOT measured
   // side spin. Do not fabricate a hook from the axial direction; the UI
   // may offer a separate deliberate hook option if desired.
@@ -272,7 +272,7 @@ class BowlingControls{
    if(this.toss.state==='motion'){
     if(this.motion?.enabled)this.motion.stop();this.status('Gentle upward toss');this.publishPower(clamp(100*Math.pow(Math.max(0,this.toss.impulse)/1.9,.9),0,100));
    }else if(this.toss.state==='ready'){
-    this.status('Toss upward · catch Ball2');
+    this.status('Toss upward gently');
     if(!this.motion.enabled)this.motion.start();this.motion.push(a,g,dt);const signal=this.motion.drain();
     this.pauseHint(!!this.motion.bluePause?.waiting);if(signal.events.some(e=>e.type==='pause')){this.pauseHint(false);this.emit('onMenu');return;}
     if(signal.events.some(e=>e.type==='tap'&&e.color==='red')){this.state='dial';this.stage='aim';this.motion.stop();this.settle=0;this.status('Blue side up. Hold still.');}

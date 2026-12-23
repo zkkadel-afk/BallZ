@@ -265,18 +265,14 @@
      if(!menuToss&&this.flight.low>.65)this.fault='flight';
     }else{
      this.flight.landed=true;
-     if(mag>(menuToss?Math.max(1.04,baseline+.055):1.35))this.flight.catch=true;
     }
-    // An indefinitely long supported hold without a catch is not a toss;
-    // airborne duration itself is never a reason to reject a menu toss.
-    if((!menuToss&&this.clock-this.flight.start>2.0)||(menuToss&&!this.flight.catch&&this.quiet>=.8)){this.fault='flight';return;}
-    // A catch returns the ball to supported motion, not necessarily motionless
-    // hands. Accept a normal moving grip without letting the catch send taps.
+    // A qualified release followed by supported motion is one toss. No impact required.
+    if(!menuToss&&this.clock-this.flight.start>2.0){this.fault='flight';return;}
     if(menuToss){
-     const held=this.flight.landed&&this.flight.catch&&mag>.75&&mag<1.25&&spd<2.5;
+     const held=this.flight.landed&&mag>.75&&mag<1.25&&spd<2.5;
      this.flight.held=held?(this.flight.held||0)+dt:0;
     }
-    if(this.flight.landed&&this.flight.catch&&(menuToss?this.flight.held>=.16:this.quiet>=.20)){this.block('back');}
+    if(this.flight.landed&&(menuToss?this.flight.held>=.16:this.quiet>=.20))this.block('back');
     return;
    }
    const tossReady=this.armed||menuToss&&this.tossArmed;
@@ -287,7 +283,7 @@
     // low-g interval or tap rebound still requires the original fault gate.
     if(this.low>=(menuToss?(this.launch?.040:.060):.12)){
      if(!this.launch){this.fault='flight';return;}
-     this.flight={start:this.clock-this.low,low:this.low,landed:false,catch:false};
+     this.flight={start:this.clock-this.low,low:this.low,landed:false,held:0};
      this.pending=null;this.tapQueue=[];this.input.stop();this.shake.reset();
      return;
     }
@@ -335,7 +331,7 @@
  }
  // Menu-only adapter for legacy native overlays. Preserve their existing
  // color mappings, confirmation, and actions while using exactly the
- // shared release/catch recognizer. Toss is a Back/close alias for shake.
+ // shared toss recognizer. Toss is a Back/close alias for shake.
  class MenuChoiceBridge {
   constructor(target,Input,Impact,Shake){this.target=target;this.nav=new ButtonNavigation(new Input({Impact,Shake}),Shake);this.key='';}
   stop(){if(this.key){this.nav.stop();this.key='';}}
@@ -421,7 +417,7 @@
    if(!this.listening)return '';
    if(this.mode==='mouse'&&this.autoHold==='recover'&&this.reason==='flight')return 'Hold still · Retry';
    if(this.mode!=='ball'||this.waiting)return '';
-   if(this.nav.flight)return this.nav.flight.landed?'Hold briefly':'Catch Ball2';
+   if(this.nav.flight)return 'Toss detected';
    if(this.nav.tossRetryUntil>this.nav.clock)return 'Try tossing again';
    return '';
   }

@@ -17,7 +17,7 @@ for(const dt of [.00125,.01,.02]){
  launch();push(shot,{mag:.12,vertical:.12},.16,dt);assert.equal(push(shot,liftSignal,.04,dt),'retry','nonspinning toss can retry');
  launch();push(shot,spinning,.10,dt);push(shot,{...spinning,g:[0,-20*Math.PI,0]},.10,dt);push(shot,{...spinning,g:[0,0,20*Math.PI]},.10,dt);assert(Math.abs(shot.turns-3)<.02,'forward, backwards and changed-axis rotation all add equally');push(shot,liftSignal,.04,dt);assert.equal(push(shot,{},.18,dt),'shot');
  launch();push(shot,spinning,.14,dt);push(shot,{...spinning,g:[-20*Math.PI,0,0]},.14,dt);assert(Math.abs(shot.turns-2.8)<.02,'opposite rotation adds instead of cancelling');push(shot,liftSignal,.04,dt);assert.equal(push(shot,{},.18,dt),'shot');
- launch();push(shot,spinning,.30,dt);assert.equal(push(shot,{},.48,dt),'retry','missing catch evidence fails closed');
+ launch();push(shot,spinning,.30,dt);assert.equal(push(shot,{},.48,dt),'shot','soft return without impact completes exactly one shot');assert(!push(shot,{},.48,dt),'no duplicate after soft return');
  launch();push(shot,spinning,.30,dt);assert(!push(shot,{mag:5.4,vertical:5.4},.04,dt),'impact alone cannot score');assert.equal(push(shot,{},.18,dt),'shot','catch magnitude does not erase valid flight');
  launch();push(shot,spinning,.30,dt);push(shot,liftSignal,.04,dt);assert.equal(push(shot,spinning,.06,dt),'retry','second unload during recovery fails closed');
  launch();assert.equal(push(shot,spinning,.96,dt),null,'recorded-length flight does not expire');assert(Math.abs(shot.turns-9.6)<.03);push(shot,liftSignal,.04,dt);assert.equal(push(shot,{},.18,dt),'shot');
@@ -188,7 +188,7 @@ function runtime({narration=false,devDemo=true}={}){
  h.sample(.10,.60);assert(h.picture().liveOffset<0,'real vertical response before dribble complete');assert.equal(h.picture().dribbles,0,'ball bounces without speculative court movement');assert.equal(h.picture().count,0);
  h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,1);assert.equal(h.root.dataset.fcPhase,'drive');const first=h.picture().dribbles;h.sample(.12,.60);assert(h.picture().dribbles>=first);h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,2);const second=h.picture().dribbles;h.sample(.12,.60);assert(h.picture().dribbles>=second);h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,3);assert.equal(h.root.dataset.fcPhase,'shoot');assert.equal(h.get('cgTitle').textContent,'Tap blue in green!');assert(!h.get('cgAim').hidden,'visible original timing meter');assert.match(h.get('cgDetail').textContent,/Blue side up.*meter enters green/);
  assert(!h.get('cgKey').textContent.includes('Green · Shoot'));
- assert(h.get('cgKey').textContent.includes('3 spins')&&h.get('cgKey').textContent.includes('Catch gently'),'shooting target and catch instructions remain visible');
+ assert(h.get('cgKey').textContent.includes('3 spins')&&!h.get('cgKey').textContent.includes('Catch'),'shooting target and catch instructions remain visible');
  h.key(' ');h.sample(.16);assert.equal(h.picture().score,0,'keyboard does not override physical release');
  h.sample(.25,1,[12,0,0]);assert.equal(h.root.dataset.fcPhase,'shoot','held spins do not launch');
  h.sample(.20);h.sample(.04,1.55);h.sample(.30,.12,[20*Math.PI,0,0]);h.sample(.04,1.55);h.sample(.18);assert.equal(h.picture().score,0,'even a complete toss cannot shoot before aim lock');
@@ -197,7 +197,7 @@ function runtime({narration=false,devDemo=true}={}){
  assert.equal(h.root.dataset.fcPhase,'shoot','three turns in flight alone cannot register a shot');assert.equal(h.picture().score,0);
  assert.equal(h.picture().shotStage,'flight');assert(h.get('cgKey').textContent.includes('3 spins'));assert(!h.get('cgProgress').hidden,'live spin progress visible');
  assert(h.picture().axis.every((x,i)=>Math.abs(x-Pose.axis(q1)[i])<1e-6),'render uses current sample, not predicted quaternion');
- h.sample(.04,1.55);assert.equal(h.picture().score,0,'catch pulse still provisional');
+ h.sample(.04,1);assert.equal(h.picture().score,0,'soft return still provisional');
  h.sample(.16);assert.equal(h.root.dataset.fcPhase,'basket','validated recovery commits once');assert.equal(h.picture().score,2);assert(Math.abs(h.picture().shotResult.turns-3)<.02);
  assert.equal(h.get('fcYou').textContent,'0','visual scoreboard waits for rim');
  h.sample(.88);assert.equal(h.get('fcYou').textContent,'2');
@@ -289,7 +289,7 @@ console.log('Actual Full Court runtime: motion samples animate the ball before c
 {
  const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgArcade').click();h.get('cgBall').click();h.sample(1);
  assert.equal(h.get('cgRound').textContent,'30s');assert.equal(h.picture().attempts,0);
- assert(h.get('cgKey').textContent.includes('Catch gently'));
+ assert(!h.get('cgKey').textContent.includes('Catch'));
  h.sample(.30,1,[26,0,0]);assert.equal(h.picture().attempts,0,'held spin cannot start the clock');
  h.sample(.25);h.sample(.05,1.55);h.sample(.08,.12,[2*Math.PI/.24,0,0]);h.sample(.08,.12,[0,-2*Math.PI/.24,0]);h.sample(.08,.12,[0,0,2*Math.PI/.24]);assert(h.get('cgSpinRead').textContent.includes('1.00 / 1'));h.sample(.04,1.55);
  assert.equal(h.picture().attempts,0);h.sample(.17);assert.equal(h.picture().attempts,1);assert.equal(h.picture().arcade,0);
@@ -417,7 +417,7 @@ console.log('Ball-first Full Court: public deep link requires Ball2; explicit de
   const g=C.cameraGeometry(1600,780,0,6.6,{team:true,dolly:.2,zoom:1.02});
   const athlete={x:0,z:6.6,team:'you',number:'2',action:'dribble',back:true,handSide:1,ballY:.35,gait:{phase:1.4,effort:.8,lateral:.45,forward:.2},idlePhase:1.2};
   const right=C.spriteRig(g,athlete,{index:1,mirror:false}),left=C.spriteRig(g,{...athlete,handSide:-1},{index:1,mirror:true});
-  assert(right&&left);const r=right.socket(1),l=left.socket(-1);
+  assert(right&&left);assert.notEqual(right.material.image,right.atlas,'jersey ink is baked into a pose texture');assert.notEqual(right.material.image,left.material.image,'mirrored lettering has its own texture');assert.equal(right.material.image,C.spriteRig(g,athlete,{index:1,mirror:false}).material.image,'pose texture is cached');const r=right.socket(1),l=left.socket(-1);
   assert(r.x>g.point(0,0,6.6).x&&l.x<g.point(0,0,6.6).x,'hand socket follows mirrored dribble');
   const world=g.atDepth(r.x,r.y,6.74),roundtrip=g.point(world.x,world.y,world.z);
   assert(Math.hypot(roundtrip.x-r.x,roundtrip.y-r.y)<1e-6);

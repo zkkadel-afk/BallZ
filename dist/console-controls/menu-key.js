@@ -4,7 +4,7 @@
  'use strict';
  const gesture={
   red:['left','Tap red'],blue:['right','Tap blue'],green:['select','Tap green'],
-  shake:['menu','Shake'],toss:['back','Toss & catch'],both:['back','Shake or toss & catch']
+  shake:['menu','Shake'],toss:['back','Toss'],both:['back','Shake or toss']
  };
  const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
  const escape=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

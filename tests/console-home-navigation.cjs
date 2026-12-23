@@ -26,6 +26,6 @@ const ctx=vm.createContext({panel:child,tone(){},openPanel:name=>{pages.push(nam
 vm.runInContext(backPanel,ctx);ctx.backPanel();assert.deepEqual(pages,['console']);assert(child.open);ctx.backPanel();assert(!child.open);
 for(const name of ['controller','multiplayer']){child.open=true;child.dataset.panel=name;ctx.backPanel();assert.equal(child.dataset.panel,'console');}
 child.dataset.panel='my-ball';ctx.backPanel();assert.equal(pages.at(-1),'controller');
-for(const file of ['index','putt-club']){const html=fs.readFileSync('dist/'+file+'.html','utf8');assert.match(html,/id="bzConsoleMenu"/);assert.match(html,/<nav class="bz-dock"[^>]*hidden/);assert(!html.includes('id="bzNextSong"'));assert(html.includes('<b>Mute</b><small>Toss &amp; catch</small>'));}
+for(const file of ['index','putt-club']){const html=fs.readFileSync('dist/'+file+'.html','utf8');assert.match(html,/id="bzConsoleMenu"/);assert.match(html,/<nav class="bz-dock"[^>]*hidden/);assert(!html.includes('id="bzNextSong"'));assert(html.includes('<b>Mute</b><small>Toss</small>'));}
 assert(!shell.includes("menuButton('Next song'"));
 console.log('Home: five game choices with real end stops; one shake opens console menu; one home toss toggles master audio; panel/lobby toss navigates back; nested Back and removed skip verified.');

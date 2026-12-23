@@ -42,7 +42,7 @@ function golfResetRoll(){
  else golfRoll.reset();
 }
 function golfRetrievePrompt(){
- if(golfToss)return golfToss.recovered?'Ready!':'Catch Ball2. Hold still.';
+ if(golfToss)return golfToss.recovered?'Ready!':'Toss registered.';
  if(!golfTilt()||!golfRetrieveGate)return 'Retrieve Ball2 · hold still to continue';
  if(golfHybrid()&&golfState==='aim'&&golfShort())return 'Pick up. Blue up. Hold still.';
  if(golfRetrieveGate.state==='stop')return 'Let Ball2 come to rest.';
@@ -345,7 +345,7 @@ function golfTopCoach(){
  }else if(golfMenuMode==='overview'){move='green';title='Course view';action='Tap green to return';}
  else if(golfDialSettling){move='blue';title='Blue side up';detail='Hold still';}
  else if(golfSpaceRetrieve&&['aim','hole'].includes(golfState)){
-  if(golfToss){move='pickup';title='Catch Ball2';detail='Hold still';}
+  if(golfToss){move='toss';title='Toss registered!';detail='Watch your shot.';}
   else if(golfState==='aim'&&golfShort()){move='pickup';title='Pick up Ball2';detail='Blue side up';}
   else if(golfRetrieveGate?.state==='stop'){move='watch';title='Let Ball2 stop';}
   else if(golfRetrieveGate?.state==='collect'){move='pickup';title='Pick up Ball2';}
@@ -363,7 +363,7 @@ function golfTopCoach(){
  }else if(golfState==='toss'){
   band=golfBandLabel();move=golfToss?.state==='place'?'blue':'toss';
   title=move==='blue'?'Hold Ball2 still':golfToss?.state==='ready'?(golfToss.retry?'Toss again':'Toss gently'):golfToss?.state==='spent'?'Toss registered!':'Tossing…';
-  detail=move==='blue'?(golfToss?.retry?'Toss not counted':'Aim locked'):'Toss up, then catch gently';
+  detail=move==='blue'?(golfToss?.retry?'Toss not counted':'Aim locked'):'Toss gently upward';
  }else if(golfState==='hole'){move='green';title='In the cup!';action=golfHoleIndex+1>=golfLength?'Tap green to finish':'Tap green for next';}
  // During a virtual roll there is nothing to operate. Keep the course clear.
  el.hidden=golfState==='rolling'&&!golfPause&&!golfMenuMode;
@@ -476,7 +476,7 @@ golfDirect?.register('golf-native',()=>{
 });
 function golfMenuKeys(){return golfMenuMode==='menu'?['golfContinue',...($('golfInspect').hidden?[]:['golfInspect']),'golfMenuArcade','golfRestart','golfEnd']:['golfConfirm','golfCancel'];}
 function golfMenuFocusAt(index){const keys=golfMenuKeys();golfMenuFocus=(index+keys.length)%keys.length;for(const id of ['golfContinue','golfInspect','golfRestart','golfEnd','golfMenuArcade','golfConfirm','golfCancel'])$(id).classList.toggle('bz-motion-focus',id===keys[golfMenuFocus]);try{$(keys[golfMenuFocus]).focus({preventScroll:true});}catch{}}
-function golfOpenMenu(cause='manual'){golfMenuBridge?.stop();if(golfPhysical&&!golfMenuMode&&!golfPause&&!['lobby','finished'].includes(golfState))golfLog('pause',typeof cause==='string'?cause:'manual');golfHold=null;golfSkipIntro();if(golfDialSettling){golfDialSettling=false;golfDialQuiet=0;golfMotion.start();}if(golfState==='floor'&&golfTilt()||golfState==='toss')golfMotion.start();if(golfMenuMode==='overview'){golfInspectExit();return;}if(['lobby','finished'].includes(golfState))return;golfMenuMode='menu';$('golfMenu').hidden=false;$('golfMenuOptions').hidden=false;$('golfMenuConfirm').hidden=true;gt('golfMenuTitle','Game paused');gt('golfMenuMessage',golfPhysical?'Tap a color · Shake or toss & catch to resume.':'Choose an action.');$('golfInspect').hidden=!golfInspectAllowed();gt('golfInspect','Course view');if($('golfMenuHelp')){ $('golfMenuHelp').hidden=false;gt('golfMenuHelp',golfPhysical?(golfToss||golfTilt()?'Aim and lock with green. Follow the shot cue when ready.':'Twist to aim or adjust power · Green to lock or putt.'): 'Drag to aim, lock aim, then choose your power.'); }golfCooldown=performance.now()+700;golfFoley('off');golfAudio.setScene('off');golfRender();golfMenuFocusAt(0);}
+function golfOpenMenu(cause='manual'){golfMenuBridge?.stop();if(golfPhysical&&!golfMenuMode&&!golfPause&&!['lobby','finished'].includes(golfState))golfLog('pause',typeof cause==='string'?cause:'manual');golfHold=null;golfSkipIntro();if(golfDialSettling){golfDialSettling=false;golfDialQuiet=0;golfMotion.start();}if(golfState==='floor'&&golfTilt()||golfState==='toss')golfMotion.start();if(golfMenuMode==='overview'){golfInspectExit();return;}if(['lobby','finished'].includes(golfState))return;golfMenuMode='menu';$('golfMenu').hidden=false;$('golfMenuOptions').hidden=false;$('golfMenuConfirm').hidden=true;gt('golfMenuTitle','Game paused');gt('golfMenuMessage',golfPhysical?'Tap a color · Shake or toss to resume.':'Choose an action.');$('golfInspect').hidden=!golfInspectAllowed();gt('golfInspect','Course view');if($('golfMenuHelp')){ $('golfMenuHelp').hidden=false;gt('golfMenuHelp',golfPhysical?(golfToss||golfTilt()?'Aim and lock with green. Follow the shot cue when ready.':'Twist to aim or adjust power · Green to lock or putt.'): 'Drag to aim, lock aim, then choose your power.'); }golfCooldown=performance.now()+700;golfFoley('off');golfAudio.setScene('off');golfRender();golfMenuFocusAt(0);}
 function golfCloseMenu(resume=true){golfMenuBridge?.stop();const was=golfMenuMode;if(was==='overview')golfCameraSet('pov');golfMenuMode='';$('golfMenu').hidden=true;if(was&&resume){if(golfState==='toss'){golfToss?.arm();golfMotion.start();}if(golfState==='floor'){golfResetRoll();golfRollDraw();if(golfTilt())golfMotion.start();}golfLastFrame=performance.now();golfCooldown=golfLastFrame+700;if(!golfPause)golfAudio.setScene('play');golfRender();if(golfPause)golfResumePrompt()}}
 function golfAsk(mode){if($('golfMenuHelp'))$('golfMenuHelp').hidden=true;golfMenuMode=mode;$('golfMenuOptions').hidden=true;$('golfMenuConfirm').hidden=false;gt('golfMenuTitle',mode==='restart'?'Restart round?':'End round?');gt('golfMenuMessage',golfPhysical?'Tap red to confirm · Blue, shake or toss to go back.':mode==='restart'?'Restart this route with a fresh score.':'See your completed holes.');golfCooldown=performance.now()+700;;golfMenuFocusAt(1);}
 function golfConfirm(){const m=golfMenuMode;golfCloseMenu(false);if(m==='restart')golfReplay(true);else if(m==='end')golfFinish(true)}
@@ -490,7 +490,7 @@ function golfRollDraw(){
   const toss=golfState==='toss',input=toss?golfToss:golfSpaceRoll,state=input?.state;
   if(!input)return;
   const title=toss?(state==='place'?'Hold Ball2 still':state==='ready'?(input.retry?'Toss again':'Toss gently'):state==='spent'?'Toss registered!':'Tossing…'):(state==='ready'?'Tilt to aim':state==='motion'?'Roll detected!':'Set Ball2 down');
-  const instruction=toss?(state==='place'?(input.retry?'Toss not counted. Try again.':'Aim locked. Hold still.'):state==='ready'?'Toss up. Catch gently.':'Catch Ball2.'):(state==='ready'?'Roll gently when ready.':state==='motion'?'Watch your shot.':'Green down. Red right.');
+  const instruction=toss?(state==='place'?(input.retry?'Toss not counted. Try again.':'Aim locked. Hold still.'):state==='ready'?'Toss gently upward.':'Toss registered.'):(state==='ready'?'Roll gently when ready.':state==='motion'?'Watch your shot.':'Green down. Red right.');
   const raw=toss?(input.result?.power||0):(input.candidate?BallZRollLab.powerFor(input.candidate.peak,input.fullScale):input.result?.power||0);
   const measured=raw?BallZPuttMotion.motionPower(raw,golfShotBand()):0;
   gt('golfPrompt',title);gt('golfInstruction',instruction);gt('golfRollTitle',title);gt('golfRollText',instruction);gt('golfRollCancel','Change aim · red');
