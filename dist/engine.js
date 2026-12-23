@@ -59,9 +59,34 @@ function autoAlign(v,a){
  stats.samples++;
  if(alignmentReadGate&&!alignmentReadGate.ready()){stats.readGate++;stationary=null;return;}
  const g=mag(v),m=mag(a);
- if(g>.85||m<8.4||m>11.2){if(g>.85)stats.gyroRejected++;else stats.gravityRejected++;stationary=null;return;}
- if(!stationary)stationary={n:0,sum:[0,0,0],a:[0,0,0],first:[...a]};
- if(mag(sub(a,stationary.first))>.9){stats.shiftRejected++;stationary=null;return;}
+ const forgiving=alignmentSamples===2800&&!tiltMode;
+ // Only the visible startup challenge gets hand-wobble tolerance.
+ // Use the initial gravity direction, not a moving reference that could
+ // let a player slowly turn the ball through a much larger angle.
+ const gravityValid=m>=8.4&&m<=11.2;
+ const magnitudeShift=forgiving&&stationary&&Math.abs(m-stationary.firstMagnitude)>.9;
+ if(g>.85||!gravityValid||magnitudeShift){
+  if(g>.85)stats.gyroRejected++;else if(!gravityValid)stats.gravityRejected++;else stats.shiftRejected++;
+  // A short hand twitch pauses the ring, but its samples never enter
+  // the gravity or gyro-bias averages. Sustained movement still resets.
+  if(forgiving&&stationary){
+   const now=performance.now();stationary.pauseAt??=now;
+   stationary.pauseSamples=(stationary.pauseSamples||0)+1;
+   if(now-stationary.pauseAt<=200&&stationary.pauseSamples<=160){stats.briefMotionSamples=(stats.briefMotionSamples||0)+1;return;}
+  }
+  stationary=null;return;
+ }
+ // Test gravity direction only on usable samples, not during a twitch
+ // when linear acceleration can temporarily resemble a large tilt.
+ if(forgiving&&stationary){
+  if(stationary.pauseAt!==null&&performance.now()-stationary.pauseAt>200){stationary=null;return;}
+  const f=stationary.first,fm=stationary.firstMagnitude;
+  const cosine=(f[0]*a[0]+f[1]*a[1]+f[2]*a[2])/(fm*m);
+  if(cosine<Math.cos(Math.PI/18)-1e-12){stats.shiftRejected++;stationary=null;return;}
+ }
+ if(!stationary)stationary={n:0,sum:[0,0,0],a:[0,0,0],first:[...a],firstMagnitude:m};
+ if(!forgiving&&mag(sub(a,stationary.first))>.9){stats.shiftRejected++;stationary=null;return;}
+ stationary.pauseAt=null;stationary.pauseSamples=0;
  stationary.n++;if(stationary.n>stats.longestHold)stats.longestHold=stationary.n;for(let i=0;i<3;i++){stationary.sum[i]+=v[i];stationary.a[i]+=a[i];}
  if(stationary.n>=alignmentSamples){
    const avg=stationary.a.map(x=>x/stationary.n);
@@ -438,13 +463,13 @@ function recordConnectionResult(result){
  }catch{}
 }
 function connectionReport(){
- return {build:'physical-recovery-v6',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
+ return {build:'hand-tolerance-v7',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
   health:{phase,link:!!device?.gatt.connected,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),recoveries:streamRecoveries,lastRecoveryReason}};
 }
 let streamRecoveryTimer=null,startupAcknowledged=0;
 function cancelStreamRecovery(){clearTimeout(streamRecoveryTimer);streamRecoveryTimer=null;}
 function connectionDiagnostics(){
- return {build:'physical-recovery-v6',timing:connectionTiming(),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
+ return {build:'hand-tolerance-v7',timing:connectionTiming(),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
 }
 function finishConnectionWatchdog(){
  cancelStreamRecovery();clearFastGattTimer();clearTimeout(timeout);timeout=null;
