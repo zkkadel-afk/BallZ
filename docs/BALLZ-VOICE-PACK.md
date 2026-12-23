@@ -126,3 +126,9 @@ Model: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice, Apache-2.0: https://huggingface.co/
 
 ### Family voice policy — active site
 The list above describes the original archived 89-clip recording session, not the current playback allowlist. The live manifest intentionally excludes retired ambiguous or overly generic phrases. The shared voice player maps a few retired cues to game-specific/controller-specific approved recordings and suppresses the rest; it also blocks similar phrasing before any sound can play. Retired recordings remain recoverable in Git history, not deployed in the active static site.
+
+### Racing speed bump cue
+
+- Slow down! Speed bump ahead!
+
+A single complete utterance from the same pinned stock Ryan speaker, used once per approaching speed bump when the kart exceeds its safe crossing speed.
