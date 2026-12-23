@@ -8,7 +8,7 @@
  else root.BallZArcadeMusic=api.mount(root,document,document.currentScript.src);
 })(typeof globalThis!=='undefined'?globalThis:this,function(catalog){
  'use strict';
- const tracks=['double-bounce','coconut-cove','paper-kites','turbo-tags','open-road','first-light','window-seat','neon-relay','side-quest','moonlit-pool'];
+ const tracks=['double-bounce','coconut-cove','paper-kites','turbo-tags','open-road','first-light','window-seat','neon-relay','moonlit-pool'];
  const routeNames={home:'BallZ lobby',basketball:'Basketball',bowling:'Bowling Club',golf:'Putt Club',racing:'Racing',price:'Price This!',trivia:'Trivia',color:'Color Rush',spin:'Spin Vault',twin:'Ball Twin'};
  const collections={home:tracks};
  for(const song of catalog)(collections[song.game]??=[]).push(song.id);
