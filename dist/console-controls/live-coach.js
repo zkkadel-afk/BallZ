@@ -1,0 +1,108 @@
+/* Read-free motion coaching. Presentation only: the game's existing accepted
+   motion events decide progression. Demonstrations never emit input. All
+   speech uses the existing local Ryan phrase bank and master audio policy. */
+(function(root,factory){
+ const api=factory(root);
+ if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach=api.create();
+})(typeof globalThis!=='undefined'?globalThis:this,function(root){
+ 'use strict';
+ const gestures=new Set(['hold','dribble','up','left','right','cross-left','cross-right','raise','tap-blue','tap-green','toss','toss-three','blue','twist','power','floor','roll','steer','pickup','success']);
+ const TAU=Math.PI*2;
+ const colors={red:'#ef5367',blue:'#4389ed',green:'#bcf552',skin:'#e8b98d',edge:'#a46c49',sleeve:'#426f96',arrow:'#d9ff93'};
+ function line(c,pts,color,width=4){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+ function disk(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=fill;c.fill()}
+ function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke()}}
+ function arrow(c,x,y,dx,dy,color=colors.arrow,alpha=1){c.save();c.globalAlpha=alpha;c.translate(x,y);c.rotate(Math.atan2(dy,dx));line(c,[[-15,0],[12,0]],'#081421',8);line(c,[[-15,0],[12,0]],color,4.5);line(c,[[3,-9],[14,0],[3,9]],'#081421',8);line(c,[[3,-9],[14,0],[3,9]],color,4.5);c.restore()}
+ function spin(c,x,y,phase){const a=-2.8+phase*.7,r=42,b=a+Math.PI*1.1;c.save();c.strokeStyle='#091725';c.lineWidth=7;c.beginPath();c.arc(x,y,r,a,b);c.stroke();c.strokeStyle=colors.arrow;c.lineWidth=3.5;c.beginPath();c.arc(x,y,r,a,b);c.stroke();c.restore();arrow(c,x+Math.cos(b)*r,y+Math.sin(b)*r,-Math.sin(b),Math.cos(b))}
+ // Distinct wrists, palms and fingers cradle the actual illustrated ball.
+ function hand(c,x,y,side,angle=0){
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(side,1);
+  rr(c,-48,14,31,26,7,colors.sleeve,'#29485f');
+  rr(c,-30,-4,29,32,11,colors.skin,colors.edge);
+  for(let i=0;i<3;i++)rr(c,-14,-10+i*8,24,10,5,colors.skin,colors.edge);
+  rr(c,-23,-18,12,24,6,colors.skin,colors.edge);
+  c.restore();
+ }
+ function ball(c,x,y,angle=0,blueUp=false,r=30){
+  c.save();c.translate(x,y);c.rotate(angle+(blueUp?-Math.PI/2:0));c.beginPath();c.arc(0,0,r,0,TAU);c.clip();
+  c.fillStyle=colors.red;c.fillRect(-r,-r,r,r*2);c.fillStyle=colors.blue;c.fillRect(0,-r,r,r*2);
+  c.fillStyle=colors.green;c.fillRect(-2.8,-r,5.6,r*2);
+  const shade=c.createRadialGradient(-r*.36,-r*.48,1,0,0,r*1.18);shade.addColorStop(0,'#ffffff63');shade.addColorStop(.48,'#ffffff00');shade.addColorStop(1,'#07132999');c.fillStyle=shade;c.fillRect(-r,-r,r*2,r*2);
+  c.restore();c.strokeStyle='#e3edfb9e';c.lineWidth=1.4;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
+ }
+ // Fixed logical canvas coordinates make the same demonstration readable on
+ // TV and phone. Reduced motion retains the static pose plus explicit arrows.
+ function draw(c,gesture,time=0,reduced=false,success=false){
+  if(!gestures.has(gesture))return;
+  c.clearRect(0,0,240,150);
+  const cycle=reduced?.25:((time%2200)+2200)%2200/2200,p=(1-Math.cos(cycle*TAU))/2;
+  let x=120,y=74,a=0,radius=30,blueUp=false,holding=true,floor=false,roll=false,toss=false,tap=false,turn=false;
+  if(gesture==='dribble'||gesture==='up'){y=gesture==='up'?91-34*p:53+44*p}
+  else if(gesture==='raise'||gesture==='pickup')y=92-39*p;
+  else if(gesture==='left'||gesture==='right'){a=(gesture==='left'?-1:1)*(.12+p*.48);turn=true}
+  else if(gesture==='cross-left'||gesture==='cross-right')x=120+(gesture.endsWith('left')?-1:1)*33*p;
+  else if(gesture==='blue'||gesture==='twist'||gesture==='power'||gesture==='tap-blue'||gesture==='tap-green'){blueUp=true;a=gesture==='twist'||gesture==='power'?Math.sin(cycle*TAU)*.12:0;tap=gesture.startsWith('tap')||gesture==='twist'||gesture==='power';if(gesture==='tap-green')blueUp=false;}
+  else if(gesture==='floor'||gesture==='roll'||gesture==='steer'){
+   floor=true;roll=gesture==='roll'||gesture==='steer';const aiming=gesture==='steer'&&cycle<.5,q=aiming?0:gesture==='steer'?(cycle-.5)*2:p;
+   holding=gesture==='floor'||aiming||q<.16;y=gesture==='floor'?61+28*p:97-43*q;radius=roll?30-10*q:30;a=gesture==='floor'?Math.PI:aiming?Math.PI+Math.sin(cycle*TAU*2)*.38:Math.PI+q*TAU;
+  }else if(gesture==='toss'||gesture==='toss-three'){
+   toss=true;y=99-51*p;a=Math.max(0,Math.min(1,(cycle-.12)/.76))*TAU*(gesture==='toss-three'?3:1);holding=cycle<.12||cycle>.88;
+  }
+  if(roll){line(c,[[40,140],[84,29]],'#b3d5ae',3);line(c,[[200,140],[156,29]],'#b3d5ae',3);line(c,[[40,140],[200,140]],'#b3d5ae',3)}else if(floor)line(c,[[30,119],[210,119]],'#b3d5ae',5);
+  // A narrow shadow makes the release or height change apparent.
+  c.fillStyle='#07111b4f';c.beginPath();c.ellipse(x,roll?y+radius:128,roll?radius:36-p*10,5,0,0,TAU);c.fill();
+  if(holding){c.save();c.translate(x,y);c.rotate(turn?a*.7:0);hand(c,-29,9,1,-.12);hand(c,29,9,-1,.12);c.restore()}
+  else if(toss){hand(c,91,107,1,.12);hand(c,149,107,-1,-.12)}
+  else if(roll){hand(c,91,107,1,.12);hand(c,149,107,-1,-.12)}
+  ball(c,x,y,a,blueUp,radius);
+  if(gesture==='dribble'){arrow(c,190,104,0,1,colors.arrow,reduced||cycle<.5?1:.25);arrow(c,190,44,0,-1,colors.arrow,reduced||cycle>=.5?1:.25)}
+  else if(['up','raise','pickup','floor'].includes(gesture))arrow(c,190,gesture==='floor'?100:46,0,gesture==='floor'?1:-1);
+  else if(turn){const s=gesture==='left'?-1:1;arrow(c,120+s*71,90,0,1,s<0?'#ff8b9b':'#8fcaff')}
+  else if(gesture.startsWith('cross-'))arrow(c,gesture.endsWith('left')?43:197,73,gesture.endsWith('left')?-1:1,0);
+  else if(roll){if(gesture==='steer'&&(reduced||cycle<.5)){arrow(c,52,36,-1,0);arrow(c,188,36,1,0)}else arrow(c,190,57,0,-1)}
+  else if(toss){arrow(c,192,47,0,-1);spin(c,x,y,cycle)}
+  else if(gesture==='twist'||gesture==='power'){
+   c.beginPath();c.ellipse(x,y,50,15,0,.08,Math.PI-.08);c.strokeStyle='#071421';c.lineWidth=7;c.stroke();c.strokeStyle=colors.arrow;c.lineWidth=3.5;c.stroke();
+   arrow(c,73,79,-1,-.5);
+  }
+  if(tap&&(!['twist','power'].includes(gesture)||reduced||cycle>.68)){
+   const target=gesture==='tap-blue'?[120,42]:[120,74],tapColor=gesture==='tap-blue'?'#79bdff':colors.green;
+   c.save();c.globalAlpha=reduced?1:.75+.25*p;disk(c,...target,9,tapColor);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(...target,12+p*5,0,TAU);c.stroke();c.restore();
+   arrow(c,target[0]-31,target[1]-20,.8,.6,tapColor);rr(c,target[0]-5,target[1]-30+p*12,10,23,5,colors.skin,colors.edge);
+  }
+  if(success||gesture==='success'){disk(c,192,35,18,'#bdf552');line(c,[[182,35],[190,43],[202,27]],'#163b24',4)}
+ }
+ function create(env=root){
+  const states=new WeakMap(),active=new Set();let frame=0;
+  const now=()=>env.performance?.now?.()??Date.now();
+  const shown=s=>s.host.isConnected!==false&&!s.host.closest?.('[hidden]')&&!env.document?.hidden&&(!s.valid||s.valid());
+  function paint(s,t){draw(s.ctx,s.gesture,t,!!env.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!!env.document?.querySelector?.('#bzConsole')?.classList.contains('bz-reduce'),s.successUntil>now())}
+  function tick(t){frame=0;for(const s of active){if(!shown(s)){active.delete(s);continue}if(t-s.lastPaint>=32){paint(s,t);s.lastPaint=t}}if(active.size)frame=env.requestAnimationFrame?.(tick)||0}
+  function hide(host){if(!host)return;const s=states.get(host);if(!s)return;s.canvas.hidden=true;s.wasSuccess=false;delete host.dataset.bzCoaching;active.delete(s);if(!active.size&&frame){env.cancelAnimationFrame?.(frame);frame=0}}
+  function show(host,gesture,opts={}){
+   if(!host||!gestures.has(gesture)){hide(host);return}
+   let s=states.get(host);
+   if(!s){
+    const canvas=env.document.createElement('canvas');canvas.className='bz-live-motion';canvas.width=480;canvas.height=300;canvas.setAttribute('aria-hidden','true');canvas.setAttribute('role','presentation');
+    const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(2,2);host.append(canvas);s={host,canvas,ctx,gesture,session:null,spoken:new Set(),lastPaint:-Infinity,successUntil:0};states.set(host,s)
+   }
+   const changed=s.gesture!==gesture||s.canvas.hidden||s.session!==opts.session;
+   if(s.session!==opts.session){s.session=opts.session;s.spoken.clear();s.successUntil=0;s.wasSuccess=false}
+   s.gesture=gesture;s.valid=opts.valid;s.canvas.hidden=false;host.dataset.bzCoaching=gesture;
+   const reward=!!opts.success&&!s.wasSuccess;s.wasSuccess=!!opts.success;
+   if(reward)s.successUntil=now()+650;
+   if(changed||reward)paint(s,now());
+   active.add(s);if(!frame)frame=env.requestAnimationFrame?.(tick)||0;
+   const key=opts.voiceKey||gesture;
+   if(opts.words&&!s.spoken.has(key)&&shown(s)){
+    s.spoken.add(key);
+    // Only recorded phrases are requested. Never replace an active game
+    // result, and never queue a cue that is stale when the pose changes.
+    const session=s.session;
+    env.BallZVoice?.speak?.(opts.words,{channel:opts.channel,priority:opts.priority||2,replace:true,volume:.62,maxAge:2500,valid:()=>shown(s)&&s.session===session&&s.gesture===gesture&&!s.canvas.hidden});
+   }
+  }
+  return {show,hide}
+ }
+ return {create,draw,gestures};
+});
