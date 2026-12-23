@@ -24,6 +24,7 @@ for(const cadence of [1,16,87,400]){
  for(const [name,opts,gesture,start] of [
   ['gentle launch',{}, {push:1.13,air:.12,catchG:1.45},.25],
   ['tiny pop',{}, {push:1.30,air:.052,catchG:1.3},.25],
+  ['zero impact return',{}, {push:1.30,air:.13,catchG:1},.25],
   ['soft catch',{}, {push:1.30,air:.13,catchG:1.10},.25],
   ['ordinary while reading',{}, {push:2.8,air:.27,catchG:5},.25],
   ['read gate opens mid-flight',{}, {push:2.8,air:.3,catchG:4},2.0],
@@ -38,7 +39,7 @@ for(const cadence of [1,16,87,400]){
 {const t=session();t.feed(.09);t.toss({push:1.25,air:.10,catchG:1.2});assert.deepEqual(t.actions,['back']);}
 // Normal controls still wait through reading; no queued action crosses gate.
 {const t=session();t.feed(.45);t.feed(.010,[0,4*G,G]);t.feed(.4);assert.deepEqual(t.actions,[]);t.feed(1.6);assert.deepEqual(t.actions,[]);t.feed(.010,[0,4*G,G]);t.feed(.65);assert.deepEqual(t.actions,['left']);}
-for(const name of ['drop','held lift','unpowered brief low g','no catch','gap','route exit']){
+for(const name of ['drop','held lift','unpowered brief low g','still in flight','gap','route exit']){
  const t=session();t.feed(.4);
  if(name==='drop')t.feed(.20,zero);
  else if(name==='held lift')t.feed(.12,[0,1.4*G,0]);
@@ -47,12 +48,13 @@ for(const name of ['drop','held lift','unpowered brief low g','no catch','gap','
   if(name==='gap')t.advance(1000);
   if(name==='route exit')t.change();
  }
+ if(name==='still in flight'){t.feed(.8,zero);assert.deepEqual(t.actions,[]);continue;}
  if(name==='drop'||name==='gap'||name==='route exit')t.feed(.025,[0,3*G,0]);
  t.feed(1.3);assert.deepEqual(t.actions,[],name+' never skips');
 }
 // A valid toss takes precedence over stale browse taps in the same render.
 {const t=session({cadence:400});t.feed(.3);t.s.pendingDirections.push('left','right');t.toss({push:2,catchG:3});assert.deepEqual(t.actions,['back']);}
 const menu=fs.readFileSync('dist/console-controls/menu-controls.js','utf8');assert(menu.includes('session.instructionFrame(now(),gateReady!==false)'));
-console.log('Toss to skip: early/read-through, gentle/short/soft/normal/spinning/any grip, multiple frame cadences, ordinary reading guard, drops, no catch, stale/route safety, exactly-once command.');
-{const t=session();t.feed(.25);t.feed(.055,[0,1.4*G,0]);t.feed(.09,zero);assert.equal(t.s.tossFeedback(),'Catch Ball2');t.feed(.02,[0,1.2*G,0]);assert.equal(t.s.tossFeedback(),'Hold briefly');t.feed(.25);assert.deepEqual(t.actions,['back']);assert.equal(t.s.tossFeedback(),'');}
+console.log('Toss to skip: early/read-through, gentle/short/soft/normal/spinning/any grip, multiple frame cadences, ordinary reading guard, drops, no premature action, stale/route safety, exactly-once command.');
+{const t=session();t.feed(.25);t.feed(.055,[0,1.4*G,0]);t.feed(.09,zero);assert.equal(t.s.tossFeedback(),'Toss detected');t.feed(.02,[0,1.2*G,0]);assert.equal(t.s.tossFeedback(),'Toss detected');t.feed(.25);assert.deepEqual(t.actions,['back']);assert.equal(t.s.tossFeedback(),'');}
 {const t=session();t.feed(.25);t.feed(.055,[0,1.4*G,0]);t.feed(.030,zero);t.feed(.02);assert.equal(t.s.tossFeedback(),'Try tossing again');assert.deepEqual(t.actions,[]);}

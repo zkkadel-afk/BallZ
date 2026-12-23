@@ -101,12 +101,12 @@ function physicalPrompt(message){
   [/Roll detected/,'Watch the lane','Your roll is detected.',''],
   [/Let Ball2 come to rest/,'Let the ball stop','Watch your shot.',''],
   [/Pick up Ball2/,'Pick up the ball','Hold blue up if needed.','blue'],
-  [/Catch Ball2/,'Catch the ball','Hold it still.',''],
+  [/Toss registered/,'Toss registered!','Watch your shot.',''],
   [/Nice roll|Hold Ball2 still\.$/,'Hold still','Watch your shot.',''],
   [/Twist to aim/,'Twist to aim','Tap green to lock.','blue'],
   [/Twist for power/,'Twist for power','Tap green to bowl.','blue'],
-  [/Toss upward/,'Toss & catch','Toss up and catch gently.',''],
-  [/Gentle upward toss/,'Catch the ball','Watch your shot.',''],
+  [/Toss upward/,'Toss gently','Toss upward in a small arc.',''],
+  [/Gentle upward toss/,'Tossing…','Watch your shot.',''],
   [/ready to toss|toss upward/,'Hold the ball still','Get ready to toss.',''],
   [/Signal paused/,'Hold still','Waiting for ball signal.','']
  ];
@@ -145,7 +145,7 @@ function showSetup(s='alley'){if(!init())return;resumePending=false;clearBanner(
  if(savedRoundValid(saved)&&(window.BallZDevDemo!==false||saved.config.mode!=='demo')){preferred=Object.keys(themes).length;const b=chooseButton($('bowlResumeArea'),{title:'Play',desc:savedRoundDescription(saved),click:restore,primary:true});b.dataset.bowlChoice='';}
  }else if(s==='players'){q.textContent='Who’s bowling?';sub.textContent='Share one ball';for(let n=1;n<=4;n++){if(config.players===n)preferred=n-1;add(n===1?'Solo':`${n} players`,'',()=>{config.players=n;showSetup('frames')},{icon:String(n)});}}
  else if(s==='frames'){q.textContent='Choose your game';sub.textContent='';if(config.frames===10)preferred=1;add('Quick game','3 frames',()=>{config.frames=3;nextSetup()},{icon:'3'});add('Full game','10 frames',()=>{config.frames=10;nextSetup()},{icon:'10'});}
- else if(s==='mode'){q.textContent='How much room do you have?';sub.textContent='';const options=[['twist','compact','Seated','Twist the ball in your hands'],['roll','compact','Small space','Short, gentle floor rolls'],['roll','open','Open space','A little more room to roll'],['toss','compact','Gentle toss','Small underhand toss & catch']];options.forEach(([m,x,t,d],i)=>{if(config.mode===m&&config.space===x)preferred=i;add(t,d,()=>{config.mode=m;config.space=x;newMatch()}).dataset.bzConfirm=savedRoundValid(read(STORE,null))?'once':'twice';});}
+ else if(s==='mode'){q.textContent='How much room do you have?';sub.textContent='';const options=[['twist','compact','Seated','Twist the ball in your hands'],['roll','compact','Small space','Short, gentle floor rolls'],['roll','open','Open space','A little more room to roll'],['toss','compact','Gentle toss','Small underhand toss']];options.forEach(([m,x,t,d],i)=>{if(config.mode===m&&config.space===x)preferred=i;add(t,d,()=>{config.mode=m;config.space=x;newMatch()}).dataset.bzConfirm=savedRoundValid(read(STORE,null))?'once':'twice';});}
  focus=preferred;highlight();if(ready)controls.navigation();
 }
 function nextSetup(){if(ready)showSetup('mode');else if(window.BallZDevDemo===false)showSetup('alley');else{config.mode='demo';newMatch()}}
@@ -238,7 +238,7 @@ function openHelp(){
  const steps=ready?[
   ['twist','Seated twist','Blue up. Twist to aim & set power. Tap green to lock and bowl.','<b>↶</b><i class="bz-sport-ball blue"></i><b>↷</b>'],
   ['roll','Floor roll','Clear a flat floor. Never roll toward fragile objects.','<i class="bz-sport-ball"></i><b>→</b><i class="bz-sport-lane"></i>'],
-  ['toss','Gentle toss','Toss upward gently, then catch.','<i class="bz-sport-ball"></i><b>↕</b>']
+  ['toss','Gentle toss','Toss gently upward.','<i class="bz-sport-ball"></i><b>↕</b>']
  ]:[
   ['aim','Aim','Click the lane or use the direction slider.','<b class="bz-sport-keycap">←</b><b class="bz-sport-keycap">→</b>'],
   ['power','Power','Move the power slider.','<i class="bz-sport-meter"></i>'],

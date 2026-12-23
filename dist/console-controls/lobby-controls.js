@@ -114,7 +114,7 @@
    const prompt=doc.createElement('div');prompt.className='bz-lobby-prompt';prompt.setAttribute('role','status');prompt.setAttribute('aria-live','polite');
    const copy=controls.querySelector('[data-gesture="select"] .bz-gesture-copy b');
    const back=controls.querySelector('[data-gesture="back"] .bz-gesture-copy b'),backSmall=controls.querySelector('[data-gesture="back"] .bz-gesture-copy small');
-   if(back)back.textContent='Back to arcade';if(backSmall)backSmall.textContent='Toss & catch';
+   if(back)back.textContent='Back to arcade';if(backSmall)backSmall.textContent='Toss';
    const button=doc.createElement('button');button.type='button';button.className='bz-lobby-mode';button.dataset.bzLobbyMode='true';button.hidden=true;
    button.innerHTML='<span class="bz-mode-icon" aria-hidden="true"></span><span><strong>Ball paused</strong><small>Resume controls</small></span>';
    button.addEventListener('click',onToggle);

@@ -95,7 +95,7 @@ function renderFlight(ready){
  $('flightHeight').textContent=f?(f.equalHeightEstimateM*3.28084).toFixed(2)+' ft':'—';
  $('flightSpeed').textContent=f?(f.verticalLaunchEstimateMps*2.23694).toFixed(1)+' mph':'—';
  $('liveRPM').textContent=ready?(mag(gyro)*60/(2*Math.PI)).toFixed(0)+' RPM':'—';
- const text=!ready?'Connect and align your ball to measure a toss.':liveFlight.inFlight?'Free-flight candidate in progress…':f?`${liveFlight.count} flight candidate${liveFlight.count===1?'':'s'} completed · latest shown`:'Make a small, controlled upward toss and catch at the same height.';
+ const text=!ready?'Connect and align your ball to measure a toss.':liveFlight.inFlight?'Free-flight candidate in progress…':f?`${liveFlight.count} flight candidate${liveFlight.count===1?'':'s'} completed · latest shown`:'Make a small, controlled upward toss. Return to the release height.';
  if($('flightStatus').textContent!==text)$('flightStatus').textContent=text;
 }
 let lastDraw=0,arcadeLastMotion=0;

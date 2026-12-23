@@ -10,7 +10,7 @@ const up=q=>{const n=Math.hypot(...q),[w,x,y,z]=q.map(v=>v/n);return [2*(x*y+w*z
 function sample(a,g,dt,q){if(!valid(a,3)||!valid(g,3)||!valid(q,4)||Math.abs(Math.hypot(...q)-1)>.06||!Number.isFinite(dt)||dt<=0||dt>.05)return null;const u=up(q),n=Math.hypot(u[0],u[2]),forward=n>.45?(a[0]*-u[2]+a[2]*u[0])/(G*n):0;return {a,g,dt,forward,mag:Math.hypot(...a)/G,spd:Math.hypot(...g),vertical:dot(a,u)/G,side:(a[1]/G-dot(a,u)/G*u[1])/Math.max(.45,Math.sqrt(Math.max(0,1-u[1]*u[1]))),tilt:-Math.asin(clamp(u[1],-1,1))}}
 class Turns{
  constructor(air=false){this.air=air;this.reset()}
- reset(){this.phase='settle';this.quiet=0;this.radians=0;this.axis=null;this.clock=0;this.lift=0;this.liftAt=-Infinity;this.flightTime=0;this.catch=false;this.landingTime=0;this.done=false;return this}
+ reset(){this.phase='settle';this.quiet=0;this.radians=0;this.axis=null;this.clock=0;this.lift=0;this.liftAt=-Infinity;this.flightTime=0;this.landingTime=0;this.done=false;return this}
  get progress(){return clamp(this.radians/TAU,0,3)}
  spin(s){if(!Number.isFinite(s.spd)||s.spd<0)return;this.radians+=s.spd*s.dt}
  push(s){if(this.done||!s)return null;this.clock+=s.dt;const quiet=s.mag>.85&&s.mag<1.15&&s.spd<.85;
@@ -27,15 +27,14 @@ class Turns{
   }
   if(this.phase==='flight'){
    if(s.mag<.35){this.flightTime+=s.dt;if(this.flightTime>.65){this.reset();return 'retry'}this.spin(s);return null}
-   if(this.flightTime<.10){this.reset();return 'retry'}this.phase='catch';this.catch=false;this.landingTime=0;this.quiet=0;
+   if(this.flightTime<.10){this.reset();return 'retry'}this.phase='catch';this.landingTime=0;this.quiet=0;
   }
   if(this.phase==='catch'){
    this.landingTime+=s.dt;
    // Any second flight or very sharp landing is too ambiguous to score.
    if(s.mag<.35||s.mag>5||this.landingTime>1.4){this.reset();return 'retry'}
-   if(s.mag>=1.3)this.catch=true;
    this.quiet=quiet?this.quiet+s.dt:0;
-   if(this.catch&&this.quiet>=.24){const make=this.progress>=3-1e-7;if(make){this.done=true;return 'make'}this.reset();return 'retry'}
+   if(this.quiet>=.24){const make=this.progress>=3-1e-7;if(make){this.done=true;return 'make'}this.reset();return 'retry'}
   }
   return null
  }
@@ -43,20 +42,63 @@ class Turns{
 // Controlled down/up hand-dribble OR a conservative bounce candidate.
 // Never infer the ball is on the floor, and never count a raw impact.
 class Dribble{
- constructor({rhythm=false}={}){this.rhythm=!!rhythm;this.reset()}
+ constructor({rhythm=false,directional=false}={}){this.rhythm=!!rhythm;this.directional=!!directional;this.reset()}
  // Visual-only phases: the hand sends the virtual ball toward the floor,
  // then the confirmed reversal brings it back. No inferred floor contact.
  get bounce(){if(!this.rhythm)return 0;return this.phase==='return'?clamp(1-this.age/.20,0,1):this.phase==='down'?clamp(.34+this.age/.18,0,1):this.phase==='ready'?clamp(this.drive/.055,0,1)*.34:0}
  get preview(){return this.phase==='down'?clamp(.20+this.age/.23,0,.85):this.phase==='ready'?clamp(this.drive/.055,0,1)*.20:0}
- reset(){this.phase='settle';this.quiet=0;this.age=0;this.drive=0;this.rebound=0;this.low=0;this.cool=0;this.peak=0}
+ reset(){this.phase=this.directional?'ready':'settle';this.quiet=0;this.age=0;this.drive=0;this.rebound=0;this.low=0;this.cool=0;this.peak=0;this.downImpulse=0;this.downSide=0;this.upImpulse=0;this.upSide=0;this.gap=0;this.spinTime=0}
+ // The game already requires a stable starting grip. Measure the two
+ // lobes of the actual stroke rather than demanding consecutive perfect
+ // samples or a second still period after every missed/crossed stroke.
+ pushDirected(s){
+  const dt=s.dt,v=s.vertical-1,h=Math.max(0,Math.sqrt(Math.max(0,s.mag*s.mag-s.vertical*s.vertical))-.05);
+  this.age+=dt;
+  if(this.phase==='return'){
+   if(this.age<.045)return false;
+   if(v<-.09||this.age>=.20)this.reset();else return false;
+  }
+  if(this.phase==='ready'){
+   if(v<-.09&&s.mag<1.35){
+    this.drive+=dt;this.downImpulse+=-v*dt;this.downSide+=h*dt;this.low+=s.mag<.40?dt:0;this.gap=0;
+    this.spinTime+=s.spd>9?dt:0;
+    if(this.spinTime>.045){this.reset();return false}
+    if(this.drive>=.045-1e-9&&this.downImpulse>=.008&&this.downImpulse>=this.downSide*1.04){
+     this.phase='down';this.age=0;this.gap=0;
+    }else if(this.drive>.45)this.reset();
+   }else if(this.drive){
+    this.gap+=dt;this.downSide+=h*dt;
+    if(this.gap>.045||v>.09)this.reset();
+   }
+   return false;
+  }
+  if(this.age>.75){this.reset();return false}
+  this.spinTime=Math.max(0,this.spinTime+(s.spd>9?dt:-dt));
+  if(this.spinTime>.045){this.reset();return false}
+  if(v<-.09){this.downImpulse+=-v*dt;this.downSide+=h*dt;this.low+=s.mag<.40?dt:0}
+  else if(v>.09){
+   this.rebound+=dt;this.upImpulse+=v*dt;this.upSide+=h*dt;
+   // Some supported downward/upward motions are soft, whereas a real
+   // bounce can return a very brief impact after a qualified unload.
+   // Neither a standalone impact nor a lateral shake can award travel.
+   const reversal=this.rebound>=.018-1e-9&&this.upImpulse>=.007;
+   const quickBounce=this.low>=.035&&v>=.90&&v>=h*.95;
+   if((reversal||quickBounce)&&this.downImpulse>=this.downSide*1.04&&this.upImpulse>=this.upSide*.95){
+    this.phase='return';this.age=0;this.drive=0;this.quiet=0;return true;
+   }
+  }else this.downSide+=h*dt;
+  return false;
+ }
  push(s){
+  if(this.directional)return this.pushDirected(s);
+  const downTime=.055,reboundTime=.025;
   this.age+=s.dt;this.cool=Math.max(0,this.cool-s.dt);const quiet=s.mag>.84&&s.mag<1.16&&s.spd<1.3;
   if(this.phase==='settle'){this.quiet=quiet?this.quiet+s.dt:0;if(this.quiet>=.16&&!this.cool){this.phase='ready';this.age=0}return false}
   if(this.age>1.25&&this.phase!=='ready'){this.reset();return false}
-  if(this.phase==='ready'){if(s.vertical<.80&&s.mag<1.25){this.drive+=s.dt;if(this.drive>=.055){this.phase='down';this.age=0;this.rebound=0;this.low=0;this.peak=0}}else this.drive=0;return false}
+  if(this.phase==='ready'){if(s.vertical<.80&&s.mag<1.25){this.drive+=s.dt;if(this.drive>=downTime){this.phase='down';this.age=0;this.rebound=0;this.low=0;this.peak=0}}else this.drive=0;return false}
   if(this.phase==='down'){
    if(s.mag<.35){this.low+=s.dt;if(this.low>.85){this.reset();return false}}
-   else if(s.vertical>1.16||(this.low>=.025&&s.mag>1.45)){this.rebound+=s.dt;this.peak=Math.max(this.peak,s.mag);if(this.rebound>=.025||this.peak>=2.1){this.phase='return';this.quiet=0;this.age=0;this.drive=0;if(this.rhythm)return true}}
+   else if(s.vertical>1.16||(this.low>=.025&&s.mag>1.45)){this.rebound+=s.dt;this.peak=Math.max(this.peak,s.mag);if(this.rebound>=reboundTime||this.peak>=2.1){this.phase='return';this.quiet=0;this.age=0;this.drive=0;if(this.rhythm)return true}}
    else if(this.age>.85){this.reset()}
    return false
   }
@@ -67,7 +109,7 @@ class Dribble{
     // stroke, not an artificial still/cooldown interval between bounces.
     if(this.age>=.06&&s.vertical<.80&&s.mag>.38&&s.mag<1.25){
      this.drive+=s.dt;
-     if(this.drive>=.055){this.phase='down';this.age=0;this.rebound=0;this.low=0;this.peak=0}
+     if(this.drive>=downTime){this.phase='down';this.age=0;this.rebound=0;this.low=0;this.peak=0}
     }else this.drive=0;
     if(this.age>=.20&&this.phase==='return'&&!this.drive){this.phase='ready';this.age=0}
     return false
@@ -91,7 +133,7 @@ function airborneMagnitude(s){
 }
 class SpinShot{
  constructor({minTurns=.12}={}){this.minTurns=minTurns;this.reset()}
- reset(armed=false){this.phase=armed?'ready':'settle';this.clock=0;this.quiet=0;this.lastStill=armed?0:-Infinity;this.lift=0;this.impulse=0;this.liftAt=-Infinity;this.flight=0;this.spin=0;this.catchAge=0;this.caught=false;this.edgeTime=0;this.edgeSpin=0;this.edgeImpact=false;this.lastAttempt=null;return this}
+ reset(armed=false){this.phase=armed?'ready':'settle';this.clock=0;this.quiet=0;this.lastStill=armed?0:-Infinity;this.lift=0;this.impulse=0;this.liftAt=-Infinity;this.flight=0;this.spin=0;this.edgeTime=0;this.edgeSpin=0;this.lastAttempt=null;return this}
  get turns(){return Math.max(0,this.spin/TAU)}
  reject(reason){const attempt={turns:this.turns,reason};this.reset();this.lastAttempt=attempt;return 'retry'}
  push(s){
@@ -110,7 +152,7 @@ class SpinShot{
    }else{this.lift=0;this.impulse=0}
    if(air<.42){
     if(this.clock-this.liftAt>.30)return this.reject('launch');
-    this.phase='flight';this.flight=0;this.spin=0;this.edgeTime=0;this.edgeSpin=0;this.edgeImpact=false;this.lastAttempt=null
+    this.phase='flight';this.flight=0;this.spin=0;this.edgeTime=0;this.edgeSpin=0;this.lastAttempt=null
    }else return null;
   }
   if(this.phase==='flight'){
@@ -118,29 +160,25 @@ class SpinShot{
     // Tolerate a brief sensor/axis discontinuity, then add its measured
     // rotation exactly once. Any axis or direction contributes equally.
     this.flight+=s.dt+this.edgeTime;this.spin+=s.spd*s.dt+this.edgeSpin;
-    this.edgeTime=this.edgeSpin=0;this.edgeImpact=false;
+    this.edgeTime=this.edgeSpin=0;
     return null
    }
    // Wait for a sustained exit rather than ending the count at one noisy
    // sample. Buffer but don't count the catch's angular impulse.
    this.edgeTime+=s.dt;this.edgeSpin+=s.spd*s.dt;
-   if(s.mag>=1.14)this.edgeImpact=true;
    if(this.edgeTime<.025)return null;
    if(this.flight<.070-1e-7||this.turns+1e-9<this.minTurns)return this.reject('short toss');
-   this.phase='catch';this.catchAge=this.edgeTime;this.caught=this.edgeImpact;this.quiet=0;
-   this.edgeTime=this.edgeSpin=0;this.edgeImpact=false;
+   this.phase='catch';this.quiet=0;
+   this.edgeTime=this.edgeSpin=0;
   }
   if(this.phase==='catch'){
-   this.catchAge+=s.dt;
    // A brief unload while absorbing the catch is normal; a sustained second
    // flight isn't part of this shot. Don't impose a catch-force ceiling.
    this.edgeTime=air<.42?this.edgeTime+s.dt:0;
    if(this.edgeTime>.045)return this.reject('recovery');
-   if(s.mag>=1.14)this.caught=true;
    const supported=s.mag>.75&&s.mag<1.28&&s.spd<2.5;
    this.quiet=supported?this.quiet+s.dt:0;
-   if(!this.caught&&this.quiet>=.40)return this.reject('catch');
-   if(this.caught&&this.quiet>=.10){this.phase='released';return 'shot'}
+   if(this.quiet>=.10){this.phase='released';return 'shot'}
   }
   return null
  }
@@ -313,7 +351,7 @@ class Match{
  get attackEnd(){return this.motionPlay&&this.possession>=(this.teamPlay?3:1)?1:0}
  get driveStart(){return this.motionPlay&&this.possession>0?.73:.82}
  get driveEnd(){return this.liveCourt?(this.teamPlay?[.25,.26,.38,.25,.30,.38][Math.min(5,this.possession)]:[.25,.26,.38][Math.min(2,this.possession)]):this.motionPlay?.25:.30}
- get driveFraction(){return this.roomActive?this.roomForward:clamp(this.dribbles/this.driveGoal,0,1)}
+ get driveFraction(){const earned=clamp(this.dribbles/this.driveGoal,0,1);return this.roomActive?Math.min(this.roomForward,earned):earned}
  get shotPoints(){return this.liveCourt?shotValue(this.lane,this.driveEnd):2}
  get makeTolerance(){return this.liveCourt?.20-this.shotPressure*.025:.20}
  get guardWindow(){return this.phase==='defend'&&!this.rivalPass&&this.rivalStage==='shoot'&&!this.retreating}

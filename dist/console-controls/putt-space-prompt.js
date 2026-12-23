@@ -19,7 +19,7 @@
    ['Blue side up','','blue'],
    ['Twist to aim','','twist'],
    ['Tap green to lock','','green'],
-   ['Toss gently','Toss up. Catch gently.','toss'],
+   ['Toss gently','Toss gently upward.','toss'],
    ...precision
   ]:[
    ['Set Ball2 down','Green down. Red right.','floor'],
@@ -62,7 +62,7 @@
     for(const [v,name,detail] of spacesCopy)add(name,detail,()=>{style=v;enterLessons();},v===style);
    }else if(step==='ready'){
     title.textContent=style==='seated'?'Twist to putt':style==='toss'?'Toss gently':'Roll gently';
-    copy.textContent=style==='seated'?'Blue up. Tap green to lock.':style==='toss'?'Toss up. Catch gently.':'Clear floor. Soft stop.';progress.textContent='';help.textContent='';
+    copy.textContent=style==='seated'?'Blue up. Tap green to lock.':style==='toss'?'Toss gently upward.':'Clear floor. Soft stop.';progress.textContent='';help.textContent='';
     add('Play','',finish,true);add('Review moves','',()=>{step='lesson';index=0;render();});
    }else{
     const all=lessons(style),[head,body,symbol]=all[index];title.textContent=head;copy.textContent=body;progress.textContent=(index+1)+' / '+all.length;
@@ -103,7 +103,7 @@
    if(!dialog.open||step!=='lesson'||learnt||readGate&&!readGate.ready()||!Number.isFinite(dt)||dt<=0)return;
    const symbol=lessons(style)[index][2],feedback=q('.bz-space-feedback');if(feedback.hidden)return;
    const rate=Math.hypot(...g),grav=Math.hypot(...a)/9.81,p=win.BallZRollLab?.pose(orientation);
-   if(lab){lab.push(a,g,orientation,dt);if(symbol==='toss'){const hint=lab.state==='spent'?(lab.recovered?'Toss registered!':'Catch Ball2.'):lab.state==='ready'?(lab.retry?'Try tossing again.':'Ready — toss gently.'):lab.state==='motion'?'Tossing…':lab.retry?'Toss not counted. Hold still.':'Hold Ball2 still.';if(feedback.textContent!==hint)feedback.textContent=hint;learnt=lab.recovered;}else if(lab.state==='rejected'){lab.arm('tilt',0);return;}
+   if(lab){lab.push(a,g,orientation,dt);if(symbol==='toss'){const hint=lab.state==='spent'?(lab.recovered?'Toss registered!':'Toss detected.'):lab.state==='ready'?(lab.retry?'Try tossing again.':'Ready — toss gently.'):lab.state==='motion'?'Tossing…':lab.retry?'Toss not counted. Hold still.':'Hold Ball2 still.';if(feedback.textContent!==hint)feedback.textContent=hint;learnt=lab.recovered;}else if(lab.state==='rejected'){lab.arm('tilt',0);return;}
     if(symbol==='floor'&&lab.state==='ready'){learnt=true;feedback.textContent='Ball2 is ready!';}
     else if(symbol==='tilt'&&lab.state==='ready'&&Math.abs(lab.angle)>.13){learnt=true;feedback.textContent='Aim moved. Nice!';}
     else if(symbol==='roll'&&lab.state==='spent'){learnt=true;feedback.textContent='Roll registered! '+Math.round(lab.result.power)+'% power.';}
