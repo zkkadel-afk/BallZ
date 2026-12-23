@@ -991,6 +991,6 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keyboard.delete(e.key));window.addEventListener('blur',()=>{keyboard.clear();touch=0});
 doc.addEventListener('visibilitychange',()=>{if(!active)return;last=0;sceneKey='';if(doc.hidden){keyboard.clear();touch=0;if(state==='practice')showSetup('track');else if(['align','countdown','race'].includes(state))pause('Paused while away.',false,'tab-hidden');else stopEngine()}else if(['setup','paused','results'].includes(state))navMode()});
 window.BallZMasterSound?.subscribe?.(muted=>{if(muted){stopEngine();window.BallZVoice?.stop('racing');}else if(active&&state==='race')startEngine()});
-window.BallZRacing={enter,leave,setReady,sample,action,startDemo,diagnostics:raceDiagnostics,resumeSaved:restore,openSetup:()=>showSetup('track'),get state(){return state},get setup(){return state==='setup'},get active(){return active},get hasSaved(){const s=savedRace();return !!s&&(window.BallZDevDemo!==false||s.config.physical)}};
+window.BallZRacing={enter,leave,setReady,sample,action,startDemo,diagnostics:raceDiagnostics,resumeSaved:restore,discardSaved:discard,openSetup:()=>showSetup('track'),get state(){return state},get setup(){return state==='setup'},get active(){return active},get hasSaved(){const s=savedRace();return !!s&&(window.BallZDevDemo!==false||s.config.physical)}};
 })();
 

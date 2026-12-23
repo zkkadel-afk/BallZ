@@ -26,7 +26,7 @@ for(const file of ['index','putt-club']){
  assert(!html.includes('data-page="color"'));assert(!html.includes('data-page="spin"'));assert(!html.includes('data-bz-panel="library"'));
  assert(!html.match(/valid=\[[^\]]*'(?:color|spin)'/));
 }
-const launch=shell.slice(shell.indexOf('  function launch('),shell.indexOf("  play.addEventListener('click',launch)"));
+const launch=shell.slice(shell.indexOf('  function savedGame('),shell.indexOf("  play.addEventListener('click',launch)"));
 const calls=[],current=now.featured.at(-1),panel={open:true,close(){this.open=false;calls.push('close')}};
 const ctx={current,panel,retiredIds:new Set(['color','spin']),shelf:{querySelector(){return 'folder'}},play:'play',openPanel:(name,origin)=>calls.push([name,origin]),$:()=>true,connectionUI:()=>({ready:true}),window:{},quickPuttAvailable:()=>false,quickPriceAvailable:()=>false,tone:()=>{},go:id=>calls.push(id)};
 vm.createContext(ctx);vm.runInContext(launch,ctx);ctx.launch();assert.deepEqual(calls,[['library','folder']]);

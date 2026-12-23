@@ -293,6 +293,12 @@ globalThis.BallZPuttResume={start(){
  if(golfState!=='finished'&&golfPause&&(!golfPhysical||golfConnected)){golfResume();return !golfPause;}
  return false;
 }};
+globalThis.BallZPlatform?.register('golf',{
+ resumeLabel:()=>{const saved=globalThis.PuttRoundSave?.load();return (saved&&(globalThis.BallZDevDemo!==false||saved.physical)||!['lobby','finished'].includes(golfState)&&(globalThis.BallZDevDemo!==false||golfPhysical))?'Continue round':null;},
+ continueGame:()=>globalThis.BallZPuttResume.start(),
+ newGame:()=>{globalThis.PuttRoundSave?.clear();golfReset();},
+ prepareFresh:()=>{if(golfState==='finished')golfReset();}
+});
 function golfRequestStart(physical,variant=null,replaceConfirmed=false){
  if(physical&&!golfConnected)return;
  const saved=!replaceConfirmed&&!!globalThis.PuttRoundSave?.load();
