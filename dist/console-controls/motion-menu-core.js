@@ -150,11 +150,11 @@
    // Held-ball finger taps can be dampened. Soften only this independent
    // two-tap detector, not the ordinary menu/game tap classifier.
    if(this.detector?.thresholds)this.detector.thresholds={...this.detector.thresholds,onset:1.05,peak:1.65,edge:.65};
-   this.clock=0;this.quiet=0;this.lastQuiet=-Infinity;this.turn=0;this.low=0;this.between=0;this.first=null;this.waiting=false;
+   this.clock=0;this.quiet=0;this.lastQuiet=-Infinity;this.turn=0;this.low=0;this.between=0;this.first=null;this.waiting=false;this.firstPass=false;
   }
-  push(a,g,dt){
+  push(a,g,dt,_up,allowPass=false){
    if(!this.detector||!Array.isArray(a)||!Array.isArray(g)||a.length!==3||g.length!==3||!a.every(Number.isFinite)||!g.every(Number.isFinite)||!Number.isFinite(dt)||dt<=0||dt>.05){this.reset();return null;}
-   this.clock+=dt;const c=this.config,t=this.clock,mag=Math.hypot(...a)/9.81,spd=Math.hypot(...g);
+   this.clock+=dt;if(!allowPass)this.firstPass=false;const c=this.config,t=this.clock,mag=Math.hypot(...a)/9.81,spd=Math.hypot(...g);
    this.turn=spd>c.turnRate?this.turn+dt:Math.max(0,this.turn-2*dt);
    this.low=mag<.35?this.low+dt:0;
    // Ignore a brief recoil or gyro spike from a finger tap. Sustained
@@ -163,17 +163,24 @@
    const still=mag>.74&&mag<1.27&&spd<1.55;
    this.quiet=still?this.quiet+dt:0;if(this.quiet>=c.quiet)this.lastQuiet=t;
    if(this.first!==null&&still)this.between+=dt;
-   if(this.first!==null&&t-this.first>c.maxGap){this.first=null;this.between=0;}
+   // Opt-in team passing: single blue waits out the double-blue pause
+   // window; motion or mixed impacts cancel the pending pass.
+   let singleBlue=false;
+   if(this.first!==null&&t-this.first>c.maxGap){singleBlue=this.firstPass&&allowPass&&still&&this.quiet>=c.quiet;this.first=null;this.between=0;this.firstPass=false;}
    const hit=this.detector.push(a,g);
    if(hit){
-    if(hit.color!=='blue'){this.first=null;this.between=0;}
+    if(hit.color!=='blue'){
+     const red=allowPass&&hit.color==='red'&&hit.side>c.side&&t-this.lastQuiet<c.quietWindow;
+     this.first=null;this.between=0;this.firstPass=false;singleBlue=false;
+     if(red){this.waiting=false;return {tap:'red'};}
+    }
     else if(hit.side<-c.side&&(t-this.lastQuiet<c.quietWindow||this.first!==null)){
      const gap=this.first===null?Infinity:t-this.first;
      if(gap>=c.minGap&&gap<=c.maxGap&&this.between>=c.betweenSeconds){this.reset();return {pause:true};}
-     if(this.first===null){this.first=t;this.between=0;}
+     if(this.first===null){this.first=t;this.between=0;this.firstPass=allowPass;singleBlue=false;}
     }
    }
-   this.waiting=this.first!==null;return null;
+   this.waiting=this.first!==null;return singleBlue&&!hit?{tap:'blue'}:null;
   }
  }
  class WakeGesture {

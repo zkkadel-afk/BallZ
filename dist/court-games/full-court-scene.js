@@ -101,7 +101,7 @@ class Scene{
   // The previous bird's-eye renderer remains an offline fallback if the
   // perspective asset fails to load; it never changes the match model.
   const g=courtGeometry(w,h);const {cw,ch}=g;this.background(c,g,dp);const end=m.attackEnd||0,dir=end===0?-1:1,point=(lane,v)=>g.point(lane,end===0?v:1-v),playG={...g,point};
-  const defense=['defend','stop','opponent'].includes(m.phase),progress=m.hasRoom&&m.phase==='drive'?m.driveFraction:clamp(dribbles/m.driveGoal,0,1),driveV=mix(m.driveStart,m.driveEnd,progress);
+  const defense=['defend','stop','opponent'].includes(m.phase),progress=m.hasRoom&&m.phase==='drive'?m.driveFraction:clamp(dribbles/m.driveGoal,0,1),driveV=m.dynamicTeam?m.playerDepth:mix(m.driveStart,m.driveEnd,progress);
   const fdef=m.defenseLimit===Infinity?clamp(m.elapsed/4.0,0,1):clamp(m.elapsed/Math.min(m.defenseLimit,4.6),0,1);
   const retreat=m.motionPlay?ease(m.elapsed/.95):1;
   let youV=defense?mix(m.driveEnd,.73,retreat):driveV,rivalV=defense?(m.liveCourt?m.rivalDepth:mix(.17,.61,ease(fdef))):m.liveCourt?Math.max(.10,driveV-.14):.24;
@@ -115,13 +115,13 @@ class Scene{
    // Light the basket we are attacking, including the second-half reversal.
    const goal=point(0,.045);glow(c,goal[0],goal[1],r*1.7,'#c2ff6088');
    const from=point(lane,youV-r/ch*.75),to=point(lane,Math.max(.20,youV-.18));line(c,...from,...to,'#efffc78c',r*.15);arrow(c,to[0],to[1],0,dir,r*.63,'#d8ff9c');
-  }else if(m.phase==='shoot'){target(c,playG,m.target,m.driveEnd,m.shootTolerance,aim,false,t);if(!aim){arrow(c,ux,uy-r*1.4,m.target>lane?1:-1,0,r*.83,'#f0ffcb')}}
+  }else if(m.phase==='shoot'){target(c,playG,m.target,m.dynamicTeam?m.playerDepth:m.driveEnd,m.shootTolerance,aim,false,t);if(!aim){arrow(c,ux,uy-r*1.4,m.target>lane?1:-1,0,r*.83,'#f0ffcb')}}
   else if(m.phase==='defend'){target(c,playG,m.target,.73,m.defenseTolerance,m.inDefenseLane&&!m.retreating,true,t);if(m.retreating){arrow(c,ux,uy-dir*r*1.5,0,-dir,r*.72,'#e3f6ff')}else if(!m.inDefenseLane){arrow(c,ux,uy-r*1.45,m.target>lane?1:-1,0,r*.8,'#d7ffb0')}}
   const wonBasket=m.phase==='basket'&&feedback>=.78,stopped=m.phase==='stop';
   if(wonBasket||stopped)glow(c,ux,uy,r*3,'#bff85256');
   const dribbling=m.phase==='drive'||m.phase==='shoot'&&pulse>0,bodyMotion=physical?-liveOffset:Math.sin(pulse*Math.PI),shot=m.phase==='basket'||m.phase==='miss'||m.phase==='opponent';
   const step=noMotion?0:t/260*Math.min(.9,Math.max(Math.abs(youV-this.lastV)*9,Math.abs(m.lane-lane)*3,pulse*.43));
-  if(m.teamPlay){for(const id of m.teamWingIds){const [tx,ty]=point(m.wingLane(id),defense?.72:youV),[ox,oy]=point(m.markLane(id),defense?Math.max(.1,rivalV-.065):Math.max(.12,youV-.105));player(c,ox,oy,r*.88,'rival',0,false,'idle',0);player(c,tx,ty,r*.88,'you',0,false,'idle',0)}}
+  if(m.teamPlay){for(const id of m.teamWingIds){const [tx,ty]=point(m.wingLane(id),m.dynamicTeam?m.wingDepth(id):defense?.72:youV),[ox,oy]=point(m.markLane(id),m.dynamicTeam?m.markDepth(id):defense?Math.max(.1,rivalV-.065):Math.max(.12,youV-.105));player(c,ox,oy,r*.88,'rival',0,false,'idle',0);player(c,tx,ty,r*.88,'you',0,false,'idle',0);if(m.dynamicTeam&&m.phase==='drive'&&showPassHint&&m.canPass){const p=m.passOptions.find(v=>v.id===id&&v.available);if(p){c.save();c.font='bold '+Math.max(13,r*.45)+'px system-ui';c.textAlign='center';c.fillStyle=p.color==='red'?'#ff8290':'#87c6ff';c.fillText(p.color.toUpperCase(),tx,ty-r*1.35);c.restore()}}}}
   player(c,rx,ry,r,'rival',noMotion?0:t/300*(defense?.72:.08),false,defense?(m.phase==='opponent'?'shoot':'dribble'):'idle',Math.sin(t/120)*.6);
   player(c,ux,uy,r,'you',step,!noMotion&&(wonBasket||stopped),(m.phase==='basket'||m.phase==='miss')&&feedback<.78||m.phase==='shoot'&&['flight','catch'].includes(shotStage)?'shoot':dribbling?'dribble':defense?'defend':'idle',bodyMotion);
   let bx=defense?rx+r*.82:ux+r*.82,by=defense?ry+r*.18:uy+r*.10,ground=defense?ry+r*.85:uy+r*.85,br=Math.max(7,r*.42);
@@ -129,7 +129,7 @@ class Scene{
   if(dribbling){const bounce=noMotion?0:physical?(Number.isFinite(dribbleBounce)?dribbleBounce*r*.87:clamp(-liveOffset,-.75,1)*r*.85):Math.sin(pulse*Math.PI)*r*.68;by+=bounce}
   else if(m.phase==='shoot'){by-=noMotion?0:physical?liveOffset*r*.95:0;glow(c,bx,by,r*1.2,'#beff6438')}
   else if(m.phase==='defend'){by+=noMotion?0:(1-Math.cos(t/100))*r*.27}
-  if(m.phase==='pass'&&m.passFlight){const f=m.passFlight,u=clamp(f.time/f.duration,0,1),[tx,ty]=point(f.toLane,youV);bx=mix(ux,tx,u);by=mix(uy,ty,u)-Math.sin(Math.PI*u)*r;ground=mix(uy,ty,u)+r*.85}
+  if(m.phase==='pass'&&m.passFlight){const f=m.passFlight,u=clamp(f.time/f.duration,0,1),[tx,ty]=point(f.toLane,m.dynamicTeam?f.toDepth:youV);bx=mix(ux,tx,u);by=mix(uy,ty,u)-Math.sin(Math.PI*u)*r;ground=mix(uy,ty,u)+r*.85}
   if(shot){
    const playerShot=m.phase==='basket'||m.phase==='miss',end=playerShot?m.attackEnd:1-m.attackEnd,offset=playerShot?(m.shotResult?.offset||0)/4.05:0,depth=playerShot?clamp(m.shotResult?.depth||0,-1.12,.32)/17.4:0,[hx,hy]=g.point(offset,end===0?.043-depth:.957+depth),z=clamp(feedback/.78,0,1);
    if(!this.origin||this.origin.end!==end)this.origin={end,x:bx-r*.22,y:by-r*.52,ground};

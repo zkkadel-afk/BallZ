@@ -6,7 +6,7 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach=api.create();
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
  'use strict';
- const gestures=new Set(['hold','dribble','up','left','right','cross-left','cross-right','raise','tap-blue','tap-green','toss','toss-three','blue','twist','power','floor','roll','steer','pickup','success']);
+ const gestures=new Set(['hold','dribble','up','left','right','cross-left','cross-right','raise','tap-blue','tap-red','tap-side-blue','tap-green','toss','toss-three','blue','twist','power','floor','roll','steer','pickup','success']);
  const TAU=Math.PI*2;
  const colors={red:'#ef5367',blue:'#4389ed',green:'#bcf552',skin:'#e8b98d',edge:'#a46c49',sleeve:'#426f96',arrow:'#d9ff93'};
  function line(c,pts,color,width=4){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
@@ -41,6 +41,7 @@
   else if(gesture==='raise'||gesture==='pickup')y=92-39*p;
   else if(gesture==='left'||gesture==='right'){a=(gesture==='left'?-1:1)*(.12+p*.48);turn=true}
   else if(gesture==='cross-left'||gesture==='cross-right')x=120+(gesture.endsWith('left')?-1:1)*33*p;
+  else if(gesture==='tap-red'||gesture==='tap-side-blue')tap=true;
   else if(gesture==='blue'||gesture==='twist'||gesture==='power'||gesture==='tap-blue'||gesture==='tap-green'){blueUp=true;a=gesture==='twist'||gesture==='power'?Math.sin(cycle*TAU)*.12:0;tap=gesture.startsWith('tap')||gesture==='twist'||gesture==='power';if(gesture==='tap-green')blueUp=false;}
   else if(gesture==='floor'||gesture==='roll'||gesture==='steer'){
    floor=true;roll=gesture==='roll'||gesture==='steer';const aiming=gesture==='steer'&&cycle<.5,q=aiming?0:gesture==='steer'?(cycle-.5)*2:p;
@@ -66,7 +67,7 @@
    arrow(c,73,79,-1,-.5);
   }
   if(tap&&(!['twist','power'].includes(gesture)||reduced||cycle>.68)){
-   const target=gesture==='tap-blue'?[120,42]:[120,74],tapColor=gesture==='tap-blue'?'#79bdff':colors.green;
+   const target=gesture==='tap-blue'?[120,42]:gesture==='tap-red'?[103,58]:gesture==='tap-side-blue'?[137,58]:[120,74],tapColor=gesture==='tap-red'?colors.red:['tap-blue','tap-side-blue'].includes(gesture)?'#79bdff':colors.green;
    c.save();c.globalAlpha=reduced?1:.75+.25*p;disk(c,...target,9,tapColor);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(...target,12+p*5,0,TAU);c.stroke();c.restore();
    arrow(c,target[0]-31,target[1]-20,.8,.6,tapColor);rr(c,target[0]-5,target[1]-30+p*12,10,23,5,colors.skin,colors.edge);
   }
