@@ -3,7 +3,8 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const Physics=require('../dist/racing/physics.js');
 const source=fs.readFileSync('dist/racing/game.js','utf8');
-function harness({paired=false,store=new Map(),direct=false,readFirst=false,sound=false,reduced=true,realMotion=false,narration=false}={}){
+function harness({paired=false,store=new Map(),direct=false,readFirst=false,sound=false,reduced=true,realMotion=false,narration=false,firstLesson=false}={}){
+ if(!firstLesson&&!store.has('ballz-race-driving-practice-v1'))store.set('ballz-race-driving-practice-v1','true');
  let runningSim,renders=0,lastFrame;let t=1000,raf=[],seq=0,home=0,mode='off',status='off',callbacks,controllerReady=paired,recenters=0,actualControls=null;
  const events={},windowEvents={};
  const match=(n,s)=>{
@@ -119,8 +120,8 @@ console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, 
  h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');
  h.motionReady();h.motionSteer(-.6);h.tick(.3);h.motionFault('stale');h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');
  h.motionReady();h.motionSteer(-.6);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
- h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Center the ball');
- h.motionSteer(0);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Tilt forward');h.motionThrottle(.55);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Tilt back');h.motionThrottle(-.25);h.tick(.55);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
+ h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Go faster');
+ h.motionSteer(0);h.motionThrottle(.55);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Slow down');h.motionThrottle(-.25);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');h.tick(.6);assert.equal(h.api.state,'practice','must release throttle');h.motionThrottle(0);h.tick(.55);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
 }
 {
  const h=harness({paired:true});h.api.enter();h.get('raceHelp').click();h.event('select');h.phase(false);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
@@ -182,7 +183,7 @@ console.log('Racing actual menu action dispatch: course browsing, red restart co
 
 {
  const h=harness({paired:true,direct:true});h.api.enter();h.event('select');h.tick(.5);h.event('select');
- assert.equal(h.get('raceDialogTitle').textContent,'Your ball is your steering wheel!');
+ assert.equal(h.get('raceDialogTitle').textContent,'Hold like this');
  assert.equal(h.get('raceInstruction').textContent,'Tilt to steer');
  h.tick(.1);assert.equal(h.get('raceAlignBall').attrs['aria-label'],'Live Ball2 orientation');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');
@@ -371,3 +372,21 @@ console.log('Actual Racing + actual controller: brief signal hold freezes race, 
 }
 console.log('Racing narrator: routine resume and ordinary non-winning result stay quiet.');
 
+
+{
+ const h=harness({paired:true,firstLesson:true});h.api.enter();h.event('select');const race=h.sim();
+ assert.equal(h.get('raceDialogTitle').textContent,'Hold like this');assert(!h.get('raceDialogInner').querySelector('.race-driving-guide'));
+ h.motionReady();h.tick(1);assert.equal(h.api.state,'practice');assert.equal(h.coach.gesture,'drive-left');assert.equal(h.sim(),race);
+ h.motionSteer(-.7);h.tick(.55);assert.equal(h.coach.gesture,'drive-right');
+ h.motionSteer(.7);h.tick(.55);assert.equal(h.coach.gesture,'drive-forward');
+ h.motionSteer(0);h.motionThrottle(.6);h.tick(.55);assert.equal(h.coach.gesture,'drive-back');
+ h.motionThrottle(-.6);h.tick(.55);assert.equal(h.coach.gesture,'drive-hold');h.tick(.6);assert.equal(h.api.state,'practice');
+ h.motionThrottle(0);h.tick(.55);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);assert.equal(race.time,0);
+ assert.equal(h.store.get('ballz-race-driving-practice-v1'),'true');
+}
+{
+ const h=harness({paired:true,firstLesson:true});h.api.enter();h.event('select');h.motionReady();h.tick(1);const race=h.sim();
+ h.get('racePracticeSkip').click();assert.equal(h.api.state,'align');assert.equal(h.sim(),race);h.tick(2);assert.equal(h.api.state,'align');
+ h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);
+}
+console.log('First racing lesson: one animated action at a time, fresh neutral before launch, skip safely re-aligns, race preserved.');
