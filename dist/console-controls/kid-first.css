@@ -91,3 +91,111 @@ body[data-bz-direct-menu] button[data-bz-replay=true]{outline-width:3px!importan
  radial-gradient(ellipse at 50% 93%,currentColor 0 36%,transparent 37%) 0 0/clamp(22px,4vw,40px) 100% repeat-x!important;
 }
 #bzGuidedSetup #bzGuideChoices button[data-kid-players].bz-guide-focus::after{color:#182b0b!important;filter:none}
+
+
+/* Game screens, not dashboards: shared end/pause actions. The direct-menu
+   provider still owns colors, pagination and confirmation. Never hide a
+   mapped action or collapse off-page nodes (its visibility checks use them). */
+:root body:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions):not([hidden]){
+ display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:stretch!important;gap:clamp(8px,1.4vw,19px)!important;
+}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions):has(>button[data-bz-direct-color=blue]):has(>button[data-bz-direct-color=red]):has(>button[data-bz-direct-color=green]){
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;
+}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions)>button[data-bz-direct-color]{
+ width:100%!important;max-width:none!important;flex:0 1 clamp(130px,26vw,275px)!important;min-height:clamp(100px,17vh,156px)!important;padding:clamp(7px,1.3vh,16px)!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+ border-radius:20px!important;gap:5px!important;font-size:clamp(19px,2.4vw,32px)!important;line-height:1.08!important;font-weight:850!important;grid-column:auto;grid-row:auto;
+}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions)>button[data-bz-direct-color=blue]{order:0}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions)>button[data-bz-direct-color=red]{order:1}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions)>button[data-bz-direct-color=green]{order:2}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#priceMenuOptions)>button:not([data-bz-direct-color]):not([data-bz-direct-offpage]){
+ order:5;grid-row:2;grid-column:auto!important;min-height:38px!important;max-height:48px!important;min-width:0!important;width:auto!important;
+ font-size:clamp(14px,1.4vw,19px)!important;padding:7px 12px!important;border-radius:12px!important;justify-self:center;align-self:center;opacity:.88;flex:0 1 140px!important;
+}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions)>button[data-bz-direct-color][data-bz-action-icon]:not([data-bz-action-icon=""]):not([data-bz-menu-confirm])::after,
+#racing .race-overlay:is([data-kind=results],[data-kind=pause],[data-kind=confirm]) .race-dialog-actions button[data-bz-action-icon]:not([data-bz-action-icon=""]):not([data-bz-menu-confirm])::after{
+ content:attr(data-bz-action-icon)!important;display:block!important;order:-2!important;position:static!important;transform:none!important;float:none!important;
+ font:900 clamp(32px,5.5vh,53px)/1 system-ui,sans-serif!important;letter-spacing:0!important;color:inherit!important;background:none!important;border:0!important;padding:0!important;margin:0!important;width:auto!important;height:auto!important;box-shadow:none!important;pointer-events:none;
+}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions)>button[data-bz-direct-color]:not([data-bz-direct-confirm])::before{
+ order:3!important;margin:0!important;font-size:clamp(11px,1.12vw,15px)!important;opacity:.95;
+}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#priceMenuOptions,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions)>button[data-bz-direct-color] strong{font-size:inherit!important;text-align:center!important;line-height:1.08!important}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#priceMenuOptions,.race-overlay[data-kind=results] .race-dialog-actions,.race-overlay[data-kind=pause] .race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions)>button[data-bz-direct-color] small{display:none!important}
+:root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#priceMenuOptions,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions)>button.bz-direct-more{
+ background:linear-gradient(145deg,#d4ff8d,#a9ec4c)!important;color:#142509!important;border-color:#d3ff80!important;grid-column:auto!important;
+}
+/* Race day: one actual illustrated medal, one rank, stars, time. Advanced
+   stats and the next target are still available in the disclosure. */
+#racing .race-overlay[data-kind=results]{
+ background:radial-gradient(ellipse at 50% 45%,#11344cea 0%,#091827d9 39%,#07111da6 83%),url('../console-shell/art/racing.webp') center/cover no-repeat;
+ backdrop-filter:none;padding:clamp(10px,2vw,28px);
+}
+#racing .race-overlay[data-kind=results] .race-dialog{
+ width:min(1040px,96vw);max-height:95dvh;overflow:auto;padding:clamp(8px,2vh,24px);
+ border:0;background:none;box-shadow:none;text-align:center;border-radius:0;
+}
+#racing .race-overlay[data-kind=results] .race-dialog-inner{gap:clamp(5px,1.25vh,14px)}
+#racing .race-overlay[data-kind=results] h2{
+ font-size:clamp(38px,min(7vw,9vh),86px);font-style:italic;letter-spacing:-.04em;text-shadow:0 5px 24px #0009;
+}
+#racing .race-overlay[data-kind=results] .race-victory-medal{
+ --metal-light:#ffe2ad;--metal-mid:#d78a50;--metal-dark:#8b471e;
+ position:relative;width:clamp(78px,16vh,160px);height:clamp(78px,16vh,160px);border-radius:50%;margin:clamp(20px,4vh,42px) auto 0;padding:0;border:4px solid var(--metal-light);
+ background:radial-gradient(circle at 32% 23%,var(--metal-light),var(--metal-mid) 50%,var(--metal-dark) 100%);
+ color:var(--metal-dark);box-shadow:0 5px 28px #0008,inset 0 0 0 5px var(--metal-mid),inset 0 0 0 8px var(--metal-light);
+}
+#racing .race-overlay[data-kind=results] .race-victory-medal[data-medal=silver]{--metal-light:#eff8ff;--metal-mid:#a2bfd7;--metal-dark:#44627f}
+#racing .race-overlay[data-kind=results] .race-victory-medal[data-medal=gold]{--metal-light:#fff4a4;--metal-mid:#e9b53d;--metal-dark:#976017}
+#racing .race-overlay[data-kind=results] .race-victory-medal::before{
+ content:"";position:absolute;z-index:-2;bottom:78%;left:14%;width:72%;height:53%;
+ background:linear-gradient(70deg,#2b69c5 0 38%,#f3f1df 39% 47%,#e8545e 48% 62%,#f3f1df 63% 71%,#2b69c5 72%);
+ clip-path:polygon(0 0,42% 0,50% 45%,58% 0,100% 0,78% 100%,22% 100%);
+}
+#racing .race-medal-emblem{font-size:clamp(40px,9vh,95px);line-height:1;text-shadow:0 2px var(--metal-light);font-weight:900}
+#racing .race-medal-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#racing .race-overlay[data-kind=results] .race-result-ribbon{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(18px,5vw,65px);margin:0;
+}
+#racing .race-overlay[data-kind=results] .race-result-ribbon>div{
+ padding:0;background:none;border:0;gap:4px;min-width:0;
+}
+#racing .race-overlay[data-kind=results] .race-result-ribbon strong{font-size:clamp(23px,4.5vh,46px)}
+#racing .race-star-art{display:flex;justify-content:center;gap:3px}
+#racing .race-star-art i{font:900 clamp(22px,min(4.4vw,5vh),46px)/1 system-ui;color:#aebbc9;text-shadow:0 2px 6px #0008;font-style:normal}
+#racing .race-star-art i[data-earned=true]{color:#ffdb70}
+#racing .race-result-stars strong{font-size:clamp(16px,2.6vh,27px)!important}
+#racing .race-result-details{font-size:clamp(13px,1.2vw,17px);color:#c5d6e6;margin:0 auto;max-width:100%}
+#racing .race-result-details summary{cursor:pointer;font-weight:750;padding:5px 12px}
+#racing .race-result-details .race-medal-summary{font-size:clamp(13px,1.5vw,18px);margin-top:5px}
+#racing .race-overlay[data-kind=results] .race-dialog-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;margin:5px 0 0!important}
+#racing .race-overlay[data-kind=results] .race-dialog-actions .race-choice:not([data-bz-direct-color]){
+ flex:1 1 155px;max-width:320px;min-height:clamp(85px,15vh,132px);align-items:center;text-align:center;justify-content:center;
+}
+#racing .race-overlay[data-kind=results] .race-dialog-actions .race-choice small{display:none!important}
+#racing .race-record,#racing .race-unlock{font-size:clamp(15px,2.1vh,23px)!important;margin:0!important}
+@media(max-width:580px){
+ :root body[data-bz-direct-menu]:is([data-bz-direct-kind=pause],[data-bz-direct-kind=results],[data-bz-direct-kind=confirm]) :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions)>button[data-bz-direct-color]{font-size:clamp(14px,3.6vw,21px)!important;min-height:86px!important;padding:6px!important;border-radius:14px!important}
+}
+
+:root body :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,.golf-finish-actions,.price-final-actions)>button[hidden]{display:none!important}
+/* The solo score is the reward. Full scorecards are still one click away. */
+#bowling #bowlStage[data-mode=summary] #bowlOverlayBody .bowl-result-score{
+ font-size:clamp(54px,12vh,132px);line-height:1;font-weight:950;color:#ffdd8c;margin:0;text-shadow:0 4px 28px #f0bd5955;
+}
+#bowling #bowlStage[data-mode=summary] #bowlOverlayBody .bowl-result-record{font-size:clamp(19px,2.5vw,30px);color:#ffdd8c;margin:0;font-weight:850}
+#bowling .bowl-result-details,.bz-result-scorecard{margin:4px auto;color:#c7d7e3;font-size:clamp(14px,1.4vw,18px);max-width:100%}
+.bz-result-scorecard summary{cursor:pointer;text-align:center;font-weight:750;padding:7px}
+#bowling #bowlStage[data-mode=summary] #bowlOverlayBody h2::before,#trivia #triviaWinner::before{
+ content:"★";display:block;color:#ffdc78;font-size:clamp(35px,8vh,70px);line-height:1;text-shadow:0 3px 25px #ffcc6355;margin-bottom:5px;
+}
+/* Trivia uses the same action symbols while its scores remain visible. */
+:root body[data-bz-direct-menu=trivia] :is(#triviaFinish,#triviaPause .trivia-dialog)>button[data-bz-direct-color]:not([hidden]){
+ min-height:clamp(85px,15vh,145px);font-size:clamp(19px,2.5vw,33px)!important;
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;border-radius:18px;
+}
+:root body[data-bz-direct-menu=trivia] :is(#triviaFinish,#triviaPause .trivia-dialog)>button[data-bz-direct-color][data-bz-action-icon]:not([data-bz-action-icon=""])::after{
+ content:attr(data-bz-action-icon)!important;display:block!important;order:-2;font:900 clamp(30px,5vh,48px)/1 system-ui;color:inherit;background:none;border:0;position:static;transform:none;
+}

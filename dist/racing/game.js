@@ -166,7 +166,7 @@ function attachChoice(button,click){
 function button(parent,title,sub,click,{primary=false,extra='',course='',graphic=''}={}){
   const b=doc.createElement('button');b.type='button';b.className='race-choice'+(primary?' race-primary':'')+(extra?' '+extra:'');if(course)b.dataset.course=course;if(extra==='race-driver-card')b.dataset.kidPlayers=graphic;
   if(graphic){const pic=doc.createElement('span');pic.className='race-choice-graphic';pic.setAttribute('aria-hidden','true');pic.textContent=graphic;b.append(pic)}
-  const label=doc.createElement('strong');label.textContent=title;b.append(label);
+  const label=doc.createElement('strong');label.textContent=title;b.append(label);if(parent.classList.contains('race-dialog-actions'))b.dataset.bzActionIcon=window.BallZDirectMenu?.actionIcon(title)||'';
   if(sub){const desc=doc.createElement('small');desc.textContent=sub;b.append(desc)}
   attachChoice(b,click);parent.append(b);return b;
 }
@@ -697,12 +697,12 @@ function presentResults(result,announce=true){
  const multi=config.players>1,more=driver<config.players-1;
  const medal=result.medal||Physics.medal(result,sim.track.gates.length);
  const champion=Number.isInteger(result.cup)&&result.cup%3===2&&result.cupPassed;
- const heading=champion?(result.cup>=3?'World Tour champion!':'Coral Cup champion!'):more?`Driver ${driver+1} finished!`:multi?'Race results':sim.flagship?result.position+ordinal(result.position)+' place!':medal==='gold'?'Gold medal!':medal==='silver'?'Silver medal!':'Bronze medal!';
- const panel=openDialog(heading,more?'Pass Ball2 to the next driver.':sim.flagship&&!multi&&result.margin?result.margin:sim.track.name,{kind:'results'});
- if(sim.flagship&&!multi){
-  overlay.dataset.flagship='true';overlay.dataset.medal=medal;
+ const heading=champion?(result.cup>=3?'World Tour champion!':'Coral Cup champion!'):more?`Driver ${driver+1} finished!`:multi?'Race results':result.position+ordinal(result.position)+' place!';
+ const panel=openDialog(heading,more?'Pass the ball':multi?sim.track.name:'',{kind:'results'});
+ if(!multi){
+  overlay.dataset.flagship=String(!!sim.flagship);overlay.dataset.medal=medal;
   const hero=doc.createElement('div');hero.className='race-victory-medal';hero.dataset.medal=medal;
-  const face=doc.createElement('span');face.textContent=medal[0].toUpperCase()+medal.slice(1)+' challenge medal';hero.append(face);
+  const face=doc.createElement('span');face.className='race-medal-name';face.textContent=medal[0].toUpperCase()+medal.slice(1)+' challenge medal';hero.append(face);const emblem=doc.createElement('b');emblem.className='race-medal-emblem';emblem.setAttribute('aria-hidden','true');emblem.textContent='★';hero.append(emblem);
   const celebrate=doc.createElement('div');celebrate.className='race-medal-burst';celebrate.setAttribute('aria-hidden','true');
   for(let i=0;i<8;i++)celebrate.append(doc.createElement('i'));hero.append(celebrate);
   $('raceDialogTitle').before(hero);
@@ -710,14 +710,19 @@ function presentResults(result,announce=true){
 
  const ribbon=doc.createElement('div');ribbon.className='race-result-ribbon';
  const stat=(label,value,extra='')=>{const box=doc.createElement('div');if(extra)box.className=extra;const labelEl=doc.createElement('span'),val=doc.createElement('strong');labelEl.textContent=label;val.textContent=value;box.append(labelEl,val);ribbon.append(box)};
- stat('PLACE',result.position+ordinal(result.position),'race-place-result');stat('TIME',Physics.formatTime(result.time));stat('STARS',result.stars+' / '+sim.track.gates.length);if(sim.flagship){ribbon.dataset.flagship='true';stat('CORNERS',(result.corners||0)+' / '+sim.track.corners.length);}
+ if(multi||champion)stat('PLACE',result.position+ordinal(result.position),'race-place-result');stat('TIME',Physics.formatTime(result.time));
+ const stars=doc.createElement('div');stars.className='race-result-stars';stars.setAttribute('aria-label',result.stars+' of '+sim.track.gates.length+' stars');
+ const starArt=doc.createElement('div');starArt.className='race-star-art';starArt.setAttribute('aria-hidden','true');
+ for(let i=0;i<sim.track.gates.length;i++){const star=doc.createElement('i');star.textContent=i<result.stars?'★':'☆';star.dataset.earned=String(i<result.stars);starArt.append(star)}
+ const count=doc.createElement('strong');count.textContent=result.stars+' / '+sim.track.gates.length;stars.append(starArt,count);ribbon.append(stars);
  panel.before(ribbon);
  if(!multi){
   const summary=doc.createElement('div');summary.className='race-medal-summary';summary.dataset.medal=medal;
-  if(!sim.flagship){const badge=doc.createElement('strong');badge.textContent=medal.toUpperCase();summary.append(badge);}
   const goal=doc.createElement('span');if(sim.flagship)goal.className='race-replay-tip';goal.textContent=sim.flagship?replayTip(result,medal,sim.track.gates.length):Number.isInteger(result.cup)?(result.cupPassed?'Heat cleared · '+cupLevel(config.physical,result.cup>=3)+'/3':CUP_HEATS[result.cup].goal):medal==='gold'?'Perfect race · defend your best time!':medal==='silver'?'Gold goal: win and collect every star.':'Silver goal: top 3 with at least half the stars.';summary.append(goal);
   if(Number.isFinite(result.delta)){const d=doc.createElement('span');d.textContent=Math.abs(result.delta)<.005?'Matched your best':Math.abs(result.delta).toFixed(2)+'s '+(result.delta<0?'faster than':'behind')+' your PB';summary.append(d)}
-  panel.before(summary);
+  if(result.margin){const margin=doc.createElement('span');margin.textContent=result.margin;summary.append(margin)}
+  if(sim.flagship){const corners=doc.createElement('span');corners.textContent='Clean corners: '+(result.corners||0)+' / '+sim.track.corners.length;summary.append(corners)}
+  const details=doc.createElement('details');details.className='race-result-details';const caption=doc.createElement('summary');caption.textContent='Race details';details.append(caption,summary);dialog.append(details);
  }
  if(!sim.flagship&&result.stars===sim.track.gates.length){const award=doc.createElement('div');award.className='race-record';award.textContent='All stars collected!';panel.before(award)}
  if(result.unlocks?.length){const unlockedLabel=doc.createElement('div');unlockedLabel.className='race-unlock';unlockedLabel.textContent='Livery unlocked: '+result.unlocks.join(' · ');panel.before(unlockedLabel)}
@@ -729,7 +734,7 @@ function presentResults(result,announce=true){
  if(more){button(panel,`Next: Driver ${driver+2}`,ready?'Pass the ball, then tap green':'Pass the controls to the next driver',()=>{driver++;startDriver()},{primary:true})}
  else if(Number.isInteger(result.cup)&&result.cupPassed&&result.cup%3<2)button(panel,'Next heat',CUP_HEATS[result.cup+1].goal,()=>startCup(result.cup+1,config.physical),{primary:true});
  else if(Number.isInteger(result.cup)&&!result.cupPassed)button(panel,'Retry heat',CUP_HEATS[result.cup].goal,()=>startCup(result.cup,config.physical),{primary:true});
- else button(panel,'Race again',!multi&&recordEligible?'Chase your best run':'',()=>{config.cup=null;newSeries(config.physical)},{primary:true});
+ else button(panel,'Race again','',()=>{config.cup=null;newSeries(config.physical)},{primary:true});
  if(!sim.flagship&&!multi&&!Number.isInteger(result.cup)&&medal==='gold'&&config.mode==='easy')button(panel,'Try Turbo','Faster rivals · tighter steering',()=>{config.mode='turbo';newSeries(config.physical)});
  button(panel,'Choose track','',()=>showSetup());button(panel,'Home','',goHome);focusChoice(0);
  if(!announce)return;
@@ -983,3 +988,4 @@ doc.addEventListener('visibilitychange',()=>{if(!active)return;last=0;sceneKey='
 window.BallZMasterSound?.subscribe?.(muted=>{if(muted){stopEngine();window.BallZVoice?.stop('racing');}else if(active&&state==='race')startEngine()});
 window.BallZRacing={enter,leave,setReady,sample,action,startDemo,diagnostics:raceDiagnostics,resumeSaved:restore,openSetup:()=>showSetup('track'),get state(){return state},get setup(){return state==='setup'},get active(){return active},get hasSaved(){const s=savedRace();return !!s&&(window.BallZDevDemo!==false||s.config.physical)}};
 })();
+

@@ -74,7 +74,7 @@ const saveKey='ballz-racing-sprint-v1';
  const saved=JSON.parse(h.store.get(saveKey));assert(saved.sim.progress>paused);
  h.api.enter();h.api.startDemo();assert.equal(h.api.state,'countdown','quick launch directly resumes saved solo Coast demo');
  h.tick(55);assert.equal(h.api.state,'results');assert(!h.store.has(saveKey));
- assert.match(h.get('raceDialogTitle').textContent,/^[1-4](st|nd|rd|th) place!$/);assert.match(h.get('raceOverlay').textContent,/challenge medal/);assert.match(h.get('raceOverlay').textContent,/First race recorded!/);
+ assert.match(h.get('raceDialogTitle').textContent,/^[1-4](st|nd|rd|th) place!$/);assert.match(h.get('raceOverlay').textContent,/challenge medal/);assert.match(h.get('raceOverlay').textContent,/First race recorded!/);assert(h.get('raceDialogInner').querySelector('.race-medal-emblem'));assert.equal(h.get('raceDialogInner').querySelector('.race-star-art').children.length,Physics.TRACKS.coast.gates.length);assert(h.get('raceDialogInner').querySelector('.race-result-details'));
  const records=JSON.parse(h.store.get('ballz-racing-driver-records-v2'));assert(Physics.validTrace(records['coast-r3-easy-demo-kart'].trace,Physics.TRACKS.coast.length,true));assert(['bronze','silver','gold'].includes(records['coast-r3-easy-demo-kart'].medal));
  h.event('select');assert.equal(h.api.state,'countdown','race again is primary result action');assert(h.get('raceIntroRivals').hidden,'rival introduction appears only once');h.tick(4);assert(h.get('raceGhostDelta').hidden,'no constant PB telemetry on Coast');assert(h.lastFrame().opponents.some(o=>o.ghost),'ghost is still rendered');h.sim().progress=h.sim().track.length-150;h.tick(.1);assert(!h.get('raceGhostDelta').hidden,'PB gap appears on final stretch');
 }
@@ -369,3 +369,4 @@ console.log('Actual Racing + actual controller: brief signal hold freezes race, 
  assert.equal(h.spoken.filter(e=>e.state==='results').length,0,'an ordinary first recorded loss earns no generic praise');
 }
 console.log('Racing narrator: routine resume and ordinary non-winning result stay quiet.');
+
