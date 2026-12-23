@@ -506,7 +506,7 @@ function pause(reason='',auto=false,cause='manual'){
  focusChoice(0);if(auto)speak(message,true);
 }
 function askExit(kind){
- confirmExit=kind;const panel=openDialog(kind==='restart'?'Start over?':'End this race?','Current progress will be lost.',{kind:'confirm'});
+ confirmExit=kind;const panel=openDialog(kind==='restart'?'Start over?':'End this race?','Current progress will be lost.'+(config.physical&&ready?' Tap red to confirm · Tap blue to keep racing.':''),{kind:'confirm'});
  button(panel,'Keep racing','',()=>{confirmExit='';pauseDialogAgain()},{primary:true});
  button(panel,kind==='restart'?'Restart':'End race','',()=>{confirmExit='';if(kind==='restart')startDriver();else{discard();showSetup()}});
  focusChoice(0);
