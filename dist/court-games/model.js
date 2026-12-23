@@ -43,20 +43,26 @@ class Turns{
 // Controlled down/up hand-dribble OR a conservative bounce candidate.
 // Never infer the ball is on the floor, and never count a raw impact.
 class Dribble{
- constructor({rhythm=false}={}){this.rhythm=!!rhythm;this.reset()}
+ constructor({rhythm=false,directional=false}={}){this.rhythm=!!rhythm;this.directional=!!directional;this.reset()}
  // Visual-only phases: the hand sends the virtual ball toward the floor,
  // then the confirmed reversal brings it back. No inferred floor contact.
  get bounce(){if(!this.rhythm)return 0;return this.phase==='return'?clamp(1-this.age/.20,0,1):this.phase==='down'?clamp(.34+this.age/.18,0,1):this.phase==='ready'?clamp(this.drive/.055,0,1)*.34:0}
  get preview(){return this.phase==='down'?clamp(.20+this.age/.23,0,.85):this.phase==='ready'?clamp(this.drive/.055,0,1)*.20:0}
  reset(){this.phase='settle';this.quiet=0;this.age=0;this.drive=0;this.rebound=0;this.low=0;this.cool=0;this.peak=0}
  push(s){
+  // Full Court only: don't allow the same diagonal/lateral shake to be
+  // treated as a downward stroke and upward reversal. Project measured
+  // acceleration onto gravity, not the ball's body axes.
+  const vertical=Math.abs(s.vertical-1),horizontal=Math.sqrt(Math.max(0,s.mag*s.mag-s.vertical*s.vertical));
+  if(this.directional&&((horizontal>.16&&horizontal>vertical*.72)||(s.spd>6&&vertical>.16))){this.reset();return false}
+  const downTime=this.directional?.080:.055,reboundTime=this.directional?.035:.025;
   this.age+=s.dt;this.cool=Math.max(0,this.cool-s.dt);const quiet=s.mag>.84&&s.mag<1.16&&s.spd<1.3;
   if(this.phase==='settle'){this.quiet=quiet?this.quiet+s.dt:0;if(this.quiet>=.16&&!this.cool){this.phase='ready';this.age=0}return false}
   if(this.age>1.25&&this.phase!=='ready'){this.reset();return false}
-  if(this.phase==='ready'){if(s.vertical<.80&&s.mag<1.25){this.drive+=s.dt;if(this.drive>=.055){this.phase='down';this.age=0;this.rebound=0;this.low=0;this.peak=0}}else this.drive=0;return false}
+  if(this.phase==='ready'){if(s.vertical<.80&&s.mag<1.25){this.drive+=s.dt;if(this.drive>=downTime){this.phase='down';this.age=0;this.rebound=0;this.low=0;this.peak=0}}else this.drive=0;return false}
   if(this.phase==='down'){
    if(s.mag<.35){this.low+=s.dt;if(this.low>.85){this.reset();return false}}
-   else if(s.vertical>1.16||(this.low>=.025&&s.mag>1.45)){this.rebound+=s.dt;this.peak=Math.max(this.peak,s.mag);if(this.rebound>=.025||this.peak>=2.1){this.phase='return';this.quiet=0;this.age=0;this.drive=0;if(this.rhythm)return true}}
+   else if(s.vertical>1.16||(this.low>=.025&&s.mag>1.45)){this.rebound+=s.dt;this.peak=Math.max(this.peak,s.mag);if(this.rebound>=reboundTime||(!this.directional&&this.peak>=2.1)){this.phase='return';this.quiet=0;this.age=0;this.drive=0;if(this.rhythm)return true}}
    else if(this.age>.85){this.reset()}
    return false
   }
@@ -67,7 +73,7 @@ class Dribble{
     // stroke, not an artificial still/cooldown interval between bounces.
     if(this.age>=.06&&s.vertical<.80&&s.mag>.38&&s.mag<1.25){
      this.drive+=s.dt;
-     if(this.drive>=.055){this.phase='down';this.age=0;this.rebound=0;this.low=0;this.peak=0}
+     if(this.drive>=downTime){this.phase='down';this.age=0;this.rebound=0;this.low=0;this.peak=0}
     }else this.drive=0;
     if(this.age>=.20&&this.phase==='return'&&!this.drive){this.phase='ready';this.age=0}
     return false
@@ -313,7 +319,7 @@ class Match{
  get attackEnd(){return this.motionPlay&&this.possession>=(this.teamPlay?3:1)?1:0}
  get driveStart(){return this.motionPlay&&this.possession>0?.73:.82}
  get driveEnd(){return this.liveCourt?(this.teamPlay?[.25,.26,.38,.25,.30,.38][Math.min(5,this.possession)]:[.25,.26,.38][Math.min(2,this.possession)]):this.motionPlay?.25:.30}
- get driveFraction(){return this.roomActive?this.roomForward:clamp(this.dribbles/this.driveGoal,0,1)}
+ get driveFraction(){const earned=clamp(this.dribbles/this.driveGoal,0,1);return this.roomActive?Math.min(this.roomForward,earned):earned}
  get shotPoints(){return this.liveCourt?shotValue(this.lane,this.driveEnd):2}
  get makeTolerance(){return this.liveCourt?.20-this.shotPressure*.025:.20}
  get guardWindow(){return this.phase==='defend'&&!this.rivalPass&&this.rivalStage==='shoot'&&!this.retreating}
