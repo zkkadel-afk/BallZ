@@ -61,12 +61,12 @@ function option(id,title,sub,fn,primary=false,parent=lobby){const b=document.cre
 function courtCardArt(button,renderer){
  try{if(!renderer?.paintCard)return;const image=document.createElement('canvas');image.width=720;image.height=360;image.className='cg-card-art';image.setAttribute('aria-hidden','true');renderer.paintCard(image);button.prepend(image)}catch{}
 }
-function hub(){window.BallZVoice?.stop('court-games');state='hub';physical=false;lastWords='';lobby.innerHTML='<h1>Choose your mode</h1><div class="cg-cards" id="cgCards"></div>';const cards=$('cgCards');
+function hub(){window.BallZVoice?.stop('court-games');state='hub';physical=false;lastWords='';lobby.innerHTML='<div class="cg-cards" id="cgCards" role="group" aria-label="Basketball modes"></div>';const cards=$('cgCards');
  const b=option('cgFull','Full Court','3v3 basketball',()=>{if(ready){mode='full';start(true,false)}else setup('full')},false,cards);b.className='cg-card cg-full';courtCardArt(b,window.BallZFullCourtCamera);if(ready)b.dataset.bzConfirm='twice';
- const a=option('cgArcade','Arcade Basketball','30-second shootout',()=>setup('arcade'),false,cards);a.className='cg-card cg-school';courtCardArt(a,window.BallZArcadeCourt);
+ const a=option('cgArcade','Arcade Basketball','30-second shootout',()=>{if(ready){mode='arcade';start(true,false)}else setup('arcade')},false,cards);a.className='cg-card cg-school';courtCardArt(a,window.BallZArcadeCourt);if(ready)a.dataset.bzConfirm='twice';
  layout();prefer('cgArcade')}
-function setup(m){window.BallZVoice?.stop('court-games');mode=m;state='setup';physical=false;air=false;const dev=window.BallZDevDemo!==false;const title=ready?'Get ready':dev?'Try a demo':'Connect your ball';lobby.innerHTML='<h1>'+title+'</h1><p>'+(m==='arcade'?(ready||!dev?'Clear some space. Make a gentle one-spin toss.':'Press Space to shoot.')+' 30 seconds from the first shot.':(ready||!dev?'Hold Ball2 in your hands, red on your left and blue on your right. Dribble down and up to move toward the hoop.':'Space to dribble and shoot · Arrow keys to defend'))+'</p><div class="cg-options" id="cgOptions"></div>';const opts=$('cgOptions');
- if(ready)option('cgBall','Play',m==='arcade'?'Tap green to start':'Your team is ready · Tap green',()=>start(true,false),true,opts);
+function setup(m){window.BallZVoice?.stop('court-games');mode=m;state='setup';physical=false;air=false;const dev=window.BallZDevDemo!==false;const title=ready?'':dev?'Try a demo':'Ball2 required';lobby.innerHTML=(title?'<h1>'+title+'</h1>':'')+'<p>'+(m==='arcade'?(ready||!dev?'Clear some space. Make a gentle one-spin toss.':'Press Space to shoot.')+' 30 seconds from the first shot.':(ready||!dev?'Hold Ball2 in your hands, red on your left and blue on your right. Dribble down and up to move toward the hoop.':'Space to dribble and shoot · Arrow keys to defend'))+'</p><div class="cg-options" id="cgOptions"></div>';const opts=$('cgOptions');
+ if(ready)option('cgBall','Play','',()=>start(true,false),true,opts);
  else if(dev)option('cgDemoStart','Play demo','No ball needed',()=>start(false,false),true,opts);
  else if(navigator.bluetooth)option('cgConnectStart','Connect your ball','',()=>$('connect')?.click(),true,opts);
  else {const p=document.createElement('p');p.textContent='Open BallZ in desktop Chrome to connect your ball.';opts.append(p);}
@@ -149,7 +149,7 @@ function update(){if(!active())return;
    const r=arcade.last,detail=physical?r.turns.toFixed(2)+' spins'+(!r.make?' · 0.8–1.2 needed':''):r.make?'Keep shooting!':'Try again';
    cue(r.perfect?'PERFECT!':r.make?'SWISH!':r.kind==='short'?'Short!':r.kind==='long'?'Long!':'Off the rim!',detail+(r.perfectStreak>1?' · '+r.perfectStreak+' in a row':''),r.make);return
   }
-  if(!arcade.started){cue('Ready? Shoot!','Clock starts on your first shot.');return}
+  if(!arcade.started){cue('Ready? Shoot!',physical?'Clear some space. Gentle one-spin toss. Clock starts on your first shot.':'Press Space. Clock starts on your first shot.');return}
   cue('Shoot again!',physical?'Toss. 1 spin, any direction.':'Press Shoot.');return
  }
  const m=match;updateFullScore(m);syncFullKey();showAim(m);$('fcGesture').hidden=!physical||['basket','miss','stop','opponent','pass'].includes(m.phase);
@@ -290,7 +290,7 @@ function frame(t){raf=0;if(!visible)return;const realDt=lastFrame?Math.max(0,(t-
  }
  raf=requestAnimationFrame(frame)
 }
-function setReady(v){const prev=ready;ready=!!v;if(!visible||prev===ready)return;if(!ready&&active()&&physical)pause('Reconnect Ball2 to continue.');else if(state==='setup')setup(mode);else if(state==='pause'){drawPause(ready?'Ball2 is ready.':'Reconnect Ball2 to continue.')}else if(menu()){layout();prefer(state==='hub'?'cgFull':'cgAgain')}if(ready){navMode='';setupNav(menu()?'menu':'motion');lastSample=performance.now()}else nav?.stop()}
+function setReady(v){const prev=ready;ready=!!v;if(!visible||prev===ready)return;if(!ready&&active()&&physical)pause('Reconnect Ball2 to continue.');else if(state==='setup')setup(mode);else if(state==='pause'){drawPause(ready?'Ball2 is ready.':'Reconnect Ball2 to continue.')}else if(menu()){if(state==='hub')for(const id of ['cgFull','cgArcade']){const b=$(id);if(b){if(ready)b.dataset.bzConfirm='twice';else delete b.dataset.bzConfirm}}layout();prefer(state==='hub'?'cgFull':'cgAgain')}if(ready){navMode='';setupNav(menu()?'menu':'motion');lastSample=performance.now()}else nav?.stop()}
 function enter(){if(visible)return;visible=true;arcadeScene ||=window.BallZArcadeCourt?new window.BallZArcadeCourt.Scene(canvas):null;fullScene ||=new window.BallZFullCourtScene.Scene(canvas,$('fcGesture'));try{nav ||=new window.BallZMenuMotion.ButtonNavigation(new window.BallZInternet.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector);wake ||=new window.BallZMenuMotion.BluePauseGesture(ImpactDetector)}catch(e){console.error('Court input unavailable',e)}navMode='';if(state==='pause')drawPause(physical&&!ready?'Reconnect Ball2 to continue.':'Your game is waiting.');else hub();lastFrame=0;lastSample=performance.now();raf=requestAnimationFrame(frame)}
 function leave(){if(active())pause('Your game is waiting.');visible=false;courtMix();cancelAnimationFrame(raf);raf=0;nav?.stop();wake?.reset();navMode='';window.BallZVoice?.stop('court-games')}
 $('cgBack').onclick=()=>action('back');$('cgConnect').onclick=()=>document.getElementById('connect')?.click();$('cgPause').onclick=()=>pause();$('cgLeft').onclick=()=>action('left');$('cgRight').onclick=()=>action('right');$('cgAct').onclick=()=>action('select');$('cgPass').onclick=()=>action('pass');root.addEventListener('click',e=>{const b=e.target.closest('[data-cg-choice]');if(b&&buttons().includes(b))select(buttons().indexOf(b))});

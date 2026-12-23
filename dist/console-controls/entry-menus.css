@@ -1,0 +1,158 @@
+/* Compact ten-foot entry menus. Gameplay, lessons, pause overlays, input
+   ownership, existing focus colors and real configuration steps are untouched. */
+#court-games:is([data-state=hub],[data-state=setup])[data-fc-input] .cg-main-panel{
+ max-width:min(640px,100%);width:100%;align-self:flex-start;
+ margin-left:clamp(0px,4vw,68px);padding:12px;gap:12px;
+ justify-content:safe center;
+}
+#court-games[data-state=hub][data-fc-input] .cg-cards{grid-template-columns:minmax(0,1fr);gap:14px;padding:5px}
+#court-games[data-state=hub][data-fc-input] .cg-card{
+ min-height:88px;display:flex;justify-content:center;gap:4px;padding:14px 18px;
+ background:#111f30ed;border-radius:12px;box-shadow:none;text-shadow:none;
+}
+#court-games[data-state=hub][data-fc-input] .cg-card:has(.cg-card-art){
+ display:grid;grid-template-columns:clamp(96px,15vw,168px) minmax(0,1fr);
+ grid-template-rows:1fr 1fr;column-gap:18px;align-items:center;padding:10px 16px 10px 10px;
+}
+#court-games[data-state=hub][data-fc-input] .cg-card .cg-card-art{
+ position:static;grid-column:1;grid-row:1/3;inset:auto;z-index:auto;
+ width:100%;height:auto;aspect-ratio:2/1;border-radius:7px;object-fit:cover;
+}
+#court-games[data-state=hub][data-fc-input] .cg-card::before,
+#court-games[data-state=hub][data-fc-input] .cg-card:not([data-bz-menu-confirm])::after{display:none}
+#court-games[data-state=hub][data-fc-input] .cg-card strong{
+ font-size:clamp(22px,2.45vw,36px);letter-spacing:-.035em;line-height:1.1;
+}
+#court-games[data-state=hub][data-fc-input] .cg-card small{
+ font-size:clamp(15px,1.35vw,20px);margin:0;line-height:1.25;color:#c5d5e4;
+}
+#court-games[data-state=hub][data-fc-input] .cg-card:has(.cg-card-art) strong{grid-column:2;grid-row:1;align-self:end}
+#court-games[data-state=hub][data-fc-input] .cg-card:has(.cg-card-art) small{grid-column:2;grid-row:2;align-self:start}
+#court-games[data-state=hub][data-fc-input] .cg-card.cg-selected{background:#1b2d38;border-color:#c8ff64}
+#court-games[data-state=setup][data-fc-input] .cg-main-panel{
+ max-width:min(600px,100%);width:100%;flex:0 1 auto;margin:auto auto auto clamp(0px,4vw,68px);
+ padding:clamp(16px,2vw,28px);background:#101e2bec;border:1px solid #b4d6eb38;border-radius:12px;
+}
+#court-games[data-state=setup][data-fc-input] .cg-main-panel h1{font-size:clamp(26px,3vw,42px);margin:0}
+#court-games[data-state=setup][data-fc-input] .cg-main-panel p{font-size:clamp(16px,1.6vw,22px);margin:0 0 4px}
+#court-games[data-state=setup][data-fc-input] .cg-options{max-width:100%;gap:8px}
+#court-games[data-state=setup][data-fc-input] .cg-options button{min-height:60px;padding:12px 18px}
+#court-games[data-state=setup][data-fc-input] .cg-options button small:empty{display:none}
+
+/* Text-only decisions: separate rules below handle destination previews. */
+#bzGuidedSetup:is([data-step=round],[data-step=players],[data-step=mode],[data-step=length],[data-step=repeat],[data-step=resume],[data-step=launch]) .bz-guide-main{
+ width:min(780px,100%);gap:10px;align-items:stretch;justify-content:safe center;
+}
+#bzGuidedSetup:is([data-step=round],[data-step=players],[data-step=mode],[data-step=length],[data-step=repeat],[data-step=resume],[data-step=launch]) :is(#bzGuideTitle,#bzGuideCopy){text-align:left}
+#bzGuidedSetup:is([data-step=round],[data-step=players],[data-step=mode],[data-step=length],[data-step=repeat],[data-step=resume],[data-step=launch]) #bzGuideTitle{font-size:clamp(28px,3.7vw,52px)}
+#bzGuidedSetup:is([data-step=round],[data-step=players],[data-step=mode],[data-step=length],[data-step=repeat],[data-step=resume],[data-step=launch]) #bzGuideChoices{
+ grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:100%;gap:12px;margin:4px 0;
+}
+#bzGuidedSetup:is([data-step=round],[data-step=players],[data-step=mode],[data-step=length],[data-step=repeat],[data-step=resume],[data-step=launch]) #bzGuideChoices[data-count="1"]{grid-template-columns:1fr}
+#bzGuidedSetup:is([data-step=round],[data-step=players],[data-step=mode],[data-step=length],[data-step=repeat],[data-step=resume],[data-step=launch]) .bz-guide-choice{
+ min-height:76px;padding:14px 16px;align-items:flex-start;text-align:left;gap:4px;border-width:2px;
+ border-radius:12px;box-shadow:none;transform:none;
+}
+#bzGuidedSetup:is([data-step=round],[data-step=players],[data-step=mode],[data-step=length],[data-step=repeat],[data-step=resume],[data-step=launch]) .bz-guide-choice strong{font-size:clamp(20px,2.3vw,32px);text-wrap:balance}
+#bzGuidedSetup:is([data-step=round],[data-step=players],[data-step=mode],[data-step=length],[data-step=repeat],[data-step=resume],[data-step=launch]) .bz-guide-choice small{font-size:clamp(14px,1.4vw,20px)}
+#bzGuidedSetup:is([data-step=round],[data-step=players],[data-step=mode],[data-step=length],[data-step=repeat],[data-step=resume],[data-step=launch]) .bz-guide-focus:not([data-bz-menu-confirm])::after{display:none}
+
+#racing .race-choices:is([data-step=mode],[data-step=players],[data-step=options]){
+ grid-template-columns:repeat(2,minmax(0,1fr));max-width:780px;gap:12px;
+}
+#racing .race-choices:is([data-step=mode],[data-step=players],[data-step=options]) .race-choice{
+ min-height:76px;padding:14px 18px;border-radius:12px;gap:5px;transform:none;
+}
+#racing .race-choices:is([data-step=mode],[data-step=players],[data-step=options]) .race-choice strong{font-size:clamp(20px,2.3vw,32px)}
+#racing .race-choices:is([data-step=mode],[data-step=players],[data-step=options]) .race-choice small{font-size:clamp(14px,1.4vw,20px)}
+#racing .race-choices:is([data-step=mode],[data-step=players],[data-step=options]) .race-choice-graphic{display:none}
+#racing .race-lobby-title:has(+.race-choices:is([data-step=mode],[data-step=players],[data-step=options])) h1{font-size:clamp(28px,3.7vw,52px)}
+
+/* Bowling's non-scene choices: keep the actual alley and safe-space choices. */
+#bowling .bowl-setup-main:has(#bowlChoices:not(:has(.bowl-theme-choice))){
+ width:min(780px,94vw);text-align:left;
+}
+#bowling .bowl-setup-main:has(#bowlChoices:not(:has(.bowl-theme-choice))) .bowl-title{margin-bottom:14px}
+#bowling .bowl-setup-main:has(#bowlChoices:not(:has(.bowl-theme-choice))) .bowl-title h1{font-size:clamp(28px,3.7vw,52px)}
+#bowling #bowlChoices:not(:has(.bowl-theme-choice)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#bowling #bowlChoices:not(:has(.bowl-theme-choice)):has(>button:only-child){grid-template-columns:1fr}
+#bowling #bowlChoices:not(:has(.bowl-theme-choice)) .bowl-choice{
+ min-height:76px;padding:14px 18px;align-items:flex-start;text-align:left;gap:5px;border-radius:12px;
+}
+#bowling #bowlChoices:not(:has(.bowl-theme-choice)) .bowl-choice :is(strong,span){text-wrap:balance}
+#bowling #bowlChoices:not(:has(.bowl-theme-choice)) .bowl-choice strong{font-size:clamp(20px,2.3vw,32px)}
+#bowling #bowlChoices:not(:has(.bowl-theme-choice)) .bowl-choice span{font-size:clamp(14px,1.4vw,20px)}
+#bowling #bowlChoices:not(:has(.bowl-theme-choice)) .bowl-choice i{display:none}
+
+@media(max-width:700px){
+ #court-games:is([data-state=hub],[data-state=setup])[data-fc-input] .cg-main-panel{margin-left:0;align-self:center}
+ #court-games[data-state=setup][data-fc-input] .cg-main-panel{margin:auto}
+}
+@media(max-width:440px){
+ #court-games[data-state=hub][data-fc-input] .cg-card:has(.cg-card-art){grid-template-columns:82px minmax(0,1fr);column-gap:10px}
+ #court-games[data-state=hub][data-fc-input] .cg-card strong{font-size:20px}
+ #bzGuidedSetup:is([data-step=round],[data-step=players],[data-step=mode],[data-step=length],[data-step=repeat],[data-step=resume],[data-step=launch]) #bzGuideChoices,
+ #racing .race-choices:is([data-step=mode],[data-step=players],[data-step=options]),
+ #bowling #bowlChoices:not(:has(.bowl-theme-choice)){grid-template-columns:1fr}
+}
+
+/* Environment previews still communicate what a course looks like, without
+   consuming the whole screen. Keep records, labels and confirmation copy. */
+#court-games[data-state=hub][data-fc-input] .cg-card[data-bz-menu-confirm]::after{
+ grid-column:1/-1;grid-row:3;
+}
+#bzGuidedSetup[data-step=course] .bz-guide-main{width:min(980px,100%);gap:12px}
+#bzGuidedSetup[data-step=course] #bzGuideTitle{font-size:clamp(28px,3.7vw,52px)}
+#bzGuidedSetup[data-step=course] #bzGuideChoices{
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0;
+}
+#bzGuidedSetup[data-step=course] #bzGuideChoices .bz-guide-art-choice{
+ min-height:0;padding:8px;gap:8px;border-width:2px;border-radius:12px;
+ box-shadow:none;transform:none;
+}
+#bzGuidedSetup[data-step=course] #bzGuideChoices img.bz-guide-art{
+ height:clamp(70px,12vh,120px);border-radius:7px;
+}
+#bzGuidedSetup[data-step=course] #bzGuideChoices .bz-guide-art-choice strong{
+ font-size:clamp(17px,1.9vw,26px);line-height:1.15;padding:0 4px 2px;
+}
+#racing .race-lobby-main:has(#raceChoices[data-step=track]){
+ width:min(960px,92vw);gap:12px;
+}
+#racing .race-lobby-main:has(#raceChoices[data-step=track]) .race-lobby-title h1{font-size:clamp(28px,3.7vw,52px)}
+#racing #raceChoices[data-step=track]{gap:12px}
+#racing #raceChoices[data-step=track] .race-course{
+ min-height:0;padding:8px 10px 10px;background:#132536ed;border-radius:12px;
+ justify-content:flex-start;gap:4px;transform:none;
+}
+#racing #raceChoices[data-step=track] .race-card-art{
+ position:relative;inset:auto;z-index:auto;display:block;width:100%;
+ height:clamp(65px,15vh,142px);border-radius:7px;overflow:hidden;
+}
+#racing #raceChoices[data-step=track] .race-card-art::after{display:none}
+#racing #raceChoices[data-step=track] .race-course strong{font-size:clamp(17px,2vw,28px);margin:4px 0 0}
+#racing #raceChoices[data-step=track] .race-course small{padding:0;margin:0}
+#racing #raceChoices[data-step=track] .race-course small:empty{display:none}
+#racing #raceChoices[data-step=track] :is(.race-card-time,.race-card-best,.race-card-time-best){
+ position:static;max-width:100%;font-size:clamp(12px,1.1vw,16px);line-height:1.2;text-wrap:balance;
+}
+#racing #raceChoices[data-step=track] .race-card-best{padding:3px 6px}
+#bowling .bowl-setup-main:has(#bowlChoices .bowl-theme-choice){
+ width:min(960px,94vw);
+}
+#bowling .bowl-setup-main:has(#bowlChoices .bowl-theme-choice) .bowl-title{margin-bottom:14px}
+#bowling .bowl-setup-main:has(#bowlChoices .bowl-theme-choice) .bowl-title h1{font-size:clamp(28px,3.7vw,52px)}
+#bowling #bowlChoices:has(.bowl-theme-choice){gap:12px}
+#bowling #bowlChoices .bowl-theme-choice{
+ min-height:clamp(130px,22vh,220px);padding:12px 14px;border-radius:12px;
+}
+#bowling #bowlChoices .bowl-theme-choice strong{font-size:clamp(20px,2.3vw,30px)}
+#bowling #bowlChoices .bowl-theme-choice span{font-size:clamp(14px,1.4vw,18px)}
+#bowling .bowl-setup-main #bowlResumeArea{margin-top:14px}
+@media(max-width:650px){
+ #bzGuidedSetup[data-step=course] #bzGuideChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #racing #raceChoices[data-step=track] .race-card-art{height:clamp(54px,12vh,96px)}
+ #racing #raceChoices[data-step=track] .race-course strong{font-size:clamp(14px,3.6vw,22px)}
+ #bowling #bowlChoices:has(.bowl-theme-choice){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #bowling #bowlChoices .bowl-theme-choice{min-height:110px}
+}
