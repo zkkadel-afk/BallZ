@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {Race,TRACKS,MODES,formatTime,medal,validTrace,ghostAt}=require('../dist/racing/physics.js');
+const {Race,TRACKS,MODES,bumpSpeedStatus,formatTime,medal,validTrace,ghostAt}=require('../dist/racing/physics.js');
 function run(course,mode,pilot=(r)=>0){
  const r=new Race({course,mode});let events=[];
  while(!r.done&&r.time<110){r.step(1/60,pilot(r));events.push(...r.drain());}
@@ -101,3 +101,31 @@ for(const course of Object.keys(TRACKS)){
  const run=brake=>{const r=new Race({course,mode:'easy',players:1,physical:true,kart:true});let good=0;while(!r.done&&r.time<90){const b=r.nextBrake;r.step(1/60,0,brake&&b&&b.distance-r.progress<30?-.30:1);good+=r.drain().filter(e=>e.type==='brake-good').length}return {time:r.time,good};};
  const flat=run(false),smart=run(true);assert.equal(smart.good,{coast:3,alpine:4,metro:5}[course]);assert(smart.time<flat.time,course+' rewards actual braking over full throttle');
 }
+
+// Three forgiving speed bands; the HUD and crossing share the exact classifier.
+assert.equal(bumpSpeedStatus(90/3.6),'safe');
+assert.equal(bumpSpeedStatus(90.01/3.6),'caution');
+assert.equal(bumpSpeedStatus(105/3.6),'caution');
+assert.equal(bumpSpeedStatus(105.01/3.6),'fast');
+for(const course of Object.keys(TRACKS))for(const mode of Object.keys(MODES)){
+ const cfg={course,mode,players:1,physical:true,kart:true};
+ const medium=new Race(cfg),b=medium.brakes[0];
+ medium.progress=b.distance-.02;medium.speed=98/3.6;
+ medium.step(1/120,0,0);
+ assert(medium.drain().some(e=>e.type==='brake-soft'));
+ assert.equal(medium.brakePenalty,0);assert(medium.frame().hop>0);
+ assert(medium.speed>96/3.6,'gentle bounce does not stall the car');
+ const clean=new Race(cfg),boosted=new Race(cfg);
+ clean.progress=boosted.progress=b.distance-30;
+ clean.speed=boosted.speed=40;boosted.boostTime=2.15;boosted.burstTime=1.4;
+ for(let i=0;i<24;i++){
+  clean.step(1/60,0,-.20);boosted.step(1/60,0,-.20);
+  assert.equal(boosted.speed,clean.speed,'braking for a bump takes priority over both boost types');
+ }
+ assert(boosted.boostTime>0,'braking does not erase earned boost');
+ // Outside a warned approach, the existing boost behavior remains unchanged.
+ const outside=new Race(cfg),plain=new Race(cfg);
+ outside.boostTime=2.15;outside.step(.12,0,-.2);plain.step(.12,0,-.2);
+ assert(outside.speed>plain.speed);
+}
+console.log('Forgiving speed bumps: exact green/amber/red boundaries, harmless bounce, and boost-independent braking in all courses and modes.');
