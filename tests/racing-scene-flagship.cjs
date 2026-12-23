@@ -26,3 +26,10 @@ assert(draws>1000);console.log('Racing scene: all Coral Coast landmarks, other t
  for(const boostStyle of ['star','boost','glide','fastlane','draft','corner','flow'])scene.render({...r.frame('race'),boostStyle});
  scene.destroy();console.log('Coral cinematic and all earned boost visual styles have finite geometry.');
 }
+{
+ const r=new P.Race({course:'coast',mode:'easy',players:1,physical:true,kart:true});
+ const canvas={width:1280,height:720,getContext:()=>ctx,getBoundingClientRect:()=>({width:1280,height:720})};
+ const scene=S.create(canvas);
+ for(const b of r.brakes){r.progress=b.distance-80;r.speed=34;scene.render(r.frame());r.progress=b.distance-12;r.speed=16;scene.render(r.frame());}
+ scene.destroy();
+}

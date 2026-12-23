@@ -582,9 +582,32 @@ function scenery(g,P,theme,atlas,state){
   object(z,()=>{
    if(other.ghost){g.save();g.globalAlpha=.57;}
    racer(g,r.x,r.y,r.s,other.color||'#ec9c5d',theme,{steer:other.steer||0,time:state.time,speed:other.speed||state.speed,boost:other.boost||0,flagship});
-   if(state.kart&&!other.ghost&&r.s>8&&other.progress>state.progress+2&&other.progress-state.progress<46){g.save();g.font='800 '+Math.max(13,Math.min(22,r.s*.19))+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=other.color;g.strokeStyle='#081724';g.lineWidth=4;g.strokeText(other.name,r.x,r.y-r.s*1.47);g.fillText(other.name,r.x,r.y-r.s*1.47);if(flagship&&other.boost>.15){g.fillStyle='#92ffff';g.fillRect(r.x-10,r.y-r.s*1.47+12,20,2)}g.restore()}
+
    if(other.ghost){g.restore();if(r.s>6){g.save();g.font='800 '+Math.max(11,Math.min(20,r.s*.18))+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#b6ffff';g.strokeStyle='#061d29';g.lineWidth=3;g.strokeText('PB GHOST',r.x,r.y-r.s*1.3);g.fillText('PB GHOST',r.x,r.y-r.s*1.3);g.restore()}}
 
+  });
+ }
+ // Slow zones are placed at fixed course distances, with a warning board
+ // well before the line. All props are projected in road space.
+ for(const b of state.brakes||[]){
+  const z=b.distance;
+  const warning=P.at(z-65,-HALF-1.5);
+  if(warning&&warning.d>3)object(z-65,()=>{
+   const p=warning,s=p.s;g.save();g.fillStyle='#ffb642';g.strokeStyle='#162332';g.lineWidth=Math.max(1,s*.04);
+   g.fillRect(p.x-s*.65,p.y-s*1.55,s*1.3,s*.73);g.strokeRect(p.x-s*.65,p.y-s*1.55,s*1.3,s*.73);
+   g.fillStyle='#2c241b';g.font='900 '+Math.max(9,s*.27)+'px system-ui';g.textAlign='center';g.fillText('SLOW',p.x,p.y-s*1.25);g.font='800 '+Math.max(7,s*.19)+'px system-ui';g.fillText(Math.round(b.limit*3.6)+' km/h',p.x,p.y-s*.99);g.restore();
+  });
+  const p=P.at(z,0);if(!p||p.d<3)continue;
+  object(z,()=>{
+   const left=P.at(z,-HALF*.92),right=P.at(z,HALF*.92),nearL=P.at(z-4,-HALF*.92),nearR=P.at(z-4,HALF*.92);
+   if(left&&right&&nearL&&nearR)poly(g,[[left.x,left.y],[right.x,right.y],[nearR.x,nearR.y],[nearL.x,nearL.y]],b.kind==='puddle'?'#3982bcaa':'#ffb642aa');
+   for(const side of [-1,1]){
+    const post=P.at(z,side*HALF*.94);if(!post)continue;const t=post.s;
+    poly(g,[[post.x-t*.25,post.y],[post.x+t*.25,post.y],[post.x,post.y-t*.85]],'#ff803e');
+    stroke(g,[[post.x-t*.13,post.y-t*.40],[post.x+t*.13,post.y-t*.40]],'#fff8dd',Math.max(1,t*.10));
+   }
+   if(b.kind==='puddle'){for(const lane of [-.56,0,.56]){const water=P.at(z-1,lane*HALF);if(water)oval(g,water.x,water.y,water.s*.56,water.s*.10,'#76d6fa99');}}
+   if(b.kind==='barrier'&&left&&right){const open=clamp((b.limit+3-state.speed)/6,0,1);const tipX=left.x+(right.x-left.x)*(1-open*.78),tipY=right.y-right.s*.45-left.s*open*1.5;stroke(g,[[left.x,left.y-left.s*.45],[tipX,tipY]],'#ffeaa2',Math.max(1,p.s*.08));}
   });
  }
  // Optional obstacle objects; ensure those supplied by physics have the same

@@ -258,9 +258,10 @@
     panel.querySelector('.bz-close').textContent='Back';
     panel.querySelector('.bz-close').setAttribute('aria-label','Back');
     panelBody.replaceChildren();
-    const keep=menuButton('Keep playing','Continue your saved game.',()=>launch({...opts,entry,decision:'continue'}));
+    if(entry.image)panel.style.setProperty('--resume-art','url("'+art(entry.image)+'")');else panel.style.removeProperty('--resume-art');
+    const keep=menuButton('Keep playing',savedGame(entry.id)?.savedSummary?.()||'Pick up where you left off.',()=>launch({...opts,entry,decision:'continue'}));
     const fresh=menuButton('New game','Replaces your saved game.',()=>launch({...opts,entry,decision:'new'}));
-    fresh.dataset.bzConfirm='once';
+    keep.dataset.resumeChoice='continue';fresh.dataset.resumeChoice='new';fresh.dataset.bzConfirm='once';
     panelBody.append(keep,fresh);
     if(!panel.open)panel.showModal();
     keep.focus({preventScroll:true});

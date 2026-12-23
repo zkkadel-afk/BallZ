@@ -444,3 +444,17 @@ body.bz-console-home>.bar .connection.bz-connection-ux .bz-pair-copy{max-width:3
  body.bz-console-home>.bar .connection.bz-connection-ux .bz-connection-detail{font-size:11px}
 }
 @media(max-width:560px){body.bz-console-home>.bar .connection.bz-connection-ux{width:100%;justify-content:flex-end}body.bz-console-home>.bar .connection.bz-connection-ux .bz-pair-copy{max-width:none;margin-right:auto}}
+
+/* A saved game is an illustrated game entrance, not a settings list. */
+#bzConsole #bzPanel[data-panel=resume]{width:min(850px,92vw);max-height:92vh;background:linear-gradient(180deg,#101e28a8,#0a1724ed 60%,#08141f),var(--resume-art,none) center/cover;border:1px solid #d1edff46;box-shadow:0 24px 100px #0009;border-radius:24px}
+#bzConsole #bzPanel[data-panel=resume]::backdrop{background:linear-gradient(#050d1ab0,#050d1ae8),var(--resume-art,none) center/cover;backdrop-filter:blur(5px)}
+:root #bzConsole #bzPanel[data-panel=resume] #bzPanelBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:12px 6px 18px;align-items:stretch}
+#bzConsole #bzPanel[data-panel=resume] .bz-menu-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:clamp(142px,29vh,230px);margin:0;padding:20px 12px;border-radius:19px;background:linear-gradient(150deg,#334d61,#122631);border:2px solid #a5c1d158;box-shadow:0 12px 24px #0007;position:relative}
+#bzConsole #bzPanel[data-panel=resume] .bz-menu-action::before{content:'▶';display:grid;place-items:center;width:clamp(50px,7vw,84px);aspect-ratio:1;background:linear-gradient(150deg,#b5f65a,#64bd20);color:#17260c;border:2px solid #e9ffbb;border-radius:50%;font-size:clamp(24px,4vw,46px);line-height:1;box-shadow:0 6px 0 #45791c,0 8px 22px #0006;padding-left:.08em}
+#bzConsole #bzPanel[data-panel=resume] .bz-menu-action[data-resume-choice=new]::before{content:'+';background:linear-gradient(150deg,#a6d8ff,#548edb);color:#142746;border-color:#def1ff;box-shadow:0 6px 0 #345d9c,0 8px 22px #0006;padding:0}
+#bzConsole #bzPanel[data-panel=resume] .bz-menu-action strong{font-size:clamp(21px,3vw,36px);line-height:1.05;color:#f7fcff}
+#bzConsole #bzPanel[data-panel=resume] .bz-menu-action span{font-size:clamp(13px,1.5vw,19px);color:#d5e7ef;line-height:1.3;white-space:normal}
+#bzConsole #bzPanel[data-panel=resume] .bz-menu-action:is(:focus-visible,.bz-motion-focus,.bz-only-focus){background:linear-gradient(155deg,#edffab,#c9f753);outline:3px solid #f4ffdd;outline-offset:2px;border-color:#a7e63c;box-shadow:0 0 28px #b0fa5360,0 10px 25px #0007}
+#bzConsole #bzPanel[data-panel=resume] .bz-menu-action:is(:focus-visible,.bz-motion-focus,.bz-only-focus) :is(strong,span){color:#192d10!important}
+#bzConsole #bzPanel[data-panel=resume] .bz-menu-action::after{display:none}
+@media(max-width:420px){:root #bzConsole #bzPanel[data-panel=resume] #bzPanelBody{gap:8px;padding-inline:3px}#bzConsole #bzPanel[data-panel=resume] .bz-menu-action{padding:12px 7px;min-height:132px}}
