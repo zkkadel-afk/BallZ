@@ -43,3 +43,13 @@ assert.match(css,/data-paused=true\]\[data-inspect=false\]:has\(#golfResume:not\
 assert.match(css,/\.bowl-hud-center\{min-width:0;display:flex;flex-direction:column/);
 assert.match(css,/\.race-field-markers \.marker-bolt\{top:21px\}/);
 console.log('Sports HUD: synchronized entries, one Putt recovery reason/action, layout grouping, and contextual bowling meter passed.');
+// Creative styling uses the existing state machine, never new input timers.
+assert.match(index,/sports-visual-polish\.css\?v=3-creative-tv/);
+assert.match(css,/#bzConsole \.bz-shelf \.bz-tile\.bz-active\{\s*border-color:transparent;outline:3px solid/);
+assert.match(css,/\.bz-connection-ux\[data-state=ready\]/);
+assert.match(css,/#raceCountdown:has\(#raceStartLights:not\(\[hidden\]\)\) #raceCountText/);
+assert.match(css,/\.cg-prompt\[data-success=true\] h2/);
+assert.match(css,/#priceFinish:not\(\[hidden\]\) #priceWinner/);
+assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\s*#golfPlay #golfHoleResultTitle,#court-games \.cg-prompt h2,#price #priceWinner\{animation:none!important\}/);
+assert.match(css,/body:has\(#bzConsole\.bz-reduce\) :is\(#golfPlay #golfHoleResultTitle,#court-games \.cg-prompt h2,#price #priceWinner\)/);
+console.log('Creative polish: shared focus, ready-only connection treatment, state-scoped result effects, readable race count, and reduced-motion overrides passed.');
