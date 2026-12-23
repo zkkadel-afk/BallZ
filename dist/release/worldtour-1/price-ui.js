@@ -45,7 +45,7 @@ function priceCheckpoint(){
   remaining,awaiting:priceAwaitingPass,handoffFrom:priceHandoffFrom,notice:priceClockNotice,bonusRounds:priceBonusRounds,alternate:priceDailyAlternate,session:{rounds:s.rounds,players:s.players,index:s.index,turn:s.turn,answers:s.answers,history:s.history,state:s.state,estimator:s.estimator,estimate:s.estimate}});
 }
 function priceRestoreCheckpoint(){
- if(priceSession||!priceStore)return false;const v=priceStore.read();if(!v)return false;priceRestoring=true;
+ if(priceSession||!priceStore)return false;const v=priceStore.read();if(!v||(!v.physical&&globalThis.BallZDevDemo===false))return false;priceRestoring=true;
  try{
   const s=v.session,names=s.players.map(p=>p.name);
   priceSession=names.length>1?new PEngine.PredictionSession(s.rounds,names,{answerValue:r=>r.items[0].cents,scorePrediction:600}):new PEngine.ConnectedSession(s.rounds,names);
@@ -82,8 +82,8 @@ function priceButtons(){
  $('priceStartBall').disabled=priceLoading||pricePhaseValue!=='ready';
  $('priceStartDemo').disabled=priceLoading;
  $('priceStartBall').hidden=pricePhaseValue!=='ready';
- $('priceStartDemo').hidden=['ready','connecting','reconnecting','calibrating'].includes(pricePhaseValue);
- priceText('priceLobbyIntro',pricePhaseValue==='ready'?'Your ball is ready. Let’s play.':'Connect the ball to play, or try without a ball.');
+ $('priceStartDemo').hidden=globalThis.BallZDevDemo===false||['ready','connecting','reconnecting','calibrating'].includes(pricePhaseValue);
+ priceText('priceLobbyIntro',pricePhaseValue==='ready'?'Your ball is ready. Let’s play.':globalThis.BallZDevDemo===false?'Connect your ball to play.':'Connect the ball to play, or try without a ball.');
  $('priceResume').disabled=pricePhysical&&pricePhaseValue!=='ready';
  priceText('priceResume',!pricePhysical?'Continue':pricePhaseValue==='ready'?'Tap blue to resume':'Reconnect ball to resume');if($('priceResume').dataset)$('priceResume').dataset.bzNativeBlue=String(pricePhysical&&pricePhaseValue==='ready');
  if($('priceReconnect')){$('priceReconnect').hidden=!pricePhysical||!pricePaused||pricePhaseValue==='ready'||pricePhaseValue==='calibrating';if(globalThis.BallZPlatform?.bindRecovery)globalThis.BallZPlatform.bindRecovery($('priceReconnect'));else $('priceReconnect').disabled=false;}

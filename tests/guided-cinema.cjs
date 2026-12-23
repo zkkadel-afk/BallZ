@@ -74,3 +74,10 @@ now+=2300;guide.action('right');now+=1000;guide.action('left');assert.equal(step
 console.log('Guided setup: one intentional tap, reading window, shake or red rewinds exactly one instruction.');
 
 const launchesBeforeSkip=launches;guide.action('back');assert.equal(step(),'launch','one toss skips remaining instructions');assert.equal(launches,launchesBeforeSkip,'skip never launches a game');select();assert.equal(launches,launchesBeforeSkip+1);
+
+// The ordinary player route requires a connected ball even in a non-BLE browser.
+guide.observe('home',false,{profile:'guest'});win.BallZDevDemo=false;const before=launches;
+guide.observe('price',false,{profile:'guest',preferred:true});assert.equal(step(),'repeat');select();
+assert.equal(step(),'launch');assert.equal(launches,before);assert.equal(n('bzGuideChoices').children.length,0);
+assert(n('bzGuideCopy').textContent.includes('connect your ball'));
+console.log('Public guided entry never falls back to a keyboard demo.');

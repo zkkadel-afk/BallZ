@@ -17,8 +17,8 @@ root.innerHTML=`<div class="bb-stage" id="bbStage" data-state="lobby" data-input
    <div class="bb-lobby-content">
     <div class="bb-hero-copy"><div class="bb-game-kind">BASKETBALL</div><h1>Hoop<span> Club</span></h1><p>Five shots. Find your aim, tap to shoot, and beat your best.</p><div class="bb-personal-best"><span>Personal best</span><strong id="bbBest">0</strong><small>PTS</small></div></div>
     <div class="bb-lobby-options">
-     <button class="bb-play bb-primary" id="bbPlayBall" data-bb-choice hidden><strong>Play with Ball2</strong><span>Lean, lock, and shoot</span></button>
-     <button class="bb-play bb-primary" id="bbResume" data-bb-choice hidden><strong>Continue round</strong><span>Pick up where you left off</span></button>
+     <button class="bb-play bb-primary" id="bbPlayBall" data-bb-choice hidden><strong>Play</strong><span>Lean, lock, and shoot</span></button>
+     <button class="bb-play bb-primary" id="bbResume" data-bb-choice hidden><strong>Play</strong><span>Pick up where you left off</span></button>
      <button class="bb-play" id="bbDemo" data-bb-choice><strong>Try a demo</strong><span>Mouse, keys, or touch</span></button>
      <button class="bb-play" id="bbParty" data-bb-choice><strong>Play together</strong><span>2–5 players · pass & play</span></button>
      <button class="bb-play" id="bbMoreGames" data-bb-choice><strong>Basketball modes</strong><span>Full Court &amp; Arcade Basketball</span></button><button class="bb-button bb-help-button" id="bbHelp" data-bb-choice>How to play</button>
@@ -120,7 +120,7 @@ function persistRound(){
 }
 function loadCheckpoint(){
  if(returnRound)return;
- const v=readCheckpoint();if(!v)return;
+ const v=readCheckpoint();if(!v||(!v.ballMode&&window.BallZDevDemo===false))return;
  series={players:v.players,player:v.player,results:v.results.slice(0,v.player)};
  round={total:LIMIT,ballMode:v.ballMode,shots:v.shots.map((s,i)=>P.shot(s.aim,s.power,COURSE[i].distance,'club',COURSE[i].targetX))};
  returnRound=true;resumeState='checkpoint';committed=false;shot=null;shotAxis=null;flightTime=0;resultTime=0;aim=0;power=0;
@@ -128,7 +128,7 @@ function loadCheckpoint(){
 function clearCheckpoint(){try{localStorage.removeItem(SAVE)}catch{}}
 function layoutKey(){
  $('bbConnected').hidden=!ready;$('bbConnect').hidden=ready||!navigator.bluetooth;$('bbPlayBall').hidden=!ready;
- $('bbResume').hidden=!returnRound;$('bbDemo').classList.toggle('bb-primary',!ready&&!returnRound);
+ $('bbResume').hidden=!returnRound||(!ready&&window.BallZDevDemo===false);$('bbDemo').hidden=window.BallZDevDemo===false;$('bbParty').hidden=!ready&&window.BallZDevDemo===false;$('bbHelp').hidden=!ready&&window.BallZDevDemo===false;if(returnRound&&window.BallZDevDemo===false)$('bbPlayBall').firstElementChild.textContent='New game';else $('bbPlayBall').firstElementChild.textContent='Play';$('bbDemo').classList.toggle('bb-primary',!ready&&!returnRound);
  text('bbBest',read());
 }
 function buttons(){
@@ -148,6 +148,7 @@ function showLobby(){
  physical=false;setState('lobby');layoutKey();controls?.setReady(ready).activate(ready?'menu':'off');preferred();
 }
 function requestRound(useBall,players=1){
+ if(!useBall&&window.BallZDevDemo===false)return;
  if(returnRound&&round){
   confirmBack=showLobby;setState('confirm');controlMenu();panel('Start a new game?','Your unfinished game will be replaced.');
   menuButton('Keep my game','Back to your saved shots',showLobby,true);
@@ -269,7 +270,7 @@ function drawPause(){
  $('bbOverlayActions').replaceChildren();const allow=canContinue();
  menuButton('Resume',allow?'':'Reconnect Ball2 first',resume,true).disabled=!allow;
  if(!allow&&navigator.bluetooth){const b=menuButton('Reconnect Ball2','Keep your score',()=>document.getElementById('connect')?.click());window.BallZPlatform?.bindRecovery(b);}
- if(!allow)menuButton('Continue demo','Use mouse or keyboard',()=>{physical=false;resume()});
+ if(!allow&&window.BallZDevDemo!==false)menuButton('Continue demo','Use mouse or keyboard',()=>{physical=false;resume()});
  menuButton('Restart this game','Start from Player 1',()=>{const players=series.players,useBall=physical;confirmBack=()=>{setState('paused');panel('Game paused','');drawPause()};setState('confirm');controlMenu();panel('Restart this game?','All shots in this game will be cleared.');menuButton('Keep playing','',confirmBack,true);menuButton('Restart','',()=>newRound(useBall,players)).disabled=useBall&&!ready;setFocus(0)});
  menuButton('Arcade','',goHome);setFocus(0);
 }
@@ -301,7 +302,7 @@ function showHandoff(){
  standings();const allow=canContinue();
  menuButton('Player '+(series.player+2)+' · Ready',allow?'Start five fresh shots':'Reconnect Ball2 first',()=>{series.player++;startPlayer(physical)},true).disabled=!allow;
  if(!allow&&navigator.bluetooth)menuButton('Reconnect Ball2','Keep all scores',()=>document.getElementById('connect')?.click());
- if(!allow)menuButton('Continue with keyboard','Same players and score',()=>{series.player++;startPlayer(false)});
+ if(!allow&&window.BallZDevDemo!==false)menuButton('Continue with keyboard','Same players and score',()=>{series.player++;startPlayer(false)});
  menuButton('Arcade','Continue later',goHome);setFocus(0);
 }
 function finish(){
@@ -412,7 +413,7 @@ function leave(){
  stopSpeech();visible=false;cancelAnimationFrame(raf);raf=0;lastFrame=0;controls?.activate('off');overlay.hidden=true;
 }
 function sample(a,g,dt,q){if(visible&&!document.hidden&&ready)controls?.sample(a,g,dt,q)}
-function startDemo(){if(!visible)enter();if(returnRound){showLobby();return}newRound(false);}
+function startDemo(){if(window.BallZDevDemo===false)return;if(!visible)enter();if(returnRound){showLobby();return}newRound(false);}
 function resumeSaved(){if(!visible)enter();if(returnRound){physical=!!round?.ballMode;returnToRound()}}
 $('bbBack').onclick=goHome;$('bbConnect').onclick=()=>document.getElementById('connect')?.click();
 $('bbPlayBall').onclick=()=>requestRound(true);$('bbDemo').onclick=()=>requestRound(false);$('bbParty').onclick=party;$('bbHelp').onclick=help;

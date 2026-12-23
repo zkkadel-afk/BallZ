@@ -104,7 +104,7 @@
    const launch=doc.createElement('div');launch.className='bz-twin-lobby';
    launch.innerHTML='<div class="game-header"><button class="quiet" type="button" data-page="home">Arcade</button><h2>Ball Twin</h2><span>Motion sandbox</span></div><div class="bz-twin-feature"><div class="bz-lobby-feature-copy"><strong>Meet your twin.</strong><p>Watch your ball move on screen, just like the one in your hands.</p></div><div class="bz-twin-launch"><h2>Motion preview</h2><button class="primary" type="button" id="bzTwinStart">Start Ball Twin</button><p class="bz-twin-next">Place your ball on the floor, red side up.</p></div></div>';
    twin.prepend(launch);launch.querySelector('[data-page="home"]').addEventListener('click',()=>showPage('home'));
-   launch.querySelector('#bzTwinStart').addEventListener('click',()=>window.BallZTwinEntry?.start());
+   launch.querySelector('#bzTwinStart').addEventListener('click',()=>{if(!ready&&globalThis.BallZDevDemo===false){get('connect')?.click();return;}window.BallZTwinEntry?.start();});
   }
   let route='',focus=null,owner=false,ready=false,inputState='';
   for(const id of names){
@@ -137,7 +137,7 @@
    for(const [id,buttonId] of [['golf','golfStartDemo'],['price','priceStartDemo']]){
     if(route!==id)continue;
     const demo=get(buttonId);
-    if(demo){
+    if(demo&&globalThis.BallZDevDemo!==false){
      const save=id==='golf'?get('golfResumeRound'):null,hasSave=!!save&&!save.hidden,primary=!capable&&!(hasSave&&!save.disabled);
      const copy=hasSave?'Start new demo':'Try demo',label=hasSave?'Start a new demo without a ball':'Try demo without a ball';
      setText(demo,copy);
@@ -147,15 +147,15 @@
    }
    if(route==='golf'){
     const action=connection()?.action;
-    if(action==='Connect ball')setText(get('golfConnect'),action);
+    if(action==='Connect ball')setText(get('golfConnect'),'Connect your ball');
    }
    if(route==='twin'){
-    setText(get('bzTwinStart'),ready?'Start Ball Twin':'Explore Ball Twin');
+    setText(get('bzTwinStart'),ready?'Play':globalThis.BallZDevDemo===false?'Connect your ball':'Explore Ball Twin');
     const hint=get('twin')?.querySelector?.('.bz-twin-next');
-    setText(hint,ready?'Place your ball on a flat surface, red side up.':'Try simulated motion without a ball, or connect for live control.');
+    setText(hint,ready?'Place your ball on a flat surface, red side up.':globalThis.BallZDevDemo===false?'Connect your ball for live motion.':'Try simulated motion without a ball, or connect for live control.');
    }
   }
-  const labels={pricePeople:'players',priceEdition:'game type',priceLength:'rounds',golfPractice:'practice hole',golfPlaySpace:'play space',golfSpaceLab:'roll lab',priceVolume:'volume',golfResumeRound:'resume saved round',golfStartBall:'start round with your ball',golfStartDemo:'try the demo',priceStartBall:'play with your ball',priceStartDemo:'try the demo',colorStart:'start round',spinStart:'start round',bzTwinStart:'start Ball Twin'};
+  const labels={pricePeople:'players',priceEdition:'game type',priceLength:'rounds',golfPractice:'practice hole',golfPlaySpace:'play space',golfSpaceLab:'roll lab',priceVolume:'volume',golfResumeRound:'play',golfStartBall:'play',golfStartDemo:'try the demo',priceStartBall:'play',priceStartDemo:'try the demo',colorStart:'start round',spinStart:'start round',bzTwinStart:'start Ball Twin'};
   function promptText(){
    if(!route)return '';
    if(!owner){
@@ -167,7 +167,7 @@
    if(!focus)return 'Tap red or blue to choose';
    const label=labels[focus.id]||focus.getAttribute('aria-label')||focus.textContent?.trim().replace(/\s+/g,' ')||'this';
    if(focus.id==='bzMasterMute')return 'Tap green to '+(focus.dataset.muted==='true'?'unmute':'mute')+' arcade audio';
-   if(focus.id==='golfResumeRound')return 'Tap green to '+(get('golfResumeLabel')?.textContent?.toLowerCase()||'resume round');
+   if(focus.id==='golfResumeRound')return 'Tap green to '+(get('golfResumeLabel')?.textContent?.toLowerCase()||'play');
    if(focus.tagName==='SELECT'||focus.type==='range')return 'Tap green to change '+label;
    if(/^(golfStart|priceStart|colorStart|spinStart|bzTwinStart)/.test(focus.id))return 'Tap green to '+label;
    if(focus.closest('#golfCourses'))return 'Tap green to choose '+(focus.firstElementChild?.textContent||label);

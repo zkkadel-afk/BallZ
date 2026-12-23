@@ -74,7 +74,7 @@ root.innerHTML=`
    <div class="race-lobby-title"><div class="race-input-label" id="raceInputLabel"></div><h1 id="raceQuestion">Pick your track</h1><p id="raceDescription">Choose where to race.</p></div>
    <div class="race-choices" id="raceChoices"></div>
    <div class="race-options" id="raceOptions"><button type="button" class="race-quiet" id="raceSpeedChoice">Joyride</button><button type="button" class="race-quiet" id="raceCup">Coral Cup</button><button type="button" class="race-quiet" id="raceTour">World Tour</button><button type="button" class="race-quiet" id="raceGarage">Garage</button><button type="button" class="race-quiet" id="raceParty">Pass &amp; play</button><button type="button" class="race-quiet" id="raceMoreOptions">Race options · Joyride</button></div>
-   <div class="race-resume-row" id="raceResumeRow" hidden><button class="race-choice race-resume" data-choice type="button" id="raceResume"><span>Continue saved race</span><span id="raceResumeDetail"></span></button></div>
+   <div class="race-resume-row" id="raceResumeRow" hidden><button class="race-choice race-resume" data-choice type="button" id="raceResume"><span>Play</span><span id="raceResumeDetail"></span></button></div>
   </div>
   <div class="race-key race-lobby-key" data-key="nav" aria-label="Racing menu controls">
    <span class="race-physical"><i class="red"></i>Tap red <b>Previous</b></span><span class="race-physical"><i class="blue"></i>Tap blue <b>Next</b></span><span class="race-physical"><i class="green"></i>Tap green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span>
@@ -132,9 +132,9 @@ function setState(s){
 }
 function inputBadge(){
   stage.dataset.ready=String(ready);
-  $('raceConnect').hidden=ready||!navigator.bluetooth;
+  $('raceConnect').hidden=ready||!navigator.bluetooth||window.BallZDevDemo===false;$('raceHelp').hidden=!ready&&window.BallZDevDemo===false;
   stage.dataset.ballActive=String(menuBall());
-  setText('raceInputLabel',ready?'Ball2 connected':'Keyboard & touch demo');
+  setText('raceInputLabel',ready?'Ball2 connected':window.BallZDevDemo===false?'Connect your ball':'Keyboard & touch demo');
 }
 function navMode(){
   if(controls){controls.setReady(ready);controls.activate(ready?'nav':'off')}
@@ -194,6 +194,7 @@ function showSetup(next='track'){
   window.BallZVoice?.stop('racing');
   hideDialog();practice=null;sim=null;config.kart=!partySetup;steer=0;keyboard.clear();touch=0;setState('setup');step=next;scene?.setPreview?.(true);$('raceOptions').hidden=!['track','options'].includes(next);$('raceOptions').dataset.step=next;const advanced=next==='options';$('raceSpeedChoice').hidden=!advanced;$('raceCup').hidden=!advanced;$('raceTour').hidden=!advanced;setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');$('raceGarage').hidden=!advanced;$('raceParty').hidden=next!=='track';$('raceMoreOptions').hidden=next!=='track'||partySetup;setText('raceMoreOptions','Race options · '+Physics.MODES[config.mode].name);setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceSpeedChoice','Speed: '+Physics.MODES[config.mode].name);setText('raceParty',partySetup?'Back to solo':'Pass & play');setText('raceBack',next==='track'&&!partySetup?'Arcade':'Back');
   inputBadge();navMode();choices.replaceChildren();choices.dataset.step=step;$('raceResumeRow').hidden=true;
+  if(!ready&&window.BallZDevDemo===false){$('raceOptions').hidden=true;$('raceParty').hidden=true;$('raceMoreOptions').hidden=true;setText('raceQuestion','Connect your ball');setText('raceDescription',navigator.bluetooth?'Connect to start racing.':'Open BallZ in desktop Chrome to connect your ball.');if(navigator.bluetooth)button(choices,'Connect your ball','',()=>$('connect')?.click(),{primary:true});focusChoice(0);return;}
   let preferred=0;const track=Physics.TRACKS[config.course];
   if(next==='track'){
    previewCourse=config.course;
@@ -213,7 +214,7 @@ function showSetup(next='track'){
     thumbnail.hidden=true;
     if(typeof Image==='function'){const img=new Image();img.onerror=()=>{if(thumbnail.isConnected){thumbnail.hidden=false;thumbnail.classList.add('race-fallback-preview');drawThumbnail(thumbnail,t.id)}};img.src='racing/assets/course-'+t.id+'.webp'}
    });
-   const s=savedRace();if(s){const savedTrack=Physics.resolveTrack(s.config.course,s.sim);$('raceResumeRow').hidden=false;setText('raceResumeDetail',s.sim.done?`Driver ${s.driver+2} is next`:`${Physics.TRACKS[s.config.course].name} · ${Math.round(s.sim.progress/savedTrack.length*100)}%`)}
+   const s=savedRace();if(s&&(window.BallZDevDemo!==false||s.config.physical)){const savedTrack=Physics.resolveTrack(s.config.course,s.sim);$('raceResumeRow').hidden=false;setText('raceResumeDetail',s.sim.done?`Driver ${s.driver+2} is next`:`${Physics.TRACKS[s.config.course].name} · ${Math.round(s.sim.progress/savedTrack.length*100)}%`)}
   } else if(next==='options'){
    previewCourse=config.course;setText('raceQuestion','Race options');setText('raceDescription','');
   } else if(next==='mode'){
@@ -486,7 +487,7 @@ function pause(reason='',auto=false,cause='manual'){
  if(config.physical&&!ready){
   if(navigator.bluetooth){const b=button(panel,'Connect Ball2','',connect,{primary:true});window.BallZPlatform?.bindRecovery(b);}
   button(panel,'Switch to keyboard','Keep race',()=>{config.physical=false;config.cup=null;recordEligible=false;ghost=null;resume()},{primary:!navigator.bluetooth});
- }else button(panel,'Continue','',resume,{primary:true});
+ }else button(panel,'Resume','',resume,{primary:true});
  button(panel,'Restart race','',()=>askExit('restart'));
  button(panel,'Choose track','Race saved',()=>{save();showSetup('track')});
  // A solo Coral Coast pause fits on a single red/blue/green menu.
@@ -513,7 +514,7 @@ function resume(){
  else beginCountdown(2);
 }
 function restore(){
- const s=savedRace();if(!s){showSetup();return}
+ const s=savedRace();if(!s||(!s.config.physical&&window.BallZDevDemo===false)){showSetup();return}
  config={...s.config};driver=s.driver;results=s.results.slice(0,config.players);sim=new Physics.Race(config,s.sim);config.kart=sim.kart;config.legacyCoast=config.course==='coast'&&!sim.flagship;recordEligible=s.recordEligible!==false&&!!sim.trace&&(config.course!=='coast'||sim.flagship);racePaint=currentPaint(config.physical).color;finalCue=sim.remaining<=230;boostStyle=sim.hop>0?'glide':sim.burstTime>0?'fastlane':'';loadGhost();if(sim.done){
   const result=results[driver];
   if(driver<config.players-1&&result&&Number.isFinite(result.time)){
@@ -931,7 +932,7 @@ function leave(){
 function setReady(next){
  next=!!next;if(ready===next){controls?.setReady?.(next);return}
  ready=next;controls?.setReady?.(ready);if(!active)return;inputBadge();
- if(state==='setup'){if(step==='cup'||step==='tour'||step==='garage')showSetup(step);else{setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');racePaint=currentPaint(ready).color;navMode()}return}
+ if(state==='setup'){if(window.BallZDevDemo===false){showSetup(step);return}if(step==='cup'||step==='tour'||step==='garage')showSetup(step);else{setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');racePaint=currentPaint(ready).color;navMode()}return}
  if(state==='practice'){if(!ready&&practice?.physical)showSetup('track');return}
  if(config.physical){
   if(!ready&&['align','countdown','race'].includes(state)){pause('Ball2 disconnected.',true,'connection');return}
@@ -943,6 +944,7 @@ function sample(a,g,dt,q){
  if(active&&ready&&!doc.hidden&&(state==='setup'||state==='paused'||state==='results'||(state==='practice'?practice?.physical:config.physical)))controls?.sample?.(a,g,dt,q)
 }
 function startDemo(){
+ if(window.BallZDevDemo===false)return;
  if(!active)enter();if(!scene)return;
  const s=savedRace();
  if(s){if(!s.config.physical)restore();else showSetup('track');return}
@@ -971,5 +973,5 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keyboard.delete(e.key));window.addEventListener('blur',()=>{keyboard.clear();touch=0});
 doc.addEventListener('visibilitychange',()=>{if(!active)return;last=0;sceneKey='';if(doc.hidden){keyboard.clear();touch=0;if(state==='practice')showSetup('track');else if(['align','countdown','race'].includes(state))pause('Paused while away.',false,'tab-hidden');else stopEngine()}else if(['setup','paused','results'].includes(state))navMode()});
 window.BallZMasterSound?.subscribe?.(muted=>{if(muted){stopEngine();window.BallZVoice?.stop('racing');}else if(active&&state==='race')startEngine()});
-window.BallZRacing={enter,leave,setReady,sample,action,startDemo,diagnostics:raceDiagnostics,resumeSaved:restore,openSetup:()=>showSetup('track'),get state(){return state},get setup(){return state==='setup'},get active(){return active},get hasSaved(){return !!savedRace()}};
+window.BallZRacing={enter,leave,setReady,sample,action,startDemo,diagnostics:raceDiagnostics,resumeSaved:restore,openSetup:()=>showSetup('track'),get state(){return state},get setup(){return state==='setup'},get active(){return active},get hasSaved(){const s=savedRace();return !!s&&(window.BallZDevDemo!==false||s.config.physical)}};
 })();

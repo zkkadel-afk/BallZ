@@ -154,7 +154,7 @@
   if(controlled())return lastState==='waiting'?'Waiting for fresh ball motion · hold it still':'Tap red or blue to browse · Green to choose';
   const env=environment();
   const connection=window.BallZConnectionUX?.snapshot();
-  return env.remote?'Turn off BallZ Remote first.':!env.ready?(connection?.supported===false?'Try a demo with your mouse or keyboard':connection?.phase==='calibrating'?'Hold your ball still to align':connection?.phase==='connecting'||connection?.phase==='reconnecting'||connection?.restoring?'Getting your ball ready…':'Connect your ball, or try a demo'):(session.autoHold==='recover'?'Hold the ball still to resume controls':'Ball controls paused · Mouse and keyboard ready');
+  return env.remote?'Turn off BallZ Remote first.':!env.ready?(connection?.supported===false?(window.BallZDevDemo===false?'Open BallZ in desktop Chrome to connect your ball':'Try a demo with your mouse or keyboard'):connection?.phase==='calibrating'?'Hold your ball still to align':connection?.phase==='connecting'||connection?.phase==='reconnecting'||connection?.restoring?'Getting your ball ready…':(window.BallZDevDemo===false?'Connect your ball to play':'Connect your ball, or try a demo')):(session.autoHold==='recover'?'Hold the ball still to resume controls':'Ball controls paused · Mouse and keyboard ready');
  }
  function closePractice(){practiceRun++;practiceAdvancing=false;introActiveId=null;clearTimeout(practiceAdvanceTimer);practiceAdvanceTimer=0;stopPracticeVoice();if(practice.open)practice.close();}
  function refreshMode(force=false){
