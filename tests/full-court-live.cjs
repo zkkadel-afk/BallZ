@@ -350,6 +350,28 @@ console.log('Ball-first Full Court: public deep link requires Ball2; explicit de
   assert.equal(C.selectAthletePose({back:false,number:23,action:'defend'}).index,14);
   assert.equal(C.selectAthletePose({back:true,action:'idle',gait:{effort:1,phase:2},noMotion:true}).index,0);
   assert.equal(JSON.stringify(m),before);assert(balls>=2);
+  // The new textured mesh owns the wrist socket, independently of the
+  // procedural fallback. A projection/unprojection round-trip must keep it
+  // visually attached to the hand through movement, mirroring and resizing.
+  const g=C.cameraGeometry(1600,780,0,6.6,{team:true,dolly:.2,zoom:1.02});
+  const athlete={x:0,z:6.6,team:'you',number:'2',action:'dribble',back:true,handSide:1,ballY:.35,gait:{phase:1.4,effort:.8,lateral:.45,forward:.2},idlePhase:1.2};
+  const right=C.spriteRig(g,athlete,{index:1,mirror:false}),left=C.spriteRig(g,{...athlete,handSide:-1},{index:1,mirror:true});
+  assert(right&&left);const r=right.socket(1),l=left.socket(-1);
+  assert(r.x>g.point(0,0,6.6).x&&l.x<g.point(0,0,6.6).x,'hand socket follows mirrored dribble');
+  const world=g.atDepth(r.x,r.y,6.74),roundtrip=g.point(world.x,world.y,world.z);
+  assert(Math.hypot(roundtrip.x-r.x,roundtrip.y-r.y)<1e-6);
+  const high=C.spriteRig(g,{...athlete,ballY:.92},{index:1,mirror:false}).socket(1);
+  assert(high.y<r.y,'dribbling wrist rises with the ball');
+  const saved=JSON.stringify(m),oldCX=scene.cx;m.steer(.8);scene.draw(ctx,1600,780,1,m,{...o,t:300,dt:.016});assert(Math.abs(scene.cx-oldCX)<.8,'camera eases, not jumps, on active steering');
+  assert.equal(m.lane,.8,'visual camera cannot steer the model');
+  // A complete demo basket uses the result-driven overlay and no new score
+  // or motion mutations. Test the distinct defense and reverse basket paths.
+  const demo=new M.Match({junior:true,motionPlay:true,skillShots:false,liveCourt:true,teamPlay:true,timedAim:false,dribblesPerDrive:3});
+  while(demo.phase==='drive')demo.dribble();assert(demo.shoot());let snapshot=JSON.stringify(demo);
+  scene.reset();for(const feedback of [.12,.5,.79,1.05,1.60])scene.draw(ctx,1600,780,1,demo,{...o,feedback,t:feedback*1000,dribbles:3});
+  assert.equal(JSON.stringify(demo),snapshot);
+  demo.next();snapshot=JSON.stringify(demo);scene.draw(ctx,375,590,1,demo,{...o,t:1800});assert.equal(JSON.stringify(demo),snapshot);
+  console.log('Cinematic rendering: mirrored wrist sockets, exact projection, rising hand, camera easing, shot result and unchanged match verified.');
   console.log('Arena: lazy artwork, distinct original athlete textures, dribble/shot/defense poses, exact physical axis and immutable match passed.')
  }finally{global.Image=oldImage;global.document=oldDoc;global.BallZLivingBall=oldBall;if(prior)require.cache[key]=prior;else delete require.cache[key]}
 }
