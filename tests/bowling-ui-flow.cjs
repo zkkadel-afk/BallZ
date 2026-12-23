@@ -1,11 +1,11 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const shell=fs.readFileSync('dist/console-shell/console.js','utf8');
 const game=fs.readFileSync('dist/bowling/game.js','utf8');
-function launch({saved=false,ready=false,restoring=false,skip=false,id='bowling'}={}){
+function launch({saved=false,ready=false,restoring=false,skip=false,id='bowling',dev=true,supported=true}={}){
  const calls=[];
- const context={current:{id},$:()=>true,quickPuttAvailable:()=>false,quickPriceAvailable:()=>false,
-  window:{BallZBowlingEntry:{hasSaved:saved,resumeSaved:()=>calls.push('resume'),startDemo:()=>calls.push('demo')}},
-  go:id=>calls.push(id),tone:()=>{},panel:{open:false},connectionUI:()=>({ready,restoring})};
+ const context={current:{id},retiredIds:new Set(),$:id=>id==='connect'?{click:()=>calls.push('connect')}:true,quickPuttAvailable:()=>false,quickPriceAvailable:()=>false,
+  window:{BallZDevDemo:dev,BallZBowlingEntry:{hasSaved:saved,resumeSaved:()=>calls.push('resume'),startDemo:()=>calls.push('demo')}},
+  go:id=>calls.push(id),tone:()=>{},panel:{open:false},connectionUI:()=>({ready,restoring,supported,action:restoring?'Connecting':'Connect ball'})};
  vm.runInNewContext(shell.slice(shell.indexOf('  function launch('),shell.indexOf("  play.addEventListener('click',launch)"))+'\nlaunch({skipQuickDemo:'+skip+'})',context);
  return calls;
 }
@@ -16,6 +16,10 @@ assert.deepEqual(launch({ready:true}),['bowling']);
 assert.deepEqual(launch({restoring:true}),['bowling']);
 assert.deepEqual(launch({saved:true,skip:true}),['bowling']);
 assert.deepEqual(launch({saved:true,id:'golf'}),['golf']);
+assert.deepEqual(launch({dev:false}),['connect']);
+assert.deepEqual(launch({dev:false,saved:true}),['connect']);
+assert.deepEqual(launch({dev:false,supported:false}),[]);
+assert.deepEqual(launch({dev:false,saved:true,ready:true}),['bowling','resume']);
 let modal,restores=0,starts=0;
 const context={init:()=>true,state:'setup',savedRoundValid:()=>true,read:()=>({}),STORE:'s',
  showOverlay:(title,copy,items)=>{modal=items},restore:()=>{restores++},

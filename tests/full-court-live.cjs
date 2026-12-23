@@ -92,7 +92,7 @@ for(let i=0;i<3;i++){
 assert.equal(m.phase,'finish');assert.equal(m.score,6);assert.equal(m.stops,3);
 console.log('Spin shots at 50/100/800 Hz, hand spins, drops, nonspinning toss, strong impact, live vertical response, assisted drive, side switch, and controlled retreat passed.');
 
-function runtime({narration=false}={}){
+function runtime({narration=false,devDemo=true}={}){
  let t=1000,raf=[],seq=0,picture=null,events={};
  const match=(n,s)=>{
   const m=/^([a-z]+)?(?:\.([\w-]+))?(?:\[([^\]]+)\])?$/i.exec(s.trim());
@@ -133,7 +133,7 @@ function runtime({narration=false}={}){
  function byId(id,n=root){if(n.id===id)return n;for(const c of n.children)if(typeof c==='object'){const result=byId(id,c);if(result)return result}return null}
  const document={hidden:false,getElementById:id=>byId(id),createElement:tag=>new Node(tag),addEventListener:(k,fn)=>{events[k]=fn}};
  const w={
-  BallZCourtModel:M,BallZArcadeCourt:{Scene:class{draw(o){picture={arcade:o.round.score,remaining:o.round.remaining,attempts:o.round.attempts,gate:o.gate.phase}}}},BallZBasketballPhysics:require('../dist/basketball/physics.js'),BallZBasketballScene:{Scene:class{draw(){}}},
+  BallZDevDemo:devDemo,BallZCourtModel:M,BallZArcadeCourt:{Scene:class{draw(o){picture={arcade:o.round.score,remaining:o.round.remaining,attempts:o.round.attempts,gate:o.gate.phase}}}},BallZBasketballPhysics:require('../dist/basketball/physics.js'),BallZBasketballScene:{Scene:class{draw(){}}},
   BallZFullCourtScene:{Scene:class{reset(){}draw(model,options){picture={phase:model.phase,score:model.score,count:model.dribbles,shotAim:model.shotAim,aimLock:model.aimLock,shotResult:model.shotResult,lane:model.lane,hand:model.hand,crossovers:model.crossovers,room:model.hasRoom,blocks:model.blocks,target:model.target,rivalStage:model.rivalStage,activePlayer:model.activePlayer,passes:model.passes,...options}}}},
   BallZLivingBall:{axis:Pose.axis},BallZMasterSound:{muted:true},
   BallZMenuMotion:{ButtonNavigation:class{start(){}stop(){}push(){}frame(){return null}},BluePauseGesture:class{reset(){}push(){return null}}},
@@ -275,3 +275,15 @@ console.log('Natural grip, total signed-independent multi-axis airborne travel, 
  assert.equal(h.requests.filter(e=>e.title==='Time!').length,1,'result overlay must not request the buzzer voice again');
 }
 console.log('Arcade production callback: pre-buzzer release finishes after time, scores once, and then shows results.');
+
+// Public mode cannot launch a demonstration, even through a deep link.
+{
+ const h=runtime({devDemo:false});h.api.enter();h.get('cgFull').click();
+ assert.equal(h.api.state,'setup');assert.equal(h.get('cgDemoStart'),null);
+ h.api.setReady(true);assert(h.get('cgBall'));h.get('cgBall').click();assert.equal(h.api.state,'play');
+}
+{
+ const h=runtime({devDemo:true});h.api.enter();h.get('cgFull').click();
+ assert(h.get('cgDemoStart'));h.get('cgDemoStart').click();assert.equal(h.api.state,'play');
+}
+console.log('Ball-first Full Court: public deep link requires Ball2; explicit developer mode retains demo testing.');

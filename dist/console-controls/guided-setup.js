@@ -117,7 +117,7 @@
   }
   function start(){
    const startId=route==='golf'?(ready?'golfStartBall':'golfStartDemo'):route==='price'?(ready?'priceStartBall':'priceStartDemo'):route==='color'?'colorStart':route==='spin'?'spinStart':'bzTwinStart';
-   const native=get(startId);if(!native||native.disabled||native.hidden)return false;
+   const native=get(startId);if(!native||native.disabled||native.hidden||(!ready&&win.BallZDevDemo===false))return false;
    close();
    if(route==='twin'&&!ready){win.BallZTwinEntry?.start({demo:true});return true;}
    native.click();return true; // Original game and connection gates own launch.
@@ -145,13 +145,13 @@
     add('Game setup','',()=>{quickPriceEntry=false;step=steps()[0];render();});
    }else if(step==='repeat'){
     heading.textContent='Play again?';copy.textContent='';
-    add('Quick play',rememberLabel(),()=>{step='launch';if(!start())render();},{selected:true});
+    add('Play',rememberLabel(),()=>{step='launch';if(!start())render();},{selected:true});
     add('New setup','',next);
     if(known&&route==='price')add('Learn controls','',()=>{review=true;step='price-aim';render();});
    }else if(step==='resume'){
-    heading.textContent='Continue your round?';copy.textContent='';
-    const b=get('golfResumeRound');if(b&&!b.disabled&&!b.hidden)add('Continue round',get('golfResumeDetail')?.textContent||'',()=>{close();b.click();},{selected:true});
-    else if(supported()&&!ready)add('Connect Ball2','Use the original ball to continue.',()=>get('connect')?.click());
+    heading.textContent='Putt Club';copy.textContent='';
+    const b=get('golfResumeRound');if(b&&!b.disabled&&!b.hidden)add('Play',get('golfResumeDetail')?.textContent||'',()=>{close();b.click();},{selected:true});
+    else if(supported()&&!ready)add('Connect your ball','Use the original ball to continue.',()=>get('connect')?.click());
     add('New round','',()=>{step='course';render();});
    }else if(step==='course'){
     heading.textContent='Choose your course';copy.textContent='';
@@ -171,11 +171,11 @@
     practiceLesson();
    }else if(step==='launch'){
     heading.textContent='Ready to play?';copy.textContent='';
-    if(ready)add('Let’s play','',()=>{if(!start())render();},{selected:true});
+    if(ready)add('Play','',()=>{if(!start())render();},{selected:true});
     else{
-     if(supported())add('Connect Ball2','',()=>get('connect')?.click(),{selected:true});
-     if(['golf','price','twin'].includes(route))add(route==='twin'?'Explore demo':'Try demo','',()=>{if(!start())render();},{selected:!supported()});
-     else if(!supported())copy.textContent='Connect Ball2 in a Bluetooth browser.';
+     if(supported())add('Connect your ball','',()=>get('connect')?.click(),{selected:true});
+     if(win.BallZDevDemo!==false&&['golf','price','twin'].includes(route))add(route==='twin'?'Explore demo':'Try demo','',()=>{if(!start())render();},{selected:!supported()});
+     else if(!supported())copy.textContent='Open BallZ in a Bluetooth-enabled browser to connect your ball.';
     }
    }
    choices.dataset.count=String(buttons.length);

@@ -130,7 +130,8 @@
     return entry.id==='price'&&!state.ready&&!state.restoring&&['disconnected','error'].includes(state.phase)&&!!window.BallZQuickPriceDemo?.available();
   }
   function playLabel(state=connectionUI()){
-    if(current.library)return state.ready&&state.owner==='ball'&&launcher.dataset.bzHomeFocus!=='dock'?'Tap green to open':'Open library';
+    if(current.library)return 'Open library';
+    if(window.BallZDevDemo===false)return state.ready?'Play':'Connect your ball';
     const sharedResume=window.BallZPlatform?.resumeLabel(current.id);if(sharedResume)return sharedResume;
     if(current.id==='bowling'&&window.BallZBowlingEntry?.hasSaved)return 'Continue round';
     if(current.id==='racing'&&window.BallZRacing?.hasSaved)return 'Continue race';
@@ -143,7 +144,7 @@
     return demoGames.has(current.id)?'Try demo':current.id==='trivia'?'Ball2 required':'Explore game';
   }
   function syncHeroConnection(){
-    const state=connectionUI(),demo=demoGames.has(current.id),ballRequired=ballGames.has(current.id);
+    const state=connectionUI(),internalDemo=window.BallZDevDemo!==false,demo=internalDemo&&demoGames.has(current.id),ballRequired=!internalDemo||ballGames.has(current.id);
     launcher.dataset.bzAccess=current.coming?'coming':state.ready?'motion':demo?'demo':ballRequired?'ball-required':'explore';
     launcher.dataset.bzSupported=String(!!state.supported);
     const category=current.coming||current.library?'':current.kind+(!state.ready?(demo?' · Demo available':ballRequired?' · Ball required':''):'');
@@ -151,10 +152,12 @@
     const label=$('bzPlayText'),text=playLabel(state);
     if(label&&label.textContent!==text)label.textContent=text;
     const action=state.action;
-    const showConnect=!current.coming&&!current.library&&state.supported&&['Connect ball','Choose ball'].includes(action);
+    const showConnect=!current.coming&&!current.library&&(internalDemo?state.supported&&['Connect ball','Choose ball'].includes(action):!state.ready);
     heroConnect.hidden=!showConnect;
-    const quick=quickPuttAvailable(state),quickPrice=quickPriceAvailable(state),quickBowl=current.id==='bowling'&&(!state.ready&&!state.restoring||window.BallZBowlingEntry?.hasSaved);
-    const quickRace=current.id==='racing'&&(!state.ready&&!state.restoring||window.BallZRacing?.hasSaved);
+    heroConnect.disabled=showConnect&&!internalDemo&&(!state.supported||!['Connect ball','Choose ball'].includes(action));
+    play.hidden=!!current.coming||(!internalDemo&&!current.library&&!state.ready);
+    const quick=internalDemo&&quickPuttAvailable(state),quickPrice=internalDemo&&quickPriceAvailable(state),quickBowl=current.id==='bowling'&&(internalDemo&&!state.ready&&!state.restoring||state.ready&&window.BallZBowlingEntry?.hasSaved);
+    const quickRace=current.id==='racing'&&(internalDemo&&!state.ready&&!state.restoring||state.ready&&window.BallZRacing?.hasSaved);
     setup.hidden=!(quick||quickPrice||quickBowl||quickRace);
     const setupLabel=quickPrice||quickBowl||quickRace?'Game setup':'Choose course';
     if(setup.textContent!==setupLabel)setup.textContent=setupLabel;
@@ -163,7 +166,7 @@
     else if(quickRace&&!window.BallZRacing?.hasSaved)play.setAttribute('aria-label','Try demo — one race, no ball needed');
     else if(quickPrice)play.setAttribute('aria-label','Try demo — solo, five rounds, no ball needed');
     else play.removeAttribute('aria-label');
-    if(showConnect&&heroConnectLabel.textContent!==action)heroConnectLabel.textContent=action;
+    if(showConnect){const connectLabel=internalDemo?action:state.restoring||['connecting','calibrating','reconnecting'].includes(state.phase)?'Getting your ball ready…':'Connect your ball';if(heroConnectLabel.textContent!==connectLabel)heroConnectLabel.textContent=connectLabel;}
   }
   document.addEventListener('ballz:connection-ui',syncHeroConnection);
   window.addEventListener('storage',syncHeroConnection);
@@ -220,7 +223,7 @@
     if(sound&&(changed||kind==='confirm'))tone(kind||directionFor(entry));
     current=entry;prefs.selected=entry.id;save();
     title.textContent=entry.title;desc.textContent=entry.desc;syncHeroConnection();
-    play.hidden=!!entry.coming;$('bzUpcoming').hidden=!entry.coming;const previewToggle=$('bzPreviewToggle');if(previewToggle)previewToggle.hidden=entry.coming||!['golf','price','racing','basketball','court-games'].includes(entry.id);
+    $('bzUpcoming').hidden=!entry.coming;const previewToggle=$('bzPreviewToggle');if(previewToggle)previewToggle.hidden=entry.coming||!['golf','price','racing','basketball','court-games'].includes(entry.id);
     scene(entry);rebuildShelf();if(changed&&sound){title.closest('.bz-hero-copy')?.animate?.([{opacity:.72,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:reduce()?0:210,easing:'ease-out'});window.BallZQuickPreview?.select(entry.id);}
     const selected=shelf.querySelector('.bz-active');
     if(changed&&sound)choiceCue(selected);
@@ -231,7 +234,9 @@
   function launch({skipQuickDemo=false,entry=current}={}){
     if(entry.library){openPanel('library',shelf.querySelector('[data-game="more-games"]')||play);return;}
     if(retiredIds.has(entry.id)||entry.coming||!$(entry.id))return;
-    const resumePutt=!skipQuickDemo&&entry.id==='golf'&&window.BallZConsolePolish?.resume(connectionUI().ready)?.available;
+    if(window.BallZDevDemo===false&&!connectionUI().ready){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
+    const puttSave=entry.id==='golf'&&window.BallZConsolePolish?.resume(connectionUI().ready);
+    const resumePutt=!skipQuickDemo&&puttSave?.available;
     const quick=!skipQuickDemo&&quickPuttAvailable(connectionUI(),entry),quickPrice=!skipQuickDemo&&quickPriceAvailable(connectionUI(),entry);
     window.BallZQuickPreview?.stop();const entrance='enter-'+entry.id;
     tone(window.BallZMenuSound?.CUES?.[entrance]?entrance:'confirm');
