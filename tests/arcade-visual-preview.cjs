@@ -96,7 +96,7 @@ async function main(){
  console.log('Guide gallery '+JSON.stringify(gallery));assert.equal(gallery.cards.length,5);
  assert(gallery.art.every(b=>b.width>=120&&b.height>=80),'large, readable motion demonstrations');
  assert(gallery.cards[3].y>gallery.cards[0].y,'balanced second row');assert(gallery.art.every((b,i)=>b.bottom<=gallery.cards[i].bottom-28),'illustrations leave a separate caption row');
- assert.deepEqual(await evalPage("[...document.querySelectorAll('#bzWelcome .bz-guide-step strong')].map(x=>x.textContent)"),['Tap red','Tap blue','Tap green','Shake','Toss']);
+ assert.deepEqual(await evalPage("[...document.querySelectorAll('#bzWelcome .bz-guide-step strong')].map(x=>x.textContent)"),['Tap blue','Tap red','Tap green','Shake','Toss']);
  await shot('control-guide',1280,720,.7);
  await evalPage("document.querySelector('#bzWelcome .bz-guide-close').click();window.BallZConsolePresentation.openConsoleMenu();document.querySelector('#bzPanel [data-console-icon=settings]').click()");
  await until("document.querySelector('#bzPanel[open][data-panel=settings]')",'settings stage');

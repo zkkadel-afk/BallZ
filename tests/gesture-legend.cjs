@@ -46,6 +46,7 @@ async function main(){
    for(const [gesture,ink] of [['left','rgb(152, 198, 255)'],['right','rgb(255, 154, 167)'],['select','rgb(196, 255, 89)'],['menu','rgb(255, 209, 102)'],['back','rgb(214, 170, 255)']]){
     const item=result.items.find(c=>c.gesture===gesture);
     assert.equal(item.ink,ink);assert.equal(item.wrap,'nowrap');
+    if(gesture==='left'||gesture==='right')assert.equal(item.action,gesture==='left'?'Tap blue':'Tap red',name+' direction instructions match physical input');
    }
    const toss=result.items.find(c=>c.gesture==='back');
    assert.match(toss.arrow,/matrix\(0\.707107, -0\.707107, 0\.707107, 0\.707107/,'arrowhead points upward');
