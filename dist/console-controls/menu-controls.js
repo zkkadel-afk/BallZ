@@ -67,18 +67,14 @@
  const practice=document.createElement('dialog');practice.id='bzBallPractice';practice.className='bz-panel bz-practice';practice.setAttribute('aria-labelledby','bzPracticeTitle');
  practice.innerHTML='<div class="bz-panel-head"><h2 id="bzPracticeTitle">Try your ball</h2><button class="bz-close" type="button" aria-label="Close practice">×</button></div><div class="bz-practice-scene"><div class="bz-practice-art" aria-hidden="true"><span class="bz-practice-ball"></span><i class="bz-practice-touch"></i><i class="bz-practice-motion"></i></div><h3 id="bzPracticeMove" tabindex="-1" autofocus>Tap blue</h3><span class="bz-practice-result" aria-hidden="true"></span><p id="bzPracticeFeedback" role="status"></p></div><div class="bz-practice-steps" aria-label="Practice progress"><div data-practice="left"><span class="bz-practice-symbol bz-blue">←</span><strong>Blue</strong><span class="bz-practice-check">Try it</span></div><div data-practice="right"><span class="bz-practice-symbol bz-red">→</span><strong>Red</strong><span class="bz-practice-check">Next</span></div><div data-practice="select"><span class="bz-practice-symbol">✓</span><strong>Green</strong><span class="bz-practice-check">Next</span></div><div data-practice="menu"><span class="bz-practice-symbol">≋</span><strong>Menu</strong><span class="bz-practice-check">Next</span></div><div data-practice="back"><span class="bz-practice-symbol">↩</span><strong>Back</strong><span class="bz-practice-check">Next</span></div></div><div class="bz-practice-charge" aria-label="Practice progress"><i></i><i></i><i></i><i></i><i></i></div><div class="bz-practice-actions"><button type="button" id="bzPracticeBack" hidden>Tap red · Back</button><button type="button" id="bzPracticeSkip">Skip</button><button type="button" id="bzPracticeOff">Turn off</button></div>';
  document.body.append(practice);
- // One-page visual guide, shown once per newly connected device in this
- // browser. No new Bluetooth calls, calibration step, or mandatory practice.
+ // One-page visual guide, available on demand. The startup practice is
+ // tracked separately, only for the current page visit.
  const guide=document.createElement('dialog');guide.id='bzWelcome';guide.setAttribute('aria-labelledby','bzWelcomeTitle');
  guide.innerHTML='<div class="bz-guide-top"><div><h2 id="bzWelcomeTitle">Ball ready</h2></div><button type="button" class="bz-guide-close" aria-label="Close guide">×</button></div><div class="bz-guide-grid"><div class="bz-guide-step"><div class="bz-guide-art" aria-hidden="true"><span class="bz-guide-ball"></span><i class="bz-guide-touch bz-guide-touch-blue"></i><i class="bz-guide-symbol">←</i></div><strong>Tap blue</strong><small>Left</small></div><div class="bz-guide-step"><div class="bz-guide-art" aria-hidden="true"><span class="bz-guide-ball"></span><i class="bz-guide-touch bz-guide-touch-red"></i><i class="bz-guide-symbol">→</i></div><strong>Tap red</strong><small>Right</small></div><div class="bz-guide-step"><div class="bz-guide-art" aria-hidden="true"><span class="bz-guide-ball"></span><i class="bz-guide-touch bz-guide-touch-green"></i><i class="bz-guide-symbol">✓</i></div><strong>Tap green</strong><small>Choose</small></div><div class="bz-guide-step"><div class="bz-guide-art" aria-hidden="true"><span class="bz-guide-ball"></span><i class="bz-guide-symbol">≋</i></div><strong>Shake</strong><small>Menu</small></div><div class="bz-guide-step"><div class="bz-guide-art" aria-hidden="true"><span class="bz-guide-ball bz-guide-toss"></span><i class="bz-guide-symbol">↑</i></div><strong>Toss</strong><small>Back</small></div></div><div class="bz-guide-bottom"><button type="button" class="bz-guide-skip" hidden>Skip</button><button type="button" class="bz-guide-done">Got it</button></div>';
  document.body.append(guide);
- const guideSeen=new Set(),guideKey='ballz-console-guide-v3:';let guideDevice=null,introActiveId=null;const intro=window.BallZConnectIntro;
+ let guideDevice=null,introActiveId=null,welcomePending=false;const intro=window.BallZConnectIntro;
  function connectedId(){return typeof device!=='undefined'&&device?.id?String(device.id):null;}
- function rememberGuide(id){guideSeen.add(id);try{localStorage.setItem(guideKey+encodeURIComponent(id),'yes');}catch{}}
- let welcomed=false;try{welcomed=sessionStorage.getItem('ballz-host-welcome-v1')==='yes';}catch{}
- function hasSeenGuide(id){if(guideSeen.has(id))return true;try{if(localStorage.getItem(guideKey+encodeURIComponent(id))==='yes'){guideSeen.add(id);return true;}}catch{}return false;}
  function dismissGuide(remember=true){
-  if(remember&&guideDevice)rememberGuide(guideDevice);
   guideDevice=null;for(const host of guide.querySelectorAll('.bz-guide-art[data-bz-coaching]'))window.BallZLiveCoach?.hide(host);if(guide.open)guide.close();
  }
  let guideChoice=1;
@@ -94,6 +90,7 @@
   const env=environment(),id=connectedId(),eligible=onMenu()&&!env.remote;
   if(globalThis.BallZVoice?.channel==='welcome'&&(!env.ready||!eligible||!welcomeContext()))globalThis.BallZVoice.stop('welcome');
   const pending=intro?.observe({ready:env.ready,id,eligible});
+  tryWelcome();
   if(guide.open&&!(onMenu()||typeof page!=='undefined'&&page==='remote'))dismissGuide(false);
   if(!pending){
    if(introActiveId)closePractice();
@@ -188,7 +185,7 @@
  function mouse(reason){if((reason==='mouse'||reason==='keyboard')&&onHome()&&remoteNavLive())remoteStop('Mouse and keyboard active.');session.mouse(now(),reason);lastState='mouse';refreshMode();}
  toggle.addEventListener('click',()=>{if(remoteNavLive()){cue('back');remoteStop('Remote turned off.');refreshMode(true);}else if(ball()){cue('back');mouse('manual');}else enable();});
  let practiceAdvanceTimer=0,practiceVoiceEnabled=true;const practiceSpoken=new Set();
- function welcomeContext(){return onHome()&&!document.hidden&&!document.querySelector('dialog[open]');}
+ function welcomeContext(){return onMenu()&&!document.hidden&&!document.querySelector('dialog[open]');}
  function stopPracticeVoice(){window.BallZVoice?.stop('practice');}
  function speakPractice(words){
   const shownStep=step,run=practiceRun;
@@ -197,21 +194,23 @@
   if(window.BallZVoice?.speak(words,{channel:'practice',priority:3,replace:true,volume:.66,valid:()=>practice.open&&practiceRun===run&&step===shownStep&&!practiceAdvancing}))practiceSpoken.add(shownStep);
  }
  window.BallZMasterSound?.subscribe?.(muted=>{if(muted)stopPracticeVoice();});
+ function tryWelcome(){
+  if(!welcomePending||!environment().ready||!welcomeContext()||window.BallZMasterSound?.muted)return;
+  const voice=window.BallZVoice;
+  // The lesson voice is stopped on close. If any other useful clip is still
+  // playing, retry when it ends rather than silently losing the welcome.
+  if(!voice||voice.speaking)return;
+  const valid=()=>environment().ready&&welcomeContext();
+  if(voice.speak('Welcome to BallZ! Ready for an adventure?',{channel:'welcome',priority:0,replace:true,volume:.66,valid}))welcomePending=false;
+ }
  function finishPractice(){
   const id=introActiveId,rect=practice.querySelector('.bz-practice-ball')?.getBoundingClientRect?.();
   const origin=rect?{left:rect.left,top:rect.top,width:rect.width,height:rect.height}:null;
   closePractice();session.resetPipeline(now());lastState='settling';setHint(defaultHint());if(onHome())shelf.querySelector('.bz-active')?.focus({preventScroll:true});
   if(id&&environment().ready&&connectedId()===id&&intro?.finish(id,origin)){
+   welcomePending=true;
    document.dispatchEvent(new CustomEvent('ballz:intro-complete'));
-   // Keep the existing connect/skip and colour-wave flow. Only a new
-   // player's first completion can greet; reconnects go straight to the arcade.
-   const first=!hasSeenGuide(id);rememberGuide(id);
-   const voice=window.BallZVoice,valid=()=>environment().ready&&connectedId()===id&&welcomeContext();
-   if(!first||welcomed||voice?.speaking||!valid())return;
-   if(voice?.speak('Welcome to BallZ! Ready for an adventure?',{channel:'welcome',priority:0,replace:true,volume:.66,valid})){
-    welcomed=true;try{sessionStorage.setItem('ballz-host-welcome-v1','yes');}catch{}
-    voice.speak('Tap red or blue to move. Green to choose.',{channel:'welcome',priority:0,replace:true,volume:.60,maxAge:5000,valid});
-   }
+   tryWelcome();
   }
  }
  const practiceMoves=[
@@ -239,7 +238,7 @@
  }
  function startPractice(id=null){
   if(!enable())return false;
-  window.BallZVoice?.stop('welcome');practiceSpoken.clear();practiceVoiceEnabled=!id||!hasSeenGuide(id);
+  window.BallZVoice?.stop('welcome');practiceSpoken.clear();practiceVoiceEnabled=true;
   practiceRun++;step=0;practiceAdvancing=false;introActiveId=id;practice.dataset.intro=String(!!id);
   practice.querySelector('.bz-panel-head h2').textContent=id?'BallZ':'Practice';
   practice.querySelectorAll('[data-practice]').forEach(row=>row.dataset.done='false');
@@ -505,5 +504,5 @@
  document.addEventListener('ballz:connection-ui',()=>{if(onHome()&&(!hintUntil||now()>hintUntil))setHint(defaultHint());});
  // Route changes immediately clear input, not merely at the next frame.
  new MutationObserver(()=>{sync();if(!onHome()){clearFocus();if(!onMenu())closePractice();status.hidden=true;lastContext='';}else{lastState='settling';setHint(defaultHint());}refreshMode();}).observe(home,{attributes:true,attributeFilter:['hidden']});
- intro?.enable(hasSeenGuide);sync();refreshMode(true);requestAnimationFrame(tick);
+ intro?.enable();sync();refreshMode(true);requestAnimationFrame(tick);
 })();

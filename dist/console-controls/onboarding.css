@@ -51,11 +51,36 @@ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzCon
  display:grid;place-content:center;justify-items:center;gap:clamp(18px,3vh,32px);text-align:center;border:0;border-radius:0;
  background:radial-gradient(ellipse at 50% 48%,#101b2afc 0%,#111a2bf0 47%,#10182ac7 72%,#0b112670 100%),url('../console-shell/art/motion-canvas.webp') center/cover no-repeat;
 }
-body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb{width:clamp(110px,min(35vh,50vw),280px);height:auto;aspect-ratio:1;box-shadow:inset -14px -16px 25px #0007,0 0 65px #4596ff45}
-body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb::before{inset:-12px;border-width:7px}
+/* The ball itself is the spinner: rolling two-tone skin, fixed sphere
+   lighting and a traveling light in the actual green groove. No fake progress. */
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb{
+ width:clamp(110px,min(37vh,55vw),310px);height:auto;aspect-ratio:1;overflow:hidden;
+ background:#152439;box-shadow:0 18px 60px #02071480,0 0 65px #4596ff38,0 0 0 1px #c7e6ff20;
+}
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb::before{
+ inset:0;border:0;border-radius:50%;
+ background:linear-gradient(180deg,transparent 25%,#f1ffb6 48%,#d6ff65 54%,transparent 77%) center -100%/7% 200% no-repeat,
+ linear-gradient(90deg,#356ee5 0 46.5%,#b9fa45 46.5% 53.5%,#e65a70 53.5% 100%);
+ animation:bz-startup-roll 5.2s linear infinite,bz-startup-groove 1.65s ease-in-out infinite;
+}
+#bzConnectionMoment[data-kind=search] .bz-moment-orb::after{
+ content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse at 29% 19%,#ffffff75,transparent 36%),radial-gradient(ellipse at 46% 35%,transparent 45%,#09152574 79%,#050c18b0 100%);
+ box-shadow:inset 0 0 0 1px #ffffff15;
+}
+@keyframes bz-startup-roll{from{transform:rotate(-24deg)}to{transform:rotate(336deg)}}
+@keyframes bz-startup-groove{from{background-position:center 100%,center}to{background-position:center -100%,center}}
+/* The first live sensor frame gets a single power pulse. The live ball never
+   animates independently; actual calibration progress is unchanged. */
+#calibration[data-alignment-live=true] .bz-align-orbit{animation:bz-startup-connected .72s ease-out both}
+@keyframes bz-startup-connected{0%{filter:drop-shadow(0 0 0 #b9fa4500)}35%{filter:drop-shadow(0 0 24px #b9fa4580)}100%{filter:drop-shadow(0 0 0 #b9fa4500)}}
+body:has(#bzConsole.bz-reduce) #bzConnectionMoment[data-kind=search] .bz-moment-orb::before,
+body:has(#bzConsole.bz-reduce) #calibration[data-alignment-live=true] .bz-align-orbit{animation:none!important}
+@media(prefers-reduced-motion:reduce){#bzConnectionMoment[data-kind=search] .bz-moment-orb::before,#calibration[data-alignment-live=true] .bz-align-orbit{animation:none!important}}
+
 body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] h2{font-size:clamp(2rem,min(7vw,8vh),5rem);font-style:italic;letter-spacing:-.06em;font-weight:900}
 body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] p{font-size:clamp(16px,2vw,24px)}
-body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-track{height:7px;width:min(280px,65vw);margin:14px auto 0}
+
 body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-action{margin:0;min-height:44px;padding:10px 24px;border-radius:999px}
 body:has(#bzConsole.bz-reduce) #calibration .bz-grip-direction{animation:none!important}
 @media(prefers-reduced-motion:reduce){#calibration .bz-grip-direction{animation:none!important}}
