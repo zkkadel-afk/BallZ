@@ -156,7 +156,7 @@ function runtime({narration=false,devDemo=true}={}){
  function byId(id,n=root){if(n.id===id)return n;for(const c of n.children)if(typeof c==='object'){const result=byId(id,c);if(result)return result}return null}
  const document={hidden:false,getElementById:id=>byId(id),createElement:tag=>new Node(tag),addEventListener:(k,fn)=>{events[k]=fn}};
  const w={
-  BallZDevDemo:devDemo,BallZCourtModel:M,BallZArcadeCourt:{Scene:class{draw(o){picture={arcade:o.round.score,remaining:o.round.remaining,attempts:o.round.attempts,gate:o.gate.phase}}}},BallZBasketballPhysics:require('../dist/basketball/physics.js'),BallZBasketballScene:{Scene:class{draw(){}}},
+  BallZDevDemo:devDemo,BallZCourtModel:M,BallZFullCourtCamera:C,BallZArcadeCourt:{Scene:class{draw(o){picture={arcade:o.round.score,remaining:o.round.remaining,attempts:o.round.attempts,gate:o.gate.phase}}}},BallZBasketballPhysics:require('../dist/basketball/physics.js'),BallZBasketballScene:{Scene:class{draw(){}}},
   BallZFullCourtScene:{Scene:class{reset(){}draw(model,options){picture={phase:model.phase,score:model.score,count:model.dribbles,shotAim:model.shotAim,aimLock:model.aimLock,shotResult:model.shotResult,lane:model.lane,hand:model.hand,crossovers:model.crossovers,room:model.hasRoom,blocks:model.blocks,target:model.target,rivalStage:model.rivalStage,activePlayer:model.activePlayer,passes:model.passes,...options}}}},
   BallZLivingBall:{axis:Pose.axis},BallZMasterSound:{muted:true},
   BallZMenuMotion:{ButtonNavigation:class{start(){}stop(){}push(){}frame(){return null}},BluePauseGesture:class{reset(){}push(){return null}}},
@@ -185,14 +185,14 @@ function runtime({narration=false,devDemo=true}={}){
 {
  const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgFull').click();h.sample(.5);
  assert.equal(h.root.dataset.fcPhase,'drive');assert(h.get('cgDemo').hidden,'paired controls are hidden');assert.match(h.get('cgDetail').textContent,/Red left, blue right.*in your hands/);
- h.sample(.10,.60);assert(h.picture().liveOffset<0,'real vertical response before dribble complete');assert.equal(h.picture().dribbles,0,'ball bounces without speculative court movement');assert.equal(h.picture().count,0);
- h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,1);assert.equal(h.root.dataset.fcPhase,'drive');const first=h.picture().dribbles;h.sample(.12,.60);assert(h.picture().dribbles>=first);h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,2);const second=h.picture().dribbles;h.sample(.12,.60);assert(h.picture().dribbles>=second);h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,3);assert.equal(h.root.dataset.fcPhase,'shoot');assert.equal(h.get('cgTitle').textContent,'Tap blue in green!');assert(!h.get('cgAim').hidden,'visible original timing meter');assert.match(h.get('cgDetail').textContent,/Blue side up.*meter enters green/);
+ h.sample(.10,.60);assert(h.picture().liveOffset<0,'real vertical response before dribble complete');assert.equal(h.picture().dribbles,0,'ball bounces without speculative court movement');assert.equal(h.picture().count,0);assert.equal(h.root.dataset.fcDribblePreview,'true');assert.match(h.get('cgDetail').textContent,/Down detected/);
+ h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,1);assert.equal(h.root.dataset.fcPhase,'drive');const first=h.picture().dribbles;h.sample(.12,.60);assert(h.picture().dribbles>=first);h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,2);const second=h.picture().dribbles;h.sample(.12,.60);assert(h.picture().dribbles>=second);h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,3);assert.equal(h.root.dataset.fcPhase,'shoot');assert.equal(h.get('cgTitle').textContent,'Lock aim');assert(!h.get('cgAim').hidden,'visible original timing meter');assert.match(h.get('cgDetail').textContent,/Blue side up.*needle reaches green/);
  assert(!h.get('cgKey').textContent.includes('Green · Shoot'));
  assert(h.get('cgKey').textContent.includes('3 spins')&&!h.get('cgKey').textContent.includes('Catch'),'shooting target and catch instructions remain visible');
  h.key(' ');h.sample(.16);assert.equal(h.picture().score,0,'keyboard does not override physical release');
  h.sample(.25,1,[12,0,0]);assert.equal(h.root.dataset.fcPhase,'shoot','held spins do not launch');
  h.sample(.20);h.sample(.04,1.55);h.sample(.30,.12,[20*Math.PI,0,0]);h.sample(.04,1.55);h.sample(.18);assert.equal(h.picture().score,0,'even a complete toss cannot shoot before aim lock');
- assert(h.aim(.5).green);assert.equal(h.picture().score,0,'blue tap cannot score');assert(h.get('cgAim').hidden);h.sample(.20);h.sample(.04,1.55);const q1=[Math.SQRT1_2,Math.SQRT1_2,0,0];
+ assert(h.aim(.5).green);assert.equal(h.picture().score,0,'blue tap cannot score');assert(h.get('cgAim').hidden);assert.match(h.get('cgDetail').textContent,/2.5–3.5 spins counts/);h.sample(.20);h.sample(.04,1.55);const q1=[Math.SQRT1_2,Math.SQRT1_2,0,0];
  h.sample(.10,.12,[20*Math.PI,0,0],q1);h.sample(.10,.12,[0,-20*Math.PI,0],q1);h.sample(.10,.12,[0,0,20*Math.PI],q1);
  assert.equal(h.root.dataset.fcPhase,'shoot','three turns in flight alone cannot register a shot');assert.equal(h.picture().score,0);
  assert.equal(h.picture().shotStage,'flight');assert(h.get('cgKey').textContent.includes('3 spins'));assert(!h.get('cgProgress').hidden,'live spin progress visible');
@@ -200,7 +200,8 @@ function runtime({narration=false,devDemo=true}={}){
  h.sample(.04,1);assert.equal(h.picture().score,0,'soft return still provisional');
  h.sample(.16);assert.equal(h.root.dataset.fcPhase,'basket','validated recovery commits once');assert.equal(h.picture().score,2);assert(Math.abs(h.picture().shotResult.turns-3)<.02);
  assert.equal(h.get('fcYou').textContent,'0','visual scoreboard waits for rim');
- h.sample(.88);assert.equal(h.get('fcYou').textContent,'2');
+ assert.equal(h.root.dataset.fcQuiet,'true');assert.equal(h.root.dataset.fcHighlight,'none');assert.equal(h.get('cgTitle').textContent,'Shot in the air');
+ h.sample(.88);assert.equal(h.get('fcYou').textContent,'2');assert.equal(h.root.dataset.fcHighlight,h.picture().shotResult.perfect?'perfect':'make');
  h.api.setReady(false);assert.equal(h.api.state,'pause');h.advance(2);h.api.setReady(true);h.get('cgResume').click();h.sample(.45);
  assert.equal(h.get('fcYou').textContent,'2','no loss or duplication after reconnect');
 }
@@ -273,6 +274,8 @@ function runtime({narration=false,devDemo=true}={}){
  assert.equal(h.picture().phase,'defend');assert.equal(h.picture().rivalStage,'shoot','rival visibly prepares a contested shot');
  defenseLane=h.picture().target;h.sample(.04);h.sample(.08,1.32);h.sample(.07,.79);
  assert.equal(h.picture().phase,'stop','supported physical raise during rival windup blocks shot');assert.equal(h.picture().blocks,1);
+ assert.equal(h.root.dataset.fcQuiet,'true');assert.equal(h.root.dataset.fcHighlight,'none');assert.equal(h.get('cgTitle').textContent,'Watch the play');
+ h.sample(.28);assert.equal(h.root.dataset.fcHighlight,'block');assert.equal(h.get('cgTitle').textContent,'Blocked!');
 }
 console.log('Rhythmic dribbles, floor-to-hand animation, deliberate aim, stable release, real misses and possession transition passed.');
 console.log('Actual Full Court runtime: motion samples animate the ball before confirmation and advance the player only on committed dribbles, confirm flight and recovery before release, keep the live pose, update at rim, never use a green tap, and preserve the basket after reconnect.');
@@ -280,10 +283,11 @@ console.log('Actual Full Court runtime: motion samples animate the ball before c
 {
  const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgFull').click();h.sample(.65);
  const q=[Math.SQRT1_2,0,0,Math.SQRT1_2];const id=h.picture().activePlayer;
+ assert(h.get('cgKey').textContent.includes('Pass'),'eligible pass advertised');
  h.sample(.09,1,[0,0,0],q,0,.31);h.sample(.08,1,[0,0,0],q,0,-.25);
  assert.equal(h.picture().phase,'pass');h.sample(.50);assert.notEqual(h.picture().activePlayer,id);assert.equal(h.picture().passes,1);assert.equal(h.picture().score,0);assert.equal(h.picture().count,0);
- assert(h.get('cgKey').textContent.includes('Pass'),'pass gesture persists on screen');
- h.sample(.35);for(let i=0;i<3;i++){h.sample(.12,.60);h.sample(.07,1.50);h.sample(.25)}
+ assert(!h.get('cgKey').textContent.includes('Pass'),'pass cooldown removes unavailable instruction');
+ h.sample(.65);assert(h.get('cgKey').textContent.includes('Pass'),'pass becomes available again after cooldown');for(let i=0;i<3;i++){h.sample(.12,.60);h.sample(.07,1.50);h.sample(.25)}
  assert.equal(h.picture().phase,'shoot','new ball carrier can continue the drive');
 }
 {
@@ -435,4 +439,63 @@ console.log('Ball-first Full Court: public deep link requires Ball2; explicit de
   console.log('Cinematic rendering: mirrored wrist sockets, exact projection, rising hand, camera easing, shot result and unchanged match verified.');
   console.log('Arena: lazy artwork, distinct original athlete textures, dribble/shot/defense poses, exact physical axis and immutable match passed.')
  }finally{global.Image=oldImage;global.document=oldDoc;global.BallZLivingBall=oldBall;if(prior)require.cache[key]=prior;else delete require.cache[key]}
+}
+
+// Presentation acceptance: a measured result can never look like the
+// opposite result. The 3.82-spin handoff case is a valid miss at either value.
+{
+ const origin={x:1.8,y:2.2,z:12};
+ for(const round of [0,2]){
+  const b=new M.Match({junior:true,motionPlay:true,skillShots:true,liveCourt:true,teamPlay:true,timedAim:true,dribblesPerDrive:3});
+  const lock=()=>{const meter=new M.AimMeter();meter.tick(.6,true);assert(meter.lock(.5));assert(b.lockTiming(meter))};
+  for(let i=0;i<round;i++){while(b.phase==='drive')b.dribble();lock();assert(b.shoot(3.2));b.next();b.stop('pressure');b.next()}
+  b.steer(0);while(b.phase==='drive')b.dribble();lock();
+  const score=b.score;assert.equal(b.shotPoints,round===0?2:3);assert(b.shoot(3.82));assert.equal(b.shotResult.kind,'long');assert.equal(b.score,score);
+  const before=JSON.stringify(b),result=b.shotResult,lip=C.shotFlightPosition(origin,.78,result),carom=C.shotFlightPosition(origin,1.10,result);
+  assert(lip.z>C.RIM_Z+.25,'long shot strikes far lip, outside the hoop center');
+  assert(Math.hypot(carom.x,carom.z-C.RIM_Z)>.55,'long shot caroms outside the cylinder');
+  assert(carom.z>=lip.z,'long shot must not return through the net');
+  assert.equal(JSON.stringify(b),before);
+ }
+ const short={kind:'short',make:false,depth:-.55,offset:0},wide={kind:'wide',make:false,offset:.6,depth:0},make={kind:'swish',make:true,depth:.03,offset:.03};
+ assert(C.shotFlightPosition(origin,.99,short).z<C.RIM_Z-.65);
+ assert(C.shotFlightPosition(origin,.99,wide).x>.6);
+ const net=C.shotFlightPosition(origin,.99,make);
+ assert(Math.abs(net.x)<.02&&Math.abs(net.z-C.RIM_Z)<.02&&net.y<C.RIM_Y-.43,'a real basket drops down center of net');
+ assert.notEqual(C.selectAthletePose({action:'shoot',shootProgress:.12,back:true}).index,C.selectAthletePose({action:'shoot',shootProgress:.78,back:true}).index,'shooter returns to grounded pose before rim contact');
+ const rival={x:-1,y:1.4,z:11},you={x:.7,y:1.3,z:6};
+ assert.deepEqual(C.defensiveBallPosition(rival,you,0,'steal'),rival);
+ assert.deepEqual(C.defensiveBallPosition(rival,you,.7,'steal'),you);
+ assert.notDeepEqual(C.defensiveBallPosition(rival,you,.3,'block'),you);
+ assert.deepEqual(C.defensiveBallPosition(rival,you,.7,'pressure'),rival,'pressure stop does not invent a steal');
+ const fakeG={point:()=>({x:160,y:430,s:90})},rect={left:175,right:270,top:370,bottom:455};
+ const tag=C.safePassTag(fakeG,{x:0,z:4},390,600,rect);assert(tag);
+ assert(tag.x+tag.tw/2<rect.left,'pass badge relocates away from coach');
+ console.log('Full Court presentation: 3.82-spin 2PT/3PT long miss, short/wide/swishes, grounded recovery, steal/block/pressure ball and coach-safe badge verified.');
+}
+
+// Camera and contact use the same visual result, including on an edge-lane
+// attempt. The hoop and ball remain inside the TV-safe and phone-safe frame.
+{
+ const shooter={x:3.8,z:12.3},origin={...shooter,y:2.2},make={make:true,kind:'swish'};
+ const f=C.shotFlightPosition(origin,.48,make),target=C.shotCameraTarget(shooter,f,.48);
+ assert(target.x<shooter.x&&target.z>shooter.z&&target.z-shooter.z<=1.55);
+ assert.deepEqual(C.shotCameraTarget(shooter,C.shotFlightPosition(origin,1.65,make),1.65),{...shooter,zoom:1});
+ for(const [w,h] of [[1600,780],[1024,600],[375,590],[920,460]])for(const x of [-3.8,0,3.8])for(const z of [8,12.3,13.5])for(const t of [0,.15,.38,.58,.78,1,1.45]){
+  const shooter={x,z},f=C.shotFlightPosition({...shooter,y:2.2},t,make),a=C.shotCameraTarget(shooter,f,t);
+  const g=C.shotFrameGeometry(w,h,a.x,a.z,{team:true,dolly:.20,zoom:a.zoom},f,shooter);
+  for(const p of [g.point(f.x,f.y+.165,f.z),g.point(f.x,f.y-.165,f.z),g.point(-1.12,4.17,C.RIM_Z+.42),g.point(1.12,4.17,C.RIM_Z+.42),g.point(x,0,z)]){
+   assert(p.x>=w*.039&&p.x<=w*.961);assert(p.y>=h*(w>=1000&&h>=540&&w>=h?.139:.054)&&p.y<=h*.951);
+  }
+ }
+ const impact=C.resultMoment('basket');assert.equal(impact,C.SHOT_CONTACT);
+ const net=C.shotFlightPosition(origin,impact+.16,make);assert(net.y<C.RIM_Y);
+ let minimum=Infinity,previous=Infinity,rebounded=false;
+ for(let t=impact+.01;t<1.65;t+=.005){const y=C.shotFlightPosition(origin,t,make).y;assert(y>=.165);if(y>previous&&previous<.19)rebounded=true;minimum=Math.min(minimum,y);previous=y}
+ assert(minimum<.19&&rebounded,'made ball contacts the floor and rebounds rather than hanging in the net');
+ const from={x:-.6,y:1.6,z:10},hand={x:0,y:2.5,z:9};
+ const stop=C.resultMoment('stop','block');assert.deepEqual(C.defensiveBallPosition(from,hand,stop,'block'),hand);
+ assert(C.defensiveBallPosition(from,hand,stop+.15,'block').z<hand.z);
+ assert.deepEqual(C.defensiveBallPosition(from,hand,C.resultMoment('stop','steal'),'steal'),hand);
+ console.log('Bowling-inspired camera: TV-safe and phone-safe framing, ball-follow target, actual contact beats, floor rebound and quiet coach feedback passed.');
 }
