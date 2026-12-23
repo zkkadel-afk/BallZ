@@ -451,9 +451,9 @@ function golfReset(){golfMenuBridge?.stop();golfHold=null;golfRejected=0;golfRea
 function golfReplay(confirmed=false){const physical=golfPhysical,variant=(golfVariant+1)%4,selection=golfSeated?{style:'twist',space:'seated'}:golfHybrid()?{style:golfRollStyle}:golfSpaceMode?{style:golfRollStyle,space:golfSpaceMode}:null;golfReset();if(confirmed||!globalThis.PuttRoundSave?.load())golfStart(physical,variant,selection);else golfRequestStart(physical,variant)}
 let golfPauseReason='',golfResumeReadyAt=0;
 function golfResumePrompt(){
- gt('golfResume',golfPhysical&&golfConnected?'Resume · blue':'Resume');if($('golfResume').dataset)$('golfResume').dataset.bzNativeBlue=String(golfPhysical&&golfConnected);
+ gt('golfResume',golfPhysical&&golfConnected?'Tap blue to resume':'Resume');if($('golfResume').dataset)$('golfResume').dataset.bzNativeBlue=String(golfPhysical&&golfConnected);
  const reason=golfPhysical&&golfConnected&&golfPauseReason.startsWith('Ball disconnected')?'Welcome back! Your round is safe.':golfPauseReason;
- gt('golfLive',reason+(golfPhysical&&golfConnected?' · Tap blue when ready.':''));golfTopCoach();
+ gt('golfLive',reason+(golfPhysical&&golfConnected&&!/hold .*still/i.test(reason)?' Hold your ball still.':''));golfTopCoach();
 }
 function golfSuspend(msg,cause='manual'){golfSkipIntro();if(['lobby','finished'].includes(golfState))return;if(golfPhysical&&!golfPause)golfLog('pause',cause,{rejected:golfRejected,gapMs:Math.round(performance.now()-golfLastSample)});golfHold=null;golfSaveRound();golfCloseMenu(false);golfPause=true;golfPauseReason=msg;golfMotion.stop();golfResumeReadyAt=0;golfFoley('off');golfAudio.setScene('off');golfRender();golfResumePrompt();golfDirty=true}
 function golfResume(){if(!golfPause||document.hidden||page!=='golf'||golfPhysical&&!golfConnected)return;golfCloseMenu(false);golfPause=false;golfResumeReadyAt=0;golfAudio.unlock();golfAudio.setScene('play');golfLastFrame=performance.now();if(golfSpaceRetrieve)golfToss?.recoverFromGap();golfInputReady();if(golfDialPhase())golfBeginDialSettle();golfRender();golfDirty=true}
