@@ -437,5 +437,5 @@ function stopSpeech(){window.BallZVoice?.stop('basketball')}
 window.BallZMasterSound?.subscribe?.(m=>{if(m)stopSpeech()});
 document.addEventListener('visibilitychange',()=>{if(visible&&document.hidden){stopSpeech();if(active())pause('Take your time. Continue when you return.','tab-hidden')}});
 
-window.BallZBasketball={diagnostics:()=>({events:bbEvents.slice(),controller:controls?.snapshot?.()}),enter,leave,setReady,sample,startDemo,resumeSaved,get hasSaved(){return returnRound||!!readCheckpoint()},get active(){return visible},get state(){return state},get setup(){return ['lobby','help','party','confirm'].includes(state)}};
+window.BallZBasketball={diagnostics:()=>({events:bbEvents.slice(),controller:controls?.snapshot?.()}),enter,leave,setReady,sample,startDemo,resumeSaved,discardSaved:()=>{returnRound=false;round=null;clearCheckpoint();},get hasSaved(){return returnRound||!!readCheckpoint()},get active(){return visible},get state(){return state},get setup(){return ['lobby','help','party','confirm'].includes(state)}};
 })();

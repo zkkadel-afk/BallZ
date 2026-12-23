@@ -20,7 +20,9 @@
  const storeFor=multi=>window.BallZPlatform?.createStore(multi?'trivia-duel':'trivia',{validate:v=>['kids','adults'].includes(v?.mode)&&!!game.Duel.restore(v.match,0)&&v.match.players.length===(multi?2:1)});
  const soloSave=storeFor(false),duelSave=storeFor(true),store=()=>multiplayer?duelSave:soloSave;
  function checkpoint(){if(!match)return;const data=match.checkpoint(now());if(data)store()?.write({mode,match:data});else if(match.phase==='finished')store()?.clear()}
- for(const id of ['trivia','trivia-duel'])window.BallZPlatform?.register(id,{checkpoint, resumeLabel:()=>((id==='trivia-duel'?duelSave:soloSave)?.has()?'Continue game':null)});
+ for(const id of ['trivia','trivia-duel'])window.BallZPlatform?.register(id,{checkpoint,
+  resumeLabel:()=>((id==='trivia-duel'?duelSave:soloSave)?.has()?'Continue game':null),
+  newGame:()=>(id==='trivia-duel'?duelSave:soloSave)?.clear(),continueGame:resume});
  function recover(){
   const saved=store()?.read();if(!saved)return false;
   const restored=game.Duel.restore(saved.match,now());if(!restored){store()?.clear();return false;}

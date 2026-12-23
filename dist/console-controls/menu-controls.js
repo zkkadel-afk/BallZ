@@ -323,7 +323,7 @@
  let utilityFocus=null;
  function utilityItems(){
   if(!shellPanel.open)return [];
-  if(!['console','settings','my-ball','controller','multiplayer'].includes(shellPanel.dataset.panel))return [];
+  if(!['console','settings','my-ball','controller','multiplayer','resume'].includes(shellPanel.dataset.panel))return [];
   return [...get('bzPanelBody').querySelectorAll('button,summary,select,input:not([type=file]):not([type=hidden])')].filter(el=>!el.disabled&&!el.hasAttribute('data-bz-pointer-only')&&!el.closest('[hidden],[inert]')&&(!el.closest('details:not([open])')||el.matches('summary'))&&el.getClientRects().length>0);
  }
  function utilityChoose(list,i){if(!list.length)return;utilityFocus?.classList.remove('bz-motion-focus');utilityFocus=list[(i+list.length)%list.length];utilityFocus.classList.add('bz-motion-focus');utilityFocus.focus({preventScroll:true});utilityFocus.scrollIntoView({block:'nearest',behavior:'instant'});}
@@ -364,7 +364,7 @@
   }
   if(shellPanel.open){
    if(action==='back'){if(shellPanel.dataset.panel==='my-ball'&&playerPanel){cue('back');playerPanel.back();clearFocus();return;}window.BallZConsolePresentation?.backPanel();clearFocus();setHint(defaultHint());return;}
-   if(['console','settings','my-ball','controller','multiplayer'].includes(shellPanel.dataset.panel)){
+   if(['console','settings','my-ball','controller','multiplayer','resume'].includes(shellPanel.dataset.panel)){
     const list=utilityItems();if(!list.length)return;
     const current=list.indexOf(utilityFocus),at=current<0?Math.max(0,list.indexOf(document.activeElement)):current;
     if(action==='left'||action==='right'){cue(action);utilityChoose(list,current<0&&document.activeElement!==list[at]?at:at+(action==='right'?1:-1));}

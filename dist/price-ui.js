@@ -60,7 +60,12 @@ function priceRestoreCheckpoint(){
  }catch(e){priceSession=null;priceStore.clear();$('priceLobby').hidden=false;$('pricePlay').hidden=true;$('priceFinish').hidden=true;console.warn('Price save could not be restored',e);return false}
  finally{priceRestoring=false}
 }
-globalThis.BallZPlatform?.register('price',{checkpoint:priceCheckpoint,resumeLabel:()=>priceSession?priceResumeLabel():priceStore?.has()?'Continue game':null});
+globalThis.BallZPlatform?.register('price',{checkpoint:priceCheckpoint,
+ resumeLabel:()=>{const active=priceSession&&(priceSession.state!=='finished'||['ready','playing'].includes(priceBonusScreen));const saved=!priceSession&&priceStore?.read();return active&&(globalThis.BallZDevDemo!==false||pricePhysical)||saved&&(globalThis.BallZDevDemo!==false||saved.physical)?'Continue game':null;},
+ continueGame:()=>{const b=$(['ready','playing'].includes(priceBonusScreen)?'priceBonusResume':'priceResume');if(b&&!b.hidden&&!b.disabled)b.click();},
+ newGame:priceReset,
+ prepareFresh:()=>{if(priceSession?.state==='finished')priceReset();}
+});
 
 function priceControlLabels(physical){
  const labels={pricePassGo:physical?'Tap green when ready':'Ready',priceContinueHint:'Keep playing',priceConfirmHint:'Confirm choice',priceCancelHint:'Keep your game',priceAimInstruction:physical?'Twist to change the price':'Adjust your guess',priceGrip:physical?'Slow for precision · fast for big jumps.':'Hold − / + or Shift + arrow keys for fast changes. Fine adjusts by one cent.',priceLockLabel:physical?'Tap green to lock':'Lock guess · Enter',priceDuelRedHint:physical?'Tap red':'R',priceDuelBlueHint:physical?'Tap blue':'B',pricePredictRedHint:physical?'Tap red':'R',pricePredictBlueHint:physical?'Tap blue':'B',priceBonusRedHint:physical?'Tap red':'R',priceBonusBlueHint:physical?'Tap blue':'B',priceBonusEnter:'Play bonus',priceBonusStart:physical?'Tap green to start':'Start',priceBonusBack:physical?'Tap red to go back':'Back',priceBonusDone:physical?'Tap green to return to scores':'Back to scores',priceBonusPause:physical?'Pause · Tap blue twice':'Pause · Esc'};

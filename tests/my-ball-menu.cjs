@@ -15,7 +15,7 @@ assert(controller.includes('cancelSwitch.focus'));
 assert(controller.includes("document.createElement('details')")&&controller.includes("summary.textContent='Grown-ups'"));
 for(const route of ['studio','lab','remote'])assert(controller.includes("()=>route('"+route+"')"));
 assert(controller.includes("window.BallZMyBall?.nickname()")&&controls.includes("profileStore?.read(playerProfile()).nickname"));
-assert(controls.includes("['console','settings','my-ball','controller','multiplayer'].includes(shellPanel.dataset.panel)"));
+assert(controls.includes("['console','settings','my-ball','controller','multiplayer','resume'].includes(shellPanel.dataset.panel)"));
 assert(controls.includes("details:not([open])")&&controls.includes("list.indexOf(get('bzPanelBody').querySelector('[data-bz-practice]'))"));
 assert(controls.includes("startPractice();}else{shellPanel.close();openGuide(null);}"));
 for(const file of ['index.html','putt-club.html']){

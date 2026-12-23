@@ -1,25 +1,27 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const shell=fs.readFileSync('dist/console-shell/console.js','utf8');
 const game=fs.readFileSync('dist/bowling/game.js','utf8');
-function launch({saved=false,ready=false,restoring=false,skip=false,id='bowling',dev=true,supported=true}={}){
+function launch({saved=false,ready=false,restoring=false,skip=false,decision=null,id='bowling',dev=true,supported=true}={}){
  const calls=[];
- const context={current:{id},retiredIds:new Set(),$:id=>id==='connect'?{click:()=>calls.push('connect')}:true,quickPuttAvailable:()=>false,quickPriceAvailable:()=>false,
-  window:{BallZDevDemo:dev,BallZBowlingEntry:{hasSaved:saved,resumeSaved:()=>calls.push('resume'),startDemo:()=>calls.push('demo')}},
+ const context={calls,current:{id},retiredIds:new Set(),$:id=>id==='connect'?{click:()=>calls.push('connect')}:true,quickPuttAvailable:()=>false,quickPriceAvailable:()=>false,
+  window:{BallZDevDemo:dev,BallZBowlingEntry:{hasSaved:saved,resumeSaved:()=>calls.push('resume'),discardSaved:()=>calls.push('discard'),startDemo:()=>calls.push('demo')}},
   go:id=>calls.push(id),tone:()=>{},panel:{open:false},connectionUI:()=>({ready,restoring,supported,action:restoring?'Connecting':'Connect ball'})};
- vm.runInNewContext(shell.slice(shell.indexOf('  function launch('),shell.indexOf("  play.addEventListener('click',launch)"))+'\nlaunch({skipQuickDemo:'+skip+'})',context);
+ vm.runInNewContext(shell.slice(shell.indexOf('  function savedGame('),shell.indexOf("  play.addEventListener('click',launch)"))+'\nchooseSavedGame=()=>calls.push("choose");launch({skipQuickDemo:'+skip+',decision:'+JSON.stringify(decision)+'})',context);
  return calls;
 }
-assert.deepEqual(launch({saved:true,ready:true}),['bowling','resume']);
-assert.deepEqual(launch({saved:true}),['bowling','resume']);
+assert.deepEqual(launch({saved:true,ready:true}),['choose']);
+assert.deepEqual(launch({saved:true,ready:true,decision:'continue'}),['bowling','resume']);
+assert.deepEqual(launch({saved:true,ready:true,decision:'new'}),['discard','bowling']);
+assert.deepEqual(launch({saved:true}),['choose']);
 assert.deepEqual(launch(),['bowling','demo']);
 assert.deepEqual(launch({ready:true}),['bowling']);
 assert.deepEqual(launch({restoring:true}),['bowling']);
-assert.deepEqual(launch({saved:true,skip:true}),['bowling']);
+assert.deepEqual(launch({saved:true,skip:true}),['choose']);
 assert.deepEqual(launch({saved:true,id:'golf'}),['golf']);
 assert.deepEqual(launch({dev:false}),['connect']);
 assert.deepEqual(launch({dev:false,saved:true}),['connect']);
 assert.deepEqual(launch({dev:false,supported:false}),[]);
-assert.deepEqual(launch({dev:false,saved:true,ready:true}),['bowling','resume']);
+assert.deepEqual(launch({dev:false,saved:true,ready:true}),['choose']);
 let modal,restores=0,starts=0;
 const context={init:()=>true,state:'setup',savedRoundValid:()=>true,read:()=>({}),STORE:'s',
  showOverlay:(title,copy,items)=>{modal=items},restore:()=>{restores++},
@@ -27,10 +29,10 @@ const context={init:()=>true,state:'setup',savedRoundValid:()=>true,read:()=>({}
  setTheme:()=>{},window:{BallZBowlingPhysics:{Match:class {}}},lane:{rack:()=>{}},controls:{configure:()=>{}},
  overlay:{},clearBanner:()=>{},persist:()=>{},beginShot:()=>{},resumePending:false,match:null,history:[],streaks:[]};
 vm.runInNewContext(game.slice(game.indexOf('function newMatch('),game.indexOf('function beginShot('))+'\nnewMatch()',context);
-assert.equal(starts,0);assert.equal(modal[0].title,'Keep saved round');assert.equal(modal[0].primary,true);
+assert.equal(starts,0);assert.equal(modal[0].title,'Continue');assert.equal(modal[0].primary,true);
 modal[0].click();assert.equal(restores,1);assert.equal(starts,0);
 modal[1].click();assert.equal(starts,1);
-console.log('Bowling flow: Continue goes directly to resume, select setup remains available, quick demo remains available, new-round confirmation defaults to preserving a save.');
+console.log('Bowling flow: Saved games ask before resuming, select setup remains available, quick demo remains available, new-round confirmation defaults to preserving a save.');
 
 // Tenth-frame fill ball is a fresh rack after a spare, not a second spare.
 // A strike followed by a spare still uses the spare notation on ball three.

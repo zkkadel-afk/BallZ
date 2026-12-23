@@ -132,14 +132,8 @@
   function playLabel(state=connectionUI()){
     if(current.library)return 'Open library';
     if(window.BallZDevDemo===false)return state.ready?'Play':'Connect your ball';
-    const sharedResume=window.BallZPlatform?.resumeLabel(current.id);if(sharedResume)return sharedResume;
-    if(current.id==='bowling'&&window.BallZBowlingEntry?.hasSaved)return 'Continue round';
-    if(current.id==='racing'&&window.BallZRacing?.hasSaved)return 'Continue race';
+    if(entryHasSaved(current.id))return 'Play';
     if(current.id==='court-games')return state.ready&&state.owner==='ball'&&launcher.dataset.bzHomeFocus!=='dock'?'Tap green to choose':'Choose mode';
-    const resume=current.id==='golf'&&window.BallZConsolePolish?.resume(state.ready);
-    if(resume?.available)return resume.label;
-    const priceResume=current.id==='price'&&window.BallZQuickPriceDemo?.resumeLabel();
-    if(priceResume)return priceResume;
     if(state.ready)return state.owner==='ball'&&launcher.dataset.bzHomeFocus!=='dock'?'Tap green to play':'Play';
     return demoGames.has(current.id)?'Try demo':current.id==='trivia'?'Ball2 required':'Explore game';
   }
@@ -193,7 +187,7 @@
     if(library==='multiplayer'&&entry.coming){button.disabled=true;return button;}
     if(button.dataset.hydrated==='true')return button;button.dataset.hydrated='true';
     button.addEventListener('click',()=>{
-      if(library==='multiplayer'){if(!entry.coming){tone('confirm');panel.close();go(entry.multiPage||entry.id);}return;}
+      if(library==='multiplayer'){if(!entry.coming)launch({entry:{...entry,id:entry.multiPage||entry.id},skipQuickDemo:true,multiplayer:true});return;}
       if(library){launch({entry,skipQuickDemo:true});return;}
       if(entry.library){select(entry,true);openPanel('library',button);return;}
       if(current.id===entry.id && !entry.coming){launch();return;}
@@ -243,24 +237,53 @@
   }
   function reduce(){return prefs.reduce||window.matchMedia('(prefers-reduced-motion: reduce)').matches}
   function go(id){if(typeof showPage==='function')showPage(id);else{location.hash='#'+id;window.BallZStartup?.sync();}}
-  function launch({skipQuickDemo=false,entry=current}={}){
+  function savedGame(id){
+    return id==='bowling'?window.BallZBowlingEntry:id==='racing'?window.BallZRacing:id==='basketball'?window.BallZBasketball:null;
+  }
+  function entryHasSaved(id){
+    return !!(savedGame(id)?.hasSaved||window.BallZPlatform?.resumeLabel(id));
+  }
+  function entryAction(id,action){
+    const game=savedGame(id);
+    if(game){if(action==='continue')game.resumeSaved?.();else if(action==='new')game.discardSaved?.();return;}
+    window.BallZPlatform?.invoke(id,action==='new'?'newGame':action==='continue'?'continueGame':'prepareFresh');
+  }
+  let resumeParent=null;
+  function chooseSavedGame(entry,opts){
+    window.BallZQuickPreview?.stop();tone('open');
+    resumeParent=panel.open?panel.dataset.panel:null;
+    if(!panel.open)pendingFocus=document.activeElement;
+    stopPairUpdates?.();stopPairUpdates=null;
+    panel.dataset.panel='resume';$('bzPanelTitle').textContent=entry.title;
+    panel.querySelector('.bz-close').textContent='Back';
+    panel.querySelector('.bz-close').setAttribute('aria-label','Back');
+    panelBody.replaceChildren();
+    const keep=menuButton('Keep playing','Continue your saved game.',()=>launch({...opts,entry,decision:'continue'}));
+    const fresh=menuButton('New game','Replaces your saved game.',()=>launch({...opts,entry,decision:'new'}));
+    fresh.dataset.bzConfirm='once';
+    panelBody.append(keep,fresh);
+    if(!panel.open)panel.showModal();
+    keep.focus({preventScroll:true});
+  }
+  function launch({skipQuickDemo=false,entry=current,decision=null,multiplayer=false}={}){
     if(entry.library){openPanel('library',shelf.querySelector('[data-game="more-games"]')||play);return;}
     if(retiredIds.has(entry.id)||entry.coming||!$(entry.id))return;
-    if(window.BallZDevDemo===false&&!connectionUI().ready){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
-    const puttSave=entry.id==='golf'&&window.BallZConsolePolish?.resume(connectionUI().ready);
-    const resumePutt=!skipQuickDemo&&puttSave?.available;
-    const quick=!skipQuickDemo&&quickPuttAvailable(connectionUI(),entry),quickPrice=!skipQuickDemo&&quickPriceAvailable(connectionUI(),entry);
+    if(!multiplayer&&window.BallZDevDemo===false&&!connectionUI().ready){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
+    if(!decision&&entryHasSaved(entry.id)){chooseSavedGame(entry,{skipQuickDemo,multiplayer});return;}
+    if(decision==='new')entryAction(entry.id,'new');
+    else if(!decision)entryAction(entry.id,'fresh');
+    // Explicit New Game opens normal setup instead of skipping into a demo.
+    const allowDemo=!decision&&!skipQuickDemo;
+    const quick=allowDemo&&quickPuttAvailable(connectionUI(),entry),quickPrice=allowDemo&&quickPriceAvailable(connectionUI(),entry);
     window.BallZQuickPreview?.stop();const entrance='enter-'+entry.id;
     tone(window.BallZMenuSound?.CUES?.[entrance]?entrance:'confirm');
     if(panel.open)panel.close();
     window.BallZLivingBall?.arrive(entry.id);go(entry.id);
-    // Disconnected guests can start a short demo; active games, connections
-    // and each game's full setup keep their established paths.
-    if(resumePutt&&window.BallZPuttResume?.start())return;
+    if(decision==='continue'){entryAction(entry.id,'continue');return;}
     if(quick)window.BallZQuickPuttDemo?.start();
     else if(quickPrice)window.BallZQuickPriceDemo?.start();
-    if(entry.id==='bowling'&&!skipQuickDemo){const game=window.BallZBowlingEntry;if(game?.hasSaved)game.resumeSaved();else if(!connectionUI().ready&&!connectionUI().restoring)game?.startDemo();}
-    if(entry.id==='racing'&&!skipQuickDemo){const game=window.BallZRacing;if(game?.hasSaved&&game.resumeSaved)game.resumeSaved();else if(!connectionUI().ready&&!connectionUI().restoring)game?.startDemo();}
+    if(allowDemo&&entry.id==='bowling'&&!connectionUI().ready&&!connectionUI().restoring)window.BallZBowlingEntry?.startDemo();
+    if(allowDemo&&entry.id==='racing'&&!connectionUI().ready&&!connectionUI().restoring)window.BallZRacing?.startDemo();
     if(entry.id==='twin'&&!connectionUI().ready&&['disconnected','error'].includes(connectionUI().phase))window.BallZTwinEntry?.start({demo:true});
   }
   play.addEventListener('click',launch);
@@ -387,6 +410,7 @@
   function backPanel(){
     if(!panel.open)return;
     tone('back');
+    if(panel.dataset.panel==='resume'&&resumeParent){const parent=resumeParent;resumeParent=null;openPanel(parent);return;}
     if(panel.dataset.panel==='my-ball'){launcher.querySelector('[data-bz-panel="controller"]')?.click();return;}
     if(['controller','settings','multiplayer'].includes(panel.dataset.panel)){openPanel('console');return;}
     panel.close();
