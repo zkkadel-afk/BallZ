@@ -227,7 +227,7 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   t.run("device=d;rememberBall(d);wanted=true;armed=true;linkEstablished=true;alignmentSamples=400;impactDetector.push=()=>null;startConnectionTrace('restore');packet(header)");
   const fire=()=>{const id=t.run('liveStreamTimer'),task=t.timers.get(id);assert.ok(task);t.timers.delete(id);task.fn()};
   assert.equal(t.run('phase'),'calibrating');assert.equal(t.run('liveSampleCount'),0);
-  now=1400;t.run('for(let i=0;i<400;i++)sample([.02,0,0],[0,0,9.81])');
+  now=1400;t.run('for(let i=0;i<400;i++)sample([.02,0,0],[0,9.81,0])');
   assert.equal(t.run('phase'),'ready');assert.equal(t.run('connectionTiming().stages.firstSample'),1400);
   assert.equal(t.run('connectionReport().recent[0].result'),'ready');assert.equal(t.run('connectionReport().navigation.firstMotionMs'),1400);assert.equal(t.run('connectionReport().recent[0].navigation.firstReadyMs'),1400);
   now=2500;fire();assert.equal(disconnects,0);assert.equal(t.timers.get(t.run('liveStreamTimer')).ms,1400);
@@ -391,10 +391,10 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   const [cmd,stream,extra]=t.run('[C,D,E]');
   const channels=[cmd,stream,extra].map(uuid=>({uuid,removeEventListener(){},addEventListener(){},startNotifications(){subscriptions.push(uuid);return delay(45)},writeValueWithResponse(bytes){writes.push([uuid,Buffer.from(bytes).toString('hex')]);if(writes.length===8)timer(()=>{
    t.run('packet(header)');
-   for(let n=1;n<=140;n++)timer(()=>t.run('for(let i=0;i<20;i++)sample([.02,0,0],[0,0,9.81])'),n*25);
+   for(let n=1;n<=140;n++)timer(()=>t.run('for(let i=0;i<20;i++)sample([.02,0,0],[0,9.81,0])'),n*25);
    // After initial alignment, model a continuing notification heartbeat
    // throughout the long arcade load rather than a disconnected stream.
-   for(let n=1;n<=12;n++)timer(()=>t.run('sample([.02,0,0],[0,0,9.81])'),3500+n*800);
+   for(let n=1;n<=12;n++)timer(()=>t.run('sample([.02,0,0],[0,9.81,0])'),3500+n*800);
   },100);return delay(20)}}));
   d.gatt.connect=async()=>{connections++;await delay(350);d.gatt.connected=true;return d.gatt};
   d.gatt.getPrimaryService=async()=>{serviceReads++;return delay(120,{getCharacteristics:async()=>{characteristicReads++;return delay(120,channels)}})};
@@ -427,7 +427,7 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
  // Return to play only after fresh stable samples; never trust a saved pose.
  {
   const t=setup({id:'ready'});
-  t.run("startConnectionTrace('restore');alignmentSamples=400;phase='calibrating'");
+  t.run("startConnectionTrace('restore');alignmentSamples=400;quietRecoveryPose=true;phase='calibrating'");
   t.run('for(let i=0;i<399;i++)autoAlign([.02,0,0],[0,0,9.81])');
   assert.equal(t.run('calDone'),false);
   t.run('autoAlign([1.5,0,0],[0,0,9.81])');
@@ -443,9 +443,21 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
  }
  {
   const t=setup();t.run("alignmentSamples=800;phase='calibrating'");
-  t.run('for(let i=0;i<800;i++)autoAlign([0,0,0],[0,9.81*.6,9.81*.8])');assert.equal(t.run('calDone'),false,'excessive tilt still fails actual native alignment');
-  t.run('for(let i=0;i<799;i++)autoAlign([0,0,0],[0,9.81*.45,9.81*Math.sqrt(1-.45**2)])');assert.equal(t.run('calDone'),false);
-  t.run('autoAlign([0,0,0],[0,9.81*.45,9.81*Math.sqrt(1-.45**2)])');assert.equal(t.run('calDone'),true,'relaxed grip is accepted only after the full stationary window');
+  t.run('for(let i=0;i<800;i++)autoAlign([0,0,0],[0,-9.81,0])');assert.equal(t.run('calDone'),false,'red up cannot qualify');
+  t.run('for(let i=0;i<800;i++)autoAlign([0,0,0],[0,0,9.81])');assert.equal(t.run('calDone'),false,'horizontal cannot qualify');
+  t.run('for(let i=0;i<800;i++)autoAlign([0,0,0],[0,9.81*.8,9.81*.6])');assert.equal(t.run('calDone'),false,'excessive tilt still fails actual native alignment');
+  t.run('for(let i=0;i<799;i++)autoAlign([0,0,0],[0,9.81*Math.sqrt(1-.45**2),9.81*.45])');assert.equal(t.run('calDone'),false);
+  t.run('autoAlign([0,0,0],[0,9.81*Math.sqrt(1-.45**2),9.81*.45])');assert.equal(t.run('calDone'),true,'relaxed blue-up grip is accepted only after the full stationary window');
+  assert.ok(t.run('q.every(Number.isFinite) && Math.abs(Math.hypot(...q)-1)<1e-6'),'blue-up calibration produces a valid quaternion');
+  assert.ok(t.run('Math.abs(invRotate([0,1,0])[1]-Math.sqrt(1-.45**2))<1e-6'),'calibration preserves gravity direction');
+ }
+ // Exact blue-up is nonsingular; a stable heading convention remains finite.
+ {
+  const t=setup();t.run("alignmentSamples=800;phase='calibrating'");
+  t.run('for(let i=0;i<800;i++)autoAlign([0,0,0],[0,9.81,0])');
+  assert.equal(t.run('calDone'),true,'exact blue-up qualifies');
+  assert.ok(t.run('q.every(Number.isFinite) && Math.abs(Math.hypot(...q)-1)<1e-6'));
+  assert.ok(t.run('Math.abs(invRotate([0,1,0])[1]-1)<1e-6'));
  }
  console.log('Bluetooth reconnect: saved-device matching, no unexpected chooser, cancel, switch, revoked permission, bounded retries, stalled native GATT calls, stream timeout, targeted advertisement discovery, automatic timed recovery without movement, cancel recovery, startup bytes and per-ball calibration all passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

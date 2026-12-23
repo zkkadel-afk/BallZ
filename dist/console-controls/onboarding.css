@@ -108,3 +108,7 @@ body:has(#bzConsole.bz-reduce) #calibration .bz-grip-direction{animation:none!im
  #bzBallPractice .bz-practice-scene{gap:5px}
  #bzBallPractice .bz-practice-result,#bzBallPractice #bzPracticeFeedback{font-size:19px}
 }
+
+/* Blue-up setup headline and pre-sensor fallback share the physical target. */
+#calibration[data-alignment-mode=match] #bzAlignmentTitle{color:#78a9ff}
+#calibration[data-alignment-mode=match] .bz-align-orb{background:radial-gradient(circle at 28% 18%,#ffffff45,transparent 44%),linear-gradient(180deg,#386cf2 0 48%,#b9fa45 48% 52%,#d94b63 52%)}
