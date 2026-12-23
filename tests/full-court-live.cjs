@@ -291,8 +291,9 @@ console.log('Actual Full Court runtime: motion samples animate the ball before c
  assert.equal(h.picture().phase,'shoot','new ball carrier can continue the drive');
 }
 {
- const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgArcade').click();h.get('cgBall').click();h.sample(1);
+ const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgArcade').click();assert.equal(h.api.state,'play','connected Arcade Basketball starts on court from the mode picker');h.sample(1);
  assert.equal(h.get('cgRound').textContent,'30s');assert.equal(h.picture().attempts,0);
+ assert(h.get('cgLobby').hidden,'the extra Play screen is not shown');assert(h.get('cgDetail').textContent.includes('Gentle one-spin toss'));
  assert(!h.get('cgKey').textContent.includes('Catch'));
  h.sample(.30,1,[26,0,0]);assert.equal(h.picture().attempts,0,'held spin cannot start the clock');
  h.sample(.25);h.sample(.05,1.55);h.sample(.08,.12,[2*Math.PI/.24,0,0]);h.sample(.08,.12,[0,-2*Math.PI/.24,0]);h.sample(.08,.12,[0,0,2*Math.PI/.24]);assert(h.get('cgSpinRead').textContent.includes('1.00 / 1'));h.sample(.04,1.55);
@@ -314,7 +315,7 @@ console.log('Natural grip, total signed-independent multi-axis airborne travel, 
 
 // A real arcade callback reserves a last toss on release, not on catch.
 {
- const h=runtime({narration:true});h.api.setReady(true);h.api.enter();h.get('cgArcade').click();h.get('cgBall').click();h.sample(.6);
+ const h=runtime({narration:true});h.api.setReady(true);h.api.enter();h.get('cgArcade').click();assert.equal(h.api.state,'play','connected Arcade Basketball starts on court from the mode picker');h.sample(.6);
  const spin=[2*Math.PI/.30,0,0];
  h.sample(.04,1.55);h.sample(.30,.1,spin);h.sample(.04,1.55);h.sample(.18);h.sample(.6);
  assert.equal(h.picture().arcade,1);
@@ -338,7 +339,15 @@ console.log('Arcade production callback: pre-buzzer release finishes after time,
  const h=runtime({devDemo:true});h.api.enter();h.get('cgFull').click();
  assert(h.get('cgDemoStart'));h.get('cgDemoStart').click();assert.equal(h.api.state,'play');
 }
-console.log('Ball-first Full Court: public deep link requires Ball2; explicit developer mode retains demo testing.');
+{
+ const h=runtime({devDemo:false});h.api.enter();
+ h.api.setReady(true);assert.equal(h.get('cgArcade').dataset.bzConfirm,'twice','late connection arms the same deliberate motion confirmation');
+ h.api.setReady(false);assert.equal(h.get('cgArcade').dataset.bzConfirm,undefined);
+ h.get('cgArcade').click();
+ assert.equal(h.api.state,'setup');assert.equal(h.get('cgDemoStart'),null);
+ h.api.setReady(true);assert(h.get('cgBall'));h.get('cgBall').click();assert.equal(h.api.state,'play');assert.equal(h.get('cgRound').textContent,'30s');
+}
+console.log('Ball-first basketball: both modes require Ball2 in public use; explicit developer mode retains demo testing.');
 
 
 // Courtside visual renderer: geometry, body poses and shot/ball position
