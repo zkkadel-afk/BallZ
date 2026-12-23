@@ -146,7 +146,7 @@
    if(courseArt){try{d.style.setProperty('--bz-stage-art','url("'+new URL(courseArt,doc.baseURI).href+'")');}catch{d.style.removeProperty('--bz-stage-art');}}else d.style.removeProperty('--bz-stage-art');
    d.dataset.lesson=String(!!lessons[step]);delete d.dataset.lessonSuccess;lessonSucceeded=false;lessonGesture='';practiceMotion=null;feedback.hidden=true;feedback.textContent='';
    options.hidden=waiting||(!lessons[step]&&!['golf','price'].includes(route));
-   footer.innerHTML=ready?'<span><i class="blue"></i>Tap blue · Left</span><span><i class="red"></i>Tap red · Right</span><span><i class="green"></i>Tap green · Choose</span><span>'+(options.hidden?'Shake or toss · Back':'Shake · Options</span><span>Toss · Back')+'</span>':'<span>Click · Choose</span><span>Esc · Back</span>';
+   footer.innerHTML=ready?'<span><i class="blue"></i>Tap blue · Left</span><span><i class="red"></i>Tap red · Right</span><span><i class="green"></i>Tap green · Choose</span><span>'+(options.hidden?'Toss · Back':'Shake · Options</span><span>Toss · Back')+'</span>':'<span>Click · Choose</span><span>Esc · Back</span>';
    win.BallZMenuKey?.decorate(footer);
 
    back.textContent=(step===seq[0]?'Home':'Back')+(ready&&!lessons[step]?' · Toss':'');options.textContent=lessons[step]?(ready?'Toss · Skip':'Skip tutorial'):route==='price'?(ready?'Advanced options · Shake':'Advanced options'):ready?'Options · Shake':'Options';win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));visual.hidden=true;holePreviewNode?.remove?.();holePreviewNode=null;choices.replaceChildren();buttons=[];actions=[];focus=0;
@@ -227,6 +227,7 @@
   function action(action){
    if(!d.open||doc.hidden)return false;
    const confirm=win.BallZDirectMenu;
+   if(action==='menu'&&options.hidden&&!lessons[step])return true;
    if(action==='back'&&ready&&lessons[step]){confirm?.cancelSelection?.('guided-setup');skipLessons();return true;}
    if((action==='back'||action==='menu')&&confirm?.cancelSelection?.('guided-setup'))return true;
    if(readGate&&!readGate.ready())return true;

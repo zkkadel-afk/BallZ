@@ -277,3 +277,6 @@ body:has(#bzConsole.bz-reduce) :is(#bzBallPractice,#bzWelcome,.bz-control-legend
 #bzConsole[data-control-mode="ball"][data-bz-home-focus="dock"] .bz-hero-actions{opacity:.55}
 #bzConsole[data-control-mode="ball"][data-bz-home-focus="dock"] .bz-dock button.bz-home-dock-focus{outline-width:3px;outline-offset:3px}
 @media(max-height:480px){#bzConsole[data-control-mode="ball"] #bzPanel .bz-panel-keys{margin-top:6px;padding-top:8px;gap:5px 12px}}
+
+/* The console root closes with shake; child panels use toss to go back. */
+#bzPanel[data-panel=console] .bz-panel-keys [data-bz-panel-back],#bzPanel:not([data-panel=console]) .bz-panel-keys [data-bz-panel-close]{display:none!important}

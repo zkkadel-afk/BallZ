@@ -82,7 +82,7 @@
    cancel.textContent=physical?(step==='lesson'?'Back · Shake':'Back · Toss'):'Back';
    const skip=q('[data-space-skip]');skip.hidden=step!=='lesson';skip.textContent=physical?'Toss · Skip':'Skip tutorial';
    if(physical&&step==='lesson')q('.bz-guide-legend').innerHTML='';
-   else{q('.bz-guide-legend').innerHTML=physical?'<span><i class="blue"></i>Tap blue · Left</span><span><i class="red"></i>Tap red · Right</span><span><i class="green"></i>Tap green · Choose</span><span>Shake or toss · Back</span>':'<span>Click · Choose</span><span>Esc · Back</span>';help.textContent='';win.BallZMenuKey?.decorate(q('.bz-guide-legend'));}
+   else{q('.bz-guide-legend').innerHTML=physical?'<span><i class="blue"></i>Tap blue · Left</span><span><i class="red"></i>Tap red · Right</span><span><i class="green"></i>Tap green · Choose</span><span>Toss · Back</span>':'<span>Click · Choose</span><span>Esc · Back</span>';help.textContent='';win.BallZMenuKey?.decorate(q('.bz-guide-legend'));}
    cards.dataset.count=String(items.length);choose(focus);
   }
   function open(start,options={}){if(dialog.open||typeof start!=='function')return false;callback=start;origin=doc.activeElement;physical=options.physical!==false;replace=!!options.replace;style=spaces.get?.()==='seated'?'seated':'roll';try{const remembered=storage?.getItem('ballz-putt-style-v2');if(spacesCopy.some(([v])=>v===remembered))style=remembered;}catch{}step=replace?'replace':'mode';index=0;dialog.showModal();render();return true;}
@@ -92,6 +92,7 @@
   const directMenu=win.BallZDirectMenu;
   directMenu?.register('putt-space',()=>dialog.open&&physical&&step==='replace'?{key:'replace',kind:'confirm',items:directMenu.build(items).map((x,i)=>({...x,color:i===0?'blue':'red'}))}:null);
   function action(a){if(!dialog.open||doc.hidden)return false;
+   if(a==='menu'&&step!=='lesson')return true;
    if(a==='back'&&step==='lesson'&&physical){directMenu?.cancel?.('putt-space');skipLessons();return true;}
    if(readGate&&!readGate.ready())return true;if((a==='back'||a==='menu')&&directMenu?.cancel?.('putt-space'))return true;if(directMenu?.dispatch('putt-space',a))return true;
    if(step==='lesson'&&physical){

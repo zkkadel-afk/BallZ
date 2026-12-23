@@ -71,7 +71,7 @@ function courtSound(kind,streak=1){
   if(kind==='stop'||kind==='block'||kind==='steal'){note(250,170,.11,.12);note(660,880,.25,.056,.07);noise(730,.70,.45,.075,.06);if(kind==='block')noise(1200,4,.12,.14);if(kind==='steal')note(1175,1175,.20,.047,.20)}
  }catch{}
 }
-function keyHTML(ball,game=false){if(!game){if(!ball)return '<span>← → / ↑ ↓ Choose</span><span>Enter · Select</span><span>Esc · Back</span>';if(state==='setup')return '<span><i class="cg-green"></i>Tap green · Play</span><span>Shake or toss · Back</span>';return '<span><i class="cg-blue"></i>Tap blue · Left</span><span><i class="cg-red"></i>Tap red · Right</span><span><i class="cg-green"></i>Tap green · Choose</span><span>Shake or toss · Back</span>';}
+function keyHTML(ball,game=false){if(!game){if(!ball)return '<span>← → / ↑ ↓ Choose</span><span>Enter · Select</span><span>Esc · Back</span>';if(state==='setup')return '<span><i class="cg-green"></i>Tap green · Play</span><span>Toss · Back</span>';return '<span><i class="cg-blue"></i>Tap blue · Left</span><span><i class="cg-red"></i>Tap red · Right</span><span><i class="cg-green"></i>Tap green · Choose</span><span>Toss · Back</span>';}
  if(mode==='arcade')return ball?'<span>Toss · 1 spin</span><span>Tap blue twice · Pause</span>':'Space · Shoot · Esc to pause';
  if(!ball){const p=match?.phase;return (p==='drive'?'<span>Space · Dribble</span><span>Q / E · Pass</span>':p==='shoot'?'<span>Space · Shoot</span>':p==='defend'?'<span>← → Defend</span>':'<span>Watch the play</span>')+'<span>Esc · Pause</span>'}
  const phase=match?.phase;
@@ -240,7 +240,7 @@ directMenu?.register('court',()=>{
  if(!visible||!ready)return null;
  return ['pause','finish'].includes(state)?{key:state+':'+mode+':'+$('cgOverlayTitle').textContent,kind:state==='finish'?'results':$('cgRestartNow')?.getClientRects().length?'confirm':'pause',items:directMenu.build(buttons()).map(x=>({...x,nativeConfirm:x.id==='cgQuit'}))}:null;
 });
-function action(a,source='ball'){if(!visible)return;if(menu()){if((a==='menu'||a==='back')&&directMenu?.cancel('court'))return;if(directMenu?.dispatch('court',a,source))return;if(a==='left'||a==='right'){directMenu?.cancelSelection?.('court');tone('move');select(focus+(a==='right'?1:-1),true)}else if(a==='select'){const b=buttons()[focus];if(b)directMenu?.select?.(b,undefined,'court')??b.click()}else if(a==='menu'||a==='back'){if(state==='pause'){if($('cgRestartNow'))drawPause();else resume()}else if(state==='hub')showPage('home');else hub()}return}
+function action(a,source='ball'){if(!visible)return;if(menu()){if(a==='menu'&&source==='ball')return;if((a==='menu'||a==='back')&&directMenu?.cancel('court'))return;if(directMenu?.dispatch('court',a,source))return;if(a==='left'||a==='right'){directMenu?.cancelSelection?.('court');tone('move');select(focus+(a==='right'?1:-1),true)}else if(a==='select'){const b=buttons()[focus];if(b)directMenu?.select?.(b,undefined,'court')??b.click()}else if(a==='menu'||a==='back'){if(state==='pause'){if($('cgRestartNow'))drawPause();else resume()}else if(state==='hub')showPage('home');else hub()}return}
  if(a==='menu'){pause();return}
  if(mode==='arcade'){if(!physical&&a==='select')arcadeShot();update();return}
  if(['pass','pass-red','pass-blue'].includes(a)&&!physical){doPass(a==='pass'?undefined:a.slice(5));update();return}

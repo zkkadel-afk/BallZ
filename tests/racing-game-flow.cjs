@@ -67,9 +67,10 @@ function harness({paired=false,store=new Map(),direct=false,readFirst=false,soun
 const saveKey='ballz-racing-sprint-v1';
 {
  const h=harness();h.api.enter();assert.equal(h.api.state,'setup');assert.equal(h.current().dataset.course,'coast');
+ h.event('menu');assert.equal(h.api.state,'setup','undisplayed shake cannot leave race setup');assert.equal(h.home(),0);
  h.api.startDemo();assert.equal(h.api.state,'countdown');h.tick(3.3);assert.equal(h.api.state,'race');h.tick(4);
  const before=JSON.parse(h.store.get(saveKey)).sim.progress;assert(before>0);
- h.event('menu');assert.equal(h.api.state,'paused');const paused=JSON.parse(h.store.get(saveKey)).sim.progress;h.tick(2);assert.equal(JSON.parse(h.store.get(saveKey)).sim.progress,paused);
+ h.event('menu');assert.equal(h.api.state,'paused');h.event('menu');assert.equal(h.api.state,'paused','undisplayed shake cannot resume race');const paused=JSON.parse(h.store.get(saveKey)).sim.progress;h.tick(2);assert.equal(JSON.parse(h.store.get(saveKey)).sim.progress,paused);
  h.event('select');assert.equal(h.api.state,'countdown');h.tick(3);assert.equal(h.api.state,'race');h.tick(3);
  h.api.leave();assert.equal(h.api.active,false);
  const saved=JSON.parse(h.store.get(saveKey));assert(saved.sim.progress>paused);

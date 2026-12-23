@@ -24,7 +24,7 @@ root.innerHTML=`<div class="bb-stage" id="bbStage" data-state="lobby" data-input
      <button class="bb-play" id="bbMoreGames" data-bb-choice><strong>Basketball modes</strong><span>Full Court &amp; Arcade Basketball</span></button><button class="bb-button bb-help-button" id="bbHelp" data-bb-choice aria-label="Controls">Controls</button>
     </div>
    </div>
-   <footer class="bb-key" aria-label="Menu controls"><span class="bb-key-demo"><b>← →</b> Choose</span><span class="bb-key-demo"><b>Enter</b> Select</span><span class="bb-key-demo"><b>Esc</b> Back</span><span class="bb-key-ball"><i class="bb-blue"></i> Tap blue <b>Previous</b></span><span class="bb-key-ball"><i class="bb-red"></i> Tap red <b>Next</b></span><span class="bb-key-ball"><i class="bb-green"></i> Tap green <b>Choose</b></span><span class="bb-key-ball"><b>Shake or toss</b> to go back</span></footer>
+   <footer class="bb-key" aria-label="Menu controls"><span class="bb-key-demo"><b>← →</b> Choose</span><span class="bb-key-demo"><b>Enter</b> Select</span><span class="bb-key-demo"><b>Esc</b> Back</span><span class="bb-key-ball"><i class="bb-blue"></i> Tap blue <b>Previous</b></span><span class="bb-key-ball"><i class="bb-red"></i> Tap red <b>Next</b></span><span class="bb-key-ball"><i class="bb-green"></i> Tap green <b>Choose</b></span><span class="bb-key-ball"><b>Toss</b> to go back</span></footer>
  </section>
  <section class="bb-hud" id="bbHud" hidden>
    <header class="bb-game-head"><div class="bb-score"><small>SCORE</small><strong id="bbScore">0</strong><span>PTS</span></div><div class="bb-round"><span class="bb-player" id="bbPlayer" hidden></span><small id="bbAttempt">SHOT 1 / 5</small><div id="bbShotDots" aria-label="Shot results"></div><strong id="bbValue">2-point shot</strong></div><button class="bb-button bb-game-menu" id="bbMenu"><span>Ⅱ</span> Pause <small id="bbMenuHint">Esc</small></button></header>
@@ -40,7 +40,7 @@ root.innerHTML=`<div class="bb-stage" id="bbStage" data-state="lobby" data-input
     <div class="bb-confirm-stack"><button type="button" class="bb-play bb-primary bb-confirm" id="bbConfirm"><strong id="bbConfirmTitle">Lock aim</strong><span id="bbConfirmKey">Enter to confirm</span></button><button type="button" class="bb-button bb-reaim" id="bbReaim" hidden>Aim again</button></div>
    </footer>
  </section>
- <section id="bbOverlay" class="bb-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="bbOverlayTitle"><div class="bb-overlay-panel"><div class="bb-overlay-content" id="bbOverlayContent"></div><div class="bb-overlay-actions" id="bbOverlayActions"></div><div class="bb-key bb-overlay-key" id="bbOverlayKey"><span class="bb-key-demo"><b>← →</b> Move</span><span class="bb-key-demo"><b>Enter</b> Choose</span><span class="bb-key-demo"><b>Esc</b> Back</span><span class="bb-key-ball"><i class="bb-blue"></i> Blue <b>Previous</b></span><span class="bb-key-ball"><i class="bb-red"></i> Red <b>Next</b></span><span class="bb-key-ball"><i class="bb-green"></i> Green <b>Choose</b></span><span class="bb-key-ball"><b>Shake or toss</b> Back</span></div></div></section>
+ <section id="bbOverlay" class="bb-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="bbOverlayTitle"><div class="bb-overlay-panel"><div class="bb-overlay-content" id="bbOverlayContent"></div><div class="bb-overlay-actions" id="bbOverlayActions"></div><div class="bb-key bb-overlay-key" id="bbOverlayKey"><span class="bb-key-demo"><b>← →</b> Move</span><span class="bb-key-demo"><b>Enter</b> Choose</span><span class="bb-key-demo"><b>Esc</b> Back</span><span class="bb-key-ball"><i class="bb-blue"></i> Blue <b>Previous</b></span><span class="bb-key-ball"><i class="bb-red"></i> Red <b>Next</b></span><span class="bb-key-ball"><i class="bb-green"></i> Green <b>Choose</b></span><span class="bb-key-ball"><b>Toss</b> Back</span></div></div></section>
  </div>`;
 let visible=false,ready=false,state='lobby',physical=false,scene=null,controls=null,round=null,aim=0,power=0,shot=null,shotAxis=null,flightTime=0,resultTime=0,elapsed=0,committed=false,inputReady=false,pausedFrom='lobby',series={players:1,player:0,results:[]},focus=0,raf=0,lastFrame=0,returnRound=false,resumeState='aim',audio=null;
 const stage=$('bbStage'),lobby=$('basketballLobby'),hud=$('bbHud'),overlay=$('bbOverlay');
@@ -362,6 +362,7 @@ directMenu?.register('basketball',()=>{
 function action(a,source='ball'){
  if(!visible)return;
  if(menuStates.includes(state)){
+  if(a==='menu'&&source==='ball')return;
   if((a==='menu'||a==='back')&&directMenu?.cancel('basketball'))return;
   if(directMenu?.dispatch('basketball',a,source))return;
   if(a==='left'||a==='right'){directMenu?.cancelSelection?.('basketball');window.BallZConsoleTone?.(a);setFocus(focus+(a==='right'?1:-1),true);}

@@ -34,10 +34,14 @@ act('right');assert.equal(cues.at(-1),'edge');assert.equal(focused,games[4]);ass
 act('select');assert.equal(launched,1);
 act('back');assert(master.muted);assert.equal(hint,'Audio muted');act('back');assert(!master.muted);assert.equal(hint,'Audio on');
 act('menu');assert.equal(opened,1);assert(panel.open);
-act('back');assert.equal(back,1);assert(!panel.open);assert(!master.muted,'toss inside console menu is Back, not mute');
-act('menu');act('menu');assert(!panel.open);assert.equal(opened,2);
-panel.open=true;panel.dataset.panel='library';act('back');assert.equal(back,2);assert(!master.muted,'toss inside More Games is Back');
-onHome=false;act('back');assert.equal(lobbyBack,1);assert(!master.muted,'game lobby toss still returns to arcade');
+act('back');assert.equal(back,0);assert(panel.open);assert(!master.muted,'root console toss is ignored, not Close or Mute');
+act('menu');assert(!panel.open);assert.equal(opened,1);
+for(const name of ['library','resume','settings','controller','multiplayer','my-ball']){
+ panel.open=true;panel.dataset.panel=name;const before=back;
+ act('menu');assert(panel.open,name+' ignores shake');assert.equal(back,before);
+ act('back');assert.equal(back,before+1,name+' uses toss to go back');assert(!panel.open);
+}
+onHome=false;act('menu');assert.equal(lobbyBack,0,'game lobby ignores shake');act('back');assert.equal(lobbyBack,1);assert(!master.muted,'game lobby toss still returns to arcade');
 const backPanel=shell.slice(shell.indexOf('  function backPanel(){'),shell.indexOf('  consoleMenu?.addEventListener'));
 const child={open:true,dataset:{panel:'settings'},close(){this.open=false}},pages=[];
 const ctx=vm.createContext({panel:child,tone(){},openPanel:name=>{pages.push(name);child.dataset.panel=name},launcher:{querySelector:()=>({click:()=>pages.push('controller')})}});
@@ -46,7 +50,7 @@ for(const name of ['controller','multiplayer']){child.open=true;child.dataset.pa
 child.dataset.panel='my-ball';ctx.backPanel();assert.equal(pages.at(-1),'controller');
 for(const file of ['index','putt-club']){const html=fs.readFileSync('dist/'+file+'.html','utf8');assert.match(html,/id="bzConsoleMenu"/);assert.match(html,/<nav class="bz-dock"[^>]*hidden/);assert(!html.includes('id="bzNextSong"'));assert(html.includes('<b>Mute</b><small>Toss</small>'));}
 assert(!shell.includes("menuButton('Next song'"));
-console.log('Home: five game choices with real end stops; one shake opens console menu; one home toss toggles master audio; panel/lobby toss navigates back; nested Back and removed skip verified.');
+console.log('Home: five game choices with real end stops; one shake opens console menu; one home toss toggles master audio; panel/lobby single displayed gesture navigates back; nested Back and removed skip verified.');
 
 
 const syncHero=shell.slice(shell.indexOf('  function syncHeroConnection(){'),shell.indexOf("  document.addEventListener('ballz:connection-ui'"));
@@ -73,3 +77,5 @@ assert(!quickSetup.hidden,'Bowling keeps its saved round setup action');assert.e
 heroState={...heroState,ready:false,phase:'disconnected'};
 heroCtx.current.id='golf';heroCtx.syncHeroConnection();assert(!quickSetup.hidden);assert.equal(quickSetup.textContent,'Choose course');
 heroCtx.current.id='price';heroCtx.syncHeroConnection();assert(!quickSetup.hidden);assert.equal(quickSetup.textContent,'Game setup');
+
+const quick=fs.readFileSync('dist/console-controls/quick-key.js','utf8');assert(quick.includes("panel.dataset.panel==='console'?'Shake · Close':'Toss · Back'"));
