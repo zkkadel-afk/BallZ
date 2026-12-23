@@ -18,9 +18,9 @@ function knownAlignedBall(id){
 function rememberAlignedBall(id){
  if(!id)return;alignedBalls.add(id);try{localStorage.setItem('ballz-aligned-v1:'+id,'1')}catch{}
 }
-function configureAlignment(id,warm){
+function configureAlignment(id,warm,readyRecovery=false){
  const returning=!!warm||knownAlignedBall(id)||!!id&&id===alignmentDeviceId&&alignmentReadMs===0;
- alignmentDeviceId=id;alignmentReadMs=returning?0:2500;alignmentSamples=returning?400:800;
+ alignmentDeviceId=id;alignmentReadMs=returning?0:2500;alignmentSamples=readyRecovery&&returning?400:2800; // 3.5s of fresh samples at 800Hz on startup
 }
 function resetAlignmentRead(){alignmentReadGate?.reset(alignmentReadMs);}
 
@@ -260,7 +260,7 @@ function abandonLink(){
 function recoverLink(reason){
  if(!wanted||manualPause||!device)return;
  const d=device,wasLive=phase==='ready'||liveSampleCount>=200;
- if(wasLive)startConnectionTrace('link-lost');
+ if(wasLive){const alignedRecovery=phase==='ready'||!!connectionTrace?.alignedRecovery;startConnectionTrace('link-lost');connectionTrace.alignedRecovery=alignedRecovery;}
  connectionMark('transportInterrupted');lastRecoveryReason=reason;streamRecoveries++;
  log('Automatic Bluetooth recovery: '+reason);
  // Invalidate native operations and notification callbacks before asking
@@ -454,8 +454,8 @@ async function openDevice(d){
  connectionTrace.attempts.push({warm,stages:{}});connectionMark('gattStart');
  const run=++epoch;busy=true;cancelStreamRecovery();startupAcknowledged=0;clearTimeout(retryTimer);retryTimer=null;resetConnection();
  // Never reuse orientation or gyro bias across connections. The warm path
- // still observes half a second of fresh, continuous stationary samples.
- configureAlignment(d.id,warm);if(typeof studioUseDevice==="function")studioUseDevice(d.id);activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(d.id):null;setPhase(autoConnecting?'reconnecting':'connecting',connectionTrace?.mode==='automatic-retry'?'Listening for your saved ball nearby · reconnecting automatically':autoConnecting?'Connecting to your saved ball…':'Opening Bluetooth connection…');
+ // still observes fresh, continuous stationary samples. Only a live recovery is quick.
+ configureAlignment(d.id,warm,!!connectionTrace.alignedRecovery);if(typeof studioUseDevice==="function")studioUseDevice(d.id);activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(d.id):null;setPhase(autoConnecting?'reconnecting':'connecting',connectionTrace?.mode==='automatic-retry'?'Listening for your saved ball nearby · reconnecting automatically':autoConnecting?'Connecting to your saved ball…':'Opening Bluetooth connection…');
  // Reuse the same deadline across retry attempts.
  if(timeout===null)timeout=setTimeout(connectionTimedOut,CONNECTION_DEADLINE_MS);
  let settle;const cancelled=new Promise(resolve=>{settle=resolve;settlePending=resolve;});

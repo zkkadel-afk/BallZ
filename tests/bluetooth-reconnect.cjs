@@ -327,7 +327,7 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   const recover=[...t.timers.entries()].find(([,x])=>x.ms===2200);
   assert.ok(recover,'one recovery scheduled');
   assert.deepEqual(gaps,Array(7).fill(40),'warm reconnect starts with seven short, acknowledged command gaps');
-  assert.equal(t.run('alignmentSamples'),400);
+  assert.equal(t.run('alignmentSamples'),2800);
   assert.equal(t.run('connectionTiming().attempts[0].warm'),true);
   assert.ok(t.run('connectionTiming().stages.startupAck>=connectionTiming().stages.gattConnected'));
   assert.equal(t.run('connectionDiagnostics().acknowledgedStartupCommands'),8);
@@ -391,10 +391,10 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   const [cmd,stream,extra]=t.run('[C,D,E]');
   const channels=[cmd,stream,extra].map(uuid=>({uuid,removeEventListener(){},addEventListener(){},startNotifications(){subscriptions.push(uuid);return delay(45)},writeValueWithResponse(bytes){writes.push([uuid,Buffer.from(bytes).toString('hex')]);if(writes.length===8)timer(()=>{
    t.run('packet(header)');
-   for(let n=1;n<=20;n++)timer(()=>t.run('for(let i=0;i<20;i++)sample([.02,0,0],[0,0,9.81])'),n*25);
+   for(let n=1;n<=140;n++)timer(()=>t.run('for(let i=0;i<20;i++)sample([.02,0,0],[0,0,9.81])'),n*25);
    // After initial alignment, model a continuing notification heartbeat
    // throughout the long arcade load rather than a disconnected stream.
-   for(let n=1;n<=12;n++)timer(()=>t.run('sample([.02,0,0],[0,0,9.81])'),500+n*800);
+   for(let n=1;n<=12;n++)timer(()=>t.run('sample([.02,0,0],[0,0,9.81])'),3500+n*800);
   },100);return delay(20)}}));
   d.gatt.connect=async()=>{connections++;await delay(350);d.gatt.connected=true;return d.gatt};
   d.gatt.getPrimaryService=async()=>{serviceReads++;return delay(120,{getCharacteristics:async()=>{characteristicReads++;return delay(120,channels)}})};
@@ -406,9 +406,9 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   await advance(700);
   assert.equal(serviceReads,1);assert.equal(characteristicReads,1);assert.equal(writes.length,0);assert.equal(subscriptions.length,0);
   assert.equal(t.run('typeof onMotion'),'undefined');
-  const boot=t.run('startEarlyRestore()');await advance(2900);await boot;
-  assert.equal(t.run('phase'),'ready');assert.equal(t.run('calDone'),true);assert.equal(t.run('alignmentSamples'),400);assert.equal(t.nodes.get('connectionStatus').textContent,'Ball connected');assert.equal(t.nodes.get('connect').hidden,true);assert.equal(t.nodes.get('disconnect').hidden,false);
-  assert.ok(t.run('connectionTiming().navigationToReadyMs')<3000);assert.equal(t.run('connectionReport().navigation.firstReadyMs'),t.run('connectionTiming().navigationToReadyMs'));assert.equal(t.run('connectionReport().navigation.firstLinkMs'),350);
+  const boot=t.run('startEarlyRestore()');await advance(5900);await boot;
+  assert.equal(t.run('phase'),'ready');assert.equal(t.run('calDone'),true);assert.equal(t.run('alignmentSamples'),2800);assert.equal(t.nodes.get('connectionStatus').textContent,'Ball connected');assert.equal(t.nodes.get('connect').hidden,true);assert.equal(t.nodes.get('disconnect').hidden,false);
+  assert.ok(t.run('connectionTiming().navigationToReadyMs')<6000);assert.equal(t.run('connectionReport().navigation.firstReadyMs'),t.run('connectionTiming().navigationToReadyMs'));assert.equal(t.run('connectionReport().navigation.firstLinkMs'),350);
   assert.equal(t.run('connectionTiming().navigationToArcadeMs'),null);
   assert.equal(connections,1);assert.equal(lookups,1);assert.equal(serviceReads,1);assert.equal(characteristicReads,1);
   assert.deepEqual(subscriptions,[cmd,stream]);assert.deepEqual(writes,JSON.parse(JSON.stringify(t.run('steps'))));
@@ -417,7 +417,7 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   await advance(12000);t.run('markArcadeBoot()');await t.run('restoreDevice()');
   assert.equal(t.run('connectionTiming().navigationToArcadeMs'),12000);assert.equal(connections,1);assert.equal(lookups,1);
   assert.equal(t.run('phase'),'ready');
-  console.log('Fast remembered boot (modeled BLE): ready in '+t.run('connectionTiming().navigationToReadyMs')+' ms, before 12 s game load; one link, one discovery, unchanged startup and alignment.');
+  console.log('Fast remembered boot (modeled BLE): ready in '+t.run('connectionTiming().navigationToReadyMs')+' ms, before 12 s game load; one link, one discovery, unchanged radio startup and longer visible alignment.');
  }
  // Early restore never triggers a first-time pairing or background connect.
  {

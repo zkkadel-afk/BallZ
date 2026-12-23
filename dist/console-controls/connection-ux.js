@@ -44,7 +44,7 @@
  // is indeterminate; the alignment bar is driven by the actual sensor count.
  function momentFor(view,nativeDetail=''){
   if(!view.supported)return null;
-  if(view.ready)return {kind:'success',title:'Ball ready',detail:''};
+  if(view.ready)return {kind:'success',title:'Ready to play!',detail:''};
   if(view.phase==='calibrating')return {kind:'align'};
   if(/Listening for your saved ball/i.test(nativeDetail))return null;
   if(view.restoring&&view.remembered)return {kind:'search',title:'Finding your Ball2',detail:'',action:'Cancel'};
@@ -79,16 +79,18 @@
  // Presentation only: use the same horizontal-red-axis predicate as the
  // native align() routine, without changing its actual sample/pose gates.
  function alignmentCoachView({tiltOnly=false,sampleCount=0,lastSampleAt=0,now=0,acceleration=[],stationary=null,targetSamples=800,reading=false}={}){
-  const mode=tiltOnly?'tilt':'match',title=tiltOnly?'Hold still':'Let’s play!';
-  const view=(state,message,progress=null)=>({mode,title,state,message,progress});
+  const mode=tiltOnly?'tilt':'match',title=tiltOnly?'Hold still':'Match the ball!';
+  const view=(state,message,progress=null,seconds=null)=>({mode,title,state,message,progress,seconds});
   if(!sampleCount||!Number.isFinite(lastSampleAt)||now-lastSampleAt>1000)return view('waiting','Waiting for motion');
   const n=stationary?.n||0;
   const avg=n>0&&Array.isArray(stationary.a)?stationary.a.map(v=>v/n):acceleration;
   const magnitude=Array.isArray(avg)?Math.hypot(...avg):0;
   // Native alignment requires a horizontal red-blue axis, not observable yaw.
-  if(!tiltOnly&&magnitude>=8.4&&magnitude<=11.2&&Math.abs(avg[1]/magnitude)>.35)return view('pose','Tilt your ball');
-  if(reading||!n)return view('moving',tiltOnly?'':'Hold still');
-  return view('holding',tiltOnly?'':'Hold still',Math.min(99,Math.max(0,Math.floor(n*100/Math.max(1,targetSamples)))));
+  if(!tiltOnly&&magnitude>=8.4&&magnitude<=11.2&&Math.abs(avg[1]/magnitude)>.35)return view('pose','Turn the green stripe upright');
+  if(reading||!n)return view('moving','Hold the ball still');
+  const progress=Math.min(99,Math.max(0,Math.floor(n*100/Math.max(1,targetSamples))));
+  const confirming=!tiltOnly&&targetSamples>=2800&&n>=targetSamples-400;
+  return view(confirming?'confirming':'holding',confirming?'Perfect match!':'Hold still!',progress,Math.max(1,Math.ceil((targetSamples-n)/800)));
  }
  // Read-only preview: gravity establishes up; the horizontal heading is a
  // reference, not a claim about where the player is standing. Relative turns
@@ -136,9 +138,6 @@
   let state=alignmentPreviews.get(doc);
   if(!state){
    const ctx=canvas.getContext('2d');if(!ctx)return;
-   // Fixed grip illustration, distinct from the player's relative live view.
-   const ref=doc.getElementById('bzGripReference'),refCtx=ref?.getContext('2d');
-   if(refCtx){const image=refCtx.createImageData(ref.width,ref.height);ball.paint(image.data,ball.sphere(ref.width),[Math.sqrt(3)/2,0,-.5]);refCtx.putImageData(image,0,0);ref.hidden=false;}
    state={preview:createAlignmentPreview(),ctx,points:ball.sphere(canvas.width),pixels:ctx.createImageData(canvas.width,canvas.height),axis:null,paintAt:-Infinity};
    alignmentPreviews.set(doc,state);
   }
@@ -148,6 +147,7 @@
   if(input.now-state.paintAt>=32&&(!state.axis||axis.some((v,i)=>Math.abs(v-state.axis[i])>.0015))){
    ball.paint(state.pixels.data,state.points,axis);state.ctx.putImageData(state.pixels,0,0);state.axis=axis;state.paintAt=input.now;
   }
+  root.dataset.tiltDirection=axis[0]*axis[1]>=0?'clockwise':'counterclockwise';
   canvas.hidden=false;
  }
  function renderAlignmentCoach(doc,view){
@@ -157,6 +157,7 @@
   if(root.dataset.alignmentMode!==view.mode)root.dataset.alignmentMode=view.mode;
   const set=(node,copy)=>{if(node&&node.textContent!==copy)node.textContent=copy;};
   set(title,view.title);set(status,view.message);
+  const count=get('bzAlignmentCountdown');if(count){const holding=view.seconds!==null;count.hidden=!holding;set(count,holding?String(view.seconds):'');}
   const progress=view.progress===null?'':String(view.progress);
   if(status.dataset.progress!==progress){status.dataset.progress=progress;root.style?.setProperty('--bz-grip-progress', (progress||'0')+'%');}
   if(view.progress===null){if(!bar.hidden)bar.hidden=true;}

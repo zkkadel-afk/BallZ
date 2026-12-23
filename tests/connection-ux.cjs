@@ -111,9 +111,15 @@ assert.equal(ux.momentFor(state({supported:false})),null);
 {
  const base={sampleCount:500,lastSampleAt:1000,now:1100,targetSamples:400};
  const wrong=ux.alignmentCoachView({...base,acceleration:[0,9.81,0],stationary:{n:399,a:[0,399*9.81,0]}});
- assert.equal(wrong.state,'pose');assert.equal(wrong.progress,null);assert.match(wrong.message,/tilt your ball/i);
+ assert.equal(wrong.state,'pose');assert.equal(wrong.progress,null);assert.match(wrong.message,/green stripe upright/i);
  const right=ux.alignmentCoachView({...base,acceleration:[0,0,9.81],stationary:{n:300,a:[0,0,300*9.81]}});
- assert.equal(right.state,'holding');assert.equal(right.progress,75);assert.match(right.title,/let.s play/i);
+ assert.equal(right.state,'holding');assert.equal(right.progress,75);assert.match(right.title,/match the ball/i);
+ const startup={...base,targetSamples:2800,acceleration:[0,0,9.81]};
+ const atTwo=ux.alignmentCoachView({...startup,stationary:{n:1600,a:[0,0,1600*9.81]}});
+ assert.equal(atTwo.state,'holding');assert.equal(atTwo.progress,57);assert.equal(atTwo.seconds,2);
+ const nearly=ux.alignmentCoachView({...startup,stationary:{n:2400,a:[0,0,2400*9.81]}});
+ assert.equal(nearly.state,'confirming');assert.equal(nearly.progress,85);assert.equal(nearly.message,'Perfect match!');
+ assert.equal(ux.alignmentCoachView({...startup,stationary:null}).progress,null,'motion resets the visual ring');
  const tilt=ux.alignmentCoachView({...base,tiltOnly:true,stationary:{n:300,a:[0,300*9.81,0]}});
  assert.equal(tilt.mode,'tilt');assert.equal(tilt.progress,75);
  assert.equal(ux.alignmentCoachView({...base,acceleration:[0,0,9.81]}).state,'moving');
@@ -122,7 +128,7 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  // full-looking bar; it reveals the same bar when fresh samples qualify.
  const nodes=Object.fromEntries(['calibration','bzAlignmentTitle','bzAlignmentInstruction','calProgress','bzAlignmentProgress','tiltOnly'].map(id=>[id,{dataset:{},textContent:'',hidden:false,value:0}]));
  const doc={getElementById:id=>nodes[id]};
- ux.renderAlignmentCoach(doc,wrong);assert(nodes.bzAlignmentProgress.hidden);assert.equal(nodes.calProgress.textContent,'Tilt your ball');
+ ux.renderAlignmentCoach(doc,wrong);assert(nodes.bzAlignmentProgress.hidden);assert.equal(nodes.calProgress.textContent,'Turn the green stripe upright');
  ux.renderAlignmentCoach(doc,right);assert(nodes.tiltOnly.hidden);assert(!nodes.bzAlignmentProgress.hidden);assert.equal(nodes.bzAlignmentProgress.value,75);
  ux.renderAlignmentCoach(doc,tilt);assert(nodes.tiltOnly.hidden);assert.equal(nodes.bzAlignmentTitle.textContent,'Hold still');
 }
@@ -142,7 +148,7 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  assert(near(vertical[1],1),'initial measured gravity is honored, including vertical red-blue axis');
  // Actual canvas painting and live marker do not depend on a ready phase.
  let painted=0,passed=[];const ctx={createImageData:()=>({data:new Uint8ClampedArray(16)}),putImageData:()=>painted++};
- const root={hidden:false},canvas={hidden:true,width:4,height:4,getContext:()=>ctx},live={hidden:true},nodes={calibration:root,bzAlignmentBall:canvas,bzAlignmentLive:live};
+ const root={hidden:false,dataset:{}},canvas={hidden:true,width:4,height:4,getContext:()=>ctx},live={hidden:true},nodes={calibration:root,bzAlignmentBall:canvas,bzAlignmentLive:live};
  const doc={getElementById:id=>nodes[id],hidden:false},ball={sphere:()=>[],paint:(pixels,points,axis)=>passed.push(axis)};
  ux.renderAlignmentPreview(doc,base,ball);assert.equal(painted,1);assert(!canvas.hidden&&!live.hidden);
  ux.renderAlignmentPreview(doc,{...base,quaternion:[Math.SQRT1_2,Math.SQRT1_2,0,0],now:1100,lastSampleAt:1100,sampleCount:100},ball);assert.equal(painted,2);assert.notDeepEqual(passed[0],passed[1]);
