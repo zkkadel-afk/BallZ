@@ -1,0 +1,33 @@
+name: Arcade Basketball visual preview
+on:
+  pull_request:
+    paths:
+      - 'dist/court-games/arcade-scene.js'
+      - 'dist/court-games/shootout-hall.webp'
+      - 'dist/console-controls/arcade-shootout.css'
+      - 'tests/arcade-visual-preview.cjs'
+      - '.github/workflows/arcade-visual-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Render real BallZ gameplay before deployment
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/ballz-http.log 2>&1 &
+          google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/ballz-chrome" about:blank >/tmp/ballz-chrome.log 2>&1 &
+          node tests/arcade-visual-preview.cjs /tmp/ballz-arcade-preview
+      - name: Save visual inspection screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ballz-arcade-preview
+          path: /tmp/ballz-arcade-preview/*.jpg
+          retention-days: 7

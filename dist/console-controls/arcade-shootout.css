@@ -1,0 +1,134 @@
+/* Arcade Shootout — full-bleed photographic stage, quiet in-world HUD.
+   Explicitly scope every rule to Arcade; the Full Court is untouched. */
+#court-games[data-mode=arcade][data-state=setup] .cg-shell{
+ background:linear-gradient(90deg,#090c11f5 0%,#0b1019ad 42%,#0a0a0a18 100%),url(../court-games/shootout-hall.webp) center/cover;
+}
+#court-games[data-mode=arcade][data-state=setup] .cg-main-panel{background:linear-gradient(145deg,#101923ed,#081019ef);border:1px solid #ffffff28;border-radius:18px;box-shadow:0 20px 70px #0008}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) .cg-shell{
+ padding:0!important;gap:0;background:#080a0d;isolation:isolate;--shootout-inset:clamp(12px,1.65vw,30px)
+}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgPlay{
+ position:absolute;inset:0;display:block;overflow:hidden;border:0;border-radius:0;box-shadow:none;background:#080a0d;z-index:0
+}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgCanvas{
+ position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;z-index:0
+}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgPlay::after{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#030509a3 0%,#03050935 11%,transparent 23%,transparent 86%,#03050944 100%)
+}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) .cg-top{
+ position:absolute;left:var(--shootout-inset);right:var(--shootout-inset);top:var(--shootout-inset);
+ display:flex;justify-content:flex-start;align-items:center;gap:12px;z-index:3;pointer-events:none
+}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgBrand{
+ font-size:clamp(16px,1.4vw,24px);font-weight:850;letter-spacing:-.04em;text-shadow:0 2px 8px #000;white-space:nowrap;color:#f1eee8;
+}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgLive{
+ margin-left:auto;font-size:clamp(11px,.95vw,15px);font-weight:700;color:#d8f2d1;text-shadow:0 2px 8px #000
+}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgPause{
+ pointer-events:auto;margin-left:auto;min-height:44px;padding:10px 18px;border-radius:10px;border-color:#ffffff36;
+ background:#101821e8;box-shadow:0 3px 12px #0006;color:#f5f0e8;font-size:clamp(14px,1.25vw,19px);white-space:nowrap
+}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgLive:not([hidden])+#cgPause{margin-left:0}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgScore{
+ position:absolute;inset:var(--shootout-inset) auto auto 50%;transform:translateX(-50%);z-index:3;
+ display:grid;grid-template-columns:minmax(104px,1fr) minmax(94px,1.15fr) minmax(104px,1fr);align-items:center;gap:0;
+ width:min(38vw,570px);min-height:clamp(58px,7.3dvh,82px);padding:4px 11px;
+ border:1px solid #faf0df44;border-radius:13px;border-bottom:2px solid #e6b36c;
+ background:linear-gradient(155deg,#191b20f2,#0a0e14f4);box-shadow:0 8px 30px #0006;
+ backdrop-filter:blur(13px);font-variant-numeric:tabular-nums;
+}
+#court-games[data-mode=arcade] #cgScore>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.1;font-size:clamp(12px,1.15vw,18px);font-weight:740;color:#e0d9cc}
+#court-games[data-mode=arcade] #cgScore>span:first-child{border-right:1px solid #ffffff24}
+#court-games[data-mode=arcade] #cgScore>span:last-child{border-left:1px solid #ffffff24;font-size:clamp(14px,1.4vw,21px)}
+#court-games[data-mode=arcade] #cgPoints{font-size:clamp(29px,3vw,49px);line-height:.98;font-weight:950;letter-spacing:-.045em;color:#fff9ed;display:block}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgRound{
+ min-width:0;font-size:clamp(34px,3.8vw,61px);line-height:1;font-weight:950;letter-spacing:-.04em;color:#ffd795;text-shadow:none
+}
+#court-games[data-mode=arcade][data-arcade-urgent=true][data-state=play] #cgRound{color:#ff876b;text-shadow:0 0 20px #fb68384d}
+/* Peripheral action cue: the canvas nested within the coach is never
+   positioned against the full playfield, unlike the old accidental overlay. */
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgCoach,
+#court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching]{
+ position:absolute;z-index:2;left:var(--shootout-inset);top:clamp(86px,13dvh,155px);right:auto;bottom:auto;
+ width:clamp(192px,19vw,300px);min-width:0;max-width:calc(100% - 2 * var(--shootout-inset));height:auto;
+ display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;justify-items:start;gap:8px 10px;
+ padding:clamp(11px,1.15vw,18px);border:1px solid #ffffff29;border-left:3px solid #e4bc86;border-radius:13px;
+ background:linear-gradient(135deg,#101821ee,#080e15ed);backdrop-filter:blur(14px);box-shadow:0 6px 24px #0005;pointer-events:none
+}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgPrompt{
+ grid-column:1/-1;grid-row:1;width:100%;min-width:0;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left
+}
+#court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] #cgPrompt{grid-column:1/-1;grid-row:1}
+#court-games[data-mode=arcade][data-state=play] #cgPrompt h2{
+ font-size:clamp(21px,2vw,34px);line-height:1.04;letter-spacing:-.045em;font-weight:900;color:#fcf7ee;margin:0
+}
+#court-games[data-mode=arcade][data-state=play] #cgPrompt[data-success=true] h2{color:#c9f68e;text-shadow:none}
+#court-games[data-mode=arcade][data-state=play] #cgPrompt p{
+ font-size:clamp(13px,1.06vw,18px);line-height:1.3;font-weight:640;color:#e0e4e7;margin:6px 0 0
+}
+#court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] .bz-live-motion{
+ position:static!important;inset:auto!important;width:94px;height:59px;max-width:100%;max-height:59px;grid-column:1;grid-row:2/4;object-fit:contain;
+ justify-self:start;align-self:center;order:0;pointer-events:none
+}
+#court-games[data-mode=arcade][data-state=play] #cgProgress{
+ grid-column:1;grid-row:2;position:static;margin:0;padding:0;width:auto;max-width:none;justify-content:flex-start;align-items:center;gap:5px
+}
+#court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] #cgProgress{grid-column:2;grid-row:2;justify-self:start}
+#court-games[data-mode=arcade][data-state=play] #cgProgress i{
+ width:32px;height:32px;border:1px solid #ffffff55;border-radius:50%;font-size:16px;font-weight:850;
+ background:conic-gradient(#c2ef78 var(--fill,0%),#25313d 0);color:#f4f6ef
+}
+#court-games[data-mode=arcade][data-state=play] #cgProgress i.on{background:#c2ef78;color:#172311}
+#court-games[data-mode=arcade][data-state=play] #cgSpinRead{
+ grid-column:2;grid-row:2;justify-self:start;min-width:0;white-space:nowrap;color:#e4edda;font-size:clamp(13px,1.07vw,18px);font-weight:800;text-align:left
+}
+#court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] #cgSpinRead{grid-column:2;grid-row:3;justify-self:start}
+#court-games[data-mode=arcade][data-state=play]>.cg-shell>#cgKey{
+ position:absolute;z-index:3;left:var(--shootout-inset);right:auto;bottom:var(--shootout-inset);top:auto;
+ max-width:calc(100% - var(--shootout-inset)*2);display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px 16px;
+ border:1px solid #ffffff22;border-radius:8px;background:#090e15dd;color:#e9ecee;
+ padding:8px 12px;font-weight:660;font-size:clamp(12px,1vw,16px);backdrop-filter:blur(8px);pointer-events:none
+}
+#court-games[data-mode=arcade][data-state=play] #cgDemo{
+ position:absolute;z-index:3;bottom:var(--shootout-inset);right:var(--shootout-inset);left:auto;top:auto;margin:0;background:none;padding:0
+}
+#court-games[data-mode=arcade][data-state=play] #cgDemo button{
+ color:#13200b;background:#c2ef78;border:1px solid #e8ffc4;min-width:112px;box-shadow:0 5px 25px #0009;font-size:18px
+}
+#court-games[data-mode=arcade] .cg-overlay{background:#05080bbb;backdrop-filter:blur(8px)}
+#court-games[data-mode=arcade] .cg-overlay>div{background:linear-gradient(145deg,#18202a,#0a0e15);border:1px solid #e9c58c55;border-top:3px solid #e3ba80;box-shadow:0 15px 65px #000a;color:#fff8e9}
+@media(max-width:850px) and (orientation:portrait){
+ #court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) .cg-top{top:10px;left:12px;right:12px}
+ #court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgPause{min-height:34px;padding:6px 11px}
+ #court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgLive{display:none}
+ #court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgScore{top:52px;width:calc(100% - 24px);grid-template-columns:1fr 1.1fr 1fr;min-height:48px;padding:4px 9px}
+ #court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgCoach,
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching]{
+  left:12px;top:112px;width:calc(100% - 24px);grid-template-columns:minmax(0,1fr) 75px;grid-template-rows:auto auto;gap:3px 9px;padding:9px 12px
+ }
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] #cgPrompt{grid-column:1;grid-row:1}
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] .bz-live-motion{grid-column:2;grid-row:1;width:75px;height:47px;max-height:47px}
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] #cgProgress{grid-column:2;grid-row:2;justify-self:end}
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] #cgSpinRead{grid-column:1;grid-row:2}
+ #court-games[data-mode=arcade][data-state=play] #cgProgress i{width:23px;height:23px;font-size:12px}
+ #court-games[data-mode=arcade][data-state=play] #cgPrompt h2{font-size:21px}
+ #court-games[data-mode=arcade][data-state=play] #cgPrompt p{font-size:13px;margin-top:3px}
+ #court-games[data-mode=arcade][data-state=play]>.cg-shell>#cgKey{left:8px;bottom:8px;max-width:calc(100% - 16px);padding:5px 8px;font-size:11px;gap:3px 8px}
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=demo]>.cg-shell>#cgKey{max-width:calc(100% - 116px)}
+ #court-games[data-mode=arcade][data-state=play] #cgDemo{bottom:8px;right:8px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) .cg-shell{--shootout-inset:8px}
+ #court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgScore{min-height:44px;width:42vw;grid-template-columns:1fr 1fr 1fr;padding:2px 6px}
+ #court-games[data-mode=arcade] #cgPoints{font-size:25px}
+ #court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgRound{font-size:30px}
+ #court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) #cgCoach,
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching]{top:65px;width:190px;padding:8px;gap:4px 7px}
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] #cgCoach[data-bz-coaching] .bz-live-motion{width:70px;height:44px;max-height:44px}
+ #court-games[data-mode=arcade][data-state=play] #cgPrompt h2{font-size:20px}
+ #court-games[data-mode=arcade][data-state=play] #cgPrompt p{font-size:12px;margin-top:3px}
+ #court-games[data-mode=arcade][data-state=play] #cgProgress i{width:24px;height:24px;font-size:12px}
+ #court-games[data-mode=arcade][data-state=play] #cgSpinRead{font-size:12px}
+}
