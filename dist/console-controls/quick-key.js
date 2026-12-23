@@ -29,9 +29,9 @@
   if(document.hidden)return;
   const direct=!!document.body.dataset.bzDirectMenu;
   const panel=el('bzPanel'),live=document.body.dataset.bzBallPower==='live';
-  if(panel?.open)guide(panel.querySelector('#bzPanelBody'),'Shake to close · Toss & catch to go back',['console','settings'].includes(panel.dataset.panel),!direct,live,'Click a choice · Back to return');
+  if(panel?.open)guide(panel.querySelector('#bzPanelBody'),'Shake to close · Toss to go back',['console','settings'].includes(panel.dataset.panel),!direct,live,'Click a choice · Back to return');
   const lobby=el('triviaLobby');
-  guide(lobby,'Shake or toss + catch to go back',false,!direct&&visible(lobby),live);
+  guide(lobby,'Shake or toss to go back',false,!direct&&visible(lobby),live);
   // Result choices carry their own color labels in ball mode. With a mouse,
   // keep the escape route visible rather than inventing a gesture.
   for(const [id,copy] of [['golfFinish','Game setup · Back to course selection'],['priceFinish','Game setup · Back to game selection'],['triviaFinish','Back to arcade · Return to games']]){

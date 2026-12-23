@@ -11,7 +11,7 @@ const TESTS=[
  {id:'shake',title:'Shake',duration:8,instruction:'Shake the ball back and forth three separate times, with pauses.'},
  {id:'spin',title:'Clean spin',duration:10,instruction:'Hold the ball securely. Rotate it around one axis for three full turns.'},
  {id:'tumble',title:'Tumble',duration:8,instruction:'Hold the ball securely and rotate it in changing directions.'},
- {id:'toss',title:'Toss and catch',duration:12,instruction:'Make three very small upward tosses and catch the ball gently. Stay clear of people and objects.'},
+ {id:'toss',title:'Toss',duration:12,instruction:'Make three very small, gentle upward tosses. Stay clear of people and objects.'},
  {id:'roll',title:'Roll',duration:10,instruction:'Roll the ball gently along its green groove on a clear, flat surface. Let it stop.'},
 ];
 const hz=800, sec=n=>n/hz, fmt=(v,d=2)=>Number(v).toFixed(d);
@@ -81,7 +81,7 @@ function testShowResults(r){
  case 'roll':row('Groove-aligned angular travel',fmt(s.grooveRollTurns)+' turns');row('Estimated distance',fmt(s.grooveRollTurns)+' ball circumferences*');break;
  }
  row('Sensor coverage',fmt(s.samples/(r.duration*hz)*100,0)+'% of planned samples');
- if(r.testId==='toss'||r.testId==='roll')row('* Estimate',r.testId==='toss'?'Equal launch/catch height only':'Assumes rolling without slipping');
+ if(r.testId==='toss'||r.testId==='roll')row('* Estimate',r.testId==='toss'?'Equal release/return height only':'Assumes rolling without slipping');
  $('testResultRows').replaceChildren();
  for(const [k,v] of rows){const e=document.createElement('div');e.className='test-result-row';const a=document.createElement('span'),b=document.createElement('strong');a.textContent=k;b.textContent=v;e.append(a,b);$('testResultRows').append(e);}
  $('testNote').value=r.note||'';

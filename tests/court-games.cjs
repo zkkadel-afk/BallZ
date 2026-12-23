@@ -11,7 +11,7 @@ assert.equal(push(held,{g:[0,0,-12],spd:12},35),'make');assert.equal(held.progre
 assert.equal(push(held,spin,100),undefined,'single scoring event');
 const flight=new M.Turns(true);push(flight,{},25);push(flight,spin,200);assert.equal(flight.progress,0,'in-hand spin does not contribute to air challenge');
 assert.equal(push(flight,{mag:.1,...spin},15),'retry','no launch evidence fails closed and returns to settle');
-flight.reset();push(flight,{},25);push(flight,{mag:1.7,vertical:1.6},4);push(flight,{mag:.1,g:[50,0,0],spd:50},39);assert.equal(flight.progress,3);assert.equal(push(flight,{mag:1.8,vertical:1.8},3),undefined,'flight not enough without steady grip');assert.equal(push(flight,{},25),'make');
+flight.reset();push(flight,{},25);push(flight,{mag:1.7,vertical:1.6},4);push(flight,{mag:.1,g:[50,0,0],spd:50},39);assert.equal(flight.progress,3);assert.equal(push(flight,{},3),undefined,'flight still provisional on a soft return');assert.equal(push(flight,{},25),'make');
 flight.reset();push(flight,{},25);push(flight,{mag:1.7,vertical:1.6},4);push(flight,{mag:.1,g:[50,0,0],spd:50},38);assert.equal(push(flight,{mag:8},1),'retry','hard landing cannot score');
 flight.reset();push(flight,{},25);push(flight,{mag:1.7,vertical:1.6},4);assert.equal(push(flight,{mag:.1,g:[50,0,0],spd:50},66),'retry','long flight does not score');
 const dribble=new M.Dribble();push(dribble,{},20);assert.equal(push(dribble,{mag:3,vertical:3},2),undefined,'bare impact does not dribble');push(dribble,{},25);push(dribble,{mag:.65,vertical:.65},7);push(dribble,{mag:1.4,vertical:1.4},5);assert.equal(push(dribble,{},10),true,'directed down-up motion qualifies');assert.equal(push(dribble,{},120),undefined,'no repeat while still');

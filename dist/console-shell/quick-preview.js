@@ -129,7 +129,7 @@
      round.tick(Math.max(0,seconds-last));last=seconds;
      if(seconds>=shotAt){round.shoot(1,0);shotAt=seconds+1.2}
      scene.draw({round,gate:{phase:'ready'},axis:[1,0,0]});
-     cue.textContent=round.last&&round.resultAge<.35?'Swish! Keep shooting.':'Toss + spin · Catch gently';
+     cue.textContent=round.last&&round.resultAge<.35?'Swish! Keep shooting.':'Toss + spin';
      stage.dataset.outcome=round.last&&round.resultAge<.35?'success':'';
    };
  }

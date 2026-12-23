@@ -10,7 +10,7 @@ const up=q=>{const n=Math.hypot(...q),[w,x,y,z]=q.map(v=>v/n);return [2*(x*y+w*z
 function sample(a,g,dt,q){if(!valid(a,3)||!valid(g,3)||!valid(q,4)||Math.abs(Math.hypot(...q)-1)>.06||!Number.isFinite(dt)||dt<=0||dt>.05)return null;const u=up(q),n=Math.hypot(u[0],u[2]),forward=n>.45?(a[0]*-u[2]+a[2]*u[0])/(G*n):0;return {a,g,dt,forward,mag:Math.hypot(...a)/G,spd:Math.hypot(...g),vertical:dot(a,u)/G,side:(a[1]/G-dot(a,u)/G*u[1])/Math.max(.45,Math.sqrt(Math.max(0,1-u[1]*u[1]))),tilt:-Math.asin(clamp(u[1],-1,1))}}
 class Turns{
  constructor(air=false){this.air=air;this.reset()}
- reset(){this.phase='settle';this.quiet=0;this.radians=0;this.axis=null;this.clock=0;this.lift=0;this.liftAt=-Infinity;this.flightTime=0;this.catch=false;this.landingTime=0;this.done=false;return this}
+ reset(){this.phase='settle';this.quiet=0;this.radians=0;this.axis=null;this.clock=0;this.lift=0;this.liftAt=-Infinity;this.flightTime=0;this.landingTime=0;this.done=false;return this}
  get progress(){return clamp(this.radians/TAU,0,3)}
  spin(s){if(!Number.isFinite(s.spd)||s.spd<0)return;this.radians+=s.spd*s.dt}
  push(s){if(this.done||!s)return null;this.clock+=s.dt;const quiet=s.mag>.85&&s.mag<1.15&&s.spd<.85;
@@ -27,15 +27,14 @@ class Turns{
   }
   if(this.phase==='flight'){
    if(s.mag<.35){this.flightTime+=s.dt;if(this.flightTime>.65){this.reset();return 'retry'}this.spin(s);return null}
-   if(this.flightTime<.10){this.reset();return 'retry'}this.phase='catch';this.catch=false;this.landingTime=0;this.quiet=0;
+   if(this.flightTime<.10){this.reset();return 'retry'}this.phase='catch';this.landingTime=0;this.quiet=0;
   }
   if(this.phase==='catch'){
    this.landingTime+=s.dt;
    // Any second flight or very sharp landing is too ambiguous to score.
    if(s.mag<.35||s.mag>5||this.landingTime>1.4){this.reset();return 'retry'}
-   if(s.mag>=1.3)this.catch=true;
    this.quiet=quiet?this.quiet+s.dt:0;
-   if(this.catch&&this.quiet>=.24){const make=this.progress>=3-1e-7;if(make){this.done=true;return 'make'}this.reset();return 'retry'}
+   if(this.quiet>=.24){const make=this.progress>=3-1e-7;if(make){this.done=true;return 'make'}this.reset();return 'retry'}
   }
   return null
  }
@@ -134,7 +133,7 @@ function airborneMagnitude(s){
 }
 class SpinShot{
  constructor({minTurns=.12}={}){this.minTurns=minTurns;this.reset()}
- reset(armed=false){this.phase=armed?'ready':'settle';this.clock=0;this.quiet=0;this.lastStill=armed?0:-Infinity;this.lift=0;this.impulse=0;this.liftAt=-Infinity;this.flight=0;this.spin=0;this.catchAge=0;this.caught=false;this.edgeTime=0;this.edgeSpin=0;this.edgeImpact=false;this.lastAttempt=null;return this}
+ reset(armed=false){this.phase=armed?'ready':'settle';this.clock=0;this.quiet=0;this.lastStill=armed?0:-Infinity;this.lift=0;this.impulse=0;this.liftAt=-Infinity;this.flight=0;this.spin=0;this.edgeTime=0;this.edgeSpin=0;this.lastAttempt=null;return this}
  get turns(){return Math.max(0,this.spin/TAU)}
  reject(reason){const attempt={turns:this.turns,reason};this.reset();this.lastAttempt=attempt;return 'retry'}
  push(s){
@@ -153,7 +152,7 @@ class SpinShot{
    }else{this.lift=0;this.impulse=0}
    if(air<.42){
     if(this.clock-this.liftAt>.30)return this.reject('launch');
-    this.phase='flight';this.flight=0;this.spin=0;this.edgeTime=0;this.edgeSpin=0;this.edgeImpact=false;this.lastAttempt=null
+    this.phase='flight';this.flight=0;this.spin=0;this.edgeTime=0;this.edgeSpin=0;this.lastAttempt=null
    }else return null;
   }
   if(this.phase==='flight'){
@@ -161,29 +160,25 @@ class SpinShot{
     // Tolerate a brief sensor/axis discontinuity, then add its measured
     // rotation exactly once. Any axis or direction contributes equally.
     this.flight+=s.dt+this.edgeTime;this.spin+=s.spd*s.dt+this.edgeSpin;
-    this.edgeTime=this.edgeSpin=0;this.edgeImpact=false;
+    this.edgeTime=this.edgeSpin=0;
     return null
    }
    // Wait for a sustained exit rather than ending the count at one noisy
    // sample. Buffer but don't count the catch's angular impulse.
    this.edgeTime+=s.dt;this.edgeSpin+=s.spd*s.dt;
-   if(s.mag>=1.14)this.edgeImpact=true;
    if(this.edgeTime<.025)return null;
    if(this.flight<.070-1e-7||this.turns+1e-9<this.minTurns)return this.reject('short toss');
-   this.phase='catch';this.catchAge=this.edgeTime;this.caught=this.edgeImpact;this.quiet=0;
-   this.edgeTime=this.edgeSpin=0;this.edgeImpact=false;
+   this.phase='catch';this.quiet=0;
+   this.edgeTime=this.edgeSpin=0;
   }
   if(this.phase==='catch'){
-   this.catchAge+=s.dt;
    // A brief unload while absorbing the catch is normal; a sustained second
    // flight isn't part of this shot. Don't impose a catch-force ceiling.
    this.edgeTime=air<.42?this.edgeTime+s.dt:0;
    if(this.edgeTime>.045)return this.reject('recovery');
-   if(s.mag>=1.14)this.caught=true;
    const supported=s.mag>.75&&s.mag<1.28&&s.spd<2.5;
    this.quiet=supported?this.quiet+s.dt:0;
-   if(!this.caught&&this.quiet>=.40)return this.reject('catch');
-   if(this.caught&&this.quiet>=.10){this.phase='released';return 'shot'}
+   if(this.quiet>=.10){this.phase='released';return 'shot'}
   }
   return null
  }
