@@ -59,6 +59,18 @@
    return {kind:'retry',title:view.title,detail:view.detail,action:view.action};
   return null;
  }
+ // One uninterrupted startup surface, even during native passive polling.
+ function startupMoment(view,nativeDetail='',elapsed=0){
+  if(!view.supported||view.ready||view.phase==='calibrating'||view.action==='Choose ball')return null;
+  const choosing=/choose.*bluetooth/i.test(nativeDetail);
+  const passive=/Listening for your saved ball/i.test(nativeDetail);
+  const permission=/permission|grant Bluetooth|select it again|browser cannot restore/i.test(nativeDetail)&&!view.restoring&&!['connecting','reconnecting'].includes(view.phase)&&!passive;
+  const connecting=view.restoring||passive||['connecting','reconnecting'].includes(view.phase);
+  if(permission||!connecting)return {kind:'search',title:'Connect your ball',detail:'Tap Connect ball to choose your Ball2.',action:'Connect ball'};
+  if(choosing)return {kind:'search',title:'Choose your Ball2',detail:'Choose your ball in the Bluetooth window.',action:'Cancel'};
+  const motion=/precision stream/i.test(nativeDetail),grant=/checking your saved Bluetooth|retrying Bluetooth automatically/i.test(nativeDetail);
+  return {kind:'search',title:motion?'Waking up your ball':'Finding your Ball2',detail:elapsed>=5000?(motion?'Keep your ball close and still.':grant?'Make sure Bluetooth is on.':'Roll your ball gently to wake it up.'):'Keep your ball close.',action:'Cancel'};
+ }
  // Only real sensor readiness restores full color.
  function powerFor(view,learning=false){
   if(view.ready)return learning?'training':'live';
@@ -179,6 +191,15 @@
   // calibration UI and original connect/disconnect buttons remain authoritative.
   const moment=get('bzConnectionMoment'),momentTitle=get('bzMomentTitle'),momentDetail=get('bzMomentDetail'),momentAction=get('bzMomentAction');
   const calProgress=get('calProgress'),alignmentBar=get('bzAlignmentProgress');
+  let startup=!!doc.documentElement?.dataset?.bzBootConnecting;
+  let startupAt=win.BallZBootConnectionAt??win.performance?.now?.()??0,hintTimer=null;
+  if(win.BallZBootHintTimer!==undefined)win.clearTimeout(win.BallZBootHintTimer);
+  if(momentAction)momentAction.onclick=null;
+  function endStartup(){
+   startup=false;
+   if(doc.documentElement?.dataset)delete doc.documentElement.dataset.bzBootConnecting;
+   if(hintTimer!==null){win.clearTimeout(hintTimer);hintTimer=null;}
+  }
   let seenSession=false,momentKind='',momentTimer=null,momentKey='';
   function dismissMoment(){
    if(momentTimer!==null){win.clearTimeout(momentTimer);momentTimer=null;}
@@ -197,6 +218,16 @@
   }
   function renderMoment(view){
    if(!moment)return;
+   if(startup){
+    const elapsed=win.performance.now()-startupAt;
+    const item=startupMoment(view,nativeDetail.textContent,elapsed);
+    if(item){
+     presentMoment(item);
+     if(elapsed<5000&&hintTimer===null)hintTimer=win.setTimeout(()=>{hintTimer=null;render();},5000-elapsed);
+     return;
+    }
+    endStartup();
+   }
    if(view.ready&&win.BallZConnectIntro?.pending){dismissMoment();return;}
    const item=momentFor(view,nativeDetail.textContent);
    if(item?.kind==='search'){seenSession=true;presentMoment(item);return;}
@@ -214,13 +245,14 @@
    dismissMoment();
   }
   if(momentAction)momentAction.addEventListener('click',()=>{
-   if(momentKind==='search')get('disconnect')?.click();
+   if(momentKind==='search'&&momentAction.textContent==='Cancel'){endStartup();get('disconnect')?.click();dismissMoment();}
+   else if(momentKind==='search')connect.click();
    if(momentKind==='retry')connect.click();
   });
   const diagnostics=get('bzMomentDiagnostics');
   diagnostics?.addEventListener('click',async()=>{
    try{
-    await win.navigator.clipboard.writeText(JSON.stringify(connectionDiagnostics(),null,2));
+    await win.navigator.clipboard.writeText(JSON.stringify({...connectionDiagnostics(),report:connectionReport()},null,2));
     diagnostics.textContent='Diagnostics copied';
    }catch{diagnostics.textContent='Copy failed · use Motion Lab';}
   });
@@ -330,5 +362,5 @@
   dialog.append(title,desc,list,actions);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   doc.body.append(dialog);try{dialog.showModal();return true;}catch{dialog.remove();return false;}
  }
- return {describe,momentFor,powerFor,waveGeometry,alignmentPercent,alignmentCoachView,renderAlignmentCoach,createAlignmentPreview,renderAlignmentPreview,resetAlignmentPreview,mount,chooseKnown,snapshot:()=>snapshot()};
+ return {describe,momentFor,startupMoment,powerFor,waveGeometry,alignmentPercent,alignmentCoachView,renderAlignmentCoach,createAlignmentPreview,renderAlignmentPreview,resetAlignmentPreview,mount,chooseKnown,snapshot:()=>snapshot()};
 });

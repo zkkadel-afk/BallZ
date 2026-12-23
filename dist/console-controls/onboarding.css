@@ -2,7 +2,7 @@
    as the arcade. One physical action, honest progress, no technical copy. */
 #calibration::backdrop,
 body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration::backdrop{
- background:radial-gradient(ellipse at 50% 48%,#101b2afc 0%,#111a2bf0 47%,#10182ac7 72%,#0b112670 100%),url('../console-shell/art/motion-canvas.webp') center/cover no-repeat;
+ background:radial-gradient(ellipse at 50% 48%,#101b2a 0%,#111a2bf8 47%,#10182ae8 72%,#0b1126e0 100%),url('../console-shell/art/motion-canvas.webp') center/cover no-repeat;
 }
 #calibration:not([hidden]),body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calibration:not([hidden]){
  width:min(1000px,calc(100vw - 24px));gap:clamp(16px,3.4vh,38px);padding:clamp(14px,3vh,34px);overflow:visible;
@@ -46,18 +46,18 @@ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calib
 #calibration #bzAlignCancel{color:#e8efff;border:1px solid #c9d9ff35;background:#111e3080}
 #calibration .bz-cal-copy{gap:clamp(9px,1.8vh,20px)}
 /* A matching startup stage while the physical connection is being made. */
-body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search]:not([hidden]){
- inset:0;transform:none;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:20px;
+:is(html[data-bz-boot-connecting] body,body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search]:not([hidden]){
+ position:fixed;inset:0;transform:none;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:20px;
  display:grid;place-content:center;justify-items:center;gap:clamp(18px,3vh,32px);text-align:center;border:0;border-radius:0;
- background:radial-gradient(ellipse at 50% 48%,#101b2afc 0%,#111a2bf0 47%,#10182ac7 72%,#0b112670 100%),url('../console-shell/art/motion-canvas.webp') center/cover no-repeat;
+ background:radial-gradient(ellipse at 50% 48%,#101b2a 0%,#111a2bf8 47%,#10182ae8 72%,#0b1126e0 100%),url('../console-shell/art/motion-canvas.webp') center/cover no-repeat;
 }
 /* The ball itself is the spinner: rolling two-tone skin, fixed sphere
    lighting and a traveling light in the actual green groove. No fake progress. */
-body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb{
+:is(html[data-bz-boot-connecting] body,body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb{
  width:clamp(110px,min(37vh,55vw),310px);height:auto;aspect-ratio:1;overflow:hidden;
  background:#152439;box-shadow:0 18px 60px #02071480,0 0 65px #4596ff38,0 0 0 1px #c7e6ff20;
 }
-body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb::before{
+:is(html[data-bz-boot-connecting] body,body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb::before{
  inset:0;border:0;border-radius:50%;
  background:linear-gradient(180deg,transparent 25%,#f1ffb6 48%,#d6ff65 54%,transparent 77%) center -100%/7% 200% no-repeat,
  linear-gradient(90deg,#356ee5 0 46.5%,#b9fa45 46.5% 53.5%,#e65a70 53.5% 100%);
@@ -78,10 +78,10 @@ body:has(#bzConsole.bz-reduce) #bzConnectionMoment[data-kind=search] .bz-moment-
 body:has(#bzConsole.bz-reduce) #calibration[data-alignment-live=true] .bz-align-orbit{animation:none!important}
 @media(prefers-reduced-motion:reduce){#bzConnectionMoment[data-kind=search] .bz-moment-orb::before,#calibration[data-alignment-live=true] .bz-align-orbit{animation:none!important}}
 
-body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] h2{font-size:clamp(2rem,min(7vw,8vh),5rem);font-style:italic;letter-spacing:-.06em;font-weight:900}
-body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] p{font-size:clamp(16px,2vw,24px)}
+:is(html[data-bz-boot-connecting] body,body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] h2{font-size:clamp(2rem,min(7vw,8vh),5rem);font-style:italic;letter-spacing:-.06em;font-weight:900}
+:is(html[data-bz-boot-connecting] body,body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] p{font-size:clamp(16px,2vw,24px)}
 
-body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-action{margin:0;min-height:44px;padding:10px 24px;border-radius:999px}
+:is(html[data-bz-boot-connecting] body,body.bz-console-home,body[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-action{margin:0;min-height:44px;padding:10px 24px;border-radius:999px}
 body:has(#bzConsole.bz-reduce) #calibration .bz-grip-direction{animation:none!important}
 @media(prefers-reduced-motion:reduce){#calibration .bz-grip-direction{animation:none!important}}
 
@@ -137,3 +137,5 @@ body:has(#bzConsole.bz-reduce) #calibration .bz-grip-direction{animation:none!im
 /* Blue-up setup headline and pre-sensor fallback share the physical target. */
 #calibration[data-alignment-mode=match] #bzAlignmentTitle{color:#78a9ff}
 #calibration[data-alignment-mode=match] .bz-align-orb{background:radial-gradient(circle at 28% 18%,#ffffff45,transparent 44%),linear-gradient(180deg,#386cf2 0 48%,#b9fa45 48% 52%,#d94b63 52%)}
+
+html[data-bz-boot-connecting] #bzConnectionMoment:not([hidden]){z-index:999;overflow:auto}

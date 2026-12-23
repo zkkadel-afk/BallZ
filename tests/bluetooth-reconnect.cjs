@@ -64,6 +64,16 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
  [...t.timers.values()].find(x=>x.ms===1200).fn();await stalled;
  assert.equal(t.permissions.length,0);assert.equal(t.run('restoring'),false);assert.equal(t.run('phase'),'disconnected');
 
+ // A delayed getDevices result must be reused, even after the first UI deadline.
+ {
+  const d=ball('slow-permission');t=setup({id:d.id,allowed:[d]});t.stub();
+  let release,lookups=0;t.bt.getDevices=()=>{lookups++;return new Promise(r=>release=r)};
+  const pending=t.run('restoreDevice()');await Promise.resolve();
+  [...t.timers.values()].find(x=>x.ms===1200).fn();await pending;
+  assert.equal(t.run('permissionRetryPending'),true);assert.equal(lookups,1);
+  release([d]);for(let i=0;i<40;i++)await Promise.resolve();
+  assert.deepEqual(t.openCalls,[d.id]);assert.equal(lookups,1);assert.equal(t.permissions.length,0);
+ }
  t=setup({id:'a',allowed:[a]});t.stub();await t.run('restoreDevice()');for(const ms of [500,1000,2000,4000]){t.run('scheduleReconnect()');const next=[...t.timers.values()].at(-1);assert.equal(next.ms,ms);next.fn();await Promise.resolve();}t.run('scheduleReconnect()');assert.equal(t.run('wanted'),false);assert.equal(t.run('phase'),'disconnected');assert.equal(t.permissions.length,0);
  t=setup({id:'a',allowed:[a],selected:a});a.gatt.connect=async()=>{throw Object.assign(Error('Revoked'),{name:'SecurityError'})};await t.run('restoreDevice()');assert.equal(t.run('rememberedDevice'),null);assert.equal(t.run('phase'),'disconnected');assert.equal(t.data.get('ballz-device'),'a');assert.deepEqual(t.ctx.calibrationCalls,['a']);t.stub();await t.run('chooseDevice()');assert.equal(t.permissions.length,1);
  t=setup({selected:b});let savedAtOpen;t.ctx.check=()=>savedAtOpen=t.data.get('ballz-device');t.run('openDevice=async d=>{check();device=d;busy=false;}');await t.run('chooseDevice()');assert.equal(savedAtOpen,'b');
@@ -191,10 +201,11 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   t.ctx.Ball2Decoder=class{feed(){}};
   t.ctx.header={target:{uuid:stream,value:new DataView(Uint8Array.from([229,3,0,0,0]).buffer)}};
   t.run('packet(header)');
-  assert.equal(t.run('phase'),'calibrating');
+  assert.equal(t.run('phase'),'connecting','Header alone is not live motion');
   assert.ok(t.run('wakeBackoff')>0,'A header alone is not proof of a healthy stream');
   t.ctx.BallZCalibration={rawGyro:g=>g,rawAccel:a=>a,correct:a=>a,MODEL:{sampleRateHz:800}};
   t.run('for(let i=0;i<200;i++)sample([0,0,0],[0,0,9.81])');
+  assert.equal(t.run('phase'),'calibrating');
   assert.equal(t.run('wakeBackoff'),0,'Valid decoded samples reset the backoff');
   assert.equal(t.run('wakePoll'),null);assert.equal(t.run('wanted'),true);
  }
@@ -204,11 +215,14 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
  c.gatt.connect=async()=>{c.gatt.connected=true;return c.gatt};c.gatt.getPrimaryService=async()=>({getCharacteristics:async()=>chars});
  const pending=t.run('chooseDevice()');for(let i=0;i<100;i++){await Promise.resolve();for(const [id,task] of t.timers)if([40,100].includes(task.ms)){t.timers.delete(id);task.fn();}}
  await pending;assert.deepEqual(notifications,[C,D]);assert.deepEqual(writes,JSON.parse(JSON.stringify(t.run('steps'))));assert.deepEqual(t.ctx.calibrationCalls,['c']);assert.equal(t.run('activeUnitCorrection.id'),'c');assert.equal(t.data.get('ballz-device'),'c');
- // The real stream header cancels the deadline; normal alignment may take
+ // The first valid motion sample cancels the deadline; normal alignment may take
  // as long as the player needs without disconnecting a healthy ball.
  t.ctx.Ball2Decoder=class{feed(){}};
  t.ctx.header={target:{uuid:D,value:new DataView(Uint8Array.from([229,3,0,0,0]).buffer)}};
  t.run('packet(header)');
+ assert.equal(t.run('phase'),'connecting');assert.notEqual(t.run('timeout'),null);
+ t.ctx.BallZCalibration={rawGyro:g=>g,rawAccel:a=>a,correct:a=>a,MODEL:{sampleRateHz:800}};
+ t.run('sample([0,0,0],[0,9.81,0])');
  assert.equal(t.run('phase'),'calibrating');
  assert.equal(t.run('wanted'),true);
  assert.equal(t.run('timeout'),null);
@@ -226,7 +240,7 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   t.ctx.header={target:{uuid:t.run('D'),value:new DataView(Uint8Array.from([229,3,0,0,0]).buffer)}};
   t.run("device=d;rememberBall(d);wanted=true;armed=true;linkEstablished=true;alignmentSamples=400;impactDetector.push=()=>null;startConnectionTrace('restore');packet(header)");
   const fire=()=>{const id=t.run('liveStreamTimer'),task=t.timers.get(id);assert.ok(task);t.timers.delete(id);task.fn()};
-  assert.equal(t.run('phase'),'calibrating');assert.equal(t.run('liveSampleCount'),0);
+  assert.notEqual(t.run('phase'),'calibrating');assert.equal(t.run('liveSampleCount'),0);
   now=1400;t.run('for(let i=0;i<400;i++)sample([.02,0,0],[0,9.81,0])');
   assert.equal(t.run('phase'),'ready');assert.equal(t.run('connectionTiming().stages.firstSample'),1400);
   assert.equal(t.run('connectionReport().recent[0].result'),'ready');assert.equal(t.run('connectionReport().navigation.firstMotionMs'),1400);assert.equal(t.run('connectionReport().recent[0].navigation.firstReadyMs'),1400);
@@ -321,7 +335,7 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   await drain();
   const handshakeDeadline=[...t.timers.entries()].find(([,x])=>x.ms===10000)[0];
   resolveGatt();await drain();await pending;
-  assert.equal(t.timers.has(handshakeDeadline),false,'stream has a fresh deadline');
+  assert.equal(t.timers.has(handshakeDeadline),true,'one deadline spans handshake and first motion');
   const streamDeadline=[...t.timers.entries()].find(([,x])=>x.ms===10000);
   assert.ok(streamDeadline);
   const recover=[...t.timers.entries()].find(([,x])=>x.ms===2200);
@@ -349,6 +363,9 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   }
   assert.deepEqual(subscribed,[cmd,stream]);
   assert.equal(t.permissions.length,0);
+  assert.equal(t.run('phase'),'connecting');assert.notEqual(t.run('timeout'),null);
+  t.ctx.BallZCalibration={rawGyro:g=>g,rawAccel:a=>a,correct:a=>a,MODEL:{sampleRateHz:800}};
+  t.run('sample([0,0,0],[0,9.81,0])');
   assert.equal(t.run('phase'),'calibrating');
   assert.equal(t.run('timeout'),null);
   assert.equal(disconnects,0);
@@ -368,6 +385,15 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   assert.equal(lookups,0);assert.equal(connections,0);assert.equal(claims,1);
   assert.equal(t.run('connectionTiming().preflight.gattConnected'),350);
   assert.ok(t.run('connectionTiming().stages.preflightClaimed>=connectionTiming().stages.appReady'));
+ }
+ // Failed early GATT is the first genuine attempt, not a reason to
+ // launch another native operation immediately.
+ {
+  const d=ball('preflight-failure');t=setup({id:d.id,allowed:[d]});let connects=0;
+  d.gatt.connect=async()=>{connects++;throw Error('Unexpected duplicate connect')};
+  t.ctx.window.BallZBluetoothPreflight={available:true,startedAt:1000,permissions:()=>Promise.resolve({state:'checked',devices:[d]}),takeLink:()=>Promise.resolve({error:Object.assign(Error('Bluetooth Device is no longer in range.'),{name:'NetworkError'})}),cancel(){},timing:()=>({})};
+  await t.run('restoreDevice()');assert.equal(connects,0);assert.equal(t.run('connectionReport().recent[0].result'),'not-reachable');
+  assert.equal(t.run('phase'),'disconnected');assert.ok(t.run('wakePoll'));
  }
  // Timed, integrated warm boot: real preflight + engine, while an unrelated
  // game bundle is still loading. Radio/notification timings are modeled,
@@ -408,6 +434,7 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   assert.equal(t.run('typeof onMotion'),'undefined');
   const boot=t.run('startEarlyRestore()');await advance(5900);await boot;
   assert.equal(t.run('phase'),'ready');assert.equal(t.run('calDone'),true);assert.equal(t.run('alignmentSamples'),2800);assert.equal(t.nodes.get('connectionStatus').textContent,'Ball connected');assert.equal(t.nodes.get('connect').hidden,true);assert.equal(t.nodes.get('disconnect').hidden,false);
+  assert.ok(t.run('connectionReport().navigation.firstMotionMs')<3000,'modeled remembered link reaches motion within target');
   assert.ok(t.run('connectionTiming().navigationToReadyMs')<6000);assert.equal(t.run('connectionReport().navigation.firstReadyMs'),t.run('connectionTiming().navigationToReadyMs'));assert.equal(t.run('connectionReport().navigation.firstLinkMs'),350);
   assert.equal(t.run('connectionTiming().navigationToArcadeMs'),null);
   assert.equal(connections,1);assert.equal(lookups,1);assert.equal(serviceReads,1);assert.equal(characteristicReads,1);
