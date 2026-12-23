@@ -76,10 +76,11 @@ function log(t){logs.push(new Date().toISOString().slice(11,23)+' '+t);if(logs.l
 function status(t){log(t);$('connectionDetail').textContent=t;}
 function sample(g,a){
   sampleNo++;let v=BallZCalibration.rawGyro(g);rawAccel=BallZCalibration.rawAccel(a);accel=BallZCalibration.correct(rawAccel,activeUnitCorrection);
+  if(!v.every(Number.isFinite)||!accel.every(Number.isFinite))return;
   // Actual decoded gyro/accel samples are the heartbeat, not a GATT flag
   // or the arrival of empty/partial notifications.
   if(started&&armed){
-   if(liveSampleCount===0){connectionMark('firstSample');navigationMark('firstMotionMs');}
+   if(liveSampleCount===0){connectionMark('firstSample');navigationMark('firstMotionMs');finishConnectionWatchdog();if(phase!=='calibrating'&&phase!=='ready')setPhase('calibrating','Blue side up!');}
    liveSampleAt=lastAt=performance.now();
    if(++liveSampleCount===200){
     connectionMark('liveStream');navigationMark('firstStableStreamMs');retryCount=0;autoConnecting=false;pickerNeeded=false;
@@ -97,12 +98,12 @@ function packet(ev){if(ev.target.uuid!==D||!device?.gatt.connected)return;const 
   if(heads.length===0)log('First motion notification received ('+b.length+' bytes)');
   if(heads.length<16)heads.push(hex(b));
   try{
-    if(!started){for(let i=0;i<b.length;i++){prefix.push(b[i]);if(prefix.length>5)prefix.shift();if(prefix.join(',')==='229,3,0,0,0'){started=true;connectionMark('header');log('Motion stream header received');finishConnectionWatchdog();decoder=new Ball2Decoder(sample);setPhase('calibrating','Blue side up!');startLiveWatch();decoder.feed(Uint8Array.from([...prefix,...b.subarray(i+1)]));return;}}return;}
+    if(!started){for(let i=0;i<b.length;i++){prefix.push(b[i]);if(prefix.length>5)prefix.shift();if(prefix.join(',')==='229,3,0,0,0'){started=true;connectionMark('header');log('Motion stream header received');cancelStreamRecovery();decoder=new Ball2Decoder(sample);startLiveWatch();decoder.feed(Uint8Array.from([...prefix,...b.subarray(i+1)]));return;}}return;}
     decoder.feed(b);
   }catch(e){log('Decoder stopped: '+e.message);recoverLink('decoder-error');}
 }
 let phase='disconnected',wanted=false,retryTimer=null,retryCount=0,epoch=0,timeout=null,settlePending=null,pickerNeeded=false,wakeWatch=null,wakeCandidate=null,wakeRetryUsed=false,wakePoll=null,wakeBackoff=0,stopDiscovery=null,chooseAmongBalls=false,knownBallChoices=[],resumeAfterPageShow=false;
-let rememberedDevice=null,restoring=false,manualPause=false,autoConnecting=false,lastRestore=-Infinity,permissionLookup=null,reauthorizeId=null;
+let rememberedDevice=null,restoring=false,manualPause=false,autoConnecting=false,lastRestore=-Infinity,permissionLookup=null,nativePermissionLookup=null,nativePermissionWake=null,reauthorizeId=null;
 let permissionRetryTimer=null,permissionRetryPending=false,permissionRetryBackoff=0;
 const BALL_ID_KEY='ballz-device',BALL_NAME_KEY='ballz-device-name';
 function rememberedBall(){
@@ -123,11 +124,28 @@ function permittedBalls(bt){
   let timer;
   try{
    const preflight=window.BallZBluetoothPreflight;
-   const prior=preflight?.permissions?.();
+   if(!nativePermissionLookup){
+    const prior=preflight?.permissions?.();
+    const native=prior||Promise.resolve().then(()=>bt.getDevices()).then(devices=>({state:'checked',devices}),error=>({state:'error',devices:[],error}));
+    nativePermissionLookup=native;
+    // A slow browser permission restore is still in flight after the UI
+    // deadline. Keep its result available to the next attempt, not a second
+    // competing getDevices request.
+   }
    const result=await Promise.race([
-    prior||Promise.resolve().then(()=>bt.getDevices()).then(devices=>({state:'checked',devices}),error=>({state:'error',devices:[],error})),
+    nativePermissionLookup,
     new Promise(resolve=>{timer=setTimeout(()=>resolve({state:'timeout',devices:[]}),1200);})
    ]);
+   if(result.state!=='timeout')nativePermissionLookup=null;
+   else if(nativePermissionWake!==nativePermissionLookup){
+    const pending=nativePermissionWake=nativePermissionLookup;
+    // If the original grant arrives late, use it immediately rather than
+    // waiting out the next progressive retry delay.
+    pending.then(()=>{
+     if(nativePermissionLookup!==pending||!permissionRetryPending||restoring||wanted||busy||manualPause||document.hidden)return;
+     stopPermissionRetry(false);lastRestore=-Infinity;restoreDevice();
+    });
+   }
    if(result.state!=='checked')preflight?.cancel?.();
    return result;
   }finally{clearTimeout(timer);}
@@ -388,7 +406,7 @@ function connectionMark(stage){
 function connectionTiming(){
  if(!connectionTrace)return null;
  const {mode,stages,attempts,preflight,startedAt}=connectionTrace,ready=stages.ready;
- return {mode,...(mode==='restore'?{navigationToReadyMs:ready===undefined?null:Math.round(startedAt+ready),navigationToArcadeMs:arcadeBootAt===null?null:Math.round(arcadeBootAt)}:{}),...(preflight?{preflight:preflight.timing()}:{}),totalMs:ready??Math.max(0,Math.round(performance.now()-connectionTrace.startedAt)),stages:{...stages},attempts:attempts.map(a=>({...a,stages:{...a.stages}}))};
+ return {mode,...(mode==='restore'?{navigationToReadyMs:ready===undefined?null:Math.round(startedAt+ready),navigationToArcadeMs:arcadeBootAt===null?null:Math.round(arcadeBootAt)}:{}),...(preflight?{preflight:preflight.timing()}:{}),motionMs:stages.firstSample??null,totalMs:ready??Math.max(0,Math.round(performance.now()-connectionTrace.startedAt)),stages:{...stages},attempts:attempts.map(a=>({...a,stages:{...a.stages}}))};
 }
 // Small local-only history makes real-hardware latency and failure
 // distributions easy to report across reloads. No device identifier is kept.
@@ -406,17 +424,13 @@ function recordConnectionResult(result){
  }catch{}
 }
 function connectionReport(){
- return {build:'idle-discovery-v4',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
+ return {build:'continuous-startup-v5',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
   health:{phase,link:!!device?.gatt.connected,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),recoveries:streamRecoveries,lastRecoveryReason}};
 }
 let streamRecoveryTimer=null,startupAcknowledged=0;
 function cancelStreamRecovery(){clearTimeout(streamRecoveryTimer);streamRecoveryTimer=null;}
 function connectionDiagnostics(){
- return {build:'idle-discovery-v4',timing:connectionTiming(),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
-}
-function beginStreamDeadline(){
- clearTimeout(timeout);
- timeout=setTimeout(connectionTimedOut,CONNECTION_DEADLINE_MS);
+ return {build:'continuous-startup-v5',timing:connectionTiming(),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
 }
 function finishConnectionWatchdog(){
  cancelStreamRecovery();clearTimeout(timeout);timeout=null;
@@ -462,7 +476,11 @@ async function openDevice(d){
  // still observes fresh, continuous stationary samples. Only a live recovery is quick.
  configureAlignment(d.id,warm,!!connectionTrace.alignedRecovery);if(typeof studioUseDevice==="function")studioUseDevice(d.id);activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(d.id):null;setPhase(autoConnecting?'reconnecting':'connecting',connectionTrace?.mode==='automatic-retry'?'Listening for your saved ball nearby · reconnecting automatically':autoConnecting?'Connecting to your saved ball…':'Opening Bluetooth connection…');
  // Reuse the same deadline across retry attempts.
- if(timeout===null)timeout=setTimeout(connectionTimedOut,CONNECTION_DEADLINE_MS);
+ if(timeout===null){
+  const trace=connectionTrace.preflight,early=trace?.timing?.()?.gattStart;
+  const spent=Number.isFinite(early)?Math.max(0,performance.now()-trace.startedAt-early):0;
+  timeout=setTimeout(connectionTimedOut,Math.max(1,CONNECTION_DEADLINE_MS-spent));
+ }
  let settle;const cancelled=new Promise(resolve=>{settle=resolve;settlePending=resolve;});
  const active=()=>run===epoch&&wanted&&device===d;
  // Keep the proven Ball2 command bytes and notification ordering unchanged.
@@ -477,12 +495,11 @@ async function openDevice(d){
    if(!chars[u])throw Error('Missing startup channel');
    if(i===steps.length-1){
     prefix=[];armed=true;
-    if(!recovery)beginStreamDeadline();
     setPhase('connecting','Waiting for precision stream…');
    }
    await chars[u].writeValueWithResponse(Uint8Array.from(h.match(/../g),x=>parseInt(x,16)));
    if(!active())return;
-   startupAcknowledged=i+1;
+   startupAcknowledged=i+1;connectionMark((recovery?'recoveryCommand':'command')+(i+1));
    log((recovery?'Recovery startup ':'Startup ')+(i+1)+' acknowledged');
    if(started){connectionMark(recovery?'recoveryAck':'startupAck');return;}
    if(i<steps.length-1)await sleep(gap);
@@ -492,6 +509,7 @@ async function openDevice(d){
  function failed(e){
   if(!active())return;
   const beforeLink=!linkEstablished&&!d.gatt.connected;
+  connectionMark('attemptFailed');const attempt=connectionTrace?.attempts.at(-1);if(attempt)attempt.errorName=e.name;
   abandonLink();log(e.name+': '+e.message);
   if(e.name==='SecurityError'||e.name==='NotAllowedError'){
    recordConnectionResult('permission-required');rememberedDevice=null;reauthorizeId=d.id;wanted=false;autoConnecting=false;manualPause=true;pickerNeeded=true;
@@ -512,11 +530,11 @@ async function openDevice(d){
    connectionMark('preflightClaimed');
    const result=await early;
    if(!active()){if(result.gatt?.connected&&(!wanted||device!==d))result.gatt.disconnect();return;}
-   if(result.error?.name==='SecurityError'||result.error?.name==='NotAllowedError')throw result.error;
-   if(result.preparationError?.name==='SecurityError'||result.preparationError?.name==='NotAllowedError')throw result.preparationError;
+   if(result.error)throw result.error;
+   if(result.preparationError)throw result.preparationError;
    g=result.gatt;prepared=result.characteristics;preflightReused=!!g?.connected;
    if(Array.isArray(prepared))connectionMark('preflightServiceClaimed');
-   // A failed speculative link does not consume the normal reconnect.
+   // The speculative link is the first real attempt, not a free retry.
   }else preflight?.cancel?.();
   if(!g||!g.connected){prepared=null;preflightReused=false;g=d.gatt.connected?d.gatt:await d.gatt.connect();}
   if(!active()){if(g.connected&&(!wanted||device!==d))g.disconnect();return;}
@@ -525,9 +543,11 @@ async function openDevice(d){
   const earlyLinkMs=preflightReused?preflight?.timing?.()?.gattConnected:null;
   if(navigationConnection.firstLinkMs===null&&Number.isFinite(earlyLinkMs))navigationConnection.firstLinkMs=Math.round(preflight.startedAt+earlyLinkMs);
   else navigationMark('firstLinkMs');log('Bluetooth GATT link opened');
+  connectionMark('serviceStart');
   let list=prepared;
   if(!Array.isArray(list)){const svc=await g.getPrimaryService(S);if(!active())return;list=await svc.getCharacteristics();}
   if(!active())return;chars={};for(const c of list)chars[c.uuid]=c;connectionMark('serviceDiscovered');
+  connectionMark('notificationsStart');
   for(const u of [C,D]){if(!active())return;const c=chars[u];if(!c)throw Error('Missing motion channel');const listener=event=>{if(active()&&linkEstablished&&event.target===c&&chars[u]===c)packet(event);};c.addEventListener('characteristicvaluechanged',listener);notificationBindings.push([c,listener]);await c.startNotifications();}
   if(!active())return;
   connectionMark('notificationsReady');log('Motion notification channels subscribed');
@@ -598,6 +618,7 @@ function startEarlyRestore(){
  const alignmentDialog=$('calibration');if(alignmentDialog)alignmentDialog.oncancel=e=>{e.preventDefault();disconnectBall();};
  const alignCancel=$('bzAlignCancel');if(alignCancel)alignCancel.onclick=disconnectBall;
  if(tilt)tilt.onclick=()=>{tiltMode=true;stationary=null;resetAlignmentRead();status('Tilt-only alignment · hold still');};
+ if(window.BallZBootCancelled){manualPause=true;return;}
  if(!document.hidden&&rememberedBall().id)return restoreDevice();
 }
 async function restoreDevice(){
@@ -615,7 +636,7 @@ async function restoreDevice(){
    if(allowed.error)log('Saved Bluetooth permission check: '+allowed.error.message);
    if(run!==epoch||busy||wanted||manualPause)return;connectionMark('permissionChecked');
    const candidates=ballCandidates(allowed.devices,saved);
-   d=await scanNearbyBalls(candidates);
+   d=candidates.length===1?candidates[0]:await scanNearbyBalls(candidates);
    if(run!==epoch||busy||wanted||manualPause)return;connectionMark('nearbyChecked');
    if(!d&&candidates.length>1){stopPermissionRetry();askWhichBall(candidates);return;}
   }
