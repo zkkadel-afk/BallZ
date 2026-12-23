@@ -1,0 +1,3 @@
+Desktop lesson {"canvas":{"x":500,"y":260.140625,"width":600,"height":375,"top":260.140625,"right":1100,"bottom":635.140625,"left":500},"detail":{"x":607.296875,"y":204.75,"width":385.40625,"height":46.390625,"top":204.75,"right":992.703125,"bottom":251.140625,"left":607.296875},"actions":{"x":272,"y":732.421875,"width":1056,"height":57,"top":732.421875,"right":1328,"bottom":789.421875,"left":272},"guide":{"x":272,"y":110.5625,"width":1056,"height":678.859375,"top":110.5625,"right":1328,"bottom":789.421875,"left":272}}
+Portrait lesson {"width":345.75,"right":367.875,"bottom":640.890625}
+Racing lesson visual layout and flow passed
