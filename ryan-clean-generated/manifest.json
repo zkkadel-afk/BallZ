@@ -1,0 +1,54 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "toss": "Natural grounded adult male live sports commentator. A concise, friendly single-word instruction. Say Toss clearly at normal speed, with a complete audible final s sound and natural finish. No other words.",
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded audio duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 90,
+      "cue": "Tap blue for left.",
+      "spoken_text": "Tap blue for left.",
+      "asset": "ryan-90-tap-blue-for-left-v2.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.2,
+      "mean_dbfs": -21.4,
+      "peak_dbfs": -5.6,
+      "tempo": 1.0,
+      "gain_db": -0.7,
+      "sha256": "933f1cf34230d27676ad7d7c428970515fd3b688888b0de75df9594374b9d31d"
+    },
+    {
+      "index": 91,
+      "cue": "Tap red for right.",
+      "spoken_text": "Tap red for right.",
+      "asset": "ryan-91-tap-red-for-right-v2.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.2,
+      "mean_dbfs": -22.5,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 1.1,
+      "sha256": "10ae33431f88815d158b53dc6dabc4d0715ca894da2ead86e73abdfa95b03e55"
+    },
+    {
+      "index": 92,
+      "cue": "Toss.",
+      "spoken_text": "Toss.",
+      "asset": "ryan-05-toss-v3.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.72,
+      "mean_dbfs": -25.7,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 1.5,
+      "sha256": "2c7c180858a70dc6e1cec1bef9c33d003d8f3eba956cbe35ccd6d330c40eed02"
+    }
+  ]
+}
