@@ -59,6 +59,7 @@ let partySetup=false,ghost=null,recordEligible=true,lastGear=1,finalCue=false,ra
 
 let motionHold=null,skipRecoveryFrame=false;
 let gripTaught=false;
+const bumpWarnings=new WeakMap();
 let active=false,ready=false,state='setup',step='track',choiceIndex=0,previewCourse=config.course,scene=null,controls=null,sim=null,driver=0,results=[],steer=0,throttle=0,keyboard=new Set(),touch=0,loop=0,last=0,previewAt=0,countdown=0,displayCount=0,resumeRace=false,pauseReason='',confirmExit='',freshRecord=false,toastUntil=0,lastDraw=0,screenStatus='',lastSave=0,liveAxis=null,ballPaintAt=0,renderError=false,alignReadyAt=0,practice=null;
 root.innerHTML=`
 <div class="race-stage" id="raceStage" data-state="setup" data-course="coast">
@@ -90,7 +91,7 @@ root.innerHTML=`
    </div>
    <div class="race-instructions">
     <strong id="raceInstruction">Turn Ball2 to steer</strong><span id="raceHint">Drive through green gates.</span>
-    <div id="raceCoach" class="race-coach" hidden><span id="raceCoachDistance">NEXT STAR</span><strong id="raceCoachPrompt">Hold this line</strong><div class="race-lane-guide" aria-hidden="true"><i id="raceGateZone"></i><i id="raceCarMarker"></i></div></div>
+    <div id="raceCoach" class="race-coach" hidden><i class="race-bump-symbol" aria-hidden="true"></i><span id="raceCoachDistance">NEXT STAR</span><strong id="raceCoachPrompt">Hold this line</strong><div class="race-lane-guide" aria-hidden="true"><i id="raceGateZone"></i><i id="raceCarMarker"></i></div></div>
 
    </div>
    <div class="race-hud-actions">
@@ -622,10 +623,24 @@ function paintHud(){
  $('racePower').hidden=coast||!hasCharge;
  if(!$('racePower').hidden){setText('racePowerLabel',sim.draft>=sim.flow?'Boost charging':'Boost charging');styleValue($('racePowerFill'),'width',percent(charge*100))}
  styleValue($('raceSteerIndicator'),'left',percent(50+steer*44));
+ const hazard=state==='race'?sim.nextBrake:null;
+ const bumpAhead=hazard&&hazard.distance-sim.progress<=Math.max(120,Math.abs(sim.speed)*3.8);
+ const bumpStatus=bumpAhead?(Math.abs(sim.speed)<=hazard.limit?'safe':'fast'):'none';
+ const dial=$('raceSpeedNeedle').parentElement;
+ dataValue(dial,'bump',bumpStatus);dataValue(dial.parentElement,'bump',bumpStatus);
+ if(bumpAhead)dial.style.setProperty?.('--race-safe-arc',Math.round(260*hazard.limit*3.6/200)+'deg');
  if(state==='race'){
-  const hazard=sim.nextBrake;
-  if(hazard&&hazard.distance-sim.progress<100){
-   setText('raceCoachDistance',hazard.label+' · '+Math.round(hazard.limit*3.6)+' km/h');setText('raceCoachPrompt',sim.speed<=hazard.limit?'HOLD SPEED':'SLOW DOWN');dataValue($('raceCoach'),'direction','brake');window.BallZLiveCoach?.hide($('raceCoach'));return;
+  if(bumpAhead){
+   const coach=$('raceCoach'),safe=bumpStatus==='safe';dataValue(coach,'direction','brake');dataValue(coach,'urgency','active');dataValue(coach,'bump',bumpStatus);
+   setText('raceCoachDistance','SPEED BUMP AHEAD');setText('raceCoachPrompt',safe?'GOOD SPEED!':'SLOW DOWN!');
+   window.BallZLiveCoach?.hide(coach);
+   // One original Ryan safety cue for each bump, never per sensor packet.
+   const round=sim;let warned=bumpWarnings.get(round);if(!warned){warned=new Set();bumpWarnings.set(round,warned)}
+   if(!safe&&!warned.has(hazard.distance)){
+    const valid=()=>active&&!doc.hidden&&state==='race'&&sim===round&&round.nextBrake===hazard&&hazard.distance-round.progress>12;
+    if(window.BallZVoice?.speak('Slow down! Speed bump ahead!',{channel:'racing',priority:3,replace:true,volume:.66,maxAge:1600,valid}))warned.add(hazard.distance);
+   }
+   return;
   }
   const g=sim.nextMarker;
   if(g){
@@ -668,8 +683,8 @@ function eventFeedback(){
   else if(e.type==='draft'){toast('DRAFT BOOST!','boost',1100);cue('boost')}
   else if(e.type==='flow'){toast('SMOOTH TURN BOOST!','corner',1100);cue('corner')}
   else if(e.type==='pass'&&events.length===1&&$('raceToast').hidden){toast(e.position===1?'YOU’RE LEADING!':'NICE PASS!','reward',1000);if(sim.flagship)cue('pass')}
-  else if(e.type==='brake-good'){toast('GREAT BRAKING! · BOOST','corner',1000);cue('corner')}
-  else if(e.type==='brake-hit'){toast('Nice try · keep driving','miss',950)}
+  else if(e.type==='brake-good'){toast('NICE BRAKING!','corner',1150);cue('corner')}
+  else if(e.type==='brake-hit'){toast('BOING! Too fast!','bump-hit',1200);cue('bump')}
   else if(e.type==='corner'){toast('CLEAN CORNER!','corner',850);cue('corner')}
   else if(e.type==='miss'){toast('Missed star · keep racing','miss',850)}
   else if(e.type==='edge'){toast('Turn back to the road','edge',1100);cue('edge')}
@@ -904,7 +919,7 @@ function cue(type){
  if(window.BallZMasterSound?.muted||!active||doc.hidden)return;
  if(['left','right','select','back','unavailable'].includes(type)&&window.BallZConsoleTone){window.BallZConsoleTone(type==='select'?'confirm':type);return}
  const a=audio();if(!a)return;
- const sounds={count:[440],go:[880,1174],star:[720,960],boost:[420,620,920],pass:[660,880],final:[392,523,784],edge:[240],shift:[180],corner:[587,784],unavailable:[210],finish:[392,523,659,784,1046],select:[580],back:[310],left:[440],right:[490]};
+ const sounds={count:[440],go:[880,1174],star:[720,960],boost:[420,620,920],pass:[660,880],final:[392,523,784],edge:[240],shift:[180],corner:[587,784],bump:[220,130,294],unavailable:[210],finish:[392,523,659,784,1046],select:[580],back:[310],left:[440],right:[490]};
  for(const [i,f] of (sounds[type]||[]).entries()){
   const o=a.createOscillator(),g=a.createGain(),start=a.currentTime+i*.074,duration=type==='finish'?.29:.13;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(type==='edge'?.022:type==='shift'?.018:sim?.flagship?.065:.11,start+.014);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(g);g.connect(a.destination);o.start(start);o.stop(start+duration+.025);o.onended=()=>{o.disconnect();g.disconnect()}
  }
@@ -950,7 +965,7 @@ function updateAudio(){
 }
 function speak(words,result=false,relevant=()=>true){
  // Once racing, let the on-screen coach and engine/star sounds do their
- // work. Never narrate the next gate, position, or repeated encouragement.
+ // work. The separate speed-bump safety cue is the only midrace exception.
  if(state==='race'&&!result&&String(words).trim().toLowerCase().replace(/[.!?]+$/,'')!=='game on')return;
  if(!(state==='practice'?practice?.physical:config.physical||sim?.flagship)||doc.hidden)return;
  const race=sim,currentState=state;

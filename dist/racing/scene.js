@@ -587,27 +587,41 @@ function scenery(g,P,theme,atlas,state){
 
   });
  }
- // Slow zones are placed at fixed course distances, with a warning board
- // well before the line. All props are projected in road space.
+ // Raised, high-contrast road humps. Warning boards have a silhouette
+ // that a child can recognize before reading the two-word road sign.
  for(const b of state.brakes||[]){
   const z=b.distance;
-  const warning=P.at(z-65,-HALF-1.5);
-  if(warning&&warning.d>3)object(z-65,()=>{
-   const p=warning,s=p.s;g.save();g.fillStyle='#ffb642';g.strokeStyle='#162332';g.lineWidth=Math.max(1,s*.04);
-   g.fillRect(p.x-s*.65,p.y-s*1.55,s*1.3,s*.73);g.strokeRect(p.x-s*.65,p.y-s*1.55,s*1.3,s*.73);
-   g.fillStyle='#2c241b';g.font='900 '+Math.max(9,s*.27)+'px system-ui';g.textAlign='center';g.fillText('SLOW',p.x,p.y-s*1.25);g.font='800 '+Math.max(7,s*.19)+'px system-ui';g.fillText(Math.round(b.limit*3.6)+' km/h',p.x,p.y-s*.99);g.restore();
-  });
-  const p=P.at(z,0);if(!p||p.d<3)continue;
+  for(const [offset,side] of [[115,-1],[42,1]]){
+   const at=z-offset,warning=P.at(at,side*(HALF+1.4));
+   if(!warning||warning.d<3||warning.d>LOOK)continue;
+   object(at,()=>{
+    const p=warning,s=p.s;if(s<1.3)return;
+    stroke(g,[[p.x,p.y],[p.x,p.y-s*2.30]],'#788d94',Math.max(1,s*.085));
+    const cy=p.y-s*2.18,hw=s*.88,hh=s*.85;
+    const diamond=[[p.x,cy-hh],[p.x+hw,cy],[p.x,cy+hh],[p.x-hw,cy]];
+    poly(g,diamond,'#ffd650');g.save();g.lineJoin='round';stroke(g,[...diamond,diamond[0]],'#1a2027',Math.max(1,s*.065));g.restore();
+    const y=cy+s*.20;stroke(g,[[p.x-s*.52,y],[p.x-s*.33,y],[p.x-s*.15,y-s*.29],[p.x+s*.15,y-s*.29],[p.x+s*.33,y],[p.x+s*.52,y]],'#1a2027',Math.max(1,s*.11));
+    if(s>8){const top=cy+hh+s*.06;g.fillStyle='#ffd650';g.fillRect(p.x-s*.95,top,s*1.9,s*.56);g.strokeStyle='#1a2027';g.lineWidth=Math.max(1,s*.045);g.strokeRect(p.x-s*.95,top,s*1.9,s*.56);
+     g.font='900 '+Math.max(7,s*.27)+'px system-ui';g.fillStyle='#16212b';g.textAlign='center';g.textBaseline='middle';g.fillText('SPEED BUMP',p.x,top+s*.28,s*1.75);}
+   });
+  }
+  const p=P.at(z,0);if(!p||p.d<3||p.d>LOOK)continue;
   object(z,()=>{
-   const left=P.at(z,-HALF*.92),right=P.at(z,HALF*.92),nearL=P.at(z-4,-HALF*.92),nearR=P.at(z-4,HALF*.92);
-   if(left&&right&&nearL&&nearR)poly(g,[[left.x,left.y],[right.x,right.y],[nearR.x,nearR.y],[nearL.x,nearL.y]],b.kind==='puddle'?'#3982bcaa':'#ffb642aa');
-   for(const side of [-1,1]){
-    const post=P.at(z,side*HALF*.94);if(!post)continue;const t=post.s;
-    poly(g,[[post.x-t*.25,post.y],[post.x+t*.25,post.y],[post.x,post.y-t*.85]],'#ff803e');
-    stroke(g,[[post.x-t*.13,post.y-t*.40],[post.x+t*.13,post.y-t*.40]],'#fff8dd',Math.max(1,t*.10));
+   const bands=13,edge=HALF*.985;
+   // True projected height, rounded shoulders and a raised central crest.
+   const profile=[[-2.3,0],[-1.05,.25],[.95,.25],[2.2,0]];
+   for(let j=profile.length-2;j>=0;j--){
+    for(let i=0;i<bands;i++){
+     const x0=-edge+i*2*edge/bands,x1=-edge+(i+1)*2*edge/bands;
+     const [d0,h0]=profile[j],[d1,h1]=profile[j+1];
+     const pts=[P.at(z+d0,x0,h0),P.at(z+d0,x1,h0),P.at(z+d1,x1,h1),P.at(z+d1,x0,h1)];
+     if(pts.some(v=>!v))continue;
+     const yellow=i%2===0,fills=yellow?['#d8a428','#ffe05a','#efb832']:['#23242a','#34383d','#171b23'];
+     poly(g,pts.map(v=>[v.x,v.y]),fills[j]);
+    }
    }
-   if(b.kind==='puddle'){for(const lane of [-.56,0,.56]){const water=P.at(z-1,lane*HALF);if(water)oval(g,water.x,water.y,water.s*.56,water.s*.10,'#76d6fa99');}}
-   if(b.kind==='barrier'&&left&&right){const open=clamp((b.limit+3-state.speed)/6,0,1);const tipX=left.x+(right.x-left.x)*(1-open*.78),tipY=right.y-right.s*.45-left.s*open*1.5;stroke(g,[[left.x,left.y-left.s*.45],[tipX,tipY]],'#ffeaa2',Math.max(1,p.s*.08));}
+   const l=P.at(z-.98,-edge,.25),r=P.at(z-.98,edge,.25);
+   if(l&&r)stroke(g,[[l.x,l.y],[r.x,r.y]],'#f8db80',Math.max(.7,p.s*.018));
   });
  }
  // Optional obstacle objects; ensure those supplied by physics have the same

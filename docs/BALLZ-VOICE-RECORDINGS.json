@@ -7,7 +7,7 @@
   "approved_style": "Live-game commentator; natural grounded and brisk delivery with genuinely responsive energy.",
   "private_or_restricted_audio_used": false,
   "existing_cue_count": 41,
-  "reusable_phrase_count": 50,
+  "reusable_phrase_count": 51,
   "preprocessing": "Individual synthesized audio; trimmed quiet margins, modest pitch-preserving tempo when needed, static gain, short fades, mono 24 kHz MP3.",
   "target_mean_dbfs": -21.0,
   "target_peak_dbfs": -4.5,
@@ -1593,6 +1593,30 @@
         "speaker": "Ryan",
         "complete_utterance": true,
         "render_commit": "3404714",
+        "silent_tail_seconds": 0
+      }
+    },
+    {
+      "index": 92,
+      "cue": "Slow down! Speed bump ahead!",
+      "spoken_text": "Slow down! Speed bump ahead!",
+      "asset": "ryan-92-speed-bump-ahead.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.0,
+      "mean_dbfs": -21.4,
+      "peak_dbfs": -5.9,
+      "tempo": 1.0,
+      "gain_db": 1.1,
+      "sha256": "e21393cf494bdfccb07192024d649bf5e101f86c69c7d88856fb09cb0e6659c2",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "48ddd25",
         "silent_tail_seconds": 0
       }
     }

@@ -77,5 +77,6 @@ window.BallZVoicePack=Object.freeze({
  "level complete": "console-shell/voice/ryan-85-level-complete.mp3",
  "score": "console-shell/voice/ryan-86-score.mp3",
  "select your player": "console-shell/voice/ryan-88-select-your-player.mp3",
- "ready for an adventure": "console-shell/voice/ryan-89-ready-for-an-adventure.mp3"
+ "ready for an adventure": "console-shell/voice/ryan-89-ready-for-an-adventure.mp3",
+ "slow down! speed bump ahead": "console-shell/voice/ryan-92-speed-bump-ahead.mp3"
 });

@@ -85,12 +85,12 @@ console.log('Physical racing: rail speed parity, 10-degree reverse, reversible s
 for(const course of Object.keys(TRACKS)){
  const cfg={course,mode:'easy',players:1,physical:true,kart:true};
  const slow=new Race(cfg),fast=new Race(cfg),demo=new Race({...cfg,physical:false}),cup=new Race({...cfg,cup:0});
- assert.equal(slow.brakes.length,3);assert.equal(demo.brakes.length,0);assert.equal(cup.brakes.length,0);
+ assert.equal(slow.brakes.length,{coast:3,alpine:4,metro:5}[course]);assert(slow.brakes.every(b=>b.kind==='speed-bump'));assert.equal(demo.brakes.length,0);assert.equal(cup.brakes.length,0);
  const old=fast.save();delete old.brakeChallenges;assert.equal(new Race(cfg,old).brakes.length,0);
  const b=slow.brakes[0];slow.progress=fast.progress=b.distance-1;slow.speed=b.limit-1;fast.speed=35;
  slow.step(.1,0,-.25);fast.step(.1,0,1);
  assert(slow.drain().some(e=>e.type==='brake-good'));assert(fast.drain().some(e=>e.type==='brake-hit'));
- assert(slow.boostTime>1);assert(fast.brakePenalty>1);assert(fast.speed<slow.speed);
+ assert(slow.boostTime>1);assert(fast.brakePenalty>1&&fast.brakePenalty<=1.2);assert(fast.speed<6);assert(fast.frame().hop>0);assert(fast.frame().brakes.some(v=>v.distance===b.distance));assert(fast.speed<slow.speed);fast.step(.12,0,1);assert(fast.speed<6);for(let i=0;i<12;i++)fast.step(.12,0,1);assert.equal(fast.brakePenalty,0);assert(fast.speed>6);
  const saved=new Race(cfg,slow.save());assert(saved.brakePassed.has(b.distance));
  saved.progress=b.distance-1;saved.step(.1,0,1);assert(!saved.drain().some(e=>e.type.startsWith('brake-')));
 }
@@ -99,5 +99,5 @@ console.log('Racing driving challenges: authored speed limits, clean boost, forg
 // maximum throttle on every ordinary Joyride course.
 for(const course of Object.keys(TRACKS)){
  const run=brake=>{const r=new Race({course,mode:'easy',players:1,physical:true,kart:true});let good=0;while(!r.done&&r.time<90){const b=r.nextBrake;r.step(1/60,0,brake&&b&&b.distance-r.progress<30?-.30:1);good+=r.drain().filter(e=>e.type==='brake-good').length}return {time:r.time,good};};
- const flat=run(false),smart=run(true);assert.equal(smart.good,3);assert(smart.time<flat.time,course+' rewards actual braking over full throttle');
+ const flat=run(false),smart=run(true);assert.equal(smart.good,{coast:3,alpine:4,metro:5}[course]);assert(smart.time<flat.time,course+' rewards actual braking over full throttle');
 }

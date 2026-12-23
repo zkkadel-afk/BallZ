@@ -346,17 +346,17 @@ console.log('Ball navigation through isolated race options and disconnected phys
 console.log('Actual Racing + actual controller: brief signal hold freezes race, rivals, time, rendering and countdown; tilted sensor recovery resumes without overlay or new grip; sustained loss records cause and shows pause.');
 
 // Drive a real paired race with an instrumented narrator. Visual guidance
-// remains active as each star passes; no direction or praise is voiced midrace.
+// remains active as each star passes; only the speed-bump warning is voiced midrace.
 {
  const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);
  assert.equal(h.api.state,'race');
  assert(!h.get('raceCoach').hidden);assert(h.get('raceCoachDistance').textContent.includes('NEXT STAR'));
  for(let k=0;k<4200&&h.api.state==='race';k++){const r=h.sim(),b=r.nextBrake,g=r.nextMarker,curve=r.track.curve(r.progress+24),target=g&&g.distance-r.progress<100?g.lane:curve*.5;h.motionThrottle(b&&b.distance-r.progress<30?-.30:1);h.motionSteer(Math.max(-1,Math.min(1,(target-r.lane)*1.8+curve*.17-r.lateral*.40)));h.tick(1/60)}
  assert.equal(h.api.state,'results');assert.equal(h.sim().position,1,'a skillful driver still earns the winning narration');
- assert.deepEqual(h.spoken.filter(e=>e.state==='race').map(e=>e.words),['Game on']);
+ assert.deepEqual(h.spoken.filter(e=>e.state==='race').map(e=>e.words),['Game on',...Array(3).fill('Slow down! Speed bump ahead!')]);
  assert(h.spoken.some(e=>e.state==='align'&&/steady/i.test(e.words)));
  assert(h.spoken.some(e=>e.state==='results'&&/driving|win|race/i.test(e.words)));
- console.log('Race narration: visual star guidance kept, exactly one start cue during driving, and one result cue.');
+ console.log('Race narration: visual star guidance kept, one start cue, one warning per speed bump, and one result cue.');
 }
 
 {
@@ -390,3 +390,15 @@ console.log('Racing narrator: routine resume and ordinary non-winning result sta
  h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);
 }
 console.log('First racing lesson: one animated action at a time, fresh neutral before launch, skip safely re-aligns, race preserved.');
+
+{
+ const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);
+ const r=h.sim(),b=r.brakes[0],dial=h.get('raceSpeedNeedle').parentElement;
+ r.progress=b.distance-110;r.speed=35;h.motionThrottle(1);h.tick(.2);
+ assert.equal(h.get('raceCoachDistance').textContent,'SPEED BUMP AHEAD');assert.equal(h.get('raceCoachPrompt').textContent,'SLOW DOWN!');assert.equal(dial.dataset.bump,'fast');
+ r.speed=b.limit-3;h.motionThrottle(-.3);h.tick(.2);assert.equal(dial.dataset.bump,'safe');assert.equal(h.get('raceCoachPrompt').textContent,'GOOD SPEED!');
+ r.progress=b.distance-1;r.speed=38;h.motionThrottle(1);h.tick(.12);
+ assert.match(h.get('raceToast').textContent,/BOING/);assert(r.brakePenalty>0);assert.equal(dial.dataset.bump,'none');
+ assert.equal(h.spoken.filter(e=>e.words==='Slow down! Speed bump ahead!').length,1);
+ console.log('Speed bump warning, one Ryan cue, matching safe-speed feedback, playful stall and post-bump HUD verified.');
+}
