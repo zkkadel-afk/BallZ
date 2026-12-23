@@ -21,7 +21,7 @@ function setup(index=0){
  t.act('left');assert(!t.ctx.practiceAdvancing,'wrong blue tap cannot complete red lesson');t.act('right');t.wait(600);assert.equal(t.ctx.step,2,'one red tap advances');
  t.hide(true);t.wait(10000);t.hide(false);t.act('select');assert(!t.ctx.practiceAdvancing,'hidden time cannot count');
  t.wait(2200);t.act('select');t.wait(600);assert.equal(t.ctx.step,3,'one green tap advances');
- t.wait(2200);t.act('menu');t.wait(900);t.act('select');assert.equal(t.ctx.step,4);
+ t.wait(2200);t.act('menu');assert.equal(t.ctx.get('bzPracticeFeedback').textContent,'Nice!');t.wait(599);assert.equal(t.ctx.step,3);t.wait(1);assert.equal(t.ctx.step,4,'one shake advances without green');
  t.wait(2200);t.act('back');assert(!t.practice.open,'final toss finishes without extra green');
 }
 for(const index of [1,2,4]){
@@ -34,5 +34,7 @@ for(const index of [0,1,2,3,4]){
  const t=setup(index);t.act('back');assert(!t.practice.open,'caught toss skips or finishes even during narration');
  const h=setup(index);h.hide(true);h.act('back');assert(h.practice.open,'hidden tab cannot skip');h.hide(false);h.wait(2200);h.act('back');assert(!h.practice.open);
 }
-{const t=setup();t.wait(2200);t.act('left');t.hide(true);t.wait(600);assert.equal(t.ctx.step,0,'never auto-advance while hidden');}
-console.log('Tutorial: single deliberate taps, motion stays until green confirmation, read gate, shake to rewind and one-toss skip.');
+{const t=setup();t.wait(2200);t.act('left');t.hide(true);t.wait(600);assert.equal(t.ctx.step,0,'never auto-advance while hidden');t.hide(false);t.ctx.schedulePracticeAdvance();t.wait(600);assert.equal(t.ctx.step,1,'resume success beat automatically when visible');}
+console.log('Tutorial: single deliberate taps, one shake advances automatically, read gate, shake to rewind and one-toss skip.');
+
+assert(source.includes("['menu','Shake','Menu','Shake.']"));assert(source.includes("['back','Toss','Open BallZ'"));assert(!source.includes('Tap green to continue.'));

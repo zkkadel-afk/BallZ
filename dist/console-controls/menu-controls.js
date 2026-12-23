@@ -166,7 +166,7 @@
    if(!introActiveId||!ready||!onMenu())closePractice();
    else if(practice.open){practice.dataset.recovering='true';get('bzPracticeFeedback').textContent='Hold still';}
    lobby?.clear();
-  }else if(practice.open&&practice.dataset.recovering==='true'){delete practice.dataset.recovering;get('bzPracticeFeedback').textContent=practiceAdvancing?'Nice! Tap green to continue.':'';}
+  }else if(practice.open&&practice.dataset.recovering==='true'){delete practice.dataset.recovering;get('bzPracticeFeedback').textContent=practiceAdvancing?'Nice!':'';}
   launcher.dataset.controlMode=controlled()?'ball':'mouse';
   const playText=get('bzPlayText');if(playText)playText.textContent=window.BallZConsolePresentation?.playLabel||(controlled()?'Tap green to play':'Play');
   toggle.setAttribute('aria-pressed',String(controlled()));
@@ -217,12 +217,12 @@
   ['left','Tap blue','Left','Tap blue.'],
   ['right','Tap red','Right','Tap red.'],
   ['select','Tap green','Choose','Tap green to choose.'],
-  ['menu','Shake','Menu','Give the ball a little shake.'],
-  ['back','Toss','Back','A tiny toss.']
+  ['menu','Shake','Menu','Shake.'],
+  ['back','Toss','Open BallZ','A tiny toss.']
  ];
  function paintPracticeSkip(){
   const skip=get('bzPracticeSkip');
-  skip.textContent=step===practiceMoves.length-1?'Toss to finish':'Toss once to skip';skip.setAttribute('aria-label',step===practiceMoves.length-1?'Finish tutorial with one toss':'Skip tutorial with one toss');
+  skip.textContent=step===practiceMoves.length-1?'Toss to open BallZ':'Toss once to skip';skip.setAttribute('aria-label',step===practiceMoves.length-1?'Open BallZ with one toss':'Skip tutorial with one toss');
  }
  function paintCharge(count){practice.querySelectorAll('.bz-practice-charge i').forEach((part,i)=>part.dataset.charged=String(i<count));}
  function showPracticeStep(){
@@ -268,27 +268,26 @@
   if(action==='back'){finishPractice();return;}
   if(practiceRead&&!practiceRead.ready())return;
   const move=practiceMoves[step];if(!move)return;
+  // One successful gesture advances. Ignore catch/gesture tails during
+  // the brief success beat so the next instruction cannot be skipped.
+  if(practiceAdvancing)return;
   // Shake rewinds except while demonstrating that exact gesture.
-  if(action==='menu'&&(move[0]!=='menu'||practiceAdvancing)){if(step>0)previousPractice();return;}
+  if(action==='menu'&&move[0]!=='menu'){if(step>0)previousPractice();return;}
   if(move[0]==='menu'&&action==='right'){previousPractice();return;}
-  // Deliberate practice taps advance; a shake demonstration stays readable.
-  if(practiceAdvancing){
-   if(action==='select')advancePractice();
-   return;
-  }
   if(move[0]!==action)return;
   window.BallZVoice?.discard?.('practice');cue('select');practice.dataset.success='true';
-  const deliberate=['left','right','select'].includes(action);
-  get('bzPracticeFeedback').textContent=deliberate?'Nice!':'Nice! Tap green to continue.';
+  get('bzPracticeFeedback').textContent='Nice!';
   practiceAdvancing=true;if(move[0]==='menu')get('bzPracticeBack').textContent='Shake · Back';paintCharge(step+1);practiceRead?.confirm();session.resetPipeline(now());
-  if(deliberate){
-   const run=practiceRun,shown=step;
-   practiceAdvanceTimer=setTimeout(()=>{
-    if(run!==practiceRun||step!==shown||!practice.open||!practiceAdvancing)return;
-    if(document.hidden){get('bzPracticeFeedback').textContent='Nice! Tap green to continue.';return;}
-    advancePractice();
-   },600);
-  }
+  schedulePracticeAdvance();
+ }
+ function schedulePracticeAdvance(){
+  if(!practice.open||!practiceAdvancing||practiceAdvanceTimer||document.hidden)return;
+  const run=practiceRun,shown=step;
+  practiceAdvanceTimer=setTimeout(()=>{
+   practiceAdvanceTimer=0;
+   if(run!==practiceRun||step!==shown||!practice.open||!practiceAdvancing||document.hidden)return;
+   advancePractice();
+  },600);
  }
 
  // One bounded focus path: game browsing stops at the featured shelf. Shake is the sole motion
@@ -500,7 +499,7 @@
    if(hintUntil&&now()>hintUntil)setHint(defaultHint());
   }catch{mouse('error');}
  }
- document.addEventListener('visibilitychange',()=>{sync();refreshMode();});
+ document.addEventListener('visibilitychange',()=>{sync();refreshMode();if(!document.hidden)schedulePracticeAdvance();});
  document.addEventListener('ballz:connection-ui',()=>{if(onHome()&&(!hintUntil||now()>hintUntil))setHint(defaultHint());});
  // Route changes immediately clear input, not merely at the next frame.
  new MutationObserver(()=>{sync();if(!onHome()){clearFocus();if(!onMenu())closePractice();status.hidden=true;lastContext='';}else{lastState='settling';setHint(defaultHint());}refreshMode();}).observe(home,{attributes:true,attributeFilter:['hidden']});

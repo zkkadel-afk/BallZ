@@ -3,7 +3,7 @@ window.BallZVoicePack=Object.freeze({
  "tap the red side": "console-shell/voice/ryan-01-tap-the-red-side.mp3",
  "now tap blue": "console-shell/voice/ryan-02-now-tap-blue.mp3",
  "tap green to choose": "console-shell/voice/ryan-03-tap-green-to-choose.mp3",
- "give the ball a little shake": "console-shell/voice/ryan-04-give-the-ball-a-little-shake.mp3",
+ "shake": "console-shell/voice/ryan-04-shake.mp3",
  "a tiny toss, and catch": "console-shell/voice/ryan-05-a-tiny-toss-and-catch.mp3",
  "take your time. tap green to skip": "console-shell/voice/ryan-06-take-your-time-tap-green-to-skip.mp3",
  "you did it": "console-shell/voice/ryan-07-you-did-it.mp3",
