@@ -164,7 +164,7 @@ function attachChoice(button,click){
   return button;
 }
 function button(parent,title,sub,click,{primary=false,extra='',course='',graphic=''}={}){
-  const b=doc.createElement('button');b.type='button';b.className='race-choice'+(primary?' race-primary':'')+(extra?' '+extra:'');if(course)b.dataset.course=course;
+  const b=doc.createElement('button');b.type='button';b.className='race-choice'+(primary?' race-primary':'')+(extra?' '+extra:'');if(course)b.dataset.course=course;if(extra==='race-driver-card')b.dataset.kidPlayers=graphic;
   if(graphic){const pic=doc.createElement('span');pic.className='race-choice-graphic';pic.setAttribute('aria-hidden','true');pic.textContent=graphic;b.append(pic)}
   const label=doc.createElement('strong');label.textContent=title;b.append(label);
   if(sub){const desc=doc.createElement('small');desc.textContent=sub;b.append(desc)}
@@ -247,7 +247,7 @@ function showSetup(next='track'){
    setText('raceQuestion','Who’s racing?');setText('raceDescription','Take turns with one Ball2.');
    for(let i=1;i<=4;i++){
     if(config.players===i)preferred=i-1;
-    button(choices,i===1?'Solo':i+' drivers',i===1?'Race the field':'Pass & play',()=>{config.players=i;newSeries(ready)},{graphic:String(i),extra:'race-driver-card'}).dataset.bzConfirm=savedRace()?'once':'twice';
+    button(choices,i===1?'Solo':i+' drivers','',()=>{config.players=i;newSeries(ready)},{graphic:String(i),extra:'race-driver-card'}).dataset.bzConfirm=savedRace()?'once':'twice';
    }
   }
   stage.dataset.course=previewCourse=(next==='cup'||next==='tour'||next==='garage')?'coast':config.course;racePaint=currentPaint(ready).color;focusChoice(preferred);previewAt=0;sceneKey='';
@@ -325,7 +325,7 @@ function buildControls(){
 const faultText={connection:'Ball2 disconnected.',stale:'Ball2 signal paused.',invalid:'Your ball is settling.',flight:'Hold your ball in both hands.', 'unsafe-motion':'Keep Ball2 steady in your hands.'};
 function controlFault(reason){
  if(!active)return;
- if(state==='practice'){if(practice){practice.held=0;practice.settled=false;setText('racePracticePrompt','Hold Ball2 steady');setText('racePracticeDetail',faultText[reason]||'Keep the ball in both hands.')}return}
+ if(state==='practice'){if(practice){practice.held=0;practice.settled=false;setText('racePracticePrompt','Hold still');setText('racePracticeDetail',faultText[reason]||'Keep the ball in both hands.')}return}
  if(!config.physical)return;
  if(state==='align'){alignReadyAt=0;return}
  if(state==='race'||state==='countdown'){pause(faultText[reason]||'Keep your ball steady.',true,reason)}
@@ -367,7 +367,7 @@ function practicePrompt(){
  if(practice?.physical)practiceRead?.reset();
  if(!practice)return;
  const step=practice.step,physical=practice.physical;
- setText('racePracticePrompt',!practice.settled?'Hold Ball2 steady':step===0?'Turn left':step===1?'Turn right':'Back to the middle');
+ setText('racePracticePrompt',!practice.settled?'Hold still':step===0?'Turn left':step===1?'Turn right':'Center the ball');
  setText('racePracticeDetail',!practice.settled?'Both hands on the ball.':physical?'':
    (step===0?'Hold the left arrow.':step===1?'Hold the right arrow.':'Release the arrows.'));
  const p=$('racePracticeSteps');if(p)p.dataset.step=String(step);
@@ -446,7 +446,7 @@ function align(resume){
  const status=doc.createElement('div');status.className='race-align-meter';status.innerHTML='<div class="race-align-progress"><i id="raceAlignProgress"></i></div><p id="raceAlignStatus" role="status">Hold still.</p>';
  const panel=dialog.querySelector('.race-dialog-actions');panel.before(figure,status);ballCanvas($('raceAlignBall'),[.42,0,-.9075]);ballCanvas($('raceGripTarget'),[Math.sqrt(3)/2,0,-.5],true);
  const back=doc.createElement('button');back.type='button';back.className='race-quiet';back.textContent='Cancel · Esc';back.onclick=()=>pause('Ready when you are.',false,'alignment-cancel');panel.append(back);
- setText('raceInstruction','Tilt to steer');setText('raceHint','Tilt gently to steer · Forward to speed up · Back to reverse');
+ setText('raceInstruction','Tilt to steer');setText('raceHint','Tilt to steer · Forward faster · Back to reverse');
  if(!resume&&ready&&!gripTaught&&speak('Keep Ball2 steady in your hands.'))gripTaught=true;
  if(!ready){pause('Ball2 disconnected.',true,'connection');return}
  // An explicit Continue is a new grip, not a test of the exact pose
@@ -462,7 +462,7 @@ function beginCountdown(n=3){
  $('raceStartLights').hidden=!sim?.flagship;$('raceIntroRivals').hidden=!showRivals;stage.dataset.coralStart=String(!!sim?.flagship);
  if(config.physical){steerMode()}else stopControls();
  setText('raceInstruction',config.physical?'Tilt to steer':'Steer with arrows');
- setText('raceHint',config.physical?'Tilt gently to steer · Forward to speed up · Back to reverse':'Drive through green gates.');$('raceCountdown').hidden=false;
+ setText('raceHint',config.physical?'Tilt to steer · Forward faster · Back to reverse':'Drive through green gates.');$('raceCountdown').hidden=false;
  setText('raceCountHint',Physics.TRACKS[config.course].name);
  countBeep(n);
 }
@@ -473,7 +473,7 @@ function raceStart(){
  hideDialog();setState('race');last=0;countdown=0;steer=config.physical?steer:0;lastSave=performance.now();
  if(!config.physical){$('raceTouch').hidden=false;stopControls()}
  setText('raceInstruction',config.physical?'Tilt to steer':'Use arrows to steer');
- setText('raceHint',config.physical?'Tilt gently to steer · Forward to speed up · Back to reverse':'Collect stars and drive over pads for automatic boosts.');cue('go');startEngine();
+ setText('raceHint',config.physical?'Tilt to steer · Forward faster · Back to reverse':'Collect stars and drive over pads for automatic boosts.');cue('go');startEngine();
  toast('GO!','go',850);if(sim?.flagship&&!resumeRace&&sim.progress===0)speak('Game on');save();
 }
 function pause(reason='',auto=false,cause='manual'){
@@ -489,19 +489,19 @@ function pause(reason='',auto=false,cause='manual'){
   button(panel,'Switch to keyboard','Keep race',()=>{config.physical=false;config.cup=null;recordEligible=false;ghost=null;resume()},{primary:!navigator.bluetooth});
  }else button(panel,'Resume','',resume,{primary:true});
  button(panel,'Restart race','',()=>askExit('restart'));
- button(panel,'Choose track','Race saved',()=>{save();showSetup('track')});
+ button(panel,'Choose track','',()=>{save();showSetup('track')});
  // A solo Coral Coast pause fits on a single red/blue/green menu.
  // Track selection still saves progress and has its own Arcade exit.
- if(!sim?.flagship||config.players>1||config.physical&&!ready)button(panel,'Home','Race saved',()=>{save();goHome()});
+ if(!sim?.flagship||config.players>1||config.physical&&!ready)button(panel,'Home','',()=>{save();goHome()});
  if(config.physical){
   const details=doc.createElement('button');details.type='button';details.className='race-quiet race-pause-diagnostics';details.textContent='Copy pause details';
   details.onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(raceDiagnostics(),null,2));details.textContent='Copied';}catch{details.textContent='Copy unavailable';}};
-  dialog.append(details);
+  const grownups=doc.createElement('details');grownups.className='bz-grownup-tools';const summary=doc.createElement('summary');summary.textContent='Grown-ups';grownups.append(summary,details);dialog.append(grownups);
  }
  focusChoice(0);if(auto)speak(message,true);
 }
 function askExit(kind){
- confirmExit=kind;const panel=openDialog(kind==='restart'?'Restart this race?':'End this race?','Current progress will be lost.',{kind:'confirm'});
+ confirmExit=kind;const panel=openDialog(kind==='restart'?'Start over?':'End this race?','Current progress will be lost.',{kind:'confirm'});
  button(panel,'Keep racing','',()=>{confirmExit='';pauseDialogAgain()},{primary:true});
  button(panel,kind==='restart'?'Restart':'End race','',()=>{confirmExit='';if(kind==='restart')startDriver();else{discard();showSetup()}});
  focusChoice(0);
@@ -604,7 +604,7 @@ function paintHud(){
  styleValue($('raceBoost'),'width',percent((charging?charge:sim.boost)*100));
  setText('raceBoostLabel',charging?(sim.draft>=sim.flow?'BOOST CHARGING':'TURN BOOST CHARGING'):normalLabel);dataValue(stage,'boost',sim.boost>.03);dataValue(stage,'charging',charging);
  $('racePower').hidden=coast||!hasCharge;
- if(!$('racePower').hidden){setText('racePowerLabel',sim.draft>=sim.flow?'Follow rival · boost charging':'Hold your line · boost charging');styleValue($('racePowerFill'),'width',percent(charge*100))}
+ if(!$('racePower').hidden){setText('racePowerLabel',sim.draft>=sim.flow?'Boost charging':'Boost charging');styleValue($('racePowerFill'),'width',percent(charge*100))}
  styleValue($('raceSteerIndicator'),'left',percent(50+steer*44));
  if(state==='race'){
   const g=sim.nextMarker;
