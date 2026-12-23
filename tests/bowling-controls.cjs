@@ -132,8 +132,8 @@ for(const trace of traces.filter(c=>['roll','lift','slide','discovery'].includes
 console.log('Three archived positive Ball2 release streams launch exactly once; four archived non-toss movement captures produce no phantom shot.');
 
 // Bowling has one pause owner at a time. Blue cannot adjust the seated dial;
-// a held pair pauses once, and a floor impact pair or recovery cannot pause.
-function shortBlue(x,q,rest){x.feed(.008,zero,q,rest.map((v,i)=>v-(i===1?4*9.81:0)));x.feed(.17,zero,q,rest);}
+// a deliberate pair pauses once, and hard floor impacts or recovery cannot pause.
+function shortBlue(x,q,rest,strength=4){x.feed(.008,zero,q,rest.map((v,i)=>v-(i===1?strength*9.81:0)));x.feed(.17,zero,q,rest);}
 for(const mode of ['roll','twist','toss']){
  const x=setup(mode);x.c.startShot();x.feed(.8,zero,blue);
  const a=x.c.aim,p=x.c.power;shortBlue(x,blue,grav(blue));
@@ -142,12 +142,30 @@ for(const mode of ['roll','twist','toss']){
  assert.deepEqual(x.actions,['menu'],mode+' pauses once');
  assert.equal(x.launch.length,0);assert.equal(x.c.aim,a);assert.equal(x.c.power,p);
 }
+// A deliberate pair works in the actual green-down setup and aiming poses.
+for(const [q,settle] of [[base,.18],[base,.55],[pose(0,.65),.55]]){
+ const x=setup('roll');x.c.startShot();x.feed(settle,zero,q);
+ shortBlue(x,q,grav(q),2.2);
+ assert(x.c.pauseWaiting,'first gentle sideways blue tap is recognized');
+ assert.equal(x.actions.length,0,'one blue tap does not pause');
+ shortBlue(x,q,grav(q),2.2);
+ assert.deepEqual(x.actions,['menu'],'two deliberate sideways blue taps pause');
+ assert.equal(x.launch.length,0,'pause cannot launch a ball');
+}
+// A rolling ball cannot turn the previous quiet tap into a pause; retrieval
+// still requires pickup and is not treated as an ordinary pre-roll hold.
+{
+ const x=setup('roll');x.c.startShot();x.feed(.5);shortBlue(x,base,grav(base),2.2);
+ x.feed(.27,[0,6,0],t=>pose(0,0,t*6));assert.equal(x.launch.length,1);
+ shortBlue(x,base,grav(base),2.2);shortBlue(x,base,grav(base),2.2);
+ assert.equal(x.actions.length,0,'roll and unconfirmed retrieval cannot pause');
+}
 {
  const x=setup('roll');x.c.startShot();x.feed(.5);shortBlue(x,base,grav(base));shortBlue(x,base,grav(base));x.feed(.5);
  assert(!x.actions.includes('menu'),'floor tap-like contacts do not pause');
  assert.equal(x.launch.length,0);
 }
-console.log('Bowling: one pause gesture owner, visible first-tap feedback, no dial movement from blue taps, floor contact rejection.');
+console.log('Bowling: one pause gesture owner, visible first-tap feedback, no dial movement from blue taps, sideways pause, hard floor impact and retrieval rejection.');
 
 {
  const x=setup('twist');x.c.startShot(.021);x.feed(.4);const before=x.c.aim;

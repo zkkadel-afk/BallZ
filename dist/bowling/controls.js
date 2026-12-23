@@ -226,11 +226,16 @@ class BowlingControls{
    this.lastSample=time;
   }
   // One owner per sample: the active handheld MotionInput handles its own
-  // pause pair. The dedicated detector is only for a held ball outside that
-  // dial, never during floor rolling, flight or unconfirmed retrieval.
+  // pause pair. A stationary pre-roll ball can be sideways (green groove
+  // down), so don't require a pole-up hold for its deliberate blue taps.
+  // Reject hard floor impacts and axial roll onset before the detector can
+  // pair them; actual rolling, flight and unconfirmed retrieval stay blocked.
   const held=this.e.Roll.pose(q)?.tilt>1.27;
-  const standalone=!this.motion?.enabled&&!this.recovery&&held&&
-   (this.state==='dial'||this.state==='spent'||this.state==='roll'&&this.roll?.state!=='motion');
+  const preRoll=this.state==='roll'&&['place','ready'].includes(this.roll?.state);
+  const floorMotion=preRoll&&!held&&(Math.hypot(...a)>3.7*9.81||
+   Math.abs(g[1])>.48&&Math.abs(g[1])/Math.max(.001,Math.hypot(...g))>=.55);
+  const standalone=!this.motion?.enabled&&!this.recovery&&!floorMotion&&
+   (preRoll||held&&(this.state==='dial'||this.state==='spent'));
   if(standalone!==this.standalonePause){this.pauseGesture?.reset();this.standalonePause=standalone;}
   if(standalone){if(this.pauseGesture?.push(a,g,dt)?.pause){this.pauseHint(false);this.emit('onMenu');return;}this.pauseHint(!!this.pauseGesture?.waiting);}
   else {if(this.pauseGesture?.waiting)this.pauseGesture.reset();if(!this.motion?.enabled)this.pauseHint(false);}
