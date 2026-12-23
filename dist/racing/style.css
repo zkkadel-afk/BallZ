@@ -542,3 +542,25 @@
 @keyframes race-wheel-demo{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
 @keyframes race-pedal-demo{0%,100%{transform:translateY(3px)}50%{transform:translateY(-3px)}}
 @media(max-height:650px){#racing #raceOverlay[data-kind=align] .race-align-figure{--race-grip-size:clamp(68px,22vh,145px)}#racing #raceOverlay[data-kind=align] .race-dialog h2{font-size:clamp(23px,4vw,37px)}}
+
+
+/* Racing lessons use the same one-motion-at-a-time coach as the remote lesson. */
+#racing [data-kind=practice] .race-dialog{width:min(760px,92vw);background:linear-gradient(145deg,#132b39f8,#0a1724fc);padding:clamp(14px,2.5vw,32px)}
+#racing [data-kind=practice] .race-dialog-inner{gap:0}
+#racing [data-kind=practice] #raceDialogTitle{display:none}
+#racing .race-practice-guide{gap:clamp(6px,1.2vh,12px)}
+#racing .race-practice-guide>strong{font-size:clamp(32px,min(6vw,8vh),64px);color:#f6faff}
+#racing .race-practice-guide p:empty{display:none}
+#racing .race-practice-steps{gap:8px}
+#racing .race-practice-steps span{padding:0;width:12px;height:12px;border-radius:50%;background:#3a515f;border:1px solid #ffffff30}
+#racing .race-practice-steps span[data-status=done]{background:#a9f44b;border-color:#a9f44b}
+#racing .race-practice-steps span[data-status=now]{background:#fff;border-color:#fff;box-shadow:0 0 0 4px #ccf97645}
+#racing .race-practice-art{width:min(100%,560px,67vh);aspect-ratio:8/5;display:grid;place-items:center}
+#racing .race-practice-guide .race-practice-art canvas{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;filter:drop-shadow(0 8px 13px #0006)}
+#racing .race-practice-guide .race-align-progress{width:min(320px,85%);height:12px}
+#racing [data-kind=practice] .race-dialog-actions{margin-top:12px}
+#racing #raceOverlay[data-kind=align] .race-align-figure{--race-grip-size:clamp(90px,min(33vh,30vw),265px);width:min(720px,100%)}
+#racing [data-kind=align] .race-align-orb{width:var(--race-grip-size)}
+#racing #raceOverlay[data-kind=align] .race-dialog h2{font-size:clamp(34px,min(6vw,8vh),66px)}
+#racing [data-kind=align] .race-align-meter p{font-size:clamp(20px,3vw,36px)}
+@media(max-height:600px){#racing .race-practice-art{width:min(100%,420px,56vh)}#racing [data-kind=practice] .race-dialog-actions{margin-top:5px}}
