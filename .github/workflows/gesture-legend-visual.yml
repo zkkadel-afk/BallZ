@@ -1,0 +1,33 @@
+name: BallZ legend visual checks
+on:
+  pull_request:
+    paths:
+      - 'dist/console-controls/gesture-legend.css'
+      - 'dist/console-controls/menu-key.css'
+      - 'dist/console-controls/control-key.css'
+      - 'tests/gesture-legend.cjs'
+      - '.github/workflows/gesture-legend-visual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  legend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify real Chrome legend layout
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/ballz-http.log 2>&1 &
+          google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/ballz-chrome" about:blank >/tmp/ballz-chrome.log 2>&1 &
+          node tests/gesture-legend.cjs --browser
+      - name: Save preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legend-preview
+          path: /tmp/ballz-legend-preview/*.jpg
+          retention-days: 3

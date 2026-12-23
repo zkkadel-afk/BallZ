@@ -1,0 +1,92 @@
+/* Shared Ball2 legend finish. Presentation only: retain the existing actions,
+   responsive layout, direct-menu visibility, and input acknowledgements. */
+:root{
+ --bz-legend-edge:#a5cb52b3;
+ --bz-legend-ink:#f6f8f7;
+ --bz-legend-red:#ff9aa7;
+ --bz-legend-blue:#98c6ff;
+ --bz-legend-green:#c4ff59;
+}
+body .bz-control-legend,
+body .bz-menu-key:has(>.bz-menu-cell):not(.bz-only-hint){
+ border:1.5px solid var(--bz-legend-edge)!important;
+ border-radius:14px;
+ background:#111c20f5!important;
+}
+body .bz-control-legend[role=button]:is(:hover,:focus-visible){
+ border-color:#b9fa45!important;
+}
+body .bz-control-legend{box-sizing:border-box;padding:5px}
+#bzConsole .bz-control-legend{width:min(100%,980px)}
+body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-control-legend{padding:5px}
+body .bz-control-legend .bz-gesture-copy,
+body .bz-menu-cell .bz-menu-copy{gap:4px!important}
+body .bz-control-legend .bz-gesture-copy b,
+body .bz-menu-cell .bz-menu-copy b{
+ font-size:clamp(17px,1.45vw,23px)!important;font-weight:800!important;
+ line-height:1.15!important;color:var(--bz-legend-ink)!important;
+}
+body .bz-control-legend .bz-gesture-copy small,
+body .bz-menu-cell .bz-menu-copy small{
+ font-size:clamp(18px,1.55vw,24px)!important;font-weight:800!important;
+ line-height:1.15!important;color:var(--bz-legend-ink)!important;
+}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=left] small{color:var(--bz-legend-red)!important}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=right] small{color:var(--bz-legend-blue)!important}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=select] small{color:var(--bz-legend-green)!important}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell):is([data-gesture=left],[data-gesture=right],[data-gesture=select]) small{white-space:nowrap!important}
+
+/* The toss direction is vertical, beside the existing Ball2 artwork. */
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=back] .bz-gesture-ball{
+ left:3px!important;top:9px!important;
+}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=back] .bz-gesture-mark{
+ inset:5px 4px auto auto!important;width:2px!important;height:24px!important;
+ border:0!important;border-radius:1px!important;background:var(--bz-legend-green)!important;
+ transform:none!important;color:var(--bz-legend-green)!important;
+}
+body :is(.bz-control-legend .bz-control-step,.bz-menu-cell)[data-gesture=back] .bz-gesture-mark::after{
+ content:"";position:absolute;inset:0 -3px auto auto!important;
+ width:8px;height:8px;border:0;border-top:2px solid currentColor;
+ border-right:2px solid currentColor;transform:rotate(-45deg);
+}
+
+/* Keep the quieter text-only grouped keys in the same family. Do not add
+   a second box to a decorated key, to direct-action badges, or to a HUD. */
+body :is(.race-lobby-key,.bb-key,.bowl-foot,.bowl-overlay-key,.cg-overlay-key,.price-nav-coach,.trivia-key,.bz-panel-keys,.bz-quick-key,.bz-screen-key):not(.bz-menu-key):has(>span:nth-child(2)),
+body #court-games:is([data-state=hub],[data-state=setup],[data-state=air-confirm]) #cgKey:not(.bz-menu-key):has(>span:nth-child(2)){
+ border:1.5px solid var(--bz-legend-edge)!important;
+ border-radius:14px;background:#111c20f5!important;
+}
+body :is(.race-lobby-key,.bb-key,.bowl-foot,.bowl-overlay-key,.cg-overlay-key,.price-nav-coach,.trivia-key,.bz-panel-keys,.bz-quick-key):not(.bz-menu-key):has(>span:nth-child(2)){
+ font-weight:800;
+}
+@media(min-width:1000px) and (min-height:651px){
+ body[data-bz-tv-layout=true] #bzConsole .bz-control-legend{width:min(100%,1100px)}
+ body[data-bz-tv-layout=true] .bz-control-legend .bz-gesture-copy b,
+ body[data-bz-tv-layout=true] .bz-menu-cell .bz-menu-copy b{font-size:clamp(20px,1.65vw,27px)!important}
+ body[data-bz-tv-layout=true] .bz-control-legend .bz-gesture-copy small,
+ body[data-bz-tv-layout=true] .bz-menu-cell .bz-menu-copy small{font-size:clamp(21px,1.75vw,28px)!important}
+}
+@media(max-width:1000px){
+ #bzConsole .bz-control-legend{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+ #bzConsole .bz-control-legend .bz-control-step,
+ body[data-bz-game-menu]:not([data-bz-game-menu=""]) .bz-lobby-dock .bz-control-step,
+ #remote .bz-control-legend .bz-control-step{flex-direction:column;gap:3px;text-align:center}
+ body .bz-control-legend .bz-gesture-copy{align-items:center}
+}
+@media(max-width:760px){
+ body .bz-lobby-dock .bz-control-legend{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))!important}
+}
+@media(max-width:760px),(max-height:620px){
+ body .bz-control-legend .bz-gesture-copy b,
+ body .bz-menu-cell .bz-menu-copy b{font-size:15px!important}
+ body .bz-control-legend .bz-gesture-copy small,
+ body .bz-menu-cell .bz-menu-copy small{font-size:16px!important}
+}
+@media(max-width:400px){
+ body .bz-control-legend .bz-gesture-copy b,
+ body .bz-menu-cell .bz-menu-copy b{font-size:14px!important}
+ body .bz-control-legend .bz-gesture-copy small,
+ body .bz-menu-cell .bz-menu-copy small{font-size:15px!important}
+}
