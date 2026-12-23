@@ -99,13 +99,16 @@ function renderFlight(ready){
  if($('flightStatus').textContent!==text)$('flightStatus').textContent=text;
 }
 let lastDraw=0,arcadeLastMotion=0;
-function redraw(now=0){requestAnimationFrame(redraw);if(now-lastDraw<32)return;lastDraw=now;
+function redraw(now=0){requestAnimationFrame(redraw);
+ // Only the first impression uses display-rate rendering. Existing coach
+ // timing and game frame cadence remain exactly as before.
+ if(phase==='calibrating')window.BallZConnectionUX?.renderAlignmentPreview?.(document,{quaternion:q,acceleration:accel,sampleCount:liveSampleCount,lastSampleAt:liveSampleAt,now},window.BallZLivingBall);
+ if(now-lastDraw<32)return;lastDraw=now;
  if(round?.type==='spin'&&!arcadeMenuPause&&arcadeLastMotion&&now-arcadeLastMotion>1500){arcadeNeedsMotion=true;arcadeRoundMenu(true);}
  if(round&&!arcadeMenuPause){let secs=Math.max(0,(round.end-now)/1000);$(round.type+'Time').textContent=secs.toFixed(1);if(round.type==='spin'){$('spinScore').textContent=round.score.toFixed(1);$('vaultCircle').style.setProperty('--progress',Math.min(100,round.score/8*100)+'%');}if(secs<=0)finish();}
  if(phase==='calibrating'){
   const coach=window.BallZConnectionUX;
   if(coach?.alignmentCoachView)coach.renderAlignmentCoach(document,coach.alignmentCoachView({tiltOnly:tiltMode,sampleCount:liveSampleCount,lastSampleAt:liveSampleAt,now,acceleration:accel,stationary,targetSamples:alignmentSamples,reading:typeof alignmentReadGate!=='undefined'&&!!alignmentReadGate&&!alignmentReadGate.ready()}));
-  coach?.renderAlignmentPreview?.(document,{quaternion:q,acceleration:accel,sampleCount:liveSampleCount,lastSampleAt:liveSampleAt,now},window.BallZLivingBall);
  }
  if(typeof golfFrame==='function')golfFrame(now);if(typeof priceFrame==='function')priceFrame(now);if(typeof remoteFrame==='function')remoteFrame(now);if(page==='tests')testFrame(now);if(page==='studio'||page==='lab')studioFrame(now);if(page!=='lab')return;renderFlight(phase==='ready');
  let n=decoder?.samples??0,sp=mag(gyro),pole=rotate([0,1,0]);

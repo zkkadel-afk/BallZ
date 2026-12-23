@@ -298,3 +298,19 @@ body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #calib
  #calibration .bz-cal-copy{gap:8px}
  #calibration .bz-align-feedback{gap:6px}
 }
+
+
+/* First fresh motion: a single color ripple around the ball, never moving
+   the ball itself or obscuring the stripe. Progress still owns the inner ring. */
+#calibration[data-alignment-live="true"] .bz-align-orbit::after{
+ content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+ border:3px solid transparent;border-top-color:#70a8ff;border-right-color:#b9fa45;border-bottom-color:#ff647b;border-left-color:#70a8ff;
+ box-shadow:0 0 28px #78a9ff80;animation:bz-first-live-ripple .75s ease-out both;
+}
+@keyframes bz-first-live-ripple{
+ 0%{opacity:.9;transform:scale(.98)}100%{opacity:0;transform:scale(1.28)}
+}
+@media(prefers-reduced-motion:reduce){
+ #calibration[data-alignment-live="true"] .bz-align-orbit::after{animation:none;opacity:0}
+}
+body:has(#bzConsole.bz-reduce) #calibration[data-alignment-live="true"] .bz-align-orbit::after{animation:none;opacity:0}
