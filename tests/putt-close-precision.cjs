@@ -43,6 +43,7 @@ for(const d of [1,5,12,18,25,40,70,91]){
  }
 }
 assert(!W.closeAim(flat,flat.cup));assert(!W.closeAim(flat,{x:460,y:210}));assert(!W.closeAim(flat,{x:540,y:210,upper:true}));
-assert(W.shaders.frag.includes('golfDimple(local)')&&W.shaders.frag.includes('ballLogo(local)'));
+assert(W.shaders.frag.includes('golfDimple(local)'));
+assert(!/ballLogo|logoSegment|BALL-Z/.test(W.shaders.frag),'golf ball has no lettering');
 for(const file of ['golf-game.js','golf-ui.js','golf-world.js'])assert.equal(fs.readFileSync('dist/'+file,'utf8'),fs.readFileSync('dist/release/worldtour-1/'+file,'utf8'));
-console.log('Close putts: insufficient, soft, hot and unchanged approach shots; preview parity; visible close arrow across bearings; ball-local dimple and branding shader.');
+console.log('Close putts: insufficient, soft, hot and unchanged approach shots; preview parity; visible close arrow across bearings; ball-local dimples with no lettering.');

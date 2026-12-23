@@ -850,26 +850,6 @@ vec3 golfDimple(vec3 p){
  }
  return nearest;
 }
-float logoSegment(vec2 p,vec2 a,vec2 b){vec2 v=b-a;return length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.));}
-float ballLogo(vec3 p){
- // Small printed BALL-Z wordmark, repeated on opposite faces of each cap.
- if(abs(p.x)<.6)return 0.;
- vec2 q=vec2(atan(p.z*sign(p.x),abs(p.x)),asin(clamp(p.y,-1.,1.)));
- q.y=abs(q.y)-.39;
- q=(q+vec2(.56,.10))/vec2(.19,.20);
- if(q.x<0.||q.x>=6.||q.y<0.||q.y>1.)return 0.;
- float i=floor(q.x);vec2 a=vec2(fract(q.x),q.y);float d=1.;
- vec2 lb=vec2(.13,.13),lt=vec2(.13,.87),rb=vec2(.79,.13),rt=vec2(.79,.87),lm=vec2(.13,.5),rm=vec2(.70,.5);
- if(i<.5){
-  d=min(logoSegment(a,lb,lt),min(logoSegment(a,lt,rt),logoSegment(a,lb,rb)));
-  d=min(d,min(logoSegment(a,lm,rm),min(logoSegment(a,rt,rm),logoSegment(a,rm,rb))));
- }else if(i<1.5){
-  vec2 peak=vec2(.46,.87);d=min(logoSegment(a,lb,peak),logoSegment(a,peak,rb));d=min(d,logoSegment(a,vec2(.28,.43),vec2(.64,.43)));
- }else if(i<3.5){d=min(logoSegment(a,lt,lb),logoSegment(a,lb,rb));}
- else if(i<4.5){d=logoSegment(a,vec2(.22,.5),vec2(.68,.5));}
- else{d=min(logoSegment(a,lt,rt),min(logoSegment(a,rt,lb),logoSegment(a,lb,rb)));}
- return 1.-smoothstep(.065,.125,d);
-}
 vec3 grade(vec3 c,float light){
  // Linear-light exposure with a mild shoulder. Preserve saturated colors in
  // the midtones while preventing clipping to plastic white highlights.
@@ -977,7 +957,6 @@ else if(vMat>4.5&&vMat<5.5){
   // Normal points into each shallow depression, not out like a raised dot.
   float rim=(1.-smoothstep(.064,.094,radius))*smoothstep(.006,.055,radius);
   vec3 dent=normalize(n+.24*rim*(uBallOrient*delta)/max(radius,.001));
-  c=mix(c,vec3(.98,.97,.91),ballLogo(local)*.88);
   c*=1.-.23*pit;
   c+=vec3(.095)*pow(max(dot(dent,H),0.),39.);
   light=.49+.14*hemi+.48*max(dot(dent,L),0.)*mix(.37,1.,shade);
