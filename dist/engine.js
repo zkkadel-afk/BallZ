@@ -204,7 +204,7 @@ function setPhase(p,detail){
   const bar=connect?.closest?.('.connection');if(bar)bar.dataset.state=p;
   if(dot)dot.className='dot '+(p==='ready'?'ready':p==='disconnected'||p==='error'?'':'wait');
   if(connect)connect.hidden=['ready','calibrating','connecting','reconnecting'].includes(p);
-  if(disconnect)disconnect.hidden=p==='disconnected';
+  if(disconnect)disconnect.hidden=p==='disconnected'||p==='error';
   if(calibration)calibration.hidden=p!=='calibrating';
  }
  const alignmentDialog=$('calibration');

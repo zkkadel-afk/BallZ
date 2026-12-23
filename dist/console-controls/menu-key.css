@@ -36,7 +36,7 @@ body .bz-menu-cell .bz-menu-keycap{display:grid!important;place-items:center;min
 body .bz-menu-cell[data-keycap=true] .bz-menu-copy small{display:none!important}
 body .bz-menu-key:has(>.bz-menu-cell[data-keycap=true]) .bz-menu-cell[data-keycap=true]{flex:0 1 auto}
 #bzGuidedSetup .bz-guide-footer:has(.bz-menu-cell),#bzPuttSpacePrompt .bz-guide-footer:has(.bz-menu-cell){background:transparent;border:0;box-shadow:none;padding:0}
-#bzPanel .bz-quick-key{position:sticky;top:auto;bottom:0;z-index:6;margin:12px auto 0}
+#bzPanel .bz-quick-key{position:static;margin:14px auto 0}
 #bzPanel:has(.bz-quick-key:not([hidden])) .bz-panel-keys{display:none!important}
 #racing #raceDescription:empty,#bowling #bowlSub:empty,#bzGuidedSetup #bzGuideCopy:empty{display:none}
 #racing .race-course.race-focused:not([data-bz-menu-confirm])::after,
