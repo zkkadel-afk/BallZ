@@ -19,7 +19,11 @@ jobs:
       - name: Install local CPU synthesis runtime
         run: |
           python -m pip install --no-cache-dir torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --no-cache-dir qwen-tts==0.1.1 soundfile
+          python -m pip install --no-cache-dir qwen-tts==0.1.1 soundfile imageio-ffmpeg==0.6.0
+          mkdir -p "$RUNNER_TEMP/ballz-bin"
+          ln -s "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" "$RUNNER_TEMP/ballz-bin/ffmpeg"
+          "$RUNNER_TEMP/ballz-bin/ffmpeg" -version
+          echo "$RUNNER_TEMP/ballz-bin" >> "$GITHUB_PATH"
           python -m pip check
       - name: Render and validate independently synthesized recordings
         env:
