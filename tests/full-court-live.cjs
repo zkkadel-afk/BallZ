@@ -342,6 +342,8 @@ console.log('Arcade production callback: pre-buzzer release finishes after time,
 }
 {
  const h=runtime({devDemo:false});h.api.enter();
+ assert.deepEqual(h.get('cgCards').children.map(b=>b.id),['cgArcade','cgFull']);
+ assert.equal(h.get('cgFull').lastElementChild.textContent,'3v3 basketball · (beta)');
  h.api.setReady(true);assert.equal(h.get('cgArcade').dataset.bzConfirm,'twice','late connection arms the same deliberate motion confirmation');
  h.api.setReady(false);assert.equal(h.get('cgArcade').dataset.bzConfirm,undefined);
  h.get('cgArcade').click();
