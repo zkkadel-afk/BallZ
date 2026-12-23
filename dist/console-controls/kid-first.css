@@ -280,3 +280,9 @@ body[data-bz-direct-menu] button[data-bz-replay=true]{outline-width:3px!importan
 @media(min-width:720px){
  #bzGuidedSetup:not([data-lesson=true]) #bzGuideTitle{text-align:center;align-self:center}
 }
+/* Final score uses the very same wide action stage as pause. */
+@media(min-width:720px){
+ :root #court-games[data-state=finish] .cg-overlay>div{width:min(1100px,94vw)!important;max-width:none!important;box-sizing:border-box!important;text-align:center!important}
+ :root #court-games[data-state=finish] #cgOverlayActions{width:100%!important;max-width:none!important}
+ :root #court-games[data-state=finish] #cgOverlayTitle,:root #court-games[data-state=finish] #cgOverlayText{text-align:center!important}
+}
