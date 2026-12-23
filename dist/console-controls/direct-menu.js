@@ -15,6 +15,19 @@
  function custom(id,label,run,color){return {id,label,run,color};}
  function byIds(ids){return ids.map(id=>root.document?.getElementById(id)).filter(visible);}
  function build(elements){return elements.filter(visible).map(el=>item(el)).filter(x=>x.label);}
+ // Presentation only: symbols describe the existing action, never its color.
+ function actionIcon(name){
+  const n=clean(name).toLowerCase();
+  if(/^(replay|play again|race again|retry|restart|start over)/.test(n))return '↻';
+  if(/^(resume|continue|keep |play|ready|next|got it|practice)/.test(n))return '▶';
+  if(/^(home|arcade|back to (?:home|arcade|games))/.test(n))return '⌂';
+  if(/^(choose|change|game setup|more|options)/.test(n))return '▦';
+  if(/^(go back|back|cancel)/.test(n))return '←';
+  if(/^(connect|reconnect)/.test(n))return '⟲';
+  if(/^(end|quit|stop)/.test(n))return '■';
+  if(/^confirm/.test(n))return '✓';
+  return '';
+ }
  const replay=x=>/^(play again|race again|retry|replay)/i.test(x.label)||/replay$/i.test(x.id);
  const dangerous=x=>x.color==='red'||/^(restart|end (?:game|round|race|match)|confirm|yes\b|start over)/i.test(x.label)||/confirm$/i.test(x.id);
  // Protect consequential actions, not the color or the act of choosing.
@@ -127,26 +140,27 @@
   if(selection&&(now()-selection.at>CONFIRM_MAX||selection.el.isConnected===false||!visible(selection.el)))cancelSelection();
   const doc=root.document;if(!doc?.body)return;
   let s=null;for(const owner of providers.keys()){s=snapshot(owner);if(s)break;}
-  if(!s){context='';page=0;painted='';pending=null;clearButtons();delete doc.body.dataset.bzDirectMenu;return;}
+  if(!s){context='';page=0;painted='';pending=null;clearButtons();delete doc.body.dataset.bzDirectMenu;delete doc.body.dataset.bzDirectKind;return;}
   const map=prepare(s);if(pending&&now()-pendingAt>CONFIRM_MAX)pending=null;const sig=context+':'+page+':'+(pending||''),els=s.items.map(x=>x.el).filter(Boolean);
   // The native renderer may recreate the same actions after a status change.
   if(sig===painted&&els.length===decorated.length&&els.every((el,i)=>el===decorated[i]))return;
-  clearButtons();decorated=els;painted=sig;doc.body.dataset.bzDirectMenu=s.owner;
+  clearButtons();decorated=els;painted=sig;doc.body.dataset.bzDirectMenu=s.owner;doc.body.dataset.bzDirectKind=s.kind;
   for(const x of s.items){
    if(!x.el)continue;
    const color=colors.find(c=>map.slots[c]===x);
-   if(color){x.el.dataset.bzDirectColor=color;if(s.kind==='results'&&color==='blue'&&replay(x))x.el.dataset.bzReplay='true';if(pending===x.id)x.el.dataset.bzDirectConfirm='true';}
+   if(color){x.el.dataset.bzActionIcon=actionIcon(x.label);x.el.dataset.bzDirectColor=color;if(s.kind==='results'&&color==='blue'&&replay(x))x.el.dataset.bzReplay='true';if(pending===x.id)x.el.dataset.bzDirectConfirm='true';}
    else x.el.dataset.bzDirectOffpage='true';
   }
   if(map.slots.green?.more){
    const host=s.host||els.at(-1)?.parentElement;
    if(host){
-    pager=doc.createElement('button');pager.type='button';pager.className='bz-direct-more';pager.dataset.bzDirectPager='true';pager.dataset.bzDirectColor='green';pager.textContent=map.slots.green.label;
+    pager=doc.createElement('button');pager.type='button';pager.className='bz-direct-more';pager.dataset.bzDirectPager='true';pager.dataset.bzDirectColor='green';pager.dataset.bzActionIcon=actionIcon(map.slots.green.label);pager.textContent=map.slots.green.label;
     pager.setAttribute('aria-label','Tap green: '+map.slots.green.label);
     pager.addEventListener('click',()=>dispatch(s.owner,'green'));host.append(pager);
    }
   }
  }
  if(root.document&&typeof root.setInterval==='function'){root.setInterval(()=>{if(!root.document.hidden)refresh()},100);root.document.addEventListener?.('click',e=>{if(e.isTrusted)reset()},true);root.document.addEventListener?.('visibilitychange',()=>{cancelSelection();pending=null;context='';painted='';refresh()});}
- return {register,dispatch,cancel,refresh,layout,item,custom,visible,byIds,build,select,cancelSelection,reset,needsConfirmation};
+ return {register,dispatch,cancel,refresh,layout,item,custom,visible,byIds,build,select,cancelSelection,reset,needsConfirmation,actionIcon};
 });
+

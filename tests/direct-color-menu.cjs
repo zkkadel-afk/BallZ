@@ -35,12 +35,12 @@ const fs=require('node:fs'),vm=require('node:vm');
  let enabled=true;
  direct.register('fixture',()=>enabled?{kind:'pause',key:'fixture',items:direct.build(buttons)}:null);
  direct.refresh();
- assert.equal(buttons[0].dataset.bzDirectColor,'blue');
- assert.equal(buttons[1].dataset.bzDirectColor,'red');
+ assert.equal(buttons[0].dataset.bzDirectColor,'blue');assert.equal(buttons[0].dataset.bzActionIcon,'▶');assert.equal(sandbox.document.body.dataset.bzDirectKind,'pause');
+ assert.equal(buttons[1].dataset.bzDirectColor,'red');assert.equal(buttons[1].dataset.bzActionIcon,'↻');
  assert.equal(buttons[2].dataset.bzDirectOffpage,'true');
  assert.equal(nodes.length,1);assert.equal(nodes[0].parentElement,host);assert.equal(nodes[0].dataset.bzDirectColor,'green','More is in the option container');
  direct.dispatch('fixture','select');assert.equal(buttons[2].dataset.bzDirectColor,'red');assert.equal(nodes.length,1);
- enabled=false;direct.refresh();assert.equal(nodes.length,0);assert(buttons.every(b=>!b.dataset.bzDirectColor&&!b.dataset.bzDirectOffpage));
+ enabled=false;direct.refresh();assert.equal(nodes.length,0);assert.equal(sandbox.document.body.dataset.bzDirectKind,undefined);assert(buttons.every(b=>!b.dataset.bzDirectColor&&!b.dataset.bzDirectOffpage));
 }
 {
  const source=fs.readFileSync('dist/console-shell/console.js','utf8');
@@ -120,3 +120,4 @@ console.log('Short handoff and instructional action colors, single-tap instructi
  D.reset();
 }
 console.log('Shared cursor confirmation: one tap arms, quick rebound/old choice cannot commit, back cancels, fresh repeated tap commits.');
+
