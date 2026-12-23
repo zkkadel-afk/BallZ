@@ -8,12 +8,14 @@ The pre-recorded host plays local level-matched audio only. The official voice p
 
 The former red-up/blue-down navigation sentence is retired. No exact blue-up/red-down recording exists; use the existing neutral movement cue and distinct “Tap blue” / “Tap red” clips, with the correct visual instructions. The original recording is retained as an archive only.
 
-The one-word Shake cue reuses the final word of Ryan’s original recorded instruction, trimmed and level-matched.
+The one-word Shake cue reuses the final word of Ryan’s original recorded instruction, trimmed and level-matched. The Toss cue uses the full-speed word from Ryan’s original “A tiny toss and catch” recording with a one-second silent tail. The two opening direction phrases are edited from the existing stock Ryan recordings (no new speaker); subjective playback and ASR verification are outstanding.
 
-## Core cue script (39 existing game and lobby cues)
+## Core cue script (41 game and lobby cues)
 
 - Tap the red side.
 - Now tap blue.
+- Tap blue for left.
+- Tap red for right.
 - Tap green to choose.
 - Shake.
 - Toss.

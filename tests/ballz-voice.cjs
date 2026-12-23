@@ -40,10 +40,10 @@ const vm=require('node:vm'),path=require('node:path'),crypto=require('node:crypt
 const ctx={window:{}};vm.runInNewContext(fs.readFileSync('dist/console-shell/voice-pack.js','utf8'),ctx);
 const manifest=ctx.window.BallZVoicePack;
 const report=JSON.parse(fs.readFileSync('docs/BALLZ-VOICE-RECORDINGS.json','utf8'));
-assert.equal(Object.keys(manifest).length,89-RETIRED.length);assert.equal(report.clips.length,89);
-assert.equal(report.clips.filter(c=>c.existing).length,39);assert.equal(report.clips.filter(c=>!c.existing).length,50);
+assert.equal(Object.keys(manifest).length,91-RETIRED.length);assert.equal(report.clips.length,91);
+assert.equal(report.clips.filter(c=>c.existing).length,41);assert.equal(report.clips.filter(c=>!c.existing).length,50);
 const docCues=fs.readFileSync('docs/BALLZ-VOICE-PACK.md','utf8').split('\n').filter(x=>x.startsWith('- ')).map(x=>x.slice(2));
-assert.equal(docCues.length,89);
+assert.equal(docCues.length,91);
 for(const cue of docCues){
  const src=manifest[normalize(cue)];
  if(RETIRED.includes(normalize(cue))){assert.equal(src,undefined,cue);continue;}
@@ -60,7 +60,7 @@ for (const f of ['index.html','putt-club.html']){
 const official=create({clips:()=>manifest,synthesis:synth,Utterance,allowNative:()=>false,makeAudio:src=>(audio={src,volume:1,play(){return Promise.resolve()},pause(){this.paused=true}}),now:()=>time});
 assert.equal(official.speak('Unknown cue'),false);
 time+=3000;assert(official.speak('Bonus round!',{channel:'future',priority:1}));
-assert.equal(audio.src,manifest[normalize('Bonus round!')]);assert(official.stop('future'));
+assert.equal(audio.src,manifest[normalize('Bonus round!')]);assert.equal(official.activeCue,'bonus round');assert(official.stop('future'));
 time+=3000;
 assert.equal(current,null);
 assert(official.speak('Welcome to BallZ! Ready for an adventure?',{priority:0,volume:.5}));
@@ -74,6 +74,8 @@ assert.equal(familyCue('Great job!'),'Well played.');
 assert.equal(familyCue('Hold steady'),'Keep Ball2 steady in your hands.');
 time+=3000;assert(official.speak('Great job!'));assert.equal(audio.src,manifest['well played']);official.stop();
 time+=3000;assert(official.speak('Hold steady'));assert.equal(audio.src,manifest['keep ball2 steady in your hands']);official.stop();
+assert(report.clips.find(c=>c.cue==='Toss.').seconds>=1.4,'the full toss recording includes its one-second tail');
+for(const cue of ['Tap blue for left.','Tap red for right.'])assert(manifest[normalize(cue)],'new directions use the approved recorded voice');
 console.log('Active family voice allowlist, retired/blocked phrases, approved replacements, recorded asset integrity, levels and no alternate voice verified.');
 
 // Rapid physical play: never interrupt a sentence (including when the next
