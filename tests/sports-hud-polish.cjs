@@ -26,8 +26,8 @@ assert.equal(blue,'false');assert.equal(labels.golfResume,'Resume');assert.equal
 const bowl=file('dist/bowling/game.js');
 assert.match(bowl,/<div class="bowl-hud-center"><div class="bowl-scorebox"><small>TOTAL SCORE<\/small>.*?<div class="bowl-frame-strip" id="bowlFrames">/);
 const promptSource=bowl.slice(bowl.indexOf('function physicalPrompt(message){'),bowl.indexOf('function showDeliveryPrompt(){'));
-const meter={hidden:true};let cue;
-const ctx={state:'aim',$:()=>meter,setPrompt:(...args)=>cue=args};
+const meter={hidden:true};let cue,lesson;
+const ctx={state:'aim',$:()=>meter,setPrompt:(...args)=>cue=args,deliveryCoach:(...args)=>lesson=args};
 vm.runInNewContext(promptSource,ctx);
 for(const msg of ['Green down. Red right. Hold still.','Blue side up. Hold still.','Twist to aim · tap green to lock','Pick up Ball2 · blue side up if needed.','Hold Ball2 still · ready to toss']){
  ctx.physicalPrompt(msg);assert.equal(meter.hidden,true,msg);
@@ -35,7 +35,10 @@ for(const msg of ['Green down. Red right. Hold still.','Blue side up. Hold still
 for(const msg of ['Tilt to aim · roll forward gently','Twist for power · tap green to roll','Toss upward gently','Gentle upward toss','Roll detected!']){
  ctx.physicalPrompt(msg);assert.equal(meter.hidden,false,msg);
 }
-ctx.state='rolling';ctx.physicalPrompt('Roll detected!');assert(meter.hidden,'no power bar during the virtual shot');
+for(const [msg,gesture] of [['Green down. Red right. Hold still.','floor'],['Blue side up. Hold still.','blue'],['Tilt to aim · roll forward gently','steer'],['Twist to aim · tap green to lock','twist'],['Twist for power · tap green to roll','power'],['Toss upward gently','toss'],['Hold Ball2 still · ready to toss','hold'],['Pick up Ball2 · blue side up if needed.','pickup']]){
+ ctx.physicalPrompt(msg);assert.equal(lesson[0],gesture,msg);
+}
+ctx.state='rolling';ctx.physicalPrompt('Roll detected!');assert.equal(lesson[0],undefined,'the delivery demonstration ends on detected roll');assert(meter.hidden,'no power bar during the virtual shot');
 assert.equal(cue[0],'Watch the lane');
 const css=file('dist/console-controls/sports-visual-polish.css');
 assert.match(css,/golf-hud-right #golfMap\{position:static/);

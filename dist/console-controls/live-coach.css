@@ -1,0 +1,51 @@
+/* An animated demonstration replaces the tiny static icon; no new overlay,
+   no pointer targets, and no changes to menu/recovery/result ownership. */
+.bz-live-motion{display:block;max-width:100%;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;pointer-events:none}
+.bz-live-motion[hidden]{display:none!important}
+#court-games[data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching] #fcGesture,
+#bowling [data-input=ball] .bowl-command[data-bz-coaching] #bowlPose,
+#golfPlay .golf-coach-top[data-bz-coaching] .golf-coach-visual{display:none!important}
+#court-games[data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching] .bz-live-motion{width:100%;max-height:clamp(105px,19vh,190px);grid-column:2;grid-row:1/3;align-self:center}
+#court-games[data-state=play][data-fc-input=ball][data-mode] .cg-coach[data-bz-coaching]{
+ grid-template-columns:minmax(0,1fr) minmax(96px,48%);gap:8px;
+}
+#court-games[data-state=play][data-mode=full][data-fc-input=ball][data-fc-phase] .cg-coach[data-bz-coaching]{
+ width:clamp(265px,27vw,450px);
+}
+#court-games[data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching] .cg-prompt{grid-column:1;grid-row:1}
+#court-games[data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching] .cg-progress{grid-column:1;grid-row:2}
+#court-games[data-state=play][data-mode=full][data-fc-input=ball][data-fc-aim=true] .cg-coach[data-bz-coaching] .cg-aim{grid-column:1/-1;grid-row:3}
+#court-games[data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching] #cgSpinRead{grid-column:1/-1;grid-row:auto}
+#court-games[data-state=play][data-mode=arcade][data-fc-input=ball] .cg-coach[data-bz-coaching]{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,45%)}
+#bowling [data-input=ball] .bowl-command[data-bz-coaching]{grid-template-columns:minmax(100px,45%) minmax(0,1fr);width:min(42vw,500px)}
+#bowling [data-input=ball] .bowl-command[data-bz-coaching] .bz-live-motion{grid-column:1;grid-row:1;max-height:150px}
+#bowling [data-input=ball] .bowl-command[data-bz-coaching] .bowl-instruction{grid-column:2;grid-row:1}
+#golfPlay .golf-coach-top[data-bz-coaching] .bz-live-motion{order:-1;flex:0 0 clamp(120px,15vw,205px);width:clamp(120px,15vw,205px);max-height:142px}
+#racing [data-state=race] .race-coach[data-bz-coaching]{
+ grid-template-columns:minmax(0,1fr) minmax(84px,42%);grid-template-rows:auto auto auto;
+}
+#racing [data-state=race] .race-coach[data-bz-coaching] .bz-live-motion{grid-column:2;grid-row:1/3;max-height:110px}
+#racing [data-state=race] .race-coach[data-bz-coaching] .race-lane-guide{grid-column:1/-1;grid-row:3}
+#racing [data-state=race] .race-coach[data-bz-coaching] #raceCoachPrompt::before{display:none}
+@media(max-width:720px){
+ #court-games[data-state=play][data-mode=full][data-fc-input=ball][data-fc-phase] .cg-coach[data-bz-coaching]{width:min(100%,330px)}
+ #court-games[data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching] .bz-live-motion{max-height:100px}
+ #bowling [data-input=ball] .bowl-command[data-bz-coaching]{width:min(94vw,420px)}
+ #golfPlay .golf-coach-top[data-bz-coaching] .bz-live-motion{width:105px;flex-basis:105px;max-height:85px}
+ #racing [data-state=race] .race-coach[data-bz-coaching] .bz-live-motion{max-height:74px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #court-games[data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching] .bz-live-motion{max-height:82px}
+ #bowling [data-input=ball] .bowl-command[data-bz-coaching] .bz-live-motion{max-height:86px}
+ #golfPlay .golf-coach-top[data-bz-coaching] .bz-live-motion{max-height:75px}
+ #racing [data-state=race] .race-coach[data-bz-coaching] .bz-live-motion{max-height:72px}
+}
+
+/* At first tip-off, make the physical move the focal cue. The court and
+   score remain visible, and the original pause gesture stays available. */
+@media(min-width:1000px) and (min-height:540px) and (orientation:landscape){
+ #court-games[data-state=play][data-mode=full][data-fc-input=ball][data-fc-phase=drive][data-fc-learning=true] .cg-coach[data-bz-coaching]{
+  width:clamp(350px,31vw,500px);grid-template-columns:minmax(0,1fr) minmax(125px,52%);
+ }
+ #court-games[data-state=play][data-mode=full][data-fc-input=ball][data-fc-phase=drive][data-fc-learning=true] .cg-coach[data-bz-coaching] .bz-live-motion{max-height:clamp(120px,21vh,198px)}
+}

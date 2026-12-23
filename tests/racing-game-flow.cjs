@@ -42,6 +42,7 @@ function harness({paired=false,store=new Map(),direct=false,readFirst=false,soun
  function byId(id,n=root){if(n.id===id)return n;for(const c of n.children)if(typeof c==='object'){const result=byId(id,c);if(result)return result}return null}
  const document={hidden:false,getElementById:id=>byId(id),createElement:tag=>new Node(tag),addEventListener:(k,fn)=>{events[k]=fn}};
  const w={BallZRacingPhysics:{...Physics,Race:class extends Physics.Race{constructor(...args){super(...args);runningSim=this}}},BallZRacingControls:{create(c){callbacks=c;if(realMotion){actualControls=require('../dist/racing/controls.js').create(c,{now:()=>t});return actualControls;}return {activate(m){if(m!==mode){mode=m;status=m==='steer'?'settling':m==='nav'?'ready':'off'}},setReady(r){controllerReady=r;if(!r&&mode==='steer')status='waiting'},sample(){},tick(){},recenter(){recenters++;status='settling'},snapshot(){return {state:status}}}}},BallZRacingScene:{create:()=>({render(f){renders++;lastFrame=f},destroy(){}})},BallZLivingBall:{liveAxis:()=>[1,0,0],draw:()=>true},BallZMasterSound:{muted:true},matchMedia:()=>({matches:reduced}),addEventListener:(k,fn)=>{windowEvents[k]=fn}};
+ const coach={gesture:null};w.BallZLiveCoach={show(host,gesture,opts){assert(opts.valid());coach.gesture=gesture},hide(){coach.gesture=null}};
  const spoken=[];if(narration)w.BallZVoice={speak(words,opts){if(!opts?.valid||opts.valid()){spoken.push({words,state:w.BallZRacing?.state});return true;}return false;},stop(){}};
  let music=null,muteListener=null;
  if(sound){
@@ -60,7 +61,7 @@ function harness({paired=false,store=new Map(),direct=false,readFirst=false,soun
   for(let i=0;i<n;i++){t+=1.25;api.sample(gravity,[0,0,0],1/800,q);if(i%13===12||i===n-1){const queue=raf;raf=[];for(const [,fn]of queue)fn(t)}}
  };
  const current=()=>root.querySelectorAll('button[data-choice]').find(b=>b.attrs['aria-current']==='true');
- return {api,get,tick,slowFrames,spoken,feedMotion,actualControls:()=>actualControls,lastFrame:()=>lastFrame,music:()=>music,mute(value){w.BallZMasterSound.muted=value;muteListener?.(value)},hide(value){document.hidden=value;events.visibilitychange?.()},renders:()=>renders,current,store,sim:()=>runningSim,phase(next){context.phase=next?'ready':'off';context.calDone=next;api.setReady(next)},event(a){api.action(a)},motionReady(){status='ready';callbacks.onReady()},motionSteer(v){callbacks.onSteer(v)},motionThrottle(v){callbacks.onThrottle(v)},motionPauseHint(v){callbacks.onPauseHint(v)},key(key,kind='keydown'){windowEvents[kind]?.({key,preventDefault(){}})},motionFault(reason){status='waiting';callbacks.onFault(reason)},mode:()=>mode,recenters:()=>recenters,home:()=>home};
+ return {api,get,tick,slowFrames,spoken,coach,feedMotion,actualControls:()=>actualControls,lastFrame:()=>lastFrame,music:()=>music,mute(value){w.BallZMasterSound.muted=value;muteListener?.(value)},hide(value){document.hidden=value;events.visibilitychange?.()},renders:()=>renders,current,store,sim:()=>runningSim,phase(next){context.phase=next?'ready':'off';context.calDone=next;api.setReady(next)},event(a){api.action(a)},motionReady(){status='ready';callbacks.onReady()},motionSteer(v){callbacks.onSteer(v)},motionThrottle(v){callbacks.onThrottle(v)},motionPauseHint(v){callbacks.onPauseHint(v)},key(key,kind='keydown'){windowEvents[kind]?.({key,preventDefault(){}})},motionFault(reason){status='waiting';callbacks.onFault(reason)},mode:()=>mode,recenters:()=>recenters,home:()=>home};
 }
 const saveKey='ballz-racing-sprint-v1';
 {
@@ -82,8 +83,8 @@ const saveKey='ballz-racing-sprint-v1';
  h.event('select');assert.equal(h.api.state,'align','choose one course and drive directly');assert.equal(h.mode(),'steer');assert.equal(h.recenters(),1,'new race acquires a fresh grip');
  h.tick(5);assert.equal(h.api.state,'align','never countdown without fresh neutral');
  h.motionReady();h.tick(.35);h.motionFault('stale');h.tick(1.5);assert.equal(h.api.state,'align','fresh-neutral timer canceled on signal loss');
- h.motionReady();h.tick(1.0);assert.equal(h.api.state,'countdown');h.tick(4);assert.equal(h.api.state,'race');
- h.tick(3);h.motionFault('stale');assert.equal(h.api.state,'paused');assert.equal(h.mode(),'nav');
+ h.motionReady();h.tick(1.0);assert.equal(h.api.state,'countdown');h.tick(4);assert.equal(h.api.state,'race');assert(['left','right','hold'].includes(h.coach.gesture),'real next marker teaches one steering action');
+ h.tick(3);h.motionFault('stale');assert.equal(h.api.state,'paused');assert.equal(h.mode(),'nav');assert.equal(h.coach.gesture,null);
  const progress=JSON.parse(h.store.get(saveKey)).sim.progress;h.tick(3);
  h.event('select');assert.equal(h.api.state,'align');assert.equal(h.recenters(),2,'explicit Continue must acquire a fresh grip, not require the old pose');h.tick(1.5);assert.equal(h.api.state,'align','resume still waits for fresh motion');h.motionReady();h.tick(4);assert.equal(h.api.state,'race');
  h.phase(false);assert.equal(h.api.state,'paused','disconnect pauses automatically');

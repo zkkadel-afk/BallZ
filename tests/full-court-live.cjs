@@ -162,6 +162,7 @@ function runtime({narration=false,devDemo=true}={}){
   BallZMenuMotion:{ButtonNavigation:class{start(){}stop(){}push(){}frame(){return null}},BluePauseGesture:class{reset(){}push(){return null}}},
   BallZInternet:{MotionInput:class{}}
  };
+ const coaching={gesture:null,opts:null,events:[]};w.BallZLiveCoach={show(host,gesture,opts){assert(opts.valid());coaching.gesture=gesture;coaching.opts=opts;if(opts.success)coaching.events.push({gesture,words:opts.words});},hide(){coaching.gesture=null;coaching.opts=null}};
  const requests=[];if(narration)w.BallZVoice={courtCue(mode,title,opts){if(!opts.valid||opts.valid())requests.push({mode,title,state:w.BallZCourtGames?.state,at:t});return true;},stop(){},discard(){}};
  const context={document,window:w,navigator:{},console,localStorage:{getItem(){return null},setItem(){}},performance:{now:()=>t},
   requestAnimationFrame:fn=>{raf.push([++seq,fn]);return seq},cancelAnimationFrame:id=>{raf=raf.filter(x=>x[0]!==id)},showPage:()=>w.BallZCourtGames.leave(),ImpactDetector:require('../dist/motion-events.js').ImpactDetector,ShakeDetector:class{}};
@@ -180,13 +181,13 @@ function runtime({narration=false,devDemo=true}={}){
   assert.fail('timing meter never reached requested position')
  }
  function advance(seconds){for(let i=0;i<Math.round(seconds/.01);i++){t+=10;frame()}}
- return {api,root,get:byId,sample,aim,advance,frame,requests,now:()=>t,picture:()=>picture,key:key=>events.keydown({key,preventDefault(){},stopPropagation(){}})}
+ return {api,root,get:byId,sample,aim,advance,frame,requests,coaching,now:()=>t,picture:()=>picture,key:key=>events.keydown({key,preventDefault(){},stopPropagation(){}})}
 }
 {
  const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgFull').click();h.sample(.5);
- assert.equal(h.root.dataset.fcPhase,'drive');assert(h.get('cgDemo').hidden,'paired controls are hidden');assert.match(h.get('cgDetail').textContent,/Red left, blue right.*in your hands/);
- h.sample(.10,.60);assert(h.picture().liveOffset<0,'real vertical response before dribble complete');assert.equal(h.picture().dribbles,0,'ball bounces without speculative court movement');assert.equal(h.picture().count,0);assert.equal(h.root.dataset.fcDribblePreview,'true');assert.match(h.get('cgDetail').textContent,/Down detected/);
- h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,1);assert.equal(h.root.dataset.fcPhase,'drive');const first=h.picture().dribbles;h.sample(.12,.60);assert(h.picture().dribbles>=first);h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,2);const second=h.picture().dribbles;h.sample(.12,.60);assert(h.picture().dribbles>=second);h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,3);assert.equal(h.root.dataset.fcPhase,'shoot');assert.equal(h.get('cgTitle').textContent,'Lock aim');assert(!h.get('cgAim').hidden,'visible original timing meter');assert.match(h.get('cgDetail').textContent,/Blue side up.*needle reaches green/);
+ assert.equal(h.root.dataset.fcPhase,'drive');assert(h.get('cgDemo').hidden,'paired controls are hidden');assert.match(h.get('cgDetail').textContent,/Down, then up.*in your hands/);assert(!h.get('cgKey').textContent.includes('Pass'),'initial coach teaches one motion');assert.equal(h.picture().showPassHint,false);assert.equal(h.coaching.gesture,'dribble');
+ h.sample(.10,.60);assert(h.picture().liveOffset<0,'real vertical response before dribble complete');assert.equal(h.picture().dribbles,0,'ball bounces without speculative court movement');assert.equal(h.picture().count,0);assert.equal(h.root.dataset.fcDribblePreview,'true');assert.equal(h.get('cgTitle').textContent,'Bring it up!');assert.equal(h.coaching.gesture,'up');
+ h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,1);assert.equal(h.root.dataset.fcPhase,'drive');assert.equal(h.picture().showPassHint,false,'optional pass indicator stays hidden while learning the initial sequence');assert(h.coaching.events.some(e=>e.gesture==='dribble'&&e.words==='You did it.'),'the confirmed first dribble displayed feedback and requested praise');const first=h.picture().dribbles;h.sample(.12,.60);assert(h.picture().dribbles>=first);h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,2);const second=h.picture().dribbles;h.sample(.12,.60);assert(h.picture().dribbles>=second);h.sample(.07,1.50);h.sample(.18);assert.equal(h.picture().count,3);assert.equal(h.root.dataset.fcPhase,'shoot');assert.equal(h.get('cgTitle').textContent,'Lock aim');assert.equal(h.coaching.gesture,'tap-blue');assert(!h.get('cgAim').hidden,'visible original timing meter');assert.match(h.get('cgDetail').textContent,/Blue side up.*needle reaches green/);
  assert(!h.get('cgKey').textContent.includes('Green · Shoot'));
  assert(h.get('cgKey').textContent.includes('3 spins')&&!h.get('cgKey').textContent.includes('Catch'),'shooting target and catch instructions remain visible');
  h.key(' ');h.sample(.16);assert.equal(h.picture().score,0,'keyboard does not override physical release');
@@ -222,7 +223,7 @@ function runtime({narration=false,devDemo=true}={}){
  const neutral=[Math.SQRT1_2,0,0,Math.SQRT1_2];
  h.sample(.085,1,[0,0,0],neutral,-.25);h.sample(.08,1,[0,0,0],neutral,.24);
  assert.equal(h.picture().crossovers,1);assert.equal(h.picture().hand,-1);assert(h.picture().lane<-.3,'side sweep steers athlete');assert.equal(h.picture().count,0);
- assert(h.get('cgKey').textContent.includes('Crossover'),'persistent crossover instruction');
+ assert(!h.get('cgKey').textContent.includes('Crossover'),'optional crossover coaching is deferred until the first dribble; actual crossover still works');
  h.sample(.5);assert(h.picture().lane<-.3,'recenter does not erase lateral move');
  // Alternating side sweeps can still cross over, but cannot earn travel.
  for(let i=0;i<4;i++){const dir=i%2===0?1:-1;h.sample(.085,1,[0,0,0],neutral,.25*dir);h.sample(.08,1,[0,0,0],neutral,-.24*dir);h.sample(.70)}
@@ -283,17 +284,17 @@ console.log('Actual Full Court runtime: motion samples animate the ball before c
 {
  const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgFull').click();h.sample(.65);
  const q=[Math.SQRT1_2,0,0,Math.SQRT1_2];const id=h.picture().activePlayer;
- assert(h.get('cgKey').textContent.includes('Pass'),'eligible pass advertised');
+ assert(!h.get('cgKey').textContent.includes('Pass'),'pass hint hidden until the first drive (actual pass remains available)');
  h.sample(.09,1,[0,0,0],q,0,.31);h.sample(.08,1,[0,0,0],q,0,-.25);
  assert.equal(h.picture().phase,'pass');h.sample(.50);assert.notEqual(h.picture().activePlayer,id);assert.equal(h.picture().passes,1);assert.equal(h.picture().score,0);assert.equal(h.picture().count,0);
  assert(!h.get('cgKey').textContent.includes('Pass'),'pass cooldown removes unavailable instruction');
- h.sample(.65);assert(h.get('cgKey').textContent.includes('Pass'),'pass becomes available again after cooldown');for(let i=0;i<3;i++){h.sample(.12,.60);h.sample(.07,1.50);h.sample(.25)}
+ h.sample(.65);assert(!h.get('cgKey').textContent.includes('Pass'),'no optional hint before the first completed drive');for(let i=0;i<3;i++){h.sample(.12,.60);h.sample(.07,1.50);h.sample(.25)}
  assert.equal(h.picture().phase,'shoot','new ball carrier can continue the drive');
 }
 {
  const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgArcade').click();assert.equal(h.api.state,'play','connected Arcade Basketball starts on court from the mode picker');h.sample(1);
  assert.equal(h.get('cgRound').textContent,'30s');assert.equal(h.picture().attempts,0);
- assert(h.get('cgLobby').hidden,'the extra Play screen is not shown');assert(h.get('cgDetail').textContent.includes('Gentle one-spin toss'));
+ assert(h.get('cgLobby').hidden,'the extra Play screen is not shown');assert(h.get('cgDetail').textContent.includes('Gentle one-spin toss'));assert.equal(h.coaching.gesture,'toss');
  assert(!h.get('cgKey').textContent.includes('Catch'));
  h.sample(.30,1,[26,0,0]);assert.equal(h.picture().attempts,0,'held spin cannot start the clock');
  h.sample(.25);h.sample(.05,1.55);h.sample(.08,.12,[2*Math.PI/.24,0,0]);h.sample(.08,.12,[0,-2*Math.PI/.24,0]);h.sample(.08,.12,[0,0,2*Math.PI/.24]);assert(h.get('cgSpinRead').textContent.includes('1.00 / 1'));h.sample(.04,1.55);
