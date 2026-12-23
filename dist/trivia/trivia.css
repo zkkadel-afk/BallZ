@@ -28,6 +28,7 @@
 #trivia .trivia-modes button span{font-size:14px;color:#a8bbb7;}
 #trivia .trivia-modes button[aria-pressed=true]{border-color:var(--p1);box-shadow:inset 0 0 0 1px var(--p1);background:#b9fa4510;}
 #trivia .trivia-pairing{display:grid;gap:8px;}
+#trivia .trivia-pairing[hidden]{display:none!important;}
 #trivia :is(.trivia-first-card,.bz-trivia-guest){display:flex;flex-wrap:wrap;gap:12px;align-items:center;min-height:68px;background:#0a141880;border:1px solid var(--trivia-line);border-radius:13px;padding:12px;}
 #trivia :is(.trivia-first-card,.bz-trivia-guest)>div{flex:1;min-width:120px;}
 #trivia :is(.trivia-first-card,.bz-trivia-guest) strong{display:block;font-size:17px;line-height:1.25;}

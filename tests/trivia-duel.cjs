@@ -1,13 +1,23 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const {Duel,deck,answerForAction,ANSWER_ACTIONS}=require('../dist/trivia/trivia-game.js'),bank=require('../dist/trivia/trivia-data.js');
+const {Duel,deck,QUESTION_COUNT,answerForAction,ANSWER_ACTIONS}=require('../dist/trivia/trivia-game.js'),bank=require('../dist/trivia/trivia-data.js');
 for(const mode of ['kids','adults']){
  assert(bank[mode].length>=25);
  for(const q of bank[mode]){assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert(q.options.includes(q.answer));if(q.kind==='photo')assert(fs.existsSync('dist/trivia/photos/'+q.image+'.webp'));}
- for(let n=0;n<30;n++){const qs=deck(bank,mode);assert.deepEqual(qs.map(q=>q.kind),['photo','fact','memory','photo','fact']);assert.equal(new Set(qs.filter(q=>q.kind==='photo').map(q=>q.image)).size,2);assert.equal(new Set(qs.filter(q=>q.kind==='fact').map(q=>q.prompt)).size,2);assert(qs.every(q=>q.options[q.correct]===q.answer));}
+ for(let n=0;n<30;n++){const qs=deck(bank,mode);assert.deepEqual(qs.map(q=>q.kind),['photo','fact','memory','photo','fact','photo','fact','memory','photo','fact']);assert.equal(new Set(qs.filter(q=>q.kind==='photo').map(q=>q.image)).size,4);assert.equal(new Set(qs.filter(q=>q.kind==='fact').map(q=>q.prompt)).size,4);assert.equal(qs.length,QUESTION_COUNT);assert.equal(new Set(qs.map(q=>q.kind+':'+(q.image||q.prompt)+(q.clue||''))).size,10);assert(qs.every(q=>q.options[q.correct]===q.answer));}
 }
 assert.deepEqual(ANSWER_ACTIONS,['left','right','select','back']);
 for(const [action,index] of ANSWER_ACTIONS.map((a,i)=>[a,i]))assert.equal(answerForAction(action),index);
 for(const action of ['menu','fault',null,'__proto__'])assert.equal(answerForAction(action),null);
+// New 10-question checkpoints survive late-game reloads; old five-question
+// rounds are still resumable without extending their original game.
+for(const length of [5,10]){
+ const game=new Duel(deck(bank,'kids').slice(0,length),['ball-a']);let t=0;game.advance(t);
+ for(let i=0;i<length-1;i++){t+=game.duration;game.tick(t);t+=3500;game.tick(t);}
+ assert.equal(game.index,length-1);const saved=game.checkpoint(t),restored=Duel.restore(saved,t);
+ assert(restored);assert.equal(restored.questions.length,length);assert.equal(restored.index,length-1);
+ assert(restored.resume(t,['ball-a']));t+=restored.duration;restored.tick(t);t+=3500;restored.tick(t);assert.equal(restored.phase,'finished');
+ assert.equal(Duel.restore({...saved,index:length},t),null);
+}
 const q={...bank.kids[0],correct:2},questions=[q,q,{...bank.kids.find(q=>q.kind==='memory'),correct:0},q,q];
 const d=new Duel(questions,['ball-a','ball-b']);d.advance(0);
 assert.deepEqual(d.guesses,[null,null]);assert(!d.guess(0,-1,50));assert(!d.guess(0,4,50));assert(!d.guess(0,null,50));
@@ -29,4 +39,4 @@ solo.guess(0,0,3900);assert.equal(solo.phase,'reveal');assert.equal(solo.winner,
 solo.tick(7400);assert.equal(solo.question.kind,'memory');assert(!solo.guess(0,0,7401));assert(solo.pause(8000));assert(!solo.resume(10000,['ball-b']));assert(!solo.resume(10000,['ball-a','ball-b']));assert(solo.resume(10000,['ball-a']));
 assert(!solo.guess(0,0,12399));assert(solo.guess(0,0,12400));assert.deepEqual(solo.scores,[2]);solo.tick(15900);solo.tick(33900);assert.equal(solo.winner,null);solo.tick(37400);solo.tick(55400);solo.tick(58900);assert.equal(solo.phase,'finished');assert.deepEqual(solo.scores,[2]);
 for(const file of ['dist/index.html','dist/putt-club.html']){const html=fs.readFileSync(file,'utf8');assert(html.includes('data-page="trivia"'));assert(html.includes('id="trivia" class="page" hidden'));assert(html.includes('id="triviaStart" type="button" class="trivia-primary" disabled'));assert.deepEqual([...html.matchAll(/class="trivia-option" data-gesture="[^"]+" data-action="([^"]+)"/g)].map(m=>m[1]),ANSWER_ACTIONS);assert(html.includes('id="triviaResult"'));assert(!html.includes('data-cursor='));}
-console.log('Trivia: solo and duel, separate banks, all local clues, varied shuffled five-round matches, direct gesture answers, single guesses, first correct point, pause/resume identity, memory timing, timeouts and tie.');
+console.log('Trivia: solo and duel, separate banks, all local clues, varied shuffled ten-round matches, direct gesture answers, single guesses, first correct point, pause/resume identity, memory timing, timeouts and tie.');
