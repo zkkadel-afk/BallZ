@@ -70,7 +70,7 @@ async function main(){
  const gallery=await evalPage(`(()=>{const q=s=>[...document.querySelectorAll(s)],box=e=>e.getBoundingClientRect().toJSON();return {cards:q('#bzWelcome .bz-guide-step').map(box),art:q('#bzWelcome .bz-live-motion').map(box),dialog:box(document.getElementById('bzWelcome'))}})()`);
  console.log('Guide gallery '+JSON.stringify(gallery));assert.equal(gallery.cards.length,5);
  assert(gallery.art.every(b=>b.width>=120&&b.height>=80),'large, readable motion demonstrations');
- assert(gallery.cards[3].y>gallery.cards[0].y,'balanced second row');
+ assert(gallery.cards[3].y>gallery.cards[0].y,'balanced second row');assert(gallery.art.every((b,i)=>b.bottom<=gallery.cards[i].bottom-28),'illustrations leave a separate caption row');
  await shot('control-guide',1280,720,.7);
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-golf#golf'});
  await until("document.querySelector('#bzGuidedSetup[data-step=course][open] .bz-guide-art')?.complete",'golf course selection');
@@ -108,7 +108,7 @@ async function main(){
  await until("document.querySelector('#priceProducts img')?.naturalWidth>0&&document.querySelector('#priceResult').getClientRects().length",'local reveal fixture');
  const price=await evalPage(`(()=>{const b=id=>document.getElementById(id).getBoundingClientRect().toJSON();return {product:b('priceProducts'),answer:b('priceResult'),next:b('priceNext'),photo:document.querySelector('#priceProducts img').getBoundingClientRect().toJSON()}})()`);
  console.log('Price stage '+JSON.stringify(price));assert(price.answer.width>=225&&price.photo.width>90&&price.next.bottom<=720,'price, photo and next action fit on TV');
- await shot('price-reveal-fixture',1280,720,.7);
+ await sleep(550);await shot('price-reveal-fixture',1280,720,.7);
  console.log('Round 3 visual preview passed: controls, golf postcards and practice, bowling delivery, and garage. Simulated-ready UI only.');
 
  socket.close();

@@ -231,3 +231,17 @@ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-celebratio
 #remote .bz-control-legend:not([hidden]){display:flex!important;flex-wrap:wrap!important;justify-content:center!important;width:100%;gap:6px!important}
 #remote .bz-control-legend>:is(.bz-control-step,.bz-menu-cell){flex:1 1 120px!important;min-width:0!important;max-width:185px}
 #remote .bz-control-legend :is(b,small){white-space:normal!important}
+/* Final screenshot corrections: reserve independent image and caption rows. */
+#bzWelcome:not([data-onboarding=true]) .bz-guide-art[data-bz-coaching]{display:flex!important;flex:none;height:clamp(105px,22vh,185px)!important;min-height:0!important;align-items:center;justify-content:center;overflow:hidden}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-art[data-bz-coaching] .bz-live-motion{flex:none;width:auto!important;height:clamp(105px,22vh,185px)!important;max-width:100%!important;max-height:100%!important;object-fit:contain;aspect-ratio:8/5}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-step :is(strong,small){position:relative;z-index:1;flex:none}
+@media(min-width:851px) and (min-height:650px){
+ #bzGuidedSetup[data-step=course] #bzGuideChoices img.bz-guide-art{height:clamp(105px,20vh,190px)!important;min-height:0!important}
+}
+#racing .race-choices[data-step=garage] .race-paint-card.race-focused :is(strong,small){color:#f0ffdc!important;text-shadow:0 2px 5px #102031}
+#racing .race-choices[data-step=garage] .race-paint-card[data-equipped=true] .race-kart-preview{background:radial-gradient(ellipse at 50% 80%,#b8e98183,transparent 65%)}
+@media(min-width:851px) and (min-height:560px){
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-object{width:min(85%,46dvh)!important;height:min(45dvh,100%)!important;min-height:0!important;max-width:100%;justify-self:center;margin-inline:auto!important}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product{align-content:center;justify-items:center}
+ :root body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceResult{background:radial-gradient(ellipse at 50% 25%,#526c82,#233c57 50%,#13263d 78%);border-width:3px}
+}

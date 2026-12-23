@@ -867,6 +867,13 @@ class Scene {
   if(this.flagship&&!this.reduced&&(dynamic||Math.abs(this.cameraLook)>.002)){const lean=clamp(this.cameraLook*(.025+.028*this.cameraMotion)+num(state.heading)*.009,-.048,.048);g.translate(w/2,h/2);const cover=Math.cos(lean)+Math.abs(Math.sin(lean))*Math.max(w/h,h/w);const zoom=Math.max(cover,1+this.cameraMotion*.025);g.scale(zoom,zoom);g.rotate(lean);g.translate(-w/2,-h/2);}
   this.background(theme,P,state.time);
   this.road(theme,P,state);
+  // A narrow transparent atmosphere band removes the abrupt panoramic
+  // floor boundary. Foreground objects are still rendered at full contrast.
+  if(theme.id!=='metro'){
+   const y=P.horizon,bandHeight=h*.10;
+   const air=gradient(g,0,y-bandHeight,0,y+bandHeight,[[0,fade(theme.fog,0)],[.45,fade(theme.fog,.30)],[.62,fade(theme.fog,.24)],[1,fade(theme.fog,0)]]);
+   g.fillStyle=air;g.fillRect(0,y-bandHeight,w,bandHeight*2);
+  }
   const list=scenery(g,P,theme,this.atlas,state);
   const car=P.at(state.progress,state.lane*HALF);
   // Draw our own car at its actual world depth; foreground obstacles may occlude
