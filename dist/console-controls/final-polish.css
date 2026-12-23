@@ -84,3 +84,150 @@ body.price-physical #price :is(#priceMute,#priceTV){display:none!important}
 /* Do not briefly flash unassigned pointer-only utility buttons in a ball pause. */
 #golfPlay[data-physical=true] #golfMenuOptions :is(#golfFull,#golfGameSound){display:none!important}
 body.price-route:has(#pricePlay:not([hidden])) #price{background:radial-gradient(ellipse at 35% 18%,#36566a82,transparent 52%),linear-gradient(90deg,#071424db,#101f35eb),url(../console-shell/art/price-this.webp) center/cover}
+
+/* Round 3 — living-room art direction. Keep controls, records and game state
+   intact; style only the actual child-facing stages and supporting screens. */
+#bzWelcome:not([data-onboarding=true]){width:min(1100px,95vw);padding:clamp(16px,2.5vw,30px)}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-top{margin-bottom:12px}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-step{grid-column:span 2;min-height:0;gap:2px;padding:8px;background:radial-gradient(ellipse at 50% 15%,#344d54,#15262d 75%);border-radius:20px}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-step:nth-child(4){grid-column:2/span 2}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-art[data-bz-coaching]{height:clamp(85px,19vh,175px);margin:0;min-height:0}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-art[data-bz-coaching] .bz-live-motion{height:100%;width:100%;max-width:none;max-height:none}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-step strong{font-size:clamp(17px,2.1vw,29px);white-space:nowrap}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-step small{font-size:clamp(12px,1.5vw,19px)}
+#bzWelcome:not([data-onboarding=true]) .bz-guide-bottom{margin-top:12px}
+@media(max-width:600px){#bzWelcome:not([data-onboarding=true]) .bz-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#bzWelcome:not([data-onboarding=true]) .bz-guide-step,#bzWelcome:not([data-onboarding=true]) .bz-guide-step:nth-child(4){grid-column:auto}#bzWelcome:not([data-onboarding=true]) .bz-guide-step:last-child{grid-column:1/-1}}
+/* Pair of actual three-color ball silhouettes, not generic dots. */
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action[data-console-icon=players]::before{content:'';width:clamp(45px,6vw,68px);aspect-ratio:1;border-radius:50%;height:auto;transform:translateX(-24%);background:radial-gradient(circle at 28% 22%,#fff9,transparent 45%),linear-gradient(95deg,#eb4960 0 44%,#caff59 44% 56%,#3d7ee8 56%);box-shadow:inset -5px -8px 12px #0005,clamp(24px,3.5vw,43px) 4px 0 -2px #4b8df4,clamp(24px,3.5vw,43px) 4px 0 0 #9fdefc}
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action[data-console-icon=settings]::before{color:#b5d9ec;text-shadow:0 4px 0 #527c92,0 8px 18px #061623}
+#bzConsole #bzPanel[data-panel=multiplayer]{width:min(1020px,94vw);background:radial-gradient(ellipse at 50% 0%,#35556d,#142331 80%)}
+#bzConsole #bzPanel[data-panel=multiplayer] .bz-multiplayer-grid:has(> :only-child){grid-template-columns:minmax(0,650px);justify-content:center}
+#bzConsole #bzPanel[data-panel=multiplayer] .bz-multiplayer-grid:has(> :only-child) .bz-tile{aspect-ratio:1.8;border-radius:20px}
+#bzConsole #bzPanel[data-panel=settings]{background:linear-gradient(150deg,#263b4a,#111e29);border-radius:24px}
+#bzConsole #bzPanel[data-panel=settings] :is(button,select){border-radius:12px}
+
+/* Golf: postcard-shaped course choices, hole preview and actual earned stamps. */
+html:has(#bzGuidedSetup[open]),body:has(#bzGuidedSetup[open]){overflow:hidden}
+@media(min-width:851px) and (min-height:560px){
+ #bzGuidedSetup[data-step=course] #bzGuideChoices{grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,1100px);gap:12px}
+ #bzGuidedSetup[data-step=course] .bz-guide-choice{grid-column:span 2;min-height:0;gap:5px;padding-bottom:9px}
+ #bzGuidedSetup[data-step=course] .bz-guide-choice:not(.bz-guide-focus){padding-bottom:9px}
+ #bzGuidedSetup[data-step=course] .bz-guide-choice:nth-child(4){grid-column:2/span 2}
+ #bzGuidedSetup[data-step=course] img.bz-guide-art{height:clamp(85px,17vh,180px);min-height:0;object-fit:cover}
+ #bzGuidedSetup[data-step=course] .bz-guide-choice strong{font-size:clamp(19px,2.5vw,32px)}
+ #bzGuidedSetup[data-step=round] #bzGuideChoices{grid-template-columns:repeat(2,minmax(0,1fr));max-width:850px}
+ #bzGuidedSetup[data-step=round] .bz-guide-choice{min-height:clamp(80px,17vh,150px)}
+ #bzGuidedSetup[data-step=hole] #bzGuideChoices .bz-guide-choice{min-height:clamp(50px,9vh,95px)}
+}
+#bzGuidedSetup[data-step=hole] .bz-hole-preview{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,640px);padding:6px 15px;border-radius:16px;background:#0b222ce6;border:1px solid #c6e5bf58;text-align:left}
+#bzGuidedSetup[data-step=hole] .bz-hole-preview canvas{width:clamp(95px,13vw,170px);height:auto;max-height:11vh;object-fit:contain;border-radius:9px}
+#bzGuidedSetup[data-step=hole] .bz-hole-preview strong{font-size:clamp(15px,1.9vw,23px);color:#f4ffeb}
+#golf .putt-passport{padding:14px;border-radius:17px;background:radial-gradient(ellipse at 50% 0%,#35594d,#172d31);border:1px solid #cfe8b95e}
+#golf .putt-passport summary{font-size:clamp(17px,1.8vw,24px);color:#f2ffdd}
+#golf .putt-passport-grid{gap:7px}
+#golf .putt-passport-grid button{position:relative;min-height:66px;border-radius:12px;background:linear-gradient(145deg,#29443f,#1a302e);font-size:21px;border-style:dashed}
+#golf .putt-passport-grid button small{font-size:12px}
+#golf .putt-passport-grid button[data-score=played]{background:linear-gradient(145deg,#50723e,#254d36);border-style:solid}
+#golf .putt-passport-grid button[data-score=ace]{background:linear-gradient(145deg,#7d5b29,#44351e);border-style:solid}
+#golf .putt-passport-grid button:is([data-score=played],[data-score=ace])::before{content:'✓';position:absolute;right:5px;top:3px;font-size:13px;color:#e7ffb4}
+#golf .putt-passport-grid button[data-score=ace]::before{content:'★';color:#ffe299}
+#golf .putt-passport-focus:not([hidden]){padding:9px;background:#0d2425;border-radius:12px}
+
+/* Bowling: frame tiles, visible silhouettes and matching animated lesson art. */
+#bowling .bowl-choice.bowl-focused i{color:#142c19!important;border-color:#203d2380;background:#b2eb55!important}
+#bowling .bowl-lesson [data-bz-coaching]>*:not(.bz-live-motion){display:none}
+#bowling .bowl-lesson [data-bz-coaching]{height:auto;min-height:0;aspect-ratio:8/5}
+#bowling .bowl-lesson [data-bz-coaching] .bz-live-motion{width:100%;height:auto;max-height:clamp(105px,23vh,190px);object-fit:contain}
+#bowling .bowl-score-table table{border-collapse:separate;border-spacing:5px}
+#bowling .bowl-score-table :is(th,td){border-radius:10px;border:1px solid #b2e2e32e}
+#bowling .bowl-score-table td{background:linear-gradient(150deg,#254651,#142c36)}
+#bowling .bowl-score-table tr:not(:first-child) th:last-child{background:linear-gradient(145deg,#32634e,#203c33);color:#ddff9a;font-size:clamp(20px,2.5vw,32px)}
+#bowling .bowl-result-score{font-variant-numeric:tabular-nums;text-shadow:0 0 32px #ceff7680}
+#bowling .bowl-dialog:has(.bowl-result-score){background:radial-gradient(ellipse at 50% 12%,#455543,#172c33 70%);border-color:#c8f6897a}
+
+/* Racing: illuminated garage, real destination postcard cards, compact instruments. */
+:root #racing #raceStage[data-state=setup]:has(.race-choices[data-step=garage]) .race-scrim{background:radial-gradient(ellipse at 50% 35%,#536575,#152738 47%,#07141e 85%)}
+#racing .race-choices[data-step=garage] .race-paint-card{position:relative;min-height:clamp(140px,25vh,240px);background:radial-gradient(ellipse at 50% 35%,#41617b,#122c3c 65%);border-radius:20px;overflow:hidden}
+#racing .race-choices[data-step=garage] .race-kart-preview{height:clamp(80px,15vh,155px);background:radial-gradient(ellipse at 50% 80%,#c4dded66,transparent 65%);border-radius:18px}
+#racing .race-paint-card:disabled{opacity:.82}
+#racing .race-paint-card:disabled::before,#racing .race-cup-card:disabled::before{content:'';position:absolute;right:13px;top:16px;width:16px;height:13px;border-radius:3px;background:#e6d5a2;box-shadow:0 2px 5px #0008;z-index:2}
+#racing .race-paint-card:disabled::after,#racing .race-cup-card:disabled::after{content:'';position:absolute;right:16px;top:9px;width:10px;height:12px;border:2px solid #e6d5a2;border-radius:8px;z-index:1}
+#racing .race-cup-card{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(0deg,#0a1e31f5,#18344667),var(--race-destination,url(../racing/assets/course-coast.webp)) center/cover;min-height:clamp(140px,25vh,230px)}
+#racing .race-cup-card[data-destination=alpine]{--race-destination:url(../racing/assets/course-alpine.webp)}
+#racing .race-cup-card[data-destination=metro]{--race-destination:url(../racing/assets/course-metro.webp)}
+#racing .race-cup-card[data-completed=true] .race-choice-graphic{color:#153b2a;background:#c5ff84;border-color:#e6ffcc}
+#racing .race-options[data-step=options] .race-quiet::before{display:inline-block;margin-right:.45em;font-size:1.4em;line-height:1;color:#d3f9b7;vertical-align:middle}
+#racing #raceSpeedChoice::before{content:'⚡'}
+#racing #raceCup::before{content:'★'}
+#racing #raceTour::before{content:'◎'}
+#racing #raceGarage::before{content:'▣'}
+#racing .race-hud #raceSection,#racing .race-hud #raceGear{font-weight:650;letter-spacing:.02em}
+#racing .race-hud .race-run-info{border-color:#a4d5e13d}
+#racing .race-result-ribbon{border-radius:16px}
+
+/* Basketball and Trivia: one image, one alignment and one answer focus. */
+#court-games .cg-cards .cg-card{align-items:flex-start;text-align:left}
+#court-games .cg-cards .cg-card :is(strong,small){align-self:flex-start;text-align:left;max-width:100%}
+@media(min-width:850px) and (min-height:560px){
+ html:is([data-ballz-route=trivia],[data-ballz-route=trivia-duel]) body:has(#triviaLobby:not([hidden])) #trivia{background:radial-gradient(ellipse at 20% 30%,#3b5266,#142634 55%,#0b1724)}
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art{border-radius:24px;box-shadow:0 18px 45px #030a155e}
+ #trivia:has(#triviaLobby:not([hidden])) .trivia-setup{background:linear-gradient(145deg,#284252,#11242f);border-radius:24px}
+}
+#trivia .trivia-modes button{border-radius:16px;background:linear-gradient(145deg,#243e48,#142830)}
+#trivia .trivia-result-mark{box-shadow:0 0 30px color-mix(in srgb,var(--reaction) 45%,transparent),inset 0 3px 0 #fff8}
+#trivia .trivia-result strong{letter-spacing:-.04em}
+
+/* Price This: an illuminated show sign and real product on a plinth. The
+   source photo remains unaltered, including its attribution and white mat. */
+body.price-route:has(#priceLobby[hidden]) #price{background:radial-gradient(ellipse at 50% -20%,#576e8d 0%,#1a2e4c 35%,#0e1931 74%)}
+body.price-route:has(#priceLobby[hidden]) #price .price-scoreboard{border-radius:18px;padding:clamp(6px,1vh,12px) clamp(10px,1.5vw,20px);background:linear-gradient(180deg,#2e4762,#172940);border:1px solid #e1bd775e;box-shadow:0 6px 18px #08101f70}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody :is(#priceProducts,#priceBonusProducts) .price-product,
+body.price-route:has(#priceLobby[hidden]) #price #priceBonusProducts .price-product{background:radial-gradient(ellipse at 50% 22%,#667b93,#243b57 55%,#172b43);border:1px solid #dec18e80;box-shadow:0 10px 24px #030c1b77,inset 0 -8px 0 #101f31;border-radius:21px;padding:clamp(8px,1.4vw,20px)}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-object{border:5px solid #b9c8d6;border-bottom:9px solid #788b9e;border-radius:18px;box-shadow:0 10px 0 #0f243b,0 17px 20px #07152c90;overflow:hidden;background:#fff}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceProducts,#priceBonusProducts) .price-product-info{padding:8px 6px;text-align:left}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceResult{background:radial-gradient(ellipse at 50% 0%,#415b7a,#14263d 70%);border:2px solid #e9c784;box-shadow:inset 0 0 0 4px #1a2d43,0 8px 0 #0a182c,0 16px 30px #07111e90;gap:clamp(5px,1vh,13px);border-radius:22px;padding:clamp(10px,1.6vw,25px);justify-content:center}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceAnswer{font-size:clamp(42px,6.5vw,92px);font-variant-numeric:tabular-nums;color:#ffe9a9;text-shadow:0 3px 0 #957346,0 0 24px #ffd98680}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-round-type=duel] #priceAnswer{font-size:clamp(29px,3.8vw,50px)}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-result-line{background:#09192c80;border:1px solid #b4d3ec30;border-radius:10px;padding:6px 10px}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceFinish,#priceBonusReady,#priceBonusResult){background:radial-gradient(ellipse at 50% 0%,#425d7b,#15283e 70%);border:2px solid #d8ba78;border-radius:24px;box-shadow:0 12px 35px #09101e88}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceWinner,#priceBonusScore){color:#ffe6ac;text-shadow:0 3px 0 #947547,0 0 24px #fed36855}
+@media(min-width:851px) and (min-height:560px){
+ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody:not([data-round-type=duel]) .price-stage-layout{grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:clamp(14px,2.1vw,32px)}
+ body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;padding:clamp(8px,1.5vw,22px);gap:clamp(10px,1.45vw,22px)}
+ body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-object{height:min(100%,43dvh);min-height:0;align-self:center}
+ body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product-info h3{font-size:clamp(19px,2.3vw,32px)}
+ body.price-route:has(#priceLobby[hidden]) #price #priceProducts.single .price-product-info p{font-size:clamp(14px,1.3vw,19px)}
+ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody:not([data-round-type=duel]) #priceResult{text-align:center;align-content:center}
+}
+/* Two equally recognizable, independently shaded Ball2s. */
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action[data-console-icon=players]::before{width:clamp(86px,11vw,132px);height:clamp(44px,5.8vw,70px);aspect-ratio:auto;border-radius:0;transform:none;box-shadow:none;background:radial-gradient(circle at 14% 22%,#fff9,transparent 22%),radial-gradient(circle at 65% 22%,#fff9,transparent 22%),repeating-linear-gradient(95deg,#eb4960 0 22%,#caff59 22% 28%,#3d7ee8 28% 50%);mask:radial-gradient(ellipse 24% 49% at 24% 50%,#000 98%,transparent),radial-gradient(ellipse 24% 49% at 76% 50%,#000 98%,transparent)}
+#bowling .bowl-choices[data-step=frames] .bowl-choice i{width:clamp(70px,12vw,145px);border-radius:14px;background:repeating-linear-gradient(90deg,#ffffff12 0 8%,transparent 8% 10%),linear-gradient(145deg,#355b67,#152f3b)}
+#bowling .bowl-choices[data-step=mode] .bowl-mode-graphic{display:block;width:100%;height:auto;max-height:clamp(80px,15vh,155px)}
+#bowling .bowl-choices[data-step=mode] .bowl-mode-graphic canvas{width:100%;height:auto;max-height:clamp(80px,15vh,155px);object-fit:contain}
+#racing .race-paint-card[data-equipped=true]{box-shadow:inset 0 0 0 3px #d8ff92,0 0 25px #c5fa7655}
+#racing .race-paint-card[data-equipped=true] .race-kart-preview{filter:drop-shadow(0 8px 10px #0009) drop-shadow(0 0 12px #e8fead42)}
+/* Original toy-like product pictograms, not platform-dependent emoji. */
+.bz-product-icon{display:inline-block!important;position:relative;flex:none;width:clamp(36px,8vw,100px);height:clamp(36px,8vw,100px);font-size:0!important}
+.bz-product-apple{background:radial-gradient(ellipse at 29% 25%,#fff6,transparent 28%),radial-gradient(ellipse at 45% 65%,#f27758,#b12640 75%);border-radius:48% 48% 45% 45%;box-shadow:inset -5px -8px 12px #7d1f3355}
+.bz-product-apple::before{content:'';position:absolute;left:49%;top:-12%;width:8%;height:26%;background:#78462b;border-radius:6px;transform:rotate(15deg)}
+.bz-product-apple::after{content:'';position:absolute;left:53%;top:-8%;width:32%;height:18%;background:#a0df62;border-radius:100% 0 100% 0;transform:rotate(-20deg)}
+.bz-product-bike{width:clamp(62px,11vw,150px);background:radial-gradient(circle at 22% 70%,transparent 0 17%,#e7f1fe 18% 21%,#253447 22% 25%,transparent 26%),radial-gradient(circle at 78% 70%,transparent 0 17%,#e7f1fe 18% 21%,#253447 22% 25%,transparent 26%)}
+.bz-product-bike::before{content:'';position:absolute;left:22%;top:33%;width:43%;height:37%;border:5px solid #a3e66a;border-radius:4px;transform:skewX(-27deg)}
+.bz-product-bike::after{content:'';position:absolute;left:65%;top:17%;height:57%;width:5%;border-radius:5px;background:#e7f1fe;transform:rotate(-25deg)}
+.bz-product-bike i{position:absolute;top:23%;left:29%;width:23%;height:7%;border-radius:5px;background:#1b2638}
+.bz-product-pack{border-radius:35% 35% 15% 15%;background:linear-gradient(140deg,#ffce7a,#d47b38 80%);border:3px solid #774729;box-shadow:inset -5px -6px 0 #a9613a}
+.bz-product-pack::before{content:'';position:absolute;inset:49% 13% 12%;border-radius:8px;background:#f5be71;border:2px solid #97542e}
+.bz-product-pack::after{content:'';position:absolute;left:36%;top:-20%;width:29%;height:24%;border:4px solid #ecb879;border-bottom:0;border-radius:10px 10px 0 0}
+/* Keep recovery visible, but make the saved-game notice part of the same
+   studio rather than a pale web alert. */
+body.price-route:has(#priceLobby[hidden]) #price .price-motion-footer:has(#priceResume:not([hidden])),
+body.price-route:has(#priceLobby[hidden]) #price .price-bonus-resume-coach:has(:is(#priceBonusResume,#priceBonusReconnect):not([hidden])){background:linear-gradient(145deg,#243d47,#162a39);border:1px solid #b2ddad81;padding:8px 15px}
+body.price-route:has(#priceLobby[hidden]) #price :is(#priceMotionState,#priceBonusPauseMessage){color:#e2f5d7}
+body.price-route:has(#priceLobby[hidden]) #price #pricePass:not([hidden]){background:radial-gradient(ellipse at 15% 15%,#3d5d75,#152b43 73%);border:2px solid #b4c9de70;box-shadow:0 12px 30px #050f20a0;border-radius:24px}
+body.price-route:has(#priceLobby[hidden]) #price :is(#pricePassTitle,#pricePassHint,#pricePassNotice){color:#f1f9ff}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-celebration=bullseye] #priceResult{border-color:#e5fd93;box-shadow:inset 0 0 0 4px #263d46,0 0 35px #c7f56b44,0 9px 0 #0a182c}
+#bowling .bowl-lesson .bz-live-motion,#bowling .bowl-mode-graphic .bz-live-motion{position:static;inset:auto;transform:none}
+#remote .bz-control-legend:not([hidden]){display:flex!important;flex-wrap:wrap!important;justify-content:center!important;width:100%;gap:6px!important}
+#remote .bz-control-legend>:is(.bz-control-step,.bz-menu-cell){flex:1 1 120px!important;min-width:0!important;max-width:185px}
+#remote .bz-control-legend :is(b,small){white-space:normal!important}

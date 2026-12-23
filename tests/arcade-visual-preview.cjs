@@ -61,6 +61,56 @@ async function main(){
  await shot('flight',1600,900,.8);
  await until("Number(document.getElementById('cgPoints').textContent)===1",'demo registers exactly one basket, using original model');
  console.log('Arcade visual preview passed — real desktop and phone browser render, coach containment, and demo scoring.');
+ // Round 3 visual stages. Reload into clean routes; do not touch physical input.
+ await size(1280,720);
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=guide'});
+ await until("document.getElementById('bzWelcome')&&document.querySelector('#bzConsole .bz-control-legend[role=button]')?.getClientRects().length>0",'console control guide entry');
+ await evalPage("document.querySelector('#bzConsole .bz-control-legend').click()");
+ await until("document.querySelectorAll('#bzWelcome[open] .bz-live-motion').length===5",'five real hand illustrations');
+ const gallery=await evalPage(`(()=>{const q=s=>[...document.querySelectorAll(s)],box=e=>e.getBoundingClientRect().toJSON();return {cards:q('#bzWelcome .bz-guide-step').map(box),art:q('#bzWelcome .bz-live-motion').map(box),dialog:box(document.getElementById('bzWelcome'))}})()`);
+ console.log('Guide gallery '+JSON.stringify(gallery));assert.equal(gallery.cards.length,5);
+ assert(gallery.art.every(b=>b.width>=120&&b.height>=80),'large, readable motion demonstrations');
+ assert(gallery.cards[3].y>gallery.cards[0].y,'balanced second row');
+ await shot('control-guide',1280,720,.7);
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-golf#golf'});
+ await until("document.querySelector('#bzGuidedSetup[data-step=course][open] .bz-guide-art')?.complete",'golf course selection');
+ const courses=await evalPage(`(()=>{const d=document.getElementById('bzGuidedSetup'),c=[...d.querySelectorAll('#bzGuideChoices img')];return {count:c.length,art:c.map(x=>[x.naturalWidth,x.getBoundingClientRect().height]),scroll:d.scrollHeight-d.clientHeight}})()`);
+ console.log('Golf postcards '+JSON.stringify(courses));assert.equal(courses.count,5);assert(courses.art.every(a=>a[0]>0&&a[1]>70),'each existing world image is visible');
+ await shot('golf-postcards',1280,720,.7);
+ await evalPage("document.querySelector('#bzGuideChoices button').click()");
+ await until("document.querySelector('#bzGuidedSetup[data-step=round] #bzGuideChoices button:nth-child(4)')",'golf round choices');
+ await evalPage("document.querySelector('#bzGuideChoices button:nth-child(4)').click()");
+ await until("document.querySelectorAll('#bzGuidedSetup[data-step=hole] #bzGuideChoices button').length===18&&document.querySelector('#bzHolePreview strong')?.textContent",'practice hole map');
+ const preview=await evalPage("document.getElementById('bzHolePreview').getBoundingClientRect().toJSON()");assert(preview.width>100&&preview.height>20,'selected hole preview is visible');
+ await shot('golf-practice',1280,720,.7);
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-bowl#bowling'});
+ await until("window.BallZBowlingEntry&&document.querySelector('#bowlChoices button')",'bowling setup');
+ await evalPage("window.BallZBowlingEntry.phase('ready');window.BallZBowlingEntry.openSetup();document.querySelector('#bowlChoices button').click();document.querySelector('#bowlChoices button').click();document.querySelector('#bowlChoices button').click()");
+ await until("document.querySelectorAll('#bowlChoices .bz-live-motion').length===4",'four existing delivery styles illustrated');
+ await shot('bowling-delivery',1280,720,.7);
+ await evalPage("window.BallZBowlingEntry.startDemo()");
+ await until("document.getElementById('bowlStage').dataset.mode==='aim'&&document.getElementById('bowlCanvas').getClientRects().length",'actual bowling lane');
+ await sleep(250);await shot('bowling-lane',1280,720,.65);
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-race#racing'});
+ await until("window.BallZRacing&&document.querySelector('#raceChoices button')",'racing track stage');
+ await evalPage("window.BallZRacing.setReady(true);window.BallZRacing.openSetup();document.getElementById('raceMoreOptions').click();document.getElementById('raceGarage').click()");
+ await until("document.querySelectorAll('#raceChoices .race-paint-card').length>1",'garage showroom');
+ assert(await evalPage("document.querySelector('#raceChoices [data-equipped=true]')?.getClientRects().length>0"),'equipped kart shown');
+ await shot('garage',1280,720,.7);
+ await evalPage("window.BallZRacing.startDemo()");
+ await until("['race','countdown','align'].includes(document.getElementById('raceStage').dataset.state)",'actual racing scene');
+ await sleep(300);await shot('racing-scene',1280,720,.65);
+ // Local photo fixture only: verify the actual card renderer without external
+ // retail dependencies. This is not a claim about the price of the product.
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-price#price'});
+ await until("typeof priceProductCard==='function'&&document.getElementById('priceLobby')",'Price UI available');
+ await evalPage(`(()=>{const e=id=>document.getElementById(id);if(document.querySelector('#bzGuidedSetup[open]'))document.getElementById('bzGuideOptions')?.click();document.body.classList.add('price-active','price-physical','price-route');e('priceLobby').hidden=true;e('pricePlay').hidden=false;e('priceRoundBody').hidden=false;e('priceRoundBody').dataset.state='reveal';e('priceRoundBody').dataset.roundType='dial';e('priceRoundBody').dataset.items='1';e('priceRoundBody').dataset.celebration='bullseye';e('priceProducts').className='price-products single';const item={id:'visual-fixture',name:'Fresh pineapple',detail:'Whole fruit',category:'Grocery',cents:500,source:'Visual fixture',observed:'Test only',kind:'Sample',sourceUrl:'#price',imageUrl:'trivia/photos/pineapple.webp',imageCredit:'Local example'};e('priceProducts').replaceChildren(priceProductCard(item,0,{type:'dial',items:[item]},true));e('priceQuestion').textContent='And the price is…';e('priceDialPanel').hidden=true;e('priceResult').hidden=false;e('priceResultLabel').textContent='BULLSEYE!';e('priceAnswer').textContent='$5.00';e('priceResultSummary').textContent='Exact price!';e('priceResultScores').innerHTML='<div class="price-result-line"><span>You</span><strong>+1,000</strong></div>';e('priceNext').textContent='Next round';e('pricePass').hidden=true;})()`);
+ await until("document.querySelector('#priceProducts img')?.naturalWidth>0&&document.querySelector('#priceResult').getClientRects().length",'local reveal fixture');
+ const price=await evalPage(`(()=>{const b=id=>document.getElementById(id).getBoundingClientRect().toJSON();return {product:b('priceProducts'),answer:b('priceResult'),next:b('priceNext'),photo:document.querySelector('#priceProducts img').getBoundingClientRect().toJSON()}})()`);
+ console.log('Price stage '+JSON.stringify(price));assert(price.answer.width>=225&&price.photo.width>90&&price.next.bottom<=720,'price, photo and next action fit on TV');
+ await shot('price-reveal-fixture',1280,720,.7);
+ console.log('Round 3 visual preview passed: controls, golf postcards and practice, bowling delivery, and garage. Simulated-ready UI only.');
+
  socket.close();
 }
 main().catch(e=>{console.error(e);process.exit(1)});

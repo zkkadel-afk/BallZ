@@ -715,7 +715,11 @@ function receiverBadge(c,g,p,option,w,h,avoids){
  avoids.push(box);c.save();
  stroke(c,[anchor,{x,y:y+th/2}],color,1.8);
  c.beginPath();c.roundRect(x-tw/2,y-th/2,tw,th,th*.48);c.fillStyle=fill;c.fill();c.strokeStyle=option.open?'#e2ff9c':color;c.lineWidth=option.open?2.8:1.5;c.stroke();
- circle(c,x-tw*.32,y,fs*.28,color);c.fillStyle='#fff';c.font='800 '+fs+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(option.color.toUpperCase(),x+fs*.32,y);
+ // Show the actual controller's three-color silhouette (not a team-color dot).
+ const iconX=x-tw*.32,iconR=fs*.34;
+ if(root.BallZLivingBall?.draw)root.BallZLivingBall.draw(c,iconX,y,iconR,red?[0,-1,0]:[0,1,0]);
+ else circle(c,iconX,y,iconR,color);
+ c.fillStyle='#fff';c.font='800 '+fs+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(option.color.toUpperCase(),x+fs*.32,y);
  if(option.open){const v=g.point(p.x,0,p.z),r=clamp(v.s*.42,12,42);c.strokeStyle='#d5ff9c';c.lineWidth=2.8;c.beginPath();c.ellipse(v.x,v.y+v.s*.08,r,r*.23,0,0,TAU);c.stroke()}
  c.restore();
 }
