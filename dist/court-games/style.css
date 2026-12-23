@@ -226,3 +226,47 @@
  #court-games[data-mode=arcade] .cg-progress{margin:7px 0 2px}
  #court-games[data-mode=arcade] .cg-progress i{width:28px;height:28px;font-size:18px}
 }
+
+/* Full Court: a single action cue, physical grip, and model-confirmed progress.
+   Scoped precedence keeps the existing arena/broadcast theme intact. */
+#court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-aim=true] .cg-coach{
+ grid-template-columns:minmax(0,1fr) minmax(82px,31%);
+ grid-template-rows:auto auto
+}
+#court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-aim=true] #fcGesture{
+ grid-column:2;grid-row:1;display:block;height:clamp(78px,12vh,118px)
+}
+#court-games[data-mode=full][data-fc-input=ball][data-state=play] #cgAimStatus:empty{display:none}
+#court-games[data-mode=full][data-fc-input=ball][data-state=play] #cgAimZone{border-inline:3px solid #efffc4}
+#court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-dribble-preview=true] #cgProgress[data-kind=drive] i.fc-next{
+ border-color:#99ddff;box-shadow:inset 0 0 0 2px #8cdeff70
+}
+#court-games[data-mode=full][data-fc-input][data-state=play] #fcGesture[hidden]{display:none!important}
+#court-games[data-mode=full][data-fc-input][data-state=play] .cg-coach:has(#fcGesture[hidden]){
+ grid-template-columns:minmax(0,1fr)
+}
+@media(min-width:1000px) and (min-height:540px) and (orientation:landscape){
+ #court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-phase] .cg-coach{
+  width:clamp(300px,23.5vw,400px);grid-template-columns:minmax(0,1fr) minmax(94px,34%);
+  column-gap:8px
+ }
+ #court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-phase] .cg-prompt h2{
+  font-size:clamp(24px,1.85vw,37px);line-height:1.06;letter-spacing:-.025em
+ }
+ #court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-phase] .cg-prompt p{
+  font-size:clamp(15px,1.15vw,20px);line-height:1.31
+ }
+ #court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-phase] #fcGesture{
+  height:clamp(96px,9vw,150px)
+ }
+ #court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-phase] .cg-coach:has(#fcGesture[hidden]){
+  grid-template-columns:minmax(0,1fr)
+ }
+ #court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-aim=true] .cg-aim{
+  grid-column:1/-1;grid-row:2
+ }
+}
+@media(max-width:740px) and (orientation:portrait){
+ #court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-aim=true] .cg-prompt{text-align:left}
+ #court-games[data-mode=full][data-fc-input=ball][data-state=play][data-fc-aim=true] .cg-aim{grid-column:1/-1}
+}
