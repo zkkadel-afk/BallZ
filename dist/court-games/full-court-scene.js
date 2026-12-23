@@ -93,7 +93,8 @@ class Scene{
  draw(m,{t=0,dt=0,feedback=0,dribbles=0,pulse=0,axis=[1,0,0],physical=false,settling=false,gesture='dribble',dribbleStage='ready',liveOffset=0,shotStage='ready',dribbleBounce,shotLift=0,reducedMotion=false}={}){
   const noMotion=reducedMotion||this.media?.matches||root.document?.querySelector?.('#bzConsole')?.classList.contains('bz-reduce'),{c,w,h,dp}=fit(this.canvas);if(w<4||h<4)return;
   if(this.camera){
-   this.camera.draw(c,w,h,dp,m,{t,dt,feedback,dribbles,pulse,axis,physical,liveOffset,shotStage,dribbleBounce,shotLift,noMotion});
+   const bounds=this.canvas.getBoundingClientRect?.(),panel=this.coach?.parentElement?.getBoundingClientRect?.(),coachBounds=bounds&&panel?{left:panel.left-bounds.left,top:panel.top-bounds.top,right:panel.right-bounds.left,bottom:panel.bottom-bounds.top}:null;
+   this.camera.draw(c,w,h,dp,m,{t,dt,feedback,dribbles,pulse,axis,physical,liveOffset,shotStage,dribbleBounce,shotLift,noMotion,coachBounds});
    if(this.coach)this.drawCoach(gesture,axis,{t,physical,settling:settling&&gesture==='hold',noMotion,pulse,feedback,dribbleStage,liveOffset,shotStage});
    return
   }
@@ -153,11 +154,11 @@ class Scene{
  }
  drawCoach(gesture,axis,{t,physical,settling,noMotion,pulse,feedback,dribbleStage,liveOffset=0,shotStage='ready'}){
   const {c,w,h}=fit(this.coach);c.clearRect(0,0,w,h);if(w<4||h<4)return;
-  const x=w/2,y=h*.50,r=Math.min(w*.23,h*.25),p=noMotion?.5:(Math.sin(t/260)+1)/2;
+  const x=w/2,y=h*.50,r=Math.min(w*.26,h*.30),p=noMotion?.5:(Math.sin(t/260)+1)/2;
   glow(c,x,y,r*2.3,'#63b4ef26');
   if(gesture==='hold'||settling){c.strokeStyle='#e5f4ffb0';c.lineWidth=2.8;for(const s of [-1,1]){c.beginPath();c.arc(x+s*r*.04,y,r*1.25,s<0?Math.PI*.7:-Math.PI*.3,s<0?Math.PI*1.3:Math.PI*.3);c.stroke()}}
   if(gesture==='dribble'){
-   const upNow=physical&&dribbleStage==='down'||!physical&&p>.5,axx=x+r*1.56;line(c,axx,y-r*.72,axx,y+r*.72,'#a1d4ee50',r*.06);arrow(c,axx,y+r*.51,0,1,r*.50,'#ddf4ff',noMotion||!upNow?1:.22);arrow(c,axx,y-r*.51,0,-1,r*.50,'#ddf4ff',noMotion||upNow?1:.22);
+   const upNow=physical&&dribbleStage==='down'||!physical&&p>.5,axx=x+r*1.56;line(c,axx,y-r*.72,axx,y+r*.72,'#a1d4ee50',r*.06);arrow(c,axx,y+r*.51,0,1,r*.62,'#ddf4ff',noMotion||!upNow?1:.22);arrow(c,axx,y-r*.51,0,-1,r*.62,'#caff85',noMotion||upNow?1:.22);
    if(pulse>0)glow(c,x,y,r*1.9,'#bfff7670')
   }
   if(gesture==='left'||gesture==='right'){const left=gesture==='left',side=left?-1:1,color=left?'#ff7285':'#67adff';arrow(c,x+side*r*1.53,y-r*.13+p*r*.4,0,1,r*.65,color);glow(c,x+side*r*.7,y+r*.20,r*.8,left?'#ff547966':'#448dff77')}
@@ -173,11 +174,11 @@ class Scene{
    arrow(c,x+Math.cos(a+Math.PI*.98)*rr,y+Math.sin(a+Math.PI*.98)*rr,-Math.sin(a+Math.PI*.98),Math.cos(a+Math.PI*.98),r*.43,'#caff85');
    if(shotStage==='flight')glow(c,x,y,r*2.1,'#caff8875')
   }
-  if(gesture==='tap'){c.beginPath();c.arc(x,y,r*1.17+p*r*.13,0,TAU);c.strokeStyle='#bfff75';c.lineWidth=3.5;c.stroke();const px=x+r*.70,py=y+r*1.23;disk(c,px,py,r*.18,'#bfff75');for(let k=0;k<2;k++){c.beginPath();c.arc(px,py,r*(.26+k*.14+p*.10),0,TAU);c.strokeStyle='#c8ff79a0';c.lineWidth=2;c.stroke()}line(c,px+r*.17,py+r*.19,px+r*.40,py+r*.42,'#f1f7ff',r*.12)}
+  if(gesture==='tap'){const px=x,py=y-r*1.36;arrow(c,px,py,0,1,r*.54,'#81c8ff');}
   if(gesture==='success'){glow(c,x,y,r*2,'#aaff5b70');for(let i=0;i<5;i++){const a=i*TAU/5;star(c,x+Math.cos(a)*r*1.5,y+Math.sin(a)*r*1.35,r*.19,'#eaff9b')}}
   const lift=physical&&!noMotion&&['dribble','toss','raise'].includes(gesture)?liveOffset*r*.65:!physical&&!noMotion&&gesture==='toss'?p*r*.38:0;// The coach illustrates the requested grip, not a second copy of the
   // live controller. The gameplay ball still reflects actual orientation.
-  const grip=physical&&['dribble','cross-left','cross-right','left','right','raise'].includes(gesture)?(gesture==='left'?[.83,.55,0]:gesture==='right'?[.83,-.55,0]:[1,0,0]):axis;
+  const grip=physical&&gesture==='tap'?[0,1,0]:physical&&['dribble','cross-left','cross-right','left','right','raise'].includes(gesture)?(gesture==='left'?[.83,.55,0]:gesture==='right'?[.83,-.55,0]:[1,0,0]):axis;
   drawBall(c,x,y-lift,r,grip,y+r*.69);
  }
 }
