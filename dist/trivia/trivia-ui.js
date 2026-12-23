@@ -67,7 +67,7 @@
   if(first){text(first,p.ready?'Ready':p.phase==='calibrating'?'Hold ball still':p.phase==='ready'?'Waiting for motion':p.phase==='connecting'||p.phase==='reconnecting'?'Connecting…':'Not connected');
    firstBtn.hidden=p.ready||!p.supported||['connecting','reconnecting','calibrating'].includes(p.phase);firstBtn.disabled=firstBtn.hidden;text(firstBtn,p.phase==='ready'?'Reconnect':'Connect');}
   
-  $('triviaGuestSlot').hidden=!multiplayer||!p.ready;
+  $('triviaGuestSlot').hidden=!multiplayer;
   const play=$('triviaStart');if(play)play.disabled=loading||!requiredReady();
   if($('triviaLobbyStatus'))text($('triviaLobbyStatus'),loading?'Getting questions ready…':!p.supported?'Use Chrome with Bluetooth.':requiredReady()?(multiplayer?'Both balls ready.':'Ready to play.') :!p.ready?'Connect and align Ball2.':'Connect second ball.');
  }

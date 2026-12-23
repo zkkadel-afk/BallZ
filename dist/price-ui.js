@@ -171,13 +171,18 @@ function priceScoreList(target,final=false){
   points.textContent=(p.score-hidden).toLocaleString();node.append(name,points);root.append(node);
  });
 }
+function pricePhotoPresentation(object,img){
+ const ready=()=>{object.dataset.photoState='ready';};
+ const loading=()=>{object.dataset.photoState='loading';};
+ if(img.complete&&img.naturalWidth>0)ready();else{loading();img.addEventListener?.('load',ready,{once:true});img.addEventListener?.('error',()=>{object.dataset.photoState='unavailable';},{once:true});}
+}
 function priceProductImage(item){
  const object=document.createElement('div');object.className='price-object';
  const cached=pricePhotos.get(item.id);
- if(cached){object.append(cached);return object;}
+ if(cached){object.append(cached);pricePhotoPresentation(object,cached);return object;}
  if(!item.imageUrl){object.hidden=true;return object;}
  const img=document.createElement('img');img.alt=item.name;img.referrerPolicy='no-referrer';img.decoding='async';
- img.onerror=()=>{object.dataset.failed='true';};object.append(img);img.src=item.imageUrl;return object;
+ img.onerror=()=>{object.dataset.failed='true';};object.append(img);pricePhotoPresentation(object,img);img.src=item.imageUrl;return object;
 }
 // Display-only grouping: never alter the catalog, answer, quantity, or source.
 function priceDisplayTitle(name){
