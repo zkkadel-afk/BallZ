@@ -29,3 +29,29 @@ child.dataset.panel='my-ball';ctx.backPanel();assert.equal(pages.at(-1),'control
 for(const file of ['index','putt-club']){const html=fs.readFileSync('dist/'+file+'.html','utf8');assert.match(html,/id="bzConsoleMenu"/);assert.match(html,/<nav class="bz-dock"[^>]*hidden/);assert(!html.includes('id="bzNextSong"'));assert(html.includes('<b>Mute</b><small>Toss</small>'));}
 assert(!shell.includes("menuButton('Next song'"));
 console.log('Home: five game choices with real end stops; one shake opens console menu; one home toss toggles master audio; panel/lobby toss navigates back; nested Back and removed skip verified.');
+
+
+const syncHero=shell.slice(shell.indexOf('  function syncHeroConnection(){'),shell.indexOf("  document.addEventListener('ballz:connection-ui'"));
+const quickSetup={hidden:false,textContent:''},heroPlay={setAttribute(){},removeAttribute(){}},heroConnect={};
+let heroState={ready:true,restoring:false,supported:true,phase:'ready',owner:'ball'};
+const heroCtx=vm.createContext({
+  current:{id:'racing',kind:'Racing'},window:{BallZDevDemo:false,BallZRacing:{hasSaved:true},BallZBowlingEntry:{hasSaved:true}},
+  launcher:{dataset:{}},cat:{},$:()=>({}),play:heroPlay,setup:quickSetup,heroConnect,heroConnectLabel:{},
+  connectionUI:()=>heroState,playLabel:()=> 'Play',
+  demoGames:new Set(['golf','price','bowling','racing']),ballGames:new Set(),
+  quickPuttAvailable:()=>heroCtx.current.id==='golf'&&!heroState.ready,
+  quickPriceAvailable:()=>heroCtx.current.id==='price'&&!heroState.ready
+});
+vm.runInContext(syncHero,heroCtx);
+for(const devDemo of [false,true])for(const ready of [false,true])for(const hasSaved of [false,true]){
+  heroCtx.window.BallZDevDemo=devDemo;heroCtx.window.BallZRacing.hasSaved=hasSaved;
+  heroState={...heroState,ready,phase:ready?'ready':'disconnected'};
+  quickSetup.hidden=false;heroCtx.syncHeroConnection();
+  assert(quickSetup.hidden,'Racing must not show a separate Game setup button');
+  if(ready)assert(!heroPlay.hidden,'Racing Play remains available with a connected ball');
+}
+heroCtx.current.id='bowling';heroCtx.syncHeroConnection();
+assert(!quickSetup.hidden,'Bowling keeps its saved round setup action');assert.equal(quickSetup.textContent,'Game setup');
+heroState={...heroState,ready:false,phase:'disconnected'};
+heroCtx.current.id='golf';heroCtx.syncHeroConnection();assert(!quickSetup.hidden);assert.equal(quickSetup.textContent,'Choose course');
+heroCtx.current.id='price';heroCtx.syncHeroConnection();assert(!quickSetup.hidden);assert.equal(quickSetup.textContent,'Game setup');
