@@ -1,4 +1,4 @@
-/* BallZ Courtside: original, dependency-free 3D perspective renderer.
+/* BallZ Arena: original textured sports presentation with an independent 3D perspective renderer.
    It consumes only the match's visual state and never writes motion/game
    inputs. Camera + players use meters in an arcade-scale court. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZFullCourtCamera=api})(globalThis,function(root){
@@ -6,14 +6,20 @@
 const Perfect=root.BallZPerfectBasket||(typeof require==='function'?require('./perfect-feedback.js'):null);
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>1-(1-clamp(t,0,1))**3, L=17.4, HALF=5.25, LX=4.05, RIM_Z=L-1.02, RIM_Y=3.05, RIM_R=.34, BALL_R=.20;
-const arenaPhoto=typeof root.Image==='function'?new root.Image():null;
-if(arenaPhoto){arenaPhoto.decoding='async';arenaPhoto.src=new URL('arena-crowd.webp',root.document.currentScript?.src||root.location.href).href}
-const photoReady=()=>Boolean(arenaPhoto?.complete&&arenaPhoto.naturalWidth);
+const assetBase=root.document?.currentScript?.src||root.location?.href;
+function imageAsset(name){if(typeof root.Image!=='function'||!assetBase)return null;const image=new root.Image();image.decoding='async';image.src=new URL(name,assetBase).href;return image}
+// Load court-only art on first entry into the basketball hub, not when a
+// player opens racing, golf, or the console startup.
+let arenaPhoto=null,legacyPhoto=null,athletePhoto=null,athletePhotoB=null,artRequested=false;
+function requestArenaArt(){if(artRequested)return;artRequested=true;arenaPhoto=imageAsset('arena-night.webp');legacyPhoto=imageAsset('arena-crowd.webp');athletePhoto=imageAsset('athletes-arena.webp');athletePhotoB=imageAsset('athletes-arena-b.webp')}
+const loaded=im=>Boolean(im?.complete&&im.naturalWidth);
+const photoReady=()=>loaded(arenaPhoto)?2:loaded(legacyPhoto)?1:0;
+
 const rndSeed=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 function cameraGeometry(w,h,x,z,{closer=false,guideX=null,team=false}={}){
  // Lower camera just over the athlete's shoulder. On portrait phones the
  // camera follows lateral position a little more, preserving steering room.
- const portrait=w/h<.83,follow=portrait?.78:.57,dist=closer?5.95:6.6,eye=3.35,pitch=.22,cz=z-dist,cy=eye;
+ const portrait=w/h<.83,follow=portrait?.78:.57,dist=closer?5.95:6.5,eye=3.12,pitch=.19,cz=z-dist,cy=eye;
  const cp=Math.cos(pitch),sp=Math.sin(pitch);
  // On defense, widen just enough to see both the player and the lane.
  // Zoom is stable throughout the possession; the camera only pans gently.
@@ -34,17 +40,25 @@ function groundLine(c,g,coords,col,width=1.8){stroke(c,coords.map(([x,z])=>g.poi
 function markArc(c,g,x,z,r,from,to,col,width){let pts=[],near=g.cz+.05;for(let i=0;i<=36;i++){const a=mix(from,to,i/36),xx=x+Math.cos(a)*r,zz=z+Math.sin(a)*r;if(zz<near){groundLine(c,g,pts,col,width);pts=[]}else pts.push([xx,zz])}groundLine(c,g,pts,col,width)}
 function box(c,g,x0,z0,x1,z1,fill,outline,width){const near=g.cz+.05;if(z1<near)return;ground(c,g,[[x0,Math.max(z0,near)],[x1,Math.max(z0,near)],[x1,z1],[x0,z1]],fill,outline,width)}
 function arena(c,w,h,side){
- const random=rndSeed(863+side);c.fillStyle=gradient(c,0,0,0,h,[[0,'#071323'],[.18,'#182e48'],[.47,'#153149'],[1,'#0b1726']]);c.fillRect(0,0,w,h);
- glow(c,w*.5,h*.04,w*.36,'#5d99cf40');glow(c,w*.16,h*.12,w*.19,'#86b6df28');glow(c,w*.84,h*.12,w*.19,'#e6ad6424');
- if(photoReady()){
-  // Realistic original crowd photography, cached independently of the world.
-  // On small portrait views crop horizontally instead of squeezing fans.
-  const aw=arenaPhoto.naturalWidth,ah=arenaPhoto.naturalHeight,dh=h*.57,sw=Math.min(aw,ah*w/dh*1.22),left=(aw-sw)/2;
-  c.drawImage(arenaPhoto,left,0,sw,ah,0,0,w,dh);
-  // Tint the crowd and the court as one arena; the brighter floor and hoop
-  // remain the focal point, not the photograph behind the action.
-  c.fillStyle=gradient(c,0,0,0,dh,[[0,'#07182c44'],[.44,'#142a400d'],[1,'#11273d9c']]);c.fillRect(0,0,w,dh);return;
+ const random=rndSeed(863+side);c.fillStyle=gradient(c,0,0,0,h,[[0,'#040710'],[.24,'#102339'],[.48,'#111828'],[1,'#040b12']]);c.fillRect(0,0,w,h);
+ const state=photoReady();
+ if(state){
+  const im=state===2?arenaPhoto:legacyPhoto,aw=im.naturalWidth,ah=im.naturalHeight,dh=h*.64;
+  // Preserve the arena photograph's proportions; crop panoramic or portrait
+  // views instead of stretching spectators. The projected court covers its base.
+  if(w/dh>2.4){
+   // Panoramic cut: compress the ceiling's empty architecture more than
+   // the lower stands, keeping the overhead stadium lights visible.
+   const split=ah*.42,sky=dh*.27;
+   c.drawImage(im,0,0,aw,split,0,0,w,sky);
+   c.drawImage(im,0,split,aw,ah-split,0,sky,w,dh-sky)
+  }else{
+   const ratio=w/dh,sw=Math.min(aw,ah*ratio),sh=Math.min(ah,aw/ratio);c.drawImage(im,(aw-sw)/2,Math.max(0,(ah-sh)*.62),sw,sh,0,0,w,dh)
+  }
+  c.fillStyle=gradient(c,0,0,0,dh,[[0,'#02061075'],[.34,'#0b172e08'],[.72,'#04122120'],[1,'#040a14a8']]);c.fillRect(0,0,w,dh);
+  return;
  }
+ glow(c,w*.50,h*.04,w*.44,'#456d9e45');glow(c,w*.19,h*.12,w*.18,'#78cafa25');glow(c,w*.81,h*.12,w*.18,'#78cafa25');
  // Steel roof trusses, overhead light banks, two tiers of packed seats.
  for(let i=0;i<12;i++){const x=i*w/11;stroke(c,[{x:x+(x-w*.5)*.20,y:0},{x:x,y:h*.115}], '#060f1dbb',Math.max(2,w*.005))}
  for(const sideSign of [-1,1])for(let i=0;i<6;i++){const x=w*.5+sideSign*w*(.095+i*.063),y=h*(.055+i*.004);glow(c,x,y,h*.064,'#e2f1ff40');c.fillStyle='#e9f7ff';c.fillRect(x-h*.011,y-h*.003,h*.022,h*.006)}
@@ -66,6 +80,44 @@ function arena(c,w,h,side){
  c.fillStyle=gradient(c,0,h*.39,0,h*.64,[[0,'#192c42'],[1,'#0a1422']]);c.fillRect(0,h*.39,w,h*.27);
  for(let i=0;i<15;i++){const x=w*i/15+3;c.fillStyle=i%2?'#1c3b52':'#173249';c.fillRect(x,h*.415,w/15-6,h*.055);c.fillStyle='#58788d';c.fillRect(x+5,h*.42,Math.max(2,w/15-16),h*.004)}
 }
+// Original procedural hardwood material. Each board has a wood-grain pattern,
+// end joins and a separate satin varnish. Generate it once, then perspective-map
+// the rectangular texture with clipped strips as the camera moves.
+let timberTexture=null;
+function hardwood(){
+ if(timberTexture)return timberTexture;
+ const cv=root.document.createElement('canvas');cv.width=1024;cv.height=2048;const c=cv.getContext('2d'),rand=rndSeed(22807),bw=25;
+ c.fillStyle='#c39964';c.fillRect(0,0,cv.width,cv.height);
+ for(let x=0;x<cv.width;x+=bw){
+  let y=-Math.floor(rand()*270);
+  while(y<cv.height){
+   const bh=185+Math.floor(rand()*250),tone=rand(),col=clamp(Math.round(181+tone*26+rand()*5),0,255);
+   const base=gradient(c,x,y,x+bw,y,[[0,`rgb(${col-6},${col-49},${col-87})`],[.12,`rgb(${col},${col-39},${col-72})`],[1,`rgb(${col+3},${col-36},${col-70})`]]);
+   c.fillStyle=base;c.fillRect(x,y,bw,bh);
+   for(let j=0;j<36;j++){
+    const k=x+rand()*bw,sy=y+rand()*bh,len=30+rand()*205,alpha=.025+rand()*.055;
+    c.strokeStyle='rgba(74,40,20,'+alpha+')';c.lineWidth=.28+rand()*.46;c.beginPath();c.moveTo(k,sy);c.bezierCurveTo(k-.8,sy+len*.32,k+1.0,sy+len*.75,k+.35,Math.min(y+bh,sy+len));c.stroke()
+   }
+   c.strokeStyle='#7050334c';c.lineWidth=.55;c.strokeRect(x+.3,y+.3,bw-.6,bh-.6);
+   y+=bh
+  }
+ }
+ timberTexture=cv;return cv;
+}
+function texturedWood(c,g,near){
+ const t=hardwood(),start=Math.max(0,near),a=g.point(-HALF,.001,start),b=g.point(HALF,.001,start),d=g.point(-HALF,.001,L),e=g.point(HALF,.001,L);
+ // Perspective-correct screen-space scan strips: adjacent strips sample the
+ // exact same projected plank edges, rather than shearing the grain.
+ const cp=Math.cos(g.pitch),sp=Math.sin(g.pitch),cy=g.cy-.001,zAt=y=>{const u=(g.h*.455-y)/g.f;return clamp(g.cz+cy*(cp+u*sp)/(sp-u*cp),start,L)};
+ const top=Math.max(0,d.y),bottom=Math.min(g.h,a.y);if(bottom<=top)return;
+ c.save();path(c,[a,b,e,d],true);c.clip();
+ const step=2.2;
+ for(let y=top;y<bottom;y+=step){
+  const y1=Math.min(bottom,y+step),z0=zAt(y),z1=zAt(y1),zm=zAt((y+y1)*.5),p=g.point(-HALF,.001,zm),q=g.point(HALF,.001,zm),sy=(1-z0/L)*t.height,sh=(z0-z1)/L*t.height;
+  if(sh>0.001&&q.x>p.x)c.drawImage(t,0,sy,t.width,sh,p.x-.2,y,q.x-p.x+.4,y1-y+.16)
+ }
+ c.restore();
+}
 function court(c,g,side){
  const near=Math.max(g.cz+.05,-3.0),end=L+2.1,w=g.w,h=g.h;
  // Far-side LED barrier has real height and parallax, and masks the static
@@ -73,41 +125,30 @@ function court(c,g,side){
  const wallZ=L+1.65,p=g.point(0,0,wallZ);
  // A real dark synthetic courtside floor with a separate hardwood court.
  // All marks are painted scenery; no playable boundary is changed.
- const surround=gradient(c,0,p.y,0,h,[[0,'#23364b'],[.38,'#17283a'],[1,'#101a27']]);
+ const surround=gradient(c,0,p.y,0,h,[[0,'#111e30'],[.38,'#101a2b'],[1,'#070c16']]);
  ground(c,g,[[-15,near],[15,near],[15,end],[-15,end]],surround);
- const timber=gradient(c,0,p.y,0,h,[[0,'#ac794b'],[.43,'#e4b57d'],[1,'#d9a869']]);
+ const timber=gradient(c,0,p.y,0,h,[[0,'#ad7b4b'],[.43,'#d8a15e'],[1,'#c58b4d']]);
  box(c,g,-9.10,near,9.10,L+1.65,timber);
- // Oak plank grain. Stable world-space variation, no animation shimmer.
- const cellZ=1.27,cellX=.25;
- for(let iz=Math.floor(Math.max(0,near)/cellZ);iz<=Math.ceil(L/cellZ);iz++){
-  const z0=Math.max(0,near,iz*cellZ),z1=Math.min(L,(iz+1)*cellZ);if(z1<=z0)continue;
-  for(let ix=-21;ix<=20;ix++){
-   const raw=ix*cellX,xx=Math.max(-HALF,raw),right=Math.min(HALF,raw+cellX);if(right<=xx)continue;const a=g.point(xx,0,z0),b=g.point(right,0,z1);if(Math.max(a.x,b.x)<-8||Math.min(a.x,b.x)>w+8)continue;const k=Math.abs((ix*61+iz*97)%11);
-   box(c,g,xx,z0,right,z1,k<4?'#77431913':k>7?'#fff4d420':'#b06f2a06',null);
-   if(k%3===0)groundLine(c,g,[[xx+.07,z0],[xx+.075,z1]],'#74452218',.55);if(k%4===0)groundLine(c,g,[[xx,z0],[right,z0]],'#71482b34',.55);
-   groundLine(c,g,[[xx,z0],[xx,z1]],'#81532e24',.55)
-  }
-  // Individual plank end joints, not large checkerboard seams.
- }
+ texturedWood(c,g,near);
  // Dark out-of-bounds apron and accurately projected paint.
- const lineCol='#fff0d8dd',key=side?'#243c65':'#125479',keyAlt=side?'#125479':'#243c65';
- box(c,g,-9,0,-HALF,L,'#1c3145ed');box(c,g,HALF,0,9,L,'#1c3145ed');
+ const lineCol='#fff1d7ee',key=side?'#123755':'#163452',keyAlt=side?'#163452':'#123755';
+ box(c,g,-9,0,-HALF,L,'#101c30f0');box(c,g,HALF,0,9,L,'#101c30f0');
  // Subtle sideline strips, courtside runner and bench markings in perspective.
  for(const sideSign of [-1,1]){
   const inner=sideSign*(HALF+.16),outer=sideSign*8.82;
-  groundLine(c,g,[[inner,Math.max(0,near)],[inner,L]],'#a6bbcc73',1.35);
-  groundLine(c,g,[[outer,Math.max(0,near)],[outer,L]],'#7ea7c46b',1.6);
+  groundLine(c,g,[[inner,Math.max(0,near)],[inner,L]],'#c49c61a0',1.35);
+  groundLine(c,g,[[outer,Math.max(0,near)],[outer,L]],'#7db2c350',1.6);
   for(let z=1.4;z<L-1;z+=1.9){
    if(z+.6<near)continue;
-   box(c,g,Math.min(sideSign*7.8,sideSign*8.65),z,Math.max(sideSign*7.8,sideSign*8.65),z+.58,'#7898b018','#b4d7e030',.8);
+   box(c,g,Math.min(sideSign*7.8,sideSign*8.65),z,Math.max(sideSign*7.8,sideSign*8.65),z+.58,'#748ea618','#a8c1d136',.8);
   }
   for(const x of [sideSign*9.3,sideSign*10.5]){
    groundLine(c,g,[[x,Math.max(0,near)],[x,L+.8]],'#91abc52a',1);
   }
  }
- box(c,g,-HALF,L,HALF,L+1.6,'#152a3deb');
- if(near<0)box(c,g,-HALF,near,HALF,0,'#152a3deb');
- for(const [z0,z1,col] of [[0,3.7,keyAlt],[L-3.7,L,key]]){box(c,g,-1.70,z0,1.70,z1,col+'e5',lineCol,1.65)}
+ box(c,g,-HALF,L,HALF,L+1.6,'#081929f8');
+ if(near<0)box(c,g,-HALF,near,HALF,0,'#081929f8');
+ for(const [z0,z1,col] of [[0,3.7,keyAlt],[L-3.7,L,key]]){box(c,g,-1.70,z0,1.70,z1,col+'ef',lineCol,1.65)}
  groundLine(c,g,[[-HALF,Math.max(0,near)],[-HALF,L],[HALF,L],[HALF,Math.max(0,near)]],lineCol,2.5);
  if(near<0)groundLine(c,g,[[-HALF,0],[HALF,0]],lineCol,2.4);
  if(near<L/2){groundLine(c,g,[[-HALF,L/2],[HALF,L/2]],lineCol,2.35);markArc(c,g,0,L/2,1.55,0,TAU,lineCol,2)}
@@ -116,23 +157,38 @@ function court(c,g,side){
  markArc(c,g,0,RIM_Z,4.48,Math.PI,TAU,lineCol,2.2);
  markArc(c,g,0,1.02,4.48,0,Math.PI,lineCol,2.2);
  for(let side of [-1,1])for(let i=0;i<4;i++){const z=L-3.4+i*.71;if(z>=near)groundLine(c,g,[[side*1.7,z],[side*1.95,z]],lineCol,1.8)}
- // Center-circle small BallZ emblem stamped into wood (ground, not UI).
+ // A real-court center mark, baseline stenciling and a single restrained
+ // accent color integrate the hardwood and midnight-painted team areas.
  if(L/2>near+.3){
-  const mid=g.point(0,.012,L/2),right=g.point(1,.012,L/2),far=g.point(0,.012,L/2+1);
-  if(mid.depth>.8){c.save();c.translate(mid.x,mid.y);c.transform(right.x-mid.x,right.y-mid.y,mid.x-far.x,mid.y-far.y,0,0);c.globalAlpha=.30;c.fillStyle='#173653';c.textAlign='center';c.textBaseline='middle';c.font='italic 900 1px system-ui';c.fillText('BallZ',0,0);c.restore()}
+  const mid=g.point(0,.013,L/2),right=g.point(1,.013,L/2),far=g.point(0,.013,L/2+1);
+  if(mid.depth>.8){c.save();c.translate(mid.x,mid.y);c.transform(right.x-mid.x,right.y-mid.y,mid.x-far.x,mid.y-far.y,0,0);
+   c.globalAlpha=.83;ellipse(c,0,0,1.49,1.49,'#142b42');c.strokeStyle='#e9bf79';c.lineWidth=.045;c.beginPath();c.arc(0,0,1.39,0,TAU);c.stroke();
+   c.fillStyle='#f8e3b5';c.textAlign='center';c.textBaseline='middle';c.font='italic 900 .77px system-ui';c.fillText('BallZ',0,-.06);
+   c.font='700 .15px system-ui';c.fillText('FULL COURT',0,.52);c.restore()}
  }
- // Gleams from the arena lights follow the actual floor projection.
- c.save();c.globalCompositeOperation='screen';for(const x of [-2.9,2.9]){const z=Math.max(near,L-5),a=g.point(x,0,z),q=g.point(x,0,L-1.5);if(a.depth>0&&q.depth>0){const gr=gradient(c,a.x,a.y,q.x,q.y,[[0,'#ffdcb100'],[.55,'#fff1ce40'],[1,'#fffaf600']]);ground(c,g,[[x-.65,z],[x+.65,z],[x+.25,L-1.5],[x-.25,L-1.5]],gr)}}c.restore();
+ const bp=g.point(0,.014,L+.82),br=g.point(1,.014,L+.82),bf=g.point(0,.014,L+1.82);
+ c.save();c.translate(bp.x,bp.y);c.transform(br.x-bp.x,br.y-bp.y,bp.x-bf.x,bp.y-bf.y,0,0);
+ c.fillStyle='#e7c496';c.font='italic 900 .69px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('B A L L Z',0,0);c.restore();
+ // Broad light pools and narrow varnish streaks are perspective-locked.
+ c.save();c.globalCompositeOperation='screen';
+ for(const x of [-3.4,-1.4,1.4,3.4]){
+  const q=g.point(x,.008,L-2.4),rx=q.s*.63,ry=q.s*.21;
+  if(q.depth>0){c.save();c.translate(q.x,q.y);c.scale(rx,ry);const gl=c.createRadialGradient(0,0,0,0,0,1);gl.addColorStop(0,'#fff2d17c');gl.addColorStop(.28,'#ffe9c53d');gl.addColorStop(1,'#ffe9c500');ellipse(c,0,0,1,1,gl);c.restore()}
+ }
+ c.restore();
+ // The arena spotlights draw attention to the playing lane.
+ const v=c.createRadialGradient(w*.5,h*.63,h*.12,w*.5,h*.63,w*.64);v.addColorStop(0,'#07101f00');v.addColorStop(.58,'#0612230d');v.addColorStop(1,'#02050c80');
+ ground(c,g,[[-15,near],[15,near],[15,end],[-15,end]],v);
  // Far apron walls on top of floor.
- const back=[[-12,0,wallZ],[12,0,wallZ],[12,1.12,wallZ],[-12,1.12,wallZ]].map(v=>g.point(...v));poly(c,back,'#112b40','#38546d',2);
+ const back=[[-12,0,wallZ],[12,0,wallZ],[12,1.12,wallZ],[-12,1.12,wallZ]].map(v=>g.point(...v));poly(c,back,'#071521','#33526a',2);
  for(let x=-10;x<10;x+=2){const a=g.point(x,.18,wallZ-.01),b=g.point(x+1.86,.84,wallZ-.01);
-  const screen=gradient(c,a.x,a.y,b.x,b.y,[[0,'#152c47'],[.55,'#285475'],[1,'#14314a']]);
+  const screen=gradient(c,a.x,a.y,b.x,b.y,[[0,'#0c172b'],[.55,'#0d2a40'],[1,'#091523']]);
   poly(c,[a,g.point(x+1.86,.18,wallZ-.01),b,g.point(x,.84,wallZ-.01)],screen,'#526d8266',1);
-  stroke(c,[g.point(x+.13,.28,wallZ-.022),g.point(x+1.74,.28,wallZ-.022)],'#6cc5df70',1.3);
+  stroke(c,[g.point(x+.13,.28,wallZ-.022),g.point(x+1.74,.28,wallZ-.022)],'#5cd5ff80',1.3);
   const logo=g.point(x+.93,.53,wallZ-.025);
   if(logo.depth>0){c.save();c.translate(logo.x,logo.y);c.font='italic 900 '+Math.max(7,logo.s*.23)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle=x%4===0?'#d5f5ffb3':'#8fc8e175';c.fillText(x%4===0?'BallZ':'• • •',0,0);c.restore()}
  }
- stroke(c,[g.point(-12,1.09,wallZ-.01),g.point(12,1.09,wallZ-.01)],'#71a8cd',2.6);
+ stroke(c,[g.point(-12,1.09,wallZ-.01),g.point(12,1.09,wallZ-.01)],'#5ed5f7',1.7);
 }
 function hoopBack(c,g,lit,perfect=false){
  const supportZ=RIM_Z+.94,boardZ=RIM_Z+.42,p=g.point(0,RIM_Y,RIM_Z);
@@ -171,8 +227,8 @@ function floorArrow(c,g,x,z,direction=1){
 }
 function sideArrow(c,x,y,sign,size){stroke(c,[{x:x-sign*size*.57,y},{x:x+sign*size*.5,y}],'#caff80',Math.max(2.8,size*.19));stroke(c,[{x:x+sign*size*.10,y:y-size*.32},{x:x+sign*size*.53,y},{x:x+sign*size*.10,y:y+size*.32}],'#caff80',Math.max(2.8,size*.17))}
 function projectShadow(c,g,x,z,r=.38){const p=g.point(x,0,z);if(p.depth<.67)return;
- const rx=r*p.s*1.29,ry=r*p.s*.35;if(rx<=0||ry<=0)return;
- c.save();c.translate(p.x,p.y);c.scale(rx,ry);const soft=c.createRadialGradient(0,0,0,0,0,1);soft.addColorStop(0,'#08131e83');soft.addColorStop(.42,'#0c1a2b59');soft.addColorStop(1,'#101c2e00');ellipse(c,0,0,1,1,soft);c.restore()
+ const rx=r*p.s*1.38,ry=r*p.s*.36;if(rx<=0||ry<=0)return;
+ c.save();c.translate(p.x,p.y);c.scale(rx,ry);const soft=c.createRadialGradient(0,0,0,0,0,1);soft.addColorStop(0,'#050a1290');soft.addColorStop(.42,'#0a14245c');soft.addColorStop(1,'#101c2e00');ellipse(c,0,0,1,1,soft);c.restore()
 }
 // Skeleton is purely visual: gesture events and match movement remain untouched.
 // Walking/shuffling is driven by distance actually covered, not wall clock time.
@@ -214,8 +270,119 @@ function poseAthlete({gait,back=true,action='idle',ballY=.85,shootProgress=0,noM
 // The same projected skeleton, drawn with smooth material volumes rather
 // than a faceted low-poly mesh. One gradient per component keeps the cost
 // bounded even with six players. Depth sorting preserves natural overlap.
+// Photographic athlete poses, original art rendered into a small transparent
+// texture atlas. Coordinates are only visual anchors (never collision data).
+// x,y,w,h, planted-feet anchor X, top/feet Y, jersey label X/Y, angle, height
+const ATHLETES=[
+ {box:[57,41,286,423],foot:[199,456],top:48,tag:[201,151],angle:0,height:1.90}, // ready, back
+ {box:[414,70,309,389],foot:[563,451],top:77,tag:[569,168],angle:-.18,height:1.63}, // dribble, back
+ {box:[900,0,121,465],foot:[956,458],top:5,tag:[953,158],angle:0,height:2.31}, // shot, back
+ {box:[1220,43,234,426],foot:[1330,462],top:50,tag:[1319,155],angle:.10,height:1.93}, // pass, back
+ {box:[4,615,397,382],foot:[201,990],top:622,tag:[200,733],angle:0,height:1.56}, // guard, front
+ {box:[492,470,183,515],foot:[573,979],top:475,tag:[575,655],angle:0,height:2.36}, // contest, front
+ {box:[793,619,330,383],foot:[951,994],top:627,tag:[949,726],angle:-.03,height:1.57}, // dribble, front
+ {box:[1214,573,269,425],foot:[1346,991],top:581,tag:[1347,695],angle:0,height:1.84}, // ready, front
+ {box:[87,4,231,486],foot:[194,484],top:10,tag:[193,116],angle:0,height:1.97}, // off-ball ready, back
+ {box:[470,6,198,489],foot:[571,488],top:12,tag:[575,113],angle:.05,height:1.96}, // run, back
+ {box:[852,38,204,439],foot:[954,470],top:44,tag:[927,150],angle:-.13,height:1.83}, // gather, back
+ {box:[1160,74,356,399],foot:[1336,467],top:80,tag:[1340,183],angle:0,height:1.63}, // guard, back
+ {box:[96,515,209,502],foot:[201,1011],top:521,tag:[193,649],angle:0,height:1.99}, // off-ball ready, front
+ {box:[482,512,180,489],foot:[574,995],top:518,tag:[568,643],angle:0,height:1.94}, // run, front
+ {box:[744,564,410,436],foot:[950,993],top:570,tag:[925,677],angle:-.09,height:1.73}, // shuffle, front
+ {box:[1216,524,269,486],foot:[1350,1003],top:530,tag:[1344,668],angle:0,height:1.94} // catch, front
+];
+const atlasVariants=new Map();
+function athleteAtlas(team,number,second){
+ const photo=second?athletePhotoB:athletePhoto;if(!loaded(photo))return null;
+ const dark=[5,12,23].includes(Number(number)),skin=dark?0:1,key=team+skin+Number(second);if(atlasVariants.has(key))return atlasVariants.get(key);
+ try{
+  const off=root.document.createElement('canvas');off.width=photo.naturalWidth;off.height=photo.naturalHeight;const c=off.getContext('2d',{willReadFrequently:true});
+  c.drawImage(photo,0,0);
+  const img=c.getImageData(0,0,off.width,off.height),d=img.data;
+  // Material recolors preserve the painted lighting, specularity and wrinkles.
+  // The atlas is decoded/recolored once per distinct uniform/skin variation.
+  const rival=team!=='you',skinShade=second?(dark?1:1.25):(dark?.71:1.02);
+  for(let i=0;i<d.length;i+=4){
+   if(d[i+3]<8)continue;const r=d[i],g=d[i+1],b=d[i+2];
+   const blue=clamp((b-r-13)/43,0,1)*clamp((b-g-5)/22,0,1);
+   if(rival&&blue>.02){
+    d[i]=mix(r,clamp(b*.99+g*.30,0,255),blue);d[i+1]=mix(g,Math.max(5,r*.75+g*.28),blue);d[i+2]=mix(b,Math.max(13,r*.85+g*.36),blue)
+   }else if(r>g*1.12&&g>b*1.09&&r>46){
+    const amount=clamp((r-b-12)/60,0,1);d[i]=mix(r,r*skinShade,amount);d[i+1]=mix(g,g*skinShade,amount);d[i+2]=mix(b,b*skinShade,amount)
+   }
+  }
+  c.putImageData(img,0,0);atlasVariants.set(key,off);return off
+ }catch{return photo}
+}
+function selectAthletePose(p){
+ const action=p.action,q=p.gait||{},progress=p.shootProgress||0,ballY=p.ballY??.91,id=Number(p.number),dark=[5,12,23].includes(id),second=loaded(athletePhotoB),run=second&&!p.noMotion&&q.effort>.38,step=!p.noMotion&&Math.sin(q.phase||0)<0;
+ let pick;
+ if(p.back!==false){
+  if(action==='shoot'||action==='contest'||action==='celebrate')pick={index:2,mirror:false};
+  else if(action==='pass')pick={index:3,mirror:(p.passSide||1)<0};
+  else if(action==='receive'||action==='gather'&&progress<.70)pick={index:second?10:3,mirror:(p.passSide||1)<0};
+  else if(action==='gather')pick={index:2,mirror:false};
+  else if(action==='defend')pick={index:second?11:0,mirror:false};
+  else if(action==='dribble')pick={index:ballY<.70?1:run?9:0,mirror:p.handSide<0};
+  else pick={index:run?9:second&&(dark||id===11)?8:0,mirror:run?step:id===11}
+ }else{
+  if(['contest','shoot','celebrate'].includes(action)||action==='gather'&&progress>=.65)pick={index:5,mirror:false};
+  else if(action==='gather'||action==='receive'||action==='pass')pick={index:second?15:4,mirror:false};
+  else if(action==='dribble')pick={index:ballY<.75?6:run?13:7,mirror:p.handSide===1};
+  else if(action==='defend')pick={index:second&&(Math.abs(q.lateral||0)>.18||id===23)?14:4,mirror:(q.lateral||0)<0||id===23};
+  else pick={index:run?13:second&&dark?12:7,mirror:run&&step}
+ }
+ return pick
+}
+function spriteAthlete(c,g,p){
+ const {x,z,team,number,action,controlled,noMotion,ballY=.91}=p,{index,mirror}=selectAthletePose(p),atlas=athleteAtlas(team,number,index>=8);if(!atlas)return false;
+ const groundPoint=g.point(x,0,z);if(groundPoint.depth<.72||groundPoint.x<-g.w*.3||groundPoint.x>g.w*1.3)return true;
+ const a=ATHLETES[index],q=p.gait||{effort:0,phase:0,lateral:0,forward:0},pose=poseAthlete(p);
+ const effort=noMotion?0:q.effort,step=noMotion?0:Math.sin(q.phase)*effort,breath=noMotion?0:Math.sin(p.idlePhase||0)*.008;
+ const jump=(action==='shoot'?pose.lift:action==='contest'&&!noMotion?.04:index===9||index===13?Math.abs(step)*.035:0);
+ const crouch=action==='dribble'&&index===0?(.08+clamp((.91-ballY)*.1,0,.06)):action==='defend'&&index===0?.09:0;
+ const heightScale=(Number(number)===11||Number(number)===23?1.055:Number(number)===5||Number(number)===12?.975:1);
+ const h=a.height*heightScale-crouch+breath+Math.abs(step)*.018,foot=g.point(x,jump,z),head=g.point(x,h+jump,z);
+ const sy=(foot.y-head.y)/(a.foot[1]-a.top),sx=sy*(Number(number)===11||Number(number)===23?.94:1),sign=mirror?-1:1;
+ if(!Number.isFinite(sy)||sy<=0)return true;
+ const lean=(noMotion?0:clamp(q.lateral*.065+step*.018,-.085,.085))*groundPoint.s;
+ projectShadow(c,g,x,z,.48);
+ // Soft player reflections in the polished varnish and two tight shoe
+ // contact shadows integrate the textured sprites into the real court.
+ const [bx,by,bw,bh]=a.box,dx=(bx-a.foot[0])*sx,dy=(by-a.foot[1])*sy,dw=bw*sx,dh=bh*sy;
+ c.save();c.translate(groundPoint.x,groundPoint.y+1);c.scale(sign,-.21);
+ c.globalAlpha=.065;c.drawImage(atlas,bx,by,bw,bh,dx,dy,dw,dh);c.restore();
+ for(const sign of [-1,1]){const shift=[4,11,14].includes(index)?.42:[1,6].includes(index)?.28:[8,9,12,13].includes(index)?.20:.30;projectShadow(c,g,x+sign*shift,z+.02,.15)}
+ if(team==='you'&&controlled){
+  const rr=clamp(groundPoint.s*.39,10,53);c.save();c.globalAlpha=.89;ellipse(c,groundPoint.x,groundPoint.y+groundPoint.s*.06,rr,rr*.27,'#57dcff20');
+  c.strokeStyle='#8be9ff';c.lineWidth=Math.max(1.5,groundPoint.s*.018);c.beginPath();c.ellipse(groundPoint.x,groundPoint.y+groundPoint.s*.06,rr,rr*.27,0,0,TAU);c.stroke();c.restore()
+ }
+ c.save();c.translate(foot.x,foot.y);c.scale(sign,1);
+ // Real artwork is warped using a small set of horizontal strips. This
+ // provides continuous hip/shoulder counter-movement and body lean from
+ // the existing gait and dribble data, while planted feet stay grounded.
+ const strips=12,offAt=y=>{const r=clamp((a.foot[1]-y)/(a.foot[1]-a.top),0,1);return (lean*sign*r*r+step*groundPoint.s*.018*Math.sin(r*Math.PI))};
+ for(let i=0;i<strips;i++){
+  const y0=by+bh*i/strips,y1=by+bh*(i+1)/strips,hh=y1-y0,off0=offAt(y0),off1=offAt(y1),destY=(y0-a.foot[1])*sy;
+  c.save();c.transform(1,0,(off1-off0)/Math.max(.01,hh*sy),1,off0-(off1-off0)/Math.max(.01,hh*sy)*destY,0);
+  c.drawImage(atlas,bx,y0,bw,hh,dx,destY,dw,hh*sy+.35);c.restore()
+ }
+ // Lettering is player-specific, angled with the actual jersey. Mirroring a
+ // stance never mirrors the number. No personal or licensed likenesses.
+ if(number){
+  const tx=(a.tag[0]-a.foot[0])*sx+offAt(a.tag[1]),ty=(a.tag[1]-a.foot[1])*sy;
+  c.save();c.translate(tx,ty);c.scale(sign,1);c.rotate(a.angle*sign);
+  const nsize=clamp(sy*47,8,33);c.textAlign='center';c.textBaseline='middle';c.lineWidth=Math.max(.45,nsize*.055);c.strokeStyle=team==='you'?'#14325b95':'#56142590';c.fillStyle='#eff3ed';
+  if(nsize>12){c.font='bold '+(nsize*.29)+'px Arial, sans-serif';c.fillText(team==='you'?'BALLZ':'RIVALS',0,-nsize*.64)}
+  c.font='bold '+nsize+'px Arial, sans-serif';c.strokeText(number,0,nsize*.12);c.fillText(number,0,nsize*.12);c.restore()
+ }
+ c.restore();return true
+}
+
 function shadeColor(rgb,light){return 'rgb('+rgb.map(v=>Math.round(clamp(v*light,0,255))).join(',')+')'}
-function athlete(c,g,{x,z,team,gait,back=true,action='idle',ballY=.85,shootProgress=0,noMotion=false,handSide=1,handX=.48,number:jerseyNumber=null,controlled=team==='you',passSide=1,passProgress=0,idlePhase=0}){
+function athlete(c,g,player){
+ if(spriteAthlete(c,g,player))return;
+ const {x,z,team,gait,back=true,action='idle',ballY=.85,shootProgress=0,noMotion=false,handSide=1,handX=.48,number:jerseyNumber=null,controlled=team==='you',passSide=1,passProgress=0,idlePhase=0}=player;
  const p=g.point(x,0,z);if(p.depth<.72||p.x<-g.w*.3||p.x>g.w*1.3)return;
  const scale=p.s,blue=team==='you',variant=(Number(jerseyNumber)||2)%3,skin=[[177,115,79],[142,89,61],[218,157,113]][variant],
   jersey=blue?[20,105,190]:[180,37,62],trim=blue?[142,220,252]:[255,189,177],hair=[[38,27,24],[24,20,20],[63,43,32]][variant],
@@ -356,6 +523,7 @@ class CameraScene{
   const f=this.floorCache;if(f.key!==key){const cx=f.off.getContext('2d');cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,g.w,g.h);court(cx,g,side);f.key=key}c.drawImage(f.off,0,0,g.w,g.h)
  }
  draw(c,w,h,dp,m,o){
+  requestArenaArt();
   const {t,dt,feedback,dribbles,pulse,axis,physical,liveOffset,shotStage,dribbleBounce,shotLift=0,noMotion}=o;
   const phase=m.phase,defense=['defend','stop','opponent'].includes(phase),flip=phase==='opponent',attack=m.attackEnd||0,side=flip?1-attack:attack,flow=m.hasRoom&&phase==='drive'?m.driveFraction:clamp(dribbles/m.driveGoal,0,1),drive=mix(m.driveStart,m.driveEnd,flow),
    retreat=m.motionPlay?smooth(m.elapsed/.95):1,rv=defense?(m.liveCourt?m.rivalDepth:mix(.17,.61,smooth(clamp(m.elapsed/4.4,0,1)))):m.liveCourt?Math.max(.10,drive-(['shoot','basket','miss'].includes(phase) ? .075 : .11)):.24;
@@ -456,6 +624,7 @@ class CameraScene{
  }
 }
 function paintCard(canvas){
+ requestArenaArt();
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,g=cameraGeometry(w,h,0,6.8,{closer:true,team:true});
  arena(c,w,h,0);court(c,g,0);hoopBack(c,g,true);
  const players=[
@@ -470,7 +639,7 @@ function paintCard(canvas){
  ball(c,g,.08,.84,6.0,[.7,.22,.68]);hoopNet(c,g,true,true,0);
  // The card is painted synchronously on entry; refresh just once when the
  // existing arena photo finishes decoding, without loading any new assets.
- if(arenaPhoto&&!photoReady()&&!arenaPhoto.complete)arenaPhoto.addEventListener('load',()=>{if(canvas.isConnected)paintCard(canvas)},{once:true});
+ for(const im of [arenaPhoto,athletePhoto,athletePhotoB,legacyPhoto])if(im&&!im.complete&&!canvas.__arenaAssetListeners?.has(im)){(canvas.__arenaAssetListeners??=new Set()).add(im);im.addEventListener('load',()=>{if(canvas.isConnected)paintCard(canvas)},{once:true})}
 }
-return {CameraScene,cameraGeometry,shotPosition,shotFlightPosition,advanceGait,poseAthlete,paintCard,L,HALF,LX,RIM_Z,RIM_Y};
+return {CameraScene,cameraGeometry,shotPosition,shotFlightPosition,advanceGait,poseAthlete,selectAthletePose,paintCard,L,HALF,LX,RIM_Z,RIM_Y};
 });

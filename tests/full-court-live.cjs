@@ -316,3 +316,40 @@ console.log('Ball-first Full Court: public deep link requires Ball2; explicit de
  }finally{global.document=priorDoc;global.BallZLivingBall=priorBall}
  console.log('Courtside: landscape and portrait projection, visible rim and athlete, live ball height/axis, pass and defense poses, reduced motion, immutable match state passed.');
 }
+
+// The premium artwork path is tested separately from the procedural fallback.
+// It is lazy, paints original pose textures, and consumes the exact live pose
+// while leaving the match state immutable.
+{
+ const oldImage=global.Image,oldDoc=global.document,oldBall=global.BallZLivingBall;
+ const key=require.resolve('../dist/court-games/full-court-camera.js'),prior=require.cache[key];
+ const assets=[],draws=[];let balls=0;
+ const values=a=>assert(a.every(x=>typeof x!=='number'||Number.isFinite(x)),'invalid artwork projection');
+ const grad={addColorStop(...a){values(a)}};
+ const ctx=new Proxy({}, {get(o,k){
+  if(k==='createLinearGradient'||k==='createRadialGradient')return (...a)=>{values(a);return grad};
+  if(k==='getImageData')return()=>({data:new Uint8ClampedArray(16)});
+  if(k==='drawImage')return(s,...a)=>{values(a);if(a.length===8)draws.push(a.slice(0,4))};
+  return k in o?o[k]:(...a)=>values(a);
+ },set(o,k,v){o[k]=v;return true}});
+ class FakeImage{set src(v){assets.push(v);this.complete=true;this.naturalWidth=1536;this.naturalHeight=1024}}
+ global.Image=FakeImage;global.document={currentScript:{src:'https://example.invalid/court-games/full-court-camera.js'},createElement:()=>({width:1,height:1,getContext:()=>ctx})};
+ const axis=[.22,.56,.80];global.BallZLivingBall={draw(c,x,y,r,a){values([x,y,r]);assert.strictEqual(a,axis);balls++}};
+ delete require.cache[key];const C=require(key);
+ try{
+  assert.equal(assets.length,0,'basketball artwork does not load on other routes');
+  const m=new M.Match({junior:true,motionPlay:true,skillShots:true,liveCourt:true,teamPlay:true,timedAim:true,dribblesPerDrive:3}),before=JSON.stringify(m);
+  const scene=new C.CameraScene(),o={t:0,dt:.016,feedback:0,dribbles:0,pulse:0,axis,physical:true,liveOffset:0,shotStage:'ready',dribbleBounce:0,shotLift:0,noMotion:false};
+  scene.draw(ctx,1600,780,1,m,o);assert.equal(JSON.stringify(m),before);
+  assert.equal(assets.length,4);assert(draws.some(a=>a[0]===57&&a[2]===286),'back ready sprite drawn');
+  assert(draws.some(a=>a[0]===87&&a[2]===231),'second athlete art drawn');
+  draws.length=0;scene.draw(ctx,1600,780,1,m,{...o,t:250,liveOffset:-.3,dribbleBounce:1});assert(draws.some(a=>a[0]===414&&a[2]===309),'low live dribble sprite drawn');
+  assert.deepEqual(C.selectAthletePose({back:true,action:'dribble',ballY:.25,handSide:-1}),{index:1,mirror:true});
+  assert.equal(C.selectAthletePose({back:true,action:'gather',shootProgress:.4}).index,10);
+  assert.equal(C.selectAthletePose({back:false,action:'contest'}).index,5);
+  assert.equal(C.selectAthletePose({back:false,number:23,action:'defend'}).index,14);
+  assert.equal(C.selectAthletePose({back:true,action:'idle',gait:{effort:1,phase:2},noMotion:true}).index,0);
+  assert.equal(JSON.stringify(m),before);assert(balls>=2);
+  console.log('Arena: lazy artwork, distinct original athlete textures, dribble/shot/defense poses, exact physical axis and immutable match passed.')
+ }finally{global.Image=oldImage;global.document=oldDoc;global.BallZLivingBall=oldBall;if(prior)require.cache[key]=prior;else delete require.cache[key]}
+}
