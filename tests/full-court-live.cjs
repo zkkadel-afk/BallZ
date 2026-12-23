@@ -287,3 +287,32 @@ console.log('Arcade production callback: pre-buzzer release finishes after time,
  assert(h.get('cgDemoStart'));h.get('cgDemoStart').click();assert.equal(h.api.state,'play');
 }
 console.log('Ball-first Full Court: public deep link requires Ball2; explicit developer mode retains demo testing.');
+
+
+// Courtside visual renderer: geometry, body poses and shot/ball position
+// remain presentation-only. The real Match is never modified by drawing.
+{
+ const C=require('../dist/court-games/full-court-camera.js'),m=new M.Match({junior:true,motionPlay:true,skillShots:true,liveCourt:true,teamPlay:true,timedAim:true,dribblesPerDrive:3});
+ const values=a=>assert(a.every(x=>typeof x!=='number'||Number.isFinite(x)),'nonfinite projected coordinate: '+a);
+ const grad={addColorStop(...args){values(args)}};
+ const common=new Proxy({}, {get(o,k){return k==='createLinearGradient'||k==='createRadialGradient'? (...args)=>{values(args);return grad}:k in o?o[k]:(...args)=>values(args)},set(o,k,v){o[k]=v;return true}});
+ const priorDoc=global.document,priorBall=global.BallZLivingBall,axis=[.27,.82,.51];let seen=0;
+ global.document={createElement:()=>({width:1,height:1,getContext:()=>common})};
+ global.BallZLivingBall={draw(c,x,y,r,a){values([x,y,r]);assert.strictEqual(a,axis,'live axis is never replaced');seen++}};
+ const cam=new C.CameraScene(),o={t:0,dt:.016,feedback:0,dribbles:0,pulse:0,axis,physical:true,liveOffset:0,shotStage:'ready',dribbleBounce:0,shotLift:0,noMotion:false};
+ try{
+  for(const [w,h] of [[1600,780],[1024,600],[375,590]]){
+   cam.reset();const before=JSON.stringify(m);const g=cam.draw(common,w,h,1,m,o);assert.equal(JSON.stringify(m),before);
+   const rim=g.point(0,C.RIM_Y,C.RIM_Z);assert(rim.x>0&&rim.x<w&&rim.y>5&&rim.y<h,'hoop stays on screen');
+   for(const lane of [-1,0,1]){const q=C.cameraGeometry(w,h,lane*C.LX,6.6,{team:true}),u=q.point(lane*C.LX,1.8,6.6);assert(u.x>0&&u.x<w&&u.y>0&&u.y<h,'controlled athlete visible')}
+  }
+  const low=C.poseAthlete({action:'dribble',ballY:.24}),high=C.poseAthlete({action:'dribble',ballY:.91});
+  assert(low.hipY<high.hipY&&low.hands[1][1]<high.hands[1][1],'body and hand react to real ball height');
+  assert(C.poseAthlete({action:'defend'}).knees[1][0]>C.poseAthlete({action:'idle'}).knees[1][0],'defensive stance');
+  assert(C.poseAthlete({action:'pass',passSide:1,passProgress:.3}).hands[1][0]>C.poseAthlete({action:'pass',passSide:-1,passProgress:.3}).hands[1][0]);
+  assert.deepEqual(C.poseAthlete({noMotion:true,idlePhase:1}),C.poseAthlete({noMotion:true,idlePhase:4}),'reduced motion removes idle animation');
+  assert(seen>=3,'live ball rendered on every view');
+  if(m.canPass){assert(m.pass());const snapshot=JSON.stringify(m);cam.draw(common,1600,780,1,m,o);assert.equal(JSON.stringify(m),snapshot)}
+ }finally{global.document=priorDoc;global.BallZLivingBall=priorBall}
+ console.log('Courtside: landscape and portrait projection, visible rim and athlete, live ball height/axis, pass and defense poses, reduced motion, immutable match state passed.');
+}

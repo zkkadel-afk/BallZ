@@ -456,3 +456,64 @@ body:has(#bzConsole.bz-reduce) :is(#golfPlay #golfHoleResultTitle,#court-games .
  #court-games[data-mode=full] #fcScore:not([hidden]){grid-row:2;grid-column:1/-1}
  #court-games[data-mode=full] #fcScore .fc-team{padding:4px 6px;gap:5px}
 }
+
+/* Full Court broadcast presentation. The live court fills the TV. Compact,
+   readable coaching sits over the upper-left crowd, never the rim or the
+   central playing lane. Narrow/short screens keep the separated layout. */
+@media(min-width:1000px) and (min-height:540px) and (orientation:landscape){
+ #court-games[data-mode=full][data-fc-input][data-state] .cg-play{
+  display:block;position:relative;isolation:isolate;border-radius:14px;border-color:#54718a6b;background:#091522
+ }
+ #court-games[data-mode=full][data-fc-input][data-state] #cgCanvas{
+  position:absolute;inset:0;width:100%;height:100%;display:block
+ }
+ #court-games[data-mode=full][data-fc-input][data-state] .cg-coach{
+  position:absolute;z-index:2;top:clamp(9px,1vw,16px);left:clamp(9px,1vw,16px);
+  width:clamp(262px,22vw,370px);height:auto;min-height:0;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,32%);grid-template-rows:auto auto;grid-auto-rows:auto;
+  align-items:center;align-content:start;justify-items:stretch;
+  gap:5px 6px;padding:clamp(11px,1.05vw,18px);border-radius:15px;
+  border:1px solid #9fc6e14a;border-top-color:#c0e3ff7a;
+  background:linear-gradient(145deg,#132e44f5,#071723f5);
+  box-shadow:0 7px 28px #0109148c;overflow:visible
+ }
+ #court-games[data-mode=full][data-fc-input][data-state] .cg-prompt{
+  grid-row:1;grid-column:1;text-align:left;min-width:0;margin:0
+ }
+ #court-games[data-mode=full][data-fc-input][data-state] .cg-prompt h2{
+  font-size:clamp(23px,1.7vw,34px);font-weight:950;letter-spacing:-.035em;line-height:1.05
+ }
+ #court-games[data-mode=full][data-fc-input][data-state] .cg-prompt p{
+  font-size:clamp(14px,1.05vw,19px);font-weight:650;line-height:1.27;margin-top:7px;color:#d4e6f2;min-height:0
+ }
+ #court-games[data-mode=full][data-fc-input][data-state] #fcGesture{
+  grid-column:2;grid-row:1/3;width:100%;height:clamp(84px,8.5vw,136px);align-self:center;min-width:0;
+  filter:drop-shadow(0 4px 6px #0004)
+ }
+ #court-games[data-mode=full][data-fc-input][data-state] .cg-progress,
+ #court-games[data-mode=full][data-fc-input][data-state] #fcDefense{
+  grid-column:1;grid-row:2;width:100%;max-width:none;justify-content:flex-start;align-self:center;gap:5px;margin:5px 0 0
+ }
+ #court-games[data-mode=full][data-fc-input][data-state] .cg-progress i{
+  width:clamp(28px,2.4vw,42px);height:clamp(28px,2.4vw,42px);font-size:clamp(16px,1.5vw,23px)
+ }
+ #court-games[data-mode=full][data-fc-input][data-state] #cgSpinRead{
+  grid-column:1/-1;grid-row:3;text-align:left;font-size:clamp(15px,1.2vw,20px);margin-top:3px
+ }
+ #court-games[data-mode=full][data-fc-aim=true][data-fc-input][data-state] .cg-coach{grid-template-columns:minmax(0,1fr)}
+ #court-games[data-mode=full][data-fc-input][data-state] .cg-aim{
+  grid-column:1/-1;grid-row:2;width:100%;max-width:none;padding:9px 0 2px;gap:6px
+ }
+ #court-games[data-mode=full][data-fc-input][data-state] .cg-aim-track{height:clamp(28px,3.2vh,42px)}
+ #court-games[data-mode=full][data-fc-input][data-state] #cgAimStatus{font-size:clamp(16px,1.4vw,24px)}
+ #court-games[data-mode=full][data-fc-input=demo][data-state] .cg-demo{
+  left:10px;right:auto;bottom:10px;justify-content:flex-start;gap:5px;width:auto;
+  padding:6px;border:1px solid #ffffff26;border-radius:10px;background:#091926ee
+ }
+ #court-games[data-mode=full][data-fc-input=demo][data-state] .cg-demo button{min-height:46px}
+}
+#court-games[data-mode=full] .fc-team{border-radius:8px;box-shadow:inset 0 -3px 0 #7ac7ff,0 2px 6px #0003}
+#court-games[data-mode=full] .fc-us{background:linear-gradient(105deg,#123c64,#1b609b)}
+#court-games[data-mode=full] .fc-rival{background:linear-gradient(105deg,#732f46,#3c1d32);box-shadow:inset 0 -3px 0 #ff9eaa,0 2px 6px #0003}
+#court-games[data-mode=full] #fcScore .fc-team b{font-weight:950;letter-spacing:-.035em}
+#court-games[data-mode=full][data-state=play] #cgKey{border:1px solid #90b8da1b;background:#091726;min-height:28px}

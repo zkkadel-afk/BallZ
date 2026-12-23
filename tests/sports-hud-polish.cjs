@@ -44,7 +44,7 @@ assert.match(css,/\.bowl-hud-center\{min-width:0;display:flex;flex-direction:col
 assert.match(css,/\.race-field-markers \.marker-bolt\{top:21px\}/);
 console.log('Sports HUD: synchronized entries, one Putt recovery reason/action, layout grouping, and contextual bowling meter passed.');
 // Creative styling uses the existing state machine, never new input timers.
-assert.match(index,/sports-visual-polish\.css\?v=4-courtside/);
+assert.match(index,/sports-visual-polish\.css\?v=5-courtside-pro/);
 assert.match(css,/#bzConsole \.bz-shelf \.bz-tile\.bz-active\{\s*border-color:transparent;outline:3px solid/);
 assert.match(css,/\.bz-connection-ux\[data-state=ready\]/);
 assert.match(css,/#raceCountdown:has\(#raceStartLights:not\(\[hidden\]\)\) #raceCountText/);
@@ -69,3 +69,8 @@ assert.equal(typeof require('../dist/court-games/full-court-camera.js').paintCar
 assert.equal(typeof require('../dist/court-games/arcade-scene.js').paintCard,'function');
 assert.equal(file('dist/golf-world.js'),file('dist/release/worldtour-1/golf-world.js'));
 console.log('Screenshot pass: grouped score, recovery status, high contrast menu, court header and static mode art passed.');
+
+assert.match(index,/full-court-camera\.js\?v=courtside-pro/);
+assert.match(css,/Full Court broadcast presentation/);
+assert.match(css,/\.cg-coach\{\s*position:absolute;z-index:2;top:/);
+assert.match(css,/\.cg-aim\{\s*grid-column:1\/-1;grid-row:2/);
