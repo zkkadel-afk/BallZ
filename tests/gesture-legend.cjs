@@ -6,13 +6,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const css=fs.readFileSync('dist/console-controls/gesture-legend.css','utf8');
 for(const f of ['dist/index.html','dist/putt-club.html']){
  const html=fs.readFileSync(f,'utf8');
- assert.equal((html.match(/console-controls\/gesture-legend\.css\?v=1/g)||[]).length,1);
- assert(html.indexOf('gesture-legend.css')>html.indexOf('kid-first.css'));
+ const embedded=html.match(/<style id="bzGestureLegendStyle">\n([\s\S]*?)<\/style>/);
+ assert(embedded, f+' contains inline legend finish');
+ assert.equal(embedded[1],css,f+' embeds the exact canonical gesture-legend.css');
+ assert(html.indexOf('bzGestureLegendStyle')>html.indexOf('kid-first.css'));
 }
 assert.match(css,/border:1\.5px solid var\(--bz-legend-edge\)/);
 assert.match(css,/border-top:2px solid currentColor;\s*border-right:2px solid currentColor;transform:rotate\(-45deg\)/);
 assert.doesNotMatch(css,/(?:^|[;{])\s*display\s*:/,'leave existing legend visibility rules untouched');
-if(!process.argv.includes('--browser')){console.log('Both active pages load the shared legend finish; no display overrides; upward arrow.');process.exit(0)}
+if(!process.argv.includes('--browser')){console.log('Both active pages embed the exact shared legend finish; no display overrides; upward arrow.');process.exit(0)}
 async function main(){
  let pages;for(let i=0;i<100;i++){try{pages=await(await fetch('http://127.0.0.1:9222/json/list')).json();if(pages.some(p=>p.type==='page'))break}catch{}await sleep(100)}
  assert(pages?.length,'Chrome must start');
