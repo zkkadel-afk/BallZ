@@ -6,7 +6,7 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
  const SIZE=72,STALE=700,INTERVAL=42;
- const RED=[229,65,85],BLUE=[53,113,230],GREEN=[173,240,55];
+ const RED=[235,83,105],BLUE=[57,117,238],GREEN=[186,251,69];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function normalized(q){
   if(!Array.isArray(q)||q.length!==4||!q.every(Number.isFinite))return null;

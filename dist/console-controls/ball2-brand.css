@@ -1,0 +1,51 @@
+/* The favicon is the same original Ball2 artwork used by every neutral
+   controller emblem. Pose-specific coaching and live sensor canvases retain
+   their own measured/demonstrated orientation. */
+:root{
+ --ball2-blue-color:#3975ee;
+ --ball2-red-color:#eb5369;
+ --ball2-groove-color:#bafb45;
+ --ball2-front:url('../favicon-ball2.svg?v=1') center/100% 100% no-repeat;
+ --ball2-neutral-colors:linear-gradient(90deg,var(--ball2-blue-color) 0 44%,var(--ball2-groove-color) 44% 56%,var(--ball2-red-color) 56% 100%);
+}
+
+/* Connected live orbs are canvases, not static logos. */
+.bz-pair-orb:not([data-living=true]),
+#trivia :is(.trivia-first-card,.bz-trivia-guest) .bz-pair-orb:not([data-living=true]),
+#bzConsole .bz-mode-icon,.bz-lobby-mode .bz-mode-icon,
+#bzConsole .bz-player-ball,.bz-twin-orbs i,
+.roadmap-world-orb,.golf-roll-visual span,
+.bz-preview-stage[data-game=golf] .putt-preview-ball,
+.bz-tut-icon,.bz-sport-ball:not(.blue):not(.tilt),
+#golfPlay #golfResume[data-bz-native-blue=true]:not([hidden])::after,
+#bzConsole .bz-icon[data-icon=ball]::before,
+#bzConsole .bz-icon[data-icon=two-balls]::before,
+#bzConsole .bz-icon[data-icon=two-balls]::after,
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action[data-console-icon=ball]::before{
+ background:var(--ball2-front)!important;
+}
+.bz-pair-orb:not([data-living=true]){transform:none!important}
+#bzConsole #bzPanel[data-panel=console] .bz-menu-action[data-console-icon=players]::before{
+ background:url('../favicon-ball2.svg?v=1') left center/50% 100% no-repeat,url('../favicon-ball2.svg?v=1') right center/50% 100% no-repeat;
+ mask:none;
+}
+
+/* Neutral tutorial art; more-specific blue-up/red-up pose rules still win. */
+#bzGameTutorial .bz-tut-ball{--ball-colors:var(--ball2-neutral-colors)}
+#bzGuideVisual:is([data-gesture=duel],[data-gesture=match],[data-gesture=pass]) .bz-guide-ball{
+ background:var(--ball2-front);transform:none;
+}
+
+/* The search animation's moving groove uses exactly the favicon palette.
+   The calibration canvas and its blue-up target are deliberately untouched. */
+body:is(.bz-console-home,[data-bz-game-menu]:not([data-bz-game-menu=""])) #bzConnectionMoment[data-kind=search] .bz-moment-orb::before{
+ background:linear-gradient(180deg,transparent 25%,#f1ffb6 48%,#d6ff65 54%,transparent 77%) center -100%/7% 200% no-repeat,var(--ball2-neutral-colors);
+}
+
+/* Keep instructional touch markers aligned to the correct hemisphere. */
+#bzWelcome .bz-guide-touch-blue{left:calc(50% - 28px)}
+#bzWelcome .bz-guide-touch-red{left:calc(50% + 7px)}
+#bzBallPractice[data-move=left] .bz-practice-touch{left:31%;right:auto}
+#bzBallPractice[data-move=right] .bz-practice-touch{left:69%;right:auto}
+.bz-control-legend .bz-control-step[data-gesture=left] .bz-gesture-mark{left:8px}
+.bz-control-legend .bz-control-step[data-gesture=right] .bz-gesture-mark{left:20px}
