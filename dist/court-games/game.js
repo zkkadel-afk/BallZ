@@ -44,8 +44,9 @@ function keyHTML(ball,game=false){if(!game){if(!ball)return '<span>← → / ↑
  if(mode==='arcade')return ball?'<span>Toss · 1 spin any direction · Repeat</span><span>Tap blue twice · Pause</span>':'Space · Shoot · Esc to pause';
  if(!ball){const p=match?.phase;return (p==='drive'?'<span>Space · Dribble</span>':p==='shoot'?'<span>Space · Shoot</span>':p==='defend'?'<span>← → Defend</span>':'<span>Watch the play</span>')+'<span>Esc · Pause</span>'}
  const phase=match?.phase;
- const move=match?.hasRoom?'<span>Follow rival</span><span>Raise Ball2 · Block</span>':'<span>Tilt left/right</span><span>Raise Ball2 · Block</span>';
- return (phase==='pass'?'<span>Get ready</span>':phase==='drive'?(match?.hasRoom?'<span>Move & dribble</span><span>Push forward · Pass</span>':'<span>Down & up · Dribble</span><span>Sideways · Crossover</span><span>Push forward · Pass</span>'):phase==='shoot'?(match?.aimLock?'<span>Toss · 3 spins</span>':'<span>Tap blue in green · Lock aim</span><span>Then toss · 3 spins</span>'):phase==='defend'?move:['basket','miss'].includes(phase)?'<span>Next: defend</span>':'<span>Next: dribble</span>')+(phase==='shoot'&&!match?.aimLock?'':'<span>Tap blue twice · Pause</span>')}
+ const passHint=match?.canPass&&Math.abs(match.wingLane(match.passTarget)-match.lane)>=.16&&shotGate?.lift===0&&['ready','settle'].includes(shotGate?.phase)?'<span>Push forward · Pass</span>':'';
+ const move=match?.guardWindow&&match.inDefenseLane?'<span>Raise Ball2 · Contest</span>':match?.retreating?'<span>Auto transition</span>':match?.hasRoom?'<span>Follow ballhandler</span>':'<span>Tilt toward ballhandler</span>';
+ return (phase==='pass'?'<span>Get ready</span>':phase==='drive'?((match?.hasRoom?'<span>Move & dribble</span>':'<span>Sideways · Crossover</span>')+passHint):phase==='shoot'?(match?.aimLock?'<span>Toss · 3 spins</span>':'<span>Then toss · 3 spins</span>'):phase==='defend'?move:['basket','miss'].includes(phase)?'<span>Next: defend</span>':'<span>Next: dribble</span>')+(phase==='shoot'&&!match?.aimLock?'':'<span>Tap blue twice · Pause</span>')}
 function syncFullKey(){if(mode!=='full'||!active())return;const k=keyHTML(physical,true);if(k!==lastFullKey){$('cgKey').innerHTML=k;lastFullKey=k}}
 function buttons(){return [...(overlay.hidden?root:overlay).querySelectorAll('[data-cg-choice]')].filter(b=>!b.disabled&&!b.hidden&&!b.closest('[hidden]')&&b.getClientRects().length)}
 function select(n,scroll=false){const list=buttons();focus=M.clamp(n,0,Math.max(0,list.length-1));list.forEach((b,i)=>{b.classList.toggle('cg-selected',i===focus);b.setAttribute('aria-current',i===focus?'true':'false')});if(scroll&&list[focus])list[focus].focus({preventScroll:true})}
@@ -71,14 +72,16 @@ function setup(m){window.BallZVoice?.stop('court-games');mode=m;state='setup';ph
  layout();prefer(ready?'cgBall':dev?'cgDemoStart':'cgConnectStart')}
 function start(useBall,useAir){if(useBall&&!ready||!useBall&&window.BallZDevDemo===false){setup(mode);return}window.BallZVoice?.stop('court-games');physical=useBall;air=false;state='play';score=0;baskets=0;virtualShot=null;flight=0;feedback=0;demoTurns=0;match=mode==='full'?new M.Match({junior:true,motionPlay:true,skillShots:useBall,liveCourt:true,teamPlay:true,timedAim:useBall,dribblesPerDrive:3}):null;arcade=mode==='arcade'?new M.ArcadeRound():null;arcadeTick=-1;turns=null;dribble=new M.Dribble({rhythm:mode==='full'&&useBall,directional:mode==='full'&&useBall});shotGate=new M.SpinShot(mode==='arcade'?{minTurns:.12}:undefined);liveLift=new M.LiveLift();sweep=new M.SideSweep();raise=new M.GuardRaise();passPush=new M.PassPush();aimMeter=null;aimTap=new M.BlueAimTap(typeof ImpactDetector==='function'?ImpactDetector:null);roomEnabled=true;lastRoomFrame=0;lastRivalBeat=-1;lastPhase='';lastWords='';lastProgress=-1;drawDribbles=0;dribblePulse=0;retryPulse=0;celebrated=false;lastFullKey='';fullScene?.reset();resetMotion();layout();update();tone('confirm')}
 function arcadeShot(){if(!active()||!arcade||(!arcade.accepting&&!arcade.pendingRelease)||physical&&(shotGate.phase!=='released'||!arcade.pendingRelease))return false;const ok=arcade.shoot(physical?shotGate.turns:1,0);if(ok){courtSound('release');shotGate.reset(true);wake?.reset();lastWords=''}return ok}
-function progress(n,goal=3,checks=false){const value=Math.round(n*20)/20,key=value+':'+goal+':'+checks;if(key===lastProgress)return;lastProgress=key;[...$('cgProgress').children].forEach((p,i)=>{const done=value>=i+1;p.hidden=i>=goal;p.classList.toggle('on',done);p.textContent=checks?(done?'✓':'•'):String(i+1);p.style.setProperty('--fill',Math.round(M.clamp(value-i,0,1)*100)+'%')})}
+function progress(n,goal=3,checks=false){const value=Math.round(n*20)/20,key=value+':'+goal+':'+checks;if(key===lastProgress)return;lastProgress=key;[...$('cgProgress').children].forEach((p,i)=>{const done=value>=i+1;p.hidden=i>=goal;p.classList.toggle('on',done);p.classList.toggle('fc-next',checks&&i===Math.floor(value));p.textContent=checks?(done?'✓':'•'):String(i+1);p.style.setProperty('--fill',Math.round(M.clamp(value-i,0,1)*100)+'%')})}
 function spinRead(n,goal){text('cgSpinRead',Math.max(0,n).toFixed(2)+' / '+goal+' spin'+(goal===1?'':'s'));$('cgSpinRead').hidden=false}
 function showAim(m){
  const aim=$('cgAim'),show=physical&&m.phase==='shoot'&&!m.aimLock;
  aim.hidden=!show;root.dataset.fcAim=String(show);if(!show||!aimMeter)return;
  aim.dataset.ready=String(aimMeter.ready);aim.dataset.position=String(aimMeter.position);aim.style.setProperty('--aim-pos',Math.round(aimMeter.position*10000)/100+'%');aim.style.setProperty('--aim-band',aimMeter.band*200+'%');
- text('cgAimStatus',aimMeter.ready?'Tap the blue side in the green zone':'Blue side up · Hold still');
+ text('cgAimStatus',aimMeter.ready?'':'Hold still to start the meter');
 }
+// UI uses the same scoring window for both 2PT and 3PT shots.
+const fullWindow=M.SPIN_WINDOWS.full,spinRange=fullWindow.min+'–'+fullWindow.max+' spins';
 function fullCue(m){
  if(m.phase==='basket'){
   if(feedback<.78)return ['Shot in the air','Watch the rim.','wait',false];
@@ -87,30 +90,37 @@ function fullCue(m){
  }
  if(m.phase==='miss'){
   if(feedback<.78)return ['Watch your shot','','wait',false];
-  const result=m.shotResult,detail=result.kind==='short'||result.kind==='long'?result.turns.toFixed(2)+' spins · 2.5–3.5 needed':result.turns.toFixed(2)+' spins · '+(result.aimQuality==='early'?'Blue tap early':result.aimQuality==='late'?'Blue tap late':'Tap blue in green');
+  const result=m.shotResult,detail=result.kind==='short'||result.kind==='long'?result.turns.toFixed(2)+' spins · '+(result.kind==='long'?'Spin a little less.':'Spin a little more.')+' '+spinRange+' counts.':result.turns.toFixed(2)+' spins · '+(result.aimQuality==='early'?'Blue tap early':result.aimQuality==='late'?'Blue tap late':'Tap blue when the needle reaches green');
   return [result.kind==='short'?'Short!':result.kind==='long'?'Long!':result.kind==='wide'?'Airball!':'Off the rim!',detail,'wait',false]
  }
- if(m.phase==='pass')return ['Pass!','You’ll control the receiver.','wait',true];
+ if(m.phase==='pass')return ['Pass!','Ball moving to your teammate.','wait',true];
  if(m.phase==='opponent')return feedback<.78?['Rivals shoot','Watch the rim.','wait',false]:['Your ball!','Get ready to drive.','wait',false];
- if(m.phase==='stop')return m.possession===(m.teamPlay?2:0)&&feedback>.85?['Switch sides!','Next round.','wait',false]:[m.result==='block'?'Blocked!':m.result==='steal'?'Steal!':'Great stop!','You did it!','success',true];
+ if(m.phase==='stop'){
+  if(m.possession===(m.teamPlay?2:0)&&feedback>1.15)return ['Switch sides!','Next round.','wait',false];
+  if(feedback<.30)return ['Defense secured',m.result==='steal'?'Intercepting the ball.':m.result==='block'?'Your contest deflects the ball.':'Shot denied.','wait',false];
+  return [m.result==='block'?'Blocked!':m.result==='steal'?'Steal!':'Great stop!',m.result==='steal'?'Lane defended · Your possession.':m.result==='block'?'Contest made · Your possession.':'Lane held · Your possession.','success',true];
+ }
  if(physical&&settleCue)return ['Hold still',m.phase==='shoot'?'Blue side up. Keep the ball still.':'Red on your left, blue on your right.','hold',false];
  if(m.phase==='drive'){
   if(m.hasRoom&&m.dribbles>=m.driveGoal)return ['Move to the spot','Stay in your marked area.','wait',false];
-  if(physical&&m.crossTime>.14)return ['Nice crossover!','Keep dribbling.','dribble',true];
+  if(physical&&m.crossTime>.14)return ['Ball switched','Down → up to advance.','dribble',true];
+  const count=m.dribbles+'/'+m.driveGoal;
+  if(physical&&dribble.phase==='down')return ['Dribble '+count,'Down detected · Bring Ball2 up.','dribble',false];
+  if(dribblePulse>.42)return ['Dribble '+count,'Confirmed · Keep moving down and up.','dribble',true];
   if(physical&&m.crowded)return [m.hand===1?'Cross left!':'Cross right!','Slide Ball2 sideways.',m.hand===1?'cross-left':'cross-right',false];
-  return ['Dribble!',physical?'Red left, blue right. Move down, then up in your hands. '+m.dribbles+'/'+m.driveGoal+' dribbles.':'Each dribble moves you forward.','dribble',false]
+  return ['Dribble '+count,physical?'Red left, blue right. Down → up in your hands.':'Each dribble moves you forward.','dribble',false]
  }
- if(m.phase==='shoot'&&physical&&!m.aimLock)return ['Tap blue in green!','Blue side up. Tap blue as the meter enters green.','tap',false];
- if(m.phase==='shoot'&&physical&&['flight','catch'].includes(shotGate.phase))return ['Toss in progress','Reading your toss.','toss',false];
+ if(m.phase==='shoot'&&physical&&!m.aimLock)return ['Lock aim','Blue side up. Tap blue when the needle reaches green.','tap',false];
+ if(m.phase==='shoot'&&physical&&['flight','catch'].includes(shotGate.phase))return ['Toss in progress','Reading your toss · '+spinRange+' counts.','toss',false];
  if(m.phase==='shoot'&&physical&&shotGate.lastAttempt&&['settle','ready'].includes(shotGate.phase)){
   const reason=shotGate.lastAttempt.reason,tip=reason==='launch'?'Toss gently upward.':reason==='short toss'?'Aim for 3 spins in a gentle upward toss.':reason==='recovery'?'Try one gentle toss.':'Hold still, then toss again.';
-  return ['Try again!',tip,'toss',false]
+  return ['Try again!',tip+' '+spinRange+' counts.','toss',false]
  }
- if(m.phase==='shoot'&&physical&&shotGate.phase==='settle')return ['Aim locked!',m.aimLock?.green?'Green! Any grip. Hold briefly, then toss.':(m.aimLock?.quality==='early'?'Early':'Late')+' · Hold briefly, then toss.','hold',!!m.aimLock?.green];
- if(m.phase==='shoot')return [physical?'Toss + spin!':'Shoot!',physical?(m.aimLock?.green?'Any grip · Toss gently, 3 spins.':(m.aimLock?.quality==='early'?'Early':'Late')+' aim · Any grip. Toss gently, 3 spins.'):'Toss + spin with Ball2.','toss',!physical||m.aimOnTarget];
+ if(m.phase==='shoot'&&physical&&shotGate.phase==='settle')return ['Aim locked!',(m.aimLock?.green?'On target':m.aimLock?.quality==='early'?'Early':'Late')+' · Any grip. Hold briefly · '+spinRange+' counts.','hold',!!m.aimLock?.green];
+ if(m.phase==='shoot')return [physical?'Toss + spin!':'Shoot!',physical?'Any grip · Gentle toss · '+spinRange+' counts.':'Space to shoot from this spot.','toss',!physical||m.aimOnTarget];
  if(m.rivalPass)return ['Follow the pass!','Move in front of the receiver.','wait',false];
- if(m.retreating)return ['Get back!','Follow the rival.','wait',false];
- if(m.inDefenseLane&&m.guardWindow)return ['Hands up!','Keep it in your hands. Lift up, then stop.','raise',true];
+ if(m.retreating)return ['Switching to defense','Watch the rivals advance.','wait',false];
+ if(m.inDefenseLane&&m.guardWindow)return ['Raise to contest','Lift Ball2 in your hands, then stop.','raise',true];
  if(m.inDefenseLane)return ['Stay there!','Keep red left, blue right. Hold your position.','hold',true];
  const right=m.target>m.lane;
  return [physical&&!m.hasRoom?(right?'Tip blue down':'Tip red down'):(right?'Move right':'Move left'),'Red left, blue right. Tilt to follow the rival.',right?'right':'left',false];
@@ -132,9 +142,10 @@ function update(){if(!active())return;
   if(!arcade.started){cue('Ready? Shoot!','Clock starts on your first shot.');return}
   cue('Shoot again!',physical?'Toss. 1 spin, any direction.':'Press Shoot.');return
  }
- const m=match;updateFullScore(m);syncFullKey();showAim(m);$('fcGesture').hidden=physical&&m.phase==='shoot'&&!m.aimLock;
+ const m=match;updateFullScore(m);syncFullKey();showAim(m);$('fcGesture').hidden=!physical||['basket','miss','stop','opponent','pass'].includes(m.phase);
+ root.dataset.fcDribblePreview=String(physical&&m.phase==='drive'&&dribble.phase==='down');
  $('cgAct').disabled=false;$('cgAct').hidden=!['drive','shoot'].includes(m.phase);const canMove=m.phase==='defend';$('cgPass').hidden=physical||!m.canPass;$('cgLeft').hidden=!canMove;$('cgRight').hidden=!canMove;$('cgDemo').hidden=physical||!['drive','shoot','defend'].includes(m.phase);
- const spinProgress=physical&&m.phase==='shoot'&&!!m.aimLock;$('cgSpinRead').hidden=!spinProgress;if(spinProgress)spinRead(shotGate.lastAttempt?.turns??shotGate.turns,M.SHOT_TURNS);$('cgProgress').dataset.kind=spinProgress?'spin':'drive';$('cgProgress').setAttribute('aria-label',spinProgress?'Airborne spins, target three':'Dribble progress');$('cgProgress').hidden=m.phase!=='drive'&&!spinProgress;progress(spinProgress?Math.min(M.SHOT_TURNS,shotGate.lastAttempt?.turns??shotGate.turns):m.dribbles,spinProgress?M.SHOT_TURNS:m.driveGoal,!spinProgress);
+ const spinProgress=physical&&m.phase==='shoot'&&!!m.aimLock;$('cgSpinRead').hidden=!spinProgress;if(spinProgress)spinRead(shotGate.lastAttempt?.turns??shotGate.turns,fullWindow.target);$('cgProgress').dataset.kind=spinProgress?'spin':'drive';$('cgProgress').setAttribute('aria-label',spinProgress?'Airborne spins, target three':'Dribble progress');$('cgProgress').hidden=m.phase!=='drive'&&!spinProgress;progress(spinProgress?Math.min(M.SHOT_TURNS,shotGate.lastAttempt?.turns??shotGate.turns):m.dribbles,spinProgress?M.SHOT_TURNS:m.driveGoal,!spinProgress);
  $('fcDefense').hidden=m.phase!=='defend';$('fcDefense').firstElementChild.style.width=(m.defenseProgress*100)+'%';
  text('cgAct',m.phase==='drive'?'Dribble':'Shoot');
  const [title,detail,gesture,success]=fullCue(m);fullGesture=gesture;cue(title,detail,success);
