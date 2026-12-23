@@ -51,7 +51,7 @@
   price:'<div class="bz-tut-price"><small>Your guess</small><strong data-demo-value>$5</strong><span>− &nbsp; +</span></div>',
   'price-lock':'<div class="bz-tut-price"><small>Your guess</small><strong>$5</strong><b class="bz-tut-lock">✓</b></div>',
   predict:'<div class="bz-tut-pair"><span class="red">↓ Lower</span><span class="blue">↑ Higher</span></div>',
-  duel:'<div class="bz-tut-pair"><span class="red"><i>🍎</i> Apple</span><span class="blue"><i>🎒</i> Backpack</span></div>',
+  duel:'<div class="bz-tut-pair"><span class="red"><i class="bz-product-icon bz-product-apple" aria-hidden="true"></i> Apple</span><span class="blue"><i class="bz-product-icon bz-product-pack" aria-hidden="true"></i> Backpack</span></div>',
   match:'<div class="bz-tut-target" data-target="blue">Blue</div>',
   spin:'<div class="bz-tut-vault"><strong data-demo-value>0/8</strong><small>Turns</small></div>',
   floor:'<div class="bz-tut-twin-floor"><i class="bz-tut-mini-ball"></i><span></span></div>',

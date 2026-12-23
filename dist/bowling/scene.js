@@ -65,12 +65,26 @@ void main(){
  if(vM>2.5&&vM<3.5){gl_FragColor=vec4(c,1.);return;}
  vec3 l=normalize(uLight),h=normalize(l+view);
  float ceilingPulse=.5+.5*cos((vP.z+1.8)*2.15);
- float lighting=.64+.31*max(0.,dot(n,l))+.13*max(0.,dot(n,normalize(vec3(1.,.5,1.))));
+ float lighting=.52+.38*max(0.,dot(n,l))+.15*max(0.,dot(n,normalize(vec3(1.,.5,1.))));
+ float fixture=pow(.5+.5*cos((vP.z+1.8)*2.15),3.);
+ float wallEdge=smoothstep(2.0,4.1,abs(vP.x));
+ float bounce=(1.-smoothstep(.05,1.2,vP.y))*.10;
+ lighting+=bounce;
  if(uVenue>.5&&uVenue<1.5)lighting-=.11;
  lighting+=.10*ceilingPulse*max(0.,n.y);
  // Soft interior light pools and gentle ambient occlusion near walls/floor.
  float occlusion=(1.-smoothstep(.02,.48,vP.y))*(1.-abs(n.y))*.18;
- c*=max(.58,lighting-occlusion);
+ c*=max(.46,lighting-occlusion-wallEdge*(1.-smoothstep(.05,.8,vP.y))*.12);
+ // Luminous pools tie the venue design to the lane; side walls stay softer.
+ float facing=max(0.,n.y);
+ if(uVenue<.5){
+  c*=vec3(1.03,.98,.91)*(.93+.14*fixture*facing);
+  c+=vec3(.085,.044,.016)*fixture*(.35+.65*facing);
+  c+=vec3(.025,.037,.054)*wallEdge*smoothstep(.7,2.6,vP.y);
+ }else if(uVenue<1.5){
+  float spill=(.25+.75*fixture)*wallEdge;
+  c+=uAccent*spill*.095+uGlow*fixture*facing*.055;
+ }
  if(uVenue>1.5){
   // Baked-style warm practicals, cool mountaintop fill, and grounded edge shadows.
   // Evaluated on the existing mesh: no shadow maps or additional draw passes.
@@ -87,6 +101,10 @@ void main(){
   float grain=sin(vP.x*172.+sin(vP.z*.72)*.7)*.018+sin(vP.x*390.+vP.z*.21)*.012;
   grain+=sin(vP.x*292.+sin(vP.z*1.4)*1.3)*.007;
   c+=grain;
+  // Varnish is darker at the edges of each lane and catches overhead lights.
+  float edge=abs(fract((vP.x+.78)/1.56)-.5);
+  c*=1.-.16*smoothstep(.29,.49,edge);
+  c+=uGlow*fixture*.025;
   vec3 ray=reflect(-view,n);
   float travel=(2.70-vP.y)/max(.10,ray.y);
   vec2 hit=vP.xz+ray.xz*travel;

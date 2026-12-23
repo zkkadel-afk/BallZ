@@ -231,7 +231,7 @@ function showSetup(next='track'){
     const isNext=i===level||level===3&&i===0;
     const b=button(choices,(i<level?'✓ ': '')+'Heat '+(i+1)+' · '+heat.name,heat.goal,()=>startCup(i+offset,ready),{primary:isNext,extra:'race-cup-card',graphic:String(i+1)});
     // Completed heats can be replayed; future heats are not playable yet.
-    b.disabled=i>level&&level!==3;
+    b.disabled=i>level&&level!==3;b.dataset.destination=heat.course||'coast';b.dataset.completed=String(i<level);
     if(isNext)preferred=i;
    }
   }else if(next==='garage'){
@@ -241,7 +241,7 @@ function showSetup(next='track'){
     const open=unlocked(p,ready);
     const b=button(choices,p.name,open?(p.id===chosen.id?'Equipped':'Equip livery'):p.need,()=>{const g=objectStore(GARAGE);g[inputKey(ready)]=p.id;write(GARAGE,g);showSetup('garage')},{extra:'race-paint-card'});
     const swatch=doc.createElement('span');swatch.className='race-paint-swatch';swatch.style.background=p.color;swatch.setAttribute('aria-hidden','true');
-    if(window.BallZRacingScene?.kartPreview){const preview=doc.createElement('canvas');preview.width=260;preview.height=132;preview.className='race-kart-preview';preview.setAttribute('aria-hidden','true');if(window.BallZRacingScene.kartPreview(preview,p.color))b.prepend(preview);else b.prepend(swatch)}else b.prepend(swatch);b.disabled=!open;if(p.id===chosen.id)preferred=menuItems().indexOf(b);
+    if(window.BallZRacingScene?.kartPreview){const preview=doc.createElement('canvas');preview.width=260;preview.height=132;preview.className='race-kart-preview';preview.setAttribute('aria-hidden','true');if(window.BallZRacingScene.kartPreview(preview,p.color))b.prepend(preview);else b.prepend(swatch)}else b.prepend(swatch);b.disabled=!open;b.dataset.equipped=String(p.id===chosen.id);if(p.id===chosen.id)preferred=menuItems().indexOf(b);
    }
   }else{
    setText('raceQuestion','Who’s racing?');setText('raceDescription','Take turns with one Ball2.');
