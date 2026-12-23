@@ -42,7 +42,7 @@
   function mark(){const k=memoryKey();if(!k)return;seen.add(k);try{storage?.setItem(k,'yes');}catch{}}
   function choose(i,move=true){if(!items.length)return;focus=(i+items.length)%items.length;items.forEach((b,j)=>{b.classList.toggle('bz-guide-focus',j===focus);b.setAttribute('aria-current',j===focus?'true':'false');b.tabIndex=j===focus?0:-1});if(move)items[focus].focus({preventScroll:true});}
   function add(label,detail,fn,selected=false){const b=doc.createElement('button');b.type='button';b.className='bz-guide-choice';const strong=doc.createElement('strong');strong.textContent=label;b.append(strong);if(detail){const small=doc.createElement('small');small.textContent=detail;b.append(small);}b.onclick=()=>{if(dialog.open)fn()};cards.append(b);items.push(b);actions.push(fn);if(selected)focus=items.length-1;}
-  function close(){callback=null;lab=null;if(dialog.open)dialog.close();if(origin?.isConnected)origin.focus({preventScroll:true});origin=null;}
+  function close(){win.BallZLiveCoach?.hide(visual);callback=null;lab=null;if(dialog.open)dialog.close();if(origin?.isConnected)origin.focus({preventScroll:true});origin=null;}
   function finish(){const start=callback;if(!start||!dialog.open)return;try{storage?.setItem('ballz-putt-style-v2',style);}catch{}close();start(style==='seated'?{style:'twist',space:'seated'}:{style});}
   function skipLessons(){if(step!=='lesson')return;mark();step='ready';render();}
   function next(){const all=lessons(style);if(index===all.length-1){mark();finish();}else{index++;render();}}
@@ -52,7 +52,7 @@
    else{step='lesson';index=0;render();}
   }
   function render(){
-   readGate?.reset(step==='lesson'?2200:500);cards.replaceChildren();items=[];actions=[];focus=0;visual.hidden=true;lab=null;twisted=0;learnt=false;lastSample=null;const feedback=q('.bz-space-feedback');feedback.hidden=true;feedback.textContent='';delete feedback.dataset.detected;dialog.dataset.step=step;dialog.dataset.instruction=step+':'+index;
+   readGate?.reset(step==='lesson'?2200:500);cards.replaceChildren();items=[];actions=[];focus=0;win.BallZLiveCoach?.hide(visual);visual.hidden=true;lab=null;twisted=0;learnt=false;lastSample=null;const feedback=q('.bz-space-feedback');feedback.hidden=true;feedback.textContent='';delete feedback.dataset.detected;dialog.dataset.step=step;dialog.dataset.instruction=step+':'+index;
    const title=q('#bzPuttSpaceTitle'),copy=q('#bzSpaceCopy'),progress=q('#bzSpaceProgress'),help=q('.bz-space-help');
    if(step==='replace'){
     title.textContent='Replace saved round?';copy.textContent='Starting a new round replaces your saved progress.';progress.textContent='';help.textContent='';
@@ -74,6 +74,8 @@
       lab.arm('tilt',0);
      }else if(symbol==='toss'&&win.BallZPuttMotion){lab=new win.BallZPuttMotion.TossInput();feedback.textContent='Hold Ball2 still.';}
     }visual.querySelector('span').textContent={blue:'●',green:'●',twist:'↻',floor:'↓',tilt:'↔',roll:'→',pickup:'↑',toss:'↑',precision:'◎'}[symbol];
+    const gesture={blue:'blue',green:'tap-green-up',twist:'twist-only',floor:'floor',tilt:'tilt',roll:'roll',pickup:'pickup',toss:'toss-plain'}[symbol];
+    if(physical&&gesture)win.BallZLiveCoach?.show(visual,gesture,{session:style+':'+index,valid:()=>dialog.open&&step==='lesson'});
     help.textContent='';
     add(index===all.length-1?'Let’s play':'Next',physical?'Tap green':'',next,true);
    }

@@ -124,7 +124,7 @@ function physicalPrompt(message){
   [/Tilt to aim|slightly longer/,'steer','Roll the ball.'],
   [/Twist to aim/,'twist','Tap green.'],
   [/Twist for power/,'power','Tap green.'],
-  [/Toss upward gently/,'toss','A tiny toss, and catch.'],
+  [/Toss upward gently/,'toss-plain','A tiny toss, and catch.'],
   [/ready to toss|Hold still · toss upward|Signal paused/,'hold','Keep Ball2 steady in your hands.'],
   [/Pick up Ball2/,'pickup','']
  ].find(([pattern])=>pattern.test(message));

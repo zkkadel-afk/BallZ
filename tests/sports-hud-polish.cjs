@@ -35,7 +35,7 @@ for(const msg of ['Green down. Red right. Hold still.','Blue side up. Hold still
 for(const msg of ['Tilt to aim · roll forward gently','Twist for power · tap green to roll','Toss upward gently','Gentle upward toss','Roll detected!']){
  ctx.physicalPrompt(msg);assert.equal(meter.hidden,false,msg);
 }
-for(const [msg,gesture] of [['Green down. Red right. Hold still.','floor'],['Blue side up. Hold still.','blue'],['Tilt to aim · roll forward gently','steer'],['Twist to aim · tap green to lock','twist'],['Twist for power · tap green to roll','power'],['Toss upward gently','toss'],['Hold Ball2 still · ready to toss','hold'],['Pick up Ball2 · blue side up if needed.','pickup']]){
+for(const [msg,gesture] of [['Green down. Red right. Hold still.','floor'],['Blue side up. Hold still.','blue'],['Tilt to aim · roll forward gently','steer'],['Twist to aim · tap green to lock','twist'],['Twist for power · tap green to roll','power'],['Toss upward gently','toss-plain'],['Hold Ball2 still · ready to toss','hold'],['Pick up Ball2 · blue side up if needed.','pickup']]){
  ctx.physicalPrompt(msg);assert.equal(lesson[0],gesture,msg);
 }
 ctx.state='rolling';ctx.physicalPrompt('Roll detected!');assert.equal(lesson[0],undefined,'the delivery demonstration ends on detected roll');assert(meter.hidden,'no power bar during the virtual shot');
@@ -88,3 +88,20 @@ for(const name of ['arena-night.webp','athletes-arena.webp','athletes-arena-b.we
 }
 
 assert.match(css,/\[data-mode=full\]\[data-fc-input\]\[data-state=play\] \.cg-coach\{\s*top:clamp\(98px,14vh,140px\)/,'night arena coach clears header with matching specificity');
+
+// Audit pass: the cabinet can render at both card and gameplay dimensions.
+const arcade=require('../dist/court-games/arcade-scene.js');
+const fakeGradient={addColorStop(p){assert(Number.isFinite(p))}};
+let draws=0;
+const renderContext=new Proxy({}, {
+ get(target,k){if(k in target)return target[k];if(k==='createLinearGradient'||k==='createRadialGradient')return()=>fakeGradient;return(...args)=>{for(const n of args.filter(x=>typeof x==='number'))assert(Number.isFinite(n),String(k));draws++}},
+ set(target,k,v){target[k]=v;return true}
+});
+for(const [width,height] of [[720,360],[1200,730],[320,450]])arcade.paintCard({width,height,getContext:()=>renderContext});
+assert(draws>500,'complete cabinet renders without invalid geometry');
+const visual=file('dist/console-controls/visual-audit.css');
+assert(index.includes('console-controls/visual-audit.css?v=1'));
+assert.match(visual,/data-step=replace\] #bzPuttSpaceTitle\{color:#f4faf8/);
+assert.match(visual,/#priceProducts\.single \.price-product\{grid-template-columns:minmax\(0,1fr\);grid-template-rows:minmax\(150px,1fr\) auto/);
+assert(!visual.includes('data-mode=full'),'Full Court gameplay style is untouched');
+console.log('Visual audit: cabinet render, high contrast saved-round dialog, responsive product display and Full Court boundary passed.');

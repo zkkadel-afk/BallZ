@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {create,draw,gestures}=require('../dist/console-controls/live-coach.js');
+for(const name of ['toss-plain','twist-only','tilt','red-floor','tap-green-up'])assert(gestures.has(name),name);
 let paths=0;
 const ctx=new Proxy({},{
  get(o,k){if(k==='createRadialGradient')return()=>({addColorStop(){}});
@@ -34,3 +35,6 @@ assert(entry.indexOf('console-controls/live-coach.js')<entry.indexOf('court-game
 assert(entry.includes('console-controls/live-coach.css'));
 for(const path of ['court-games/game.js','racing/game.js','bowling/game.js','release/worldtour-1/golf-ui.js'])assert(fs.readFileSync('dist/'+path,'utf8').includes('BallZLiveCoach'),path);
 console.log('Live coach: valid animated/reduced-motion gestures, single visual per host, once-per-step local Ryan cues, success and stale/hidden/pause cleanup across all four wired games.');
+
+assert.match(fs.readFileSync('dist/console-controls/guided-setup.js','utf8'),/BallZLiveCoach.show\(host,gesture/);
+assert.match(fs.readFileSync('dist/console-controls/putt-space-prompt.js','utf8'),/toss:'toss-plain'/);

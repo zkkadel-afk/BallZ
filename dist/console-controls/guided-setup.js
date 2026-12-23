@@ -66,7 +66,7 @@
   const saved=()=>route==='golf'&&get('golfResumeRound')&&!get('golfResumeRound').hidden;
   function steps(){return plan(route,{saved:rememberedSave,practice:get('golfLength')?.value==='1',players:Number(get('pricePeople')?.value)||1,ready,repeat,learn:review||!known,guest:!ready});}
   function show(){if(!d.open&&!doc.querySelector('dialog[open]:not(#bzGuidedSetup)')){try{d.showModal();}catch{}}}
-  function close(){if(d.open)d.close();}
+  function close(){win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));if(d.open)d.close();}
   function choose(index,move=true){if(!buttons.length)return;focus=(index+buttons.length)%buttons.length;buttons.forEach((b,i)=>{b.classList.toggle('bz-guide-focus',i===focus);b.setAttribute('aria-current',i===focus?'true':'false');b.tabIndex=i===focus?0:-1;});if(move){try{buttons[focus].focus({preventScroll:true});buttons[focus].scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}catch{}}}
   function add(label,detail,action,opts={}){
    const b=doc.createElement('button');b.type='button';b.className='bz-guide-choice'+(opts.art?' bz-guide-art-choice':'');if(opts.art){const art=doc.createElement('img');art.className='bz-guide-art';art.alt='';art.draggable=false;art.decoding='async';art.src=opts.art;b.append(art);}
@@ -84,9 +84,12 @@
   }
   function previous(){if(waiting||quickPriceEntry){close();showPage('home');return;}const seq=steps(),i=seq.indexOf(step);if(i>0){step=seq[i-1];render();}else{close();showPage('home');}}
   function instruction(symbol){
-   visual.hidden=false;visual.dataset.gesture=symbol;visual.replaceChildren();
+   visual.hidden=false;visual.dataset.gesture=symbol;win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));visual.replaceChildren();
    const ball=doc.createElement('div');ball.className='bz-guide-ball';ball.setAttribute('aria-hidden','true');visual.append(ball);
    const cue=doc.createElement('span');cue.className='bz-guide-symbol';cue.setAttribute('aria-hidden','true');cue.textContent={twist:'↻',spin:'↻',green:'●',red:'●',duel:'←    →',predict:'↑',match:'●',pass:'→'}[symbol]||'';visual.append(cue);
+   const gesture={twist:'twist-only',green:'tap-green-up',red:'red-floor',predict:'tap-blue'}[symbol];
+   if(gesture&&win.BallZLiveCoach){const host=doc.createElement('div');host.className='bz-lesson-motion';visual.append(host);win.BallZLiveCoach.show(host,gesture,{session:step,valid:()=>d.open&&lessonGesture===symbol&&!visual.hidden});}
+
   }
   function lessonColorPractice(){return ['match','duel','predict'].includes(lessonGesture);}
   function lessonBack(){return steps().indexOf(step)>0;}
@@ -136,7 +139,7 @@
    footer.innerHTML=ready?'<span><i class="red"></i>Tap red · Left</span><span><i class="blue"></i>Tap blue · Right</span><span><i class="green"></i>Tap green · Choose</span><span>'+(options.hidden?'Shake or toss · Back':'Shake · Options</span><span>Toss · Back')+'</span>':'<span>Click · Choose</span><span>Esc · Back</span>';
    win.BallZMenuKey?.decorate(footer);
 
-   back.textContent=(step===seq[0]?'Arcade':'Back')+(ready&&!lessons[step]?' · Toss':'');options.textContent=lessons[step]?(ready?'Toss · Skip':'Skip tutorial'):route==='price'?(ready?'Advanced options · Shake':'Advanced options'):ready?'Options · Shake':'Options';visual.hidden=true;choices.replaceChildren();buttons=[];actions=[];focus=0;
+   back.textContent=(step===seq[0]?'Arcade':'Back')+(ready&&!lessons[step]?' · Toss':'');options.textContent=lessons[step]?(ready?'Toss · Skip':'Skip tutorial'):route==='price'?(ready?'Advanced options · Shake':'Advanced options'):ready?'Options · Shake':'Options';win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));visual.hidden=true;choices.replaceChildren();buttons=[];actions=[];focus=0;
    get('bzGuideFooter').textContent='';
    if(waiting){heading.textContent='Getting your game ready…';copy.textContent=get('priceLobbyStatus')?.textContent||'Please wait';get('bzGuideProgress').textContent='';footer.textContent='Back to cancel';d.dataset.loading='true';return;}delete d.dataset.loading;
    if(quickPriceEntry&&step==='launch'){

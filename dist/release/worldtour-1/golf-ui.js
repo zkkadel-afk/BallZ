@@ -372,7 +372,7 @@ function golfTopCoach(){
  $('golfCoachDetail').hidden=!detail;$('golfCoachAction').hidden=!action;$('golfCoachBand').hidden=!band;
  $('golfCoachPower').hidden=!power;if(power){gt('golfCoachPowerText',golfDisplayPower()+'%');$('golfCoachMeter').style.width=golfPower+'%';}
  const coach=globalThis.BallZLiveCoach;
- const lesson={blue:'blue',floor:'floor',steer:'steer',roll:'roll',twist:'twist',power:'power',pickup:'pickup',toss:'toss',green:'tap-green'}[move];
+ const lesson={blue:'blue',floor:'floor',steer:'steer',roll:'roll',twist:'twist',power:'power',pickup:'pickup',toss:'toss-plain',green:'tap-green'}[move];
  const waiting=/detected|registered|Tossing/i.test(title);
  if(!lesson||waiting||el.hidden||golfPause||golfMenuMode||!golfConnected)coach?.hide(el);
  else{
