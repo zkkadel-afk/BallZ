@@ -70,7 +70,7 @@ assert.equal(typeof require('../dist/court-games/arcade-scene.js').paintCard,'fu
 assert.equal(file('dist/golf-world.js'),file('dist/release/worldtour-1/golf-world.js'));
 console.log('Screenshot pass: grouped score, recovery status, high contrast menu, court header and static mode art passed.');
 
-assert.match(index,/full-court-camera\.js\?v=night-arena-motion-2/);
+assert.match(index,/full-court-camera\.js\?v=night-arena-run-3/);
 assert.match(css,/Full Court broadcast presentation/);
 assert.match(css,/\.cg-coach\{\s*position:absolute;z-index:2;top:/);
 assert.match(css,/\.cg-aim\{\s*grid-column:1\/-1;grid-row:2/);
