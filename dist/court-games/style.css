@@ -13,7 +13,7 @@
 #court-games .cg-key i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid #ffffff75}
 #court-games .cg-red{background:#ec5265}#court-games .cg-blue{background:#459aff}#court-games .cg-green{background:#b8f34c}
 #court-games .cg-main-panel{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;max-width:1100px;width:100%;align-self:center;overflow:auto;padding:clamp(8px,2vw,24px)}
-#court-games .cg-main-panel h1{font-size:clamp(32px,5.5vw,80px);letter-spacing:-.06em;line-height:1;margin:0 0 12px;font-weight:950}
+#court-games .cg-main-panel h1{font-size:clamp(32px,5.5vw,80px);letter-spacing:-.025em;line-height:1;margin:0 0 12px;font-weight:950}
 #court-games .cg-main-panel p{font-size:clamp(15px,1.8vw,23px);color:#c6dbe9;margin:0 0 18px;line-height:1.4}
 #court-games .cg-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 #court-games .cg-card{text-align:left;min-height:clamp(145px,29vh,340px);padding:clamp(16px,2.5vw,34px);display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;position:relative;overflow:hidden;border-radius:22px;text-shadow:0 2px 15px #0007}

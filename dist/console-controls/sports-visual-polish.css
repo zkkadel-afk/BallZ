@@ -90,7 +90,7 @@ body[data-bz-direct-menu=bowling] #bowling #bowlOverlay[data-screen=paused] .bow
 #golf #golfMenu h2{font-size:clamp(36px,min(6vw,10vh),78px);line-height:1.04;text-shadow:0 3px 22px #001711}
 #golf #golfMenu p{color:#e6f5e7;font-size:clamp(17px,1.6vw,22px)}
 #golf #golfMenu :is(#golfMenuOptions,#golfMenuConfirm) button{min-height:clamp(62px,11vh,106px);font-size:clamp(19px,2.4vw,30px);line-height:1.12;white-space:normal}
-#golf #golfMenu #golfMenuHelp{font-size:clamp(15px,1.4vw,19px)}
+#golf #golfMenu #golfMenuHelp{display:none!important}
 /* Trivia: use existing gameshow illustration, one prominent choice panel. */
 #trivia #triviaLobby{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);max-width:1200px;gap:clamp(14px,3vw,38px);align-items:stretch}
 #trivia #triviaLobby .trivia-lobby-art{min-height:clamp(350px,53vh,540px);align-items:flex-end;border:0}
@@ -144,14 +144,14 @@ body.price-route:has(#priceLobby[hidden]) #price #pricePassHint{font-size:clamp(
 }
 #golfPlay .golf-hud-right #golfMap{position:static;inset:auto;flex:none}
 #golfPlay .golf-coach-top:not([hidden]){
- background:#101f27f0;color:#f3f8ef;border:1px solid #d3e5cd3b;
- box-shadow:0 6px 24px #071b2266;padding:clamp(10px,1.1vw,17px);
- width:clamp(184px,17vw,285px);border-radius:17px;gap:6px
+ background:#101f27eb;color:#f3f8ef;border:1px solid #d3e5cd3b;
+ box-shadow:0 6px 20px #071b2255;padding:clamp(8px,1vw,14px);
+ width:clamp(164px,14.5vw,235px);border-radius:16px;gap:5px
 }
-#golfPlay .golf-coach-visual{height:clamp(70px,7.3vw,115px)}
-#golfPlay .golf-coach-orb{width:clamp(58px,6.6vw,104px)}
-#golfPlay #golfCoachTitle{font-size:clamp(23px,2.05vw,36px);color:#fff}
-#golfPlay #golfCoachDetail{font-size:clamp(16px,1.45vw,23px);color:#dcebe3}
+#golfPlay .golf-coach-visual{height:clamp(58px,6.2vw,92px)}
+#golfPlay .golf-coach-orb{width:clamp(48px,5.4vw,84px)}
+#golfPlay #golfCoachTitle{font-size:clamp(20px,1.75vw,30px);color:#fff}
+#golfPlay #golfCoachDetail{font-size:clamp(14px,1.25vw,19px);color:#dcebe3}
 #golfPlay .golf-coach-band{color:#c8ed9e}
 #golfPlay .golf-coach-motion{color:#cbff76;text-shadow:0 1px 3px #081b12}
 #golfPlay .golf-coach-power:not([hidden]){color:#f2fce9}

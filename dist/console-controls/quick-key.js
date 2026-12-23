@@ -17,7 +17,7 @@
   if(key.dataset.mode===signature)return;
   key.dataset.mode=signature;key.replaceChildren();
   if(!available){key.textContent=guest;return;}
-  for(const [color,action] of [['Red',vertical?'Up':'Previous'],['Blue',vertical?'Down':'Next'],['Green','Choose'],['',back]]){
+  for(const [color,action] of [['Red',vertical?'Up':'Left'],['Blue',vertical?'Down':'Right'],['Green','Choose'],['',back]]){
    if(!action)continue;
    const item=document.createElement('span'),b=document.createElement('b');b.textContent=color?'Tap '+color.toLowerCase():'';
    item.dataset.side=color;item.append(b,document.createTextNode(color?' '+action:action));key.append(item);

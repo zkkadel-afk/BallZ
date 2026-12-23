@@ -88,7 +88,7 @@
   }
   const at=((index%Math.max(chunks.length,1))+Math.max(chunks.length,1))%Math.max(chunks.length,1);
   const slots={red:null,blue:null,green:null,...chunks[at]};
-  if(chunks.length>1)slots.green={id:'more',label:at===chunks.length-1?'First options':moreLabel,more:true};
+  if(chunks.length>1)slots.green={id:'more',label:at===chunks.length-1?'Back':moreLabel,more:true};
   return {slots,index:at,count:chunks.length};
  }
  function register(owner,provider){providers.set(owner,provider);}
