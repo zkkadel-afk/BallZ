@@ -90,12 +90,12 @@ class Scene{
  background(c,g,dp){
   const {w,h}=g,key=w+':'+h+':'+dp;if(this.cache?.key!==key){const off=root.document.createElement('canvas');off.width=Math.round(w*dp);off.height=Math.round(h*dp);const cx=off.getContext('2d');cx.setTransform(dp,0,0,dp,0,0);drawBackground(cx,g);this.cache={key,off}}c.drawImage(this.cache.off,0,0,w,h)
  }
- draw(m,{t=0,dt=0,feedback=0,dribbles=0,pulse=0,axis=[1,0,0],physical=false,settling=false,gesture='dribble',dribbleStage='ready',liveOffset=0,shotStage='ready',dribbleBounce,shotLift=0,reducedMotion=false}={}){
+ draw(m,{t=0,dt=0,feedback=0,dribbles=0,pulse=0,axis=[1,0,0],physical=false,settling=false,gesture='dribble',dribbleStage='ready',liveOffset=0,shotStage='ready',dribbleBounce,shotLift=0,showPassHint=true,reducedMotion=false}={}){
   const noMotion=reducedMotion||this.media?.matches||root.document?.querySelector?.('#bzConsole')?.classList.contains('bz-reduce'),{c,w,h,dp}=fit(this.canvas);if(w<4||h<4)return;
   if(this.camera){
    const bounds=this.canvas.getBoundingClientRect?.(),panel=this.coach?.parentElement?.getBoundingClientRect?.(),coachBounds=bounds&&panel?{left:panel.left-bounds.left,top:panel.top-bounds.top,right:panel.right-bounds.left,bottom:panel.bottom-bounds.top}:null;
-   this.camera.draw(c,w,h,dp,m,{t,dt,feedback,dribbles,pulse,axis,physical,liveOffset,shotStage,dribbleBounce,shotLift,noMotion,coachBounds});
-   if(this.coach)this.drawCoach(gesture,axis,{t,physical,settling:settling&&gesture==='hold',noMotion,pulse,feedback,dribbleStage,liveOffset,shotStage});
+   this.camera.draw(c,w,h,dp,m,{t,dt,feedback,dribbles,pulse,axis,physical,liveOffset,shotStage,dribbleBounce,shotLift,noMotion,coachBounds,showPassHint});
+   if(this.coach&&!this.coach.parentElement?.dataset.bzCoaching)this.drawCoach(gesture,axis,{t,physical,settling:settling&&gesture==='hold',noMotion,pulse,feedback,dribbleStage,liveOffset,shotStage});
    return
   }
   // The previous bird's-eye renderer remains an offline fallback if the
@@ -150,7 +150,7 @@ class Scene{
    c.save();c.globalAlpha=1-phase*.45;for(let i=0;i<7;i++){const a=i*TAU/7,dist=r*(noMotion?1.45:.7+phase*1.8);star(c,sx+Math.cos(a)*dist,sy+Math.sin(a)*dist,r*(i%2?.18:.25),i%2?'#fff2b1':'#c6ff70')}c.restore()
   }
   if(m.phase==='defend'&&m.inDefenseLane&&!m.retreating){c.strokeStyle='#e0ff9b';c.lineWidth=Math.max(3,r*.13);c.beginPath();c.arc(ux,uy,r*1.20,-Math.PI/2,-Math.PI/2+TAU*m.defenseProgress);c.stroke()}
-  if(this.coach)this.drawCoach(gesture,axis,{t,physical,settling:settling&&gesture==='hold',noMotion,pulse,feedback,dribbleStage,liveOffset,shotStage});
+  if(this.coach&&!this.coach.parentElement?.dataset.bzCoaching)this.drawCoach(gesture,axis,{t,physical,settling:settling&&gesture==='hold',noMotion,pulse,feedback,dribbleStage,liveOffset,shotStage});
  }
  drawCoach(gesture,axis,{t,physical,settling,noMotion,pulse,feedback,dribbleStage,liveOffset=0,shotStage='ready'}){
   const {c,w,h}=fit(this.coach);c.clearRect(0,0,w,h);if(w<4||h<4)return;

@@ -9,7 +9,8 @@ function node(){return {style:{},dataset:{},children:[],append(...items){this.ch
  replaceChildren(){this.children=[]},click(){this.onclick?.()},addEventListener(){},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
  classList:{toggle(){}}}}
 const $=id=>dom[id]??=node();
-const ctx=vm.createContext({console,$,page:'golf',performance:{now:()=>now},navigator:{bluetooth:{}},
+let liveGesture=null;const BallZLiveCoach={show(el,gesture,opts){assert(opts.valid());liveGesture=gesture},hide(){liveGesture=null}};
+const ctx=vm.createContext({BallZLiveCoach,console,$,page:'golf',performance:{now:()=>now},navigator:{bluetooth:{}},
  window:{addEventListener:(k,v)=>keys[k]=v},document:{createElement:node,body:node(),addEventListener(){}},
  BallZTour:Tour,BallZGolf:G,BallZGolfRoll:require('../dist/golf-roll.js'),
  BallZInternet:require('../dist/internet-engine.js'),BallZMenuMotion:require('../dist/console-controls/motion-menu-core.js'),ImpactDetector:null,ShakeDetector:null,
@@ -164,7 +165,7 @@ place(350);run('golfInputReady();golfRender()');assert.equal(run('golfState'),'a
 const oldAim=run('golfAim');step(800,'golfMotion.rawTwist=.3');assert(Math.abs(run('golfAim')-oldAim)<=.95*.09+1e-8);
 step(16,'golfMotion.rawTwist=0');const locked=run('golfAim');run('golfBlueAction()');assert.equal(run('golfState'),'toss');
 const upright=[1,0,0,0];tiltFeed(.19,[0,0,0],upright);run('golfFrame(performance.now())');
-assert.equal($('golfCoachTitle').textContent,'Toss gently');
+assert.equal($('golfCoachTitle').textContent,'Toss gently');assert.equal(liveGesture,'toss');
 // A miss returns to ready without unlocking aim or counting a stroke.
 tiltFeed(.08,[0,0,0],upright,[0,11.81,0]);tiltFeed(.05,[0,0,0],upright,[0,0,0]);
 run('golfFrame(performance.now())');assert.equal(run('golfShots'),0);assert.equal(run('golfState'),'toss');
@@ -213,9 +214,9 @@ console.log('V110 roll-to-precision: blue-up pickup gate, automatic recovery fro
 // Large lean, red-left heading and rotating near a vertical axis must not
 // disarm, pause or register a stroke before a genuine forward roll.
 run('golfReset();golfPhase("ready");golfStart(true,null,{style:"roll"});golfIntroAt=0');place(350);run('golfInputReady();golfRender()');
-assert.equal($('golfCoachTitle').textContent,'Set Ball2 down');assert.equal($('golfCoachDetail').textContent,'Green down · Red right');
+assert.equal($('golfCoachTitle').textContent,'Set Ball2 down');assert.equal(liveGesture,'floor');assert.equal($('golfCoachDetail').textContent,'Green down · Red right');
 tiltFeed(.42);run('golfFrame(performance.now())');
-assert.equal($('golfCoachTitle').textContent,'Tilt to aim');assert.equal($('golfCoachTop').dataset.move,'steer');
+assert.equal($('golfCoachTitle').textContent,'Tilt to aim');assert.equal(liveGesture,'steer');assert.equal($('golfCoachTop').dataset.move,'steer');
 for(const deg of [45,60,85,95,120,89,45,0]){
  tiltFeed(.30,[0,0,0],lean(deg));run('golfFrame(performance.now())');assert.equal(run('golfSpaceRoll.state'),'ready','steering '+deg+' degrees');assert.equal(run('golfShots'),0);assert(!run('golfPause'));
 }
@@ -225,10 +226,10 @@ const redLeft=mul(rot(1,Math.PI),neutral);tiltFeed(.3,[0,0,0],redLeft);run('golf
 const readyAim=run('golfAim');
 tiltFeed(.26,[0,6,0],t=>mul(redLeft,rot(1,t*6)));run('golfFrame(performance.now())');
 assert.equal(run('golfState'),'rolling');assert.equal(run('golfShots'),1);assert(Math.abs(ctx.BallZRollLab.wrap(run('golfAim')-readyAim))<.002);
-assert.equal($('golfCoachTitle').textContent,'Watch your shot');
+assert.equal($('golfCoachTitle').textContent,'Watch your shot');assert.equal(liveGesture,null);
 run('golfState="aim"');place(35);tiltFeed(.4,[0,0,0],upright);
-assert.equal($('golfCoachTitle').textContent,'Twist to aim');assert.equal($('golfCoachAction').textContent,'Tap green to lock');assert.equal($('golfCoachTop').dataset.move,'twist');
-step(800,'golfMotion.events.push({type:"tap",color:"groove"})');assert.equal($('golfCoachTitle').textContent,'Twist for power');assert.equal($('golfCoachAction').textContent,'Tap green to putt');
+assert.equal($('golfCoachTitle').textContent,'Twist to aim');assert.equal(liveGesture,'twist');assert.equal($('golfCoachAction').textContent,'Tap green to lock');assert.equal($('golfCoachTop').dataset.move,'twist');
+step(800,'golfMotion.events.push({type:"tap",color:"groove"})');assert.equal($('golfCoachTitle').textContent,'Twist for power');assert.equal(liveGesture,'power');assert.equal($('golfCoachAction').textContent,'Tap green to putt');
 run('golfOpenMenu()');assert.equal($('golfRestart').textContent,'Restart');assert.equal($('golfConfirm').textContent,'Confirm');assert($('golfCoachTop').hidden);
 console.log('V113 persistent aim through 120deg steering, vertical twist rejection, red-left roll, top coach, green confirmation labels passed.');
 

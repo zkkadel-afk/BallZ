@@ -721,7 +721,7 @@ class CameraScene{
  }
  draw(c,w,h,dp,m,o){
   requestArenaArt();
-  const {t,dt,feedback,dribbles,pulse,axis,physical,liveOffset,shotStage,dribbleBounce,shotLift=0,noMotion,coachBounds}=o;
+  const {t,dt,feedback,dribbles,pulse,axis,physical,liveOffset,shotStage,dribbleBounce,shotLift=0,noMotion,coachBounds,showPassHint=true}=o;
   const phase=m.phase,defense=['defend','stop','opponent'].includes(phase),flip=phase==='opponent',attack=m.attackEnd||0,side=flip?1-attack:attack,flow=m.hasRoom&&phase==='drive'?m.driveFraction:clamp(dribbles/m.driveGoal,0,1),drive=mix(m.driveStart,m.driveEnd,flow),
    retreat=m.motionPlay?smooth(m.elapsed/.95):1,rv=defense?(m.liveCourt?m.rivalDepth:mix(.17,.61,smooth(clamp(m.elapsed/4.4,0,1)))):m.liveCourt?Math.max(.10,drive-(['shoot','basket','miss'].includes(phase) ? .075 : .11)):.24;
   const uv=defense?mix(m.driveEnd,.73,retreat):drive,rivalLane=m.liveCourt?m.rivalLane:defense?m.target:Math.abs(m.target)>.20?-m.target:.66;
@@ -874,7 +874,7 @@ class CameraScene{
   this.lastBall={x:bx,y:by,z:bz};
   if(m.teamPlay){
    const receiver=people.find(p=>p.team==='you'&&p.id===(m.passFlight?.to??m.passTarget));
-   if(receiver&&((m.canPass&&Math.abs(m.wingLane(m.passTarget)-m.lane)>=.16&&(!physical||shotLift===0&&['ready','settle'].includes(shotStage)))||phase==='pass')){
+   if(receiver&&((showPassHint&&m.canPass&&Math.abs(m.wingLane(m.passTarget)-m.lane)>=.16&&(!physical||shotLift===0&&['ready','settle'].includes(shotStage)))||phase==='pass')){
     const v=g.point(receiver.x,0,receiver.z),r=clamp(v.s*.40,11,38);
     c.strokeStyle='#f5df89';c.lineWidth=2;c.beginPath();c.ellipse(v.x,v.y+v.s*.11,r,r*.22,0,0,TAU);c.stroke();
     if(phase!=='pass'){

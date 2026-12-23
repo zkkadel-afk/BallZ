@@ -83,7 +83,7 @@ function init(){if(lane)return true;try{lane=new window.BallZBowlingPhysics.Lane
  onAction:action
  });return true;}catch(e){console.error('Bowling initialization',e);$('bowlQuestion').textContent='Bowling could not load';$('bowlSub').textContent='Return to the arcade and try again.';return false;}}
 function setTheme(id){config.theme=themes[id]?id:'club';stage.dataset.theme=config.theme;scene?.setTheme(config.theme);$('bowlAlley').textContent=themes[config.theme].name;}
-function setState(s){state=s;stage.dataset.mode=s;stage.dataset.input=physical()?'ball':'demo';$('bowlMenuBtn').textContent=physical()?'Ⅱ Pause · Tap blue twice':'Ⅱ Pause · Esc';setup.hidden=s!=='setup';hud.hidden=s==='setup';}
+function setState(s){if(s!=='aim')window.BallZLiveCoach?.hide($('bowlCommand'));state=s;stage.dataset.mode=s;stage.dataset.input=physical()?'ball':'demo';$('bowlMenuBtn').textContent=physical()?'Ⅱ Pause · Tap blue twice':'Ⅱ Pause · Esc';setup.hidden=s!=='setup';hud.hidden=s==='setup';}
 function renderSetupKey(){
  $('bowlSetupHint').innerHTML=ready?
   '<span data-key-color="red"><b>Tap red</b> Left</span><span data-key-color="blue"><b>Tap blue</b> Right</span><span data-key-color="green"><b>Tap green</b> Choose</span><span><b>Shake or toss</b> Back</span>':
@@ -92,6 +92,12 @@ function renderSetupKey(){
 }
 function setPrompt(title,detail,pose=''){const icon=$('bowlPose');icon.hidden=!pose;icon.dataset.pose=pose;if($('bowlPrompt').textContent!==title)$('bowlPrompt').textContent=title;if($('bowlDetail').textContent!==detail)$('bowlDetail').textContent=detail;}
 // One readable next action; pose art is decorative and never the only cue.
+function deliveryCoach(gesture,words){
+ const host=$('bowlCommand'),coach=window.BallZLiveCoach;
+ if(state!=='aim'||!physical()||!ready||!gesture){coach?.hide(host);return}
+ const round=match;
+ coach?.show(host,gesture,{channel:'bowling',session:round,words,valid:()=>visible&&ready&&physical()&&state==='aim'&&match===round});
+}
 function physicalPrompt(message){
  const cues=[
   [/Green down|Place Ball2|Set Ball2 down/, 'Set ball down','Red on your right. Hold still.','side'],
@@ -112,6 +118,18 @@ function physicalPrompt(message){
  ];
  const cue=cues.find(([pattern])=>pattern.test(message));
  if(cue)setPrompt(cue[1],cue[2],cue[3]);else setPrompt(message,'');
+ const lesson=[
+  [/Green down|Place Ball2|Set Ball2 down/,'floor',''],
+  [/Blue side up/,'blue','Keep Ball2 steady in your hands.'],
+  [/Tilt to aim|slightly longer/,'steer','Roll the ball.'],
+  [/Twist to aim/,'twist','Tap green.'],
+  [/Twist for power/,'power','Tap green.'],
+  [/Toss upward gently/,'toss','A tiny toss, and catch.'],
+  [/ready to toss|Hold still · toss upward|Signal paused/,'hold','Keep Ball2 steady in your hands.'],
+  [/Pick up Ball2/,'pickup','']
+ ].find(([pattern])=>pattern.test(message));
+ deliveryCoach(lesson?.[1],lesson?.[2]);
+
  // The meter is useful only once the delivery or power input is active.
  $('bowlMotionMeter').hidden=state!=='aim'||!(/Tilt to aim|slightly longer|Roll detected|Twist for power|Toss upward|Gentle upward toss/.test(message));
 }
@@ -195,7 +213,7 @@ function newMatch(force=false){
  history=[];streaks=Array(config.players).fill(0);lane.rack();controls.configure(config.mode==='demo'?'roll':config.mode,{space:config.space});overlay.hidden=true;clearBanner();persist();beginShot(false)
 }
 function beginShot(rack=true){if(!visible||!match||match.finished)return;if(rack)lane.rack();overlay.hidden=true;clearBanner();setState('aim');shotStartPins=lane.pins.filter(p=>p.standing).length;shotDown=0;dragAim=false;aim=0;position=0;power=66;$('bowlAimInput').value=0;$('bowlPowerInput').value=66;$('bowlDemoControls').hidden=physical();$('bowlMotionMeter').hidden=true;$('bowlCommand').hidden=false;updateMeter();updateHUD();
- if(physical()){if(!ready){pausedFrom='aim';pauseGame('Ball disconnected','connection');return}setPrompt('Get the ball ready','Hold it still.');controls.startShot(aim);}
+ if(physical()){if(!ready){pausedFrom='aim';pauseGame('Ball disconnected','connection');return}setPrompt('Get the ball ready','Hold it still.');deliveryCoach('hold','Keep Ball2 steady in your hands.');controls.startShot(aim);}
  else{controls.stop();setPrompt('Aim your shot','Tap the lane or adjust direction, then bowl.');}
 }
 function updateMeter(){$('bowlMeterFill').style.width=power+'%';$('bowlPowerVal').textContent=Math.round(power)+'%';}
