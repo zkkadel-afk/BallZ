@@ -27,7 +27,7 @@
    detail=/Listening for your saved ball/i.test(nativeDetail)?'We’ll connect when it’s detected.':/choose.*bluetooth/i.test(nativeDetail)?'Choose your ball in the Bluetooth window.':/checking your saved Bluetooth/i.test(nativeDetail)?'Checking your saved Bluetooth connection.':phase==='reconnecting'?'Keep your ball nearby. We’ll reconnect.':'Keep your ball close.';
    action='Cancel';
   }else if(phase==='calibrating'){
-   title='Align your ball';detail=nativeDetail.toLowerCase().includes('hold the ball still')?'Keep your ball still.':'Red side forward · Hold still';
+   title='Align your ball';detail=nativeDetail.toLowerCase().includes('hold the ball still')?'Keep your ball still.':'Red toward you · Hold still';
   }else if(/multiple Ball2s available/i.test(nativeDetail)){
    title='Choose your ball';detail='More than one Ball2 is remembered.';action='Choose ball';
   }else if(restoring&&remembered){
@@ -79,52 +79,33 @@
  // Presentation only: use the same horizontal-red-axis predicate as the
  // native align() routine, without changing its actual sample/pose gates.
  function alignmentCoachView({tiltOnly=false,sampleCount=0,lastSampleAt=0,now=0,acceleration=[],stationary=null,targetSamples=800,reading=false}={}){
-  const mode=tiltOnly?'tilt':'match',title=tiltOnly?'Hold still':'Match the ball!';
+  const mode=tiltOnly?'tilt':'match',title=tiltOnly?'Hold still':'Red toward you!';
   const view=(state,message,progress=null,seconds=null)=>({mode,title,state,message,progress,seconds});
   if(!sampleCount||!Number.isFinite(lastSampleAt)||now-lastSampleAt>1000)return view('waiting','Waiting for motion');
   const n=stationary?.n||0;
   const avg=n>0&&Array.isArray(stationary.a)?stationary.a.map(v=>v/n):acceleration;
   const magnitude=Array.isArray(avg)?Math.hypot(...avg):0;
   // Native alignment requires a horizontal red-blue axis, not observable yaw.
-  if(!tiltOnly&&magnitude>=8.4&&magnitude<=11.2&&Math.abs(avg[1]/magnitude)>.35)return view('pose','Turn the green stripe upright');
+  if(!tiltOnly&&magnitude>=8.4&&magnitude<=11.2&&Math.abs(avg[1]/magnitude)>.35)return view('pose','Turn red toward you');
   if(reading||!n)return view('moving','Hold the ball still');
   const progress=Math.min(99,Math.max(0,Math.floor(n*100/Math.max(1,targetSamples))));
   const confirming=!tiltOnly&&targetSamples>=2800&&n>=targetSamples-400;
-  return view(confirming?'confirming':'holding',confirming?'Perfect match!':'Hold still!',progress,Math.max(1,Math.ceil((targetSamples-n)/800)));
+  return view(confirming?'confirming':'holding',confirming?'Perfect!':'Hold still!',progress,Math.max(1,Math.ceil((targetSamples-n)/800)));
  }
- // Read-only preview: gravity establishes up; the horizontal heading is a
- // reference, not a claim about where the player is standing. Relative turns
- // use the native gyro integration even before calDone becomes true.
- const vectorDot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
- const vectorCross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
- const vectorUnit=a=>{const len=Math.hypot(...a);return len>1e-6?a.map(v=>v/len):null;};
- const vectorProject=(v,up)=>v.map((x,i)=>x-vectorDot(v,up)*up[i]);
- function rotate(q,v){const [w,x,y,z]=q,p=[x,y,z],t=vectorCross(p,v).map(n=>2*n),c=vectorCross(p,t);return v.map((n,i)=>n+w*t[i]+c[i]);}
+ // Before alignment, gravity tells us tilt but not the player's heading.
+ // Show a red-facing reference with measured tilt, not arbitrary gyro yaw.
+ // When the native pose gate accepts the grip, use its exact target visual.
+ const RED_FACING_AXIS=Object.freeze([.28,0,-Math.sqrt(1-.28*.28)]);
  function createAlignmentPreview(){
-  let basis=null,lastCount=0,lastAt=-Infinity;
-  function reset(){basis=null;lastCount=0;lastAt=-Infinity;}
-  function sample({quaternion,acceleration,sampleCount=0,lastSampleAt,now=0}={}){
+  function sample({acceleration,sampleCount=0,lastSampleAt,now=0,accepted=false}={}){
    if(!sampleCount||!Number.isFinite(lastSampleAt)||now-lastSampleAt>1000||
-      !Array.isArray(quaternion)||quaternion.length!==4||!quaternion.every(Number.isFinite))return null;
-   const q=vectorUnit(quaternion);if(!q)return null;
-   if(sampleCount<lastCount||lastSampleAt-lastAt>1000)reset();
-   const blue=rotate(q,[0,1,0]);
-   if(!basis){
-    if(!Array.isArray(acceleration)||acceleration.length!==3||!acceleration.every(Number.isFinite))return null;
-    const magnitude=Math.hypot(...acceleration);if(magnitude<8.4||magnitude>11.2)return null;
-    const up=vectorUnit(rotate(q,vectorUnit(acceleration)));
-    // Show the seam at first glance. This is an arbitrary preview camera,
-    // not a pose to copy or a substitute for the physical red-side cue.
-    let right=vectorUnit(vectorProject(blue,up));
-    if(Math.abs(vectorDot(blue,up))>.98)right=vectorUnit(vectorProject(rotate(q,[1,0,0]),up));
-    if(!right)return null;
-    const front=vectorCross(right,up),c=Math.sqrt(3)/2,s=.5;
-    basis=[right.map((v,i)=>c*v+s*front[i]),up,front.map((v,i)=>c*v-s*right[i])];
-   }
-   lastCount=sampleCount;lastAt=lastSampleAt;
-   return vectorUnit(basis.map(v=>vectorDot(blue,v)));
+      !Array.isArray(acceleration)||acceleration.length!==3||!acceleration.every(Number.isFinite))return null;
+   const magnitude=Math.hypot(...acceleration);if(magnitude<8.4||magnitude>11.2)return null;
+   if(accepted)return [...RED_FACING_AXIS];
+   const tilt=Math.max(-1,Math.min(1,acceleration[1]/magnitude)),horizontal=Math.sqrt(Math.max(0,1-tilt*tilt));
+   return [horizontal*RED_FACING_AXIS[0],tilt,horizontal*RED_FACING_AXIS[2]];
   }
-  return {sample,reset};
+  return {sample,reset(){}};
  }
  const alignmentPreviews=new WeakMap();
  function resetAlignmentPreview(doc){
@@ -141,13 +122,12 @@
    state={preview:createAlignmentPreview(),ctx,points:ball.sphere(canvas.width),pixels:ctx.createImageData(canvas.width,canvas.height),axis:null,paintAt:-Infinity};
    alignmentPreviews.set(doc,state);
   }
-  const axis=state.preview.sample(input);
-  if(live)live.hidden=!axis;
-  if(!axis)return; // freeze the last genuine view on stale data
+  const accepted=root.dataset.alignmentMode!=='tilt'&&['holding','confirming'].includes(root.dataset.alignmentState);
+  const measured=state.preview.sample({...input,accepted}),axis=measured||RED_FACING_AXIS;
+  if(live)live.hidden=!measured;
   if(input.now-state.paintAt>=32&&(!state.axis||axis.some((v,i)=>Math.abs(v-state.axis[i])>.0015))){
    ball.paint(state.pixels.data,state.points,axis);state.ctx.putImageData(state.pixels,0,0);state.axis=axis;state.paintAt=input.now;
   }
-  root.dataset.tiltDirection=axis[0]*axis[1]>=0?'clockwise':'counterclockwise';
   canvas.hidden=false;
  }
  function renderAlignmentCoach(doc,view){

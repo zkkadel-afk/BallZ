@@ -60,7 +60,7 @@ assert.equal(choose.action,'Choose ball');
 // second Connect action or falsely announce that it has finished.
 const aligning = state({
   phase: 'calibrating', remembered: true, nativeAction: 'Disconnect',
-  nativeDetail: 'Hold red toward you, green groove vertical',
+  nativeDetail: 'Hold red toward you',
 });
 assert.equal(aligning.phase, 'calibrating');
 assert.equal(aligning.ready, false);
@@ -111,14 +111,14 @@ assert.equal(ux.momentFor(state({supported:false})),null);
 {
  const base={sampleCount:500,lastSampleAt:1000,now:1100,targetSamples:400};
  const wrong=ux.alignmentCoachView({...base,acceleration:[0,9.81,0],stationary:{n:399,a:[0,399*9.81,0]}});
- assert.equal(wrong.state,'pose');assert.equal(wrong.progress,null);assert.match(wrong.message,/green stripe upright/i);
+ assert.equal(wrong.state,'pose');assert.equal(wrong.progress,null);assert.match(wrong.message,/turn red toward you/i);
  const right=ux.alignmentCoachView({...base,acceleration:[0,0,9.81],stationary:{n:300,a:[0,0,300*9.81]}});
- assert.equal(right.state,'holding');assert.equal(right.progress,75);assert.match(right.title,/match the ball/i);
+ assert.equal(right.state,'holding');assert.equal(right.progress,75);assert.match(right.title,/red toward you/i);
  const startup={...base,targetSamples:2800,acceleration:[0,0,9.81]};
  const atTwo=ux.alignmentCoachView({...startup,stationary:{n:1600,a:[0,0,1600*9.81]}});
  assert.equal(atTwo.state,'holding');assert.equal(atTwo.progress,57);assert.equal(atTwo.seconds,2);
  const nearly=ux.alignmentCoachView({...startup,stationary:{n:2400,a:[0,0,2400*9.81]}});
- assert.equal(nearly.state,'confirming');assert.equal(nearly.progress,85);assert.equal(nearly.message,'Perfect match!');
+ assert.equal(nearly.state,'confirming');assert.equal(nearly.progress,85);assert.equal(nearly.message,'Perfect!');
  assert.equal(ux.alignmentCoachView({...startup,stationary:null}).progress,null,'motion resets the visual ring');
  const tilt=ux.alignmentCoachView({...base,tiltOnly:true,stationary:{n:300,a:[0,300*9.81,0]}});
  assert.equal(tilt.mode,'tilt');assert.equal(tilt.progress,75);
@@ -128,31 +128,31 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  // full-looking bar; it reveals the same bar when fresh samples qualify.
  const nodes=Object.fromEntries(['calibration','bzAlignmentTitle','bzAlignmentInstruction','calProgress','bzAlignmentProgress','tiltOnly'].map(id=>[id,{dataset:{},textContent:'',hidden:false,value:0}]));
  const doc={getElementById:id=>nodes[id]};
- ux.renderAlignmentCoach(doc,wrong);assert(nodes.bzAlignmentProgress.hidden);assert.equal(nodes.calProgress.textContent,'Turn the green stripe upright');
+ ux.renderAlignmentCoach(doc,wrong);assert(nodes.bzAlignmentProgress.hidden);assert.equal(nodes.calProgress.textContent,'Turn red toward you');
  ux.renderAlignmentCoach(doc,right);assert(nodes.tiltOnly.hidden);assert(!nodes.bzAlignmentProgress.hidden);assert.equal(nodes.bzAlignmentProgress.value,75);
  ux.renderAlignmentCoach(doc,tilt);assert(nodes.tiltOnly.hidden);assert.equal(nodes.bzAlignmentTitle.textContent,'Hold still');
 }
-// During the actual calibration phase gyro-integrated q is already available,
- // so render physical pose before native calDone. No absolute yaw is claimed.
+// Before calibration yaw is unknown. The guide shows a red-facing reference
+// with real gravity tilt; accepted poses always agree with the countdown.
 {
  const viewer=ux.createAlignmentPreview(),near=(a,b)=>Math.abs(a-b)<1e-6;
  const base={quaternion:[1,0,0,0],acceleration:[0,0,9.81],sampleCount:50,lastSampleAt:1000,now:1000};
  assert.equal(viewer.sample({...base,sampleCount:0}),null);
- const a=viewer.sample(base);assert(near(Math.hypot(...a),1));assert(near(a[1],0),'horizontal axis matches gravity');
- const b=viewer.sample({...base,quaternion:[Math.SQRT1_2,Math.SQRT1_2,0,0],sampleCount:100,lastSampleAt:1100,now:1100});
- assert(near(b[1],1),'a quarter-turn of the ball rotates the red-blue axis vertical');
- const c=viewer.sample({...base,quaternion:[Math.SQRT1_2,0,0,Math.SQRT1_2],sampleCount:200,lastSampleAt:1200,now:1200});
- assert(!near(c[0],a[0])&&!near(c[2],a[2]),'heading change moves the seam');
- assert.equal(viewer.sample({...base,now:2501}),null,'never advertise a stale preview as live');
- viewer.reset();const vertical=viewer.sample({...base,acceleration:[0,9.81,0]});
- assert(near(vertical[1],1),'initial measured gravity is honored, including vertical red-blue axis');
- // Actual canvas painting and live marker do not depend on a ready phase.
+ const a=viewer.sample(base);assert(near(Math.hypot(...a),1));assert(near(a[1],0));assert(a[2]<-.9,'red faces the viewer');
+ const b=viewer.sample({...base,acceleration:[0,9.81,0]});assert(near(b[1],1),'blue-up tilt remains visible');
+ const c=viewer.sample({...base,acceleration:[0,-9.81,0]});assert(near(c[1],-1),'red-up tilt remains visible');
+ assert.deepEqual(viewer.sample({...base,quaternion:[0,0,0,1]}),a,'unknown yaw cannot contradict the target');
+ assert.deepEqual(viewer.sample({...base,acceleration:[9.81,0,0]}),a,'stripe rotation about red-blue axis is irrelevant');
+ assert.deepEqual(viewer.sample({...base,acceleration:[0,3,9.3],accepted:true}),a,'accepted grip shows the target despite permitted tilt');
+ assert.equal(viewer.sample({...base,now:2501}),null,'never advertise stale motion');
  let painted=0,passed=[];const ctx={createImageData:()=>({data:new Uint8ClampedArray(16)}),putImageData:()=>painted++};
- const root={hidden:false,dataset:{}},canvas={hidden:true,width:4,height:4,getContext:()=>ctx},live={hidden:true},nodes={calibration:root,bzAlignmentBall:canvas,bzAlignmentLive:live};
+ const root={hidden:false,dataset:{alignmentState:'pose',alignmentMode:'match'}},canvas={hidden:true,width:4,height:4,getContext:()=>ctx},live={hidden:true},nodes={calibration:root,bzAlignmentBall:canvas,bzAlignmentLive:live};
  const doc={getElementById:id=>nodes[id],hidden:false},ball={sphere:()=>[],paint:(pixels,points,axis)=>passed.push(axis)};
- ux.renderAlignmentPreview(doc,base,ball);assert.equal(painted,1);assert(!canvas.hidden&&!live.hidden);
- ux.renderAlignmentPreview(doc,{...base,quaternion:[Math.SQRT1_2,Math.SQRT1_2,0,0],now:1100,lastSampleAt:1100,sampleCount:100},ball);assert.equal(painted,2);assert.notDeepEqual(passed[0],passed[1]);
- ux.renderAlignmentPreview(doc,{...base,now:3000},ball);assert(live.hidden);assert.equal(painted,2);
+ ux.renderAlignmentPreview(doc,{...base,sampleCount:0},ball);assert.equal(painted,1);assert(!canvas.hidden&&live.hidden,'target is visible before data');
+ ux.renderAlignmentPreview(doc,{...base,acceleration:[0,9.81,0],now:1100,lastSampleAt:1100},ball);assert.equal(painted,2);assert(!live.hidden);assert(near(passed[1][1],1));
+ root.dataset.alignmentState='holding';
+ ux.renderAlignmentPreview(doc,{...base,acceleration:[0,3,9.3],now:1200,lastSampleAt:1200},ball);assert.equal(painted,3);assert.deepEqual(passed[2],a,'countdown displays the same red-facing guide');
+ ux.renderAlignmentPreview(doc,{...base,now:3000},ball);assert(live.hidden);assert.equal(painted,3);
  ux.resetAlignmentPreview(doc);assert(canvas.hidden&&live.hidden);
 }
 assert.equal(ux.alignmentPercent('11% aligned'),11);
