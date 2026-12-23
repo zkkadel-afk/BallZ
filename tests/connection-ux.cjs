@@ -139,28 +139,64 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  ux.renderAlignmentCoach(doc,right);assert(nodes.tiltOnly.hidden);assert(!nodes.bzAlignmentProgress.hidden);assert.equal(nodes.bzAlignmentProgress.value,75);
  ux.renderAlignmentCoach(doc,tilt);assert(nodes.tiltOnly.hidden);assert.equal(nodes.bzAlignmentTitle.textContent,'Hold still');
 }
-// Before calibration yaw is unknown. The preview shows measured gravity tilt
-// without snapping accepted poses to an artificial heading.
+// Before native calibration, establish one honest gravity reference and use
+// the already integrated native quaternion for every later movement.
 {
- const viewer=ux.createAlignmentPreview(),near=(a,b)=>Math.abs(a-b)<1e-6;
- const base={quaternion:[1,0,0,0],acceleration:[0,0,9.81],sampleCount:50,lastSampleAt:1000,now:1000};
+ const model=require('../dist/console-controls/living-ball.js');
+ for(const size of [72,224]){
+  const points=model.sphere(size),surface=model.previewSurface(size);
+  const old=new Uint8ClampedArray(size*size*4),next=new Uint8ClampedArray(size*size*4);
+  for(const axis of [[0,1,0],[.8,.6,0],[0,.6,.8]]){
+   model.paint(old,points,axis);surface.draw(next,axis);
+   for(let i=0;i<old.length;i++)assert(Math.abs(old[i]-next[i])<=1,'same crisp sphere colors and shading');
+  }
+ }
+ const viewer=ux.createAlignmentPreview(model),near=(a,b,tol=.006)=>Math.abs(a-b)<tol;
+ const base={quaternion:[1,0,0,0],acceleration:[0,9.81,0],sampleCount:50,lastSampleAt:1000,now:1000};
  assert.equal(viewer.sample({...base,sampleCount:0}),null);
- const a=viewer.sample(base);assert(near(Math.hypot(...a),1));assert(near(a[1],0));assert(a[0]>.9,'horizontal pose shows both hemispheres');
- const b=viewer.sample({...base,acceleration:[0,9.81,0]});assert(near(b[1],1),'blue-up tilt remains visible');
- const c=viewer.sample({...base,acceleration:[0,-9.81,0]});assert(near(c[1],-1),'red-up tilt remains visible');
- assert.deepEqual(viewer.sample({...base,quaternion:[0,0,0,1]}),a,'unknown yaw cannot contradict the target');
- assert.deepEqual(viewer.sample({...base,acceleration:[9.81,0,0]}),a,'stripe rotation about red-blue axis is irrelevant');
- assert(near(viewer.sample({...base,acceleration:[0,9.3,3],accepted:true})[1],9.3/Math.hypot(9.3,3)),'accepted grip still displays measured tilt');
- assert.equal(viewer.sample({...base,now:2501}),null,'never advertise stale motion');
- let painted=0,passed=[];const ctx={createImageData:()=>({data:new Uint8ClampedArray(16)}),putImageData:()=>painted++};
- const root={hidden:false,dataset:{alignmentState:'pose',alignmentMode:'match'}},canvas={hidden:true,width:4,height:4,getContext:()=>ctx},live={hidden:false,textContent:'Ball connected'},nodes={calibration:root,bzAlignmentBall:canvas,bzAlignmentLive:live};
- const doc={getElementById:id=>nodes[id],hidden:false},ball={sphere:()=>[],paint:(pixels,points,axis)=>passed.push(axis)};
- ux.renderAlignmentPreview(doc,{...base,sampleCount:0},ball);assert.equal(painted,1);assert(!canvas.hidden&&!live.hidden,'target and connection status stay visible before data');
- ux.renderAlignmentPreview(doc,{...base,acceleration:[0,0,9.81],now:1100,lastSampleAt:1100},ball);assert.equal(painted,2);assert(!live.hidden);assert(near(passed[1][1],0));
- root.dataset.alignmentState='holding';
- ux.renderAlignmentPreview(doc,{...base,acceleration:[0,9.3,3],now:1200,lastSampleAt:1200},ball);assert.equal(painted,3);assert(near(passed[2][1],9.3/Math.hypot(9.3,3)),'countdown retains live tilt');
- ux.renderAlignmentPreview(doc,{...base,now:3000},ball);assert(!live.hidden,'missing or invalid motion must never hide the connected badge');assert.equal(painted,3);
- ux.resetAlignmentPreview(doc);assert(canvas.hidden&&!live.hidden);
+ assert.equal(viewer.sample({...base,acceleration:[0,3,0]}),null,'wait for plausible initial gravity');
+ const a=viewer.sample(base);assert(near(a[1],1));assert(near(Math.hypot(...a),1));
+ // Simulate an entire physical revolution, including the formerly mirrored
+ // second half. Use native wxyz and sign changes like the actual stream.
+ const rad=d=>d*Math.PI/180, rz=d=>[Math.cos(rad(d)/2),0,0,Math.sin(rad(d)/2)];
+ let last=a,travel=0,t=1000;
+ for(let d=6;d<=360;d+=6){
+  t+=17;let q=rz(d);if(d>180)q=q.map(v=>-v);
+  const now=viewer.sample({...base,quaternion:q,acceleration:[0,0,30],now:t,lastSampleAt:t,sampleCount:50+d});
+  const turn=Math.atan2(last[0]*now[1]-last[1]*now[0],last[0]*now[0]+last[1]*now[1]);
+  assert(turn>0,'full turn must never reverse at 180°');travel+=turn;last=now;
+ }
+ assert(travel>6.1&&travel<6.3,'one full unmirrored spin');
+ for(let j=0;j<20;j++){t+=17;last=viewer.sample({...base,quaternion:[-1,0,0,0],now:t,lastSampleAt:t,sampleCount:411+j});}
+ assert(near(last[1],1),'settles back to original pose');
+ // Accelerometer jitter after seed is no longer painted, and tiny native
+ // quaternion noise cannot shake a stationary sphere.
+ const still=last;
+ for(let j=0;j<20;j++){t+=17;last=viewer.sample({...base,quaternion:rz(.03*(j%2?1:-1)),acceleration:[.15*j,9.81,-.2*j],now:t,lastSampleAt:t,sampleCount:440+j});}
+ assert.deepEqual(last,still);
+ assert.equal(viewer.sample({...base,now:t+2000,lastSampleAt:t}),null,'stale motion is never advertised');
+ viewer.reset();
+ const side=viewer.sample({...base,acceleration:[0,0,9.81]});assert(near(side[1],0)&&side[0]>.99,'side-on initial camera');
+ viewer.reset();assert(near(viewer.sample({...base,acceleration:[0,-9.81,0]})[1],-1),'upside-down initial pose');
+ // A valid nonidentity native pose is correctly seeded from gravity.
+ viewer.reset();assert(near(viewer.sample({...base,quaternion:rz(110)})[1],1));
+
+ let painted=0,passed=[],sounds=0,sizes=[];
+ const ctx={createImageData:()=>({data:new Uint8ClampedArray(16)}),putImageData:()=>painted++};
+ const root={hidden:false,dataset:{alignmentState:'pose',alignmentMode:'match'}},canvas={hidden:true,width:224,height:224,parentElement:{clientWidth:400},getContext:()=>ctx},live={hidden:false,textContent:'Ball connected'},nodes={calibration:root,bzAlignmentBall:canvas,bzAlignmentLive:live};
+ const doc={getElementById:id=>nodes[id],hidden:false,defaultView:{devicePixelRatio:2,BallZConsoleTone:kind=>{assert.equal(kind,'wake');sounds++;}}};
+ const ball={...model,previewSurface:size=>{sizes.push(size);return {draw:(pixels,axis)=>passed.push(axis)};}};
+ ux.renderAlignmentPreview(doc,{...base,sampleCount:0},ball);
+ assert.equal(painted,1);assert(!canvas.hidden&&!live.hidden);assert.equal(sounds,0,'no fake reveal before fresh motion');
+ assert.equal(canvas.width,800);assert.equal(canvas.height,800);assert.deepEqual(sizes,[800]);
+ ux.renderAlignmentPreview(doc,base,ball);assert.equal(sounds,1);assert.equal(root.dataset.alignmentLive,'true');
+ ux.renderAlignmentPreview(doc,{...base,now:1017,lastSampleAt:1017},ball);assert.equal(painted,1,'steady ball avoids repaints');assert.equal(sounds,1);
+ ux.renderAlignmentPreview(doc,{...base,quaternion:rz(90),now:1034,lastSampleAt:1034},ball);assert.equal(painted,2);assert(passed[1][0]<-.5,'orientation affects display');
+ ux.renderAlignmentPreview(doc,{...base,now:3000},ball);assert(!live.hidden);assert.equal(painted,2,'stale stream holds last pose');
+ canvas.parentElement.clientWidth=350;
+ ux.renderAlignmentPreview(doc,{...base,now:3001},ball);assert.equal(canvas.width,700);assert.equal(painted,3,'resize redraws frozen pose at native density');
+ ux.resetAlignmentPreview(doc);assert(canvas.hidden&&!live.hidden);assert.equal(root.dataset.alignmentLive,undefined);
+ ux.renderAlignmentPreview(doc,base,ball);assert.equal(sounds,2,'new visible alignment earns a fresh reveal');
 }
 assert.equal(ux.alignmentPercent('11% aligned'),11);
 // The ring reaches the furthest corner on desktop and portrait screens.

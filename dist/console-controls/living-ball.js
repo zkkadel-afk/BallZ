@@ -15,6 +15,54 @@
  // Native Ball Twin uses local -Y red, +Y blue, with a centered green groove.
  function axis(q){const [w,x,y,z]=q;return [2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x)];}
  function blend(a,b,t){if(!a)return b;const sign=a.reduce((s,v,i)=>s+v*b[i],0)<0?-1:1;return normalized(a.map((v,i)=>v*(1-t)+b[i]*sign*t))||b;}
+ // A read-only startup camera: native q is already integrated from gyro before
+ // calibration. Gravity establishes up ONLY once; heading is an arbitrary
+ // view reference. Thereafter keep the full native relative rotation, never
+ // fold the horizontal component or derive yaw from acceleration.
+ function multiply(a,b){
+  const [w,x,y,z]=a,[v,i,j,k]=b;
+  return [w*v-x*i-y*j-z*k,w*i+x*v+y*k-z*j,w*j-x*k+y*v+z*i,w*k+x*j-y*i+z*v];
+ }
+ function rotateVector(q,v){
+  const [w,x,y,z]=q,[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);
+  return [a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx];
+ }
+ function startupReference(q,acceleration){
+  if(!Array.isArray(acceleration)||acceleration.length!==3||!acceleration.every(Number.isFinite))return null;
+  const m=Math.hypot(...acceleration);if(m<8.4||m>11.2)return null;
+  const [x,y,z]=rotateVector(q,acceleration.map(v=>v/m));
+  // Normalize the constructed rotation, including the upside-down case.
+  const len=Math.hypot(1+y,z,x);
+  const up=len>1e-6?[ (1+y)/len,-z/len,0,x/len ]:[0,1,0,0];
+  const pole=axis(multiply(up,q)),h=Math.hypot(pole[0],pole[2]);
+  if(h<.15)return up;
+  // Pick a neutral side-on initial view; the physical player heading is
+  // unknowable, but that does not prevent continuous relative tracking.
+  const yaw=Math.atan2(pole[2],pole[0])/2;
+  return multiply([Math.cos(yaw),0,Math.sin(yaw),0],up);
+ }
+ function createPreviewPose(){
+  let reference=null,pose=null,previousTime=null,count=0;
+  function reset(){reference=pose=null;previousTime=null;count=0;}
+  function sample({quaternion,acceleration,sampleCount=0,lastSampleAt,now=0}={}){
+   if(!sampleCount||!Number.isFinite(lastSampleAt)||now-lastSampleAt>1000)return null;
+   const q=normalized(quaternion);if(!q)return null;
+   if(sampleCount<count)reset();count=sampleCount;
+   if(!reference){reference=startupReference(q,acceleration);if(!reference)return null;}
+   const next=normalized(multiply(reference,q));if(!next)return null;
+   const dt=previousTime===null?16:clamp(now-previousTime,0,50);previousTime=now;
+   // Native quaternion smoothing, with sign continuity (+q and -q are
+   // equivalent) and a tiny visual-only stationary threshold. No input changes.
+   if(!pose)pose=next;
+   else{
+    const sign=pose.reduce((s,v,i)=>s+v*next[i],0)<0?-1:1;
+    if(Math.hypot(...pose.map((v,i)=>v-sign*next[i]))>.0015)
+     pose=blend(pose,next,1-Math.exp(-dt/18));
+   }
+   return axis(pose);
+  }
+  return {sample,reset};
+ }
  function hemisphere(d){
   const color=d<0?RED:BLUE,t=clamp((Math.abs(d)-.045)/.035,0,1);
   return GREEN.map((v,i)=>v+(color[i]-v)*t);
@@ -35,6 +83,40 @@
  function paint(data,points,a){
   for(const p of points){const d=p.nx*a[0]+p.ny*a[1]+p.nz*a[2],c=d<0?RED:BLUE,t=clamp((Math.abs(d)-.045)/.035,0,1);
    for(let k=0;k<3;k++)data[p.i+k]=(GREEN[k]+(c[k]-GREEN[k])*t)*p.light+p.sheen;data[p.i+3]=p.alpha;}
+ }
+ // Same sphere, palette, and lighting as paint(), with packed scanlines for
+ // the large Retina/TV preview. No object per pixel or per-frame allocation.
+ function previewSurface(size){
+  const radius=size/2-1,values=new Float32Array(size*size*5),alpha=new Uint8ClampedArray(size*size);
+  const starts=new Int32Array(size),ends=new Int32Array(size);
+  for(let y=0;y<size;y++){
+   const ny=-(y+.5-size/2)/radius,half=Math.sqrt(Math.max(0,1-ny*ny))*radius;
+   if(Math.abs(ny)>=1)continue;
+   const start=Math.max(0,Math.ceil(size/2-.5-half)),end=Math.min(size,Math.floor(size/2-.5+half)+1);
+   starts[y]=start;ends[y]=end;
+   for(let x=start;x<end;x++){
+    const nx=(x+.5-size/2)/radius,d=nx*nx+ny*ny,nz=Math.sqrt(Math.max(0,1-d));
+    const k=y*size+x,i=k*5;
+    values[i]=nx;values[i+1]=ny;values[i+2]=nz;
+    values[i+3]=.53+.47*Math.max(0,-.42*nx+.72*ny+.54*nz);
+    values[i+4]=24*Math.pow(Math.max(0,-.23*nx+.39*ny+.89*nz),30);
+    alpha[k]=clamp((1-Math.sqrt(d))*radius,0,1)*255;
+   }
+  }
+  function draw(data,a){
+   const [ax,ay,az]=a;
+   for(let y=0;y<size;y++){
+    for(let k=y*size+starts[y],end=y*size+ends[y];k<end;k++){
+     const i=k*5,j=k*4,d=values[i]*ax+values[i+1]*ay+values[i+2]*az;
+     const color=d<0?RED:BLUE,t=clamp((Math.abs(d)-.045)/.035,0,1),l=values[i+3],s=values[i+4];
+     data[j]=(GREEN[0]+(color[0]-GREEN[0])*t)*l+s;
+     data[j+1]=(GREEN[1]+(color[1]-GREEN[1])*t)*l+s;
+     data[j+2]=(GREEN[2]+(color[2]-GREEN[2])*t)*l+s;
+     data[j+3]=alpha[k];
+    }
+   }
+  }
+  return {draw};
  }
  function mount(win){
   const doc=win.document,body=doc.body,consoleEl=doc.getElementById('bzConsole');
@@ -132,7 +214,7 @@
    const radius=r*SIZE/(SIZE-2);
    ctx.drawImage(cache.canvas,x-radius,y-radius,2*radius,2*radius);return true;
   }
-  return {sample,pulse,arrive,capture,liveAxis,draw:drawBall,normalized,axis,hemisphere,sphere,paint};
+  return {sample,pulse,arrive,capture,liveAxis,draw:drawBall,normalized,axis,hemisphere,sphere,paint,createPreviewPose,previewSurface};
  }
- return {normalized,axis,blend,hemisphere,sphere,paint,mount};
+ return {normalized,axis,blend,hemisphere,sphere,paint,createPreviewPose,previewSurface,mount};
 });

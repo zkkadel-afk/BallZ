@@ -95,39 +95,46 @@
   const confirming=!tiltOnly&&targetSamples>=2800&&n>=targetSamples-400;
   return view(confirming?'confirming':'holding',confirming?'Perfect!':'Hold still!',progress,Math.max(1,Math.ceil((targetSamples-n)/800)),accepted);
  }
- // Show actual gravity-relative tilt with a neutral side-on camera.
- // Heading is unobservable; never snap a tilted ball to a pretend pose.
+ // Preview shares the live quaternion renderer, but owns a temporary camera
+ // reference until native calibration succeeds. Never write sensor state.
  const BLUE_UP_AXIS=Object.freeze([0,1,0]);
- function createAlignmentPreview(){
-  function sample({acceleration,sampleCount=0,lastSampleAt,now=0}={}){
-   if(!sampleCount||!Number.isFinite(lastSampleAt)||now-lastSampleAt>1000||
-      !Array.isArray(acceleration)||acceleration.length!==3||!acceleration.every(Number.isFinite))return null;
-   const magnitude=Math.hypot(...acceleration);if(magnitude<8.4||magnitude>11.2)return null;
-   const tilt=Math.max(-1,Math.min(1,acceleration[1]/magnitude)),horizontal=Math.sqrt(Math.max(0,1-tilt*tilt));
-   return [horizontal,tilt,0];
-  }
-  return {sample,reset(){}};
- }
+ function createAlignmentPreview(ball){return ball.createPreviewPose();}
  const alignmentPreviews=new WeakMap();
  function resetAlignmentPreview(doc){
   alignmentPreviews.delete(doc);
-  const canvas=doc.getElementById('bzAlignmentBall');
+  const canvas=doc.getElementById('bzAlignmentBall'),root=doc.getElementById('calibration');
   if(canvas)canvas.hidden=true;
+  if(root)delete root.dataset.alignmentLive;
  }
  function renderAlignmentPreview(doc,input,ball){
   const root=doc.getElementById('calibration'),canvas=doc.getElementById('bzAlignmentBall');
-  if(!root||root.hidden||doc.hidden||!canvas||!ball?.sphere||!ball?.paint)return;
+  if(!root||root.hidden||doc.hidden||!canvas||!ball?.previewSurface||!ball?.createPreviewPose)return;
   let state=alignmentPreviews.get(doc);
   if(!state){
    const ctx=canvas.getContext('2d');if(!ctx)return;
-   state={preview:createAlignmentPreview(),ctx,points:ball.sphere(canvas.width),pixels:ctx.createImageData(canvas.width,canvas.height),axis:null,paintAt:-Infinity};
+   state={preview:createAlignmentPreview(ball),ctx,surface:null,pixels:null,axis:null,size:0,live:false};
    alignmentPreviews.set(doc,state);
   }
+  // Size to actual device pixels (not a fixed upscaled thumbnail). The
+  // parent is measurable even on the first frame before the canvas is shown.
+  const win=doc.defaultView,cssSize=canvas.parentElement?.clientWidth||canvas.clientWidth||canvas.width;
+  const size=Math.min(1024,Math.max(2,Math.round(cssSize*(win?.devicePixelRatio||1))));
+  const resized=state.size!==size;
+  if(resized){
+   canvas.width=canvas.height=size;state.size=size;
+   state.surface=ball.previewSurface(size);state.pixels=state.ctx.createImageData(size,size);
+  }
   const measured=state.preview.sample(input),axis=measured||state.axis||BLUE_UP_AXIS;
-  if(input.now-state.paintAt>=32&&(!state.axis||axis.some((v,i)=>Math.abs(v-state.axis[i])>.0015))){
-   ball.paint(state.pixels.data,state.points,axis);state.ctx.putImageData(state.pixels,0,0);state.axis=axis;state.paintAt=input.now;
+  if(resized||!state.axis||Math.hypot(...axis.map((v,i)=>v-state.axis[i]))>.003){
+   state.surface.draw(state.pixels.data,axis);state.ctx.putImageData(state.pixels,0,0);state.axis=axis;
   }
   canvas.hidden=false;
+  if(measured&&!state.live){
+   state.live=true;root.dataset.alignmentLive='true';
+   // Existing quiet, mute-aware menu sound. Once per visible alignment,
+   // not per sample, and never on the static placeholder.
+   try{win?.BallZConsoleTone?.('wake');}catch{}
+  }
  }
  function renderAlignmentCoach(doc,view){
   const get=id=>doc.getElementById(id),root=get('calibration'),title=get('bzAlignmentTitle'),status=get('calProgress'),bar=get('bzAlignmentProgress'),tilt=get('tiltOnly');
