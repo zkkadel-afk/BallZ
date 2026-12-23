@@ -49,13 +49,39 @@
   // A visual-only gyro noise floor. Slow tilt remains observable through
   // gravity; very slow yaw and sensor bias cannot be distinguished at startup.
   const TURN_SPEED=.16,GRAVITY_STILL=.02,GRAVITY_MS=120,TILT_DEADBAND=.025;
-  let pose=null,previous=null,previousTime=null,count=0,gravityAnchor=null,gravitySince=0;
-  function reset(){pose=previous=null;previousTime=null;count=0;gravityAnchor=null;gravitySince=0;}
-  function sample({quaternion,acceleration,gyro,sampleCount=0,lastSampleAt,now=0}={}){
+  // Use the same averaged, accepted reference as the calibration countdown.
+  // A raw gyro may drift until calibration has measured its bias, and even
+  // a perfectly held ball can report a few degrees of accelerometer offset.
+  const HOLD_SAMPLES=120,HOLD_GRAVITY=.055,HOLD_RATE=.85,BLUE_UP_MIN=Math.sqrt(3)/2;
+  let pose=null,previous=null,previousTime=null,count=0,gravityAnchor=null,gravitySince=0,held=null,blockedAt=0;
+  function reset(){pose=previous=null;previousTime=null;count=0;gravityAnchor=null;gravitySince=0;held=null;blockedAt=0;}
+  function sample({quaternion,acceleration,gyro,stationary,tiltOnly=false,sampleCount=0,lastSampleAt,now=0}={}){
    if(!sampleCount||!Number.isFinite(lastSampleAt)||now-lastSampleAt>1000)return null;
    const q=normalized(quaternion);if(!q)return null;
    if(sampleCount<count)reset();count=sampleCount;
    const gravity=gravityDirection(acceleration);
+   const n=stationary?.n||0;
+   const rate=Array.isArray(gyro)&&gyro.length===3&&gyro.every(Number.isFinite)?Math.hypot(...gyro):Infinity;
+   const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+   if(n<blockedAt)blockedAt=0;
+   if(held&&(!gravity||rate>HOLD_RATE||distance(gravity,held.gravity)>HOLD_GRAVITY)){
+    held=null;blockedAt=n;
+   }
+   // Require actual native stillness, not merely a quaternion near vertical.
+   // Latch the measured reference once; never chase individual noisy samples.
+   if(!held&&!tiltOnly&&!blockedAt&&n>=HOLD_SAMPLES&&rate<=HOLD_RATE&&gravity){
+    const average=gravityDirection(stationary.a.map(v=>v/n));
+    if(average&&average[1]>=BLUE_UP_MIN&&distance(gravity,average)<=HOLD_GRAVITY){
+     held={gravity:average};
+     if(!pose)pose=normalized(multiply(startupReference(q,average),q));
+     pose=normalized(multiply(gravityCorrection(pose,[0,1,0]),pose))||pose;
+    }
+   }
+   if(held){
+    previous=q;previousTime=now;
+    gravityAnchor=held.gravity;gravitySince=now;
+    return [0,1,0];
+   }
    if(!gravity){gravityAnchor=null;}
    else if(!gravityAnchor||Math.hypot(...gravity.map((v,i)=>v-gravityAnchor[i]))>GRAVITY_STILL){
     gravityAnchor=gravity;gravitySince=now;

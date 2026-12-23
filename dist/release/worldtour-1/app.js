@@ -102,7 +102,7 @@ let lastDraw=0,arcadeLastMotion=0;
 function redraw(now=0){requestAnimationFrame(redraw);
  // Only the first impression uses display-rate rendering. Existing coach
  // timing and game frame cadence remain exactly as before.
- if(phase==='calibrating')window.BallZConnectionUX?.renderAlignmentPreview?.(document,{quaternion:q,acceleration:accel,gyro,sampleCount:liveSampleCount,lastSampleAt:liveSampleAt,now},window.BallZLivingBall);
+ if(phase==='calibrating')window.BallZConnectionUX?.renderAlignmentPreview?.(document,{quaternion:q,acceleration:accel,gyro,stationary,tiltOnly:tiltMode,sampleCount:liveSampleCount,lastSampleAt:liveSampleAt,now},window.BallZLivingBall);
  if(now-lastDraw<32)return;lastDraw=now;
  if(round?.type==='spin'&&!arcadeMenuPause&&arcadeLastMotion&&now-arcadeLastMotion>1500){arcadeNeedsMotion=true;arcadeRoundMenu(true);}
  if(round&&!arcadeMenuPause){let secs=Math.max(0,(round.end-now)/1000);$(round.type+'Time').textContent=secs.toFixed(1);if(round.type==='spin'){$('spinScore').textContent=round.score.toFixed(1);$('vaultCircle').style.setProperty('--progress',Math.min(100,round.score/8*100)+'%');}if(secs<=0)finish();}

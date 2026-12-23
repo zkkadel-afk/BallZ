@@ -207,6 +207,25 @@ assert.equal(ux.momentFor(state({supported:false})),null);
   moved=preview.sample({...sideBase,quaternion:rotation(1.2+angle,[1,0,0]),acceleration:[0,9.81*Math.sin(angle),9.81*Math.cos(angle)],gyro:[Math.PI/2,0,0],now,lastSampleAt:now,sampleCount:8000+i*13});
  }
  assert(moved[1]>.99,'the real 90-degree turn shows blue up without inherited drift');
+ // The actual calibration countdown averages gravity and learns gyro
+ // bias. A held blue-up ball must remain exactly level, even with both
+ // a fixed mounting offset and native gyro drift above the visual floor.
+ const holding=ux.createAlignmentPreview(model),offset=rad(10);
+ const measured=[9.81*Math.sin(offset),9.81*Math.cos(offset),0];
+ for(let i=0;i<240;i++){
+  const now=1000+i*1000/60,n=120+i*13;
+  const actual=holding.sample({...base,quaternion:rotation(i*.4/60,[0,0,1]),gyro:[0,0,.4],
+   acceleration:[measured[0]+(i%2?.04:-.04),measured[1],.03],stationary:{n,a:measured.map(v=>v*n)},
+   now,lastSampleAt:now,sampleCount:50+i*13});
+  assert.deepEqual(actual,[0,1,0],'accepted stationary blue-up reference never wobbles');
+ }
+ // A real turn releases the lock, including one slow enough to be below
+ // the native stillness rate threshold but large enough to move gravity.
+ const turn=rad(9),now=5000,n=3400;
+ const released=holding.sample({...base,quaternion:rotation(239*.4/60+turn,[0,0,1]),gyro:[0,0,.4],
+  acceleration:[9.81*Math.sin(offset+turn),9.81*Math.cos(offset+turn),0],stationary:{n,a:measured.map(v=>v*n)},
+  now,lastSampleAt:now,sampleCount:3200});
+ assert(Math.hypot(released[0],released[2])>.1,'actual tilt releases the stable display');
  // Slow physical tilt is still observed through gravity despite being below
  // the visual gyro noise floor.
  const slowly=ux.createAlignmentPreview(model);
