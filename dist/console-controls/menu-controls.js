@@ -153,7 +153,7 @@
   const connection=window.BallZConnectionUX?.snapshot();
   return env.remote?'Turn off BallZ Remote first.':!env.ready?(connection?.supported===false?(window.BallZDevDemo===false?'Open BallZ in desktop Chrome to connect your ball':'Try a demo with your mouse or keyboard'):connection?.phase==='calibrating'?'Hold your ball still to align':connection?.phase==='connecting'||connection?.phase==='reconnecting'||connection?.restoring?'Getting your ball ready…':(window.BallZDevDemo===false?'Connect your ball to play':'Connect your ball, or try a demo')):(session.autoHold==='recover'?'Hold the ball still to resume controls':'Ball controls paused · Mouse and keyboard ready');
  }
- function closePractice(){session.nav.setPracticeGesture?.(null);practiceRun++;practiceAdvancing=false;introActiveId=null;clearTimeout(practiceAdvanceTimer);practiceAdvanceTimer=0;stopPracticeVoice();if(practice.open)practice.close();}
+ function closePractice(finishToss=false){session.nav.setPracticeGesture?.(null);practiceRun++;practiceAdvancing=false;introActiveId=null;clearTimeout(practiceAdvanceTimer);practiceAdvanceTimer=0;stopPracticeVoice(finishToss);if(practice.open)practice.close();}
  function refreshMode(force=false){
   const owner=remoteNavLive()?'remote':session.mode;
   const ready=environment().ready;
@@ -186,7 +186,13 @@
  toggle.addEventListener('click',()=>{if(remoteNavLive()){cue('back');remoteStop('Remote turned off.');refreshMode(true);}else if(ball()){cue('back');mouse('manual');}else enable();});
  let practiceAdvanceTimer=0,practiceVoiceEnabled=true;const practiceSpoken=new Set();
  function welcomeContext(){return onMenu()&&!document.hidden&&!document.querySelector('dialog[open]');}
- function stopPracticeVoice(){window.BallZVoice?.stop('practice');}
+ function stopPracticeVoice(finishToss=false){
+  const voice=window.BallZVoice;
+  // Completing the last move may close the lesson immediately. Let only the
+  // already-playing Toss cue finish naturally; discard any queued instruction.
+  if(finishToss===true&&voice?.channel==='practice'&&voice.activeCue==='toss'){voice.discard?.('practice');return;}
+  voice?.stop('practice');
+ }
  function speakPractice(words){
   const shownStep=step,run=practiceRun;
   window.BallZVoice?.discard?.('practice');
@@ -197,7 +203,7 @@
  function tryWelcome(){
   if(!welcomePending||!environment().ready||!welcomeContext()||window.BallZMasterSound?.muted)return;
   const voice=window.BallZVoice;
-  // The lesson voice is stopped on close. If any other useful clip is still
+  // If the final Toss cue or any other useful clip is still
   // playing, retry when it ends rather than silently losing the welcome.
   if(!voice||voice.speaking)return;
   const valid=()=>environment().ready&&welcomeContext();
@@ -206,7 +212,7 @@
  function finishPractice(){
   const id=introActiveId,rect=practice.querySelector('.bz-practice-ball')?.getBoundingClientRect?.();
   const origin=rect?{left:rect.left,top:rect.top,width:rect.width,height:rect.height}:null;
-  closePractice();session.resetPipeline(now());lastState='settling';setHint(defaultHint());if(onHome())shelf.querySelector('.bz-active')?.focus({preventScroll:true});
+  closePractice(true);session.resetPipeline(now());lastState='settling';setHint(defaultHint());if(onHome())shelf.querySelector('.bz-active')?.focus({preventScroll:true});
   if(id&&environment().ready&&connectedId()===id&&intro?.finish(id,origin)){
    welcomePending=true;
    document.dispatchEvent(new CustomEvent('ballz:intro-complete'));
@@ -214,8 +220,8 @@
   }
  }
  const practiceMoves=[
-  ['left','Tap blue','Left','Tap blue.'],
-  ['right','Tap red','Right','Tap red.'],
+  ['left','Tap blue','Left','Tap blue for left.'],
+  ['right','Tap red','Right','Tap red for right.'],
   ['select','Tap green','Choose','Tap green to choose.'],
   ['menu','Shake','Menu','Shake.'],
   ['back','Toss','Open BallZ','Toss.']
