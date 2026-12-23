@@ -1,0 +1,85 @@
+/* Visual review — original game art, input ownership, time and scoring stay intact.
+   Only visible presentation is overridden; compact layouts remain available. */
+#bzGuideVisual:has(.bz-lesson-motion[data-bz-coaching]) > :is(.bz-guide-ball,.bz-guide-symbol),
+#bzPuttSpacePrompt .bz-space-visual[data-bz-coaching] > :is(.bz-guide-ball,span),
+#bzPuttSpacePrompt .bz-space-visual[data-bz-coaching]::after{display:none}
+#bzGuideVisual .bz-lesson-motion{width:100%;max-height:100%;display:grid;place-items:center}
+#bzGuidedSetup #bzGuideVisual:has(.bz-lesson-motion[data-bz-coaching]),
+#bzPuttSpacePrompt .bz-space-visual[data-bz-coaching]{width:min(430px,86vw);height:clamp(145px,29dvh,285px);border:1px solid #88b9d750;border-radius:22px;background:radial-gradient(ellipse at 50% 40%,#365577,#152b40 68%,#102032);box-shadow:0 12px 34px #09162533}
+#bzGuideVisual .bz-live-motion,#bzPuttSpacePrompt .bz-space-visual .bz-live-motion{width:100%;height:100%;max-height:clamp(145px,29dvh,285px);object-fit:contain}
+
+/* A destructive decision must be legible over any course photograph. */
+#bzPuttSpacePrompt[data-step=replace] .bz-guide-main{width:min(740px,94vw);max-height:100%;padding:clamp(20px,4vw,46px);border-radius:24px;background:linear-gradient(145deg,#1c3035,#0e1f27);border:1px solid #b2d1c940;box-shadow:0 18px 75px #0006}
+#bzPuttSpacePrompt[data-step=replace] #bzPuttSpaceTitle{color:#f4faf8;text-shadow:none}
+#bzPuttSpacePrompt[data-step=replace] #bzSpaceCopy{color:#d5e3e3;text-shadow:none}
+#bzPuttSpacePrompt[data-step=replace] .bz-guide-choice{min-height:64px}
+
+/* Basketball entry retains the same choices and focus ring, with genuine
+   game artwork taking precedence over a tiny thumbnail on TVs. */
+@media(min-width:960px) and (min-height:600px){
+ #court-games[data-state=hub][data-fc-input] .cg-main-panel{max-width:min(1160px,94vw);margin-inline:auto;align-self:center;padding:12px 8px}
+ #court-games[data-state=hub][data-fc-input] .cg-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ #court-games[data-state=hub][data-fc-input] .cg-card:has(.cg-card-art){position:relative;display:flex;isolation:isolate;align-items:flex-start;justify-content:flex-end;min-height:clamp(210px,34dvh,340px);padding:20px;gap:4px;overflow:hidden;border-radius:18px;background:#102132}
+ #court-games[data-state=hub][data-fc-input] .cg-card .cg-card-art{position:absolute;inset:0;z-index:-2;width:100%;height:100%;aspect-ratio:auto;border-radius:0;object-fit:cover}
+ #court-games[data-state=hub][data-fc-input] .cg-card:has(.cg-card-art)::before{display:block;content:"";position:absolute;inset:0;z-index:-1;transform:none;border:0;border-radius:0;box-shadow:none;background:linear-gradient(0deg,#07111ef9,#07111e9c 30%,transparent 74%)}
+ #court-games[data-state=hub][data-fc-input] .cg-card strong{font-size:clamp(24px,3vw,42px);text-shadow:0 2px 7px #000}
+ #court-games[data-state=hub][data-fc-input] .cg-card small{font-size:clamp(15px,1.55vw,22px);color:#e5f0fa}
+ #court-games[data-state=hub][data-fc-input] .cg-card.cg-selected{border-color:#d5ff92}
+}
+
+/* Arcade Basketball: a premium shootout machine, not a Full Court redesign. */
+#court-games[data-mode=arcade][data-state=setup] .cg-shell{background:linear-gradient(90deg,#08131fee 0%,#08131fc2 36%,#08131f26 100%),url(../console-shell/art/basketball.webp) center/cover}
+#court-games[data-mode=arcade][data-state=setup] .cg-main-panel{background:linear-gradient(150deg,#152b40f5,#090f1beb);border-color:#e5b37769;box-shadow:0 22px 65px #0007;border-radius:20px}
+#court-games[data-mode=arcade][data-state=setup] .cg-main-panel h1{color:#fff1da}
+#court-games[data-mode=arcade]:is([data-state=play],[data-state=pause],[data-state=finish]) .cg-shell{background:radial-gradient(ellipse at 50% 0%,#293c50,#090f1a 76%)}
+#court-games[data-mode=arcade][data-state=play] .cg-score{background:linear-gradient(180deg,#273645,#101820);border:1px solid #b5c0cd54;border-bottom:3px solid #d7a768;box-shadow:0 5px 15px #0005}
+#court-games[data-mode=arcade][data-state=play] .cg-score b{font-variant-numeric:tabular-nums;color:#ffe4ae}
+#court-games[data-mode=arcade][data-state=play] #cgRound{color:#ffe4ae;text-shadow:0 0 22px #f3a64e4a}
+#court-games[data-mode=arcade][data-arcade-urgent=true][data-state=play] #cgRound{color:#ffad8b}
+#court-games[data-mode=arcade][data-state=play] .cg-play{background:#090f1a;border:1px solid #778a9c66;box-shadow:0 8px 36px #0007}
+#court-games[data-mode=arcade][data-state=play] .cg-coach{background:linear-gradient(160deg,#25394a,#111c2c 62%,#0b1320);border-right:1px solid #738b9c66}
+#court-games[data-mode=arcade][data-state=play] .cg-prompt p{color:#dce9f3}
+#court-games[data-mode=arcade] .cg-overlay>div{background:linear-gradient(150deg,#243848,#0e1b2b);border:1px solid #e9bb7a70;border-top:3px solid #e7b971}
+@media(min-width:950px) and (min-height:540px){
+ #court-games[data-mode=arcade][data-state=play] .cg-play{grid-template-columns:minmax(240px,24%) minmax(0,1fr)}
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching]{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:14px}
+ #court-games[data-mode=arcade][data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching] .bz-live-motion{order:-1;max-height:clamp(125px,25dvh,220px)}
+ #court-games[data-mode=arcade][data-state=play] .cg-prompt h2{font-size:clamp(30px,3vw,52px)}
+ #court-games[data-mode=arcade][data-state=play] .cg-prompt p{font-size:clamp(16px,1.5vw,23px)}
+}
+
+/* Price This! — bright product display against a restrained game-show set.
+   Product photography, source text, timer and controls are never hidden. */
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody{
+ background:radial-gradient(ellipse at 45% 10%,#34496a70,transparent 70%);
+}
+body.price-route:has(#priceLobby[hidden]) #price .price-scoreboard{
+ border-color:#d6ad7655;background:linear-gradient(110deg,#213052,#19233b);box-shadow:0 5px 20px #0003
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody :is(#priceProducts,#priceBonusProducts) .price-product{
+ background:linear-gradient(160deg,#263956,#14243a);border:1px solid #eac57b60;border-radius:18px;box-shadow:0 8px 20px #080e1c40
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody .price-product-info h3{color:#fff7e9}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody :is(#priceDialPanel,#pricePrediction,#priceDuelPanel,#priceResult){
+ background:linear-gradient(145deg,#263654,#101d33);border-color:#819cc270;border-radius:18px
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceGuess{
+ color:#fff2ca;text-shadow:0 0 23px #e1bb6440;letter-spacing:-.04em;font-variant-numeric:tabular-nums
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceTimerSeconds{font-variant-numeric:tabular-nums}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-state=reveal] #priceResult{
+ background:radial-gradient(ellipse at 50% 5%,#395968,#14243a 76%);border:1px solid #dec89291;border-top:3px solid #edc77b
+}
+body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-state=reveal] #priceAnswer{
+ color:#fff0be;text-shadow:0 2px 20px #e8bc6940;font-variant-numeric:tabular-nums
+}
+@media(min-width:851px) and (min-height:700px){
+ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody:not([data-round-type=duel]) .price-stage-layout{grid-template-columns:minmax(0,2.35fr) minmax(270px,1fr)}
+ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceProducts.single .price-product{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,1fr) auto;gap:8px;padding:10px}
+ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceProducts.single .price-object{min-height:0;height:100%}
+ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceProducts.single .price-product-info{gap:4px;padding:5px 9px 6px;justify-content:center}
+ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceProducts.single .price-product-info h3{font-size:clamp(1.25rem,min(2.15vw,3.7dvh),2.4rem);line-height:1.12}
+ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceProducts.single .price-product-info p{font-size:clamp(.9rem,min(1.25vw,2.1dvh),1.2rem);line-height:1.2}
+ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody #priceGuess{font-size:clamp(2.4rem,min(5vw,8dvh),6rem)}
+ body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody:not([data-round-type=duel]) #priceAnswer{font-size:clamp(2.4rem,min(5vw,8dvh),6rem)}
+}

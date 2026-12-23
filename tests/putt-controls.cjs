@@ -165,7 +165,7 @@ place(350);run('golfInputReady();golfRender()');assert.equal(run('golfState'),'a
 const oldAim=run('golfAim');step(800,'golfMotion.rawTwist=.3');assert(Math.abs(run('golfAim')-oldAim)<=.95*.09+1e-8);
 step(16,'golfMotion.rawTwist=0');const locked=run('golfAim');run('golfBlueAction()');assert.equal(run('golfState'),'toss');
 const upright=[1,0,0,0];tiltFeed(.19,[0,0,0],upright);run('golfFrame(performance.now())');
-assert.equal($('golfCoachTitle').textContent,'Toss gently');assert.equal(liveGesture,'toss');
+assert.equal($('golfCoachTitle').textContent,'Toss gently');assert.equal(liveGesture,'toss-plain');
 // A miss returns to ready without unlocking aim or counting a stroke.
 tiltFeed(.08,[0,0,0],upright,[0,11.81,0]);tiltFeed(.05,[0,0,0],upright,[0,0,0]);
 run('golfFrame(performance.now())');assert.equal(run('golfShots'),0);assert.equal(run('golfState'),'toss');

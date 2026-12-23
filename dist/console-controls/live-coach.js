@@ -6,7 +6,7 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach=api.create();
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
  'use strict';
- const gestures=new Set(['hold','dribble','up','left','right','cross-left','cross-right','raise','tap-blue','tap-red','tap-side-blue','tap-green','toss','toss-three','blue','twist','power','floor','roll','steer','pickup','success']);
+ const gestures=new Set(['hold','dribble','up','left','right','cross-left','cross-right','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success']);
  const TAU=Math.PI*2;
  const colors={red:'#ef5367',blue:'#4389ed',green:'#bcf552',skin:'#e8b98d',edge:'#a46c49',sleeve:'#426f96',arrow:'#d9ff93'};
  function line(c,pts,color,width=4){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
@@ -42,12 +42,14 @@
   else if(gesture==='left'||gesture==='right'){a=(gesture==='left'?-1:1)*(.12+p*.48);turn=true}
   else if(gesture==='cross-left'||gesture==='cross-right')x=120+(gesture.endsWith('left')?-1:1)*33*p;
   else if(gesture==='tap-red'||gesture==='tap-side-blue')tap=true;
-  else if(gesture==='blue'||gesture==='twist'||gesture==='power'||gesture==='tap-blue'||gesture==='tap-green'){blueUp=true;a=gesture==='twist'||gesture==='power'?Math.sin(cycle*TAU)*.12:0;tap=gesture.startsWith('tap')||gesture==='twist'||gesture==='power';if(gesture==='tap-green')blueUp=false;}
+  else if(gesture==='blue'||gesture==='twist'||gesture==='twist-only'||gesture==='power'||gesture==='tap-blue'||gesture==='tap-green'||gesture==='tap-green-up'){blueUp=true;a=gesture==='twist'||gesture==='twist-only'||gesture==='power'?Math.sin(cycle*TAU)*.12:0;tap=gesture.startsWith('tap')||gesture==='twist'||gesture==='power';if(gesture==='tap-green')blueUp=false;}
+  else if(gesture==='red-floor'){floor=true;y=61+28*p;a=Math.PI/2;}
+  else if(gesture==='tilt'){floor=true;y=87;a=Math.PI+Math.sin(cycle*TAU)*.42;turn=true;}
   else if(gesture==='floor'||gesture==='roll'||gesture==='steer'){
    floor=true;roll=gesture==='roll'||gesture==='steer';const aiming=gesture==='steer'&&cycle<.5,q=aiming?0:gesture==='steer'?(cycle-.5)*2:p;
    holding=gesture==='floor'||aiming||q<.16;y=gesture==='floor'?61+28*p:97-43*q;radius=roll?30-10*q:30;a=gesture==='floor'?Math.PI:aiming?Math.PI+Math.sin(cycle*TAU*2)*.38:Math.PI+q*TAU;
-  }else if(gesture==='toss'||gesture==='toss-three'){
-   toss=true;y=99-51*p;a=Math.max(0,Math.min(1,(cycle-.12)/.76))*TAU*(gesture==='toss-three'?3:1);holding=cycle<.12||cycle>.88;
+  }else if(gesture==='toss'||gesture==='toss-plain'||gesture==='toss-three'){
+   toss=true;y=99-51*p;a=Math.max(0,Math.min(1,(cycle-.12)/.76))*TAU*(gesture==='toss-three'?3:gesture==='toss-plain'?0:1);holding=cycle<.12||cycle>.88;
   }
   if(roll){line(c,[[40,140],[84,29]],'#b3d5ae',3);line(c,[[200,140],[156,29]],'#b3d5ae',3);line(c,[[40,140],[200,140]],'#b3d5ae',3)}else if(floor)line(c,[[30,119],[210,119]],'#b3d5ae',5);
   // A narrow shadow makes the release or height change apparent.
@@ -58,11 +60,13 @@
   ball(c,x,y,a,blueUp,radius);
   if(gesture==='dribble'){arrow(c,190,104,0,1,colors.arrow,reduced||cycle<.5?1:.25);arrow(c,190,44,0,-1,colors.arrow,reduced||cycle>=.5?1:.25)}
   else if(['up','raise','pickup','floor'].includes(gesture))arrow(c,190,gesture==='floor'?100:46,0,gesture==='floor'?1:-1);
+  else if(gesture==='tilt'){arrow(c,48,75,-1,0);arrow(c,192,75,1,0)}
+  else if(gesture==='red-floor'){arrow(c,190,100,0,1)}
   else if(turn){const s=gesture==='left'?-1:1;arrow(c,120+s*71,90,0,1,s<0?'#ff8b9b':'#8fcaff')}
   else if(gesture.startsWith('cross-'))arrow(c,gesture.endsWith('left')?43:197,73,gesture.endsWith('left')?-1:1,0);
   else if(roll){if(gesture==='steer'&&(reduced||cycle<.5)){arrow(c,52,36,-1,0);arrow(c,188,36,1,0)}else arrow(c,190,57,0,-1)}
-  else if(toss){arrow(c,192,47,0,-1);spin(c,x,y,cycle)}
-  else if(gesture==='twist'||gesture==='power'){
+  else if(toss){arrow(c,192,47,0,-1);if(gesture!=='toss-plain')spin(c,x,y,cycle)}
+  else if(gesture==='twist'||gesture==='twist-only'||gesture==='power'){
    c.beginPath();c.ellipse(x,y,50,15,0,.08,Math.PI-.08);c.strokeStyle='#071421';c.lineWidth=7;c.stroke();c.strokeStyle=colors.arrow;c.lineWidth=3.5;c.stroke();
    arrow(c,73,79,-1,-.5);
   }
