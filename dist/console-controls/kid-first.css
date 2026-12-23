@@ -1,0 +1,79 @@
+
+/* Child-first presentation: actual game actions, motion and accessibility
+   remain owned by the existing game. Keep necessary safety/status copy. */
+/* The lobby is a game picker, not a brochure. */
+#bzConsole :is(.bz-controller-hook,#bzDescription,#bzCategory){display:none!important}
+#bzConsole .bz-hero-copy{gap:clamp(10px,2vh,22px)}
+#home .game-copy>p,#home .game-copy>div>p{display:none}
+#bzPanel[data-panel=console] #bzPanelBody button>span:not(.bz-icon),
+#bzPanel[data-panel=library] .bz-tile :is(.bz-tile-desc,.bz-tile-description,.bz-library-desc){display:none}
+#bzPanel[data-panel=console] #bzPanelBody button strong{font-size:clamp(20px,2.6vw,34px)}
+/* Technical information is opt-in, not in the child's main path. */
+.bz-grownup-tools{font-size:14px;color:#c7d4df;max-width:100%;text-align:center}
+.bz-grownup-tools summary{cursor:pointer;font-weight:650;opacity:.8;padding:7px}
+.bz-grownup-tools[open] summary{opacity:1}
+.bz-grownup-tools button{margin:4px auto 0}
+.bz-grownup-tools:has(button[hidden]){display:none}
+#bzPanel .bz-ball-advanced summary,.price-diagnostics summary{font-weight:700}
+/* One clear instruction, supported by the existing animated motion art. */
+#bzGuidedSetup[data-lesson=true] #bzGuideTitle{font-size:clamp(34px,min(6.6vw,9vh),82px);line-height:1.03}
+#bzGuidedSetup #bzGuideCopy:empty,#bzGuideFeedback:empty,#bzGuideFooter:empty,
+#golfMenuMessage:empty,#priceMenuMessage:empty,#cgOverlayText:empty,#pricePassHint:empty{display:none}
+#bzGuidedSetup[data-lesson=true] #bzGuideCopy{font-size:clamp(18px,2.2vw,28px);font-weight:750}
+#bzGuidedSetup[data-lesson=true] #bzGuideVisual .bz-lesson-motion{max-width:100%}
+/* Pictorial player count: CSS silhouettes use actual count, never alter selection. */
+button[data-kid-players]{--kid-count:1}
+button[data-kid-players="2"]{--kid-count:2}
+button[data-kid-players="3"]{--kid-count:3}
+button[data-kid-players="4"]{--kid-count:4}
+button[data-kid-players="5"]{--kid-count:5}
+button[data-kid-players]::after{
+ content:"";display:block;order:-1;flex:none;height:clamp(36px,6.2vh,60px);
+ width:calc(var(--kid-count) * clamp(22px,4vw,40px));
+ max-width:100%;margin:0 auto 7px;
+ background:
+ radial-gradient(circle at 50% 24%,currentColor 0 17%,transparent 18%) 0 0/clamp(22px,4vw,40px) 100% repeat-x,
+ radial-gradient(ellipse at 50% 93%,currentColor 0 36%,transparent 37%) 0 0/clamp(22px,4vw,40px) 100% repeat-x;
+ color:#c9f78a;filter:drop-shadow(0 2px 2px #0005);
+}
+button[data-kid-players] :is(.race-choice-graphic,i){display:none!important}
+button[data-kid-players] strong{font-size:clamp(21px,2.6vw,35px)}
+/* The established direct-menu provider sets the true colors. Apply one
+   layout to its buttons without changing the assigned input or callback. */
+body[data-bz-direct-menu] :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions,#triviaPause .trivia-dialog,.golf-finish-actions,.price-final-actions){
+ gap:clamp(8px,1.5vw,18px)!important;
+}
+body[data-bz-direct-menu] :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions){
+ display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:stretch!important;
+}
+body[data-bz-direct-menu] :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions)[hidden]{display:none!important}
+body[data-bz-direct-menu] :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions) button[data-bz-direct-color]{
+ flex:1 1 150px;min-width:0;max-width:370px;min-height:clamp(78px,13vh,124px);
+ border-radius:18px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;font-size:clamp(20px,2.5vw,33px)!important;font-weight:850!important;line-height:1.08;
+}
+body[data-bz-direct-menu] :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions) button[data-bz-direct-color=blue]{order:0}
+body[data-bz-direct-menu] :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions) button[data-bz-direct-color=red]{order:1}
+body[data-bz-direct-menu] :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions) button[data-bz-direct-color=green]{order:2}
+body[data-bz-direct-menu] :is(#golfMenuOptions,#priceMenuOptions,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions) button[data-bz-direct-color] strong{font-size:inherit!important;line-height:inherit!important}
+body[data-bz-direct-menu] :is(#priceMenuOptions,.race-overlay[data-kind=pause] .race-dialog-actions) button[data-bz-direct-color] small{display:none!important}
+body[data-bz-direct-menu] :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions) button[data-bz-direct-color]::before{align-self:center!important;margin:0 0 5px!important;font-size:clamp(13px,1.55vw,20px)!important}
+body[data-bz-direct-menu] :is(#golfMenuHelp,#priceMenuHelp){display:none!important}
+#priceMenuOptions button small,#priceMenuConfirm button small{display:none}
+/* Results: celebrate the score, then make replay unmistakable. Preserve
+   scorecards and the existing blue replay mapping. */
+:is(#golfFinish,#priceFinish,#triviaFinish) :is(#golfReplay,#priceReplay,#triviaReplay),
+:is(#bowling,#basketball,#court-games,#racing) button[data-bz-replay=true]{
+ min-height:clamp(64px,10vh,102px);font-size:clamp(23px,2.8vw,38px)!important;font-weight:900;
+}
+:is(#golfFinish,#priceFinish,#triviaFinish) :is(#golfFinishTitle,#priceWinner,h2){font-size:clamp(34px,5vw,68px);line-height:1.05}
+#golfFinish #golfFinishScore{font-size:clamp(50px,9vw,120px);line-height:1;display:block}
+:is(#golfFinish,#priceFinish,#triviaFinish) :is(#golfFinishLabel,#priceFinishLabel){display:none}
+:is(#golfFinish,#priceFinish,#triviaFinish) :is(#golfFinishTitle,#priceWinner)::before{
+ content:"★";display:block;color:#ffd86a;font-size:clamp(35px,6vh,68px);line-height:1;margin-bottom:5px;text-shadow:0 3px 20px #f4ae4c70;
+}
+body[data-bz-direct-menu] button[data-bz-replay=true]{outline-width:3px!important}
+@media(max-width:640px){
+ body[data-bz-direct-menu] :is(#golfMenuOptions,#golfMenuConfirm,#priceMenuOptions,#priceMenuConfirm,.race-dialog-actions,.bowl-dialog-actions,#bbOverlayActions,#cgOverlayActions) button[data-bz-direct-color]{min-height:66px;flex-basis:112px}
+}
+@media(prefers-reduced-motion:reduce){button[data-kid-players]::after{animation:none}}

@@ -17,14 +17,14 @@
   return [];
  }
  const lessons={
-  'price-aim':['Twist to choose','Blue up. Turn like a jar lid.','twist'],
-  'price-lock':['Tap green to lock','10 seconds to guess.','green'],
+  'price-aim':['Twist to choose','Blue up','twist'],
+  'price-lock':['Tap green','10 seconds','green'],
   'price-duel':['Which costs more?','Tap its color.','duel'],
-  'price-pass':['Pass Ball2','Next player: tap green to start.','pass'],
-  'price-predict':['Try guessing higher','Tap blue.','predict'],
+  'price-pass':['Pass the ball','Tap green to start','pass'],
+  'price-predict':['Guess higher','Tap blue','predict'],
   'color-tap':['Match blue','Tap blue.','match'],
-  'spin-turn':['Twist Ball2','Hold it securely.','spin'],
-  'twin-place':['Red side up','Place Ball2 on the floor.','red']
+  'spin-turn':['Twist the ball','Both hands','spin'],
+  'twin-place':['Red up','On the floor','red']
  };
  // Practice is read-only: calibrated angular rate/pose, no detector changes.
  // Report success only from a deliberate motion, never a timer or random demo.
@@ -69,7 +69,7 @@
   function close(){win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));if(d.open)d.close();}
   function choose(index,move=true){if(!buttons.length)return;focus=(index+buttons.length)%buttons.length;buttons.forEach((b,i)=>{b.classList.toggle('bz-guide-focus',i===focus);b.setAttribute('aria-current',i===focus?'true':'false');b.tabIndex=i===focus?0:-1;});if(move){try{buttons[focus].focus({preventScroll:true});buttons[focus].scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}catch{}}}
   function add(label,detail,action,opts={}){
-   const b=doc.createElement('button');b.type='button';b.className='bz-guide-choice'+(opts.art?' bz-guide-art-choice':'');if(opts.art){const art=doc.createElement('img');art.className='bz-guide-art';art.alt='';art.draggable=false;art.decoding='async';art.src=opts.art;b.append(art);}
+   const b=doc.createElement('button');b.type='button';if(opts.players)b.dataset.kidPlayers=String(opts.players);b.className='bz-guide-choice'+(opts.art?' bz-guide-art-choice':'');if(opts.art){const art=doc.createElement('img');art.className='bz-guide-art';art.alt='';art.draggable=false;art.decoding='async';art.src=opts.art;b.append(art);}
    const name=doc.createElement('strong');name.textContent=label;b.append(name);
    if(detail){const small=doc.createElement('small');small.textContent=detail;b.append(small);}
    b.addEventListener('click',()=>{if(!d.open||waiting)return;if(lessonSucceeded){next();return;}choose(buttons.indexOf(b),false);action();});
@@ -87,7 +87,7 @@
    visual.hidden=false;visual.dataset.gesture=symbol;win.BallZLiveCoach?.hide(visual.querySelector('.bz-lesson-motion'));visual.replaceChildren();
    const ball=doc.createElement('div');ball.className='bz-guide-ball';ball.setAttribute('aria-hidden','true');visual.append(ball);
    const cue=doc.createElement('span');cue.className='bz-guide-symbol';cue.setAttribute('aria-hidden','true');cue.textContent={twist:'↻',spin:'↻',green:'●',red:'●',duel:'←    →',predict:'↑',match:'●',pass:'→'}[symbol]||'';visual.append(cue);
-   const gesture={twist:'twist-only',green:'tap-green-up',red:'red-floor',predict:'tap-blue'}[symbol];
+   const gesture={twist:'twist-only',spin:'twist-only',pass:'pass',green:'tap-green-up',red:'red-floor',predict:'tap-blue'}[symbol];
    if(gesture&&win.BallZLiveCoach){const host=doc.createElement('div');host.className='bz-lesson-motion';visual.append(host);win.BallZLiveCoach.show(host,gesture,{session:step,valid:()=>d.open&&lessonGesture===symbol&&!visual.hidden});}
 
   }
@@ -96,7 +96,7 @@
   function success(skipped=false,deliberate=false){
    if(!d.open||!lessons[step]||lessonSucceeded)return;
    if(deliberate&&steps().at(-2)!==step){win.BallZConsoleTone?.('confirm');next();return;}
-   lessonSucceeded=true;feedback.hidden=false;feedback.textContent=skipped?'Ready to continue?':ready?(steps().at(-2)===step?'Nice! Tap green to play.':'Nice! Tap green to continue.'):'Nice! Choose Next.';d.dataset.lessonSuccess='true';
+   lessonSucceeded=true;feedback.hidden=false;feedback.textContent=skipped?'Ready to continue?':ready?(steps().at(-2)===step?'Tap green to play':'Tap green'):'Nice!';d.dataset.lessonSuccess='true';
    readGate?.confirm();win.BallZConsoleTone?.('confirm');
    choices.replaceChildren();buttons=[];actions=[];focus=0;add(ready&&steps().at(-2)===step?'Play':'Next',ready?'Tap green':'',next,true);choose(0);
    footer.textContent='';if(ready)back.textContent='Back · Shake';
@@ -157,19 +157,19 @@
     else if(supported()&&!ready)add('Connect your ball','Use the original ball to continue.',()=>get('connect')?.click());
     add('New round','',()=>{step='course';render();});
    }else if(step==='course'){
-    heading.textContent='Choose your course';copy.textContent='';
+    heading.textContent='Pick a course';copy.textContent='';
     const list=[...get('golfCourses')?.querySelectorAll('button')||[]];
     for(const b of list)add(b.querySelector('span')?.textContent||b.textContent,'',()=>{b.click();next();},{art:courseImage(b),selected:b.getAttribute('aria-pressed')==='true'});
    }else if(step==='round'){
-    heading.textContent='How many holes?';copy.textContent='';
+    heading.textContent='Holes';copy.textContent='';
     for(const [v,name,detail] of [['9','Front 9',''],['back','Back 9',''],['18','All 18',''],['1','Practice','1 hole']])add(name,detail,()=>{select('golfLength',v);next();},{selected:get('golfLength').value===v});
    }else if(step==='hole'){
-    heading.textContent='Choose a hole';copy.textContent='';
+    heading.textContent='Pick a hole';copy.textContent='';
     const n=get('golfPractice');for(const o of n.options)add(o.textContent,'',()=>{select('golfPractice',o.value);next();},{selected:n.value===o.value});
    }else if(['players','mode','length'].includes(step)){
     const id={players:'pricePeople',mode:'priceEdition',length:'priceLength'}[step],n=get(id);
-    heading.textContent={players:'How many players?',mode:'Choose your game',length:'How many rounds?'}[step];copy.textContent={players:'',mode:'',length:''}[step];
-    for(const o of n.options)if(!o.disabled&&!o.hidden)add(o.textContent,step==='mode'?({party:'Standard timers',family:'More time to answer',daily:'Same challenge today'})[o.value]||'':'',()=>{select(id,o.value);next();},{selected:n.value===o.value});
+    heading.textContent={players:'Players',mode:'Pick a game',length:'Rounds'}[step];copy.textContent={players:'',mode:'',length:''}[step];
+    for(const o of n.options)if(!o.disabled&&!o.hidden)add(o.textContent,step==='mode'?({party:'Quick',family:'More time',daily:'Today’s game'})[o.value]||'':'',()=>{select(id,o.value);next();},{selected:n.value===o.value,players:step==='players'?Number(o.value):0});
    }else if(lessons[step]){
     practiceLesson();
    }else if(step==='launch'){

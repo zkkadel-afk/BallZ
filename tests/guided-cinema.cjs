@@ -33,7 +33,7 @@ let launches=0;n('priceStartDemo').onclick=()=>launches++;n('priceStartBall').on
 let timers=[],now=0;const win={BallZInstructionGate:{create:o=>require('../dist/console-controls/instruction-gate.js').create({...o,now:()=>now,visible:()=>!doc.hidden})},navigator:{},localStorage:storage,performance:{now:()=>now},setTimeout:f=>timers.push(f),BallZConnectionUX:{snapshot:()=>({supported:false})}};
 const guide=mount(win,doc),step=()=>n('bzGuidedSetup').dataset.step;
 function select(){now+=2300;guide.action('select');}function nextTimer(){assert.equal(timers.length,0,'practice never schedules an advance');select();}
-guide.observe('price',false,{profile:'guest'});assert.equal(step(),'players');select();assert.equal(step(),'mode');select();assert.equal(step(),'length');select();assert.equal(step(),'price-aim');
+guide.observe('price',false,{profile:'guest'});assert.equal(step(),'players');assert.deepEqual(n('bzGuideChoices').children.map(b=>b.dataset.kidPlayers),['1','2']);select();assert.equal(step(),'mode');select();assert.equal(step(),'length');select();assert.equal(step(),'price-aim');
 assert.equal(n('bzGuideTitle').textContent,'Change your guess');
 // A touch lesson demonstrates the actual on-screen action via click.
 n('bzGuideVisual').querySelector=()=>({textContent:''});select();nextTimer();assert.equal(step(),'price-lock');select();nextTimer();assert.equal(step(),'price-duel');select();nextTimer();assert.equal(launches,1);assert(!guide.open);
@@ -41,7 +41,7 @@ guide.observe('home',false,{profile:'guest'});guide.observe('price',false,{profi
 guide.observe('home',false,{profile:'guest'});
 // Separate physical ball always gets the motion lesson unless it opts out.
 guide.observe('price',true,{profile:'ball:new'});select();select();select();assert.equal(step(),'price-aim');now+=2300;
-for(let i=0;i<25;i++)guide.sample([0,9.81,0],[0,2,0],[0,1,0],.01);assert.equal(n('bzGuideFeedback').textContent,'Nice! Tap green to continue.');guide.action('select');assert.equal(step(),'price-aim','immediate green ignored');nextTimer();assert.equal(step(),'price-lock');
+for(let i=0;i<25;i++)guide.sample([0,9.81,0],[0,2,0],[0,1,0],.01);assert.equal(n('bzGuideFeedback').textContent,'Tap green');guide.action('select');assert.equal(step(),'price-aim','immediate green ignored');nextTimer();assert.equal(step(),'price-lock');
 select();assert.equal(step(),'price-duel');now+=2300;guide.action('right');nextTimer();assert.equal(launches,3);
 // An instant solo demo shares the cinematic loader and has recovery actions if loading fails.
 guide.observe('home',false,{profile:'guest'});global.page='price';global.priceLoading=true;

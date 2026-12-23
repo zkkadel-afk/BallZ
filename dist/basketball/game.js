@@ -250,7 +250,7 @@ function commit(){
  text('bbShotMessage',shot.result);text('bbPrompt',shot.make?shot.result:'Keep shooting!');text('bbDetail',shot.make?'Nice release.':shot.result);say(shot.result);
 }
 function menuButton(title,detail,fn,primary=false){
- const b=document.createElement('button');b.className='bb-play'+(primary?' bb-primary':'');b.type='button';b.dataset.bbChoice='';
+ const b=document.createElement('button');b.className='bb-play'+(primary?' bb-primary':'');b.type='button';b.dataset.bbChoice='';const count=title.match(/^(\d+) players$/);if(count)b.dataset.kidPlayers=count[1];
  const strong=document.createElement('strong');strong.textContent=title;b.append(strong);
  if(detail){const sm=document.createElement('span');sm.textContent=detail;b.append(sm)}
  b.onclick=()=>{sound('select');fn()};$('bbOverlayActions').append(b);return b;
@@ -271,7 +271,7 @@ function drawPause(){
  menuButton('Resume',allow?'':'Reconnect Ball2 first',resume,true).disabled=!allow;
  if(!allow&&navigator.bluetooth){const b=menuButton('Reconnect Ball2','Keep your score',()=>document.getElementById('connect')?.click());window.BallZPlatform?.bindRecovery(b);}
  if(!allow&&window.BallZDevDemo!==false)menuButton('Continue demo','Use mouse or keyboard',()=>{physical=false;resume()});
- menuButton('Restart this game','Start from Player 1',()=>{const players=series.players,useBall=physical;confirmBack=()=>{setState('paused');panel('Game paused','');drawPause()};setState('confirm');controlMenu();panel('Restart this game?','All shots in this game will be cleared.');menuButton('Keep playing','',confirmBack,true);menuButton('Restart','',()=>newRound(useBall,players)).disabled=useBall&&!ready;setFocus(0)});
+ menuButton('Restart this game','',()=>{const players=series.players,useBall=physical;confirmBack=()=>{setState('paused');panel('Game paused','');drawPause()};setState('confirm');controlMenu();panel('Restart this game?','All shots in this game will be cleared.');menuButton('Keep playing','',confirmBack,true);menuButton('Restart','',()=>newRound(useBall,players)).disabled=useBall&&!ready;setFocus(0)});
  menuButton('Home','',goHome);setFocus(0);
 }
 function controlMenu(){controls?.setReady(ready).activate(ready?'menu':'off')}
@@ -321,15 +321,15 @@ function finish(){
   if(total.score>best&&best>0)say('New high score!',true);else if(total.made===LIMIT)say('Well played.',true);
  }
  menuButton('Play again',series.players>1?'Same players':'Beat '+Math.max(total.score,best)+' points',()=>{if(physical&&!ready)showLobby();else newRound(physical,series.players)},true);
- menuButton('Game setup','Choose a new game',showLobby);menuButton('Home','Choose another game',goHome);setFocus(0);
+ menuButton('Game setup','Choose a new game',showLobby);menuButton('Home','',goHome);setFocus(0);
 }
 function help(){
  setState('help');controlMenu();panel('How to shoot',ready?'Keep Ball2 safely in both hands.':'');
  const moves=document.createElement('div');moves.className='bb-lesson bz-sport-lesson';
  const steps=ready?[
-  ['aim','Aim','Red left, blue right. Lean toward the hoop.','<b>↶</b><i class="bz-sport-ball tilt"></i><b>↷</b>'],
-  ['lock','Lock aim','Tap green. Red lets you aim again.','<i class="bz-sport-ball groove"></i><b class="bz-sport-tap">TAP</b>'],
-  ['shoot','Shoot!','Tap green when the marker reaches green.','<i class="bz-sport-meter"></i>']
+  ['aim','Aim','Tilt to aim','<b>↶</b><i class="bz-sport-ball tilt"></i><b>↷</b>'],
+  ['lock','Lock aim','Tap green','<i class="bz-sport-ball groove"></i><b class="bz-sport-tap">TAP</b>'],
+  ['shoot','Shoot!','Tap on green','<i class="bz-sport-meter"></i>']
  ]:[
   ['aim','Aim','Arrow keys or the aim slider.','<b class="bz-sport-keycap">←</b><b class="bz-sport-keycap">→</b>'],
   ['lock','Lock aim','Enter. Backspace to aim again.','<b class="bz-sport-keycap">Enter</b>'],

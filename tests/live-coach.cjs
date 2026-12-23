@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {create,draw,gestures}=require('../dist/console-controls/live-coach.js');
-for(const name of ['toss-plain','twist-only','tilt','red-floor','tap-green-up'])assert(gestures.has(name),name);
+for(const name of ['toss-plain','twist-only','tilt','red-floor','tap-green-up','pass'])assert(gestures.has(name),name);
 let paths=0;
 const ctx=new Proxy({},{
  get(o,k){if(k==='createRadialGradient')return()=>({addColorStop(){}});

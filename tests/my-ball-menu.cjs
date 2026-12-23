@@ -12,7 +12,7 @@ assert(!controller.includes('navigator.bluetooth.requestDevice'));
 assert(controller.includes("$('recenter').click()")&&controller.includes("$('changeBall')?.click()"));
 assert(controller.includes("navigator.userActivation?.isActive===false"));
 assert(controller.includes('cancelSwitch.focus'));
-assert(controller.includes("document.createElement('details')")&&controller.includes("summary.textContent='Advanced tools'"));
+assert(controller.includes("document.createElement('details')")&&controller.includes("summary.textContent='Grown-ups'"));
 for(const route of ['studio','lab','remote'])assert(controller.includes("()=>route('"+route+"')"));
 assert(controller.includes("window.BallZMyBall?.nickname()")&&controls.includes("profileStore?.read(playerProfile()).nickname"));
 assert(controls.includes("['console','settings','my-ball','controller','multiplayer'].includes(shellPanel.dataset.panel)"));
