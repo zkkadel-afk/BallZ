@@ -77,7 +77,7 @@ root.innerHTML=`
    <div class="race-resume-row" id="raceResumeRow" hidden><button class="race-choice race-resume" data-choice type="button" id="raceResume"><span>Play</span><span id="raceResumeDetail"></span></button></div>
   </div>
   <div class="race-key race-lobby-key" data-key="nav" aria-label="Racing menu controls">
-   <span class="race-physical"><i class="red"></i>Tap red <b>Previous</b></span><span class="race-physical"><i class="blue"></i>Tap blue <b>Next</b></span><span class="race-physical"><i class="green"></i>Tap green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span>
+   <span class="race-physical"><i class="red"></i>Tap red <b>Left</b></span><span class="race-physical"><i class="blue"></i>Tap blue <b>Right</b></span><span class="race-physical"><i class="green"></i>Tap green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span>
    <span class="race-demo"><b>← →</b> Choose</span><span class="race-demo"><b>Enter</b> Select</span><span class="race-demo"><b>Esc</b> Back</span>
   </div>
  </section>
@@ -172,7 +172,7 @@ function button(parent,title,sub,click,{primary=false,extra='',course='',graphic
 }
 function menuKey(container){
   const key=doc.createElement('div');key.className='race-key race-dialog-key';key.setAttribute('aria-label','Menu controls');
-  key.innerHTML='<span class="race-physical"><i class="red"></i>Red <b>Previous</b></span><span class="race-physical"><i class="blue"></i>Blue <b>Next</b></span><span class="race-physical"><i class="green"></i>Green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span><span class="race-demo"><b>← →</b> Move</span><span class="race-demo"><b>Enter</b> Choose</span><span class="race-demo"><b>Esc</b> Back</span>';
+  key.innerHTML='<span class="race-physical"><i class="red"></i>Red <b>Left</b></span><span class="race-physical"><i class="blue"></i>Blue <b>Right</b></span><span class="race-physical"><i class="green"></i>Green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span><span class="race-demo"><b>← →</b> Move</span><span class="race-demo"><b>Enter</b> Choose</span><span class="race-demo"><b>Esc</b> Back</span>';
   window.BallZMenuKey?.decorate(key);container.append(key);
 }
 function openDialog(title,detail,{kind='menu',menu=true}={}){

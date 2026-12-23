@@ -153,6 +153,7 @@
  }
  function schedule(id,type){
    stop();
+   if(type==='selected')return;
    if(!names[id]||!settings.autoPreview||compact.matches||!eligible())return;
    scheduledType=type;if(type==='hover')hoverId=id;
    timer=setTimeout(()=>{timer=0;begin(id,type);},type==='hover'?950:800);

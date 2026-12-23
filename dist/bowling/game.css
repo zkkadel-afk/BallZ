@@ -14,7 +14,7 @@
 #bowling .bowl-setup{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:auto 1fr auto}
 #bowling .bowl-setup-main{align-self:center;max-width:1450px;width:min(90vw,1340px);margin:auto;text-align:center}
 #bowling .bowl-title{margin:0 0 clamp(20px,4vh,50px)}
-#bowling .bowl-title h1{color:white;font-size:clamp(36px,5.3vw,77px);font-weight:950;letter-spacing:-.06em;line-height:1.05;margin:0;text-shadow:0 4px 20px #0008}
+#bowling .bowl-title h1{color:white;font-size:clamp(36px,5.3vw,77px);font-weight:950;letter-spacing:-.025em;line-height:1.05;margin:0;text-shadow:0 4px 20px #0008}
 #bowling .bowl-title p{font-size:clamp(16px,1.5vw,22px);color:#e0e8e9;min-height:0;margin:12px 0 0}
 #bowling .bowl-title p:empty{display:none}
 #bowling .bowl-choices{display:flex;justify-content:center;align-items:stretch;gap:clamp(10px,1.6vw,24px)}

@@ -77,8 +77,9 @@
 #golfPlay[data-physical=true][data-paused=false] .golf-bottom{visibility:hidden;pointer-events:none}
 #golfPlay[data-physical=true][data-phase=hole] #golfNext{display:none}
 #golfPlay[data-physical=true][data-phase=hole][data-retrieving=true] #golfHoleResult{pointer-events:none}
-#golfMenu .bz-motion-focus{background:#c7ff55!important;color:#173309!important;outline:4px solid #fff!important;border-color:#3e7724!important;box-shadow:0 5px 0 #315c21!important}
-#golfMenu .bz-motion-focus::after{content:'  ● TAP GREEN';font-size:.68em;font-weight:950;color:#173309}
+body:not([data-bz-direct-menu]) #golfMenu .bz-motion-focus{background:#c7ff55!important;color:#173309!important;outline:4px solid #fff!important;border-color:#3e7724!important;box-shadow:0 5px 0 #315c21!important}
+body:not([data-bz-direct-menu]) #golfMenu .bz-motion-focus::after{content:'  ● TAP GREEN';font-size:.68em;font-weight:950;color:#173309}
+body[data-bz-direct-menu] #golfMenu .bz-motion-focus{outline:3px solid #fff!important;outline-offset:2px}
 @keyframes putt-show-steer{0%,100%{transform:rotate(-90deg)}30%{transform:rotate(-122deg)}70%{transform:rotate(-58deg)}}
 @keyframes putt-show-roll{0%,100%{transform:rotate(-90deg) translateY(0)}50%{transform:rotate(-90deg) translateX(-4px) scale(.95)}}
 @keyframes putt-show-twist{0%,100%{transform:rotate(-9deg) scaleX(1)}50%{transform:rotate(9deg) scaleX(.90)}}

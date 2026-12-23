@@ -9,14 +9,14 @@ const STORE='ballz-bowling-round-v1', PREF='ballz-bowling-prefs-v1';
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
 const write=(k,v)=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let config={theme:'club',players:1,frames:10,mode:'roll',space:'compact',...read(PREF,{})};
+let config={theme:'club',players:1,frames:3,mode:'roll',space:'compact',...read(PREF,{})};
 let resumePending=false,shotStartPins=10,shotDown=0,streaks=[],dragAim=false;
 let step='alley',state='setup',ready=false,visible=false,match=null,lane=null,scene=null,controls=null,history=[],aim=0,position=0,power=66,focus=0,frameTime=0,last=0,stamp=0,wait=0,next=null,pausedFrom='aim',saved=read(STORE,null),soundCtx=null,activeAudio=new Set(),loop=0;
 root.innerHTML=`<div class="bowl-stage" id="bowlStage" data-mode="setup" data-theme="club">
  <canvas id="bowlCanvas" aria-label="Bowling lane"></canvas>
  <div class="bowl-setup-art"></div>
  <section id="bowlSetup" class="bowl-setup">
-   <header class="bowl-head"><button class="bowl-button" id="bowlBack">Arcade</button><strong>Bowling Club<span class="bowl-dot">.</span></strong><div class="bowl-setup-actions"><button class="bowl-button" id="bowlConnect" hidden>Connect ball</button><button class="bowl-button" id="bowlSetupHelp">Controls</button></div></header>
+   <header class="bowl-head"><button class="bowl-button" id="bowlBack">Arcade</button><strong>Bowling Club</strong><div class="bowl-setup-actions"><button class="bowl-button" id="bowlConnect" hidden>Connect ball</button><button class="bowl-button" id="bowlSetupHelp">Controls</button></div></header>
    <div class="bowl-setup-main"><div class="bowl-title"><h1 id="bowlQuestion">Choose your alley</h1><p id="bowlSub"></p></div><div id="bowlChoices" class="bowl-choices"></div><div id="bowlResumeArea"></div></div>
    <footer class="bowl-foot" id="bowlSetupHint">Click to choose</footer>
  </section>
@@ -86,7 +86,7 @@ function setTheme(id){config.theme=themes[id]?id:'club';stage.dataset.theme=conf
 function setState(s){state=s;stage.dataset.mode=s;stage.dataset.input=physical()?'ball':'demo';$('bowlMenuBtn').textContent=physical()?'Ⅱ Pause · Tap blue twice':'Ⅱ Pause · Esc';setup.hidden=s!=='setup';hud.hidden=s==='setup';}
 function renderSetupKey(){
  $('bowlSetupHint').innerHTML=ready?
-  '<span data-key-color="red"><b>Tap red</b> Previous</span><span data-key-color="blue"><b>Tap blue</b> Next</span><span data-key-color="green"><b>Tap green</b> Choose</span><span><b>Shake or toss</b> Back</span>':
+  '<span data-key-color="red"><b>Tap red</b> Left</span><span data-key-color="blue"><b>Tap blue</b> Right</span><span data-key-color="green"><b>Tap green</b> Choose</span><span><b>Shake or toss</b> Back</span>':
   '<span><b>Arrow keys</b> Browse</span><span><b>Enter</b> Choose</span><span><b>Esc</b> Back</span>';
  window.BallZMenuKey?.decorate($('bowlSetupHint'));
 }
@@ -230,7 +230,7 @@ function finishedShot(){
 function showBanner(type,title,detail,small=''){const b=$('bowlBanner');b.hidden=false;b.dataset.kind=type;$('bowlBannerTitle').textContent=title;$('bowlBannerDetail').textContent=detail;$('bowlBannerSmall').textContent=small;}
 function clearBanner(){$('bowlBanner').hidden=true}
 function advance(){if(!next||state!=='result')return;clearBanner();if(next.finished){summary();return}lane.rack(next.mask);if(next.turnChanged&&config.players>1){setState('handoff');updateHUD();$('bowlCommand').hidden=true;showOverlay((currentPlayer()?.name||'Player '+(match.playerIndex+1))+' is up','Pass the ball to the next bowler.',[{title:'Ready',click:()=>beginShot(false),primary:true},{title:'Menu',click:()=>pauseGame()}]);if(ready&&physical())controls.navigation();else if(physical())pauseGame('Ball disconnected','connection');return}beginShot(false)}
-function showOverlay(title,desc,items=[]){const el=$('bowlOverlayBody');el.replaceChildren();const h=document.createElement('h2');h.textContent=title;el.append(h);if(desc){const p=document.createElement('p');p.textContent=desc;el.append(p)}const group=document.createElement('div');group.className='bowl-dialog-actions';el.append(group);items.forEach(item=>chooseButton(group,item));const key=document.createElement('div');key.className='bowl-overlay-key';key.innerHTML=ready?(items.length>1?'<span>Tap red · Previous</span><span>Tap blue · Next</span>':'')+'<span>Tap green · Choose</span><span>Shake or toss · Back</span>':(items.length>1?'<span>Arrow keys · Browse</span>':'')+'<span>Enter · Choose</span><span>Esc · Back</span>';window.BallZMenuKey?.decorate(key);el.append(key);overlay.dataset.screen=title==='Ball2 controls'?'help':title==='Scorecard'?'scorecard':title==='Start over?'||title==='Start a new round?'?'confirm':state;overlay.hidden=false;focus=0;highlight();const initial=buttons()[0];initial?.focus({preventScroll:true});}
+function showOverlay(title,desc,items=[]){const el=$('bowlOverlayBody');el.replaceChildren();const h=document.createElement('h2');h.textContent=title;el.append(h);if(desc){const p=document.createElement('p');p.textContent=desc;el.append(p)}const group=document.createElement('div');group.className='bowl-dialog-actions';el.append(group);items.forEach(item=>chooseButton(group,item));const key=document.createElement('div');key.className='bowl-overlay-key';key.innerHTML=ready?(items.length>1?'<span>Tap red · Left</span><span>Tap blue · Right</span>':'')+'<span>Tap green · Choose</span><span>Shake or toss · Back</span>':(items.length>1?'<span>Arrow keys · Browse</span>':'')+'<span>Enter · Choose</span><span>Esc · Back</span>';window.BallZMenuKey?.decorate(key);el.append(key);overlay.dataset.screen=title==='Ball2 controls'?'help':title==='Scorecard'?'scorecard':title==='Start over?'||title==='Start a new round?'?'confirm':state;overlay.hidden=false;focus=0;highlight();const initial=buttons()[0];initial?.focus({preventScroll:true});}
 function closeOverlay(){resumePending=false;overlay.hidden=true;if(state==='setup'){highlight();buttons()[focus]?.focus({preventScroll:true});}}
 function openHelp(){
  showOverlay('Ball2 controls',ready?'Choose with the green groove.':'Play with mouse or keyboard.',[{title:'Got it',click:closeOverlay,primary:true}]);
