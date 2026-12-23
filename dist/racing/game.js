@@ -79,7 +79,7 @@ root.innerHTML=`
    <div class="race-resume-row" id="raceResumeRow" hidden><button class="race-choice race-resume" data-choice type="button" id="raceResume"><span>Continue</span><span id="raceResumeDetail"></span></button></div>
   </div>
   <div class="race-key race-lobby-key" data-key="nav" aria-label="Racing menu controls">
-   <span class="race-physical"><i class="blue"></i>Tap blue <b>Left</b></span><span class="race-physical"><i class="red"></i>Tap red <b>Right</b></span><span class="race-physical"><i class="green"></i>Tap green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span>
+   <span class="race-physical"><i class="blue"></i>Tap blue <b>Left</b></span><span class="race-physical"><i class="red"></i>Tap red <b>Right</b></span><span class="race-physical"><i class="green"></i>Tap green <b>Choose</b></span><span class="race-physical"><b>Toss</b> Back</span>
    <span class="race-demo"><b>← →</b> Choose</span><span class="race-demo"><b>Enter</b> Select</span><span class="race-demo"><b>Esc</b> Back</span>
   </div>
  </section>
@@ -180,7 +180,7 @@ function button(parent,title,sub,click,{primary=false,extra='',course='',graphic
 }
 function menuKey(container){
   const key=doc.createElement('div');key.className='race-key race-dialog-key';key.setAttribute('aria-label','Menu controls');
-  key.innerHTML='<span class="race-physical"><i class="blue"></i>Blue <b>Left</b></span><span class="race-physical"><i class="red"></i>Red <b>Right</b></span><span class="race-physical"><i class="green"></i>Green <b>Choose</b></span><span class="race-physical"><b>Shake or toss</b> Back</span><span class="race-demo"><b>← →</b> Move</span><span class="race-demo"><b>Enter</b> Choose</span><span class="race-demo"><b>Esc</b> Back</span>';
+  key.innerHTML='<span class="race-physical"><i class="blue"></i>Blue <b>Left</b></span><span class="race-physical"><i class="red"></i>Red <b>Right</b></span><span class="race-physical"><i class="green"></i>Green <b>Choose</b></span><span class="race-physical"><b>Toss</b> Back</span><span class="race-demo"><b>← →</b> Move</span><span class="race-demo"><b>Enter</b> Choose</span><span class="race-demo"><b>Esc</b> Back</span>';
   window.BallZMenuKey?.decorate(key);container.append(key);
 }
 function openDialog(title,detail,{kind='menu',menu=true}={}){
@@ -646,11 +646,11 @@ function paintHud(){
  if(!$('racePower').hidden){setText('racePowerLabel',sim.draft>=sim.flow?'Boost charging':'Boost charging');styleValue($('racePowerFill'),'width',percent(charge*100))}
  styleValue($('raceSteerIndicator'),'left',percent(50+steer*44));
  const hazard=state==='race'?sim.nextBrake:null;
- const bumpAhead=hazard&&hazard.distance-sim.progress<=Math.max(120,Math.abs(sim.speed)*3.8);
- const bumpStatus=bumpAhead?(Math.abs(sim.speed)<=hazard.limit?'safe':'fast'):'none';
+ const bumpAhead=hazard&&hazard.distance-sim.progress<=Physics.bumpWarningDistance(sim.speed);
+ const bumpStatus=bumpAhead?Physics.bumpSpeedStatus(sim.speed):'none';
  const dial=$('raceSpeedNeedle').parentElement;
  dataValue(dial,'bump',bumpStatus);dataValue(dial.parentElement,'bump',bumpStatus);
- if(bumpAhead)dial.style.setProperty?.('--race-safe-arc',Math.round(260*hazard.limit*3.6/200)+'deg');
+ if(bumpAhead){dial.style.setProperty?.('--race-safe-arc',Math.round(260*hazard.limit*3.6/200)+'deg');dial.style.setProperty?.('--race-crash-arc',Math.round(260*hazard.crashLimit*3.6/200)+'deg');}
  if(state==='race'){
   if(bumpAhead){
    const coach=$('raceCoach'),safe=bumpStatus==='safe';dataValue(coach,'direction','brake');dataValue(coach,'urgency','active');dataValue(coach,'bump',bumpStatus);
@@ -706,6 +706,7 @@ function eventFeedback(){
   else if(e.type==='flow'){toast('SMOOTH TURN BOOST!','corner',1100);cue('corner')}
   else if(e.type==='pass'&&events.length===1&&$('raceToast').hidden){toast(e.position===1?'YOU’RE LEADING!':'NICE PASS!','reward',1000);if(sim.flagship)cue('pass')}
   else if(e.type==='brake-good'){toast('NICE BRAKING!','corner',1150);cue('corner')}
+  else if(e.type==='brake-soft'){toast('Little bounce!','corner',900);cue('bump')}
   else if(e.type==='brake-hit'){toast('BOING! Too fast!','bump-hit',1200);cue('bump')}
   else if(e.type==='corner'){toast('CLEAN CORNER!','corner',850);cue('corner')}
   else if(e.type==='miss'){toast('Missed star · keep racing','miss',850)}
@@ -814,6 +815,7 @@ directMenu?.register('racing',()=>{
 function action(a,source='ball'){
  if(!active)return;
  if(state==='practice'){if(a==='back'||a==='menu')previousPractice();else if(a==='lesson-skip')skipPractice();return}
+ if(a==='menu'&&source==='ball'&&['setup','paused','results'].includes(state))return;
  if(['menu','back'].includes(a)){
   if(directMenu?.cancel('racing'))return;
   if(state==='setup'){backSetup();return}

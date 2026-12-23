@@ -84,3 +84,10 @@ body .bz-only-hint.bz-menu-key .bz-gesture-art{transform:scale(.8)!important;mar
  background-position:.48em center!important;background-size:1.1em 1.1em!important;background-repeat:no-repeat!important;
  padding-inline-start:1.95em!important;
 }
+
+/* Give the legend room before wrapping. On smaller windows its existing responsive layout remains. */
+@media(min-width:1000px){
+ #bzConsole #bzPanel:not([data-panel=my-ball]){width:min(960px,94vw);max-width:min(960px,94vw)}
+ #bzPanel .bz-quick-key.bz-menu-key:has(>.bz-menu-cell){flex-wrap:nowrap!important;width:100%}
+ body .bz-menu-key:has(>.bz-menu-cell):not(.bz-only-hint){flex-wrap:nowrap!important}
+}

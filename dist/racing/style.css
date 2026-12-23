@@ -577,15 +577,18 @@
 #racing #raceHUD .race-coach[data-direction=brake]>strong{grid-column:2;font-size:clamp(19px,2vw,30px);color:#ffdb7b;text-wrap:balance}
 #racing #raceHUD .race-coach[data-direction=brake][data-bump=safe]{border-color:#b8f45e;background:#183523f2}
 #racing #raceHUD .race-coach[data-direction=brake][data-bump=safe]>strong{color:#cfff8a}
-#racing #raceHUD .race-speed-dial:is([data-bump=fast],[data-bump=safe])::before{background:conic-gradient(from 230deg,#baf45c 0 var(--race-safe-arc,80deg),#ffb84e var(--race-safe-arc,80deg) 260deg,transparent 260deg)}
-#racing #raceHUD .race-speed[data-bump=fast]{border-color:#ffc055;box-shadow:0 0 20px #ffb34155}
-#racing #raceHUD .race-speed[data-bump=fast]>strong,#racing #raceHUD .race-speed-dial[data-bump=fast] #raceSpeedNeedle{color:#ffcc69}
-#racing #raceHUD .race-speed-dial[data-bump=fast] #raceSpeedNeedle{background:#ffbc52;box-shadow:0 0 8px #ffc55e}
+#racing #raceHUD .race-speed-dial:is([data-bump=fast],[data-bump=caution],[data-bump=safe])::before{background:conic-gradient(from 230deg,#baf45c 0 var(--race-safe-arc,117deg),#ffb84e var(--race-safe-arc,117deg) var(--race-crash-arc,137deg),#ff6969 var(--race-crash-arc,137deg) 260deg,transparent 260deg)}
+#racing #raceHUD .race-speed:is([data-bump=fast],[data-bump=caution]){border-color:#ffc055;box-shadow:0 0 20px #ffb34155}
+#racing #raceHUD .race-speed:is([data-bump=fast],[data-bump=caution])>strong,#racing #raceHUD .race-speed-dial:is([data-bump=fast],[data-bump=caution]) #raceSpeedNeedle{color:#ffcc69}
+#racing #raceHUD .race-speed-dial:is([data-bump=fast],[data-bump=caution]) #raceSpeedNeedle{background:#ffbc52;box-shadow:0 0 8px #ffc55e}
+#racing #raceHUD .race-speed[data-bump=fast]{border-color:#ff6969}
+#racing #raceHUD .race-speed[data-bump=fast]>strong{color:#ff9898}
+#racing #raceHUD .race-speed-dial[data-bump=fast] #raceSpeedNeedle{background:#ff6969;box-shadow:0 0 8px #ff6969}
 #racing #raceHUD .race-speed[data-bump=safe]{border-color:#b8f45e;box-shadow:0 0 16px #b8f45e30}
 #racing #raceHUD .race-speed[data-bump=safe]>strong{color:#ccff80}
 #racing #raceHUD .race-speed-dial[data-bump=safe] #raceSpeedNeedle{background:#c7fd72;box-shadow:0 0 8px #ccff7b}
 #racing #raceHUD .race-toast[data-kind=bump-hit]{color:#ffe1a0;background:#402a20f0;border:1px solid #ffc565}
-@media(prefers-reduced-motion:no-preference){#racing #raceHUD .race-speed[data-bump=fast]{animation:race-bump-warning 1.35s ease-in-out infinite}}
+@media(prefers-reduced-motion:no-preference){#racing #raceHUD .race-speed:is([data-bump=fast],[data-bump=caution]){animation:race-bump-warning 1.35s ease-in-out infinite}}
 @keyframes race-bump-warning{0%,100%{box-shadow:0 0 8px #ffb34140}50%{box-shadow:0 0 24px #ffb34190}}
 @media(max-width:680px){#racing #raceHUD .race-coach[data-direction=brake]{grid-template-columns:25px 1fr!important;gap:3px 7px;padding:7px}#racing #raceHUD .race-coach[data-direction=brake] .race-bump-symbol{transform:rotate(45deg) scale(.7);transform-origin:center;margin:0}#racing #raceHUD .race-coach[data-direction=brake]>span{font-size:11px}#racing #raceHUD .race-coach[data-direction=brake]>strong{font-size:17px}}
 

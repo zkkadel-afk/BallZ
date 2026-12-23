@@ -67,9 +67,10 @@ function harness({paired=false,store=new Map(),direct=false,readFirst=false,soun
 const saveKey='ballz-racing-sprint-v1';
 {
  const h=harness();h.api.enter();assert.equal(h.api.state,'setup');assert.equal(h.current().dataset.course,'coast');
+ h.event('menu');assert.equal(h.api.state,'setup','undisplayed shake cannot leave race setup');assert.equal(h.home(),0);
  h.api.startDemo();assert.equal(h.api.state,'countdown');h.tick(3.3);assert.equal(h.api.state,'race');h.tick(4);
  const before=JSON.parse(h.store.get(saveKey)).sim.progress;assert(before>0);
- h.event('menu');assert.equal(h.api.state,'paused');const paused=JSON.parse(h.store.get(saveKey)).sim.progress;h.tick(2);assert.equal(JSON.parse(h.store.get(saveKey)).sim.progress,paused);
+ h.event('menu');assert.equal(h.api.state,'paused');h.event('menu');assert.equal(h.api.state,'paused','undisplayed shake cannot resume race');const paused=JSON.parse(h.store.get(saveKey)).sim.progress;h.tick(2);assert.equal(JSON.parse(h.store.get(saveKey)).sim.progress,paused);
  h.event('select');assert.equal(h.api.state,'countdown');h.tick(3);assert.equal(h.api.state,'race');h.tick(3);
  h.api.leave();assert.equal(h.api.active,false);
  const saved=JSON.parse(h.store.get(saveKey));assert(saved.sim.progress>paused);
@@ -396,6 +397,8 @@ console.log('First racing lesson: one animated action at a time, fresh neutral b
  const r=h.sim(),b=r.brakes[0],dial=h.get('raceSpeedNeedle').parentElement;
  r.progress=b.distance-110;r.speed=35;h.motionThrottle(1);h.tick(.2);
  assert.equal(h.get('raceCoachDistance').textContent,'SPEED BUMP AHEAD');assert.equal(h.get('raceCoachPrompt').textContent,'SLOW DOWN!');assert.equal(dial.dataset.bump,'fast');
+ r.speed=98/3.6;h.motionThrottle(0);h.tick(.017);
+ assert.equal(dial.dataset.bump,'caution');assert.equal(h.get('raceCoachPrompt').textContent,'SLOW DOWN!');
  r.speed=b.limit-3;h.motionThrottle(-.3);h.tick(.2);assert.equal(dial.dataset.bump,'safe');assert.equal(h.get('raceCoachPrompt').textContent,'GOOD SPEED!');
  r.progress=b.distance-1;r.speed=38;h.motionThrottle(1);h.tick(.12);
  assert.match(h.get('raceToast').textContent,/BOING/);assert(r.brakePenalty>0);assert.equal(dial.dataset.bump,'none');
