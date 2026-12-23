@@ -226,6 +226,21 @@ assert.equal(ux.momentFor(state({supported:false})),null);
   acceleration:[9.81*Math.sin(offset+turn),9.81*Math.cos(offset+turn),0],stationary:{n,a:measured.map(v=>v*n)},
   now,lastSampleAt:now,sampleCount:3200});
  assert(Math.hypot(released[0],released[2])>.1,'actual tilt releases the stable display');
+ // The reported regression was red-side-up: calibration never accepts
+ // it, and resets the native accumulator repeatedly. Other stationary
+ // orientations and the initial reading window must freeze too.
+ for(const g of [[.4,-9.8,.1],[0,0,9.81],[4,5,7.4]]){
+  const stillPreview=ux.createAlignmentPreview(model),bias=[0,0,.4];
+  const first=stillPreview.sample({...base,acceleration:g,gyro:bias});
+  if(g[1]<-9)assert.deepEqual(first,[0,-1,0],'red-up seam is exactly horizontal');
+  for(let i=1;i<=1800;i++){
+   const now=1000+i*1000/60,n=i<150?0:(i*13)%2800;
+   const actual=stillPreview.sample({...base,quaternion:rotation(i*.4/60,[0,0,1]),gyro:[.03*Math.sin(i),0,.4+.06*Math.cos(i)],
+    acceleration:[g[0]+.18*Math.sin(i*.8),g[1]+.15*Math.cos(i),g[2]+.16*Math.sin(i)],
+    stationary:n?{n,a:g.map(v=>v*n),sum:bias.map(v=>v*n)}:null,now,lastSampleAt:now,sampleCount:50+i*13});
+   assert.deepEqual(actual,first,'every stationary orientation freezes across native resets and raw sensor jitter');
+  }
+ }
  // Slow physical tilt is still observed through gravity despite being below
  // the visual gyro noise floor.
  const slowly=ux.createAlignmentPreview(model);
