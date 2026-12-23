@@ -149,10 +149,12 @@
   sound('confirm');render(true);checkpoint();
  }
  function lobby(clear=true){
+  window.BallZVoice?.stop('trivia');
   if(clear)store()?.clear();++loadEpoch;loading=false;match=null;renderedQuestion=-1;revealedRound=-1;lastRender='';wrongUntil=0;delete root.dataset.result;$('triviaResult').hidden=true;$('triviaConfetti').hidden=true;$('triviaPlay').hidden=true;$('triviaPause').hidden=true;$('triviaFinish').hidden=true;$('triviaLobby').hidden=false;$('triviaMenu').hidden=true;$('triviaPlay').inert=false;root.querySelector('.trivia-header').inert=false;resetInputs();refreshCards();if(primary().ready)focusMenu(0,false);
  }
  function pause(why){
   if(!match||!match.pause(now()))return;
+  window.BallZVoice?.stop('trivia');
   pausedWhy=why;resetInputs();renderPause();render(true);checkpoint();focusMenu(0,true);
  }
  function renderPause(){
@@ -207,6 +209,7 @@
     text($('triviaResultMeta'),correct?(multiplayer?'PLAYER '+(match.winner+1)+' · +1 POINT':'+1 POINT'):'ON TO THE NEXT ONE');
     $('triviaResult').hidden=false;$('triviaConfetti').hidden=!correct;
     sound(correct?'trivia-correct':'trivia-wrong');
+    if(correct&&match.pausedAt===null&&requiredReady()){const game=match,index=match.index;window.BallZVoice?.speak('Correct!',{channel:'trivia',priority:2,maxAge:650,valid:()=>route&&match===game&&match.index===index&&match.phase==='reveal'&&match.pausedAt===null});}
    }
    $('triviaClue').dataset.reveal=String(reveal);$('triviaPlay').dataset.observe=String(observe);
    for(let i=0;i<4;i++){const el=$('triviaOptions').children[i];el.dataset.correct=String(reveal&&i===q.correct);el.dataset.wrong=String(reveal&&i!==q.correct);
@@ -249,7 +252,7 @@
  function pageChange(previous,next){
   const active=next==='trivia'||next==='trivia-duel';
   if(previous===next&&route===active)return;
-  if(route&&previous!==next){if(match&&match.phase!=='finished')match.pause(now());checkpoint();}
+  if(route&&previous!==next){window.BallZVoice?.stop('trivia');if(match&&match.phase!=='finished')match.pause(now());checkpoint();}
   route=active;multiplayer=next==='trivia-duel';cancelAnimationFrame(frame);
   if(route){
    root.dataset.mode=multiplayer?'duel':'solo';

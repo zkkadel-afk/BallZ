@@ -240,8 +240,9 @@ function finishedShot(){
  next={...out,oldPlayer,mask:out.rerack?Array(10).fill(true):lane.result.standing.slice()};if(match.finished){write(STORE,null)}else{saveDeck(next.mask)}
  setState('result');updateHUD(oldTurn);const turkey=out.strike&&streaks[oldPlayer]===3;
  wait=performance.now()+(out.strike?1650:out.spare?1180:600);
- if(out.strike||out.spare){showBanner(out.strike?'strike':'spare',turkey?'TURKEY!':out.strike?'STRIKE!':'SPARE!',turkey?'Three strikes in a row':out.strike?'All ten down':'Cleaned up the rack');tone(out.strike?'strike':'spare');if(physical())window.BallZVoice?.speak(out.strike?'Well played.':'Nice shot.',{channel:'bowling',priority:2,volume:.65,valid:()=>visible&&!document.hidden});}
+ if(out.strike||out.spare){showBanner(out.strike?'strike':'spare',turkey?'TURKEY!':out.strike?'STRIKE!':'SPARE!',turkey?'Three strikes in a row':out.strike?'All ten down':'Cleaned up the rack');tone(out.strike?'strike':'spare');if(physical())window.BallZVoice?.speak(turkey?'Turkey! Three in a row!':out.strike?'Strike!':'Spare!',{channel:'bowling',priority:2,volume:.65,maxAge:800,valid:()=>visible&&!document.hidden&&state==='result'&&next?.oldPlayer===oldPlayer});}
  else if(lane.result.gutter){showBanner('result','Gutter ball','');}
+ else if(physical()&&oldTurn.rollIndex===0&&pins===9){window.BallZVoice?.speak('Great roll!',{channel:'bowling',priority:1,volume:.65,maxAge:500,valid:()=>visible&&!document.hidden&&state==='result'&&next?.oldPlayer===oldPlayer});}
  // Live pinfall is already visible in the pin map. Ordinary deliveries don't
  // need a second full-screen result card or a long wait.
 }

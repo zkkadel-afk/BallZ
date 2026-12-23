@@ -146,7 +146,7 @@
    return begin(p);
   }
   // Physical basketball has a fast visual/SFX loop. Give Ryan a deliberately
-  // small vocabulary from the existing recordings. Don't improvise an
+  // small vocabulary of event-specific recordings. Don't improvise an
   // inaccurate shooting command or narrate every catch, miss, and dribble.
   function courtCue(mode,title,{round,perfectStreak=0,valid:current}={}){
    if(round&&round!==courtRound){
@@ -159,16 +159,21 @@
    else if(key==='you win'||key==='great game'||key==='tie game'){words=key==='you win'?'You win!':'Well played.';group='finish';priority=3;maxAge=4500;}
    else if(key==='new high score'){words='New high score!';group='finish';priority=3;maxAge=2500;}
    else if(full&&key==='hold still'){words='Keep Ball2 steady in your hands.';group='grip';priority=3;maxAge=1800;}
+   else if(full&&perfectStreak>=3&&['perfect','three-pointer','swish','team basket','give & go'].includes(key)){words='On fire!';group='praise';}
+   else if(full&&['three-pointer','blocked','steal','team basket','give & go'].includes(key)){words=({'three-pointer':'Three-pointer!','blocked':'Blocked!','steal':'Steal!','team basket':'Team basket!','give & go':'Give and go!'})[key];group='play';}
    else if(key==='perfect'){words='Nice basket!';group='praise';}
    else return false;
-   // Only genuine perfect shots earn praise; the second full-court call
-   // requires an exceptional streak and a long quiet gap.
-   if(group==='praise'){
+   // At most two confirmed play reactions per full match (one for arcade).
+   // Ordinary perfect shots still require the original long streak spacing.
+   if(group==='praise'||group==='play'){
     if(active||now()-courtLastPlay<12000||courtPraise>=(full?2:1))return false;
-    if(courtPraise&&(perfectStreak<3||now()-courtSpoken.get('praise')<30000))return false;
+    // A second ordinary perfect shot stays quiet; a distinct confirmed
+    // sports result or exceptional streak may use the remaining call.
+    if(group==='praise'&&courtPraise&&(perfectStreak<3||now()-(courtSpoken.get('praise')??courtLastPlay)<30000))return false;
+    if(group==='play'&&courtSpoken.has('play:'+key))return false;
    }else if(courtSpoken.has(group)||group==='grip'&&courtGripTaught)return false;
    const ok=speak(words,{channel:'court-games',priority,replace:priority>=3,volume:.62,maxAge,valid:current});
-   if(ok){courtSpoken.set(group,now());if(group==='grip')courtGripTaught=true;if(group==='praise'||group==='grip')courtLastPlay=now();if(group==='praise')courtPraise++;}
+   if(ok){courtSpoken.set(group==='play'?'play:'+key:group,now());if(group==='grip')courtGripTaught=true;if(['praise','play','grip'].includes(group))courtLastPlay=now();if(group==='praise'||group==='play')courtPraise++;}
    return ok;
   }
   return {speak,stop,discard,subscribe,courtCue,get speaking(){return !!active;},get channel(){return active?.channel||null;},get voice(){return selected?.name||null;}};

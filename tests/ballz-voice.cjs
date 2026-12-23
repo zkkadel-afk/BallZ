@@ -121,18 +121,24 @@ console.log('Active family voice allowlist, retired/blocked phrases, approved re
  clock+=40000;assert(!cue('PERFECT!',{perfectStreak:9}),'one praise per arcade round');
  assert(cue('New high score'));end();
  const full={};const fullCue=(title,opts={})=>host.courtCue('full',title,{round:full,...opts});clock+=2000;
- for(const title of ['Toss + spin!','Tap blue in green!','Steal!','Blocked!','Great stop!','SWISH!','Switch sides!'])assert(!fullCue(title),title);
+ for(const title of ['Toss + spin!','Tap blue in green!','Great pass!','Great stop!','SWISH!','Switch sides!'])assert(!fullCue(title),title);
  assert(fullCue('Hold still'));assert.equal(audio.src,manifest['keep ball2 steady in your hands']);end();
  clock+=1000;assert(!fullCue('Perfect!'),'allow quiet play after the first instruction');
  clock+=13000;assert(!fullCue('Hold still'),'first grip cue only');assert(fullCue('Perfect!'));end();clock+=13000;
  assert(!fullCue('Perfect!',{perfectStreak:4}),'praise requires adequate spacing');clock+=20000;
  assert(!fullCue('Perfect!'),'routine repeated perfect shot is not an exceptional streak');
- assert(fullCue('Perfect!',{perfectStreak:3}));end();clock+=40000;
+ assert(fullCue('Perfect!',{perfectStreak:3}));assert.equal(audio.src,manifest['on fire']);end();clock+=40000;
  assert(!fullCue('Perfect!',{perfectStreak:5}),'at most two praise cues in a full match');
  assert(fullCue('You win!'));assert.equal(audio.src,manifest['you win']);host.stop();
  const another={};clock+=2000;
  assert(!host.courtCue('full','Hold still',{round:another}),'no repetitive grip lesson on replay');
  assert(host.courtCue('full','Perfect!',{round:another}));end();
+ const events={};clock+=13000;const play=(title,opts={})=>host.courtCue('full',title,{round:events,...opts});
+ assert(play('Three-pointer!'));assert.equal(audio.src,manifest['three-pointer']);end();clock+=13000;
+ assert(!play('Three-pointer!'),'identical event calls stay quiet');
+ assert(!play('Blocked!',{valid:()=>false}),'do not narrate an invalid result');
+ assert(play('Steal!'));assert.equal(audio.src,manifest['steal']);end();clock+=40000;
+ assert(!play('Team basket!'),'two confirmed play calls maximum');
  unsub();assert(states.includes(true)&&states.includes(false));
- console.log('Selective court host: quiet ordinary play, perfect-only praise, exceptional streak, single clock cue, records, win and smooth mixer verified.');
+ console.log('Selective court host: quiet ordinary play, confirmed play calls, exceptional streak, single clock cue, records, win and smooth mixer verified.');
 }

@@ -637,12 +637,13 @@ function paintHud(){
 function toast(message,kind='reward',duration=1250){
  const n=$('raceToast');n.textContent=message;n.dataset.kind=kind;n.dataset.boostStyle=sim?.flagship&&(kind==='boost'||kind==='corner'||message.startsWith('STAR BOOST'))?boostStyle:'';n.hidden=false;toastUntil=performance.now()+duration;
 }
+const narratedBoosts=new WeakSet();
 function eventFeedback(){
  const events=sim.drain();
  for(const e of events){
   if(sim.flagship&&['star','boost','glide','fastlane','draft','flow','corner'].includes(e.type))boostStyle=e.type;
   if(e.type==='star'){toast('STAR BOOST! · '+sim.stars+'/'+sim.track.gates.length,'reward',1000);cue('star')}
-  else if(e.type==='boost'){toast('BOOST!','boost');cue('boost')}
+  else if(e.type==='boost'){toast('BOOST!','boost');cue('boost');if(!narratedBoosts.has(sim)&&speak('Boost!'))narratedBoosts.add(sim)}
   else if(e.type==='glide'){toast('GLIDE BOOST!','boost',1150);cue('boost')}
   else if(e.type==='fastlane'){toast('FAST LANE!','boost',1150);cue('boost')}
   else if(e.type==='draft'){toast('DRAFT BOOST!','boost',1100);cue('boost')}
@@ -735,6 +736,7 @@ function presentResults(result,announce=true){
  if(!announce)return;
  if(champion)speak('You win',true);
  else if(more)speak('Great race! Pass the ball to the next driver.',true);
+ else if(!multi&&result.margin?.startsWith('Photo finish'))speak('Photo finish!',true);
  else if(!multi&&result.position===1)speak('First place! Great driving.',true);
  else if(!multi&&freshRecord&&!result.firstRecord)speak('Well played.',true);
 }
@@ -924,7 +926,7 @@ function updateAudio(){
 function speak(words,result=false,relevant=()=>true){
  // Once racing, let the on-screen coach and engine/star sounds do their
  // work. Never narrate the next gate, position, or repeated encouragement.
- if(state==='race'&&!result&&String(words).trim().toLowerCase().replace(/[.!?]+$/,'')!=='game on')return;
+ if(state==='race'&&!result&&!['game on','boost'].includes(String(words).trim().toLowerCase().replace(/[.!?]+$/,'')))return;
  if(!(state==='practice'?practice?.physical:config.physical||sim?.flagship)||doc.hidden)return;
  const race=sim,currentState=state;
  return window.BallZVoice?.speak(words,{channel:'racing',priority:result?3:2,replace:result||state==='practice',volume:sim?.flagship?.54:.62,

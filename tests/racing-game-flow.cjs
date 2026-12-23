@@ -345,16 +345,16 @@ console.log('Ball navigation through isolated race options and disconnected phys
 console.log('Actual Racing + actual controller: brief signal hold freezes race, rivals, time, rendering and countdown; tilted sensor recovery resumes without overlay or new grip; sustained loss records cause and shows pause.');
 
 // Drive a real paired race with an instrumented narrator. Visual guidance
-// remains active as each star passes; no direction or praise is voiced midrace.
+// remains active as each star passes; only one confirmed boost is voiced midrace.
 {
  const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);
  assert.equal(h.api.state,'race');
  assert(!h.get('raceCoach').hidden);assert(h.get('raceCoachDistance').textContent.includes('NEXT STAR'));
  h.motionThrottle(1);h.tick(65);assert.equal(h.api.state,'results');
- assert.deepEqual(h.spoken.filter(e=>e.state==='race').map(e=>e.words),['Game on']);
+ assert.deepEqual(h.spoken.filter(e=>e.state==='race').map(e=>e.words),['Game on','Boost!']);
  assert(h.spoken.some(e=>e.state==='align'&&/steady/i.test(e.words)));
  assert(h.spoken.some(e=>e.state==='results'&&/driving|win|race/i.test(e.words)));
- console.log('Race narration: visual star guidance kept, exactly one start cue during driving, and one result cue.');
+ console.log('Race narration: visual star guidance kept, one start cue, a single confirmed boost, and one result cue.');
 }
 
 {
