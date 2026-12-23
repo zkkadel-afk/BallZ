@@ -27,7 +27,7 @@ for(const axis of [[1,0,0],[0,-1,0],[0,0,1]]){
  feed([0,G*1.55,0],[0,0,0],.04);
  assert(Math.hypot(...a)>G*.34);
  feed(a,w,.55);assert.equal(d.phase,'flight');assert(Math.abs(d.turns-speed*.55/TAU)<.001);
- feed([0,2*G,0],[0,0,0],.04);assert.equal(feed([0,G,0],[0,0,0],.18),'shot');
+ assert.equal(feed([0,2*G,0],[0,0,0],.04),'shot');assert.equal(feed([0,G,0],[0,0,0],.18),undefined);
  d.reset();feed([0,G,0],[0,0,0],.25);
  feed([a[0],a[1]+G,a[2]],w,.55);assert.notEqual(d.phase,'released');
 }

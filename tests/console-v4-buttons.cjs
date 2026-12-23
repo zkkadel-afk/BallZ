@@ -14,7 +14,7 @@ function setup(a=base,activation=true,u=unit(a)){
  const frame=()=>{const r=s.frame(now);if(r.action)actions.push(r.action);return r};
  function feed(sec,av=a,gv=zero,uv=u,cadence=19){for(let k=0;k<Math.round(sec/dt);k++){now+=dt*1000;s.push(typeof av==='function'?av(k*dt):av,typeof gv==='function'?gv(k*dt):gv,dt,uv,now);if(++n%cadence===0)frame();}frame();}
  function tap(color){const a1=[...a];a1[1]+=(color==='red'?1:-1)*4*G;feed(.008,a1);feed(.62);}
- function toss(){feed(.07,u.map(x=>2.8*G*x));feed(.27,zero);assert(!actions.includes('back'),'never navigate midair');feed(.014,u.map(x=>5*G*x));feed(.55);}
+ function toss(){feed(.07,u.map(x=>2.8*G*x));feed(.27,zero);assert(actions.includes('back'),'navigate on release');feed(.014,u.map(x=>5*G*x));feed(.55);}
  function doShake(){feed(.85,shake);feed(.65);}
  feed(.45);
  return {s,actions,feed,tap,toss,doShake,frame,env:e=>s.environment(e,now),jump:ms=>{now+=ms;return frame()}};
@@ -35,9 +35,9 @@ for(const [label,replay] of [
  ['handling',t=>t.feed(1,t=>[Math.sin(t*3)*6,0,G],[.2,.2,.2])],
  ['fast impact train',t=>t.feed(.95,t=>{const i=Math.floor(t/.055);return [0,t-i*.055<.006?(i%2?1:-1)*18*G:0,G]})],
 ]){const t=setup();replay(t);t.feed(.9);assert(!t.actions.includes('menu')&&!t.actions.includes('back'),label+' false select/back '+t.actions);if(label!=='fast impact train')assert.deepEqual(t.actions,[],label);}
-for(const [name,stimulus] of [['drop',t=>t.feed(.3,zero)],['invalid',t=>t.feed(.02,[NaN,0,0])],['no catch',t=>{t.feed(.07,[0,0,2.8*G]);t.feed(.25,zero);t.feed(2.2)}]]){const t=setup();stimulus(t);assert.equal(t.s.mode,'mouse',name);assert.deepEqual(t.actions,[],name);}
+for(const [name,stimulus] of [['drop',t=>t.feed(.3,zero)],['invalid',t=>t.feed(.02,[NaN,0,0])]]){const t=setup();stimulus(t);assert.equal(t.s.mode,'mouse',name);assert.deepEqual(t.actions,[],name);}
 {
- const t=setup();t.feed(.07,[0,0,2.8*G]);t.feed(.17,zero);t.env({...env,home:false});t.feed(.014,[0,0,5*G]);t.feed(.6);t.env(env);t.feed(.6);assert.deepEqual(t.actions,[],'route cancels flight command');
+ const t=setup();t.feed(.07,[0,0,2.8*G]);t.feed(.02,zero);t.env({...env,home:false});t.feed(.014,[0,0,5*G]);t.feed(.6);t.env(env);t.feed(.6);assert.deepEqual(t.actions,[],'route cancels flight command');
 }
 // All detectable intentional menu tosses have identical effect. Vary
 // launch force, flight duration, spin axis and catch force without a cap.
@@ -49,7 +49,7 @@ for(const [label,launch,air,gyro,catchG] of [
  ['sideways',[2*G,0,G],.30,[-6,8,-14],3]
 ]){
  const t=setup();t.feed(.045,launch);t.feed(air,zero,gyro);
- assert.deepEqual(t.actions,[],label+' must not navigate in the air');
+ assert.deepEqual(t.actions,['back'],label+' navigates at release');
  assert.equal(t.s.mode,'ball',label+' must retain the menu session');
  t.feed(.018,[0,0,catchG*G]);t.feed(.65);
  assert.deepEqual(t.actions,['back'],label+' must count exactly once');
@@ -84,10 +84,10 @@ for(const c of captures('prototype-flight-movement').filter(c=>['flight','airtim
 {
  const m=new RemoteMotion(),events=[];attachRemoteButtons(m,input(),ShakeDetector);m.arm();
  function feed(sec,a=base,g=zero){for(let i=0;i<Math.round(sec/dt);i++){m.push(typeof a==='function'?a(i*dt):a,g);events.push(...m.drain().events);}}
- feed(1.2);assert(events.includes('aligned'));events.length=0;feed(.008,[0,-4*G,G]);feed(.65);feed(.008,[0,4*G,G]);feed(.65);feed(.85,shake);feed(.65);feed(.07,[0,0,2.8*G]);feed(.25,zero);assert(!events.includes('back'));feed(.02,[0,0,5*G]);feed(.5);assert.deepEqual(events,['left','right','menu','back']);
+ feed(1.2);assert(events.includes('aligned'));events.length=0;feed(.008,[0,-4*G,G]);feed(.65);feed(.008,[0,4*G,G]);feed(.65);feed(.85,shake);feed(.65);feed(.07,[0,0,2.8*G]);feed(.25,zero);assert(events.includes('back'));feed(.02,[0,0,5*G]);feed(.5);assert.deepEqual(events,['left','right','menu','back']);
  m.setMode('mouse');feed(1.3);events.length=0;feed(.008,[0,-4*G,G]);feed(.85);assert(events.includes('select'),'air mouse retains original blue select');
 }
-console.log('Button-style navigation passed: wake, left/right taps, shake menu, catch-to-back, shutdown, route isolation and Air Mouse regression.');
+console.log('Button-style navigation passed: wake, left/right taps, shake menu, release-to-back, shutdown, route isolation and Air Mouse regression.');
 
 for(const cadence of [1,16,87,500]){
  const t=setup();t.feed(.7,x=>[1.2*G*Math.sin(x*2*Math.PI*5),0,G],zero,up,cadence);t.feed(.65,base,zero,up,cadence);

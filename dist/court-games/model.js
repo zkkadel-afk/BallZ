@@ -139,9 +139,9 @@ class SpinShot{
  push(s){
   if(!s||this.phase==='released')return null;
   if(!Number.isFinite(s.spd)||s.spd<0||!Number.isFinite(s.dt)||s.dt<=0||s.dt>.05)return this.reject('signal');
-  this.clock+=s.dt;const still=s.mag>.78&&s.mag<1.23&&s.spd<1.6;
+  this.clock+=s.dt;const still=s.mag>.78&&s.mag<1.23;
   const air=airborneMagnitude(s);
-  if(this.phase==='settle'){this.quiet=still?this.quiet+s.dt:0;if(this.quiet>=.10){this.phase='ready';this.lastStill=this.clock;this.quiet=0}return null}
+  if(this.phase==='settle'){this.quiet=still?this.quiet+s.dt:0;if(this.quiet>=.015){this.phase='ready';this.lastStill=this.clock;this.quiet=0}return null}
   if(this.phase==='ready'){
    if(still)this.lastStill=this.clock;
    // The hand may wind up for a fraction of a second before releasing.
@@ -168,17 +168,9 @@ class SpinShot{
    this.edgeTime+=s.dt;this.edgeSpin+=s.spd*s.dt;
    if(this.edgeTime<.025)return null;
    if(this.flight<.070-1e-7||this.turns+1e-9<this.minTurns)return this.reject('short toss');
-   this.phase='catch';this.quiet=0;
-   this.edgeTime=this.edgeSpin=0;
-  }
-  if(this.phase==='catch'){
-   // A brief unload while absorbing the catch is normal; a sustained second
-   // flight isn't part of this shot. Don't impose a catch-force ceiling.
-   this.edgeTime=air<.42?this.edgeTime+s.dt:0;
-   if(this.edgeTime>.045)return this.reject('recovery');
-   const supported=s.mag>.75&&s.mag<1.28&&s.spd<2.5;
-   this.quiet=supported?this.quiet+s.dt:0;
-   if(this.quiet>=.10){this.phase='released';return 'shot'}
+   // The measured airborne interval has ended: score once now. A catch,
+   // another unload, or a stationary grip cannot veto those measured spins.
+   this.phase='released';this.edgeTime=this.edgeSpin=0;return 'shot';
   }
   return null
  }

@@ -29,13 +29,13 @@ const promptSource=bowl.slice(bowl.indexOf('function physicalPrompt(message){'),
 const meter={hidden:true};let cue,lesson;
 const ctx={state:'aim',$:()=>meter,setPrompt:(...args)=>cue=args,deliveryCoach:(...args)=>lesson=args};
 vm.runInNewContext(promptSource,ctx);
-for(const msg of ['Green down. Red right. Hold still.','Blue side up. Hold still.','Twist to aim · tap green to lock','Pick up Ball2 · blue side up if needed.','Hold Ball2 still · ready to toss']){
+for(const msg of ['Green down. Red right. Hold still.','Blue side up. Hold still.','Twist to aim · tap green to lock','Pick up Ball2 · blue side up if needed.']){
  ctx.physicalPrompt(msg);assert.equal(meter.hidden,true,msg);
 }
 for(const msg of ['Tilt to aim · roll forward gently','Twist for power · tap green to roll','Toss upward gently','Gentle upward toss','Roll detected!']){
  ctx.physicalPrompt(msg);assert.equal(meter.hidden,false,msg);
 }
-for(const [msg,gesture] of [['Green down. Red right. Hold still.','floor'],['Blue side up. Hold still.','blue'],['Tilt to aim · roll forward gently','steer'],['Twist to aim · tap green to lock','twist'],['Twist for power · tap green to roll','power'],['Toss upward gently','toss-plain'],['Hold Ball2 still · ready to toss','hold'],['Pick up Ball2 · blue side up if needed.','pickup']]){
+for(const [msg,gesture] of [['Green down. Red right. Hold still.','floor'],['Blue side up. Hold still.','blue'],['Tilt to aim · roll forward gently','steer'],['Twist to aim · tap green to lock','twist'],['Twist for power · tap green to roll','power'],['Toss upward gently','toss-plain'],['Pick up Ball2 · blue side up if needed.','pickup']]){
  ctx.physicalPrompt(msg);assert.equal(lesson[0],gesture,msg);
 }
 ctx.state='rolling';ctx.physicalPrompt('Roll detected!');assert.equal(lesson[0],undefined,'the delivery demonstration ends on detected roll');assert(meter.hidden,'no power bar during the virtual shot');

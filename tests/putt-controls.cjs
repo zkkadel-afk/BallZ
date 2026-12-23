@@ -264,12 +264,12 @@ for(let i=0;i<1000&&run('golfState==="rolling"');i++){now+=30;run('golfFrame(per
 assert(!run('golfState==="rolling"'));assert(run('golfPause||golfState==="finished"'));assert(run('golfShots>=1'));
 console.log('Putt Club: transient gap/invalid hold, fresh packet recovery, unchanged aim and power, sustained loss and completed shot on disconnect.');
 
-// Real motion in the legacy/native Putt pause menu shares the caught-toss
+// Real motion in the legacy/native Putt pause menu shares the released-toss
 // recognizer (rather than treating free flight as a signal fault).
 const detectors=require('../dist/motion-events.js');ctx.ImpactDetector=detectors.ImpactDetector;ctx.ShakeDetector=detectors.ShakeDetector;
 run('golfReset();golfPhase("ready");golfStart(true,null,{style:"twist",space:"seated"});golfIntroAt=0;golfAim=.27;golfPower=31;golfState="power";golfOpenMenu()');
 tiltFeed(.4);tiltFeed(.05,[0,0,0],upright,[0,30,0]);tiltFeed(1.05,[0,13,0],upright,[0,0,0]);
-run('golfFrame(performance.now())');assert.equal(run('golfMenuMode'),'menu');
+run('golfFrame(performance.now())');assert.equal(run('golfMenuMode'),'','toss resumes before catch');
 tiltFeed(.018,[0,0,0],upright,[0,50,0]);tiltFeed(.25,[0,0,0],upright);
 run('golfFrame(performance.now())');assert.equal(run('golfMenuMode'),'');assert(!run('golfPause'));assert.equal(run('golfShots'),0);assert.equal(run('golfAim'),.27);assert.equal(run('golfPower'),31);
-console.log('Native Putt menu: long toss and catch resumes same hole without an extra stroke.');
+console.log('Native Putt menu: long toss resumes same hole without an extra stroke.');

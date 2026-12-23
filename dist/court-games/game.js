@@ -40,7 +40,7 @@ function liveCourtCoach(gesture,title,success=false){
  const visual={hold:'hold',dribble:dribble?.phase==='down'?'up':'dribble',tap:'tap-blue','pass-red':'tap-red','pass-blue':'tap-side-blue',toss:mode==='full'?'toss-three':'toss',raise:'raise',left:'left',right:'right','cross-left':'cross-left','cross-right':'cross-right'}[gesture];
  if(!visual){coach?.hide(host);return}
  const round=mode==='full'?match:arcade;
- let words=({dribble:"Let's play.",tap:'Tap blue.','pass-red':'Tap red.','pass-blue':'Tap blue.',toss:'A tiny toss, and catch.',left:'Tip red down. Turn left.',right:'Tip blue down. Turn right.'})[gesture];
+ let words=({dribble:"Let's play.",tap:'Tap blue.','pass-red':'Tap red.','pass-blue':'Tap blue.',toss:'Toss.',left:'Tip red down. Turn left.',right:'Tip blue down. Turn right.'})[gesture];
  const reward=gesture==='dribble'&&coachDribbles===1&&dribblePulse>.42;
  if(reward)words='You did it.';
  coach?.show(host,visual,{session:round,channel:'court-games',words,voiceKey:reward?'first-dribble':gesture,success:reward||success&&gesture==='dribble',valid:()=>visible&&ready&&active()&&physical&&(mode==='full'?match:arcade)===round});
@@ -156,10 +156,10 @@ function fullCue(m){
  if(m.phase==='shoot'&&physical&&!m.aimLock)return ['Lock aim','Blue side up. Tap blue when the needle reaches green.','tap',false];
  if(m.phase==='shoot'&&physical&&['flight','catch'].includes(shotGate.phase))return ['Toss in progress','Reading your toss · '+spinRange+' counts.','toss',false];
  if(m.phase==='shoot'&&physical&&shotGate.lastAttempt&&['settle','ready'].includes(shotGate.phase)){
-  const reason=shotGate.lastAttempt.reason,tip=reason==='launch'?'Toss gently upward.':reason==='short toss'?'Aim for 3 spins in a gentle upward toss.':reason==='recovery'?'Try one gentle toss.':'Hold still, then toss again.';
+  const reason=shotGate.lastAttempt.reason,tip=reason==='launch'?'Toss gently upward.':reason==='short toss'?'Aim for 3 spins in a gentle upward toss.':reason==='recovery'?'Try one gentle toss.':'Toss gently upward.';
   return ['Try again!',tip+' '+spinRange+' counts.','toss',false]
  }
- if(m.phase==='shoot'&&physical&&shotGate.phase==='settle')return ['Aim locked!',(m.aimLock?.green?'On target':m.aimLock?.quality==='early'?'Early':'Late')+' · Any grip. Hold briefly · '+spinRange+' counts.','hold',!!m.aimLock?.green];
+ if(m.phase==='shoot'&&physical&&shotGate.phase==='settle')return ['Aim locked!',(m.aimLock?.green?'On target':m.aimLock?.quality==='early'?'Early':'Late')+' · Any grip. Toss gently · '+spinRange+' counts.','toss',!!m.aimLock?.green];
  if(m.phase==='shoot')return [physical?'Toss + spin!':'Shoot!',physical?'Any grip · Gentle toss · '+spinRange+' counts.':'Space to shoot from this spot.','toss',!physical||m.aimOnTarget];
  if(m.rivalPass)return ['Follow the pass!','Move in front of the receiver.','wait',false];
  if(m.retreating)return ['Switching to defense','Watch the rivals advance.','wait',false];

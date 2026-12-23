@@ -16,7 +16,7 @@ The one-word Shake cue reuses the final word of Ryan’s original recorded instr
 - Now tap blue.
 - Tap green to choose.
 - Shake.
-- A tiny toss, and catch.
+- Toss.
 - Take your time. Tap green to skip.
 - You did it!
 - Tap red or blue to move. Green to choose.

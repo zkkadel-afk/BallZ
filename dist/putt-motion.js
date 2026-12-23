@@ -20,7 +20,7 @@ const valid=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
 function upward(a,q){const [w,x,y,z]=q;return 2*(x*y+w*z)*a[0]+(1-2*(x*x+z*z))*a[1]+2*(y*z-w*x)*a[2]}
 // TOSS should feel like a small underhand pop, not a throw. Keep release
 // confirmation separate from the push and never measure power from the catch.
-const TOSS={settle:.18,upStart:.99,lowG:4.4,release:.04,releaseNoise:.014,
+const TOSS={settle:.015,upStart:.99,lowG:4.4,release:.04,releaseNoise:.014,
  minImpulse:.30,minPush:.030,fullScale:1.9};
 class TossInput{
  constructor(){this.arm()}
@@ -39,15 +39,15 @@ class TossInput{
   if(this.state==='spent'){
    this.flight+=dt;if(mag>6.4&&this.flight>.035)this.landed=true;
    if(this.landed){
-    // A small hand tremor shouldn't restart the entire catch timer, but
-    // actual movement/free flight still requires a new stable hold.
-    this.quiet=quiet?this.quiet+dt:mag>6.4&&mag<14&&spin<2?Math.max(0,this.quiet-2*dt):0;
-    this.recovered=this.quiet>=.30;
+    // Rearm when supported again, even if the player's hand is moving.
+    // No landing impact or still hold affects the already committed shot.
+    this.quiet=mag>6.4&&mag<17?this.quiet+dt:0;
+    this.recovered=this.quiet>=.065;
    }
    return;
   }
   if(this.state==='place'){
-   if(quiet){this.quiet+=dt;this.gravitySum+=up*dt;}
+   if(mag>7.9&&mag<11.8&&vertical>.8){this.quiet+=dt;this.gravitySum+=up*dt;}
    else{this.quiet=0;this.gravitySum=0;}
    if(this.quiet>=TOSS.settle){
     // Use this particular ball's held readings, not a perfect 1g assumption.

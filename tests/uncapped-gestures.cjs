@@ -12,7 +12,7 @@ function feed(f,sec,a=rest,g=zero){for(let i=0;i<Math.round(sec/dt);i++)f(a,g);}
 function spinShot(airtime,turns,catchDelay=0){
  const shot=new C.SpinShot(),events=[],f=(a,g)=>{const e=shot.push(C.sample(a,g,dt,q));if(e)events.push(e)};
  feed(f,.2);feed(f,.045,[0,3*G,0]);feed(f,airtime,zero,[turns*TAU/airtime,0,0]);
- if(!events.includes('retry')){feed(f,.025,[0,12*G,0]);assert(!events.includes('shot'),'cannot score midair or at impact');if(catchDelay)feed(f,catchDelay,rest,[0,5,0]);feed(f,.15,rest,[0,1.8,0]);}
+ if(!events.includes('retry')){feed(f,.025,[0,12*G,0]);assert(events.includes(turns>=.12?'shot':'retry'),'flight exit resolves before any hold');if(catchDelay)feed(f,catchDelay,rest,[0,5,0]);feed(f,.15,rest,[0,1.8,0]);}
  return {shot,events};
 }
 for(const [airtime,turns,delay] of [[.075,1,0],[.42,3,1.9],[3.25,6,0]]){
@@ -28,7 +28,7 @@ const r=[.00134,-.00435,.00449],gyro=[0,-70,0],dot=gyro.reduce((v,n,i)=>v+n*r[i]
 assert(Math.hypot(...centrifugal)>G*.35);
 const nav=new Menu.ButtonNavigation(new MotionInput({Impact,Shake}),Shake),seen=[];nav.start();
 const sample=(a,g)=>{nav.push(a,g,dt,up);const e=nav.frame().action;if(e)seen.push(e)};
-feed(sample,.4);feed(sample,.045,[0,2*G,0]);feed(sample,.65,centrifugal,gyro);assert.deepEqual(seen,[]);feed(sample,.016,[0,7*G,0]);feed(sample,.4);assert.deepEqual(seen,['back']);
+feed(sample,.4);feed(sample,.045,[0,2*G,0]);feed(sample,.65,centrifugal,gyro);assert.deepEqual(seen,['back']);feed(sample,.016,[0,7*G,0]);feed(sample,.4);assert.deepEqual(seen,['back']);
 feed(sample,.5);
  // Smooth spin-up and spin-down in hand: gravity remains after correction.
  for(let i=0;i<800;i++){const scale=Math.min(1,i/200,(799-i)/200);sample(centrifugal.map((v,k)=>v*scale**2+rest[k]),gyro.map(v=>v*scale));}
@@ -36,7 +36,7 @@ feed(sample,.5);
 for(let i=0;i<3200;i++)sample([4*G*Math.sin(i*dt*TAU*5),G,0],zero);
 feed(sample,.65);assert.deepEqual(seen,['back','menu'],'long intentional shake counts once');
 const legacy=new MotionInput({Impact,Shake});const bridge=new Menu.MenuChoiceBridge(legacy,MotionInput,Impact,Shake);const bridgeSample=(a,g)=>bridge.push('pause',a,g,dt,up);
-feed(bridgeSample,.4);feed(bridgeSample,.04,[0,4*G,0]);feed(bridgeSample,.95,zero);assert.deepEqual(legacy.drain().events,[]);feed(bridgeSample,.016,[0,10*G,0]);feed(bridgeSample,.25);assert.deepEqual(legacy.drain().events,[{type:'shake',gesture:'toss'}]);
+feed(bridgeSample,.4);feed(bridgeSample,.04,[0,4*G,0]);feed(bridgeSample,.95,zero);assert.deepEqual(legacy.drain().events,[{type:'shake',gesture:'toss'}]);feed(bridgeSample,.016,[0,10*G,0]);feed(bridgeSample,.25);assert.deepEqual(legacy.drain().events,[],'no repeated toss at landing');
 bridge.stop();
 // Duration and strength no longer lose a confirmed roll/toss.
 const toss=new TossInput(),tossSample=(a,g)=>toss.push(a,g,q,dt);

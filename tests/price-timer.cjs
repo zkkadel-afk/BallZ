@@ -290,10 +290,10 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
  const menuToss=harness(false,true);menuToss.run('pricePhase("ready")');await menuToss.run('priceStart(true)');menuToss.frame(650);
  menuToss.run('priceSetGuess(718);priceOpenMenu()');menuToss.frame(800);
  menuToss.run('for(let i=0;i<320;i++)priceSample([0,9.81,0],[0,0,0],1/800);for(let i=0;i<40;i++)priceSample([0,30,0],[0,0,0],1/800);for(let i=0;i<960;i++)priceSample([0,0,0],[0,12,0],1/800)');
- menuToss.frame(1,{fresh:false});assert.equal(menuToss.run('priceMenuMode'),'menu');
+ menuToss.frame(1,{fresh:false});assert.equal(menuToss.run('priceMenuMode'),'','released toss resumes before catch');
  menuToss.run('for(let i=0;i<16;i++)priceSample([0,30,0],[0,0,0],1/800);for(let i=0;i<240;i++)priceSample([0,9.81,0],[0,0,0],1/800)');
  menuToss.frame(1,{fresh:false});assert.equal(menuToss.run('priceMenuMode'),'');assert(!menuToss.run('pricePaused'));assert.equal(menuToss.run('priceGuess'),718);
- console.log('Native Price menu accepts long toss after catch, keeps current guess.');
+ console.log('Native Price menu accepts long toss at release, keeps current guess.');
  // Both game types use the same bundled products. Daily replay stays on the
  // seeded challenge; even obsolete stored online selections start Normal Game.
  const daily=harness();await daily.run('priceStart(false)');const dayItems=daily.run('JSON.stringify(priceSession.rounds)');assert.equal(daily.$('priceEditionStatus').textContent,'Daily Challenge');await daily.run('priceReplayNew()');assert.equal(daily.run('JSON.stringify(priceSession.rounds)'),dayItems);assert.equal(daily.$('priceEdition').value,'daily');

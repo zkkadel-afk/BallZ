@@ -276,7 +276,7 @@ class BowlingControls{
     if(!this.motion.enabled)this.motion.start();this.motion.push(a,g,dt);const signal=this.motion.drain();
     this.pauseHint(!!this.motion.bluePause?.waiting);if(signal.events.some(e=>e.type==='pause')){this.pauseHint(false);this.emit('onMenu');return;}
     if(signal.events.some(e=>e.type==='tap'&&e.color==='red')){this.state='dial';this.stage='aim';this.motion.stop();this.settle=0;this.status('Blue side up. Hold still.');}
-   }else {if(this.motion?.enabled)this.motion.stop();this.publishPower(0);this.status(this.toss.retry?'Hold still · toss upward':'Hold Ball2 still · ready to toss');}
+   }else {if(this.motion?.enabled)this.motion.stop();this.publishPower(0);this.status(this.toss.retry?'Toss upward gently':'Toss upward gently');}
    return;
   }
   if(this.state==='dial'){
@@ -293,7 +293,7 @@ class BowlingControls{
    if(tap?.color==='groove'){
     if(this.stage==='aim'){
      this.motion.stop();this.settle=0;
-     if(this.mode==='toss'){this.toss.arm();this.state='toss';this.publishPower(0,true);this.status('Hold Ball2 still · ready to toss');}
+     if(this.mode==='toss'){this.toss.arm();this.state='toss';this.publishPower(0,true);this.status('Toss upward gently');}
      else {this.stage='power';this.status('Blue side up. Hold still.');}
     }else this.launch(this.aim,this.power);
     return;

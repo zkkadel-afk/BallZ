@@ -72,7 +72,7 @@
      if(['floor','tilt','roll'].includes(symbol)&&win.BallZRollLab){
       lab=new win.BallZRollLab.RollLabInput(12.5);
       lab.arm('tilt',0);
-     }else if(symbol==='toss'&&win.BallZPuttMotion){lab=new win.BallZPuttMotion.TossInput();feedback.textContent='Hold Ball2 still.';}
+     }else if(symbol==='toss'&&win.BallZPuttMotion){lab=new win.BallZPuttMotion.TossInput();feedback.textContent='Toss gently.';}
     }visual.querySelector('span').textContent={blue:'●',green:'●',twist:'↻',floor:'↓',tilt:'↔',roll:'→',pickup:'↑',toss:'↑',precision:'◎'}[symbol];
     const gesture={blue:'blue',green:'tap-green-up',twist:'twist-only',floor:'floor',tilt:'tilt',roll:'roll',pickup:'pickup',toss:'toss-plain'}[symbol];
     if(physical&&gesture)win.BallZLiveCoach?.show(visual,gesture,{session:style+':'+index,valid:()=>dialog.open&&step==='lesson'});
@@ -105,7 +105,7 @@
    if(!dialog.open||step!=='lesson'||learnt||readGate&&!readGate.ready()||!Number.isFinite(dt)||dt<=0)return;
    const symbol=lessons(style)[index][2],feedback=q('.bz-space-feedback');if(feedback.hidden)return;
    const rate=Math.hypot(...g),grav=Math.hypot(...a)/9.81,p=win.BallZRollLab?.pose(orientation);
-   if(lab){lab.push(a,g,orientation,dt);if(symbol==='toss'){const hint=lab.state==='spent'?(lab.recovered?'Toss registered!':'Toss detected.'):lab.state==='ready'?(lab.retry?'Try tossing again.':'Ready — toss gently.'):lab.state==='motion'?'Tossing…':lab.retry?'Toss not counted. Hold still.':'Hold Ball2 still.';if(feedback.textContent!==hint)feedback.textContent=hint;learnt=lab.recovered;}else if(lab.state==='rejected'){lab.arm('tilt',0);return;}
+   if(lab){lab.push(a,g,orientation,dt);if(symbol==='toss'){const hint=lab.state==='spent'?'Toss registered!':lab.state==='ready'?(lab.retry?'Try tossing again.':'Ready — toss gently.'):lab.state==='motion'?'Tossing…':lab.retry?'Toss not counted. Try again.':'Toss gently.';if(feedback.textContent!==hint)feedback.textContent=hint;learnt=lab.state==='spent';}else if(lab.state==='rejected'){lab.arm('tilt',0);return;}
     if(symbol==='floor'&&lab.state==='ready'){learnt=true;feedback.textContent='Ball2 is ready!';}
     else if(symbol==='tilt'&&lab.state==='ready'&&Math.abs(lab.angle)>.13){learnt=true;feedback.textContent='Aim moved. Nice!';}
     else if(symbol==='roll'&&lab.state==='spent'){learnt=true;feedback.textContent='Roll registered! '+Math.round(lab.result.power)+'% power.';}
