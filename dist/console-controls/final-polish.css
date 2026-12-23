@@ -228,6 +228,6 @@ body.price-route:has(#priceLobby[hidden]) #price #pricePass:not([hidden]){backgr
 body.price-route:has(#priceLobby[hidden]) #price :is(#pricePassTitle,#pricePassHint,#pricePassNotice){color:#f1f9ff}
 body.price-route:has(#priceLobby[hidden]) #price #priceRoundBody[data-celebration=bullseye] #priceResult{border-color:#e5fd93;box-shadow:inset 0 0 0 4px #263d46,0 0 35px #c7f56b44,0 9px 0 #0a182c}
 #bowling .bowl-lesson .bz-live-motion,#bowling .bowl-mode-graphic .bz-live-motion{position:static;inset:auto;transform:none}
-#remote .bz-control-legend{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;width:100%;gap:6px!important}
+#remote .bz-control-legend:not([hidden]){display:flex!important;flex-wrap:wrap!important;justify-content:center!important;width:100%;gap:6px!important}
 #remote .bz-control-legend>:is(.bz-control-step,.bz-menu-cell){flex:1 1 120px!important;min-width:0!important;max-width:185px}
 #remote .bz-control-legend :is(b,small){white-space:normal!important}
