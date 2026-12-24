@@ -753,9 +753,12 @@ class Scene {
    this.textures(theme);if(theme.id==='alpine')rockFill(this.ctx);
    // Camera smoothing and the resolution budget belong to the real race.
    const keep=['cameraLane','lastTime','lastRenderTime','lastPhase','cameraLook','cameraBoost','cameraMotion','visualSteer','frameAvg','intervalAvg','qualityAt','renderQuality','lastLive'].map(k=>[k,this[k]]);
-   for(const f of frames){try{this.render(f)}catch{}}
-   for(const [k,v] of keep)this[k]=v;
-   return images.every(img=>!img||imageReady(img));
+   // One frame per turn of the event loop keeps the loading screen smooth.
+   const pause=()=>new Promise(done=>setTimeout(done,0));
+   return frames.reduce((chain,f)=>chain.then(()=>{if(!this.destroyed&&this.ctx){try{this.render(f)}catch{}}return pause()}),Promise.resolve()).then(()=>{
+    for(const [k,v] of keep)this[k]=v;
+    return images.every(img=>!img||imageReady(img));
+   });
   });
  }
  assetsReady(){return [this.atlas,this.groundAtlas,...Object.values(this.backdrops),rockImg].map(img=>imageReady(img)?1:0).join('')}
