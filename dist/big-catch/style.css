@@ -58,6 +58,12 @@
 #big-catch .bc-action:active{transform:translateY(5px);box-shadow:0 2px 0 #b8770a,0 6px 16px -8px #000a}
 #big-catch .bc-action:disabled{opacity:.55;cursor:default;filter:saturate(.4)}
 #big-catch .bc-action.bc-hot{background:linear-gradient(180deg,#7dff9a,#28d46a);box-shadow:0 7px 0 #128a40,0 0 40px #7dff9a;animation:bc-throb .4s ease-in-out infinite alternate}
+#big-catch .bc-bottom{gap:14px;align-items:center}
+#big-catch .bc-steer{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;font-size:26px;line-height:1;touch-action:none;border:3px solid #fff;box-shadow:0 6px 0 #0b1e3a88}
+#big-catch .bc-steer[data-steer="-1"]{background:#ff3b4a}
+#big-catch .bc-steer[data-steer="1"]{background:#2f6bff}
+#big-catch .bc-steer:active{transform:translateY(4px);box-shadow:0 2px 0 #0b1e3a88}
+#big-catch .bc-stage[data-input=ball] .bc-steer{opacity:.75;transform:scale(.85)}
 #big-catch .bc-action-icon{width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#ff3b4a 0 50%,#2f6bff 50%);box-shadow:0 0 0 3px #0b1e3a}
 #big-catch .bc-action[data-icon=reel] .bc-action-icon{animation:bc-spin .5s linear infinite}
 #big-catch .bc-stage[data-input=ball] .bc-action{opacity:.8;transform:scale(.88)}

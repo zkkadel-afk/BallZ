@@ -64,6 +64,33 @@ assert(C.reelFromGyro([0,0,2*Math.PI])>.4&&C.reelFromGyro([0,0,2*Math.PI])<.7,'o
 assert.equal(C.reelFromGyro([0,0,4*Math.PI]),1);assert.equal(C.reelFromGyro([0,30,0]),1,'spinning any way reels');
 const meter=new C.ReelMeter();for(let i=0;i<800;i++)meter.step(1,dt);assert(meter.value>.99);for(let i=0;i<80;i++)meter.step(0,dt);assert(meter.value>.6,'a quick stop does not drop the reel at once');
 
+// 5b. Steering the bobber: tip red down for left, blue down for right, from any grip.
+{
+ const steer=(t,a,n,g=[0,0,0])=>{let v=0;for(let i=0;i<n;i++)v=t.step(a,g,dt);return v;};
+ const tilt=(deg,base=[0,0,G])=>{const r=deg*Math.PI/180;return [base[0],G*Math.sin(r)+base[1],G*Math.cos(r)];};
+ let t=new C.TiltSteer();
+ assert.equal(steer(t,[0,0,G],100),0,'no steering until the grip settles');
+ assert.equal(steer(t,[0,0,G],400),0,'holding level does not move the bobber');
+ assert(steer(t,tilt(-35),800)>.9,'blue down moves right');
+ assert(steer(t,tilt(35),800)<-.9,'red down moves left');
+ assert(Math.abs(steer(t,tilt(3),800))<.01,'a small wobble is ignored');
+ const half=steer(t,tilt(-15),800);assert(half>.2&&half<.8,'a small tip moves it slowly');
+ // a different comfortable grip is the new level
+ t=new C.TiltSteer();steer(t,tilt(20),400);assert.equal(steer(t,tilt(20),800),0,'held at an angle when the bobber lands: that is level');
+ assert(steer(t,tilt(-20),800)>.9,'tipping blue down from there still moves right');
+ // shaking or spinning does not steer
+ t=new C.TiltSteer();steer(t,[0,0,G],400);const v=steer(t,[0,0,G],200,[0,0,12]);assert.equal(v,0,'spinning is not steering');
+ assert(Number.isFinite(t.step(null,null,dt))&&Number.isFinite(t.step([0,0,0],[0,0,0],dt)));
+ assert(C.biteRate(true,false)>C.biteRate(false,false)*3,'bites come much faster at the bubbles');
+ assert(C.biteRate(false,false)>0,'open water still gets bites');
+ // where the bobber sits changes the fish
+ const w0=C.rarityWeights(true,.5,0),wg=C.rarityWeights(true,.5,1),wo=C.rarityWeights(true,.5,-1);
+ assert(wg.rare>w0.rare*2&&wg.super>w0.super*2,'golden bubbles hold the rare fish');
+ assert(wo.rare<w0.rare&&wo.common>=w0.common,'open water gives mostly small fish');
+ let goldRare=0,openRare=0;for(let i=0;i<3000;i++){if(C.pickFish('reef',{random:rnd,catches:9,spotBonus:1}).fish.rarity!=='common')goldRare++;if(C.pickFish('reef',{random:rnd,catches:9,spotBonus:-1}).fish.rarity!=='common')openRare++;}
+ assert(goldRare>openRare*3,'golden spots really do give better fish: '+goldRare+' vs '+openRare);
+}
+
 // 6. The fight: you can lose by not reeling, but steady reeling lands every fish.
 function fight(f,reel,{start=.8,max=90,pause=null}={}){const F=new C.Fight(f,{random:rnd,start});let t=0;while(!F.done&&t<max){const r=pause&&t>=pause[0]&&t<pause[1]?0:reel;F.step(r,1/60);t+=1/60;}return {done:F.done,t};}
 for(const f of C.FISH){
@@ -130,4 +157,5 @@ assert(lines.length>=12,'Ryan narrates the trip');
 for(const line of lines)assert(pack.includes('"'+norm(line)+'":'),'recorded phrase: '+line);
 for(const s of C.SPOTS)assert(game.includes('speak(S.name')&&pack.includes('"'+norm(s.name)+'":'),'spot name is recorded: '+s.name);
 assert(game.includes('new Menu.ButtonNavigation(')&&!/speechSynthesis/.test(game),'shared Ball2 buttons, no browser speech voice');
+assert(game.includes('tilt.step(a,g,dt)')&&game.includes('data-steer="-1"')&&game.includes("e.key==='ArrowLeft'"),'bobber steers with a tilt of the ball, on-screen arrows, dragging or the arrow keys');
 console.log('Big Catch: 60 fish in 3 spots, super rares after 5 catches, flick/tap/shake/spin motion, fair fish fight, art for every fish and spot, lazy route, menu card, no saves and recorded Ryan lines verified.');

@@ -112,13 +112,16 @@
 
  // The fish that bites. Super rares only swim up once this session has five
  // catches. A long cast gives slightly better odds of something special.
- function rarityWeights(unlocked,power=0){
-  const p=clamp(Number(power)||0,0,1);
-  return {common:RARITY.common.weight*(1-.18*p),uncommon:RARITY.uncommon.weight*(1+.25*p),rare:RARITY.rare.weight*(1+.6*p),super:unlocked?RARITY.super.weight*(1+.5*p):0};
+ // spotBonus: 1 at a golden bubble spot, 0 at bubbles, -1 out in open water
+ // (open water still gets bites, just slower and mostly small fish).
+ function rarityWeights(unlocked,power=0,spotBonus=0){
+  const p=clamp(Number(power)||0,0,1),b=clamp(Math.round(Number(spotBonus)||0),-1,1);
+  const m=b>0?{common:.55,uncommon:1.5,rare:3.2,super:2.6}:b<0?{common:1.2,uncommon:.5,rare:.3,super:.3}:{common:1,uncommon:1,rare:1,super:1};
+  return {common:RARITY.common.weight*(1-.18*p)*m.common,uncommon:RARITY.uncommon.weight*(1+.25*p)*m.uncommon,rare:RARITY.rare.weight*(1+.6*p)*m.rare,super:unlocked?RARITY.super.weight*(1+.5*p)*m.super:0};
  }
- function pickFish(spot,{random=Math.random,catches=0,power=.5,recent=[]}={}){
+ function pickFish(spot,{random=Math.random,catches=0,power=.5,recent=[],spotBonus=0}={}){
   if(!RAW[spot])spot='lake';
-  const unlocked=catches>=SUPER_RARE_AFTER,w=rarityWeights(unlocked,power);
+  const unlocked=catches>=SUPER_RARE_AFTER,w=rarityWeights(unlocked,power,spotBonus);
   const total=w.common+w.uncommon+w.rare+w.super;
   let r=random()*total,rarity='common';
   for(const k of ['common','uncommon','rare','super']){if(r<w[k]){rarity=k;break;}r-=w[k];}
@@ -185,6 +188,35 @@
   reset(){this.value=0;}
  }
 
+ // ---------- steering the bobber ----------
+ // Tip red down to move left, blue down to move right (Ball2's +Y is blue).
+ // Measured against how the player held the ball when the bobber landed, so
+ // any comfortable grip works. Shakes and spins are ignored, not steering.
+ class TiltSteer{
+  constructor({full=.45,dead=.07,settle=.25}={}){Object.assign(this,{full,dead,settle});this.reset();}
+  reset(){this.neutral=null;this.sum=0;this.n=0;this.calm=0;this.value=0;this.u=null;}
+  step(a,g,dt){
+   if(!Array.isArray(a)||!Number.isFinite(dt)||dt<=0)return this.value;
+   const m=Math.hypot(a[0],a[1],a[2]);if(!(m>0))return this.value;
+   const spd=Array.isArray(g)?Math.hypot(g[0],g[1],g[2]):0,uy=a[1]/m;
+   // only steady holding counts: a shake or spin leaves the bobber where it is
+   const steady=Math.abs(m/G-1)<.25&&spd<3;
+   this.u=this.u==null?uy:this.u+(uy-this.u)*Math.min(1,dt/.08);
+   if(this.neutral==null){
+    if(steady){this.calm+=dt;this.sum+=uy*dt;this.n+=dt;if(this.calm>=this.settle)this.neutral=this.sum/this.n;}
+    else{this.calm=0;this.sum=0;this.n=0;}
+    return this.value=0;
+   }
+   if(!steady){this.value*=Math.exp(-dt/.15);return this.value;}
+   const d=this.neutral-this.u,mag=Math.max(0,Math.abs(d)-this.dead);
+   this.value=Math.sign(d)*clamp(mag/(this.full-this.dead),0,1)||0;
+   return this.value;
+  }
+ }
+ // How fast a bite comes: quickly at bubbles, slowly in open water. Returns
+ // bite progress per second (1 = a bite).
+ function biteRate(near,golden){return near?(golden?.34:.42):.1;}
+
  // ---------- the fish fight ----------
  // The fish takes runs (pulls) and rests. Reeling brings it closer. If you
  // stop reeling, or a big fish out-pulls you for a while, it gets away. A
@@ -229,5 +261,5 @@
  }
  const sizeText=inches=>inches>=24?Math.floor(inches/12)+' ft '+(inches%12?inches%12+' in':''):inches+' in';
 
- return {SPOTS,SPOT_IDS,FISH,RARITY,SUPER_RARE_AFTER,byId:id=>byId.get(id)||null,fishAt,rarityWeights,pickFish,moveLevel,reelFromGyro,reelFromCircle,FlickDetector,HookDetector,ReelMeter,Fight,summary,sizeText:s=>sizeText(s).trim(),clamp};
+ return {SPOTS,SPOT_IDS,FISH,RARITY,SUPER_RARE_AFTER,byId:id=>byId.get(id)||null,fishAt,rarityWeights,pickFish,moveLevel,reelFromGyro,reelFromCircle,FlickDetector,HookDetector,ReelMeter,TiltSteer,biteRate,Fight,summary,sizeText:s=>sizeText(s).trim(),clamp};
 });

@@ -31,7 +31,7 @@
    <span class="bc-stars"></span>
    <span class="bc-size"></span>
   </div>
-  <div class="bc-bottom"><button type="button" class="bc-btn bc-action" data-bc="action"><span class="bc-action-icon" aria-hidden="true"></span><span class="bc-action-label">Cast</span></button></div>
+  <div class="bc-bottom"><button type="button" class="bc-btn bc-steer" data-steer="-1" aria-label="Move bobber left" hidden>◀</button><button type="button" class="bc-btn bc-action" data-bc="action"><span class="bc-action-icon" aria-hidden="true"></span><span class="bc-action-label">Cast</span></button><button type="button" class="bc-btn bc-steer" data-steer="1" aria-label="Move bobber right" hidden>▶</button></div>
   <div class="bc-overlay bc-pause" hidden role="dialog" aria-label="Big Catch menu"><div class="bc-card-menu">
    <h2>Big Catch</h2>
    <button type="button" class="bc-btn bc-menu-item" data-bc="resume">Keep fishing</button>
@@ -51,11 +51,12 @@
  // ---------- session state (never saved) ----------
  let spot='lake',spotFade=0,catches=[],caughtKinds=new Set(),recent=[],legendsAwake=false;
  let active=false,ballReady=false,raf=0,lastFrame=0,t0=now(),W=0,H=0;
- let phase='ready',phaseAt=now(),castPower=.7,castDist=.7,castAnim=null,bobber=null,waitUntil=0,nibbles=[],biteUntil=0,missed=0;
+ let phase='ready',phaseAt=now(),castPower=.7,castDist=.7,castAnim=null,bobber=null,waitUntil=0,nibbles=[],biteUntil=0,missed=0,biteMeter=0,spots=[],biteSpot=null,steerKey=0,steerBtn=0,dragBobber=null,steerShown=0,steerHintAt=-99;
+ const tilt=new Core.TiltSteer();
  let hooked=null,fight=null,caught=null,escaped=null,flying=null,coolerPop=0,reelSpin=0,reelShown=0,tensionShown=0;
- let splashes=[],sparkles=[],shadow=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={};
+ let splashes=[],sparkles=[],shadow=null,leap=null,lastNear=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={};
  const flick=new Core.FlickDetector(),hook=new Core.HookDetector(),reel=new Core.ReelMeter();
- let holdReel=false,keyReel=false,circle=null,circleReel=0,pointerCast=null,castPending=null,lastNavAt=-9,motionAt=-9,phoneAt=-9,motionPermission=null;
+ let dragId=null,holdReel=false,keyReel=false,circle=null,circleReel=0,pointerCast=null,castPending=null,lastNavAt=-9,motionAt=-9,phoneAt=-9,motionPermission=null;
  const setPhase=p=>{phase=p;phaseAt=now();stage.dataset.phase=p;paintAction();paintPrompt();};
 
  // ---------- sound ----------
@@ -141,15 +142,16 @@
  function paintAction(){
   const b=$('.bc-action');const label={ready:'Cast',casting:'Cast',waiting:'Wait…',bite:'Hook it!',fight:'Hold to reel',caught:'Fish again',escaped:'Fish again'}[phase];
   $('.bc-action-label').textContent=label;b.dataset.icon=ICON[phase];b.classList.toggle('bc-hot',phase==='bite');b.disabled=phase==='waiting'||phase==='casting';
+  for(const sb of root.querySelectorAll('.bc-steer'))sb.hidden=phase!=='waiting';
  }
  function paintPrompt(){
   const ball=ballReady,phone=!ball&&now()-phoneAt<4;
-  const main={ready:'Flick to cast!',casting:'',waiting:'Wait for a bite…',bite:'Shake!',fight:'Spin to reel!',caught:'',escaped:''}[phase];
+  const main={ready:'Flick to cast!',casting:'',waiting:nearSpot()?'Wait for a bite…':'Move to the bubbles!',bite:'Shake!',fight:'Spin to reel!',caught:'',escaped:''}[phase];
   let sub='';
   if(phase==='ready')sub=ball?'Swing the ball forward. Red or blue changes spot.':phone?'Flick your phone, or tap Cast':'Swipe up on the water, or tap Cast';
   else if(phase==='bite')sub=ball?'Shake the ball!':'Tap anywhere!';
   else if(phase==='fight')sub=ball?'Turn the ball round and round like a reel':phone?'Spin your phone, or hold the button':'Hold the button, or draw circles';
-  else if(phase==='waiting')sub=ball?'The bobber dips when a fish bites':'';
+  else if(phase==='waiting')sub=nearSpot()?(nearSpot().golden?'Golden bubbles: rare fish!':'The bobber dips when a fish bites'):ball?'Tip red down to go left, blue down to go right':phone?'Drag the bobber, or use the arrows':'Drag the bobber, or use the arrows';
   const pm=$('.bc-prompt-main'),ps=$('.bc-prompt-sub');
   if(pm.textContent!==main)pm.textContent=main;if(ps.textContent!==sub)ps.textContent=sub;
   $('.bc-prompt').hidden=!main;stage.dataset.input=ball?'ball':phone?'phone':'mouse';
@@ -169,7 +171,7 @@
   if(phase==='fight'||phase==='caught')return;
   spot=id;spotFade=1;paintSpots();if(sound)sfx.blip(true);
   const S=SPOTS.find(s=>s.id===id);banner(S.name,'spot',1500);speak(S.name,1);
-  bobber=null;shadow=null;nibbles=[];castAnim=null;castPending=null;flick.reset();if(phase!=='ready')setPhase('ready');
+  bobber=null;shadow=null;nibbles=[];spots=[];castAnim=null;castPending=null;flick.reset();if(phase!=='ready')setPhase('ready');
  }
  function cycleSpot(dir){const i=Core.SPOT_IDS.indexOf(spot);setSpot(Core.SPOT_IDS[(i+dir+3)%3]);}
  function openOverlay(name){
@@ -208,30 +210,45 @@
   if(phase!=='ready'||overlayOpen())return;
   castPower=clamp(power,.35,1);castDist=clamp(.38+castPower*.62,.4,1);
   const w=W||innerWidth,h=H||innerHeight,end=Art.waterPoint(w,h,castDist,(Math.random()-.5)*.5);
-  castAnim={start:now(),dur:.85,end};bobber=null;shadow=null;nibbles=[];
+  castAnim={start:now(),dur:.85,end};bobber=null;shadow=null;nibbles=[];spots=[];
   setPhase('casting');sfx.cast();
   if(firstCast){firstCast=false;}
  }
  function landBobber(){
   const end=castAnim.end;castAnim=null;
-  bobber={x:end.x,y:end.y,scale:end.scale,dunk:0,since:now(),twitch:0};
+  bobber={x:end.x,y:end.y,scale:end.scale,dunk:0,since:now(),twitch:0,vx:0};
   addSplash(end.x,end.y,14*end.scale,'#ffffff',10);sfx.plop(false);
+  makeSpots();tilt.reset();
   startWaiting(2.2+Math.random()*3.2);
  }
  function startWaiting(sec){
-  setPhase('waiting');waitUntil=now()+sec;
-  nibbles=[];const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++)nibbles.push(now()+sec*(.35+.55*Math.random()));nibbles.sort((a,b)=>a-b);
-  // a shadow swims up to the bobber
-  if(bobber)shadow={x:bobber.x+(Math.random()<.5?-1:1)*W*.22,y:bobber.y+H*.04,tx:bobber.x,ty:bobber.y+bobber.scale*H*.02,size:.6+Math.random()*.6,leave:false};
-  hook.reset();
+  setPhase('waiting');waitUntil=Infinity;biteMeter=0;biteSpot=null;
+  nibbles=[.38+Math.random()*.15,.68+Math.random()*.15];
+  shadow=null;hook.reset();
+  if(now()-steerHintAt>40&&!nearSpot()){steerHintAt=now();setTimeout(()=>{if(!active||phase!=='waiting'||nearSpot()||!ballReady||!bobber||!spots.length)return;const s0=spots.reduce((a,b)=>Math.abs(a.x-bobber.x)<Math.abs(b.x-bobber.x)?a:b);if(s0.x<bobber.x)speak('Tip red down to aim left',1);else speak('Tip blue down to aim right',1);},900);}
+ }
+ // Bubble spots: fish gather here. The bobber bites fast near bubbles,
+ // slowly in open water, and golden bubbles hold the rare fish.
+ function makeSpots(){
+  if(!bobber)return;const w=W||innerWidth,n=2+(Math.random()<.5?1:0),golden=Math.floor(Math.random()*n*2.5);spots=[];
+  for(let i=0;i<n;i++){
+   let x=0,tries=0;
+   do{x=w*(.16+.72*Math.random());tries++;}while(tries<20&&(Math.abs(x-bobber.x)<w*.1||spots.some(s=>Math.abs(s.x-x)<w*.14)));
+   spots.push({x,y:bobber.y,scale:bobber.scale,golden:i===golden,phase:Math.random()*6,drift:(Math.random()-.5)*w*.02,size:.7+Math.random()*.6});
+  }
+ }
+ function nearSpot(){
+  if(!bobber||!spots.length)return null;const r=(W||innerWidth)*.07*Math.max(.6,bobber.scale);
+  let best=null;for(const s of spots){const d=Math.abs(s.x-bobber.x);if(d<r&&(!best||d<best.d))best={...s,d,ref:s};}return best?best.ref:null;
  }
  function bite(){
-  setPhase('bite');biteUntil=now()+2.3;bobber.dunk=1;addSplash(bobber.x,bobber.y,16*bobber.scale,'#ffffff',12);sfx.bite();hook.reset();
+  biteSpot=nearSpot();setPhase('bite');biteUntil=now()+2.3;bobber.dunk=1;addSplash(bobber.x,bobber.y,16*bobber.scale,'#ffffff',12);sfx.bite();hook.reset();
   speak('A bite! Shake to hook it!',2,missed?0:20);
  }
  function hookFish(){
   if(phase!=='bite')return;
-  const pick=Core.pickFish(spot,{catches:catches.length,power:castPower,recent});
+  const pick=Core.pickFish(spot,{catches:catches.length,power:castPower,recent,spotBonus:biteSpot?(biteSpot.golden?1:0):-1});
+  if(biteSpot){spots=spots.filter(s=>s!==biteSpot);}
   recent.push(pick.fish.id);if(recent.length>6)recent.shift();
   hooked=pick;fight=new Core.Fight(pick.fish,{start:castDist});missed=0;reel.reset();
   setPhase('fight');sfx.hook();addSplash(bobber.x,bobber.y,22*bobber.scale,'#ffffff',18);shadow=null;
@@ -242,6 +259,7 @@
  }
  function missBite(){
   missed++;bobber.dunk=0;if(shadow)shadow.leave=true;
+  if(biteSpot){biteSpot.x=Math.max(W*.12,Math.min(W*.88,biteSpot.x+(Math.random()<.5?-1:1)*W*(.15+Math.random()*.15)));}
   banner('It swam off','soft',1300);speak('It swam off. Wait for the next bite.',1,12);
   startWaiting(1.6+Math.random()*2.2);
  }
@@ -323,13 +341,16 @@
   if(phase==='fight'){circle={id:e.pointerId,cx:W*.5,cy:H*.55,a:Math.atan2(y-H*.55,x-W*.5),t:now()};holdReel=true;return;}
   if(phase==='caught'||phase==='escaped'){continueFromCatch();return;}
   if(phase==='ready')pointerCast={id:e.pointerId,x,y,t:now(),moved:0};
+  if(phase==='waiting'){dragBobber=x;dragId=e.pointerId;}
  });
  canvas.addEventListener('pointermove',e=>{
   const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(circle&&e.pointerId===circle.id){const a=Math.atan2(y-circle.cy,x-circle.cx),t=now();let da=a-circle.a;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;const dt=Math.max(.008,t-circle.t);circleReel=Math.max(circleReel,Core.reelFromCircle(da/dt));circle.a=a;circle.t=t;}
+  if(dragBobber!=null&&e.pointerId===dragId)dragBobber=x;
   if(pointerCast&&e.pointerId===pointerCast.id){const dy=pointerCast.y-y,dt=Math.max(.016,now()-pointerCast.t);pointerCast.moved=Math.max(pointerCast.moved,dy);if(dy>H*.12&&dy/dt>H*.9){cast(clamp(dy/dt/(H*3.2),0,1));pointerCast=null;}}
  });
  const endPointer=e=>{
+  if(e.pointerId===dragId){dragBobber=null;dragId=null;}
   if(circle&&e.pointerId===circle.id){circle=null;holdReel=false;}
   if(pointerCast&&e.pointerId===pointerCast.id){if(pointerCast.moved<H*.03&&phase==='ready')cast(.65+Math.random()*.25);pointerCast=null;}
  };
@@ -343,10 +364,10 @@
   if(e.key===' '||e.key==='Enter'){
    e.preventDefault();ensureAudio();if(e.repeat&&phase!=='fight')return;
    if(phase==='ready')cast(.7+Math.random()*.25);else if(phase==='bite')hookFish();else if(phase==='fight')keyReel=true;else continueFromCatch();
-  }else if(e.key==='ArrowLeft'){e.preventDefault();ensureAudio();cycleSpot(-1);}
-  else if(e.key==='ArrowRight'){e.preventDefault();ensureAudio();cycleSpot(1);}
+  }else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();ensureAudio();const dir=e.key==='ArrowLeft'?-1:1;if(phase==='waiting'||phase==='casting')steerKey=dir;else if(!e.repeat)cycleSpot(dir);}
  });
- window.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')keyReel=false;});
+ window.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')keyReel=false;if(e.key==='ArrowLeft'&&steerKey<0||e.key==='ArrowRight'&&steerKey>0)steerKey=0;});
+ for(const sb of root.querySelectorAll('.bc-steer')){const dir=Number(sb.dataset.steer);sb.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();steerBtn=dir;sb.setPointerCapture?.(e.pointerId);});const off=()=>{if(steerBtn===dir)steerBtn=0;};sb.addEventListener('pointerup',off);sb.addEventListener('pointercancel',off);sb.addEventListener('lostpointercapture',off);}
 
  // ---------- input: phone motion (no ball connected) ----------
  function askMotionPermission(){
@@ -374,6 +395,7 @@
   const x=Core.moveLevel(a,g);
   if(phase==='ready'){const f=flick.step(x,dt);if(f&&!castPending)castPending={power:f.power,at:now()};}
   else flick.step(0,dt);
+  if(phase==='waiting')tilt.step(a,g,dt);
   if(phase==='bite'&&hook.step(x,dt))hookFish();
   if(phase==='fight')reel.step(Core.reelFromGyro(g),dt);
   if((phase==='caught'&&now()-phaseAt>1.3||phase==='escaped'&&now()-phaseAt>.9)&&x>.35){
@@ -424,10 +446,22 @@
   if(castPending&&t-castPending.at>.14){const p=castPending;castPending=null;if(t-lastNavAt>.45){if(phase==='ready')cast(p.power);}}
   if(phase==='casting'&&castAnim&&t-castAnim.start>=castAnim.dur)landBobber();
   if(phase==='waiting'){
-   while(nibbles.length&&t>=nibbles[0]){nibbles.shift();if(bobber){bobber.twitch=1;sfx.nibble();}}
-   if(t>=waitUntil&&bobber)bite();
+   const near=nearSpot();
+   biteMeter+=Core.biteRate(!!near,!!near?.golden)*dt;
+   while(nibbles.length&&biteMeter>=nibbles[0]){nibbles.shift();if(bobber){bobber.twitch=1;sfx.nibble();}}
+   if((biteMeter>=1||t>=waitUntil)&&bobber)bite();
   }
   if(phase==='bite'&&t>=biteUntil)missBite();
+  if(bobber&&phase==='waiting'){
+   let want=clamp(tilt.value+steerKey+steerBtn,-1,1);
+   if(dragBobber!=null){const dx=dragBobber-bobber.x;want=clamp(dx/(W*.06),-1,1);}
+   steerShown+=(want-steerShown)*Math.min(1,dt*8);
+   const speed=W*.32*Math.max(.55,bobber.scale);bobber.vx=steerShown*speed;
+   bobber.x=clamp(bobber.x+bobber.vx*dt,W*.08,W*.92);
+   if(Math.abs(bobber.vx)>W*.03&&Math.random()<dt*14)addSplash(bobber.x-Math.sign(bobber.vx)*W*.012*bobber.scale,bobber.y+2,5*bobber.scale,'#ffffff',2);
+   for(const sp of spots){sp.phase+=dt;sp.x=clamp(sp.x+Math.sin(sp.phase*.4)*sp.drift*dt,W*.1,W*.9);}
+   const nb=nearSpot();if(nb&&nb!==lastNear){sfx.blip(true);if(nb.golden)burstSparkles(nb.x,nb.y,14,'#ffd23f');}lastNear=nb;
+  }else steerShown*=Math.exp(-dt*6);
   if(phase==='fight'&&fight){
    const r=Math.max(reel.value,holdReel?.82:0,keyReel?.85:0,circleReel);
    circleReel*=Math.exp(-dt/.25);
@@ -460,6 +494,31 @@
   const th=Art.drawScene(ctx,w,h,spot,T);
   // fish shadow under the water
   if(shadow&&(phase==='waiting'||phase==='bite')){ctx.save();ctx.globalAlpha=.28;ctx.fillStyle='#04203a';const s=Math.min(w,h)*.05*shadow.size*(bobber?bobber.scale:1);ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,s*1.6,s*.5,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  // bubble spots where the fish are gathering
+  if(spots.length&&(phase==='waiting'||phase==='bite')){
+   const R=Math.min(w,h);
+   for(const sp of spots){
+    const s=R*.085*Math.max(.6,sp.scale)*sp.size,near=sp===nearSpot(),ph=T+sp.phase;
+    ctx.save();
+    if(sp.golden){const g=ctx.createRadialGradient(sp.x,sp.y,0,sp.x,sp.y,s*2.6);g.addColorStop(0,'rgba(255,214,70,.6)');g.addColorStop(1,'rgba(255,214,70,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(sp.x,sp.y,s*2.6,s*.9,0,0,Math.PI*2);ctx.fill();}
+    // fish shadows circling under the bubbles
+    ctx.fillStyle=sp.golden?'rgba(120,80,0,.42)':'rgba(4,32,58,.38)';
+    for(let k=0;k<2;k++){const a=ph*(.9+k*.3)+k*3,fx=sp.x+Math.cos(a)*s*1.1,fy=sp.y+s*.25+Math.sin(a)*s*.25;ctx.beginPath();ctx.ellipse(fx,fy,s*(.75-k*.2),s*.2,Math.cos(a)*.15,0,Math.PI*2);ctx.fill();}
+    Art.drawRipple(ctx,sp.x,sp.y+s*.1,s*.7,ph*.6,sp.golden?'#ffe27a':th.glint);
+    // bubbles popping up
+    for(let k=0;k<7;k++){const u=(ph*.9+k/7)%1,bx=sp.x+Math.sin(k*2.3+ph*.5)*s*.8,by=sp.y-u*s*.5,br=s*(.06+.1*u);ctx.strokeStyle=sp.golden?'rgba(255,230,120,'+(1-u)+')':'rgba(255,255,255,'+(.85*(1-u))+')';ctx.lineWidth=Math.max(1,s*.04);ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.stroke();}
+    if(sp.golden&&Math.sin(ph*5)>.6){ctx.fillStyle='#fff6c2';const sx=sp.x+Math.sin(ph*7)*s,sy=sp.y-s*.4+Math.cos(ph*5)*s*.2;ctx.beginPath();ctx.moveTo(sx,sy-s*.18);ctx.lineTo(sx+s*.06,sy);ctx.lineTo(sx,sy+s*.18);ctx.lineTo(sx-s*.06,sy);ctx.fill();}
+    if(near&&phase==='waiting'){ctx.strokeStyle=sp.golden?'rgba(255,214,70,.9)':'rgba(255,255,255,.75)';ctx.lineWidth=Math.max(2,s*.08);ctx.setLineDash([s*.25,s*.18]);ctx.lineDashOffset=-T*30;ctx.beginPath();ctx.ellipse(sp.x,sp.y+s*.1,s*1.5,s*.5,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
+    ctx.restore();
+   }
+  }
+  // arrows hint which way the bubbles are while the bobber is out in open water
+  if(phase==='waiting'&&bobber&&spots.length&&!nearSpot()&&t-phaseAt>.8){
+   const s0=spots.reduce((a,b)=>Math.abs(a.x-bobber.x)<Math.abs(b.x-bobber.x)?a:b),dir=Math.sign(s0.x-bobber.x),R=Math.min(w,h),s=R*.03,bob=Math.sin(T*6)*s*.3;
+   ctx.save();ctx.fillStyle=dir<0?'#ff3b4a':'#2f6bff';ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(2,s*.15);
+   for(let k=0;k<2;k++){const ax=bobber.x+dir*(s*2.2+k*s*1.1+bob),ay=bobber.y-s*1.6;ctx.globalAlpha=1-k*.35;ctx.beginPath();ctx.moveTo(ax+dir*s*.7,ay);ctx.lineTo(ax-dir*s*.3,ay-s*.55);ctx.lineTo(ax-dir*s*.3,ay+s*.55);ctx.closePath();ctx.fill();ctx.stroke();}
+   ctx.restore();
+  }
   // fighting fish thrashing at the end of the line
   let lineEnd=null;
   if(phase==='fight'&&fight){
@@ -559,6 +618,6 @@
   },
   // for tests and previews
   _debug:{get phase(){return phase;},get spot(){return spot;},get catches(){return catches;},get fight(){return fight;},get legendsAwake(){return legendsAwake;},cast,bite,hookFish,setSpot,navAction,openOverlay,closeOverlays,continueFromCatch,
-   land(){if(fight){fight.dist=0;}},sample:(a,g,dt)=>motionSample(a,g,dt),get waitUntil(){return waitUntil;},set waitUntil(v){waitUntil=v;}}
+   land(){if(fight){fight.dist=0;}},sample:(a,g,dt)=>motionSample(a,g,dt),get waitUntil(){return waitUntil;},set waitUntil(v){waitUntil=v;},get bobber(){return bobber;},get spots(){return spots;},get steer(){return steerShown;},set steerKey(v){steerKey=v;},nearSpot}
  };
 })();
