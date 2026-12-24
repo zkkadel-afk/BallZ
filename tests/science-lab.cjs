@@ -54,12 +54,13 @@ for(const length of [.4,.6,1]){
  while(!s.done)for(const p of s.next(100))v=ex.push(p.a,p.g);
  const rec=ex.stop();
  assert.deepEqual(rec.columns,['time',...C.CHANNELS.map(c=>c.id)],'every channel is recorded');
- assert(C.CHANNELS.length>=15&&C.CHANNELS.every(c=>c.label&&c.unit&&c.color),'channels have labels, units and colours');
+ assert.deepEqual(C.CHANNELS.map(c=>c.id),['ax','ay','az','gforce','gx','gy','gz','rpm','turns'],'only channels the sensor measures directly');
+ assert(C.CHANNELS.every(c=>c.label&&c.unit&&c.color),'channels have labels, units and colours');
  near(rec.rows.length,1600,2,'16 s at 100 readings a second');
  const flight=events.find(e=>e.type==='flight');assert(flight,'toss is found');near(flight.airtime,.55,.02,'hangtime');near(flight.height,C.G*.55*.55/8,.01,'toss height');
  assert(events.some(e=>e.type==='impact'),'catch shows as an impact');
  assert(Object.values(v).every(Number.isFinite),'all channels are numbers');
- near(v.tilt,0,3,'resting ball reads upright');near(v.vspeed,0,.01,'speed resets at rest');
+ for(const drift of ['tilt','heading','vspeed','vertical','motion'])assert(!(drift in v),drift+' is not shown: it would drift');
  const k=rec.columns.indexOf('rpm');assert(Math.max(...rec.rows.map(r=>r[k]))>120,'spin shows in the RPM channel');
  const csv=C.toCSV(rec.columns,rec.rows.slice(0,3),{time:'time (s)'});
  assert(csv.startsWith('time (s),ax,')&&csv.trim().split('\n').length===4,'CSV export');
@@ -96,6 +97,46 @@ for(const height of [.3,.6,1.2]){
  near(Math.max(...r.trace.height),height,.02,'height path peaks at the top');
 }
 
+// Floor contact: the time between landing and leaving the floor again.
+{const plan=C.bouncePlan(1,.75).list,out=[],b=C.createBounce({onResult:r=>out.push(r)}),s=C.sampleStream('bounce',{height:1,e:.75});
+ while(!s.done)for(const p of s.next(97))b.push(p.a);b.end();
+ out[0].bounces.forEach((x,i)=>near(x.contact,plan[i].contact,.0016,'floor contact on bounce '+(i+1)));
+ assert(out[0].firstHitG>3&&!out[0].firstHitClipped,'first hit read, not at the sensor limit');}
+// Hits at the sensor's limit are flagged as "at least".
+{let r;const d=C.createDrop({onResult:x=>r=x});for(let i=0;i<800;i++)d.push([0,9.81,0]);for(let i=0;i<300;i++)d.push([0,.5,0]);d.push([0,C.ACCEL_LIMIT+1,0]);for(let i=0;i<800;i++)d.push([0,9.81,0]);
+ assert(r&&r.landingClipped,'a landing at the sensor limit is flagged');}
+
+// Shake: shakes a second from the turnarounds.
+for(const rate of [2.5,4.5,7]){
+ const out=[],h=C.createShake({onResult:r=>out.push(r)}),s=C.sampleStream('shake',{rate});
+ while(!s.done)for(const p of s.next(97))h.push(p.a);h.end();
+ const [r,...extra]=out;assert(r&&!extra.length,'one shake trial at '+rate+' a second');
+ near(r.rate,rate,.03,'shake rate');near(r.perMinute,rate*60,2,'shakes a minute');
+ assert(r.shakes>=Math.floor(rate*3.5),'shakes counted');assert(r.steadiness>.95,'a steady shake reads steady');
+}
+{let fired=0;const h=C.createShake({onResult:()=>fired++});for(let i=0;i<1600;i++)h.push([0,9.81,0]);h.end();assert.equal(fired,0,'holding still is not a shake');}
+
+// Soft catch: the catch reading comes from the sensor, not a guess.
+for(const catchG of [1.5,2.4]){
+ const out=[],t=C.createThrow({onResult:r=>out.push(r)}),s=C.sampleStream('catch',{height:.5,catchG});
+ while(!s.done)for(const p of s.next(97))t.push(p.a,p.g);
+ near(out[0].catchG,catchG,.12,'catch reading for a '+catchG+' g catch');near(out[0].hangtime,2*Math.sqrt(1/C.G),.006,'hang time');
+ assert(out[0].airTurns>0,'turns in the air are counted');
+}
+
+// Quake hunt: the quiet table first, then each tap or stomp found once.
+{const quakes=[[3,25],[6.5,90],[10,12],[13.5,320],[17,45]],out=[],q=C.createQuake({onResult:r=>out.push(r)}),s=C.sampleStream('quake',{quakes});
+ q.start();while(!s.done)for(const p of s.next(97))q.push(p.a,p.g);q.end();
+ const r=out[0];assert(r,'quake hunt result');assert.equal(r.count,quakes.length,'every quake found once');
+ r.monsters.forEach((m,i)=>{near(m.t,quakes[i][0],.05,'quake '+(i+1)+' time');near(m.peak,quakes[i][1],quakes[i][1]*.15+2,'quake '+(i+1)+' size');});
+ assert.deepEqual(r.monsters.map(m=>m.tier),['mouse','dog','bug','elephant','mouse'],'monster sizes');
+ assert(r.noise<3&&r.threshold>=8,'quiet table measured first');}
+{const out=[],q=C.createQuake({onResult:r=>out.push(r)});q.start();
+ for(let i=0;i<1200;i++)q.push([0,9.81,0],[0,0,0]);
+ for(let i=0;i<800;i++)q.push([0,9.81+Math.sin(i/3)*3,0],[0,2,0]); // picked up and moved
+ for(let i=0;i<800*3;i++)q.push([0,9.81,0],[0,0,0]);q.end();
+ assert.equal(out[0].count,0,'moving the ball by hand is not a quake');}
+
 // Statistics for error bars: sample standard deviation (n−1).
 {const s=C.summarize([2,4,4,4,5,5,7,9]);near(s.mean,5,1e-9,'mean');near(s.sd,Math.sqrt(32/7),1e-9,'sample SD');near(s.se,s.sd/Math.sqrt(8),1e-9,'standard error');
  assert.equal(C.summarize([3]).sd,0,'one trial has no spread');assert.equal(C.summarize([]).n,0);
@@ -119,7 +160,11 @@ for(const f of ['science/science-core.js','science/science-graph.js','science/sc
 assert(['core','graph','stage'].every(f=>html.indexOf('science/science-'+f+'.js')<html.indexOf('science/science-lab.js')),'core, graph and stage load before the lab');
 const lab=read('science/science-lab.js');
 assert(lab.includes("BallZPlatform?.register('science'")&&lab.includes('sample(a,g,dt)'),'lab takes ball samples through the shared platform');
-for(const tab of ['drop','bounce','throw','spin','swing','explore'])assert(new RegExp('\\n  '+tab+':\\{name:').test(lab),tab+' experiment is listed');
+for(const id of ['drop','bounce','toss','spin','swing','shake','catch','quake','explore'])assert(new RegExp('\\n  '+id+':\\{name:').test(lab),id+' mission is listed');
+assert(!/launchSpeed|landingSpeed|peakSpeed|vspeed|['"]tilt['"]|['"]heading['"]|Heading change/.test(lab),'the lab shows no speeds or directions worked out by drifting sums');
+{const voice=read('console-shell/voice-pack.js'),lines=[...lab.matchAll(/(?:voice|[a-z]+):'([^']+[.!])'/g)].map(m=>m[1]).filter(x=>/^[A-Z]/.test(x)&&x.split(' ').length>1);
+ const pack=new Function('window',voice+';return window.BallZVoicePack')({}),norm=x=>x.toLowerCase().replace(/\s+/g,' ').replace(/[.!?]+$/,'').trim();
+ assert(lines.length>=20,'narration lines found');for(const l of lines)assert(pack[norm(l)],'Ryan has a recording for “'+l+'”');}
 assert(lab.includes('const esc=')&&/\$\{esc\(t\.label/.test(lab),'run names are escaped before they reach the page');
 assert(!/navigator\.bluetooth|setPhase|recenter\(/.test(lab),'lab never touches Bluetooth or calibration');
-console.log('Science Lab: drop, bounce, throw, spin, swing and Explore measurements match physics; stats, stage and menu hookup in place.');
+console.log('Science Lab: drop, bounce, toss, spin, swing, shake, soft catch, quake hunt and sensor explorer match physics; Ryan narration, stats, stage and menu hookup in place.');
