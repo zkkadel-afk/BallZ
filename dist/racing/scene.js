@@ -38,7 +38,7 @@ const THEMES={
   id:'alpine',name:'Alpine Run',backdrop:'forest.webp',sky:'#518fcc',fog:'#abc4cc',
   light:'#ffebc5',edge:'#fff8df',accent:'#ffca69',gate:'#9bf5b5',
   asphalt:['#505259','#53545a'],curb:['#fff7d9','#d87e38'],shoulder:'#676f64',
-  land:['#6e8650','#758f55'],bank:['#8d876b','#807e64'],water:['#4d8294','#538b9a'],
+  land:['#4d7a3f','#558246'],bank:['#8d876b','#807e64'],water:['#4d8294','#538b9a'],
   rail:'#d0dad5',pole:'#68776d',farGround:'#88a6a3'
  },
  metro:{
@@ -597,9 +597,9 @@ function scenery(g,P,theme,atlas,state){
    if(a<z0||a>z1)continue;
    object(a,()=>cliff(g,P,a,b,lat,H,k));
   }
-  for(let k=Math.max(0,Math.floor(z0/11));k<=Math.ceil(z1/11);k++){
-   for(const side of [-1,1]){
-    const seed=k*53+side*7,z=k*11+hash(seed)*9,p=P.at(z,side*(HALF+10+hash(seed+1)*9));
+  for(let k=Math.max(0,Math.floor(z0/7));k<=Math.ceil(z1/7);k++){
+   for(const side of [-1,1,-2,2]){
+    const far=Math.abs(side)>1,sd=Math.sign(side),seed=k*53+side*7,z=k*7+hash(seed)*6,p=P.at(z,sd*(HALF+(far?20:10)+hash(seed+1)*(far?24:9)));
     if(!p||p.s<.25||p.x<-p.s*12||p.x>P.w+p.s*12)continue;
     object(z,()=>{const hh=p.s*(8+hash(seed+2)*6);g.globalAlpha=1-clamp((p.d-120)/420,0,.6);
      if(!sprite(g,atlas,'pine',p.x,p.y,hh,hash(seed)>.5))plantFallback(g,'pine',p.x,p.y,hh);g.globalAlpha=1;});

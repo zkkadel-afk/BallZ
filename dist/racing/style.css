@@ -692,12 +692,13 @@
 /* Less reading for young drivers: the dial and boost bar show speed, the
    coach shows a picture and one big arrow. */
 #racing #raceHUD #raceSpeed,#racing #raceHUD .race-speed>span:not(#raceGear),#racing #raceHUD #raceBoostLabel{display:none}
-#racing #raceHUD .race-speed{min-width:clamp(96px,10vw,150px)}
-#racing .race-coach>#raceCoachDistance{font-size:clamp(22px,2.6vw,40px);line-height:1;color:#ffe066;text-shadow:0 2px 6px #0008}
-#racing .race-coach[data-target=pad]>#raceCoachDistance{color:#7cf3ff}
-#racing .race-coach>#raceCoachPrompt{font-size:clamp(40px,5vw,78px);line-height:.95}
-#racing .race-coach[data-direction=brake]>#raceCoachDistance{font-size:clamp(16px,1.7vw,26px);color:#ffe066}
-#racing .race-coach[data-direction=brake]>#raceCoachPrompt{font-size:clamp(24px,2.8vw,44px)}
+#racing #raceHUD .race-speed{grid-template-columns:1fr;width:clamp(120px,12vw,180px);min-width:0}
+#racing #raceHUD .race-coach #raceCoachDistance{font-size:clamp(26px,3vw,46px);line-height:1;color:#ffe066;text-shadow:0 2px 6px #0008;grid-column:1}
+#racing #raceHUD .race-coach[data-target=pad] #raceCoachDistance{color:#7cf3ff}
+#racing #raceHUD .race-coach #raceCoachPrompt{font-size:clamp(46px,5.6vw,86px);line-height:.9}
+#racing #raceHUD .race-coach #raceCoachPrompt::before{content:none;display:none}
+#racing #raceHUD .race-coach[data-direction=brake] #raceCoachDistance{font-size:clamp(18px,1.9vw,30px)}
+#racing #raceHUD .race-coach[data-direction=brake] #raceCoachPrompt{font-size:clamp(26px,3vw,48px)}
 /* Touch arrows sit at mid height, clear of the speed dial and the wheel. */
 #racing .race-touch{bottom:auto;top:46%}
 /* The countdown sits above the kart, not on it. */
