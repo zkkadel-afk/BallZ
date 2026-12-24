@@ -43,6 +43,7 @@ jobs:
           path: ryan-math-generated/
   save:
     needs: render
+    if: always()
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

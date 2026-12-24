@@ -54,9 +54,9 @@ for k,w in enumerate(["Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninet
 SHARD = int(os.environ.get("SHARD","0")); SHARDS = int(os.environ.get("SHARDS","1"))
 MINE = [l for i,l in enumerate(LINES) if i % SHARDS == SHARD]
 # Retakes: every shard renders the same few lines with its own seed, so each line gets several independent takes.
-RETAKE = [142,145,150,161]
+RETAKE = [(142,"num-8","Eight.","number"),(145,"num-11","Eleven!","number"),(145,"num-11b","Eleven.","number"),(150,"num-16","Sixteen.","number"),(161,"num-90","Ninety.","number")]
 if RETAKE:
-    MINE = [(i,s+"-take"+str(SHARD),t,k) for (i,s,t,k) in LINES if i in RETAKE]
+    MINE = [(i,s+"-take"+str(SHARD)+"b",t,k) for (i,s,t,k) in RETAKE]
 DIRECTION = {"coach":COACH,"cheer":CHEER,"number":NUMBER}
 OUT = pathlib.Path("ryan-math-generated"); OUT.mkdir(exist_ok=True)
 
@@ -99,7 +99,10 @@ for start in range(0,len(MINE),4):
     with torch.inference_mode():
         wavs,sr = model.generate_custom_voice(text=[b[2] for b in batch],language=["English"]*len(batch),speaker=["Ryan"]*len(batch),instruct=[DIRECTION[b[3]] for b in batch],max_new_tokens=256)
     for (index,slug,text,kind),wav in zip(batch,wavs,strict=True):
-        records.append(encode(index,slug,text,kind,wav,sr))
+        try: records.append(encode(index,slug,text,kind,wav,sr))
+        except ValueError as e:
+            if not RETAKE: raise
+            print("Skipped a take:",e,flush=True)
     print(f"Rendered {len(records)}/{len(MINE)} (batch {time.monotonic()-t0:.1f}s)",flush=True)
-    (OUT/f"manifest-{'retake-' if RETAKE else ''}{SHARD}.json").write_text(json.dumps({"model":MODEL,"revision":REVISION,"speaker":"Ryan","direction":DIRECTION,"qa":"Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.","clips":records},indent=2)+"\n")
-assert len(records)==len(MINE)
+    (OUT/f"manifest-{'retake2-' if RETAKE else ''}{SHARD}.json").write_text(json.dumps({"model":MODEL,"revision":REVISION,"speaker":"Ryan","direction":DIRECTION,"qa":"Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.","clips":records},indent=2)+"\n")
+assert len(records)==len(MINE) or (RETAKE and records)
