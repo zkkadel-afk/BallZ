@@ -111,10 +111,10 @@ function deliveryCoach(gesture,words,voiceKey){
 }
 function physicalPrompt(message){
  const cues=[
-  [/Hold blue up/,'Hold blue up','Keep the ball still.','blue','blue','Keep Ball2 steady in your hands.'],
+  [/Hold blue up/,'Blue on top','Hold it in your hands.','blue','blue',''],
   [/Slide left or right/,'Move','Twist to slide. Tap green to lock.','blue','twist','Tap green.'],
   [/Swing the arrow/,'Aim','Twist to aim. Tap green to lock.','blue','twist','Tap green.'],
-  [/Set the green line down/,'Green line down','Red on your right. Hold still.','side','floor',''],
+  [/Set the green line down/,'Roll straight!','Green line down, red on your right.','side','roll','Roll the ball.'],
   [/Roll straight/,'Roll straight!','Keep it on the green line.','side','roll','Roll the ball.'],
   [/Roll a little farther/,'Roll a little farther','Give it one smooth push.','side','roll','One more try.'],
   [/^Rolling/,'Rolling!','Stay on the green line.','','',''],
@@ -235,7 +235,7 @@ function newMatch(force=false){
  history=[];streaks=Array(config.players).fill(0);lane.rack();controls.configure('sport');overlay.hidden=true;clearBanner();persist();beginShot(false)
 }
 function beginShot(rack=true){if(!visible||!match||match.finished)return;if(rack)lane.rack();overlay.hidden=true;clearBanner();setState('aim');shotStartPins=lane.pins.filter(p=>p.standing).length;shotDown=0;dragAim=false;aim=0;position=0;hook=0;straightness=null;lineResult=null;bumperHit=null;party=null;for(const id of ['bowlMoveInput','bowlAimInput','bowlCurveInput'])$(id).value=0;liveLine=null;drawLine(null);setAimStage('move');showBumpers();$('bowlDemoControls').hidden=physical();$('bowlCommand').hidden=false;updateHUD();
- if(physical()){if(!ready){pausedFrom='aim';pauseGame('Ball disconnected','connection');return}setPrompt('Get the ball ready','Hold it still.');deliveryCoach('hold','Keep Ball2 steady in your hands.');controls.startShot(aim);}
+ if(physical()){if(!ready){pausedFrom='aim';pauseGame('Ball disconnected','connection');return}setPrompt('Blue on top','Hold it in your hands.');deliveryCoach('blue','');controls.startShot(aim);}
  else{controls.stop();demoPrompt();}
 }
 function demoPrompt(){const [title,detail]={move:['Move','Arrow keys slide. Enter locks.'],aim:['Aim','Arrow keys aim. Enter locks.'],roll:['Roll','Set a curve if you like, then Enter.']}[aimStage];setPrompt(title,detail);}
