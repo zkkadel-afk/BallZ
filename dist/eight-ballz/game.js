@@ -146,6 +146,20 @@
  function fizzleSound(){const c=ensureAudio();if(!c)return;const t=c.currentTime;tone(330,t,.25,{type:'triangle',gain:.1,slide:.6});}
  function startSound(){const c=ensureAudio();if(!c)return;const t=c.currentTime;whoosh(t,.35,900,400,.12);}
  function bubbleSound(level){const c=audio.ctx;if(!c||muted()||Math.random()>level*.5)return;tone(600+Math.random()*900,c.currentTime,.07,{gain:.03,slide:1.6});}
+ // The 8 Ball's own voice reads every answer (pre-recorded clips; Ryan stays the host).
+ const voiceBase=(()=>{try{return new URL('voice/',document.currentScript?.src||location.href).href;}catch{return 'eight-ballz/voice/';}})();
+ let answerVoice=null,voiceToken=0;
+ function loadAnswerVoice(a){
+  const token=++voiceToken;answerVoice=null;
+  const c=ensureAudio();if(!c||typeof fetch!=='function')return;
+  fetch(voiceBase+a.id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>c.decodeAudioData(b)).then(buf=>{if(token===voiceToken)answerVoice={buf,id:a.id};}).catch(()=>{});
+ }
+ function playAnswerVoice(a){
+  const c=audio.ctx;if(!c||muted()||!active||!answerVoice||answerVoice.id!==a.id)return false;
+  try{window.BallZVoice?.stop?.('eight-ballz');}catch{}
+  const src=c.createBufferSource(),g=c.createGain();src.buffer=answerVoice.buf;g.gain.value=1.1;src.connect(g).connect(audio.master);src.start();audio.voiceSrc=src;return true;
+ }
+ function stopAnswerVoice(){voiceToken++;try{audio.voiceSrc?.stop();}catch{}audio.voiceSrc=null;}
  function speak(words,priority=2){try{window.BallZVoice?.speak?.(words,{channel:'eight-ballz',priority,replace:true,maxAge:2600,valid:()=>active});}catch{}}
 
  // ---------- UI ----------
@@ -279,7 +293,7 @@
  // A real shake (not a bump or a toss) clears the last answer and stirs the liquid.
  function commitShake(){
   if(shakeCommitted||phase!=='shaking'||charge.toss||charge.active<.3)return;
-  shakeCommitted=true;answer=null;revealAt=-1;burstPending=0;captionAt=0;hideCaption();closeOverlays();startSound();
+  shakeCommitted=true;stopAnswerVoice();answer=null;revealAt=-1;burstPending=0;captionAt=0;hideCaption();closeOverlays();startSound();
   sceneTarget=0;
  }
  function fizzle(){
@@ -303,7 +317,8 @@
    else if(fresh&&a.rarity==='common')setTimeout(()=>active&&flashBanner('New world: '+W.name,'rare'),LAND*1000);}
   if(a.rarity==='legendary')setTimeout(()=>active&&flashBanner('Legendary answer!','legendary'),LAND*1000);
   else if(a.rarity==='rare')setTimeout(()=>active&&flashBanner('Rare answer!','rare'),LAND*1000);
-  if(a.mood==='dare')setTimeout(()=>speak('New challenge'),LAND*1000+350);
+  loadAnswerVoice(a);
+  setTimeout(()=>{if(answer!==a)return;if(!playAnswerVoice(a)&&a.mood==='dare')speak('New challenge');},LAND*1000+250);
   const p=Core.progress([...found]).decks[deck];
   if(newFind&&p.found===p.total)setTimeout(()=>{if(!active)return;speak('You did it',3);flashBanner('You found every '+DECKS[deck].name+' answer!','legendary');},2400);
  }
@@ -419,7 +434,7 @@
    active=true;closeOverlays();charge.reset();phase=answer?'answer':'idle';stage.dataset.phase=phase;
    ensureAudio();startLoop();setTimeout(()=>{if(active&&!answer)speak('Shake');},700);
   },
-  leave(){active=false;closeOverlays();drag=null;autoUntil=0;autoHeld=false;nav?.stop();if(raf)cancelAnimationFrame(raf);raf=0;audioFrame(0,0,false);save();},
+  leave(){active=false;stopAnswerVoice();closeOverlays();drag=null;autoUntil=0;autoHeld=false;nav?.stop();if(raf)cancelAnimationFrame(raf);raf=0;audioFrame(0,0,false);save();},
   suspend(){autoUntil=0;autoHeld=false;drag=null;},
   phase(ready){ballReady=!!ready;paintHint();if(!ready)nav?.stop();},
   checkpoint(){save();},
