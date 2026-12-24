@@ -160,7 +160,7 @@ function fullCue(m){
   return [m.fastBreak&&!m.dribbles?'Fast break!':'Dribble!',physical?'Down, then up — in your hands.':'Each dribble moves you forward.','dribble',false]
  }
  if(m.phase==='shoot'&&physical&&!m.aimLock)return ['Lock aim','Blue side up. Tap blue when the needle reaches green.','tap',false];
- if(m.phase==='shoot'&&physical&&['flight','catch'].includes(shotGate.phase))return ['Shot in the air','Counting your spins · 3 clean spins scores.','toss',false];
+ if(m.phase==='shoot'&&physical&&['flight','catch'].includes(shotGate.phase))return ['Shot in the air','Counting your spins · 3 clean spins to score.','toss',false];
  if(m.phase==='shoot'&&physical&&shotGate.phase==='settle')return ['Aim locked!',(m.aimLock?.green?'On target':m.aimLock?.quality==='early'?'Early':'Late')+' · 3 clean spins. Too many or too few is a miss!','toss',!!m.aimLock?.green];
  if(m.phase==='shoot')return [physical?'3 clean spins!':'Shoot!',physical?'Shoot gently. Too many or too few is a miss!':'Space to shoot from this spot.','toss',!physical||m.aimOnTarget];
  if(m.rivalPass)return ['Follow the pass!','Move in front of the receiver.','wait',false];
