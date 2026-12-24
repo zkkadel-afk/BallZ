@@ -85,7 +85,7 @@ console.log('Physical racing: rail speed parity, 10-degree reverse, reversible s
 for(const course of Object.keys(TRACKS)){
  const cfg={course,mode:'easy',players:1,physical:true,kart:true};
  const slow=new Race(cfg),fast=new Race(cfg),demo=new Race({...cfg,physical:false}),cup=new Race({...cfg,cup:0});
- assert.equal(slow.brakes.length,{coast:3,alpine:4,metro:5}[course]);assert(slow.brakes.every(b=>b.kind==='speed-bump'));assert.equal(demo.brakes.length,0);assert.equal(cup.brakes.length,0);
+ assert.equal(slow.brakes.length,{coast:3,alpine:4,metro:5}[course]);assert(slow.brakes.every(b=>b.kind==='speed-bump'));assert.equal(demo.brakes.length,0);assert.equal(cup.brakes.length,slow.brakes.length,'cups have bumps too');assert.equal(new Race({...cfg,players:2}).brakes.length,slow.brakes.length,'multiplayer has bumps too');assert(slow.turns.length>=4&&cup.turns.length===slow.turns.length&&demo.turns.length===0);
  const old=fast.save();delete old.brakeChallenges;assert.equal(new Race(cfg,old).brakes.length,0);
  const b=slow.brakes[0];slow.progress=fast.progress=b.distance-1;slow.speed=b.limit-1;fast.speed=35;
  slow.step(.1,0,-.25);fast.step(.1,0,1);
@@ -103,18 +103,21 @@ for(const course of Object.keys(TRACKS)){
 }
 
 // Three forgiving speed bands; the HUD and crossing share the exact classifier.
-assert.equal(bumpSpeedStatus(90/3.6),'safe');
-assert.equal(bumpSpeedStatus(90.01/3.6),'caution');
-assert.equal(bumpSpeedStatus(105/3.6),'caution');
-assert.equal(bumpSpeedStatus(105.01/3.6),'fast');
+for(const mode of Object.keys(MODES)){
+ const b=new Race({course:'coast',mode,players:1,physical:true}).brakes[0];
+ assert(b.limit<MODES[mode].target*.75&&b.crashLimit<MODES[mode].target,'bumps sit well below cruise in '+mode);
+ assert.equal(bumpSpeedStatus(b.limit,b),'safe');assert.equal(bumpSpeedStatus(b.limit+.01,b),'caution');
+ assert.equal(bumpSpeedStatus(b.crashLimit,b),'caution');assert.equal(bumpSpeedStatus(b.crashLimit+.01,b),'fast');
+ assert.equal(bumpSpeedStatus(MODES[mode].target,b),'fast','cruising into a bump is too fast');
+}
 for(const course of Object.keys(TRACKS))for(const mode of Object.keys(MODES)){
  const cfg={course,mode,players:1,physical:true,kart:true};
  const medium=new Race(cfg),b=medium.brakes[0];
- medium.progress=b.distance-.02;medium.speed=98/3.6;
+ medium.progress=b.distance-.02;medium.speed=(b.limit+b.crashLimit)/2;
  medium.step(1/120,0,0);
  assert(medium.drain().some(e=>e.type==='brake-soft'));
  assert.equal(medium.brakePenalty,0);assert(medium.frame().hop>0);
- assert(medium.speed>96/3.6,'gentle bounce does not stall the car');
+ assert(medium.speed>b.limit,'gentle bounce does not stall the car');
  const clean=new Race(cfg),boosted=new Race(cfg);
  clean.progress=boosted.progress=b.distance-30;
  clean.speed=boosted.speed=40;boosted.boostTime=2.15;boosted.burstTime=1.4;

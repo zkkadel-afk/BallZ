@@ -240,7 +240,7 @@ function metroSkyline(g,w,h,hz,curve,t){
 }
 /** Sculpted rear view of an original Ball2-core racing machine. */
 const BOOST_HUES=Object.freeze({star:'#ffdb79',boost:'#58eaff',glide:'#c6a3ff',fastlane:'#ffad58',draft:'#9de8ff',corner:'#a8ff9c',flow:'#a8ff9c'});
-function racer(g,x,y,s,color,theme,{main=false,steer=0,speed=0,boost=0,time=0,axis=null,slip=0,lean=0,flagship=false,hop=0,boostStyle=''}={}){
+function racer(g,x,y,s,color,theme,{main=false,steer=0,speed=0,boost=0,time=0,axis=null,slip=0,lean=0,flagship=false,hop=0,boostStyle='',yaw=0}={}){
  if(s<.45)return;
  s=Math.min(s,210);
  const bob=main?Math.sin(time*11)*Math.min(flagship?.033:.026,Math.abs(speed)*.0007):0;
@@ -271,7 +271,7 @@ function racer(g,x,y,s,color,theme,{main=false,steer=0,speed=0,boost=0,time=0,ax
     oval(g,sx+dx,sy+p*s*.55,s*(.12+p*.17),s*(.035+p*.09),fade('#b1d3d6',Math.max(0,(1-p)*slip*.19)))}
   }
  }
- g.save();g.translate(x,y-s*bob);g.scale(s,s);g.rotate(clamp(steer,-1,1)*(flagship?.115:.061)+clamp(lean,-.18,.18)*.45);
+ g.save();g.translate(x,y-s*bob);g.scale(s,s);g.rotate(clamp(steer,-1,1)*(flagship?.115:.061)+clamp(lean,-.18,.18)*.45+clamp(yaw,-.4,.4)*.75);
  // Wheels with broad contact patches and molded shoulder details.
  for(const side of [-1,1]){
   let cx=side*.91;
@@ -586,6 +586,20 @@ function scenery(g,P,theme,atlas,state){
    if(other.ghost){g.restore();if(r.s>6){g.save();g.font='800 '+Math.max(11,Math.min(20,r.s*.18))+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#b6ffff';g.strokeStyle='#061d29';g.lineWidth=3;g.strokeText('PB GHOST',r.x,r.y-r.s*1.3);g.fillText('PB GHOST',r.x,r.y-r.s*1.3);g.restore()}}
 
   });
+ }
+ // Painted brake zones: bold stripes across the road before every bump and
+ // sharp turn, so a child sees where to lean back before Ryan says it.
+ for(const zone of state.zones||[]){
+  const edge=HALF*.96;
+  for(let i=0;i<6;i++){
+   const z0=zone.distance-56+i*8,z1=z0+1.8;
+   const near=P.at(z0,0);if(!near||near.d<1.5||near.d>LOOK)continue;
+   object(z1+.01,()=>{
+    const pts=[P.at(z0,-edge,.02),P.at(z0,edge,.02),P.at(z1,edge,.02),P.at(z1,-edge,.02)];
+    if(pts.some(v=>!v))return;
+    g.save();g.globalAlpha=.88;poly(g,pts.map(v=>[v.x,v.y]),i%2?'#f3f1e8':'#e5483d');g.restore();
+   });
+  }
  }
  // Raised, high-contrast road humps. Warning boards have a silhouette
  // that a child can recognize before reading the two-word road sign.
@@ -920,7 +934,7 @@ class Scene {
    try{live=root.BallZLivingBall?.liveAxis?.()||null;}catch{}
    if(live)this.lastLive=live;
    else if(typeof document!=='undefined'&&document.body?.dataset.bzBallPower!=='live')this.lastLive=null;
-   const draw=()=>racer(g,car.x,car.y,car.s*1.12,state.paint||'#e6eced',theme,{main:true,speed:state.speed,steer:this.visualSteer,boost:state.boost,time:this.reduced?0:state.time,axis:live||this.lastLive||null,flagship:this.flagship,slip:dynamic?num(state.slip):0,lean:dynamic?num(state.heading)*.08+num(car.bank):0,hop:dynamic&&!this.reduced?num(state.hop):0,boostStyle:this.flagship?state.boostStyle:''});
+   const draw=()=>racer(g,car.x,car.y,car.s*1.12,state.paint||'#e6eced',theme,{main:true,speed:state.speed,steer:this.visualSteer,boost:state.boost,time:this.reduced?0:state.time,axis:live||this.lastLive||null,flagship:this.flagship,slip:dynamic?num(state.slip):0,lean:dynamic?num(state.heading)*.08+num(car.bank):0,hop:dynamic&&!this.reduced?num(state.hop):0,boostStyle:this.flagship?state.boostStyle:'',yaw:state.phase==='race'?num(state.yaw):0});
    list.push({d:state.progress-.025,draw});list.sort((a,b)=>b.d-a.d);
   }
   for(const o of list)o.draw();
