@@ -101,13 +101,15 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   const deadline=[...t.timers.entries()].find(([,x])=>x.ms===10000);
   assert.ok(deadline,'watchdog in '+stage);t.timers.delete(deadline[0]);deadline[1].fn();await pending;
   assert.equal(t.run('phase'),'disconnected',stage);assert.equal(t.run('busy'),false,stage);
+  const failure=t.run('connectionDiagnostics().lastFailure');assert(failure,stage);
+  assert.equal(failure.stage,stage==='connect'?'bluetooth':['service','characteristics','notifications','write'].includes(stage)?'setup':'stream',stage);
   assert.equal(t.run('restoring'),false,stage);assert.equal(t.run('wanted'),false,stage);assert.equal(t.run('pickerNeeded'),false,stage);assert.equal(t.timers.get(t.run('wakePoll')).ms,2000,stage);
   assert.equal(t.data.get('ballz-device'),d.id,stage);assert.equal(disconnects,1,stage);assert.equal(t.permissions.length,0,stage);
   // Old operations resolving after the timeout cannot resurrect the session.
   if(late){late(stage==='connect'?d.gatt:stage==='service'?svc:stage==='characteristics'?channels:undefined);for(let i=0;i<15;i++)await Promise.resolve();}
   assert.equal(t.run('phase'),'disconnected',stage);
   t.stub();await t.run('chooseDevice()');assert.equal(t.permissions.length,0,'manual reconnect uses saved ball: '+stage);assert.equal(t.run('wakePoll'),null);
-  assert.equal(t.run('pickerNeeded'),false,stage);
+  assert.equal(t.run('pickerNeeded'),false,stage);assert.equal(t.run('connectionDiagnostics().lastFailure'),null,'deliberate reconnect clears the failure');
  }
  // User cancellation also frees a stuck GATT request immediately.
  {

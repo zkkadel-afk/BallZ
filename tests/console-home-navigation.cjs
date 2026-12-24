@@ -79,3 +79,13 @@ heroCtx.current.id='golf';heroCtx.syncHeroConnection();assert(!quickSetup.hidden
 heroCtx.current.id='price';heroCtx.syncHeroConnection();assert(!quickSetup.hidden);assert.equal(quickSetup.textContent,'Game setup');
 
 const quick=fs.readFileSync('dist/console-controls/quick-key.js','utf8');assert(quick.includes("panel.dataset.panel==='console'?'Shake · Close':'Toss · Back'"));
+{
+ const launches=[],dialog={open:true,close(){this.open=false;}};
+ const ctx=vm.createContext({retiredIds:new Set(['color','spin']),$:id=>id==='trivia'?{}:null,current:{},panel:dialog,
+  window:{BallZDevDemo:false},entryHasSaved:()=>false,entryAction(){},tone(){},go:id=>launches.push(id)});
+ const launch=shell.slice(shell.indexOf('  function launch('),shell.indexOf("  play.addEventListener('click',launch)"));
+ vm.runInContext(launch,ctx);
+ ctx.launch({entry:{id:'trivia-duel'},skipQuickDemo:true,multiplayer:true});
+ assert.deepEqual(launches,['trivia-duel']);assert.equal(dialog.open,false,'two-ball tile closes the panel and opens the duel route');
+ ctx.launch({entry:{id:'missing'},skipQuickDemo:true,multiplayer:true});assert.equal(launches.length,1,'unknown routes are still rejected');
+}

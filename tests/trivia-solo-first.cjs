@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const source=fs.readFileSync('dist/trivia/trivia-ui.js','utf8');
 const rules=source.slice(source.indexOf(' function ids()'),source.indexOf(' function guestCard('));
 const presentation=source.slice(source.indexOf(' function refreshCards()'),source.indexOf(' function refreshConnections('));
-const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)};
+const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{dataset:{}});return elements.get(id)};
 const primaryState={id:'p',ready:false,phase:'disconnected',supported:true},guestState={id:'s',ready:false,connected:false,supported:true};
 const sandbox={primary:()=>primaryState,link:{snapshot:()=>guestState},$ :get,document:{querySelectorAll:()=>[]},text:(el,value)=>el.textContent=value};
 vm.createContext(sandbox);
@@ -20,8 +20,8 @@ function verify(multi,primaryReady,guestReady,expectedReady,guestVisible){
 verify(false,false,false,false,false);
 verify(false,true,false,true,false);
 verify(false,true,true,true,false);
-verify(true,false,false,false,false);
-verify(true,false,true,false,false);
+verify(true,false,false,false,true);
+verify(true,false,true,false,true);
 verify(true,true,false,false,true);
 verify(true,true,true,true,true);
 for(const path of ['dist/index.html','dist/putt-club.html']){
@@ -30,4 +30,8 @@ for(const path of ['dist/index.html','dist/putt-club.html']){
  assert(html.includes('data-bz-panel="multiplayer"'));
  assert(html.includes('id="triviaGuestSlot" hidden'));
 }
-console.log('Solo-first Trivia: one ball starts solo with or without a guest; duel requires both; guest setup stays hidden until explicit duel and ready primary.');
+primaryState.ready=true;guestState.ready=true;guestState.id='p';assert.equal(sandbox.check(true).ready,false,'duel never accepts the same ball twice');
+assert.equal(get('triviaStart').disabled,true);guestState.id='s';
+primaryState.ready=false;sandbox.check(true);assert.match(get('triviaLobbyStatus').textContent,/1\. Connect Player 1/);assert.equal(get('triviaConnect1').textContent,'Connect ball 1');
+primaryState.ready=true;sandbox.check(true);assert.match(get('triviaLobbyStatus').textContent,/Both players ready/);assert.equal(get('triviaStart').textContent,'Let’s play!');
+console.log('Solo-first Trivia: solo accepts one ball; duel shows both player slots, guides setup in order and requires two distinct ready balls.');

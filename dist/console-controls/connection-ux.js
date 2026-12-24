@@ -71,6 +71,11 @@
   const motion=/precision stream/i.test(nativeDetail),grant=/checking your saved Bluetooth|retrying Bluetooth automatically/i.test(nativeDetail);
   return {kind:'search',title:motion?'Waking up your ball':'Finding your Ball2',detail:elapsed>=5000?(motion?'Keep your ball close and still.':grant?'Make sure Bluetooth is on.':'Roll your ball gently to wake it up.'):'Keep your ball close.',action:'Cancel'};
  }
+ function failureMoment(diagnostics){
+  const failure=diagnostics?.lastFailure;if(!failure)return null;
+  const detail=failure.stage==='bluetooth'?'Bluetooth did not finish connecting. Try again.':failure.stage==='setup'?'Ball linked, but setup stopped. Try again.':failure.stage==='header'?'Ball linked, but its motion format was not recognized.':failure.stage==='samples'?'Ball linked, but usable motion did not arrive.':'Ball linked, but no motion arrived. Close other apps using this ball, then try again.';
+  return {kind:'retry',title:'Let’s try again',detail,action:'Try again'};
+ }
  // Only real sensor readiness restores full color.
  function powerFor(view,learning=false){
   if(view.ready)return learning?'training':'live';
@@ -218,6 +223,8 @@
   }
   function renderMoment(view){
    if(!moment)return;
+   const failure=!view.ready&&view.phase!=='calibrating'&&typeof connectionDiagnostics==='function'?failureMoment(connectionDiagnostics()):null;
+   if(failure){endStartup();presentMoment(failure);return;}
    if(startup){
     const elapsed=win.performance.now()-startupAt;
     const item=startupMoment(view,nativeDetail.textContent,elapsed);
@@ -362,5 +369,5 @@
   dialog.append(title,desc,list,actions);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   doc.body.append(dialog);try{dialog.showModal();return true;}catch{dialog.remove();return false;}
  }
- return {describe,momentFor,startupMoment,powerFor,waveGeometry,alignmentPercent,alignmentCoachView,renderAlignmentCoach,createAlignmentPreview,renderAlignmentPreview,resetAlignmentPreview,mount,chooseKnown,snapshot:()=>snapshot()};
+ return {describe,momentFor,startupMoment,failureMoment,powerFor,waveGeometry,alignmentPercent,alignmentCoachView,renderAlignmentCoach,createAlignmentPreview,renderAlignmentPreview,resetAlignmentPreview,mount,chooseKnown,snapshot:()=>snapshot()};
 });
