@@ -1,0 +1,91 @@
+/* Big Catch. Scoped to #big-catch only. */
+#big-catch{position:fixed;inset:0;z-index:82;margin:0!important;padding:0!important;max-width:none!important;width:100%;height:100dvh;background:#0b2a4a;color:#fff;overflow:hidden;font-family:inherit;text-align:center;--spot:#4cc3ff;--sun:#ffd23f;-webkit-user-select:none;user-select:none}
+#big-catch[hidden],#big-catch [hidden]{display:none!important}
+#big-catch .bc-stage{position:absolute;inset:0}
+#big-catch .bc-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#big-catch .bc-btn{font:inherit;color:#fff;background:#0b1e3a8c;border:2px solid #ffffff40;border-radius:16px;min-height:48px;padding:9px 18px;font-weight:900;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .12s,background .2s,border-color .2s;text-shadow:0 1px 2px #0006}
+#big-catch .bc-btn:hover{background:#0b1e3ab0;border-color:#ffffff80}
+#big-catch .bc-btn:active{transform:scale(.95)}
+#big-catch .bc-btn:focus-visible,#big-catch .bc-focus{outline:4px solid var(--sun)!important;outline-offset:3px}
+/* Top bar: Home, the three spots, the fish book */
+#big-catch .bc-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 0;pointer-events:none;z-index:1}
+#big-catch .bc-top>*{pointer-events:auto}
+#big-catch .bc-spots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:5px;border-radius:22px;background:#0b1e3a70;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#big-catch .bc-spot{font:inherit;color:#fff;cursor:pointer;min-height:44px;padding:8px 16px;border-radius:17px;border:2px solid transparent;background:transparent;font-weight:900;font-size:clamp(14px,1.5vw,17px);transition:background .2s,border-color .2s,transform .15s;text-shadow:0 1px 3px #0008}
+#big-catch .bc-spot:hover{background:#ffffff18}
+#big-catch .bc-spot.bc-on{background:var(--spot);border-color:#fff;color:#0b1730;text-shadow:none;transform:translateY(-1px);box-shadow:0 6px 18px -6px var(--spot)}
+#big-catch .bc-stage[data-phase=fight] .bc-spots,#big-catch .bc-stage[data-phase=caught] .bc-spots{opacity:.45;pointer-events:none}
+#big-catch .bc-book-btn{display:flex;align-items:baseline;gap:6px}
+#big-catch .bc-book-btn small{font-weight:700;opacity:.8}
+/* Big kid-sized prompt */
+#big-catch .bc-prompt{position:absolute;left:50%;top:clamp(78px,15%,140px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;max-width:92vw}
+#big-catch .bc-prompt-main{font-size:clamp(30px,5vw,64px);font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#fff;-webkit-text-stroke:2px #0b2a4a;paint-order:stroke fill;text-shadow:0 5px 0 #0b2a4a,0 8px 24px #0008}
+#big-catch .bc-prompt-sub{font-size:clamp(14px,1.6vw,19px);font-weight:800;opacity:.95;text-shadow:0 2px 8px #000a}
+#big-catch .bc-stage[data-phase=bite] .bc-prompt-main{color:var(--sun);animation:bc-throb .4s ease-in-out infinite alternate;font-size:clamp(44px,8vw,100px)}
+#big-catch .bc-stage[data-phase=waiting] .bc-prompt-main{font-size:clamp(22px,3.2vw,38px);opacity:.92}
+/* Fish fight: the fish swims toward the boat; the red bar is how close it is to getting away */
+#big-catch .bc-fight{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 76px);transform:translateX(-50%);width:min(520px,82vw);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#big-catch .bc-track{position:relative;height:34px;border-radius:999px;background:linear-gradient(90deg,#ffffff30,#ffffff12);border:3px solid #fff;box-shadow:0 6px 20px #0006}
+#big-catch .bc-boat-icon{position:absolute;left:4px;top:50%;width:30px;height:18px;transform:translateY(-50%);background:#c98a4b;border-radius:3px 3px 14px 14px;box-shadow:inset 0 -3px 0 #8a5a2b}
+#big-catch .bc-fish-icon{position:absolute;top:50%;width:34px;height:20px;transform:translate(-50%,-50%) scaleX(-1);transition:left .12s linear;background:radial-gradient(circle at 70% 40%,#fff 0 2px,#14181f 2px 3.5px,transparent 4px),radial-gradient(ellipse at 60% 50%,var(--sun) 0 58%,transparent 60%);border-radius:50%}
+#big-catch .bc-fish-icon::after{content:'';position:absolute;left:-9px;top:3px;border:7px solid transparent;border-right:11px solid var(--sun)}
+#big-catch .bc-away{height:12px;border-radius:999px;background:#ffffff2a;overflow:hidden;opacity:.35;transition:opacity .3s}
+#big-catch .bc-away span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb03a,#ff3b4a);border-radius:999px}
+#big-catch .bc-fight.bc-danger .bc-away{opacity:1}
+#big-catch .bc-fight.bc-danger .bc-track{border-color:#ff6b7d;animation:bc-shake .12s linear infinite}
+/* Catch card */
+#big-catch .bc-card{position:absolute;left:50%;top:calc(38% + min(23vw,25vh));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 30px 14px;border-radius:24px;background:linear-gradient(180deg,#ffffff,#e6f3ff);color:#0b1e3a;box-shadow:0 14px 0 -6px #0b1e3a55,0 20px 50px #0008;border:4px solid var(--rc,#9fd8ff);pointer-events:none;min-width:min(300px,80vw)}
+#big-catch .bc-card[data-rarity=uncommon]{--rc:#5fe07a}
+#big-catch .bc-card[data-rarity=rare]{--rc:#ffc84a}
+#big-catch .bc-card[data-rarity=super]{--rc:#ff6ad5;background:linear-gradient(180deg,#fff6fd,#ffe3f6)}
+#big-catch .bc-card.bc-in{animation:bc-pop .6s cubic-bezier(.2,1.6,.4,1) both}
+#big-catch .bc-name{font-size:clamp(26px,3.6vw,44px);font-weight:900;letter-spacing:-.03em;line-height:1.05}
+#big-catch .bc-stars{font-size:clamp(15px,1.6vw,19px);font-weight:900;color:var(--rc);-webkit-text-stroke:.5px #0b1e3a55}
+#big-catch .bc-card[data-rarity=common] .bc-stars{color:#3a9ad8}
+#big-catch .bc-size{font-size:clamp(16px,1.8vw,21px);font-weight:800;opacity:.8}
+#big-catch .bc-new{position:absolute;top:-16px;right:-14px;background:#ff3b4a;color:#fff;font-weight:900;font-size:16px;padding:4px 12px;border-radius:12px;transform:rotate(8deg);box-shadow:0 4px 10px #0005;text-transform:uppercase}
+/* Banner for big moments */
+#big-catch .bc-banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-10px) scale(.85);opacity:0;font-size:clamp(30px,5vw,64px);font-weight:900;letter-spacing:-.03em;color:#fff;-webkit-text-stroke:2px #0b2a4a;paint-order:stroke fill;text-shadow:0 5px 0 #0b2a4a,0 0 30px var(--spot);pointer-events:none;white-space:nowrap;transition:opacity .3s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+#big-catch .bc-banner.bc-show{opacity:1;transform:translate(-50%,0) scale(1)}
+#big-catch .bc-banner[data-kind=legend]{color:#ffe27a;text-shadow:0 5px 0 #5a1a6a,0 0 34px #ff6ad5;font-size:clamp(34px,6vw,76px)}
+#big-catch .bc-banner[data-kind=big]{color:var(--sun)}
+#big-catch .bc-banner[data-kind=soft]{font-size:clamp(26px,4vw,48px)}
+/* The one big button for mouse and touch players */
+#big-catch .bc-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 16px max(16px,env(safe-area-inset-bottom));pointer-events:none}
+#big-catch .bc-bottom>*{pointer-events:auto}
+#big-catch .bc-action{display:inline-flex;align-items:center;gap:12px;min-width:220px;justify-content:center;font-size:clamp(19px,2vw,24px);padding:13px 30px;border-radius:999px;border:none;color:#0b1e3a;background:linear-gradient(180deg,#ffe066,#ffb81f);box-shadow:0 7px 0 #b8770a,0 14px 30px -8px #000a;text-shadow:none;touch-action:none}
+#big-catch .bc-action:hover{background:linear-gradient(180deg,#ffe98a,#ffc23f)}
+#big-catch .bc-action:active{transform:translateY(5px);box-shadow:0 2px 0 #b8770a,0 6px 16px -8px #000a}
+#big-catch .bc-action:disabled{opacity:.55;cursor:default;filter:saturate(.4)}
+#big-catch .bc-action.bc-hot{background:linear-gradient(180deg,#7dff9a,#28d46a);box-shadow:0 7px 0 #128a40,0 0 40px #7dff9a;animation:bc-throb .4s ease-in-out infinite alternate}
+#big-catch .bc-action-icon{width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#ff3b4a 0 50%,#2f6bff 50%);box-shadow:0 0 0 3px #0b1e3a}
+#big-catch .bc-action[data-icon=reel] .bc-action-icon{animation:bc-spin .5s linear infinite}
+#big-catch .bc-stage[data-input=ball] .bc-action{opacity:.8;transform:scale(.88)}
+/* Menus */
+#big-catch .bc-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#03122ab8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:3}
+#big-catch .bc-card-menu{display:flex;flex-direction:column;gap:12px;min-width:min(380px,90vw);padding:26px;border-radius:26px;background:linear-gradient(160deg,#1a5a8a,#0b2a4a);border:3px solid #ffffff40;box-shadow:0 30px 80px #000a}
+#big-catch .bc-card-menu h2{margin:0 0 4px;font-size:32px;font-weight:900;letter-spacing:-.03em}
+#big-catch .bc-menu-item{font-size:20px;min-height:56px}
+#big-catch .bc-menu-hint{margin:2px 0 0;font-size:14px;opacity:.7}
+#big-catch .bc-book-card{width:min(1040px,95vw);max-height:90dvh;overflow:auto}
+#big-catch .bc-book-total{margin:0;font-weight:800;opacity:.85}
+#big-catch .bc-book-spots section{text-align:left;margin-top:8px}
+#big-catch .bc-book-spots h3{margin:6px 0;font-size:20px;color:var(--spot)}
+#big-catch .bc-book-spots h3 small{color:#fff;opacity:.7}
+#big-catch .bc-book-spots ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+#big-catch .bc-book-spots li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border-radius:14px;background:#ffffff14;border:2px solid #ffffff22;font-size:13px;font-weight:800;line-height:1.15}
+#big-catch .bc-book-spots li canvas{width:100%;max-width:150px;height:auto}
+#big-catch .bc-book-spots li[data-rarity=rare]{border-color:#ffc84a88}
+#big-catch .bc-book-spots li[data-rarity=super]{border-color:#ff6ad5aa;background:#ff6ad51c}
+#big-catch .bc-book-spots li.bc-locked span{opacity:.6}
+@keyframes bc-pop{0%{opacity:0;transform:translateX(-50%) scale(.5)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes bc-throb{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes bc-shake{0%,100%{translate:0 0}50%{translate:2px 0}}
+@keyframes bc-spin{to{transform:rotate(360deg)}}
+@media (max-width:650px){
+ #big-catch .bc-top{flex-wrap:wrap}
+ #big-catch .bc-spots{order:3;width:100%}
+ #big-catch .bc-spot{padding:6px 10px;font-size:13px;min-height:40px}
+ #big-catch .bc-prompt{top:clamp(118px,20%,170px)}
+}
+@media (prefers-reduced-motion:reduce){#big-catch *{animation:none!important}}
