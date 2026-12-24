@@ -22,6 +22,19 @@ async function main(){
    return JSON.stringify({frames:win.length,max:Math.round(d.at(-1)||0),p95:Math.round(d[Math.floor(d.length*.95)]||0),over50:d.filter(x=>x>50).length,over100:d.filter(x=>x>100).length,raceMax:Math.round(race.at(-1)||0),raceOver50:race.filter(x=>x>50).length,longtasks:window.__lt.filter(x=>x[0]>(f[Math.max(0,start-10)]?.[0]||0)).map(x=>Math.round(x[1])).slice(0,12)})})()`);
   console.log('MEASURE',label,r);
  };
+ if(process.env.PROFILE){for(const course of ['metro','alpine','coast']){
+  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/index.html?devDemo=1&m='+Date.now()+'#racing'});
+  for(let i=0;i<150&&!(await ev('!!(window.BallZRaceScene&&window.BallZRacingPhysics)').catch(()=>false));i++)await sleep(100);
+  await sleep(1500);
+  const r=await ev(`(async()=>{const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483647';document.body.append(c);
+   const P=window.BallZRacingPhysics,S=window.BallZRaceScene,scene=S.create(c);scene.preload?.();await new Promise(q=>setTimeout(q,1500));
+   const prof={};for(const m of ['background','road','speedEffects']){const o=scene[m].bind(scene);scene[m]=(...a)=>{const t=performance.now();const v=o(...a);prof[m]=(prof[m]||0)+performance.now()-t;return v}}
+   const race=new P.Race({course:'${course}',mode:'easy',players:1,physical:false,kart:true});const slow=[];
+   for(let k=0;k<420;k++){const phase=k<30?'countdown':'race';if(phase==='race')race.step(1/30,0);const f=race.frame(phase);f.renderTime=k/30;for(const m in prof)prof[m]=0;const t=performance.now();scene.render(f);const ms=performance.now()-t;
+    if(ms>25)slow.push([k,Math.round(race.progress),Math.round(ms),Math.round(prof.background||0),Math.round(prof.road||0),Math.round(prof.speedEffects||0),scene.width+'x'+scene.height,scene.renderQuality]);if(k%10===0)await new Promise(q=>setTimeout(q,0))}
+   return JSON.stringify(slow.slice(0,25))})()`);
+  console.log('PROFILE',course,r);
+ }socket.close();return}
  for(const [course,rights] of [['coast',0],['alpine',1],['metro',2]]){try{console.log('step',course);
   await cdp('Page.navigate',{url:'http://127.0.0.1:8765/index.html?devDemo=1&m='+Date.now()+'#racing'});
   for(let i=0;i<150&&!(await ev('!!window.BallZRacing').catch(()=>false));i++)await sleep(100);

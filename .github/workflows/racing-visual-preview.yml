@@ -21,4 +21,4 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/http.log 2>&1 &
           google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --autoplay-policy=no-user-gesture-required --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/chrome" about:blank >/tmp/chrome.log 2>&1 &
-          node scripts/racing-load-measure.cjs || (tail -30 /tmp/chrome.log; exit 1)
+          PROFILE=1 node scripts/racing-load-measure.cjs || (tail -30 /tmp/chrome.log; exit 1)
