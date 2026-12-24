@@ -242,3 +242,37 @@ Original stock Ryan, independently synthesized complete lines (pinned revision, 
 - This is pretend data, just for practice.
 
 Original stock Ryan, independently synthesized complete lines from the same pinned model, read in the friendly coach direction for children. The Science Lab speaks only these recordings: the welcome, the guess-then-test cheers, one how-to line per mission, the quiet and monster lines for the quake hunt, and a line that marks practice data as pretend.
+
+## Music Lab: Rhythm Rescue (Ryan, same pinned model and speaker)
+
+- Welcome to Rhythm Rescue!
+- Tip the ball to pick a song.
+- Shake to choose!
+- Pick easy, medium, or hard.
+- Easy.
+- Medium.
+- Hard.
+- Hit the ball when a note reaches the line!
+- Shake the gold notes for bonus stars!
+- Song rescued!
+- Amazing rhythm!
+- Nice rhythm!
+- You saved the song!
+- Shake to play again!
+- Listen for the beat.
+- Twinkle, Twinkle, Little Star
+- Mary Had a Little Lamb
+- Row, Row, Row Your Boat
+- Old MacDonald Had a Farm
+- London Bridge
+- Are You Sleeping?
+- Jingle Bells
+- We Wish You a Merry Christmas
+- Ode to Joy
+- Für Elise
+- The Can-Can
+- In the Hall of the Mountain King
+- When the Saints Go Marching In
+- The William Tell Overture
+- The Entertainer
+- Hot Cross Buns
