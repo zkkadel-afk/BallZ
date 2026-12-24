@@ -1,0 +1,70 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator on a sunny fishing trip. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Warm, excited, genuine celebration for a child who just caught a fish in a family fishing game. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "oops": "Natural grounded adult male live sports commentator. Playful, friendly, light-hearted and encouraging reaction when a fish swims away in a family fishing game, never mean. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "title": "Natural grounded adult male live sports commentator, warmly announcing the name of a fishing spot to a child, like a friendly tour guide. Say only the place name, clearly, at normal pace, with a complete natural finish."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 500,
+      "cue": "Welcome to Big Catch! Let's go fishing!",
+      "spoken_text": "Welcome to Big Catch! Let's go fishing!",
+      "asset": "ryan-500-fish-welcome-to-big-catch.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 3.54,
+      "mean_dbfs": -24.8,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 4.6,
+      "sha256": "b14fb8e543a6e64ca4e0d5ee6c7735da3cf6dffcd5b3bd2c0993243d5b2bbec7"
+    },
+    {
+      "index": 504,
+      "cue": "Spin, spin, spin!",
+      "spoken_text": "Spin, spin, spin!",
+      "asset": "ryan-504-fish-spin-spin-spin.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 2.5,
+      "mean_dbfs": -22.4,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 1.6,
+      "sha256": "ccb9dc9cb8db2de6d0974d2c9438b437e960c9f6497ed53ba9e0708dea8500bd"
+    },
+    {
+      "index": 508,
+      "cue": "It swam off. Wait for the next bite.",
+      "spoken_text": "It swam off. Wait for the next bite.",
+      "asset": "ryan-508-fish-it-swam-off-wait-for-the-next-bite.mp3",
+      "category": "oops",
+      "existing": false,
+      "seconds": 3.14,
+      "mean_dbfs": -23.1,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": -0.6,
+      "sha256": "0ea6b4db50b1802bf74abf475e80bb711ad32273253387bb2f46fe8b7592d09a"
+    },
+    {
+      "index": 512,
+      "cue": "New fish!",
+      "spoken_text": "New fish!",
+      "asset": "ryan-512-fish-new-fish.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 2.04,
+      "mean_dbfs": -24.4,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 5.9,
+      "sha256": "4633e71722d350af62a0e33efcc94dc7b85317c45ae55526eabf84a19bccc08f"
+    }
+  ]
+}

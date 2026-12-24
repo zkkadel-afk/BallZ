@@ -1,0 +1,70 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator on a sunny fishing trip. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Warm, excited, genuine celebration for a child who just caught a fish in a family fishing game. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "oops": "Natural grounded adult male live sports commentator. Playful, friendly, light-hearted and encouraging reaction when a fish swims away in a family fishing game, never mean. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "title": "Natural grounded adult male live sports commentator, warmly announcing the name of a fishing spot to a child, like a friendly tour guide. Say only the place name, clearly, at normal pace, with a complete natural finish."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 503,
+      "cue": "Fish on! Spin the ball to reel it in!",
+      "spoken_text": "Fish on! Spin the ball to reel it in!",
+      "asset": "ryan-503-fish-fish-on-spin-the-ball-to-reel-it-in.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.9,
+      "mean_dbfs": -22.3,
+      "peak_dbfs": -5.8,
+      "tempo": 1.0,
+      "gain_db": 0.7,
+      "sha256": "c2ebb31c4c3ca28f9f41ba84ec864e076d8e666c2c29752630b139f2d90239a5"
+    },
+    {
+      "index": 507,
+      "cue": "It got away. Cast again!",
+      "spoken_text": "It got away. Cast again!",
+      "asset": "ryan-507-fish-it-got-away-cast-again.mp3",
+      "category": "oops",
+      "existing": false,
+      "seconds": 4.02,
+      "mean_dbfs": -22.7,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 1.2,
+      "sha256": "379586b7b5535f2d5746984cd8747e416d74a31bdce3a9e453f6039a8c333e2d"
+    },
+    {
+      "index": 511,
+      "cue": "Super rare catch!",
+      "spoken_text": "Super rare catch!",
+      "asset": "ryan-511-fish-super-rare-catch.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 2.1,
+      "mean_dbfs": -23.9,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 3.7,
+      "sha256": "3763d93cf92f4a4c1d72ec4050ff9126a938177045030f1a049c6f23f43f445e"
+    },
+    {
+      "index": 515,
+      "cue": "Moonlight Lagoon",
+      "spoken_text": "Moonlight Lagoon",
+      "asset": "ryan-515-fish-moonlight-lagoon.mp3",
+      "category": "title",
+      "existing": false,
+      "seconds": 2.36,
+      "mean_dbfs": -23.8,
+      "peak_dbfs": -6.3,
+      "tempo": 1.0,
+      "gain_db": 0.3,
+      "sha256": "85828a5872485fbf5f875633d83dd73539050e384711221771eba793b0df4a4b"
+    }
+  ]
+}

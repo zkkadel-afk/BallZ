@@ -1,0 +1,70 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator on a sunny fishing trip. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Warm, excited, genuine celebration for a child who just caught a fish in a family fishing game. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "oops": "Natural grounded adult male live sports commentator. Playful, friendly, light-hearted and encouraging reaction when a fish swims away in a family fishing game, never mean. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "title": "Natural grounded adult male live sports commentator, warmly announcing the name of a fishing spot to a child, like a friendly tour guide. Say only the place name, clearly, at normal pace, with a complete natural finish."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 502,
+      "cue": "A bite! Shake to hook it!",
+      "spoken_text": "A bite! Shake to hook it!",
+      "asset": "ryan-502-fish-a-bite-shake-to-hook-it.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.34,
+      "mean_dbfs": -23.6,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 4.2,
+      "sha256": "db220d1e976eee1d5424061ddd542f2c39bb33e5862fec7d64003e28bb25fc83"
+    },
+    {
+      "index": 506,
+      "cue": "Into the cooler!",
+      "spoken_text": "Into the cooler!",
+      "asset": "ryan-506-fish-into-the-cooler.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 1.538,
+      "mean_dbfs": -23.2,
+      "peak_dbfs": -8.2,
+      "tempo": 1.0,
+      "gain_db": 2.6,
+      "sha256": "b3d80ff78ed03406454be68d29b96a5c550910b93af2dcb6538ec40a5d49d4d5"
+    },
+    {
+      "index": 510,
+      "cue": "The legends are awake!",
+      "spoken_text": "The legends are awake!",
+      "asset": "ryan-510-fish-the-legends-are-awake.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 2.177,
+      "mean_dbfs": -23.7,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": -1.0,
+      "sha256": "80d5cb07bc35166457576c0b3862d57e2000948da36cc98d0b8998c2ef82930a"
+    },
+    {
+      "index": 514,
+      "cue": "Coral Reef",
+      "spoken_text": "Coral Reef",
+      "asset": "ryan-514-fish-coral-reef.mp3",
+      "category": "title",
+      "existing": false,
+      "seconds": 1.8,
+      "mean_dbfs": -25.0,
+      "peak_dbfs": -10.6,
+      "tempo": 1.0,
+      "gain_db": 2.1,
+      "sha256": "6da9754cccc21498801bd8766068d3e85de1654d404959f5101f740a21ac7017"
+    }
+  ]
+}
