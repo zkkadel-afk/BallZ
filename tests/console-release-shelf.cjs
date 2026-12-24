@@ -10,9 +10,9 @@ function getCatalog(added=[],roadmap=[]){
 const ids=xs=>Array.from(xs,e=>e.id);
 const live=[{id:'bowling',title:'Bowling Club',art:'bowling'},{id:'racing',title:'Racing',art:'racing'},{id:'court-games',title:'Basketball',art:'basketball'},{id:'trivia',title:'Trivia',art:'trivia',multiplayer:'true',multiPage:'trivia-duel'}];
 const now=getCatalog(live,[{title:'Sky Strike'},{title:'Basketball'}]);
-const expected=['golf','racing','court-games','bowling','more-games'];
+const expected=['golf','racing','court-games','bowling','labs','more-games'];
 assert.deepEqual(ids(now.featured),expected);
-assert.deepEqual(Array.from(now.featured,e=>e.title),['Putt Club','Racing','Basketball','Bowling','More Games']);
+assert.deepEqual(Array.from(now.featured,e=>e.title),['Putt Club','Racing','Basketball','Bowling','Labs','More Games']);
 assert.deepEqual(ids(now.libraryEntries),['trivia','price']);
 assert(!ids(now.entries).includes('color'));assert(!ids(now.entries).includes('spin'));
 assert.deepEqual(ids(now.multiEntries),['trivia']);assert.equal(now.multiEntries[0].multiPage,'trivia-duel');
@@ -33,4 +33,4 @@ vm.createContext(ctx);vm.runInContext(launch,ctx);ctx.launch();assert.deepEqual(
 ctx.launch({entry:now.libraryEntries[0],skipQuickDemo:true});assert.deepEqual(calls.at(-1),'trivia');assert.equal(ctx.current.id,'more-games');
 ctx.launch({entry:now.libraryEntries[1],skipQuickDemo:true});assert.equal(calls.at(-1),'price');assert.equal(ctx.current.id,'more-games');
 const before=calls.length;ctx.launch({entry:{id:'color'}});ctx.launch({entry:{id:'spin'}});assert.equal(calls.length,before);
-console.log('Fixed five-slot shelf, two-game library, future extras, multiplayer, first paint, direct launch, return selection and retired routes verified.');
+console.log('Fixed six-slot shelf with Labs, two-game library, future extras, multiplayer, first paint, direct launch, return selection and retired routes verified.');
