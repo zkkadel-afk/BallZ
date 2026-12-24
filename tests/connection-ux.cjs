@@ -188,7 +188,7 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  // Accelerometer jitter after seed is no longer painted, and tiny native
  // quaternion noise cannot shake a stationary sphere.
  const still=last;
- for(let j=0;j<20;j++){t+=17;last=viewer.sample({...base,quaternion:rz(.03*(j%2?1:-1)),acceleration:[.15*j,9.81,-.2*j],now:t,lastSampleAt:t,sampleCount:440+j});}
+ for(let j=0;j<60;j++){t+=17;const k=j%2?1:-1;last=viewer.sample({...base,quaternion:rz(.03*k),acceleration:[.35*k,9.81,-.3*k],now:t,lastSampleAt:t,sampleCount:440+j});}
  assert.deepEqual(last,still);
  assert.equal(viewer.sample({...base,now:t+2000,lastSampleAt:t}),null,'stale motion is never advertised');
  viewer.reset();
@@ -237,10 +237,14 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  }
  // A real turn releases the lock, including one slow enough to be below
  // the native stillness rate threshold but large enough to move gravity.
- const turn=rad(9),now=5000,n=3400;
- const released=holding.sample({...base,quaternion:rotation(239*.4/60+turn,[0,0,1]),gyro:[0,0,.4],
-  acceleration:[9.81*Math.sin(offset+turn),9.81*Math.cos(offset+turn),0],stationary:{n,a:measured.map(v=>v*n)},
-  now,lastSampleAt:now,sampleCount:3200});
+ // A held hand's turn lasts more than one frame; a lone spike does not.
+ const turn=rad(9);let released;
+ for(let i=1;i<=12;i++){
+  const now=5000+i*1000/60,n=3400+i*13;
+  released=holding.sample({...base,quaternion:rotation(239*.4/60+turn,[0,0,1]),gyro:[0,0,.4],
+   acceleration:[9.81*Math.sin(offset+turn),9.81*Math.cos(offset+turn),0],stationary:{n,a:measured.map(v=>v*n)},
+   now,lastSampleAt:now,sampleCount:3200+i*13});
+ }
  assert(Math.hypot(released[0],released[2])>.1,'actual tilt releases the stable display');
  // The reported regression was red-side-up: calibration never accepts
  // it, and resets the native accumulator repeatedly. Other stationary
@@ -279,10 +283,14 @@ assert.equal(ux.momentFor(state({supported:false})),null);
  assert.equal(canvas.width,800);assert.equal(canvas.height,800);assert.deepEqual(sizes,[800]);
  ux.renderAlignmentPreview(doc,base,ball);assert.equal(sounds,1);assert.equal(root.dataset.alignmentLive,'true');
  ux.renderAlignmentPreview(doc,{...base,now:1017,lastSampleAt:1017},ball);assert.equal(painted,1,'steady ball avoids repaints');assert.equal(sounds,1);
- ux.renderAlignmentPreview(doc,{...base,quaternion:rz(90),now:1034,lastSampleAt:1034},ball);assert.equal(painted,2);assert(passed[1][0]<-.5,'orientation affects display');
- ux.renderAlignmentPreview(doc,{...base,now:3000},ball);assert(!live.hidden);assert.equal(painted,2,'stale stream holds last pose');
+ ux.renderAlignmentPreview(doc,{...base,quaternion:rz(90),acceleration:[9.81,0,0],now:1034,lastSampleAt:1034},ball);assert.equal(painted,2);
+ assert(passed[1][0]<-.1&&passed[1][0]>-.9,'a sudden change glides over a few frames, like the lobby ball');
+ for(let f=1;f<=90;f++)ux.renderAlignmentPreview(doc,{...base,quaternion:rz(90),acceleration:[9.81,0,0],now:1034+f*17,lastSampleAt:1034+f*17},ball);
+ assert(passed.at(-1)[0]<-.99,'orientation affects display');
+ const settled=painted;
+ ux.renderAlignmentPreview(doc,{...base,now:3000},ball);assert(!live.hidden);assert.equal(painted,settled,'stale stream holds last pose');
  canvas.parentElement.clientWidth=350;
- ux.renderAlignmentPreview(doc,{...base,now:3001},ball);assert.equal(canvas.width,700);assert.equal(painted,3,'resize redraws frozen pose at native density');
+ ux.renderAlignmentPreview(doc,{...base,now:3001},ball);assert.equal(canvas.width,700);assert.equal(painted,settled+1,'resize redraws frozen pose at native density');
  ux.resetAlignmentPreview(doc);assert(canvas.hidden&&!live.hidden);assert.equal(root.dataset.alignmentLive,undefined);
  ux.renderAlignmentPreview(doc,base,ball);assert.equal(sounds,2,'new visible alignment earns a fresh reveal');
 }
