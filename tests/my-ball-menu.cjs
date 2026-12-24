@@ -6,7 +6,7 @@ const controls=fs.readFileSync('dist/console-controls/menu-controls.js','utf8');
 assert(controller.includes("slot.textContent='Your ball'"));
 assert(controller.includes('slots.append(connection)'));
 assert(!controller.includes('mountGuest'),'single-ball My Ball has no second-ball connection slot');
-assert(shell.includes('controllers.hidden=!show')&&shell.includes('show=!!snapshot?.primary.ready')&&shell.includes('controllers.open&&!controllers.hidden'),'optional pairing requires primary and an explicit expansion');
+assert(shell.includes('controllers.hidden=!show')&&shell.includes('show=!!(snapshot?.primary.ready||snapshot?.secondary.busy)')&&shell.includes('if(show&&controllers.hidden)controllers.open=true')&&shell.includes('controllers.open&&!controllers.hidden'),'2-Ball pairing needs ball 1, then opens ready to use');
 assert(!controller.includes('Future multiplayer'),'no unavailable second slot');
 assert(!controller.includes('navigator.bluetooth.requestDevice'));
 assert(controller.includes("$('recenter').click()")&&controller.includes("$('changeBall')?.click()"));

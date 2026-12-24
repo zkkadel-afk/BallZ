@@ -54,7 +54,8 @@ const link=create({bluetooth:{requestDevice:async()=>chosen},primary:()=>primary
  }
  for(const stage of ['bluetooth','service','notifications','startup','stream']){
   const f=await fixture(stage);assert.equal(f.transport.snapshot().stage,stage);
-  await f.advance(10000);assert.equal(f.transport.snapshot().phase,'reconnecting');
+  await f.advance(10000);if(stage==='bluetooth'){assert.equal(f.transport.snapshot().phase,'connecting','a slow link is not cut off at ten seconds');await f.advance(5000);}
+  assert.equal(f.transport.snapshot().phase,'reconnecting');
   assert.equal(f.d.disconnects,1,'cancel native work even when GATT has not opened: '+stage);
   await f.advance(400);assert.equal(f.d.connects,2);assert.equal(f.picks,1,'automatic retry never opens a second chooser');
   f.d.data.send([229,3,0,0,0]);assert(f.transport.snapshot().ready,stage);
@@ -67,7 +68,7 @@ const link=create({bluetooth:{requestDevice:async()=>chosen},primary:()=>primary
   assert.equal(f.d.connects,2,'retries are bounded');assert.equal(f.pending.size,0);assert.match(f.transport.snapshot().detail,/no motion/);assert(!/wake/i.test(f.transport.snapshot().detail));
  }
  for(const stage of ['bluetooth','service','notifications','startup']){
-  const f=await fixture(stage,true);await f.advance(20400);assert.equal(f.transport.snapshot().phase,'error');
+  const f=await fixture(stage,true);await f.advance(stage==='bluetooth'?30400:20400);assert.equal(f.transport.snapshot().phase,'error');
   assert.match(f.transport.snapshot().detail,stage==='bluetooth'?/Could not link/:/setup stopped/);assert.equal(f.pending.size,0);f.transport.disconnect();
  }
  {
@@ -84,6 +85,41 @@ const link=create({bluetooth:{requestDevice:async()=>chosen},primary:()=>primary
  }
  {
   const f=await fixture();await f.advance(10000);f.transport.disconnect();await f.advance(30000);assert.equal(f.d.connects,1,'Cancel prevents a queued retry');
+ }
+ // Quick "out of range" refusals are paced, not fatal within a second.
+ async function refusing(count,{linked=true,watch=false}={}){
+  const d=new Device('shy'),pending=new Map();let id=0,t=0,picks=0,ready=true,click=true,aborted=0;
+  const connect=d.gatt.connect;
+  d.gatt.connect=async()=>{if(d.connects<count){d.connects++;const e=Error('Bluetooth Device is no longer in range.');e.name='NetworkError';throw e;}return connect();};
+  if(watch)d.watchAdvertisements=async({signal})=>signal.addEventListener('abort',()=>aborted++);
+  const transport=create({bluetooth:{requestDevice:async()=>{picks++;return d;}},primary:()=>({id:'primary',ready,linked}),activated:()=>click,Decoder,calibration,calibrationSamples:3,now:()=>t,sleep:async()=>{},timer:(fn,ms)=>{pending.set(++id,{fn,at:t+ms});return id;},untimer:x=>pending.delete(x)});
+  const flush=async()=>{for(let i=0;i<50;i++)await Promise.resolve();};
+  const advance=async ms=>{const end=t+ms;while(true){const next=[...pending].sort((a,b)=>a[1].at-b[1].at).find(([,x])=>x.at<=end);if(!next)break;t=next[1].at;pending.delete(next[0]);next[1].fn();await flush();}t=end;await flush();};
+  return {d,transport,advance,flush,pending,setReady:v=>ready=v,setClick:v=>click=v,get picks(){return picks;},get aborted(){return aborted;}};
+ }
+ {
+  const f=await refusing(4);await f.transport.connect();await f.advance(1000);assert.equal(f.transport.snapshot().phase,'reconnecting');
+  f.setReady(false); // ball 1 pauses for a moment while the radio is busy
+  await f.advance(6000);assert.equal(f.d.connects,5);assert.equal(f.picks,1);
+  f.d.data.send([229,3,0,0,0]);assert(f.transport.snapshot().phase==='ready');f.transport.disconnect();assert.equal(f.pending.size,0);
+ }
+ {
+  const f=await refusing(7);await f.transport.connect();await f.advance(60000);assert.equal(f.transport.snapshot().phase,'error');assert.equal(f.d.connects,7,'refusals stay bounded');assert.equal(f.pending.size,0);
+  assert.match(f.transport.snapshot().detail,/Could not link/);assert(!/other apps/.test(f.transport.snapshot().detail));
+  assert.equal(f.transport.diagnostics().lastFailure.error,'NetworkError');
+  await f.transport.connect({retry:true});assert.equal(f.picks,2,'a click after a failed link rescans in the chooser');f.transport.disconnect();
+ }
+ {
+  const f=await refusing(7);await f.transport.connect();await f.advance(60000);f.setClick(false);
+  await f.transport.connect({retry:true});assert.equal(f.picks,1,'a ball press reuses the authorized ball');f.transport.disconnect();
+ }
+ {
+  const f=await refusing(3,{watch:true});await f.transport.connect();await f.advance(1400);assert.equal(f.d.connects,3);
+  f.d.fire('advertisementreceived');await f.flush();assert.equal(f.d.connects,4,'hearing the ball links at once');assert.equal(f.aborted,3);
+  f.transport.disconnect();assert.equal(f.pending.size,0);assert.equal(f.d.listeners.get('advertisementreceived').size,0);
+ }
+ {
+  const f=await refusing(9,{linked:false});await f.transport.connect();f.setReady(false);await f.advance(400);assert.equal(f.transport.snapshot().phase,'disconnected','losing ball 1 stops ball 2');assert.equal(f.pending.size,0);
  }
  console.log('Guest link: independent calibration, freshness, identity, same-link and full-link recovery, bounded retries, cancellation at every startup stage and late-response isolation.');
 })().catch(e=>{console.error(e);process.exitCode=1});
