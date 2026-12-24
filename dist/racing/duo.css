@@ -46,3 +46,4 @@
 #racing-duo .race-duo-actions{display:flex;gap:12px}
 #racing-duo .race-duo-actions button{padding:12px 24px;border-radius:14px;border:2px solid #ffffff40;background:#13283b;color:#fff;font-weight:900;font-size:clamp(16px,1.8vw,24px);cursor:pointer}
 #racing-duo .race-duo-actions button[data-primary]{background:linear-gradient(145deg,#d4ff8d,#a9ec4c);color:#142509;border-color:#d3ff80}
+#racing-duo .race-duo-actions button[data-focus=true]{outline:4px solid #bafb45;outline-offset:3px}

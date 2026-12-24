@@ -258,3 +258,7 @@
  body.sci-printing #science .sci-fair-field textarea:placeholder-shown{display:none;}
  body.sci-printing #science .sci-fair-steps>li{break-inside:avoid;}
 }
+
+/* Ball2: the button a green tap will press, and the tap key */
+#science .sci-ball-focus{outline:5px solid #bafb45!important;outline-offset:3px;box-shadow:0 0 0 9px #bafb4533!important;}
+#science .sci-ball-keys{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;margin:0;padding:8px 16px;border-radius:999px;background:#1d2142e6;color:#fff;font-weight:800;font-size:15px;box-shadow:0 6px 20px #0005;pointer-events:none;white-space:nowrap}
