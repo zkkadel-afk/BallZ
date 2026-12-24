@@ -1,6 +1,13 @@
 const assert = require('node:assert/strict');
 const ux = require('../dist/console-controls/connection-ux.js');
 const { describe } = ux;
+assert.equal(ux.failureMoment({}),null);
+for(const stage of ['bluetooth','setup','stream','header','samples']){
+ const retry=ux.failureMoment({lastFailure:{stage}});
+ assert.equal(retry.kind,'retry');assert.equal(retry.action,'Try again');assert(!/wake|asleep/i.test(retry.detail));
+ if(stage==='header')assert.match(retry.detail,/format/);
+ if(stage==='stream')assert.match(retry.detail,/no motion/);
+}
 
 const state = overrides => describe({
   supported: true,

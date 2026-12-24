@@ -34,5 +34,56 @@ const link=create({bluetooth:{requestDevice:async()=>chosen},primary:()=>primary
  link.releaseForPrimary('one');assert(link.snapshot().ready);
  link.releaseForPrimary('two');assert(!link.snapshot().ready);assert.equal(second.data.listeners.get('characteristicvaluechanged').size,0);assert.equal(first.disconnects,0);
  primary={id:'one',ready:false};assert(!await link.connect());assert.equal(second.connects,2);
- console.log('Guest link: duplicate rejection without touching primary; startup bytes, independent decoder, stream freshness, reconnect, listener cleanup and safe handover.');
+ async function fixture(stage='stream',always=false){
+  const d=new Device('guest-'+stage),pending=new Map();let id=0,t=0,picks=0,late;
+  const never=()=>new Promise(resolve=>{late=resolve});
+  const g=d.gatt,connect=g.connect;
+  g.connect=async()=>{if(stage==='bluetooth'&&(always||d.connects===0)){d.connects++;return never();}return connect();};
+  const service=g.getPrimaryService;
+  g.getPrimaryService=async u=>stage==='service'&&(always||d.connects===1)?never():service(u);
+  for(const c of d.chars){
+   const notify=c.startNotifications.bind(c),write=c.writeValueWithResponse.bind(c);
+   c.startNotifications=async()=>stage==='notifications'&&(always||d.connects===1)?never():notify();
+   c.writeValueWithResponse=async bytes=>stage==='startup'&&(always||d.connects===1)?never():write(bytes);
+  }
+  const transport=create({bluetooth:{requestDevice:async()=>{picks++;return d;}},primary:()=>({id:'primary',ready:true}),Decoder,calibration,calibrationSamples:3,now:()=>t,sleep:async()=>{},timer:(fn,ms)=>{pending.set(++id,{fn,at:t+ms});return id;},untimer:id=>pending.delete(id)});
+  const flush=async()=>{for(let i=0;i<50;i++)await Promise.resolve();};
+  const advance=async ms=>{const end=t+ms;while(true){const next=[...pending].sort((a,b)=>a[1].at-b[1].at).find(([,task])=>task.at<=end);if(!next)break;t=next[1].at;pending.delete(next[0]);next[1].fn();await flush();}t=end;await flush();};
+  const start=transport.connect();await flush();
+  return {d,transport,start,advance,flush,pending,get picks(){return picks;},resolveLate:()=>late?.(stage==='bluetooth'?g:undefined)};
+ }
+ for(const stage of ['bluetooth','service','notifications','startup','stream']){
+  const f=await fixture(stage);assert.equal(f.transport.snapshot().stage,stage);
+  await f.advance(10000);assert.equal(f.transport.snapshot().phase,'reconnecting');
+  assert.equal(f.d.disconnects,1,'cancel native work even when GATT has not opened: '+stage);
+  await f.advance(400);assert.equal(f.d.connects,2);assert.equal(f.picks,1,'automatic retry never opens a second chooser');
+  f.d.data.send([229,3,0,0,0]);assert(f.transport.snapshot().ready,stage);
+  assert.equal(f.transport.snapshot().attempt,2);assert.equal(f.pending.size,0);
+  f.resolveLate();await f.flush();assert(f.transport.snapshot().ready,'late old work cannot reset new session: '+stage);
+  f.transport.disconnect();assert.equal(f.pending.size,0);
+ }
+ {
+  const f=await fixture();await f.advance(20400);assert.equal(f.transport.snapshot().phase,'error');
+  assert.equal(f.d.connects,2,'retries are bounded');assert.equal(f.pending.size,0);assert.match(f.transport.snapshot().detail,/no motion/);assert(!/wake/i.test(f.transport.snapshot().detail));
+ }
+ for(const stage of ['bluetooth','service','notifications','startup']){
+  const f=await fixture(stage,true);await f.advance(20400);assert.equal(f.transport.snapshot().phase,'error');
+  assert.match(f.transport.snapshot().detail,stage==='bluetooth'?/Could not link/:/setup stopped/);assert.equal(f.pending.size,0);f.transport.disconnect();
+ }
+ {
+  const f=await fixture();f.d.data.send([12,34,56]);await f.advance(10400);f.d.data.send([12,34,56]);await f.advance(10000);
+  assert.equal(f.transport.snapshot().phase,'error');assert.match(f.transport.snapshot().detail,/motion format/);assert.equal(f.transport.snapshot().acknowledged,8);
+ }
+ {
+  const f=await fixture();const final=f.d.chars[0],write=final.writeValueWithResponse.bind(final);
+  f.transport.disconnect();final.writeValueWithResponse=async bytes=>{await write(bytes);if(bytes[1]===3&&bytes[3]===4)f.d.data.send([229,3,0,0,0]);};
+  await f.transport.connect();assert(f.transport.snapshot().ready);assert.equal(f.transport.snapshot().acknowledged,8,'final startup ACK is counted even if motion arrives first');f.transport.disconnect();
+ }
+ {
+  const f=await fixture('bluetooth');f.transport.disconnect();assert.equal(f.d.disconnects,1);await f.advance(30000);assert.equal(f.d.connects,1);assert.equal(f.pending.size,0);
+ }
+ {
+  const f=await fixture();await f.advance(10000);f.transport.disconnect();await f.advance(30000);assert.equal(f.d.connects,1,'Cancel prevents a queued retry');
+ }
+ console.log('Guest link: independent calibration, freshness, identity, same-link and full-link recovery, bounded retries, cancellation at every startup stage and late-response isolation.');
 })().catch(e=>{console.error(e);process.exitCode=1});

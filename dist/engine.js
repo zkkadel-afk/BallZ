@@ -91,7 +91,7 @@ function autoAlign(v,a){
  if(stationary.n>=alignmentSamples){
    const avg=stationary.a.map(x=>x/stationary.n);
    if(!align(avg,!tiltMode)){stats.poseRejected++;stationary=null;return;}stats.elapsedMs=Math.max(0,Math.round(performance.now()-stats.startedAt));bias=stationary.sum.map(x=>x/stationary.n);impactDetector.reset(avg);
-   stationary=null;autoPending=false;calDone=true;rememberAlignedBall(device?.id);navigationMark('firstReadyMs');if(connectionTrace?.stages.ready===undefined){connectionMark('ready');recordConnectionResult('ready');}setPhase('ready',tiltMode?'Tilt aligned · heading approximate':'View matched · ready to play');
+   stationary=null;autoPending=false;calDone=true;lastConnectionFailure=null;rememberAlignedBall(device?.id);navigationMark('firstReadyMs');if(connectionTrace?.stages.ready===undefined){connectionMark('ready');recordConnectionResult('ready');}setPhase('ready',tiltMode?'Tilt aligned · heading approximate':'View matched · ready to play');
  }
 }
 function invRotate(v){let [w,x,y,z]=q;let p=[-x,-y,-z],t=times(cross(p,v),2);return v.map((a,i)=>a+w*t[i]+cross(p,t)[i]);}
@@ -466,16 +466,17 @@ function connectionReport(){
  return {build:'hand-tolerance-v8',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
   health:{phase,link:!!device?.gatt.connected,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),recoveries:streamRecoveries,lastRecoveryReason}};
 }
-let streamRecoveryTimer=null,startupAcknowledged=0;
+let streamRecoveryTimer=null,startupAcknowledged=0,lastConnectionFailure=null;
 function cancelStreamRecovery(){clearTimeout(streamRecoveryTimer);streamRecoveryTimer=null;}
 function connectionDiagnostics(){
- return {build:'hand-tolerance-v8',timing:connectionTiming(),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
+ return {build:'hand-tolerance-v8',timing:connectionTiming(),lastFailure:lastConnectionFailure,phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
 }
 function finishConnectionWatchdog(){
  cancelStreamRecovery();clearFastGattTimer();clearTimeout(timeout);timeout=null;
  if(settlePending){const settle=settlePending;settlePending=null;settle();}
 }
 function connectionTimedOut(fastGatt=false){
+ if(!fastGatt){const stages=connectionTrace?.attempts.at(-1)?.stages||{};lastConnectionFailure={stage:stages.gattConnected===undefined?'bluetooth':stages.notificationsReady===undefined?'setup':started?'samples':startupAcknowledged<8?'setup':packets?'header':'stream',acknowledged:startupAcknowledged,packets};}
  connectionMark(fastGatt?'gattFastTimeout':'timeout');recordConnectionResult(fastGatt?'gatt-fast-timeout':'timeout');++epoch;wanted=false;busy=false;autoConnecting=false;manualPause=true;pickerNeeded=!permittedRetry(rememberedDevice);
  clearTimeout(retryTimer);retryTimer=null;finishConnectionWatchdog();
  abandonLink();
@@ -630,7 +631,7 @@ async function chooseDevice(forceChooser=false){
  if(other)window.BallZBluetoothPreflight?.cancel?.();
  if(stopDiscovery)stopDiscovery();
  if(device?.gatt.connected||wanted)disconnectBall();
- stopWakeWatch();stopPermissionRetry();wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;manualPause=false;autoConnecting=false;retryCount=0;
+ stopWakeWatch();stopPermissionRetry();lastConnectionFailure=null;wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;manualPause=false;autoConnecting=false;retryCount=0;
  // A BluetoothDevice handle still authorized in this tab can reconnect without the chooser.
  startConnectionTrace(other?'chooser':'connect');
  if(!other&&rememberedDevice?.gatt){
@@ -718,6 +719,7 @@ async function restoreDevice(){
  }finally{restoring=false;}
 }
 function disconnectBall(){
+ lastConnectionFailure=null;
  connectionMark('cancelled');recordConnectionResult('cancelled');window.BallZBluetoothPreflight?.cancel?.();if(stopDiscovery)stopDiscovery();chooseAmongBalls=false;knownBallChoices=[];stopWakeWatch();stopPermissionRetry();wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;
  if(phase==='connecting'||phase==='reconnecting')pickerNeeded=!!reauthorizeId;
  manualPause=true;autoConnecting=false;wanted=false;++epoch;

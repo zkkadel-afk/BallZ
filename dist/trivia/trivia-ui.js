@@ -39,7 +39,7 @@
  function guestCard(parent){
   if(!parent||parent.querySelector('.bz-trivia-guest'))return;
   const card=document.createElement('div');card.className='bz-pair-card bz-main-ball bz-trivia-guest';
-  card.innerHTML='<i class="bz-pair-orb" aria-hidden="true"></i><div><small class="bz-ball-slot-label">Player 2</small><strong data-guest-title>Ball 2</strong><span data-guest-detail role="status"></span></div><button type="button" class="bz-pair-action" data-guest-action data-remote-safe="true">Connect</button><button type="button" class="bz-guest-choose" data-guest-choose data-remote-safe="true" hidden>Choose another</button>';
+  card.innerHTML='<i class="bz-pair-orb" aria-hidden="true"></i><div><strong data-guest-title>Player 2</strong><small data-guest-device></small><span data-guest-detail role="status"></span><progress data-guest-progress max="1" value="0" aria-label="Ball 2 alignment" hidden></progress></div><button type="button" class="bz-pair-action" data-guest-action data-remote-safe="true">Connect ball 2</button><button type="button" class="bz-guest-choose" data-guest-choose data-remote-safe="true" hidden>Choose a different ball</button>';
   card.querySelector('button').addEventListener('click',()=>{
    const s=link.snapshot();
    if(s.busy||s.connected&&s.phase!=='stale'){link.disconnect();return;}
@@ -59,24 +59,26 @@
   for(const card of document.querySelectorAll('.bz-trivia-guest')){
    card.dataset.state=s.phase;const btn=card.querySelector('button');
    const inTrivia=!!card.closest('#trivia');
-   text(card.querySelector('[data-guest-title]'),inTrivia?'Player 2':s.ready?'Ball 2 connected':s.phase==='calibrating'?'Aligning ball 2':s.busy?'Connecting ball 2':'Ball 2');
-   text(card.querySelector('[data-guest-detail]'),!p.supported?(inTrivia?'Not connected':'Desktop Chrome with Bluetooth required.'):!p.ready&&!s.connected&&!s.busy?'Connect ball 1 first.':s.ready&&inTrivia?'Ready':s.detail);
-   text(btn,s.busy?'Cancel':s.phase==='stale'?'Reconnect':s.connected?'Disconnect':s.id?'Reconnect':'Connect');
-   btn.hidden=!s.supported;btn.disabled=!s.busy&&!s.connected&&!p.ready;
+   text(card.querySelector('[data-guest-title]'),inTrivia?'Player 2':s.ready?'Ball 2 ready!':'Ball 2');
+   const deviceName=card.querySelector('[data-guest-device]');text(deviceName,s.id?s.name:'');deviceName.hidden=!s.id;
+   text(card.querySelector('[data-guest-detail]'),!p.supported?'Use Chrome with Bluetooth.':!p.ready&&!s.connected&&!s.busy?'Next: connect a different ball.':s.ready?'Ready!':s.detail);
+   text(btn,s.busy?'Cancel':s.connected&&s.phase!=='stale'?'Disconnect':s.id?'Try again':'Connect ball 2');
+   btn.hidden=!s.supported||s.ready;btn.disabled=!s.busy&&!s.connected&&!p.ready;
+   const progress=card.querySelector('[data-guest-progress]');progress.hidden=s.phase!=='calibrating';progress.value=s.progress||0;
    const choose=card.querySelector('[data-guest-choose]');choose.hidden=!(s.id&&!s.connected&&!s.busy&&p.ready&&s.supported);
   }
   const first=$('triviaP1Status'),firstBtn=$('triviaConnect1');
-  if(first){text(first,p.ready?'Ready':p.phase==='calibrating'?'Hold ball still':p.phase==='ready'?'Waiting for motion':p.phase==='connecting'||p.phase==='reconnecting'?'Connecting…':'Not connected');
-   firstBtn.hidden=p.ready||!p.supported||['connecting','reconnecting','calibrating'].includes(p.phase);firstBtn.disabled=firstBtn.hidden;text(firstBtn,p.phase==='ready'?'Reconnect':'Connect');}
+  if(first){first.dataset.state=p.ready?'ready':p.phase;text(first,p.ready?'Ready!':p.phase==='calibrating'?'Hold ball 1 still. Almost ready!':p.phase==='ready'?'Motion stopped. Reconnect ball 1.':p.phase==='connecting'||p.phase==='reconnecting'?'Connecting…':'Connect this ball first.');
+   firstBtn.hidden=p.ready||!p.supported||['connecting','reconnecting','calibrating'].includes(p.phase);firstBtn.disabled=firstBtn.hidden;text(firstBtn,p.phase==='ready'?'Try again':multiplayer?'Connect ball 1':'Connect');}
   
   // Solo play needs no redundant card after the primary ball is ready.
   $('triviaPairing').hidden=!multiplayer&&p.ready;
-  $('triviaGuestSlot').hidden=!multiplayer||!p.ready;
-  const play=$('triviaStart');if(play)play.disabled=loading||!requiredReady();
-  if($('triviaLobbyStatus'))text($('triviaLobbyStatus'),loading?'Getting questions ready…':!p.supported?'Use Chrome with Bluetooth.':requiredReady()?(multiplayer?'Both balls ready.':'Ready to play.') :!p.ready?'Connect and align Ball2.':'Connect second ball.');
+  $('triviaGuestSlot').hidden=!multiplayer;
+  const play=$('triviaStart');if(play){play.disabled=loading||!requiredReady();text(play,multiplayer?'Let’s play!':'Play');}
+  if($('triviaLobbyStatus'))text($('triviaLobbyStatus'),loading?'Getting questions ready…':!p.supported?'Use Chrome with Bluetooth.':requiredReady()?(multiplayer?'Both players ready. Let’s play!':'Ready to play.') :!p.ready?multiplayer?'1. Connect Player 1’s ball.':'Connect and align Ball2.':s.phase==='calibrating'?'2. Rest Player 2’s ball on a table.':s.busy?'2. Getting Player 2’s ball ready…':s.phase==='error'||s.phase==='stale'||s.id?'2. Try Player 2’s ball again.':'2. Connect Player 2’s ball.');
  }
  function refreshConnections(force=false){
-  const p=primary(),s=link.snapshot(),key=JSON.stringify([p.id,p.phase,p.ready,p.supported,s.id,s.phase,s.ready,s.detail]);
+  const p=primary(),s=link.snapshot(),key=JSON.stringify([p.id,p.phase,p.ready,p.supported,s.id,s.phase,s.ready,s.detail,s.progress]);
   if(!force&&key===lastState)return;lastState=key;refreshCards();
   document.dispatchEvent(new Event('ballz:multiplayer'));
   if(route&&match&&match.phase!=='finished'&&(!requiredReady()||!samePlayers()))pause(!samePlayers()&&requiredReady()?'A different ball is connected.':multiplayer?'A ball needs to reconnect.':'Your ball needs to reconnect.');

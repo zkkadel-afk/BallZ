@@ -8,12 +8,13 @@
  const SERVICE='e4755024-39d9-40ce-b56b-9f1edb6eb6a0',COMMAND='c0ef558a-2058-fabf-a140-8d5acde50b39',DATA='daad3d52-237c-90a7-b54b-8854a134d801',EXTRA='1d1f4039-23f5-33b2-c24e-704351f20585';
  const STEPS=[[COMMAND,'03060003400000000004000000'],[COMMAND,'03020003400000000001000000'],[COMMAND,'03010005400000000000000000'],[COMMAND,'03030000400000000000000000'],[COMMAND,'030d0003400000000000000000'],[EXTRA,'08000000000000'],[EXTRA,'07000000000000'],[COMMAND,'030300044000000000ffffffff']];
  const length=v=>Math.hypot(...v),unit=v=>v.map(x=>x/(length(v)||1));
- function create({bluetooth,primary,Decoder,calibration,now=()=>performance.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),timer=setTimeout,untimer=clearTimeout,onChange=()=>{},onSample=()=>{},calibrationSamples=400,gap=100,deadline=15000,recoveryDelay=3500}){
-  let guest=null,phase='disconnected',detail='Connect ball 2.',epoch=0,deadlineTimer=null,recoveryTimer=null,channels=[],lostHandler=null,packetHandler=null,armed=false,decoder=null,prefix=[],last=-Infinity,still=null,bias=[0,0,0],gravity=[0,1,0],remembered=null;
+ function create({bluetooth,primary,Decoder,calibration,now=()=>performance.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),timer=setTimeout,untimer=clearTimeout,onChange=()=>{},onSample=()=>{},calibrationSamples=400,gap=100,deadline=10000,recoveryDelay=3500}){
+  let guest=null,phase='disconnected',detail='Choose a different ball for Player 2.',epoch=0,deadlineTimer=null,recoveryTimer=null,channels=[],lostHandler=null,packetHandler=null,armed=false,decoder=null,prefix=[],last=-Infinity,still=null,bias=[0,0,0],gravity=[0,1,0],remembered=null;
+  let stage='idle',attempt=0,packets=0,acknowledged=0,progress=0;
   function snapshot(){
    const p=primary(),same=!!guest&&p.id===guest.id,connected=!!guest?.gatt.connected,streaming=connected&&now()-last<1500;
    const stale=phase==='ready'&&!streaming;
-   return {id:guest?.id||remembered?.id||null,name:guest?.name||remembered?.name||'Ball 2',phase:stale?'stale':phase,detail:stale?'Motion stopped. Reconnect ball 2.':detail,ready:!same&&phase==='ready'&&streaming,connected:connected&&!same,supported:!!bluetooth?.requestDevice,primaryReady:!!p.ready,busy:['choosing','connecting','calibrating'].includes(phase)};
+   return {id:guest?.id||remembered?.id||null,name:guest?.name||remembered?.name||'Ball 2',phase:stale?'stale':phase,detail:stale?'Ball 2 lost its motion signal. Try again.':detail,ready:!same&&phase==='ready'&&streaming,connected:connected&&!same,supported:!!bluetooth?.requestDevice,primaryReady:!!p.ready,busy:['choosing','connecting','reconnecting','calibrating'].includes(phase),stage,attempt:attempt+1,packets,acknowledged,progress};
   }
   function set(p,d){phase=p;detail=d;onChange(snapshot());}
   function clearTimers(){if(deadlineTimer!==null)untimer(deadlineTimer);if(recoveryTimer!==null)untimer(recoveryTimer);deadlineTimer=recoveryTimer=null;}
@@ -23,11 +24,18 @@
    if(d&&lostHandler)d.removeEventListener('gattserverdisconnected',lostHandler);
    for(const c of channels)c.removeEventListener('characteristicvaluechanged',packetHandler);
    channels=[];lostHandler=packetHandler=null;
-   if(disconnect&&d&&primary().id!==d.id){try{if(d.gatt.connected)d.gatt.disconnect();}catch{}}
+   // Chrome also needs disconnect() to cancel a still-pending GATT connect.
+   if(disconnect&&d&&primary().id!==d.id){try{d.gatt.disconnect();}catch{}}
   }
-  function disconnect(){clean();remembered=null;set('disconnected','Connect ball 2.');}
-  function releaseForPrimary(id){if(guest?.id===id||remembered?.id===id){clean();remembered=null;set('disconnected','Choose a different ball for Player 2.');}}
+  function disconnect(){clean();remembered=null;stage='idle';progress=0;set('disconnected','Choose a different ball for Player 2.');}
+  function releaseForPrimary(id){if(guest?.id===id||remembered?.id===id)disconnect();}
   function fail(message){clean();set('error',message);}
+  function failureDetail(){
+   if(stage==='bluetooth')return 'Could not link ball 2. Close other apps using this ball, then try again.';
+   if(stage==='service'||stage==='notifications'||stage==='startup')return 'Ball 2 linked, but setup stopped. Try again.';
+   if(packets)return 'Ball 2 linked, but its motion format was not recognized. Try again.';
+   return 'Ball 2 linked, but no motion arrived. Close other apps using this ball, then try again.';
+  }
   async function connect({retry=false}={}){
    const p=primary();
    if(!p.ready){set('disconnected','Connect and align ball 1 first.');return false;}
@@ -43,15 +51,30 @@
     if(run!==epoch)return false;
     if(!d?.gatt||!d.id||d.id===primary().id){set('error','That is ball 1. Choose another Ball2.');return false;}
     if(!primary().ready){set('disconnected','Connect and align ball 1 first.');return false;}
-    guest=remembered=d;last=-Infinity;bias=[0,0,0];gravity=[0,1,0];still=null;
-    const active=()=>run===epoch&&guest===d&&primary().id!==d.id;
+    remembered=d;
+    return await open(d,0);
+   }catch(e){if(run===epoch){if(e.name==='NotFoundError')set('disconnected','No ball chosen. Connect ball 2 when you are ready.');else fail('Could not choose ball 2. Try again.');}return false;}
+  }
+  async function open(d,nextAttempt){
+   const run=++epoch;attempt=nextAttempt;guest=d;last=-Infinity;bias=[0,0,0];gravity=[0,1,0];still=null;
+   packets=acknowledged=progress=0;stage='bluetooth';
+   const active=()=>run===epoch&&guest===d&&primary().id!==d.id;
+   function recover(){
+    if(!active())return;
+    const message=failureDetail();
+    if(attempt>=1||!primary().ready){fail(message);return;}
+    clean();const waiting=epoch;set('reconnecting','Trying ball 2 again… No need to choose it again.');
+    recoveryTimer=timer(()=>{recoveryTimer=null;if(waiting===epoch&&primary().ready)open(d,1);else if(waiting===epoch)set('disconnected','Reconnect ball 1, then try ball 2 again.');},400);
+   }
+   try{
     const cleanupLate=()=>{if(primary().id!==d.id&&guest!==d){try{if(d.gatt.connected)d.gatt.disconnect();}catch{}}};
-    lostHandler=()=>{if(run===epoch&&guest===d){clean(false);set('disconnected','Ball 2 disconnected. Reconnect to continue.');}};
+    lostHandler=()=>{if(active()){if(phase!=='ready')recover();else{clean(false);set('disconnected','Ball 2 disconnected. Try again to keep playing.');}}};
     d.addEventListener('gattserverdisconnected',lostHandler);
-    set('connecting','Connecting to ball 2…');
-    deadlineTimer=timer(()=>{if(active())fail('Ball 2 did not start. Wake it and try again.');},deadline);
+    set('connecting',attempt?'Connecting again…':'Connecting ball 2…');
+    deadlineTimer=timer(recover,deadline);
     const g=d.gatt.connected?d.gatt:await d.gatt.connect();
     if(!active()){cleanupLate();return false;}
+    stage='service';set('connecting','Ball 2 linked. Getting it ready…');
     const svc=await g.getPrimaryService(SERVICE);if(!active()){cleanupLate();return false;}
     const list=await svc.getCharacteristics();if(!active()){cleanupLate();return false;}
     const chars=Object.fromEntries(list.map(c=>[c.uuid,c]));
@@ -61,12 +84,14 @@
      if(!a.every(Number.isFinite)||!v.every(Number.isFinite))return;
      last=now();
      if(phase!=='ready'){
-      if(length(v)>.85||length(a)<8.4||length(a)>11.2){still=null;return;}
+      if(length(v)>.85||length(a)<8.4||length(a)>11.2){still=null;if(progress){progress=0;onChange(snapshot());}return;}
       if(!still)still={n:0,first:[...a],sum:[0,0,0],acc:[0,0,0]};
-      if(length(a.map((x,k)=>x-still.first[k]))>.9){still=null;return;}
+      if(length(a.map((x,k)=>x-still.first[k]))>.9){still=null;if(progress){progress=0;onChange(snapshot());}return;}
       still.n++;for(let k=0;k<3;k++){still.sum[k]+=v[k];still.acc[k]+=a[k];}
+      const next=Math.min(1,Math.floor(still.n/calibrationSamples*10)/10);
+      if(next!==progress){progress=next;onChange(snapshot());}
       if(still.n<calibrationSamples)return;
-      bias=still.sum.map(x=>x/still.n);gravity=unit(still.acc);still=null;clearTimers();set('ready','Ready for 2-Ball play.');
+      bias=still.sum.map(x=>x/still.n);gravity=unit(still.acc);still=null;clearTimers();stage='ready';set('ready','Ready to play!');
      }
      const gyro=v.map((x,k)=>x-bias[k]),mag=length(a);
      if(mag>8.4&&mag<11.2&&length(gyro)<3)gravity=unit(gravity.map((x,k)=>.994*x+.006*a[k]/mag));
@@ -75,39 +100,45 @@
     packetHandler=ev=>{
      if(!active()||!armed||ev.target.uuid!==DATA)return;
      try{
+      packets++;
       const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
       if(!decoder){
        for(let i=0;i<b.length;i++){
         prefix.push(b[i]);if(prefix.length>5)prefix.shift();
         if(prefix.join(',')==='229,3,0,0,0'){
-         decoder=new Decoder(sample);clearTimers();
-         deadlineTimer=timer(()=>{if(active()&&phase==='calibrating')fail('Ball 2 needs a still moment to align. Try again.');},30000);
-         set('calibrating','Hold ball 2 still for a moment.');decoder.feed(Uint8Array.from([...prefix,...b.subarray(i+1)]));return;
+         decoder=new Decoder(sample);clearTimers();stage='alignment';
+         deadlineTimer=timer(()=>{if(active()&&phase==='calibrating')fail('Ball 2 sent motion, but alignment did not finish. Rest it on a table, then try again.');},30000);
+         set('calibrating','Rest ball 2 on a table. Almost ready!');decoder.feed(Uint8Array.from([...prefix,...b.subarray(i+1)]));return;
         }
        }return;
       }
       decoder.feed(b);
      }catch(e){if(active())fail('Ball 2 motion stream stopped. Reconnect to try again.');}
     };
+    stage='notifications';
     for(const u of [COMMAND,DATA]){
      if(!active()){cleanupLate();return false;}const c=chars[u];if(!c)throw Error('Motion channel missing');
      c.addEventListener('characteristicvaluechanged',packetHandler);channels.push(c);await c.startNotifications();
     }
     const startup=async()=>{
+     stage='startup';set('connecting','Starting ball 2 motion…');
      for(let i=0;i<STEPS.length;i++){
       if(!active()||decoder)return;
       const [u,h]=STEPS[i];if(!chars[u])throw Error('Startup channel missing');
       if(i===STEPS.length-1){prefix=[];armed=true;}
       await chars[u].writeValueWithResponse(Uint8Array.from(h.match(/../g),x=>parseInt(x,16)));
-      if(!active()||decoder)return;
+      if(!active())return;
+      acknowledged=i+1;
+      if(decoder)return;
       if(i<STEPS.length-1)await sleep(gap);
      }
+     if(active()&&!decoder){stage='stream';set('connecting','Waiting for ball 2 motion…');}
     };
     await startup();
     if(!active()){cleanupLate();return false;}
-    if(!decoder)recoveryTimer=timer(async()=>{if(!active()||decoder)return;armed=false;prefix=[];try{await startup();}catch{if(active())fail('Ball 2 startup failed. Try again.');}},recoveryDelay);
+    if(!decoder)recoveryTimer=timer(async()=>{recoveryTimer=null;if(!active()||decoder)return;armed=false;prefix=[];try{await startup();}catch{recover();}},recoveryDelay);
     return true;
-   }catch(e){if(run===epoch){if(e.name==='NotFoundError'&&!guest)set('disconnected','No second ball selected.');else fail('Could not connect ball 2. Wake it and try again.');}return false;}
+   }catch(e){if(active()){if(e.name==='NetworkError')recover();else fail(failureDetail());}return false;}
   }
   return {snapshot,connect,disconnect,releaseForPrimary};
  }
