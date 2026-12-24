@@ -13,7 +13,7 @@
   function save(){try{localStorage.setItem(storageKey, JSON.stringify(prefs));}catch{}}
   const flagshipIds=['golf','racing','court-games','bowling'];
   const retiredIds=new Set(['color','spin']);
-  const moreGames={id:'more-games',title:'More Games',desc:'Play Trivia, Price This! and Science Lab',kind:'',library:true};
+  const moreGames={id:'more-games',title:'More Games',desc:'Play Candy Cane Olympics, Trivia, Price This! and Science Lab',kind:'',library:true};
   function featuredGames(entries){
     return [...flagshipIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean),moreGames];
   }
@@ -44,7 +44,7 @@
   // not flagship duplicates, experiments, retired games or roadmap items.
   const bowling=soloEntries.find(e=>e.id==='bowling');if(bowling)bowling.title='Bowling';
   const extras=soloEntries.filter(e=>!flagshipIds.includes(e.id)&&e.id!=='twin');
-  const libraryEntries=[...['trivia','price'].map(id=>extras.find(e=>e.id===id)).filter(Boolean),...extras.filter(e=>!['trivia','price'].includes(e.id))];
+  const libraryEntries=[...['candy-olympics','trivia','price'].map(id=>extras.find(e=>e.id===id)).filter(Boolean),...extras.filter(e=>!['candy-olympics','trivia','price'].includes(e.id))];
   const featured=featuredGames(soloEntries),all=[...soloEntries,moreGames];
   // The 2-Ball lobby is this same home screen with only 2-Ball games on it.
   const duoEntries=multiEntries.map(e=>({...e,id:e.multiPage||e.id,kind:'2 players',duo:true}));

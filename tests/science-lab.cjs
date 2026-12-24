@@ -72,8 +72,8 @@ for(const length of [.4,.6,1]){
 const html=read('index.html'),app=read('release/worldtour-1/app.js'),consoleJs=read('console-shell/console.js'),loader=read('console-shell/game-loader.js');
 assert(html.includes('<section id="science" class="page" aria-label="Science Lab" hidden></section>'),'Science Lab page');
 assert(/<button class="game-card" data-page="science"[^>]*><div class="game-copy"><h3>Science Lab<\/h3>/.test(html),'Science Lab is in More Games');
-assert(html.includes("'court-games','science']")&&html.includes("science:'Science Lab'"),'deep link #science is a known route');
-assert(app.includes("'court-games','science'].includes(p)"),'router accepts Science Lab before its files load');
+assert(html.includes(",'science']")&&html.includes("science:'Science Lab'"),'deep link #science is a known route');
+assert(/\[[^\]]*'science'[^\]]*\]\.includes\(p\)/.test(app),'router accepts Science Lab before its files load');
 assert(loader.includes("science:'Science Lab'"),'loading screen names Science Lab');
 assert(consoleJs.includes("entry.id!=='science'"),'Science Lab opens without a ball for sample data');
 for(const f of ['science/science-core.js','science/science-graph.js','science/science-lab.js','science/science.css'])assert(html.includes(f+'?v='),f+' loads on demand');
