@@ -21,7 +21,7 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/ballz-http.log 2>&1 &
           google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --autoplay-policy=no-user-gesture-required --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/ballz-chrome" about:blank >/tmp/ballz-chrome.log 2>&1 &
-          node tests/pet-visual.cjs /tmp/ballz-pet-preview
+          node tests/pet-visual.cjs /tmp/ballz-pet-preview || (tail -40 /tmp/ballz-chrome.log; exit 1)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
