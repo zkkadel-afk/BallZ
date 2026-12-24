@@ -72,7 +72,7 @@
 #science .sci-station-stars{display:flex;gap:4px;font-size:22px;line-height:1;}
 #science .sci-station-stars i,#science .sci-mission-stars i{font-style:normal;color:#ffffff99;-webkit-text-stroke:1.5px var(--ink);}
 #science .sci-station-stars i.is-gold,#science .sci-mission-stars i.is-gold{color:var(--gold);}
-#science .sci-station-stars i.is-practice,#science .sci-mission-stars i.is-practice{color:#fff3b0;}
+#science .sci-station-stars i.is-practice,#science .sci-mission-stars i.is-practice{color:#aebfdc;}
 #science .sci-new{position:absolute;top:10px;right:10px;padding:3px 10px;border-radius:999px;border:3px solid var(--ink);background:#ff4d8d;color:#fff;font-style:normal;font-weight:950;font-size:12px;transform:rotate(8deg);}
 #science .sci-truth{margin:18px 4px 0;text-align:center;font-weight:850;font-size:15px;color:var(--ink);}
 
@@ -265,7 +265,7 @@
 #science .sci-paper .sci-table tbody tr{cursor:default;}
 #science .sci-paper .sci-formula li{background:var(--soft);color:#2a3a78;border:2px solid #e3e7f3;}
 #science .sci-paper .sci-inline{margin-top:8px;color:#4c5b75;}
-#science .sci-record-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px;}
+#science .sci-record-grid{margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px;}
 #science .sci-record{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:20px;border:3px solid var(--ink);background:color-mix(in srgb,var(--c) 22%,#fff);text-align:center;box-shadow:0 5px 0 var(--ink);}
 #science .sci-record>span{font-size:38px;line-height:1;}
 #science .sci-record small{font-weight:900;font-size:13px;color:#4c5b75;}

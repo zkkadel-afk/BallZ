@@ -144,7 +144,7 @@
     {label:'Top push',value:(t.peakClipped?'≥ ':'')+fix(t.peakG,1),unit:'g',...M('The biggest reading while you shook.')}],
    fun:t=>[{icon:'🥁',text:`${fix(t.perMinute,0)} shakes a minute. Most pop songs are about 100 to 130 beats a minute.`},{icon:'💪',text:`Top push: ${fix(t.peakG,1)} times the pull of gravity`}],
    missions:[{id:'shake-1',icon:'🎵',goal:'Shake it',test:t=>!!t},{id:'shake-5',icon:'⚡',goal:'5 shakes a second',test:t=>t?.rate>=5},{id:'shake-guess',icon:'🎯',goal:'Bullseye guess',test:(t,l,g)=>g==='bullseye'}],
-   records:[{id:'shake-rate',label:'Fastest shake',unit:'a second',digits:1,value:t=>t.rate,better:'high'},{id:'shake-steady',label:'Steadiest beat',unit:'%',digits:0,value:t=>t.steadiness*100,better:'high'}],
+   records:[{id:'shake-rate',label:'Fastest shake',unit:'per s',digits:1,value:t=>t.rate,better:'high'},{id:'shake-steady',label:'Steadiest beat',unit:'%',digits:0,value:t=>t.steadiness*100,better:'high'}],
    metrics:{rate:['Shakes a second','',t=>t.rate,2],shakes:['Shakes','',t=>t.shakes,0],steady:['Steady beat','%',t=>t.steadiness*100,0],peak:['Top push','g',t=>t.peakG,1]},
    cols:['rate','shakes','steady'],
    questions:['Can I shake faster with practice?','Is my left hand as fast as my right?','Does shaking faster make a harder push?'],
@@ -302,17 +302,25 @@
     o.connect(gn).connect(audio.destination);o.start(t0+d);o.stop(t0+d+len+.02);}
   }catch{}
  }
- function toast(icon,title,text,src){
+ // Toasts take turns so two records never cover each other.
+ let toastQueue=[],toastBusy=false;
+ function toast(icon,title,text,src){toastQueue.push([icon,title,text,src]);if(!toastBusy)nextToast();}
+ function nextToast(){
+  const item=toastQueue.shift();if(!item){toastBusy=false;return;}
+  toastBusy=true;const [icon,title,text,src]=item,shell=$('.sci-shell');
+  if(!shell){toastQueue=[];toastBusy=false;return;}
   const t=el('div','sci-toast');t.setAttribute('role','status');t.dataset.kind=src;
   t.innerHTML=`<i aria-hidden="true">${icon}</i><div><small>${esc(title)}</small><strong>${esc(text)}</strong></div>`;
-  $('.sci-shell').append(t);chime('star');
-  setTimeout(()=>t.classList.add('is-out'),2600);setTimeout(()=>t.remove(),3200);
+  shell.append(t);chime('star');
+  setTimeout(()=>t.classList.add('is-out'),2200);setTimeout(()=>{t.remove();nextToast();},2700);
  }
 
  // ---------- Dot, the lab's mascot ----------
+ let dotN=0;
  function dotSVG(m='happy'){
+  const id='sciDotClip'+(++dotN);
   const mouth={happy:'<path d="M41 62 Q50 71 59 62" fill="none" stroke="#1d2142" stroke-width="4" stroke-linecap="round"/>',wow:'<ellipse cx="50" cy="65" rx="7" ry="8" fill="#1d2142"/>',think:'<path d="M42 65 Q50 61 58 66" fill="none" stroke="#1d2142" stroke-width="4" stroke-linecap="round"/>'}[m]||'';
-  return `<svg viewBox="0 0 100 110" aria-hidden="true" class="sci-dot-svg" data-mood="${m}"><ellipse cx="50" cy="104" rx="26" ry="5" fill="#1d214222"/><clipPath id="sciDotClip-${m}"><circle cx="50" cy="52" r="42"/></clipPath><g clip-path="url(#sciDotClip-${m})"><rect x="0" y="0" width="100" height="52" fill="#f2475a"/><rect x="0" y="52" width="100" height="60" fill="#3f6cff"/><rect x="0" y="45" width="100" height="14" fill="#b9fa66"/></g><circle cx="50" cy="52" r="42" fill="none" stroke="#1d2142" stroke-width="4"/><ellipse cx="36" cy="38" rx="9" ry="11" fill="#fff" stroke="#1d2142" stroke-width="3"/><ellipse cx="64" cy="38" rx="9" ry="11" fill="#fff" stroke="#1d2142" stroke-width="3"/><circle class="sci-pupil" cx="38" cy="40" r="4.5" fill="#1d2142"/><circle class="sci-pupil" cx="66" cy="40" r="4.5" fill="#1d2142"/><circle cx="26" cy="28" r="6" fill="#fff" opacity=".45"/>${mouth}</svg>`;
+  return `<svg viewBox="0 0 100 110" aria-hidden="true" class="sci-dot-svg" data-mood="${m}"><ellipse cx="50" cy="104" rx="26" ry="5" fill="#1d214222"/><clipPath id="${id}"><circle cx="50" cy="52" r="42"/></clipPath><g clip-path="url(#${id})"><rect x="0" y="0" width="100" height="52" fill="#f2475a"/><rect x="0" y="52" width="100" height="60" fill="#3f6cff"/><rect x="0" y="45" width="100" height="14" fill="#b9fa66"/></g><circle cx="50" cy="52" r="42" fill="none" stroke="#1d2142" stroke-width="4"/><ellipse cx="36" cy="38" rx="9" ry="11" fill="#fff" stroke="#1d2142" stroke-width="3"/><ellipse cx="64" cy="38" rx="9" ry="11" fill="#fff" stroke="#1d2142" stroke-width="3"/><circle class="sci-pupil" cx="38" cy="40" r="4.5" fill="#1d2142"/><circle class="sci-pupil" cx="66" cy="40" r="4.5" fill="#1d2142"/><circle cx="26" cy="28" r="6" fill="#fff" opacity=".45"/>${mouth}</svg>`;
  }
 
  // ---------- Markup ----------
@@ -626,7 +634,7 @@
   $('[data-sci-hint]').textContent=view==='trial'&&captured[screen]?.source==='sample'?'🧸 Pretend data':'';
   $('[data-sci-replay]').disabled=!stageTrial();
   $('[data-sci-finish]').hidden=screen!=='swing'||!handlers.swing.swinging;
-  $('[data-sci-quake-start]').hidden=screen!=='quake'||handlers.quake.running||!!sample;
+  $('[data-sci-quake-start]').hidden=screen!=='quake'||handlers.quake.running||!!sample||sourceState()==='none';
   const rec=$('[data-sci-record]');rec.hidden=!explore;rec.textContent=recording?'⏹ Stop':'⏺ Record';
   const sb=$('[data-sci-sample]');sb.innerHTML=sample?'■ Stop':'▶ Practice <small>pretend data</small>';sb.setAttribute('aria-pressed',String(!!sample));
   $('[data-sci-dot-side]').innerHTML=dotSVG(phase==='result'?mood:'happy');
@@ -653,7 +661,7 @@
   if(screen==='map')return;
   if(force||now-tilesAt>150){tilesAt=now;const se=$('[data-sci-status]'),txt=statusText();if(se.textContent!==txt)se.textContent=txt;
    $('[data-sci-finish]').hidden=screen!=='swing'||!handlers.swing.swinging;
-   $('[data-sci-quake-start]').hidden=screen!=='quake'||handlers.quake.running||!!sample;
+   $('[data-sci-quake-start]').hidden=screen!=='quake'||handlers.quake.running||!!sample||sourceState()==='none';
    if(screen==='explore'){const r=$('[data-sci-record]');r.textContent=recording?'⏹ Stop · '+fix(handlers.explore.recordedSeconds,0)+' s':'⏺ Record';}
    refreshNotebook();
   }

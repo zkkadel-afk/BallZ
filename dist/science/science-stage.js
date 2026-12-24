@@ -216,7 +216,7 @@
  // Quake hunt: a scrolling seismograph with a monster at every quake.
  const MONSTER={bug:'🐛',mouse:'🐭',dog:'🐶',elephant:'🐘',trex:'🦖'};
  function drawQuake(ctx,w,h,trial,elapsed,L){
-  const left=16,right=w-16,top=40,bottom=h-58,mid=bottom-8;
+  const left=16,right=w-16,top=40,bottom=h-70,mid=bottom-14;
   let times,vals,events,threshold,now,label;
   if(trial){times=trial.trace.time;vals=trial.trace.mg;events=trial.monsters;threshold=trial.threshold;now=Math.min(elapsed,duration());label=elapsed<=duration()?'replay · t = '+now.toFixed(1)+' s':trial.count+' monsters found';}
   else{times=L.time||[];vals=L.mg||[];events=L.events||[];threshold=L.threshold||0;now=times.at(-1)||0;label=L.label||'Ready';}

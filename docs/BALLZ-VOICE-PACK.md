@@ -217,3 +217,28 @@ Original stock Ryan, independently synthesized complete lines. Basketball always
 - Nice! Now lean forward!
 
 Original stock Ryan, independently synthesized complete lines (pinned revision, GitHub Actions CPU render). Racing narration only says moves (lean backward, lean forward, turn left, turn right), never a colour. Each warning plays once per bump or sharp turn when the kart is too fast for it; the lean-forward cheer plays at most twice per race after a good slow-down. Levels, duration and SHA-256 were checked by the renderer; no listening or speech-recognition check has been done yet.
+
+### Science Lab missions
+
+- Welcome to the Science Lab! Pick a mission.
+- Make a guess. Then test it!
+- Bullseye! What a guess!
+- So close! Great guess.
+- Nice try! Now you know.
+- New record!
+- You earned a star!
+- Hold the ball still over a pillow. Then let it go.
+- Hold the ball up high. Let it drop and bounce.
+- Toss the ball straight up, then catch it.
+- Spin the ball like a top on a table.
+- Put the ball in a sock and let it swing.
+- Shake the ball back and forth, super fast!
+- Toss it up and catch it softly, like an egg.
+- Set the ball on a table. Then tap and stomp!
+- Shh! Hold still while I measure the quiet.
+- Monster spotted!
+- Move the ball any way you like.
+- Here's what your ball measured!
+- This is pretend data, just for practice.
+
+Original stock Ryan, independently synthesized complete lines from the same pinned model, read in the friendly coach direction for children. The Science Lab speaks only these recordings: the welcome, the guess-then-test cheers, one how-to line per mission, the quiet and monster lines for the quake hunt, and a line that marks practice data as pretend.
