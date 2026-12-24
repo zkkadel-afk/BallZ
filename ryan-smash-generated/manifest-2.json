@@ -1,0 +1,111 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator running a fun workshop game show. Friendly, clear, energetic instructions for a family. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Big, warm, genuinely excited reaction to a great hit in a family party game. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "oops": "Natural grounded adult male live sports commentator. Playful, friendly, light-hearted reaction to a near miss in a family party game, never mean. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 302,
+      "cue": "Pick a job!",
+      "spoken_text": "Pick a job!",
+      "asset": "ryan-302-smash-pick-a-job.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 1.22,
+      "mean_dbfs": -23.7,
+      "peak_dbfs": -5.5,
+      "tempo": 1.0,
+      "gain_db": -1.3,
+      "sha256": "f75b2dd5bfe15305cf7df064c1a92a6f4a1bdc681c3a945681ac81cd71359e3f"
+    },
+    {
+      "index": 306,
+      "cue": "Smash the moles. Don't hit the bunny!",
+      "spoken_text": "Smash the moles. Don't hit the bunny!",
+      "asset": "ryan-306-smash-moles-intro.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.9,
+      "mean_dbfs": -24.2,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 0.8,
+      "sha256": "cd59901fb3ed733464411dc296c3de6d82c96824d1271754ff0aced6bafbc44d"
+    },
+    {
+      "index": 310,
+      "cue": "Smash the plates right in the middle!",
+      "spoken_text": "Smash the plates right in the middle!",
+      "asset": "ryan-310-smash-plates-intro.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.26,
+      "mean_dbfs": -25.0,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 0.5,
+      "sha256": "b732b36c621a17340a93ad9d45cae142fe407fd58ae4ab6cd63d90f7a8c34c20"
+    },
+    {
+      "index": 314,
+      "cue": "Missed it!",
+      "spoken_text": "Missed it!",
+      "asset": "ryan-314-smash-missed-it.mp3",
+      "category": "oops",
+      "existing": false,
+      "seconds": 1.64,
+      "mean_dbfs": -25.5,
+      "peak_dbfs": -5.9,
+      "tempo": 1.0,
+      "gain_db": 1.1,
+      "sha256": "5f9f7fce080f937968c29e8e839716426c74121507c9891bba738aab31cb059a"
+    },
+    {
+      "index": 318,
+      "cue": "Hey, not the bunny!",
+      "spoken_text": "Hey, not the bunny!",
+      "asset": "ryan-318-smash-not-the-bunny.mp3",
+      "category": "oops",
+      "existing": false,
+      "seconds": 1.86,
+      "mean_dbfs": -22.8,
+      "peak_dbfs": -5.6,
+      "tempo": 1.0,
+      "gain_db": 1.3,
+      "sha256": "a0b75e7448d6d44eccf43860f1794bc62faf07a469d023db630515565ef98296"
+    },
+    {
+      "index": 322,
+      "cue": "Cracked it open!",
+      "spoken_text": "Cracked it open!",
+      "asset": "ryan-322-smash-cracked-it-open.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 1.86,
+      "mean_dbfs": -26.1,
+      "peak_dbfs": -5.1,
+      "tempo": 1.0,
+      "gain_db": -0.5,
+      "sha256": "68b3c521cc2e7375e14486d167eb92d9758aabf23fc960e6efa6c21f764176ed"
+    },
+    {
+      "index": 326,
+      "cue": "Shift over! Here's the board.",
+      "spoken_text": "Shift over! Here's the board.",
+      "asset": "ryan-326-smash-shift-over.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.42,
+      "mean_dbfs": -23.8,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 3.8,
+      "sha256": "2e91a83429977f4a09f82daf38326b298a98f5057d54834786b8e1fa74554588"
+    }
+  ]
+}

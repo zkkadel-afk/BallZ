@@ -1,0 +1,111 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator running a fun workshop game show. Friendly, clear, energetic instructions for a family. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Big, warm, genuinely excited reaction to a great hit in a family party game. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "oops": "Natural grounded adult male live sports commentator. Playful, friendly, light-hearted reaction to a near miss in a family party game, never mean. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 303,
+      "cue": "Smash it!",
+      "spoken_text": "Smash it!",
+      "asset": "ryan-303-smash-smash-it.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 1.8,
+      "mean_dbfs": -28.1,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 0.3,
+      "sha256": "a04fae8042303ad39215f0af1910dc2c6c5ee90b3685890cc0b1fb7790397f08"
+    },
+    {
+      "index": 307,
+      "cue": "Smash as hard as you can and ring the bell!",
+      "spoken_text": "Smash as hard as you can and ring the bell!",
+      "asset": "ryan-307-smash-bell-intro.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.66,
+      "mean_dbfs": -23.1,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 0.6,
+      "sha256": "3d49c00a43cedadb642e76af454886c4345cbe132dad8d06832d5e408741c557"
+    },
+    {
+      "index": 311,
+      "cue": "Bullseye!",
+      "spoken_text": "Bullseye!",
+      "asset": "ryan-311-smash-bullseye.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 1.8,
+      "mean_dbfs": -25.0,
+      "peak_dbfs": -6.6,
+      "tempo": 1.0,
+      "gain_db": 3.2,
+      "sha256": "be9344873680cadb92db7f7cf3309cd403e0d6eba2477e31106afc7421d3794d"
+    },
+    {
+      "index": 315,
+      "cue": "Monster smash!",
+      "spoken_text": "Monster smash!",
+      "asset": "ryan-315-smash-monster-smash.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 2.6,
+      "mean_dbfs": -23.6,
+      "peak_dbfs": -5.4,
+      "tempo": 1.0,
+      "gain_db": 1.4,
+      "sha256": "9502637896f87eeeaaebec73568a5f8841dc2431e2deb9e627f315a42273ff8a"
+    },
+    {
+      "index": 319,
+      "cue": "Too cold! Wait for the glow.",
+      "spoken_text": "Too cold! Wait for the glow.",
+      "asset": "ryan-319-smash-too-cold.mp3",
+      "category": "oops",
+      "existing": false,
+      "seconds": 5.776,
+      "mean_dbfs": -24.9,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 0.0,
+      "sha256": "459aff1c1bc368d30b8136060c476332239c7c1934eb0efd96352c8bd96c3341"
+    },
+    {
+      "index": 323,
+      "cue": "Pass the ball to the next smasher!",
+      "spoken_text": "Pass the ball to the next smasher!",
+      "asset": "ryan-323-smash-pass-the-ball.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.34,
+      "mean_dbfs": -22.5,
+      "peak_dbfs": -6.1,
+      "tempo": 1.0,
+      "gain_db": 3.4,
+      "sha256": "7284cb237a7ccebc311886344be0d3f4c7c95a90f96d8ef287a3136f11962543"
+    },
+    {
+      "index": 327,
+      "cue": "Smash Shop champion!",
+      "spoken_text": "Smash Shop champion!",
+      "asset": "ryan-327-smash-champion.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 2.26,
+      "mean_dbfs": -24.1,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 1.1,
+      "sha256": "3ed2e0371004797ccc56eddca67d0fb0a4e36c55f9bd2efe4e4d5dcb8fb8e9d4"
+    }
+  ]
+}
