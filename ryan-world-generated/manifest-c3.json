@@ -1,0 +1,27 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "found": "Natural grounded adult male live sports commentator. Warm, excited, genuine wonder for a child who just spun a globe and discovered a real place on Earth. Say the place name clearly and correctly, in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 111,
+      "cue": "You found Estonia!",
+      "spoken_text": "You found Estonia!",
+      "asset": "ryan-world-111-estonia.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 1.78,
+      "mean_dbfs": -22.9,
+      "peak_dbfs": -6.6,
+      "tempo": 1.0,
+      "gain_db": 2.8,
+      "sha256": "aff4c30ebc9980317ccf2f24adb5a5b1fb59eca1388b2c01b581083d98aaa37e"
+    }
+  ],
+  "failed": []
+}

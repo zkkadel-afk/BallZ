@@ -1,0 +1,27 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "found": "Natural grounded adult male live sports commentator. Warm, excited, genuine wonder for a child who just spun a globe and discovered a real place on Earth. Say the place name clearly and correctly, in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 303,
+      "cue": "You found the Pacific Ocean!",
+      "spoken_text": "You found the Pacific Ocean!",
+      "asset": "ryan-world-303-the-pacific-ocean.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 2.42,
+      "mean_dbfs": -23.8,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 3.1,
+      "sha256": "e2de05b5102f5a2af9a6ee675c430beaf6a15c155409476ecc2ed7a49af88a6b"
+    }
+  ],
+  "failed": []
+}
