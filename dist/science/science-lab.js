@@ -302,7 +302,7 @@
  // ---------- Markup ----------
  section.innerHTML=`<div class="sci-shell">
   <header class="sci-top">
-   <button type="button" class="sci-btn" data-sci-home><span aria-hidden="true">‹</span> Home</button>
+   <button type="button" class="sci-btn" data-sci-home><span aria-hidden="true">‹</span> Home<small class="sci-ball-hint" data-sci-ball-hint hidden aria-hidden="true"></small></button>
    <h1 class="sci-brand">Science <b>Lab</b></h1>
    <div class="sci-top-right">
     <button type="button" class="sci-chip sci-source" data-sci-source-btn><i aria-hidden="true"></i><span data-sci-source>No ball</span></button>
@@ -631,7 +631,7 @@
 
  // ---------- Render ----------
  let dirty=true,structure=true,tilesAt=0,sideKey='';
- function renderAll(){structure=true;dirty=true;paint(true);if(typeof ballNav!=='undefined')paintNavFocus();}
+ function renderAll(){structure=true;dirty=true;paint(true);if(typeof ballNav!=='undefined')paintNavFocus();paintBallHint();}
  function renderStructure(){
   structure=false;
   const s=st(),explore=screen==='explore';
@@ -935,6 +935,19 @@
   if(action==='left'||action==='right'){navFocus+=action==='right'?1:-1;chime('tick');paintNavFocus();}
   else if(action==='select'){const b=list[navFocus];if(b)b.click();paintNavFocus();setTimeout(paintNavFocus,0);}
  }
+ // The way Home by gesture: the big move this experiment does not measure,
+ // shake (toss at the Shake station). Explore records every motion, so it
+ // keeps the ringed Home button only.
+ function exitMoves(){
+  if(screen==='explore')return [];
+  return screen==='shake'?['back']:['menu'];
+ }
+ function paintBallHint(){
+  const h=$('[data-sci-ball-hint]');if(!h)return;
+  const moves=exitMoves(),ball=performance.now()-lastBallAt<4000;
+  const t=!moves.length?'':moves[0]==='back'?'Toss':'Shake';
+  h.hidden=!ball||!t;if(h.textContent!==t)h.textContent=t;
+ }
  function ballButtons(a,g,dt){
   if(!ballNav||!active||section.hidden)return;
   navClock+=dt;
@@ -951,6 +964,7 @@
   ballNav.push(a,g,dt,up);
   const {action}=ballNav.frame();if(!action)return;
   if(action==='fault'){ballNav.start();return;}
+  if(!reportOpen()&&!notebookOpen&&!guessOpen&&exitMoves().includes(action)){ballNav.start();if(typeof showPage==='function')showPage('home');return;}
   if(action==='menu'||!(navCalm[0]?.[1]))return;
   navAction(action);
  }
@@ -960,7 +974,8 @@
   suspend(){if(recording&&!sample)stopRecording();},
   phase(){dirty=true;},
   sample(a,g,dt){
-   lastBallAt=performance.now();
+   const fresh=performance.now()-lastBallAt>4000;
+   lastBallAt=performance.now();if(fresh)paintBallHint();
    if(sample)return; // practice data owns the screen until it stops
    feed(a,g,dt||1/C.HZ);dirty=true;
    ballButtons(a,g,dt||1/C.HZ);

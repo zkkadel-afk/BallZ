@@ -125,16 +125,17 @@
 @keyframes ml-hop{50%{transform:translateY(-34px) scaleY(1.06)}}
 #math .ml-line .ml-here{padding:4px 14px;border-radius:12px;background:#fff;color:var(--ml-ink);font-weight:950;font-size:clamp(20px,2.6vw,30px);white-space:nowrap}
 /* dice */
-#math .ml-dice{display:flex;gap:clamp(10px,2vw,24px);justify-content:center;align-items:center;flex-wrap:wrap}
-#math .ml-die{width:clamp(76px,11vw,128px);aspect-ratio:1;border-radius:22%;background:linear-gradient(145deg,#fff,#dcd6f5);box-shadow:0 8px 0 #9d93c9,0 16px 30px #0007;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;gap:4%}
-#math .ml-die i{border-radius:50%;background:transparent}
-#math .ml-die i[data-on=true]{background:#2a1a6b;box-shadow:inset 0 3px 0 #0006}
+#math .ml-dice{display:flex;gap:clamp(16px,3vw,44px);justify-content:center;align-items:center;flex-wrap:wrap}
+#math .ml-die{display:block;width:clamp(104px,min(18vw,23vh),250px);aspect-ratio:100/106;rotate:var(--tilt,0deg);filter:drop-shadow(0 16px 18px #0009) drop-shadow(0 4px 4px #0006);transition:opacity .25s,filter .25s}
+#math .ml-die svg{display:block;width:100%;height:100%;overflow:visible}
 #math .ml-die[data-roll=true]{animation:ml-roll .9s cubic-bezier(.2,.8,.4,1)}
-#math .ml-die[data-wait=true]{opacity:.45;filter:grayscale(.6)}
+#math .ml-die[data-wait=true]{opacity:.55;filter:grayscale(.5) drop-shadow(0 10px 12px #0007)}
+#math .ml-die[data-tumble=true]{animation:ml-tumble .16s linear infinite}
+@keyframes ml-tumble{50%{transform:translateY(-14px) rotate(14deg) scale(1.04)}}
 #math .ml-die-op{font-size:clamp(34px,5vw,64px);font-weight:950;color:#ffffffd0}
 #math .ml-frac{display:flex;flex-direction:column;align-items:center;gap:8px}
 #math .ml-frac hr{width:120%;border:0;border-top:6px solid #fff;margin:0;border-radius:3px}
-#math .ml-frac .ml-die{width:clamp(60px,8vw,96px)}
+#math .ml-frac .ml-die{width:clamp(76px,min(12vw,13vh),150px);rotate:0deg}
 @keyframes ml-roll{0%{transform:translateY(-60px) rotate(-200deg) scale(.6)}60%{transform:translateY(8px) rotate(20deg) scale(1.08)}100%{transform:none}}
 #math .ml-meter{flex-basis:100%;max-width:360px;height:16px;border-radius:999px;background:#ffffff1c;overflow:hidden;border:2px solid #ffffff30}
 #math .ml-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ml-gold),#ff8a3d);transition:width .08s}
@@ -175,6 +176,8 @@
 #math .ml-action{display:inline-flex;align-items:center;gap:12px;min-height:64px;padding:8px 26px 8px 12px;border-radius:999px;border:3px solid #ffe9a0;background:linear-gradient(180deg,#ffe07a,#ffb22e);color:#4a2c00;font-weight:950;font-size:clamp(22px,3vw,32px);box-shadow:0 7px 0 #a86a00}
 #math .ml-action:active{transform:translateY(4px);box-shadow:0 3px 0 #a86a00}
 #math .ml-action .ml-ball{--sz:46px}
+#math .ml-home{position:relative}
+#math .ml-home-hint{position:absolute;left:0;top:calc(100% + 6px);white-space:nowrap;padding:3px 10px;border-radius:999px;background:#0006;border:1px solid #ffffff2a;font-size:clamp(13px,1.4vw,18px);font-weight:850;color:#ffffffd8;pointer-events:none}
 #math .ml-app[data-input=ball] .ml-mouse-only{display:none!important}
 #math .ml-app[data-input=mouse] .ml-ball-only{display:none!important}
 /* overlays */

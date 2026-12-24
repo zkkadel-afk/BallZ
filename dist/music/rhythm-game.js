@@ -83,6 +83,7 @@
   <div class="rr-guide">
    <span class="rr-move" data-move="tilt" data-guide="tilt"><i><span class="rr-ball"></span></i>Tip to pick</span>
    <span class="rr-move" data-move="shake" data-guide="shake"><i><span class="rr-ball"></span></i>Shake to choose</span>
+   <span class="rr-move" data-move="toss" data-guide="toss"><i><span class="rr-ball"></span></i>Toss for Home</span>
    <button type="button" class="rr-btn rr-choose" data-rr="choose">Choose</button>
   </div>
   <button type="button" class="rr-btn rr-pause" data-rr="pause" aria-label="Pause" hidden>Ⅱ Pause <small>Esc</small></button>
@@ -167,6 +168,7 @@
   const chooseBtn=$('.rr-guide .rr-choose');chooseBtn.hidden=next==='done';
   $('[data-guide=tilt]').hidden=next==='done';
   $('[data-guide=shake]').innerHTML='<i><span class="rr-ball"></span></i>'+(next==='done'?'Shake to play again':'Shake to choose');
+  $('[data-guide=toss]').innerHTML='<i><span class="rr-ball"></span></i>'+(next==='pick'?'Toss for Home':'Toss to go back');
   shake.reset();tilt.reset();acceptAt=now()+(next==='done'?1.4:.5);
   if(next==='pick'){paintWheel();}
   if(next==='level'){paintLevels();}
@@ -519,8 +521,27 @@
  window.addEventListener('resize',()=>{if(active&&!raf)startLoop();});
 
  // ---------- Ball2 ----------
+ // A toss always steps back: song → pause menu → keep playing; level or results → songs; songs → Home.
+ const MM=window.BallZMenuMotion,MI=window.BallZInternet;
+ const backNav=MM?.ButtonNavigation&&MI?.MotionInput&&typeof ImpactDetector!=='undefined'&&typeof ShakeDetector!=='undefined'?new MM.ButtonNavigation(new MI.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true}):null;
+ let backAt=0;
+ function tossBack(){
+  if(now()<acceptAt||now()-backAt<.8)return;
+  backAt=now();audio.blip(false);
+  if(screen==='play'){if(paused)resume();else openPause();}
+  else if(screen==='level'||screen==='done')backToSongs();
+  else goHome();
+ }
  function ballSample(a,g,dt){
   ballAt=now();
+  if(backNav){
+   let up=[0,1,0];try{if(typeof invRotate==='function')up=invRotate([0,1,0]);}catch{}
+   if(!backNav.active){backNav.setGameplayPause?.(false);backNav.start();}
+   backNav.push(a,g,dt,up);
+   const {action}=backNav.frame();
+   if(action==='fault')backNav.start();
+   else if(action==='back'){shake.reset();tilt.reset();hits.reset();tossBack();return;}
+  }
   if(screen==='play'){
    if(paused){
     // Paused: the ball picks the menu's colored buttons, like every game.
@@ -545,7 +566,7 @@
    if(screen==='pick'){paintWheel();clearTimeout(previewTimer);previewTimer=setTimeout(()=>{if(active&&screen==='pick')startPreview();},4600);setTimeout(()=>{if(active)speak('Welcome to Rhythm Rescue!',3);},400);setTimeout(()=>{if(active&&screen==='pick')speak('Tip the ball to pick a song.',2);},2500);}
    startLoop();
   },
-  leave(){active=false;clearTimeout(previewTimer);stopPreview();if(game&&!game.finished){endSong(false);}closePause();if(screen==='play')show('pick');if(raf)cancelAnimationFrame(raf);raf=0;save();},
+  leave(){active=false;backNav?.stop();clearTimeout(previewTimer);stopPreview();if(game&&!game.finished){endSong(false);}closePause();if(screen==='play')show('pick');if(raf)cancelAnimationFrame(raf);raf=0;save();},
   suspend(why){if(screen==='play')openPause(why==='hidden'?'Paused while you were away.':undefined);stopPreview();pointerHeld=false;keyHeld=false;},
   phase(){},
   checkpoint(){save();},
