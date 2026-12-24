@@ -196,5 +196,17 @@ window.BallZVoicePack=Object.freeze({
  "when the saints go marching in": "console-shell/voice/ryan-433-rhythm-when-the-saints-go-marching-in.mp3",
  "the william tell overture": "console-shell/voice/ryan-434-rhythm-the-william-tell-overture.mp3",
  "the entertainer": "console-shell/voice/ryan-436-rhythm-the-entertainer.mp3",
- "hot cross buns": "console-shell/voice/ryan-437-rhythm-hot-cross-buns.mp3"
+ "hot cross buns": "console-shell/voice/ryan-437-rhythm-hot-cross-buns.mp3",
+ "welcome to glow rally": "console-shell/voice/ryan-560-rally-welcome-to-glow-rally.mp3",
+ "hold your ball like a steering wheel": "console-shell/voice/ryan-561-rally-hold-like-a-steering-wheel.mp3",
+ "tilt the ball forward, away from you, to go up": "console-shell/voice/ryan-562-rally-tilt-forward-to-go-up.mp3",
+ "tilt the ball backward, toward you, to go down": "console-shell/voice/ryan-563-rally-tilt-back-to-go-down.mp3",
+ "point for player one": "console-shell/voice/ryan-564-rally-point-for-player-one.mp3",
+ "point for player two": "console-shell/voice/ryan-565-rally-point-for-player-two.mp3",
+ "faster": "console-shell/voice/ryan-566-rally-faster.mp3",
+ "super speed": "console-shell/voice/ryan-567-rally-super-speed.mp3",
+ "what a rally": "console-shell/voice/ryan-568-rally-what-a-rally.mp3",
+ "player one wins": "console-shell/voice/ryan-569-rally-player-one-wins.mp3",
+ "player two wins": "console-shell/voice/ryan-570-rally-player-two-wins.mp3",
+ "big paddle": "console-shell/voice/ryan-571-rally-big-paddle.mp3"
 });

@@ -9,8 +9,8 @@ const dist=path.join(__dirname,'..','dist'),read=f=>fs.readFileSync(path.join(di
 const html=read('index.html');
 assert.equal(html,read('putt-club.html'),'compatibility page mirror');
 
-const lazyGames=['racing','bowling','basketball','court-games','trivia','candy-olympics','science','world','eight-ballz','math','music'];
-const lazyDir=/^(racing|bowling|basketball|court-games|trivia|candy-olympics|science|world|eight-ballz|math|music)\//;
+const lazyGames=['racing','bowling','basketball','court-games','trivia','candy-olympics','science','world','eight-ballz','math','music','glow-rally'];
+const lazyDir=/^(racing|bowling|basketball|court-games|trivia|candy-olympics|science|world|eight-ballz|math|music|glow-rally)\//;
 const templates=[...html.matchAll(/<template data-bz-game="([^"]+)">([\s\S]*?)<\/template>/g)].map(m=>({games:m[1].split(/\s+/),body:m[2]}));
 const eager=html.replace(/<template\b[\s\S]*?<\/template>/g,'');
 const refs=text=>[
@@ -171,7 +171,7 @@ async function browser(){
  assert(await evalPage("!!window.BallZLazyGames&&typeof showPage==='function'"));
 
  // Every game still opens, from a deep link and from the Home shelf.
- const checks={racing:"!!window.BallZRacing&&document.querySelector('#racing').children.length>0",bowling:"!!window.BallZBowlingEntry",basketball:"!!window.BallZBasketball&&document.querySelector('#basketball').children.length>0",'court-games':"!!window.BallZCourtGames&&document.querySelector('#court-games').children.length>0",trivia:"!!window.BallZTrivia&&!!window.BallZMultiplayer",'candy-olympics':"!!window.BallZCandyOlympics&&document.querySelector('#candy-olympics').children.length>0",science:"!!window.BallZScienceLab&&document.querySelector('#science').children.length>0",world:"!!window.BallZWorld&&!!window.maplibregl",'eight-ballz':"!!window.BallZEightBallz&&!!document.querySelector('#eight-ballz .eb-canvas')",music:"!!window.BallZMusicLab&&document.querySelector('#music').children.length>0"};
+ const checks={racing:"!!window.BallZRacing&&document.querySelector('#racing').children.length>0",bowling:"!!window.BallZBowlingEntry",basketball:"!!window.BallZBasketball&&document.querySelector('#basketball').children.length>0",'court-games':"!!window.BallZCourtGames&&document.querySelector('#court-games').children.length>0",trivia:"!!window.BallZTrivia&&!!window.BallZMultiplayer",'candy-olympics':"!!window.BallZCandyOlympics&&document.querySelector('#candy-olympics').children.length>0",science:"!!window.BallZScienceLab&&document.querySelector('#science').children.length>0",world:"!!window.BallZWorld&&!!window.maplibregl",'eight-ballz':"!!window.BallZEightBallz&&!!document.querySelector('#eight-ballz .eb-canvas')",music:"!!window.BallZMusicLab&&document.querySelector('#music').children.length>0",'glow-rally':"!!window.BallZGlowRally&&!!document.querySelector('#glow-rally .grly-court')"};
  for(const [route,ready] of Object.entries(checks)){
   await visit(base+'?devDemo=1#'+route,1500);
   await until("document.documentElement.dataset.ballzRoute==="+JSON.stringify(route)+"&&!document.documentElement.hasAttribute('data-ballz-boot')&&!document.getElementById("+JSON.stringify(route)+").hidden&&("+ready+")",route+' deep link opens');
