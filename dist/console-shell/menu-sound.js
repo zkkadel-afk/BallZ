@@ -50,6 +50,32 @@
   'enter-spin':[['sine',277,369,0,.11,.053],['sine',415,554,.085,.14,.042]],
   'enter-twin':[['sine',330,440,0,.11,.048],['sine',494,659,.055,.16,.04]]
  });
+ // Verdicts rotate so a long game does not repeat one jingle. Every right
+ // answer still climbs and every wrong one still gently falls.
+ const T='triangle',S='sine',run=(wave,notes,gap,len,last,peak)=>notes.map((f,i)=>[wave,f,f,i*gap,i===notes.length-1?last:len,peak]);
+ const TAKES={
+  'trivia-correct':[CUES['trivia-correct'],
+   [...run(T,[587.33,739.99,880],.09,.17,.24,.058),[S,1174.66,1174.66,.28,.6,.052],[T,880,880,.28,.42,.022]],
+   [...run(S,[783.99,987.77,1174.66,1567.98],.075,.14,.6,.05),[T,783.99,783.99,.23,.4,.022]],
+   [[T,523.25,523.25,0,.12,.06],[T,523.25,523.25,.12,.10,.05],[T,783.99,783.99,.22,.2,.058],[S,1046.5,1046.5,.36,.6,.055],[S,1318.51,1318.51,.36,.5,.024]],
+   [...run(T,[698.46,880,1046.5,1396.91],.085,.16,.55,.052),[S,349.23,349.23,.26,.45,.034]],
+   [[S,440,659.25,0,.2,.05],[S,659.25,987.77,.14,.2,.05],[S,1318.51,1318.51,.30,.62,.05],[T,987.77,987.77,.30,.44,.024]]],
+  'trivia-wrong':[CUES['trivia-wrong'],
+   [[T,392,392,0,.14,.048],[T,311.13,311.13,.1,.26,.044]],
+   [[S,330,220,0,.28,.05]],
+   [[T,293.66,293.66,0,.11,.048],[T,293.66,293.66,.12,.10,.04],[T,220,220,.23,.24,.044]],
+   [[S,370,349,0,.14,.046],[S,277,247,.11,.26,.046]],
+   [[T,440,415,0,.1,.044],[T,349.23,330,.09,.1,.044],[T,277.18,262,.18,.24,.044]]],
+  success:[CUES.success,run(T,[587.33,739.99,880],.08,.16,.27,.058),[[T,659.25,659.25,0,.12,.06],[T,987.77,987.77,.1,.3,.056]],run(S,[698.46,880,1046.5],.075,.15,.3,.058),run(T,[523.25,783.99,1046.5],.085,.15,.3,.056)],
+  mistake:[CUES.mistake,[[T,392,392,0,.14,.048],[T,293.66,293.66,.1,.24,.044]],[[S,311,208,0,.26,.048]],[[T,329.63,311,0,.13,.046],[T,246.94,233,.1,.25,.044]]]
+ };
+ const order={};
+ function takeOf(kind){
+  const list=TAKES[kind];if(!list)return CUES[kind];
+  const o=order[kind]||={left:[],last:-1};
+  if(!o.left.length){o.left=list.map((_,i)=>i);for(let i=o.left.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o.left[i],o.left[j]]=[o.left[j],o.left[i]]}if(o.left.at(-1)===o.last)o.left.unshift(o.left.pop())}
+  return list[o.last=o.left.pop()];
+ }
  function create({AudioContext,now=()=>performance.now(),enabled=()=>true,audible=()=>true,activated=()=>true}={}){
   let context=null,last=-Infinity,pending=null,resuming=null;const voices=new Set();
   function allowed(){return enabled()&&audible();}
@@ -62,7 +88,7 @@
    if(!allowed()||!context||context.state!=='running'||kind!=='power'&&kind!=='trivia-correct'&&now()-last<45)return false;
    last=now();const t=context.currentTime+.004;
    try{
-    for(const [wave,from,to,delay,length,peak,panPosition,attack=.006] of CUES[kind]){
+    for(const [wave,from,to,delay,length,peak,panPosition,attack=.006] of takeOf(kind)){
      const at=t+delay,o=context.createOscillator(),g=context.createGain();
      o.type=wave;o.frequency.setValueAtTime(from,at);o.frequency.exponentialRampToValueAtTime(to,at+length*.78);
      g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(peak,at+attack);
@@ -100,5 +126,5 @@
   function silence(){pending=null;for(const voice of voices){try{voice.stop(context.currentTime+.008);}catch{}}voices.clear();}
   return {play,unlock,silence};
  }
- return {create,CUES};
+ return {create,CUES,TAKES};
 });

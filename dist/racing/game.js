@@ -1001,6 +1001,8 @@ function cue(type){
  if(window.BallZMasterSound?.muted||!active||doc.hidden)return;
  if(['left','right','select','back','unavailable'].includes(type)&&window.BallZConsoleTone){window.BallZConsoleTone(type==='select'?'confirm':type);return}
  const a=audio();if(!a)return;
+ // Repeated moments rotate through takes; the start lights stay a signal.
+ const kit=window.BallZSoundKit;if(kit?.FAMILIES[type]){kit.play(a,a.destination,null,kit.next(type),sim?.flagship?.62:.85);return}
  const sounds={count:[440],go:[880,1174],star:[720,960],boost:[420,620,920],pass:[660,880],final:[392,523,784],edge:[240],shift:[180],corner:[587,784],bump:[220,130,294],unavailable:[210],finish:[392,523,659,784,1046],select:[580],back:[310],left:[440],right:[490]};
  for(const [i,f] of (sounds[type]||[]).entries()){
   const o=a.createOscillator(),g=a.createGain(),start=a.currentTime+i*.074,duration=type==='finish'?.29:.13;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(type==='edge'?.022:type==='shift'?.018:sim?.flagship?.065:.11,start+.014);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(g);g.connect(a.destination);o.start(start);o.stop(start+duration+.025);o.onended=()=>{o.disconnect();g.disconnect()}
