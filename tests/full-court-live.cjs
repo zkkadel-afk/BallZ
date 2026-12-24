@@ -163,6 +163,7 @@ function runtime({narration=false,devDemo=true,realPause=false}={}){
   BallZInternet:{MotionInput:class{}}
  };
  const coaching={gesture:null,opts:null,events:[]};w.BallZLiveCoach={show(host,gesture,opts){assert(opts.valid());coaching.gesture=gesture;coaching.opts=opts;if(opts.success)coaching.events.push({gesture,words:opts.words});},hide(){coaching.gesture=null;coaching.opts=null}};
+ const moveCard={shown:null,note:'',show(o){moveCard.shown=o},hint(t){moveCard.note=t},success(){},bump(){},hide(){moveCard.shown=null}};w.BallZMoveCard={create:()=>moveCard};
  const requests=[];if(narration)w.BallZVoice={courtCue(mode,title,opts){if(!opts.valid||opts.valid())requests.push({mode,title,state:w.BallZCourtGames?.state,at:t});return true;},stop(){},discard(){}};
  const context={document,window:w,navigator:{},console,localStorage:{getItem(){return null},setItem(){}},performance:{now:()=>t},
   requestAnimationFrame:fn=>{raf.push([++seq,fn]);return seq},cancelAnimationFrame:id=>{raf=raf.filter(x=>x[0]!==id)},showPage:()=>w.BallZCourtGames.leave(),ImpactDetector:require('../dist/motion-events.js').ImpactDetector,ShakeDetector:class{}};
@@ -181,7 +182,7 @@ function runtime({narration=false,devDemo=true,realPause=false}={}){
   assert.fail('timing meter never reached requested position')
  }
  function advance(seconds){for(let i=0;i<Math.round(seconds/.01);i++){t+=10;frame()}}
- return {api,root,get:byId,sample,aim,advance,frame,requests,coaching,now:()=>t,picture:()=>picture,key:key=>events.keydown({key,preventDefault(){},stopPropagation(){}})}
+ return {api,root,get:byId,sample,aim,advance,frame,requests,coaching,moveCard,now:()=>t,picture:()=>picture,key:key=>events.keydown({key,preventDefault(){},stopPropagation(){}})}
 }
 {
  const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgFull').click();h.sample(.5);
@@ -294,12 +295,12 @@ console.log('Actual Full Court runtime: motion samples animate the ball before c
 {
  const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgArcade').click();assert.equal(h.api.state,'play','connected Arcade Basketball starts on court from the mode picker');h.sample(1);
  assert.equal(h.get('cgRound').textContent,'30s');assert.equal(h.picture().attempts,0);
- assert(h.get('cgLobby').hidden,'the extra Play screen is not shown');assert.equal(h.get('cgTitle').textContent,'Gentle toss');assert.equal(h.coaching.gesture,'toss');
+ assert(h.get('cgLobby').hidden,'the extra Play screen is not shown');assert.equal(h.root.dataset.arcadeTeach,'true','court waits in grey for the first shot');assert.equal(h.moveCard.shown.verb,'Shoot');assert.equal(h.moveCard.shown.gesture,'shoot');assert.equal(h.moveCard.shown.size,'big');assert.equal(h.coaching.gesture,null,'one card, not two');
  assert(!h.get('cgKey').textContent.includes('Catch'));
  h.sample(.30,1,[26,0,0]);assert.equal(h.picture().attempts,0,'held spin cannot start the clock');
  h.sample(.25);h.sample(.05,1.55);h.sample(.08,.12,[2*Math.PI/.24,0,0]);h.sample(.08,.12,[0,-2*Math.PI/.24,0]);h.sample(.08,.12,[0,0,2*Math.PI/.24]);assert(h.get('cgSpinRead').hidden,'no numerical spin overlay during shooting');h.sample(.04,1.55);
  assert.equal(h.picture().attempts,1,'flight end commits immediately');h.sample(.17);assert.equal(h.picture().attempts,1);assert.equal(h.picture().arcade,0);
- h.sample(.75);assert.equal(h.picture().arcade,2);assert.equal(h.get('cgPoints').textContent,'2');
+ h.sample(.75);assert.equal(h.picture().arcade,2);assert.equal(h.get('cgPoints').textContent,'2');assert.equal(h.root.dataset.arcadeTeach,'false');h.sample(1.2);assert.equal(h.moveCard.shown.size,'chip','after the first basket the card is a chip');
  h.api.setReady(false);const time=h.picture().remaining;h.advance(2);assert.equal(h.api.state,'pause');h.api.setReady(true);h.get('cgResume').click();h.sample(.1);assert(Math.abs(h.picture().remaining-time)<.2);assert.equal(h.picture().arcade,2);
  h.sample(30);assert.equal(h.api.state,'finish');assert(h.get('cgOverlayText').textContent.includes('2 points'));
 }

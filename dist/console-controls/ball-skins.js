@@ -130,8 +130,9 @@ const poses=new Map();
 // Draw from the Ball2 pole (camera space, +y up), as BallZLivingBall.draw takes it.
 function drawAxis(ctx,x,y,r,axis,name,key='default'){if(!Array.isArray(axis)||axis.length<3||!axis.every(Number.isFinite))axis=[1,0,0];
  const id=name+'|'+key,M=basisFromAxis(axis,poses.get(id));poses.set(id,M);return draw(ctx,x,y,r,name,M)}
-// Draw a ball turned by a screen-plane angle (rack balls and shots in flight).
+// Draw a ball turned by a screen-plane roll angle and a tumble (turn) about the
+// horizontal screen axis, as the Arcade shootout animates its balls.
 const REST=(()=>{let M=[[1,0,0],[0,1,0],[0,0,1]];const k=norm([1,0,0]);M=M.map(v=>rotate(v,k,-.42));const j=[0,1,0];return M.map(v=>rotate(v,j,.55))})();
-function drawSpin(ctx,x,y,r,angle,name){const k=[0,0,1],a=Number(angle)||0;return draw(ctx,x,y,r,name,REST.map(v=>rotate(v,k,-a)))}
+function drawSpin(ctx,x,y,r,angle,name,turn=0){const a=Number(angle)||0,t=Number(turn)||0;return draw(ctx,x,y,r,name,REST.map(v=>rotate(rotate(v,[1,0,0],t),[0,0,1],-a)))}
 return {SKINS,texture,sample,upload,basisFromAxis,draw,drawAxis,drawSpin,names:Object.keys(SKINS)};
 });

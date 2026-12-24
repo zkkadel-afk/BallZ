@@ -110,8 +110,8 @@ assert.equal(photo.rim[0],800);assert.equal(phone.rim[0],195);
 assert(photo.rim[1]>180&&photo.rim[1]<300,'desktop art hoop calibration');
 assert(phone.rim[1]>290&&phone.rim[1]<360,'portrait hoop below controls');
 for(const g of [photo,phone]){
- const q=arcade.shotPose(g,{age:.68,hoop:0,side:1,turns:1,make:true,kind:"swish",id:1});
- assert(Math.abs(q.x-g.rim[0])<.01&&Math.abs(q.y-g.rim[1])<.01,'shot reaches actual photographed hoop');
+ const q=arcade.shotPose(g,{age:.68,hoop:0,side:1,id:1,flight:require('../dist/court-games/arcade-physics.js').simulate(0,0)});
+ assert(Math.abs(q.x-g.rim[0])<1.5&&Math.abs(q.y-g.rim[1])<4,'shot reaches actual photographed hoop');
  assert(g.near[1]<g.h,'return remains in frame');
 }
 assert(index.includes('arcade-shootout.css?v=1'));

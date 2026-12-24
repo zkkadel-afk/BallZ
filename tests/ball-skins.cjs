@@ -44,7 +44,7 @@ assert.match(file('dist/bowling/scene.js'),/vM>8\.5&&vM<9\.5/);
 assert.match(file('dist/basketball/scene.js'),/drawAxis\?\.\(c,x,y,r,axis,'hoop','shootout'\)/);
 assert.match(file('dist/court-games/full-court-camera.js'),/drawAxis\?\.\(c,p\.x,p\.y,r,axis,'hoop','full-court'\)/);
 assert.match(file('dist/court-games/full-court-scene.js'),/'hoop','full-court-scene'/);
-assert.match(file('dist/court-games/arcade-scene.js'),/drawSpin\?\.\(c,x,y,r,angle,gold\?'hoopGold':'hoop'\)/);
+assert.match(file('dist/court-games/arcade-scene.js'),/drawSpin\?\.\(c,x,y,r,roll,gold\?'hoopGold':'hoop',turn\)/);
 // Golf: candy-gloss caps, 21 dimple rows, smooth groove rows, clear-coat sheen.
 const golf=file('dist/release/worldtour-1/golf-world.js');
 assert.match(golf,/3\.14159265\/21\./);assert.match(golf,/if\(abs\(sin\(lat\)\)<\.12\)continue;/);

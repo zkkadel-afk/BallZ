@@ -1,0 +1,30 @@
+/* Move cards: hands-free coach art, the shared card, and Arcade's shot words. */
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {draw,gestures}=require('../dist/console-controls/live-coach.js');
+const {create}=require('../dist/console-controls/move-card.js');
+for(const g of ['shoot','shoot-three','toss-three','red-floor','tap-red'])assert(gestures.has(g),g);
+// Every move draws finite geometry; the shot moves the ball along its arc.
+const seen=[];const ctx=new Proxy({},{get(o,k){if(k.startsWith('create'))return()=>({addColorStop(){}});if(k in o)return o[k];return(...a)=>{for(const n of a)if(typeof n==='number')assert(Number.isFinite(n),String(k));if(k==='arc'&&a[2]>8&&a[2]<30)seen.push([a[0],a[1],a[2]])}},set(o,k,v){o[k]=v;return true}});
+for(const g of gestures)for(const t of [0,400,900,1500,2100])for(const r of [false,true])draw(ctx,g,t,r,false);
+const src=fs.readFileSync('dist/console-controls/live-coach.js','utf8');
+assert(!/function hand\(|skin|sleeve/.test(src),'no hands are drawn on any card');
+// Shared card: big while new, a chip once learned, hidden on request.
+const el=()=>({dataset:{},hidden:false,textContent:'',children:[],append(...n){this.children.push(...n)},setAttribute(){},getContext(){return ctx},get offsetWidth(){return 1}});
+const host=el(),doc={createElement:el,querySelector:()=>null};let raf=0;
+const card=create({document:doc,host,coach:{draw},env:{performance:{now:()=>0},requestAnimationFrame:()=>++raf,cancelAnimationFrame(){},matchMedia:()=>({matches:false})}});
+assert.equal(host.children.length,1);assert(card.el.hidden);
+card.show({verb:'Shoot',line:'With one spin',gesture:'shoot',size:'big',tone:'shot'});
+assert(!card.el.hidden);assert.equal(card.size,'big');assert.equal(card.el.children[0].textContent,'Shoot');
+card.hint('Too many spins','tip');assert.equal(card.el.children[3].textContent,'Too many spins');
+card.show({verb:'Shoot',line:'1 spin',gesture:'shoot',size:'chip',tone:'shot'});assert.equal(card.size,'chip');
+card.hide();assert(card.el.hidden);assert.equal(card.size,'');
+// Basketball always says shoot or shot, never toss, in what the player reads or hears.
+const game=fs.readFileSync('dist/court-games/game.js','utf8');
+for(const words of ['Gentle toss','Toss · 1 spin','Toss + spin','Toss in progress','Toss gently','One smooth spin'])assert(!game.includes(words),words);
+for(const words of ['Shoot · 1 spin','Shoot + spin!','Too many spins','Not enough spin'])assert(game.includes(words),words);
+const pack=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync('dist/console-shell/voice-pack.js','utf8'),c);return c.window.BallZVoicePack})();
+for(const words of ['Shoot it up with one spin.','Too many spins.','Not enough spin.','Nice! Keep shooting.'])assert(pack[words.toLowerCase().replace(/[.!?]+$/,'')],'recorded Ryan cue '+words);
+for(const f of ['index.html','putt-club.html']){const h=fs.readFileSync('dist/'+f,'utf8'),at=x=>h.indexOf(x);
+ assert(at('console-controls/live-coach.js')<at('console-controls/move-card.js')&&at('console-controls/move-card.js')<at('court-games/game.js'));assert(at('console-controls/move-card.css')>0)}
+const css=fs.readFileSync('dist/console-controls/arcade-shootout.css','utf8');assert(/data-arcade-teach=true\] #cgCanvas\{filter:grayscale\(1\)/.test(css),'grey court before the first shot');
+console.log('Move cards: hands-free art for every move, shared big/chip card, Arcade says shoot with recorded Ryan lines, grey court until the first shot.');
