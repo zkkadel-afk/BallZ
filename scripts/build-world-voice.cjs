@@ -9,11 +9,12 @@ const {normalize}=require(path.join(root,'dist/console-shell/ballz-voice.js'));
 const {lines}=require('./world-voice-lines.cjs');
 const want=lines(),manifests=fs.readdirSync(src).filter(f=>/^manifest-[a-z]?\d+\.json$/.test(f)).map(f=>JSON.parse(fs.readFileSync(path.join(src,f),'utf8')));
 const byAsset=new Map();for(const m of manifests)for(const c of m.clips)byAsset.set(c.asset,c);
-const outDir=path.join(root,'dist/console-shell/voice/world');fs.mkdirSync(outDir,{recursive:true});
+const outDir=path.join(root,'dist/console-shell/voice/world');fs.rmSync(outDir,{recursive:true,force:true});fs.mkdirSync(outDir,{recursive:true});
+const hold=new Set(JSON.parse(fs.readFileSync(path.join(__dirname,'world-voice-hold.json'),'utf8')).cues);
 const pack={},clips=[],missing=[];
 for(const line of want){
  const c=byAsset.get(line.asset),file=path.join(src,line.asset);
- if(!c||!fs.existsSync(file)){missing.push(line.text);continue;}
+ if(!c||!fs.existsSync(file)||hold.has(line.text)){missing.push(line.text);continue;}
  const data=fs.readFileSync(file);
  if(crypto.createHash('sha256').update(data).digest('hex')!==c.sha256)throw Error('SHA-256 mismatch: '+line.asset);
  fs.writeFileSync(path.join(outDir,line.asset),data);
