@@ -148,8 +148,14 @@ Original stock Ryan, independently synthesized complete lines. The existing turn
 - Shoot it up with one spin.
 - Too many spins.
 - Not enough spin.
+- One clean spin! Too many spins, or not a full spin, is a miss.
+- One clean spin.
+- Miss! Too many spins.
+- Miss! Not a full spin.
 
-Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The first line is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
+The four “one clean spin” and “miss” lines are the ones the game speaks now; the older spin lines stay as recordings.
+
+Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The rule is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
 
 ### Racing without colours
 
@@ -370,3 +376,20 @@ Rendered on a temporary GitHub Actions branch with the approved renderer (stock 
 - Smash Shop champion!
 - Bigger smash!
 - Almost rang the bell!
+
+## Glow Rally (Ryan, same pinned model and speaker)
+
+- Welcome to Glow Rally!
+- Hold your ball like a steering wheel.
+- Tilt the ball forward, away from you, to go up.
+- Tilt the ball backward, toward you, to go down.
+- Point for player one!
+- Point for player two!
+- Faster!
+- Super speed!
+- What a rally!
+- Player one wins!
+- Player two wins!
+- Big paddle!
+
+Original stock Ryan, independently synthesized complete lines from the same pinned model, in the friendly coach direction for children. Glow Rally speaks only these recordings and the existing countdown: the welcome, the steering-wheel grip and the two tilt moves (no colours in move words), each point, the speed-ups, a long rally, the bigger paddle and the winner.

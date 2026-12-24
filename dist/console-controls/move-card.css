@@ -65,3 +65,26 @@
 .sci-screen .bz-move-card[data-size=chip]{top:10px;bottom:auto;right:10px}
 /* Spin the World: while the big card teaches the spin, it carries the words. */
 #world:has(.bz-move-card[data-size=big]:not([hidden])) .world-prompt :is(h2,p){visibility:hidden}
+/* What counts, in pictures: half a spin misses, one scores, two misses. */
+.bz-move-card .bz-mc-rule{display:flex;gap:clamp(6px,.8vw,12px);width:100%;justify-content:center}
+.bz-move-card .bz-mc-rule[hidden]{display:none}
+.bz-move-card .bz-mc-rule span{flex:1 1 0;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:14px;background:#f3dfdb;color:#9b2c1c}
+.bz-move-card .bz-mc-rule span[data-ok=true]{background:#d5f0c4;color:#1c6b2b;box-shadow:0 0 0 3px #2f9a43}
+.bz-move-card .bz-mc-rule svg{width:clamp(28px,4vw,66px);height:auto}
+.bz-move-card .bz-mc-rule path{fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round}
+.bz-move-card .bz-mc-rule circle{fill:currentColor}
+.bz-move-card .bz-mc-rule b,.bz-move-card .bz-mc-rule i{font-style:normal;font-weight:900;font-size:clamp(12px,1.15vw,18px);line-height:1.15;white-space:nowrap}
+#court-games .bz-move-card[data-size=big] .bz-mc-art{max-height:38%}
+#court-games .bz-move-card[data-size=big] .bz-mc-verb{font-size:clamp(28px,4.1vw,64px)}
+#court-games .bz-move-card[data-size=big] .bz-mc-line{font-size:clamp(14px,1.5vw,24px)}
+#court-games .bz-move-card[data-size=big] .bz-mc-note:empty{display:none}
+@media(max-aspect-ratio:4/5){
+ .bz-move-card .bz-mc-rule{grid-column:1/-1;grid-row:4;margin-top:4px}
+ .bz-move-card .bz-mc-rule svg{width:26px}
+}
+@media(max-height:500px) and (orientation:landscape){#court-games .bz-move-card[data-size=big] .bz-mc-art{display:none!important}}
+@media(max-aspect-ratio:4/5){
+ #court-games .bz-move-card[data-size=big]{top:112px}
+ #court-games .bz-move-card[data-size=big] .bz-mc-art{max-height:110px}
+ #court-games .bz-move-card[data-size=big] .bz-mc-verb{font-size:clamp(26px,7.6vw,36px)}
+}

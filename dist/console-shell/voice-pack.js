@@ -266,5 +266,21 @@ window.BallZVoicePack=Object.freeze({
  "shift over! here's the board": "console-shell/voice/ryan-326-smash-shift-over.mp3",
  "smash shop champion": "console-shell/voice/ryan-327-smash-champion.mp3",
  "bigger smash": "console-shell/voice/ryan-328-smash-bigger-smash.mp3",
- "almost rang the bell": "console-shell/voice/ryan-329-smash-almost-rang-the-bell.mp3"
+ "almost rang the bell": "console-shell/voice/ryan-329-smash-almost-rang-the-bell.mp3",
+ "welcome to glow rally": "console-shell/voice/ryan-560-rally-welcome-to-glow-rally.mp3",
+ "hold your ball like a steering wheel": "console-shell/voice/ryan-561-rally-hold-like-a-steering-wheel.mp3",
+ "tilt the ball forward, away from you, to go up": "console-shell/voice/ryan-562-rally-tilt-forward-to-go-up.mp3",
+ "tilt the ball backward, toward you, to go down": "console-shell/voice/ryan-563-rally-tilt-back-to-go-down.mp3",
+ "point for player one": "console-shell/voice/ryan-564-rally-point-for-player-one.mp3",
+ "point for player two": "console-shell/voice/ryan-565-rally-point-for-player-two.mp3",
+ "faster": "console-shell/voice/ryan-566-rally-faster.mp3",
+ "super speed": "console-shell/voice/ryan-567-rally-super-speed.mp3",
+ "what a rally": "console-shell/voice/ryan-568-rally-what-a-rally.mp3",
+ "player one wins": "console-shell/voice/ryan-569-rally-player-one-wins.mp3",
+ "player two wins": "console-shell/voice/ryan-570-rally-player-two-wins.mp3",
+ "big paddle": "console-shell/voice/ryan-571-rally-big-paddle.mp3",
+ "one clean spin! too many spins, or not a full spin, is a miss": "console-shell/voice/ryan-580-arcade-one-clean-spin-rule.mp3",
+ "one clean spin": "console-shell/voice/ryan-581-arcade-one-clean-spin.mp3",
+ "miss! too many spins": "console-shell/voice/ryan-582-arcade-miss-too-many-spins.mp3",
+ "miss! not a full spin": "console-shell/voice/ryan-583-arcade-miss-not-a-full-spin.mp3"
 });
