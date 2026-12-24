@@ -103,4 +103,17 @@ const game=read('eight-ballz/game.js'),pack=read('console-shell/voice-pack.js');
 for(const m of game.matchAll(/speak\('([^']+)'/g))assert(pack.toLowerCase().includes('"'+m[1].toLowerCase()+'":'),'recorded phrase: '+m[1]);
 assert(game.includes('new Menu.ButtonNavigation(')&&game.includes('{tossChoice:true}'));
 assert(!/speechSynthesis/.test(game),'no browser speech voice');
-console.log('8 Ballz: '+C.ALL.length+' answers in 4 styles, Ball2/phone/mouse shake charge, toss and bump rejection, rarity odds, saves, answer die, lazy route and menu card verified.');
+
+// 9. The 8 Ball has its own recorded voice (Kokoro-82M, Apache-2.0): one clip per answer, played when the answer lands.
+const voiceDir=path.join(dist,'eight-ballz/voice'),manifest=JSON.parse(read('eight-ballz/voice/manifest.json'));
+assert.equal(manifest.model,'hexgrad/Kokoro-82M');assert.equal(manifest.license,'Apache-2.0');
+assert(read('eight-ballz/voice/NOTICE.txt').includes('Apache License 2.0'),'voice attribution');
+assert.deepEqual(manifest.clips.map(c=>c.id).sort(),C.ALL.map(a=>a.id).sort(),'a clip for every answer');
+const crypto=require('node:crypto');
+for(const c of manifest.clips){
+ const b=fs.readFileSync(path.join(voiceDir,c.id+'.mp3'));
+ assert(b.length>4000&&b.length<80000,'clip size '+c.id);assert(c.seconds>0.5&&c.seconds<6,'clip length '+c.id);
+ assert.equal(crypto.createHash('sha256').update(b).digest('hex'),c.sha256,'clip matches manifest '+c.id);
+}
+assert(game.includes("voiceBase+a.id+'.mp3'")&&/stopAnswerVoice\(\)/.test(game),'answer voice loads per answer and stops on a new shake');
+console.log('8 Ballz: '+C.ALL.length+' answers in 4 styles, Ball2/phone/mouse shake charge, toss and bump rejection, rarity odds, saves, answer die, lazy route, menu card and 100 voiced answers verified.');
