@@ -34,7 +34,7 @@
    how:'Spin the ball like a top on a table, or twist it fast in your hands.',
    science:'The gyroscope inside the ball measures how fast it turns. Friction from the table and the air slowly steals the spin, so the line drops over time.',
    formula:['RPM = turns per minute','1 RPM = 6° per second','turns = RPM × minutes']},
-  swing:{name:'Swing',title:'Swing test',icon:'⌒',
+  swing:{name:'Swing',title:'Swing test',icon:'↔',
    how:'Hang the ball in a sock or bag on a string and let it swing. Or hold it and swing your arm. Set the swing length first.',
    science:'Speed comes from how fast the ball turns around the pivot times the length of the swing. At the bottom of each swing the string pulls hardest, so g-force peaks there. A pendulum’s swing time depends only on its length and gravity.',
    formula:['speed = turn rate × length','swing time T = 2π × √(length ÷ g)','g = 4π² × length ÷ T²']},

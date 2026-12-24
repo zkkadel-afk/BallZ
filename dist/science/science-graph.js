@@ -17,6 +17,12 @@
   const step=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag;
   return {min:Math.floor(min/step)*step,max:Math.ceil(max/step)*step,step};
  }
+ // Bright screen colours read faintly on white paper, so print them darker.
+ function darken(hex,amount=.35){
+  const m=/^#([0-9a-f]{6})$/i.exec(hex||'');if(!m)return hex;
+  const n=parseInt(m[1],16),c=[n>>16,(n>>8)&255,n&255].map(x=>Math.round(x*(1-amount)));
+  return '#'+c.map(x=>x.toString(16).padStart(2,'0')).join('');
+ }
  function fmt(v,step){
   const d=step>=1?0:step>=.1?1:step>=.01?2:3;
   const s=v.toFixed(d);return Number(s)===0?(0).toFixed(d):s;
@@ -56,7 +62,7 @@
   ctx.lineJoin='round';ctx.lineCap='round';
   for(const s of series){
    if(!s.t.length)continue;
-   ctx.strokeStyle=s.color;ctx.lineWidth=s.width||2.2;ctx.beginPath();let pen=false;
+   ctx.strokeStyle=theme==='light'?darken(s.color):s.color;ctx.lineWidth=s.width||2.2;ctx.beginPath();let pen=false;
    for(let i=0;i<s.t.length;i++){const v=s.v[i];if(!Number.isFinite(v)){pen=false;continue;}const x=px(s.t[i]),y=py(v);if(pen)ctx.lineTo(x,y);else{ctx.moveTo(x,y);pen=true;}}
    ctx.stroke();
   }
@@ -73,5 +79,5 @@
   const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   draw(ctx,{x:0,y:0,w,h},options);
  }
- return {draw,render,nice,fmt,THEMES};
+ return {draw,render,nice,fmt,darken,THEMES};
 });

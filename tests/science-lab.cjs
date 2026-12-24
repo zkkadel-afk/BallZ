@@ -66,7 +66,7 @@ for(const length of [.4,.6,1]){
  assert.equal(C.toCSV(['a'],[[1]],{a:'x, "y"'}),'"x, ""y"""\n1\n','CSV quotes labels');
 }
 // Graph axis helpers.
-{const n=Graph.nice(-.03,1.17,4);assert(n.min<=-.03&&n.max>=1.17&&[.25,.5].includes(n.step));assert.equal(Graph.fmt(-0.0000001,.5),'0.0');assert.equal(Graph.fmt(-0.0000001,2),'0');}
+{const n=Graph.nice(-.03,1.17,4);assert(n.min<=-.03&&n.max>=1.17&&[.25,.5].includes(n.step));assert.equal(Graph.fmt(-0.0000001,.5),'0.0');assert.equal(Graph.fmt(-0.0000001,2),'0');assert.equal(Graph.darken('#ffffff',.5),'#808080');}
 
 // Menu and route hookup.
 const html=read('index.html'),app=read('release/worldtour-1/app.js'),consoleJs=read('console-shell/console.js'),loader=read('console-shell/game-loader.js');
