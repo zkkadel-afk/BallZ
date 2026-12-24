@@ -15,7 +15,7 @@ async function main(){
  async function evalPage(expression){const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails).slice(0,800));return r.result.value}
  async function until(expression,description){for(let i=0;i<300;i++){if(await evalPage(expression))return;await sleep(100)}throw Error('Timed out: '+description+' · '+logs.slice(-12).join('\n'))}
  async function size(width,height){await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false})}
- async function shot(name,fmt='jpeg'){const r=await cdp('Page.captureScreenshot',{format:fmt,quality:85});fs.writeFileSync(output+'/'+name+'.'+(fmt==='png'?'png':'jpg'),Buffer.from(r.data,'base64'));console.log('shot',name);}
+ async function shot(name,fmt='jpeg',scale=.6){const m=await evalPage('[innerWidth,innerHeight]');const r=await cdp('Page.captureScreenshot',{format:fmt,quality:fmt==='png'?undefined:72,clip:{x:0,y:0,width:m[0],height:m[1],scale}});fs.writeFileSync(output+'/'+name+'.'+(fmt==='png'?'png':'jpg'),Buffer.from(r.data,'base64'));for(const [i,chunk] of r.data.match(/.{1,3400}/g).entries())console.log('VISUAL_PREVIEW '+name+' '+i+' '+chunk);}
  await cdp('Page.enable');await cdp('Runtime.enable');await size(1600,900);
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1#pet'});
  await until("!!window.BallZPet&&!document.getElementById('pet').hidden&&!document.documentElement.hasAttribute('data-ballz-boot')",'Ball Pet opens');
