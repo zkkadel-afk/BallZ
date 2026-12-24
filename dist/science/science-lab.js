@@ -312,7 +312,7 @@
   <nav class="sci-bench" aria-label="Experiments">${ORDER.map(id=>{const s=STATIONS[id];return `<button type="button" class="sci-tool" data-sci-go="${id}" aria-pressed="false"><span class="sci-tool-icon" aria-hidden="true">${s.emoji}</span><span class="sci-tool-name">${esc(s.name)}</span></button>`;}).join('')}</nav>
   <main class="sci-bench-main">
    <section class="sci-panel sci-readout" aria-live="polite">
-    <div class="sci-read-head"><span class="sci-read-label" data-sci-read-label></span><span class="sci-tag" data-sci-read-tag hidden></span><span class="sci-pretend" data-sci-pretend hidden>Pretend data</span></div>
+    <div class="sci-read-head"><span class="sci-read-label" data-sci-read-label></span><span class="sci-tag" data-sci-read-tag hidden></span><span class="sci-pretend" data-sci-pretend hidden>Pretend data</span><span class="sci-myguess" data-sci-myguess hidden></span></div>
     <div class="sci-read-num"><strong data-sci-read-value>–</strong><small data-sci-read-unit></small></div>
     <p class="sci-status" data-sci-status></p>
     <div class="sci-result" data-sci-result hidden></div>
@@ -420,6 +420,7 @@
  // result, marked measured or worked out.
  function liveRead(){
   const k=st().handler,h=handlerOf(),gRead={label:'Pull on the ball',value:fix(liveG,2),unit:'g'};
+  if(sourceState()==='none'&&!sample)return {label:{spin:'Spin',quake:'Wobble'}[k]||(screen==='explore'?'G-force':'Pull on the ball'),value:'–',unit:{spin:'RPM',quake:'mg'}[k]||'g'};
   if(screen==='explore'){const v=handlers.explore.live.gforce?.v?.at(-1);return {label:'G-force',value:fix(Number.isFinite(v)?v:liveG,2),unit:'g'};}
   if(k==='bounce'&&h.bouncing)return {label:'Bounces',value:String(h.count),unit:''};
   if(k==='spin')return {label:'Spin',value:fix(h.live.rpm.v.at(-1)||0,0),unit:'RPM'};
@@ -645,6 +646,7 @@
   $('[data-sci-read-tag]').hidden=!r;if(r){$('[data-sci-read-tag]').textContent=tagText(r.hero);$('[data-sci-read-tag]').dataset.kind=r.hero.kind;$('[data-sci-read-tag]').title=r.hero.why;}
   $('[data-sci-pretend]').hidden=!(r?r.t.source==='sample':!!sample);
   section.dataset.sciPhase=r?'result':'test';
+  const mg=$('[data-sci-myguess]'),gs=s.guess;mg.hidden=!(gs&&guess!=null&&!r);if(!mg.hidden)mg.textContent='🎯 Your guess: '+fix(guess,gs.digits)+(gs.unit?' '+gs.unit:'');
   const sb=$('[data-sci-sample]');sb.textContent=sample?'■ Stop':'▶ Practice';sb.setAttribute('aria-pressed',String(!!sample));
   $$('[data-sci-slow]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sciSlow===prefs.slow)));
   $('[data-sci-replay]').disabled=!stageTrial();
