@@ -131,8 +131,8 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
  const painted=harness(true,false,true);painted.$('priceEdition').value='family';await painted.run('priceStart(false)');
  assert(painted.decodes()>0,'preloads await decode');painted.setLayout(false);painted.frame(4000);assert.equal(painted.clock().remaining,15000);assert.equal(painted.clock().last,null);
  painted.setLayout(true);painted.frame(100);painted.frame(16);assert.equal(painted.clock().last,null);painted.frame(16);assert.equal(painted.clock().remaining,15000);assert.notEqual(painted.clock().last,null);
- assert.equal(painted.run('priceGuess'),2000,'the ladder dial starts at $20');painted.$('pricePlus').onclick({shiftKey:true});assert.equal(painted.run('priceGuess'),4500,'shift jumps five ladder prices');
- painted.$('priceFine').click();painted.$('pricePlus').click();assert.equal(painted.run('priceGuess'),4600,'fine tune moves one dollar');
+ assert.equal(painted.run('priceGuess'),2000,'the dial starts at $20');painted.$('pricePlus').onclick({shiftKey:true});assert.equal(painted.run('priceGuess'),2400,'shift jumps 20%');
+ painted.$('priceFine').click();assert(!painted.run('priceFine'),'fine mode is retired');painted.$('pricePlus').click();assert.equal(painted.run('priceGuess'),2496,'a press moves 4%');
  const oldItem=painted.run('priceSession.current.items[0].id');painted.frame(1200);painted.run('priceMediaGate.images[0].naturalWidth=0');painted.frame(300);
  await new Promise(setImmediate);assert.notEqual(painted.run('priceSession.current.items[0].id'),oldItem);assert.equal(painted.run('priceSession.history.length'),0);assert.equal(painted.clock().remaining,15000);
  painted.frame(100);painted.frame(16);painted.frame(16);painted.$('priceFine').click();painted.$('priceLock').click();assert.equal(painted.run('priceSession.state'),'reveal');assert(!painted.$('priceMotionState').textContent.includes('Fine dial'));
@@ -156,7 +156,7 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
 
 
  const party=harness();party.$('pricePeople').value='3';party.run('pricePhase("ready")');await party.run('priceStart(true)');
- assert.equal(party.$('priceLockLabel').textContent,'Tap green to lock');assert.equal(party.$('pricePassGo').textContent,'Tap green when ready');assert.equal(party.$('priceFine').textContent,'Tap red · Fine: off');assert.equal(party.$('pricePredictRedHint').textContent,'Tap red');assert.equal(party.$('pricePredictBlueHint').textContent,'Tap blue');assert.equal(party.$('priceBonusStart').textContent,'Tap green to start');assert.equal(party.$('priceBonusBack').textContent,'Tap red to go back');assert.equal(party.clock().duration,10000);party.frame(649);assert.equal(party.clock().last,null);party.frame(1);assert.equal(party.clock().remaining,10000);
+ assert.equal(party.$('priceLockLabel').textContent,'Tap green to lock');assert.equal(party.$('pricePassGo').textContent,'Tap green when ready');assert.equal(party.$('pricePredictRedHint').textContent,'Tap red');assert.equal(party.$('pricePredictBlueHint').textContent,'Tap blue');assert.equal(party.$('priceBonusStart').textContent,'Tap green to start');assert.equal(party.$('priceBonusBack').textContent,'Tap red to go back');assert.equal(party.clock().duration,10000);party.frame(649);assert.equal(party.clock().last,null);party.frame(1);assert.equal(party.clock().remaining,10000);
  party.run('priceSetGuess(priceSession.current.items[0].cents)');party.frame(100,{tap:'blue'});assert.equal(party.run('priceSession.state'),'predict');assert(party.run('priceAwaitingPass'));
  assert(!party.$('pricePass').hidden);assert(party.$('priceTimer').hidden);assert.equal(party.clock().remaining,6000);assert.match(party.$('pricePassHint').textContent,/6-second timer/);
  // Pass time and accidental inputs must never start/consume/submit the next player's turn.
@@ -186,14 +186,15 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
   spin.frame(500,{fresh:false});
   assert.equal(spin.run('priceSession.state'),'answer','fast rotary motion must not lock the guess');
   assert(!spin.run('pricePaused||priceMenuMode'),'fast rotary motion is not a menu gesture');
-  const guess=spin.run('priceGuess');assert(guess>prior||guess===P.LADDER.at(-1),'dial must keep climbing the ladder until its top, block '+block+' '+guess+' vs '+prior);prior=guess;
+  const guess=spin.run('priceGuess');assert(guess>prior||guess===P.GUESS_MAX,'dial must keep climbing until its top, block '+block+' '+guess+' vs '+prior);prior=guess;
  }
  // Reverse immediately, without requiring a stationary wait to clear a
  // candidate. The regular dial scale is unchanged.
  spin.run('for(let i=0;i<400;i++)priceSample([0,9.81,0],[0,4,0],1/800)');spin.frame(500,{fresh:false});
  assert(spin.run('priceGuess')<prior-300,'reverse twist must respond immediately');
  console.log('Actual Price dial: sustained fast turns, elevated acceleration, immediate reversal; no false selection or pause.');
- // Ladder clicks follow real rotation, not speed: one click per 1/16 turn.
+ // Clicks follow real rotation; the step grows with twist speed (1% slow, 12% fast).
+ assert.equal(P.dialPercent(0),P.STEP_SLOW);assert.equal(P.dialPercent(5),P.STEP_FAST);assert(P.dialPercent(1)>P.dialPercent(.5));
  assert.equal(spin.run('priceDialTurns({rawTwist:.25,twist:4.5})'),.25);
  assert.equal(spin.run('priceDialTurns({rawTwist:-.0625,twist:.04})'),-.0625);
  assert.equal(spin.run('priceDialTurns({})'),0);
@@ -204,9 +205,9 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
  }
  assert(expensive.run('priceGuess')>=32900,'even the catalogue’s most expensive single item is reachable within seven simulated seconds');
  assert.equal(expensive.run('priceSession.state'),'answer');assert(!expensive.run('pricePaused||priceMenuMode'));
- expensive.frame(1,{tap:'red'});assert(expensive.run('priceFine'));assert.equal(expensive.$('priceFine').getAttribute('aria-pressed'),'true');
- assert.match(expensive.$('priceGrip').textContent,/one dollar per click/);
- console.log('Price ladder dial: speed-independent clicks, the catalogue top reachable in simulated motion, Fine tune by the dollar.');
+ const beforeRed=expensive.run('priceGuess');expensive.frame(1,{tap:'red'});assert(!expensive.run('priceFine'),'red no longer toggles a fine mode');assert.equal(expensive.run('priceGuess'),beforeRed);assert.equal(expensive.run('priceSession.state'),'answer');
+ assert.match(expensive.$('priceGrip').textContent,/slowly for cents/);
+ console.log('Price dial: speed-scaled percentage clicks, the catalogue top reachable in simulated motion, red does nothing mid-guess.');
 
 
  // Exercise the actual MotionInput flight shutdown, not a fabricated
@@ -239,7 +240,7 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
  assert.equal(retry.run('priceSession.state'),'reveal');assert.equal(retry.run('priceSession.history.length'),1);assert.equal(retry.run('priceSession.players[0].score'),1000);assert(retry.$('priceRetryPass').hidden);assert(retry.$('priceRetryPrediction').hidden);
  assert(!retry.$('priceResultScores').children[0].children[0].textContent.includes('Auto-locked'));
  retry.run('priceRetryPrevious()');assert.equal(retry.run('priceSession.state'),'reveal','revealed price cannot be retried');
- const demoRetry=harness();demoRetry.$('pricePeople').value='2';await demoRetry.run('priceStart(false)');demoRetry.frame(100);demoRetry.key('Enter');assert(!demoRetry.$('priceRetryPrediction').hidden);demoRetry.$('priceRetryPrediction').click();assert.equal(demoRetry.run('priceSession.state'),'estimate');assert.equal(demoRetry.clock().remaining,10000);assert(!demoRetry.run('priceAwaitingPass'));
+ const demoRetry=harness();demoRetry.$('pricePeople').value='2';await demoRetry.run('priceStart(false)');demoRetry.frame(100);demoRetry.key('Enter');assert(!demoRetry.$('priceRetryPrediction').hidden);demoRetry.$('priceRetryPrediction').click();assert.equal(demoRetry.run('priceSession.state'),'estimate');assert.equal(demoRetry.clock().remaining,10000);assert(demoRetry.run('priceAwaitingPass'),'demo party play shows the pass curtain too');demoRetry.key('Enter');assert(!demoRetry.run('priceAwaitingPass'),'Enter on the curtain starts the turn');
  console.log('Retry: timeouts and accidental submissions can be undone before reveal; same product, original player, fresh gated timer, unchanged scores, demo parity.');
 
  // Complete actual normal sessions to unlock the bonus; stand-alone clock stays

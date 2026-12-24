@@ -3,7 +3,7 @@
 const PEngine=BallZInternet,PGame=PriceGame;
 const priceInput=new PEngine.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector,menuShake:true});
 let priceSession=null,priceFeed=null,pricePhysical=false,pricePaused=false,priceLoading=false,pricePhaseValue='disconnected',priceToken=0,priceLastSample=0,priceCooldown=0,priceGuess=500,priceFine=false,priceRunId='',priceEvents=[],priceDialAngle=0,priceRenderKey='',priceFinishedSaved=false,priceMode='party',priceLength='quick',priceMenuMode='',priceEndedEarly=false,priceMarkedRound=-1,priceTVActive=false,priceEnteredFullscreen=false;
-let priceDialAccum=0;
+let priceDialAccum=0,priceDialSpeed=0,priceDialFrameAt=0;
 let priceMediaGate=null,priceBonusMediaGate=null,priceDailyAlternate=false,priceFailedPhotos=new Set(),priceFinishMessage='',priceFinishCelebration='';
 const priceClock=new PGame.TurnClock();let priceAwaitingPass=false,priceClockReadyAt=0,priceClockSecond=null,priceClockNotice='',priceHandoffFrom=-1;
 const priceBonusClock=new PGame.TurnClock();let priceBonus=null,priceBonusRounds=[],priceBonusCards=[],priceBonusOwner='',priceBonusSource='',priceBonusScreen='',priceBonusUsed=false,priceBonusPauseMode='',priceBonusPauseMessage='',priceBonusReadyAt=0,priceBonusSecond=null,priceBonusChoiceAt=0;
@@ -69,7 +69,7 @@ globalThis.BallZPlatform?.register('price',{checkpoint:priceCheckpoint,
 });
 
 function priceControlLabels(physical){
- const labels={pricePassGo:physical?'Tap green when ready':'Ready',priceContinueHint:'Keep playing',priceConfirmHint:'Confirm choice',priceCancelHint:'Keep your game',priceAimInstruction:physical?'Twist':'← → Change',priceGrip:physical?'Each click is a new price.':'Use the arrow keys or − / + to move one price at a time.',priceLockLabel:physical?'Tap green to lock':'Lock guess · Enter',priceDuelRedHint:physical?'Tap red':'R',priceDuelBlueHint:physical?'Tap blue':'B',pricePredictRedHint:physical?'Tap red':'R',pricePredictBlueHint:physical?'Tap blue':'B',priceBonusRedHint:physical?'Tap red':'R',priceBonusBlueHint:physical?'Tap blue':'B',priceBonusEnter:'Play bonus',priceBonusStart:physical?'Tap green to start':'Start',priceBonusBack:physical?'Tap red to go back':'Back',priceBonusDone:physical?'Tap green to return to scores':'Back to scores',priceBonusPause:physical?'Pause · Tap blue twice':'Pause · Esc'};
+ const labels={pricePassGo:physical?'Tap green when ready':'Ready',priceContinueHint:'Keep playing',priceConfirmHint:'Confirm choice',priceCancelHint:'Keep your game',priceAimInstruction:physical?'Twist':'Change',priceGrip:physical?'Twist slowly for cents, faster for big jumps.':'Use the arrow keys or − / +. Hold to go faster.',priceLockLabel:physical?'Tap green to lock':'Lock guess · Enter',priceDuelRedHint:physical?'Tap red':'R',priceDuelBlueHint:physical?'Tap blue':'B',pricePredictRedHint:physical?'Tap red':'R',pricePredictBlueHint:physical?'Tap blue':'B',priceBonusRedHint:physical?'Tap red':'R',priceBonusBlueHint:physical?'Tap blue':'B',priceBonusEnter:'Play bonus',priceBonusStart:physical?'Tap green to start':'Start',priceBonusBack:physical?'Tap red to go back':'Back',priceBonusDone:physical?'Tap green to return to scores':'Back to scores',priceBonusPause:physical?'Pause · Tap blue twice':'Pause · Esc'};
  for(const [id,label] of Object.entries(labels))if($(id))priceText(id,label);
 }
 function priceModeChoice(){const v=$('priceEdition').value;return v==='daily'?'daily':v==='family'?'family':'party';}
@@ -78,15 +78,13 @@ function priceLobbyInfo(){const count=Number($('pricePeople').value)||2;for(cons
 $('pricePeople').onchange=$('priceEdition').onchange=priceLobbyInfo;priceLobbyInfo();
 function priceEventsLog(action,detail='',actor=priceSession?.turn??0){priceEvents.push({time:new Date().toISOString(),action,detail,round:priceSession?.index??0,player:actor});if(priceEvents.length>300)priceEvents.shift()}
 function priceDialActive(){return !!priceSession&&['estimate','answer'].includes(priceSession.state)&&priceSession.current?.type!=='duel';}
-function priceContextHint(){const s=priceSession;if(!s||pricePaused)return;const text=priceAwaitingPass?'Pass the ball, then tap green when ready.':s.state==='reveal'?(pricePhysical?'Tap green for the next round.':'Enter for the next round.'):s.state==='predict'?(pricePhysical?'Red = lower · blue = higher.':'R = lower · B = higher.'):s.current?.type==='duel'?(pricePhysical?'Tap the color of the more expensive item.':'Choose the more expensive item · R / B.'):priceFine?'Fine tune · one dollar at a time.':pricePhysical?'Twist the ball · each click is a new price.':'← → change the price · Enter locks.';priceText('priceMotionState',text);if(pricePhysical&&priceDialActive()&&!priceAwaitingPass)priceText('priceGrip',priceFine?'Fine tune · one dollar per click.':'Each click is a new price.');}
-function priceFineLabel(){$('priceFine').setAttribute('aria-pressed',String(priceFine));$('priceDialPanel').dataset.fine=String(priceFine);return (pricePhysical?'Tap red · ':'')+'Fine: '+(priceFine?'on':'off');}
-function priceResetDial(){priceGuess=PGame.LADDER_START;priceFine=false;priceDialAngle=0;priceDialAccum=0;priceText('priceFine',priceFineLabel());priceText('priceGuess',priceMoney(priceGuess));$('priceDialRing').style.transform='rotate(0deg)';priceTagRender();}
-// The price tag shows the current rung with its neighbours, and the gauge needle
-// sits on a log scale from $1 to $500, so each click visibly moves something.
+function priceContextHint(){const s=priceSession;if(!s||pricePaused)return;const text=priceAwaitingPass?'Pass the ball, then tap green when ready.':s.state==='reveal'?(pricePhysical?'Tap green for the next round.':'Enter for the next round.'):s.state==='predict'?(pricePhysical?'Red = lower · blue = higher.':'R = lower · B = higher.'):s.current?.type==='duel'?(pricePhysical?'Tap the color of the more expensive item.':'Choose the more expensive item · R / B.'):pricePhysical?'Twist slowly for cents, faster for big jumps.':'← → change the price · Enter locks.';priceText('priceMotionState',text);if(pricePhysical&&priceDialActive()&&!priceAwaitingPass)priceText('priceGrip','Twist slowly for cents, faster for big jumps.');}
+function priceFineLabel(){$('priceFine').setAttribute('aria-pressed','false');return 'Fine: off';}
+function priceResetDial(){priceGuess=PGame.DIAL_START;priceFine=false;priceDialAngle=0;priceDialAccum=0;priceDialSpeed=0;priceText('priceFine',priceFineLabel());priceText('priceGuess',priceMoney(priceGuess));$('priceDialRing').style.transform='rotate(0deg)';priceTagRender();}
+// The gauge needle sits on a log scale from $1 to $500, so each click visibly
+// moves something, and the tag ticks in the direction of the change.
 function priceTagRender(bump=0){
- const fine=priceFine,prev=fine?PGame.fineStep(priceGuess,-1):PGame.ladderStep(priceGuess,-1),next=fine?PGame.fineStep(priceGuess,1):PGame.ladderStep(priceGuess,1);
- priceText('priceGuessPrev',prev<priceGuess?priceMoney(prev):'');priceText('priceGuessNext',next>priceGuess?priceMoney(next):'');
- const lo=Math.log(PGame.LADDER[0]),hi=Math.log(PGame.LADDER.at(-1)),pos=PEngine.clamp((Math.log(Math.max(1,priceGuess))-lo)/(hi-lo),0,1);
+ const lo=Math.log(PGame.GAUGE_MIN),hi=Math.log(PGame.GAUGE_MAX),pos=PEngine.clamp((Math.log(Math.max(1,priceGuess))-lo)/(hi-lo),0,1);
  $('priceDialPanel').style.setProperty('--gauge',pos.toFixed(4));
  if(bump){const tag=$('priceTag');tag.dataset.bump=bump>0?'up':'down';if(tag.classList){tag.classList.remove('bump');void tag.offsetWidth;tag.classList.add('bump');}}
 }
@@ -300,7 +298,7 @@ async function priceRecoverMedia(gate,bonus){
     if(s instanceof PEngine.PredictionSession)s.startRound();else{s.answers=[];s.state='answer';}
     priceEvents=priceEvents.filter(e=>e.round!==s.index||e.action==='start');priceEventsLog('photo-replaced');
     if(priceMode==='daily')priceDailyAlternate=true;
-    priceClock.reset();priceResetDial();priceMarkedRound=-1;priceClockNotice='Photo replaced · fresh turn';priceAwaitingPass=pricePhysical&&s instanceof PEngine.PredictionSession;
+    priceClock.reset();priceResetDial();priceMarkedRound=-1;priceClockNotice='Photo replaced · fresh turn';priceAwaitingPass=s instanceof PEngine.PredictionSession;
     priceProductsReset();priceReadyInput();priceRender(true);
    }
    return;
@@ -344,7 +342,7 @@ function priceTimeout(){
  if(s.state==='estimate'||s.state==='answer'&&s.current.type!=='duel'){priceClockNotice='Time’s up · price auto-locked';priceGuessAction('timeout');}
  else if(s.state==='predict'||s.state==='answer'&&s.current.type==='duel'){priceClockNotice='Time’s up · no answer';priceChoose(null,'timeout');}
 }
-function priceHandoff(actor){priceHandoffFrom=actor;priceAwaitingPass=pricePhysical&&priceSession instanceof PEngine.PredictionSession&&['estimate','predict'].includes(priceSession.state)&&actor!==priceSession.turn;}
+function priceHandoff(actor){priceHandoffFrom=actor;priceAwaitingPass=priceSession instanceof PEngine.PredictionSession&&['estimate','predict'].includes(priceSession.state)&&actor!==priceSession.turn;}
 // Only undo the most recent submission while the answer is still secret.
 function priceCanRetry(){const s=priceSession;return !!s&&s instanceof PEngine.PredictionSession&&s.state==='predict';}
 function priceRetryPrevious(){
@@ -353,7 +351,7 @@ function priceRetryPrevious(){
  // Discard the undone timeout marker so the result describes the replacement answer.
  priceEvents=priceEvents.filter(e=>!(e.round===s.index&&e.player===retry.player&&e.action==='time-expired'));
  priceEventsLog('retry-turn',retry.role,retry.player);
- priceClock.reset();priceClockNotice='';priceHandoffFrom=-1;priceAwaitingPass=pricePhysical;
+ priceClock.reset();priceClockNotice='';priceHandoffFrom=-1;priceAwaitingPass=true;
  if(retry.role==='estimate')priceResetDial();
  if(pricePhysical){priceInput.start();priceLastSample=performance.now();}
  priceCooldown=performance.now()+650;priceRender(true);priceAudio.cue('next');
@@ -458,7 +456,7 @@ function priceRollAnswer(title,cents,cue){
 }
 function priceAllowed(){return priceSession&&priceSession.state!=='finished'&&!pricePaused&&!priceMenuMode&&!priceAwaitingPass&&!document.hidden&&page==='price'}
 function priceSetGuess(amount){if(!priceDialActive()||!priceCanAnswer())return;const before=priceGuess;priceGuess=PEngine.clamp(amount,0,100000);priceAudio.tick(before,priceGuess,priceFine);priceText('priceGuess',priceMoney(priceGuess));priceTagRender(Math.sign(priceGuess-before));}
-function priceStepGuess(steps){if(!steps)return;priceSetGuess(priceFine?PGame.fineStep(priceGuess,steps):PGame.ladderStep(priceGuess,steps));}
+function priceStepGuess(steps,pct=PGame.STEP_SLOW){if(!steps)return;priceSetGuess(PGame.dialStep(priceGuess,steps,pct));}
 function priceGuessAction(src){
  if(!priceAllowed()||!['answer','estimate'].includes(priceSession.state)||priceSession.current.type==='duel'||src!=='timeout'&&!priceCanAnswer())return;
  const guess=Math.round(priceGuess),actor=priceSession.turn;if(src!=='timeout')priceClockNotice='';if(priceSession instanceof PEngine.PredictionSession){if(!priceSession.submitEstimate(guess))return;priceEventsLog('estimate-locked',src,actor);priceCooldown=performance.now()+900;priceHandoff(actor);priceRender(true);priceAudio.cue(src==='timeout'?'miss':'lock');}
@@ -470,7 +468,8 @@ function priceChoose(i,src){
  else if(s.state==='answer'&&s.current.type==='duel'){if(!s.submit(src==='timeout'?null:i,src==='timeout'?PGame.missedDuel:PGame.evaluate))return;priceEventsLog('duel-locked',src,actor);priceCooldown=performance.now()+850;priceRender(true);}
 }
 function priceNextRound(){if(!priceAllowed()||priceSession.state!=='reveal')return;const actor=priceSession.turn;priceSession.next();priceClockNotice='';priceHandoff(actor);try{window.scrollTo(0,0)}catch{}priceCooldown=performance.now()+800;priceResetDial();priceRender(true);if(priceSession.state!=='finished')priceAudio.cue('next');}
-function priceToggleFine(){if(!priceDialActive()||!priceCanAnswer())return;priceFine=!priceFine;priceDialAccum=0;priceAudio.cue('fine');priceText('priceFine',priceFineLabel());priceTagRender();priceContextHint();}
+// Fine mode is retired: the dial itself is precise when twisted slowly.
+function priceToggleFine(){return false;}
 function priceFinish(){
  priceStore?.clear();priceClock.reset();priceAwaitingPass=false;pricePaused=false;priceDisplayClock();priceAudio.setScene('finish');priceInput.stop();document.body.classList.remove('price-active');$('pricePlay').hidden=true;$('priceFinish').hidden=false;$('priceLobby').hidden=true;const s=priceSession,sorted=[...s.players].sort((a,b)=>b.score-a.score),top=sorted.filter(p=>p.score===sorted[0].score);
  priceText('priceFinishLabel',priceEndedEarly?'GAME ENDED · '+s.history.length+(s.history.length===1?' ROUND COMPLETE':' ROUNDS COMPLETE'):'FINAL SCORE');priceText('priceWinner',priceEndedEarly&&!s.history.length?'Game ended':s.players.length===1?'You scored '+sorted[0].score.toLocaleString():top.length>1?'It’s a tie!':top[0].name+(priceEndedEarly?' leads!':' wins!'));priceScoreList('priceFinalScores',true);
@@ -566,10 +565,13 @@ function priceFrame(now){
  if(now<priceCooldown||priceClock.duration&&priceClock.last===null)return;
  if(s.state==='estimate'||s.state==='answer'&&s.current.type!=='duel'){
   const direction=$('priceReverse').checked?-1:1,turns=priceDialTurns(signals)*direction;
+  // Twist speed (turns per second) sets the step: slow for cents, fast for jumps.
+  const dt=PEngine.clamp((now-(priceDialFrameAt||now-16))/1000,.008,.25);priceDialFrameAt=now;
+  priceDialSpeed=priceDialSpeed*.6+Math.abs(turns)/dt*.4;
   if(Math.abs(turns)>1e-6){
    priceDialAccum+=turns;let steps=0;const unit=PGame.DIAL_STEP_TURNS;
    while(priceDialAccum>=unit){steps++;priceDialAccum-=unit;}while(priceDialAccum<=-unit){steps--;priceDialAccum+=unit;}
-   const key=priceClockKey();if(steps)priceStepGuess(steps);if(key!==priceClockKey())return;
+   const key=priceClockKey();if(steps)priceStepGuess(steps,PGame.dialPercent(priceDialSpeed));if(key!==priceClockKey())return;
    priceDialAngle+=turns*360;$('priceDialRing').style.transform='rotate('+priceDialAngle+'deg)';
   }
  }
@@ -579,7 +581,7 @@ function priceFrame(now){
   if(s.state==='reveal'&&e.color==='blue'){const b=$('priceNext');priceDirect?.select?.(b,priceNextRound,'price-reveal','blue')??priceNextRound();break;}
   if(s.state==='predict'){priceChoose(e.color==='blue'?1:0,'ball');break;}
   if(s.state==='answer'&&s.current.type==='duel'){priceChoose(e.color==='blue'?1:0,'ball');break;}
-  if(['answer','estimate'].includes(s.state)){if(e.color==='blue'){priceGuessAction('ball');break;}if(e.color==='red'){priceToggleFine();priceCooldown=now+500;break;}}
+  if(['answer','estimate'].includes(s.state)){if(e.color==='blue'){priceGuessAction('ball');break;}}
  }
 }
 
@@ -723,13 +725,13 @@ $('priceBonusRed').onclick=()=>priceBonusChoose(0,'button');$('priceBonusBlue').
 
 function priceExport(){if(!priceSession)return;const a=document.createElement('a'),blob=new Blob([JSON.stringify({format:'BallZ connected Price This test v1',provider:priceFeed.provider,sourceKind:priceFeed.kind,sourceAsOf:priceFeed.asOf,physical:pricePhysical,mode:priceMode,length:priceLength,endedEarly:priceEndedEarly,players:priceSession.players,rounds:priceSession.history,bonus:priceBonus?.state==='finished'?{owner:priceBonusOwner,source:priceBonusSource,correct:priceBonus.correct,answers:priceBonus.answers}:null,events:priceEvents},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='BallZ-price-this-'+priceRunId+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('priceStartBall').onclick=()=>priceStart(true);$('priceStartDemo').onclick=()=>{if(pricePhaseValue!=='ready'&&!$('priceStartDemo').hidden)priceStart(false)};
-function priceAdjust(dir,steps=1){if(priceDialActive())priceStepGuess(dir*steps);}
+function priceAdjust(dir,pct=.04){if(priceDialActive())priceStepGuess(dir,pct);}
 function priceBindHold(id,dir){
  const btn=$(id);let timer=null,start=0,held=false,pointer=null,key='';
  const stop=()=>{if(timer!==null){clearTimeout(timer);timer=null;}pointer=null;key='';};
- const step=()=>{if(!priceDialActive()||!priceAllowed()||btn.disabled){stop();return;}held=true;const elapsed=performance.now()-start;priceAdjust(dir,1);timer=setTimeout(step,elapsed>1500?90:160);};
+ const step=()=>{if(!priceDialActive()||!priceAllowed()||btn.disabled){stop();return;}held=true;const elapsed=performance.now()-start;priceAdjust(dir,elapsed>1500?.12:elapsed>700?.06:.03);timer=setTimeout(step,elapsed>1500?90:140);};
  function begin(){if(btn.disabled||!priceDialActive())return;stop();held=false;start=performance.now();timer=setTimeout(step,350);}
- btn.onclick=e=>{if(held){held=false;return;}priceAdjust(dir,e?.shiftKey?5:1);};
+ btn.onclick=e=>{if(held){held=false;return;}priceAdjust(dir,e?.shiftKey?.2:.04);};
  btn.addEventListener('pointerdown',e=>{if(e.button!==0)return;begin();pointer=e.pointerId;try{btn.setPointerCapture(e.pointerId)}catch{};});
  for(const name of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(name,stop);
  btn.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;if(!e.repeat){begin();key=e.key;}else if(key===e.key)e.preventDefault();});
@@ -743,10 +745,11 @@ $('priceResume').onclick=()=>{if((!pricePhysical||pricePhaseValue==='ready')&&pr
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&page==='price'&&priceSession&&priceSession.state!=='finished'&&!document.fullscreenElement){e.preventDefault();if(priceMenuMode)priceCloseMenu();else priceOpenMenu();return;}
  if(priceBonusScreen&&page==='price'){priceBonusKey(e);return;}
+ if(priceAwaitingPass&&!pricePhysical&&page==='price'&&e.key==='Enter'&&e.target?.tagName!=='BUTTON'&&!pricePaused&&!priceMenuMode){e.preventDefault();pricePassReady();return;}
  if(!priceAllowed()||pricePhysical||['INPUT','SELECT','TEXTAREA','SUMMARY'].includes(e.target?.tagName))return;const s=priceSession,key=e.key.toLowerCase();if(e.target?.tagName==='BUTTON'&&key==='enter')return;
  if(e.repeat&&key!=='arrowleft'&&key!=='arrowright')return;
  if(key==='enter'){e.preventDefault();if(s.state==='reveal')priceNextRound();else priceGuessAction('keyboard');}
- else if(['arrowleft','arrowright'].includes(key)&&['answer','estimate'].includes(s.state)&&s.current.type!=='duel'){e.preventDefault();priceStepGuess((key==='arrowright'?1:-1)*(e.shiftKey&&!priceFine?5:1));}
- else if(key==='r'||key==='b'){if(s.state==='predict'||s.state==='answer'&&s.current.type==='duel')priceChoose(key==='b'?1:0,'keyboard');else if(key==='b')priceGuessAction('keyboard');else priceToggleFine();}
+ else if(['arrowleft','arrowright'].includes(key)&&['answer','estimate'].includes(s.state)&&s.current.type!=='duel'){e.preventDefault();priceStepGuess(key==='arrowright'?1:-1,e.shiftKey?.2:e.repeat?.08:.04);}
+ else if(key==='r'||key==='b'){if(s.state==='predict'||s.state==='answer'&&s.current.type==='duel')priceChoose(key==='b'?1:0,'keyboard');else if(key==='b')priceGuessAction('keyboard');}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){priceSuspendClock();priceAudio.setScene('off');if(priceBonusScreen==='ready'||priceBonusScreen==='playing')priceBonusPause('Bonus paused. Resume when you return.','hidden');else if(priceSession){if(priceSession.state==='finished')priceInput.stop();else pricePause('Game paused. Continue when ready.');}priceCheckpoint();}else if(page==='price'&&priceSession&&!pricePaused&&!priceMenuMode&&!priceBonusPauseMode){priceAudio.setScene(priceBonusScreen==='playing'?'play':priceSession.state==='finished'?'finish':priceSession.state==='reveal'?'reveal':'play');if(pricePhysical&&priceSession.state==='finished'&&pricePhaseValue==='ready')priceReadyInput();}});

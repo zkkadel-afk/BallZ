@@ -77,9 +77,6 @@
 :root body.price-route #price#price#price[data-show] .price-tag-string{display:none}
 :root body.price-route #price#price#price[data-show] .price-tag-label{margin:0;font-size:clamp(12px,1vw,15px)!important;font-weight:900!important;letter-spacing:.12em;text-transform:uppercase;color:#6b4c00!important}
 :root body.price-route #price#price#price[data-show] .price-tag strong{display:block;font-size:clamp(54px,min(6.6vw,10vh),112px)!important;line-height:.95!important;font-weight:950!important;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--ps-ink)!important;text-shadow:0 2px 0 #fff7!important}
-:root body.price-route #price#price#price[data-show] .price-reel{display:block;min-height:1.1em;font-size:clamp(15px,1.4vw,22px);font-weight:850;color:#7a5a07;opacity:.55;font-variant-numeric:tabular-nums;line-height:1.1}
-:root body.price-route #price#price#price[data-show] .price-tag-fine{display:none;margin-top:4px;padding:2px 10px;border-radius:999px;background:#a72649;color:#fff;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-:root body.price-route #price#price#price[data-show] #priceDialPanel[data-fine=true] .price-tag-fine{display:inline-block}
 :root body.price-route #price#price#price[data-show] .price-tag.bump strong{animation:ps-tick .16s ease-out}
 :root body.price-route #price#price#price[data-show] .price-tag.bump[data-bump=down] strong{animation-name:ps-tick-down}
 @keyframes ps-tick{0%{transform:translateY(14%);opacity:.5}100%{transform:none;opacity:1}}
@@ -112,6 +109,15 @@ body.price-physical #price#price#price[data-show] #priceRoundBody #priceAimInstr
 :root body.price-route #price#price#price[data-show] #priceRoundBody .price-dial-actions{display:flex!important;gap:8px;opacity:.85}
 :root body.price-route #price#price#price[data-show] #priceRoundBody .price-dial-actions button{min-height:32px!important;padding:3px 12px!important;border-radius:999px!important;font-size:14px!important}
 body.price-physical #price#price#price[data-show] #priceRoundBody :is(#priceMinus,#pricePlus){display:none!important}
+/* Fine tune is retired: a slow twist is precise. */
+:root body.price-route #price#price#price[data-show] #priceRoundBody #priceFine{display:none!important}
+/* Without the ball, − and + are the dial: big round buttons either side of Lock. */
+body:not(.price-physical) #price#price#price[data-show] #priceRoundBody .price-dial-center{order:3}
+body:not(.price-physical) #price#price#price[data-show] #priceRoundBody .price-dial-instructions{order:4}
+body:not(.price-physical) #price#price#price[data-show] #priceRoundBody .price-dial-actions{opacity:1;gap:18px}
+body:not(.price-physical) #price#price#price[data-show] #priceRoundBody .price-dial-actions :is(#priceMinus,#pricePlus){width:clamp(64px,6vw,86px)!important;height:clamp(64px,6vw,86px)!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:clamp(34px,3.2vw,48px)!important;font-weight:900!important;line-height:1!important;background:#ffffff1c!important;border:3px solid var(--ps-me)!important;color:#fff!important;box-shadow:0 5px 0 #0007!important}
+body:not(.price-physical) #price#price#price[data-show] #priceRoundBody .price-dial-actions :is(#priceMinus,#pricePlus):active{transform:translateY(3px);box-shadow:0 2px 0 #0007!important}
+body:not(.price-physical) #price#price#price[data-show] #priceRoundBody #priceAimInstruction{display:none!important}
 
 /* Higher or lower: the guess on a tag and two giant arrows. */
 :root body.price-route #price#price#price[data-show] #priceRoundBody #pricePrediction:not([hidden]){display:grid!important;grid-template-columns:1fr!important;justify-items:center;align-content:center;gap:clamp(14px,2.6vh,28px)!important}

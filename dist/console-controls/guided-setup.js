@@ -10,7 +10,7 @@
  function plan(route,{saved=false,practice=false,players=1,ready=false,repeat=false,learn=true,guest=false}={}){
   const quick=repeat&&!saved?['repeat']:[];
   if(route==='golf')return [...(saved?['resume']:quick),'course','round',...(practice?['hole']:[]),'launch'];
-  if(route==='price')return [...quick,'players','mode','length',...(learn?['price-aim','price-lock','price-duel',...(players>1?[...(!guest?['price-pass']:[]),'price-predict']:[])]:[]),'launch'];
+  if(route==='price')return [...quick,'players',...(learn?['price-aim','price-lock','price-duel',...(players>1?[...(!guest?['price-pass']:[]),'price-predict']:[])]:[]),'launch'];
   if(route==='color')return [...(learn&&!guest?['color-tap']:[]),'launch'];
   if(route==='spin')return [...(learn&&!guest?['spin-turn']:[]),'launch'];
   if(route==='twin')return [...(learn&&!guest?['twin-place']:[]),'launch'];
@@ -121,7 +121,7 @@
     if(symbol==='match'){visual.replaceChildren();const mark=doc.createElement('div');mark.className='bz-lesson-target';mark.textContent='BLUE';visual.append(mark);}
     add('Next','Tap green',next);
    }else{
-    if(step==='price-aim'){heading.textContent='Change your guess';copy.textContent='Tap + or −.';visual.hidden=false;visual.dataset.gesture='guess';visual.innerHTML='<strong class="bz-lesson-guess">$20.00</strong>';const demo=amount=>()=>{visual.querySelector('strong').textContent=amount;success();};add('−','',demo('$18.00'));add('+','',demo('$25.00'),{selected:true});}
+    if(step==='price-aim'){heading.textContent='Change your guess';copy.textContent='Tap + or −.';visual.hidden=false;visual.dataset.gesture='guess';visual.innerHTML='<strong class="bz-lesson-guess">$20.00</strong>';const demo=amount=>()=>{visual.querySelector('strong').textContent=amount;success();};add('−','',demo('$19.20'));add('+','',demo('$20.80'),{selected:true});}
     else if(step==='price-lock'){heading.textContent='Lock your guess';copy.textContent='';add('Lock in','',success);}
     else if(step==='price-duel'){heading.textContent='Which costs more?';copy.textContent='';add('Apple','',()=>{feedback.hidden=false;feedback.textContent='Try the bike.';});add('Bike','',success,{selected:true});}
     else if(step==='price-predict'){heading.textContent='Guess higher';copy.textContent='';add('Lower','',()=>{feedback.hidden=false;feedback.textContent='Try higher.';});add('Higher','',success,{selected:true});}
@@ -180,7 +180,7 @@
    }else if(['players','mode','length'].includes(step)){
     const id={players:'pricePeople',mode:'priceEdition',length:'priceLength'}[step],n=get(id);
     heading.textContent={players:'Players',mode:'Pick a game',length:'Rounds'}[step];copy.textContent={players:'',mode:'',length:''}[step];
-    for(const o of n.options)if(!o.disabled&&!o.hidden)add(o.textContent,'',()=>{select(id,o.value);next();},{selected:n.value===o.value,players:step==='players'?Number(o.value):0});
+    for(const o of n.options)if(!o.disabled&&!o.hidden)add(o.textContent,'',()=>{select(id,o.value);if(step==='players'&&route==='price'){select('priceEdition','party');select('priceLength','quick');}next();},{selected:n.value===o.value,players:step==='players'?Number(o.value):0});
    }else if(lessons[step]){
     practiceLesson();
    }else if(step==='launch'){
