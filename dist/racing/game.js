@@ -26,12 +26,12 @@ const recordFor=(c,physical=c.physical)=>{
 };
 const inputKey=physical=>physical?'ball':'demo';
 const CUP_HEATS=[
- {name:'Lagoon qualifier',mode:'easy',goal:'Top 3 · collect 4 stars',position:3,stars:4,corners:0},
- {name:'Tunnel challenge',mode:'turbo',goal:'Top 3 · collect 5 stars · 2 clean corners',position:3,stars:5,corners:2},
- {name:'Coral final',mode:'turbo',goal:'Win · 6 stars · 4 clean corners',position:1,stars:6,corners:4},
- {name:'Coral Coast',course:'coast',mode:'easy',goal:'Top 3 · collect 4 stars',position:3,stars:4,corners:0},
- {name:'Alpine Run',course:'alpine',mode:'easy',goal:'Top 3 · collect 3 stars',position:3,stars:3,corners:0},
- {name:'Neon Metro',course:'metro',mode:'turbo',goal:'Top 2 · collect 4 stars',position:2,stars:4,corners:0}
+ {name:'Lagoon qualifier',mode:'easy',goal:'Top 3 · ★ 4',position:3,stars:4,corners:0},
+ {name:'Tunnel challenge',mode:'turbo',goal:'Top 3 · ★ 5 · ↪ 2',position:3,stars:5,corners:2},
+ {name:'Coral final',mode:'turbo',goal:'1st · ★ 6 · ↪ 4',position:1,stars:6,corners:4},
+ {name:'Coral Coast',course:'coast',mode:'easy',goal:'Top 3 · ★ 4',position:3,stars:4,corners:0},
+ {name:'Alpine Run',course:'alpine',mode:'easy',goal:'Top 3 · ★ 3',position:3,stars:3,corners:0},
+ {name:'Neon Metro',course:'metro',mode:'turbo',goal:'Top 2 · ★ 4',position:2,stars:4,corners:0}
 ];
 const objectStore=k=>{const value=read(k,{});return value&&typeof value==='object'&&!Array.isArray(value)?value:{}};
 const cupKey=(physical,tour=false)=>inputKey(physical)+(tour?'-tour':'');
@@ -103,7 +103,7 @@ root.innerHTML=`
   </div>
   <div class="race-hud-bottom">
    <div class="race-speed"><div class="race-speed-dial" aria-hidden="true"><i id="raceSpeedNeedle"></i></div><strong id="raceSpeed">0</strong><span>km/h</span><span id="raceGear" hidden></span><i id="raceBoostTrack"><i id="raceBoost"></i></i><small id="raceBoostLabel">AUTO THROTTLE</small><div id="racePower" class="race-power" hidden><span id="racePowerLabel"></span><i><i id="racePowerFill"></i></i></div></div>
-   <div class="race-corner-score" id="raceCornerScore" hidden><span>CLEAN CORNERS</span><strong id="raceCornerHits">0 / 6</strong></div><div class="race-star-score"><span aria-hidden="true">✦</span><strong id="raceStars">0</strong><small id="raceStarMax">/ 5</small></div>
+   <div class="race-corner-score" id="raceCornerScore" hidden><span>↪</span><strong id="raceCornerHits">0 / 6</strong></div><div class="race-star-score"><span aria-hidden="true">✦</span><strong id="raceStars">0</strong><small id="raceStarMax">/ 5</small></div>
   </div>
   <div class="race-wheel" id="raceWheelWrap" aria-hidden="true"><svg id="raceWheel" viewBox="-100 -100 200 200"><circle r="84" fill="none" stroke="#141c25" stroke-width="26"></circle><circle r="84" fill="none" stroke="#3d4b5b" stroke-width="12"></circle><circle r="84" fill="none" stroke="#5d6f82" stroke-width="3" stroke-dasharray="6 10"></circle><rect x="-80" y="-10" width="160" height="20" rx="10" fill="#26313d"></rect><rect x="-10" y="0" width="20" height="80" rx="10" fill="#26313d"></rect><circle r="30" fill="#0f171f" stroke="#55677a" stroke-width="5"></circle><path d="M0-17A17 17 0 0 0 0 17Z" fill="#ff5a4f"></path><path d="M0-17A17 17 0 0 1 0 17Z" fill="#4f8dff"></path><circle r="17" fill="none" stroke="#3ddc84" stroke-width="3"></circle><rect x="-8" y="-104" width="16" height="26" rx="4" fill="#ffd650"></rect></svg></div>
   <div class="race-touch race-demo" id="raceTouch"><button aria-label="Steer left" type="button" data-steer="-1">‹</button><button aria-label="Steer right" type="button" data-steer="1">›</button></div>
@@ -540,7 +540,7 @@ function align(resume){
  const back=doc.createElement('button');back.type='button';back.className='race-quiet';back.textContent='Cancel · Tap blue twice';back.onclick=()=>pause('Ready when you are.',false,'alignment-cancel');panel.append(back);
  if(lessonPending){const skip=doc.createElement('button');skip.id='raceAlignSkip';skip.type='button';skip.className='race-quiet';skip.textContent='Toss · Skip lesson';skip.onclick=()=>skipAlignmentLesson();panel.append(skip);}
 
- setText('raceInstruction','Tilt to steer');setText('raceHint','Tilt to steer · Forward faster · Back slows down · Tilt farther back to reverse');
+ setText('raceInstruction','Tilt to steer');setText('raceHint','Turn to steer · Lean back to slow down');
  if(lessonPending&&ready)lessonVoice(gripWords,()=>active&&state==='align'&&lessonPending);
  if(!ready){pause('Ball2 disconnected.',true,'connection');return}
  // An explicit Continue is a new grip, not a test of the exact pose
@@ -556,7 +556,7 @@ function beginCountdown(n=3){
  $('raceStartLights').hidden=!sim?.flagship;$('raceIntroRivals').hidden=!showRivals;stage.dataset.coralStart=String(!!sim?.flagship);
  if(config.physical){steerMode()}else stopControls();
  setText('raceInstruction',config.physical?'Tilt to steer':'Steer with arrows');
- setText('raceHint',config.physical?'Tilt to steer · Forward faster · Back slows down · Tilt farther back to reverse':'Drive through green gates.');$('raceCountdown').hidden=false;
+ setText('raceHint',config.physical?'Turn to steer · Lean back to slow down':'Drive through green gates.');$('raceCountdown').hidden=false;
  setText('raceCountHint',Physics.TRACKS[config.course].name);
  countBeep(n);
 }
@@ -567,7 +567,7 @@ function raceStart(){
  hideDialog();setState('race');last=0;countdown=0;steer=config.physical?steer:0;lastSave=performance.now();
  if(!config.physical){$('raceTouch').hidden=false;stopControls()}
  setText('raceInstruction',config.physical?'Tilt to steer':'Use arrows to steer');
- setText('raceHint',config.physical?'Tilt to steer · Forward faster · Back slows down · Tilt farther back to reverse':'Collect stars and drive over pads for automatic boosts.');cue('go');startEngine();
+ setText('raceHint',config.physical?'Turn to steer · Lean back to slow down':'Collect stars and drive over pads for automatic boosts.');cue('go');startEngine();
  toast('GO!','go',850);if(sim?.flagship&&!resumeRace&&sim.progress===0)speak('Game on');save();
 }
 function pause(reason='',auto=false,cause='manual'){
@@ -715,7 +715,7 @@ function paintHud(){
  if(state==='race'){
   if(bumpAhead){
    const coach=$('raceCoach'),safe=bumpStatus==='safe',turn=hazard.kind==='turn';dataValue(coach,'direction','brake');dataValue(coach,'urgency','active');dataValue(coach,'bump',bumpStatus);dataValue(coach,'hazard',hazard.kind);
-   setText('raceCoachDistance',turn?'BIG TURN AHEAD':'SPEED BUMP AHEAD');setText('raceCoachPrompt',safe?'GOOD SPEED!':'LEAN BACK!');
+   setText('raceCoachDistance',turn?'BIG TURN':'BUMP');setText('raceCoachPrompt',safe?'GOOD!':'LEAN BACK!');
    window.BallZLiveCoach?.hide(coach);raceLesson?.hide();
    // One Ryan cue per bump or sharp turn, never per sensor packet. Ryan only
    // says moves (lean backward/forward, turn left/right), never a colour.
@@ -736,8 +736,10 @@ function paintHud(){
    // but never says HOLD outside the actual collection window.
    const threshold=sim.flagship?Math.max(.05,reach-(coachNear?.008:.025)):Math.min(reach,Math.max(.18,g.width*.32)+(coachNear?.015:0));
    const near=coachNear=Math.abs(delta)<=threshold;
-   const isStar=g.id.includes('-g'),padName=sim.kart?({surge:'BOOST PAD',glide:'GLIDE RAMP',fastlane:'FAST LANE'}[g.kind]||'BOOST PAD'):'BOOST PAD';dataValue($('raceCoach'),'urgency',sim.flagship&&near&&distance>65?'calm':'active');setText('raceCoachDistance',isStar?'NEXT STAR':padName);
-   setText('raceCoachPrompt',near?(config.physical?'HOLD STEADY':'HOLD THIS LINE'):delta<0?(config.physical?'TILT LEFT':'STEER LEFT'):(config.physical?'TILT RIGHT':'STEER RIGHT'));
+   const isStar=g.id.includes('-g');dataValue($('raceCoach'),'urgency',sim.flagship&&near&&distance>65?'calm':'active');
+   // Pictures, not words: a star or a lightning bolt, then one big arrow.
+   setText('raceCoachDistance',isStar?'★':'⚡');dataValue($('raceCoach'),'target',isStar?'star':'pad');
+   setText('raceCoachPrompt',near?'↑':delta<0?'←':'→');
    dataValue($('raceCoach'),'direction',near?'center':delta<0?'left':'right');
    if(config.physical&&ready){
     const round=sim,gesture=near?'hold':delta<0?'left':'right';
@@ -756,7 +758,7 @@ function paintHud(){
    const lo=clamp((g.lane-reach+1)*50,0,100),hi=clamp((g.lane+reach+1)*50,0,100);
    styleValue($('raceGateZone'),'left',percent(lo));styleValue($('raceGateZone'),'width',percent(hi-lo));styleValue($('raceCarMarker'),'left',percent(clamp((sim.lane+1)*50,1,99)));
   }else{
-   setText('raceCoachDistance','FINAL STRETCH');setText('raceCoachPrompt','Race to the finish!');
+   setText('raceCoachDistance','🏁');setText('raceCoachPrompt','GO!');
    dataValue($('raceCoach'),'direction','finish');window.BallZLiveCoach?.hide($('raceCoach'));raceLesson?.step(null);
   }
  }
@@ -819,18 +821,13 @@ function replayTip(result,medal,total){
   const heat=CUP_HEATS[result.cup];
   if(result.cupPassed)return 'Heat cleared · '+cupLevel(config.physical,result.cup>=3)+'/3';
   const stars=Math.max(0,heat.stars-result.stars),corners=Math.max(0,heat.corners-(result.corners||0));
-  if(result.position>heat.position)return heat.goal+' · Focus: finish '+(heat.position===1?'1st':'in the top '+heat.position)+'.';
-  if(stars)return heat.goal+' · Focus: collect '+stars+' more '+(stars===1?'star':'stars')+'.';
-  if(corners)return heat.goal+' · Focus: drive '+corners+' more clean '+(corners===1?'corner':'corners')+'.';
+  if(result.position>heat.position)return heat.goal+' · Try: '+(heat.position===1?'1st':'top '+heat.position)+'!';
+  if(stars)return heat.goal+' · Try: ★ '+stars+' more!';
+  if(corners)return heat.goal+' · Try: ↪ '+corners+' more!';
   return heat.goal;
  }
- if(medal==='gold')return 'Next challenge: beat '+Physics.formatTime(Math.min(result.time,Number.isFinite(result.delta)?result.time-result.delta:result.time))+'!';
- if(medal==='silver'){
-  if(missing&&result.position>1)return 'Gold goal: win and collect '+missing+' more '+(missing===1?'star':'stars')+'.';
-  return missing?'Gold goal: collect '+missing+' more '+(missing===1?'star':'stars')+' and win again.':'Gold goal: finish 1st and collect every star again.';
- }
- if(silver)return 'Silver goal: collect '+silver+' more '+(silver===1?'star':'stars')+' and finish in the top 3.';
- return 'Silver goal: finish in the top 3 and collect at least '+Math.ceil(total/2)+' stars again.';
+ if(medal==='gold')return 'Beat '+Physics.formatTime(Math.min(result.time,Number.isFinite(result.delta)?result.time-result.delta:result.time))+'!';
+ return result.position===2?'Win for gold!':'Get 2nd for silver!';
 }
 function presentResults(result,announce=true){
  const multi=config.players>1,more=driver<config.players-1;
@@ -841,7 +838,7 @@ function presentResults(result,announce=true){
  if(!multi){
   overlay.dataset.flagship=String(!!sim.flagship);overlay.dataset.medal=medal;
   const hero=doc.createElement('div');hero.className='race-victory-medal';hero.dataset.medal=medal;
-  const face=doc.createElement('span');face.className='race-medal-name';face.textContent=medal[0].toUpperCase()+medal.slice(1)+' challenge medal';hero.append(face);const emblem=doc.createElement('b');emblem.className='race-medal-emblem';emblem.setAttribute('aria-hidden','true');emblem.textContent='★';hero.append(emblem);
+  const face=doc.createElement('span');face.className='race-medal-name';face.textContent=medal[0].toUpperCase()+medal.slice(1)+' medal';hero.append(face);const emblem=doc.createElement('b');emblem.className='race-medal-emblem';emblem.setAttribute('aria-hidden','true');emblem.textContent='★';hero.append(emblem);
   const celebrate=doc.createElement('div');celebrate.className='race-medal-burst';celebrate.setAttribute('aria-hidden','true');
   for(let i=0;i<8;i++)celebrate.append(doc.createElement('i'));hero.append(celebrate);
   $('raceDialogTitle').before(hero);
@@ -857,7 +854,7 @@ function presentResults(result,announce=true){
  panel.before(ribbon);
  if(!multi){
   const summary=doc.createElement('div');summary.className='race-medal-summary';summary.dataset.medal=medal;
-  const goal=doc.createElement('span');if(sim.flagship)goal.className='race-replay-tip';goal.textContent=sim.flagship?replayTip(result,medal,sim.track.gates.length):Number.isInteger(result.cup)?(result.cupPassed?'Heat cleared · '+cupLevel(config.physical,result.cup>=3)+'/3':CUP_HEATS[result.cup].goal):medal==='gold'?'Perfect race · defend your best time!':medal==='silver'?'Gold goal: win and collect every star.':'Silver goal: top 3 with at least half the stars.';summary.append(goal);
+  const goal=doc.createElement('span');if(sim.flagship)goal.className='race-replay-tip';goal.textContent=sim.flagship?replayTip(result,medal,sim.track.gates.length):Number.isInteger(result.cup)?(result.cupPassed?'Heat cleared · '+cupLevel(config.physical,result.cup>=3)+'/3':CUP_HEATS[result.cup].goal):medal==='gold'?'You won!':medal==='silver'?'Win for gold!':'Get 2nd for silver!';summary.append(goal);
   if(Number.isFinite(result.delta)){const d=doc.createElement('span');d.textContent=Math.abs(result.delta)<.005?'Matched your best':Math.abs(result.delta).toFixed(2)+'s '+(result.delta<0?'faster than':'behind')+' your PB';summary.append(d)}
   if(result.margin){const margin=doc.createElement('span');margin.textContent=result.margin;summary.append(margin)}
   if(sim.flagship){const corners=doc.createElement('span');corners.textContent='Clean corners: '+(result.corners||0)+' / '+sim.track.corners.length;summary.append(corners)}
