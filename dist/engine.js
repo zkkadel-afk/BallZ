@@ -787,6 +787,18 @@ function disconnectBall(){
  try{device?.gatt.disconnect()}catch{}
  setPhase('disconnected',rememberedBall().id?'Ball remembered · ready to connect':'Connect once, play anything');
 }
+// Player 1 leaves a two-ball session: player 2's authorized ball carries on
+// alone through the ordinary connection path. Let its old link close first.
+function adoptBall(d){
+ if(!d?.gatt||!d.id)return false;
+ disconnectBall();const run=epoch;
+ setPhase('reconnecting','Connecting to your saved ball…');
+ setTimeout(()=>{
+  if(run!==epoch)return;
+  startConnectionTrace('handoff');manualPause=false;pickerNeeded=false;retryCount=0;wanted=true;autoConnecting=true;rememberBall(d);openDevice(d);
+ },400);
+ return true;
+}
 if($('changeBall'))$('changeBall').onclick=()=>chooseDevice(true);
 document.addEventListener('visibilitychange',resumeBluetooth);
 window.addEventListener('focus',resumeBluetooth);

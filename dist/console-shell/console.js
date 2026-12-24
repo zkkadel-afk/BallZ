@@ -46,8 +46,12 @@
   const extras=soloEntries.filter(e=>!flagshipIds.includes(e.id)&&e.id!=='twin');
   const libraryEntries=[...['trivia','price'].map(id=>extras.find(e=>e.id===id)).filter(Boolean),...extras.filter(e=>!['trivia','price'].includes(e.id))];
   const featured=featuredGames(soloEntries),all=[...soloEntries,moreGames];
+  // The 2-Ball lobby is this same home screen with only 2-Ball games on it.
+  const duoEntries=multiEntries.map(e=>({...e,id:e.multiPage||e.id,kind:'2 players',duo:true}));
 
   if(!entries.length)return;
+  let duo=false,soloChoice=null,duoTimer=0;
+  const lobbyGames=()=>duo?duoEntries:featured;
   let current=soloEntries.find(x=>x.id==='golf')||soloEntries[0], ownsFullscreen=false, pendingFocus=null, cueTimer=0, cueTile=null, stopPairUpdates=null;
   // Unlock the independent console graph on an actual pointer/key gesture,
   // including Connect ball, so subsequent physical gestures can play sounds.
@@ -111,6 +115,41 @@
   setup.type='button';setup.id='bzQuickSetup';setup.className='bz-preview-toggle';setup.textContent='Choose course';setup.hidden=true;setup.dataset.remoteSafe='true';
   play.after(setup);
   setup.addEventListener('click',()=>launch({skipQuickDemo:true}));
+  const duoLabel=document.createElement('p');duoLabel.className='bz-duo-label';duoLabel.textContent='2-Ball lobby';duoLabel.hidden=true;title.before(duoLabel);
+  // With two balls linked, the header badge names both instead of only ball 1.
+  const duoBadge=document.createElement('div'),duoBar=$('connect')?.closest('.connection');duoBadge.className='bz-duo-badge';duoBadge.hidden=true;
+  function duoButton(cls,action){const b=document.createElement('button');b.type='button';b.className=cls;b.addEventListener('click',action);return b;}
+  const duoSeats=[1,2].map((number,index)=>{
+    const seat=document.createElement('div'),orb=document.createElement('i'),copy=document.createElement('div'),name=document.createElement('strong'),status=document.createElement('small');
+    seat.className='bz-duo-seat';seat.dataset.seat=number;
+    // Only ball 1's orb takes the live orientation drawing.
+    orb.className=number===1?'bz-pair-orb':'bz-duo-orb';orb.setAttribute('aria-hidden','true');
+    status.setAttribute('role','status');copy.append(name,status);
+    const give=duoButton('bz-duo-give',()=>giveRemote(index)),off=duoButton('bz-duo-off',()=>disconnectSeat(index));
+    give.textContent='Give remote';off.textContent='×';seat.append(orb,copy,give,off);duoBadge.append(seat);
+    return {seat,name,status,give,off};
+  });
+  duoBar?.append(duoBadge);
+  function giveRemote(index){if(window.BallZMultiplayer?.setRemote(index))tone('wake');else tone('unavailable');syncDuo();}
+  // Either player can leave. The other ball carries on in the 1-ball lobby.
+  function disconnectSeat(index){
+    if(index===0)window.BallZMultiplayer?.disconnectPrimary();else window.BallZMultiplayer?.disconnectGuest();
+    syncDuo();
+  }
+  function duoNames(state=window.BallZMultiplayer?.snapshot()){
+    const label=ball=>ball&&typeof ballLabel==='function'?ballLabel(ball):'';
+    return [label(typeof device!=='undefined'?device:null)||'Ball 1',label(state?.secondary.id?state.secondary:null)||'Ball 2'];
+  }
+  function paintDuo(state){
+    const names=duoNames(state),holder=window.BallZMultiplayer.remoteSeat(),put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
+    [state.primary.ready,state.secondary.ready].forEach((ready,i)=>{
+      const x=duoSeats[i],holds=holder===i;
+      x.seat.dataset.ready=String(ready);x.seat.dataset.remote=String(holds);
+      put(x.name,names[i]);put(x.status,!ready?'Reconnecting…':holds?'Has the remote':'Player '+(i+1));
+      x.give.hidden=holds||!ready;x.give.setAttribute('aria-label','Give the remote to '+names[i]);
+      x.off.title='Disconnect '+names[i];x.off.setAttribute('aria-label',x.off.title);
+    });
+  }
   const warmCourses=()=>{if(current.id==='golf')window.BallZGuidedSetup?.warmCourseImages();};
   setup.addEventListener('pointerenter',warmCourses);
   setup.addEventListener('focus',warmCourses);
@@ -198,7 +237,7 @@
   }
   for(const button of shelf.querySelectorAll('.bz-tile')){const entry=all.find(e=>e.id===button.dataset.game);if(entry)tile(entry,false,button);}
   function rebuildShelf(){
-    const visible=featured;
+    const visible=lobbyGames();
     if(shelf.children.length!==visible.length || visible.some((x,i)=>shelf.children[i]?.dataset.game!==x.id)){
       shelf.replaceChildren(...visible.map(e=>tile(e)));
     }
@@ -269,6 +308,8 @@
   }
   let launchWaiting=false;
   function launch({skipQuickDemo=false,entry=current,decision=null,multiplayer=false}={}){
+    multiplayer=multiplayer||!!entry.duo;
+    if(typeof duo!=='undefined'&&duo&&!multiplayer)return;
     if(entry.library){openPanel('library',shelf.querySelector('[data-game="more-games"]')||play);return;}
     if(retiredIds.has(entry.id)||entry.coming||!$(entry.id==='trivia-duel'?'trivia':entry.id))return;
     if(!multiplayer&&window.BallZDevDemo===false&&!connectionUI().ready){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
@@ -293,6 +334,30 @@
     if(entry.id==='twin'&&!connectionUI().ready&&['disconnected','error'].includes(connectionUI().phase))window.BallZTwinEntry?.start({demo:true});
   }
   play.addEventListener('click',launch);
+  // Two linked balls own the console: home becomes the 2-Ball lobby and solo
+  // games wait. A short dropout keeps it; disconnecting ball 2 leaves it.
+  function setDuo(on){
+    if(duo===on||on&&!duoEntries.length)return;
+    if(on)soloChoice=current;
+    duo=on;launcher.dataset.bzLobby=on?'duo':'solo';duoLabel.hidden=duoBadge.hidden=!on;
+    if(duoBar)duoBar.dataset.bzDuo=String(on);
+    shelf.setAttribute('aria-label',on?'2-Ball games':'Featured games');
+    if(panel.open&&(on||panel.dataset.panel!=='controller'))panel.close();
+    select(on?duoEntries[0]:soloChoice||soloEntries[0]);
+    if(!home.hidden){tone(on?'power':'back');shelf.querySelector('.bz-active')?.focus({preventScroll:true});}
+  }
+  function syncDuo(){
+    const state=window.BallZMultiplayer?.snapshot();
+    clearTimeout(duoTimer);duoTimer=0;
+    if(!state)return;
+    paintDuo(state);
+    if(state.ready){setDuo(true);return;}
+    if(!duo)return;
+    if(!state.secondary.id){setDuo(false);return;}
+    const recovering=state.secondary.busy||['connecting','reconnecting','calibrating'].includes(state.primary.phase);
+    duoTimer=setTimeout(()=>{if(recovering)syncDuo();else if(!window.BallZMultiplayer?.snapshot().ready)setDuo(false);},5000);
+  }
+  document.addEventListener('ballz:multiplayer',syncDuo);
   function menuButton(label,description,action){
     const button=document.createElement('button');button.type='button';button.className='bz-menu-action';button.dataset.remoteSafe='true';
     const title=document.createElement('strong'),copy=document.createElement('span');title.textContent=label;copy.textContent=description;button.append(title,copy);button.addEventListener('click',action);return button;
@@ -310,25 +375,27 @@
       panelBody.append(
        menuButton('My Ball','Connection, controls and progress.',()=>openPanel('controller')),
        menuButton('Settings','Music, display and preferences.',()=>openPanel('settings')),
-       menuButton('2-Ball','Play together.',()=>openPanel('multiplayer'))
+       duo?menuButton('Swap remote','Give the remote to '+duoNames()[1-window.BallZMultiplayer.remoteSeat()]+'.',()=>{giveRemote(1-window.BallZMultiplayer.remoteSeat());panel.close();}):menuButton('2-Ball','Play together.',()=>openPanel('multiplayer'))
       );
+      if(duo){const leave=menuButton('Disconnect '+duoNames()[1],'Back to the 1-ball lobby.',()=>disconnectSeat(1));leave.dataset.consoleIcon='players';panelBody.append(leave);}
       for(const [index,icon] of ['ball','settings','players'].entries())panelBody.children[index].dataset.consoleIcon=icon;
     }else if(name==='library'){
       const ready=document.createElement('div');ready.className='bz-library-grid bz-library-ready';libraryEntries.forEach(e=>ready.append(tile(e,true)));panelBody.append(ready);
     }else if(name==='multiplayer'){
-      const guide=document.createElement('p');guide.className='bz-two-ball-guide';guide.textContent='Choose Trivia. Connect your second ball on the next screen.';panelBody.append(guide);
-      const games=document.createElement('div');games.className='bz-library-grid bz-multiplayer-grid';[...multiEntries,...multiPlanned].forEach(e=>games.append(tile(e,'multiplayer')));panelBody.append(games);
-      // Additional pairing is an opt-in control, never part of the single-ball
-      // setup. Hide the entire control until the primary ball is usable.
+      const guide=document.createElement('p');guide.className='bz-two-ball-guide';guide.textContent='Connect ball 2 to open the 2-Ball lobby.';panelBody.append(guide);
+      const games=document.createElement('div');games.className='bz-library-grid bz-multiplayer-grid';[...multiEntries,...multiPlanned].forEach(e=>games.append(tile(e,'multiplayer')));
+      // Pairing comes first here, never in the single-ball setup. Hide it until
+      // ball 1 is usable, but not during a pause while ball 2 is linking.
       const controllers=document.createElement('details');controllers.className='bz-ball-advanced';controllers.hidden=true;
       const summary=document.createElement('summary');summary.textContent='Ball 2';const guest=document.createElement('div');guest.className='bz-ball-slots';
-      controllers.append(summary,guest);panelBody.append(controllers);
+      controllers.append(summary,guest);panelBody.append(controllers,games);
       function updateGuestAvailability(){
-        const snapshot=window.BallZMultiplayer?.snapshot(),show=!!snapshot?.primary.ready;
+        const snapshot=window.BallZMultiplayer?.snapshot(),show=!!(snapshot?.primary.ready||snapshot?.secondary.busy);
+        if(show&&controllers.hidden)controllers.open=true;
         controllers.hidden=!show;if(!show)controllers.open=false;
         summary.textContent=snapshot?.secondary.ready?'Ball 2 · Connected':'Ball 2';
       }
-      controllers.addEventListener('toggle',()=>{if(controllers.open&&!controllers.hidden)window.BallZMultiplayer?.mountGuest(guest);});
+      controllers.addEventListener('toggle',()=>{if(controllers.open&&!controllers.hidden){window.BallZMultiplayer?.mountGuest(guest);if(!panelBody.contains(document.activeElement)||document.activeElement===summary)guest.querySelector('[data-guest-action]')?.focus({preventScroll:true});}});
       document.addEventListener('ballz:multiplayer',updateGuestAvailability);updateGuestAvailability();
       window.BallZLazyGames?.load('trivia').then(()=>{if(panel.open&&panel.dataset.panel==='multiplayer')updateGuestAvailability();},()=>{});
       stopPairUpdates=()=>document.removeEventListener('ballz:multiplayer',updateGuestAvailability);
@@ -360,11 +427,11 @@
       const summary=document.createElement('summary');summary.textContent='Grown-ups';advanced.append(summary);
       if($('studio'))advanced.append(menuButton('Sensor calibration','Fine-tune ball alignment.',()=>route('studio')));
       if($('lab'))advanced.append(menuButton('Motion Lab','Explore live sensor data and motion.',()=>route('lab')));
-      if($('twin'))advanced.append(menuButton('Ball Twin','Your ball. Your movements. A virtual twin.',()=>launch({entry:soloEntries.find(e=>e.id==='twin')})));
+      if($('twin')&&!duo)advanced.append(menuButton('Ball Twin','Your ball. Your movements. A virtual twin.',()=>launch({entry:soloEntries.find(e=>e.id==='twin')})));
       const timing=menuButton('Connection timing','Copy recent connection timings.',async()=>{
         try{
           if(typeof connectionTiming!=='function')throw Error('Unavailable');
-          await navigator.clipboard.writeText(JSON.stringify(typeof connectionReport==='function'?connectionReport():connectionTiming()||{status:'No connection attempt yet'},null,2));
+          await navigator.clipboard.writeText(JSON.stringify({...(typeof connectionReport==='function'?connectionReport():connectionTiming()||{status:'No connection attempt yet'}),ball2:window.BallZMultiplayer?.diagnostics?.()},null,2));
           timing.querySelector('span').textContent='Timing copied';
         }catch{timing.querySelector('span').textContent='Could not copy timing';}
       });
@@ -464,6 +531,6 @@
   window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>launcher.classList.toggle('bz-reduce',reduce()));
   window.addEventListener('hashchange',routeState);
   window.matchMedia('(max-width:650px)').addEventListener?.('change',()=>{if(current.image){const next=scenes[sceneIndex];next.style.backgroundImage='url("'+art(current.image)+'")';}});
-  window.BallZConsolePresentation={openConsoleMenu:()=>openPanel('console',consoleMenu),backPanel,directGames:()=>featured.map(e=>({id:e.id,title:e.title})),launchDirect(id){const e=all.find(x=>x.id===id);if(!e)return;if(featured.includes(e))select(e,true);launch({entry:e,skipQuickDemo:true});},selectGame(id,cue='move'){const entry=featured.find(x=>x.id===id);if(!entry)return false;select(entry,true,cue);return true;},get selected(){return current.id;},get playLabel(){return playLabel();},get autoPreview(){return prefs.previews&&!reduce();},get reduced(){return reduce();}};
+  window.BallZConsolePresentation={openConsoleMenu:()=>openPanel('console',consoleMenu),backPanel,directGames:()=>lobbyGames().map(e=>({id:e.id,title:e.title})),launchDirect(id){const e=(duo?duoEntries:all).find(x=>x.id===id);if(!e)return;if(lobbyGames().includes(e))select(e,true);launch({entry:e,skipQuickDemo:true});},selectGame(id,cue='move'){const entry=lobbyGames().find(x=>x.id===id);if(!entry)return false;select(entry,true,cue);return true;},get selected(){return current.id;},get playLabel(){return playLabel();},get autoPreview(){return prefs.previews&&!reduce();},get reduced(){return reduce();}};
   select(current);routeState();launcher.dataset.hydrated='true';
 })();
