@@ -117,11 +117,13 @@ root.innerHTML=`
  <div class="race-countdown" role="status" id="raceCountdown" hidden><div class="race-start-lights" id="raceStartLights" data-count="3" aria-hidden="true" hidden><i></i><i></i><i></i></div><span id="raceCountText">3</span><small id="raceCountHint">Ready?</small><div id="raceIntroRivals" class="race-intro-rivals" hidden><div class="marker-comet"></div><div class="marker-echo"></div><div class="marker-bolt"></div></div></div>
 </div>`;
 const stage=$('raceStage'), lobby=$('racingLobby'), hud=$('raceHUD'), overlay=$('raceOverlay'), choices=$('raceChoices'), dialog=$('raceDialogInner'), canvas=$('raceCanvas');
+let raceLesson=null;
+function raceCard(){if(!raceLesson&&window.BallZMoveCard?.lesson)raceLesson=window.BallZMoveCard.lesson({host:stage,grey:canvas});return raceLesson}
 function setText(id,txt){const n=$(id);if(n&&n.textContent!==String(txt))n.textContent=String(txt)}
 function menuBall(s=state){return ready&&(s==='practice'?!!practice?.physical:['setup','paused','results'].includes(s)||config.physical)}
 function setState(s){
   if(state!==s){lessonSpeech=null;sceneKey='';hudState='';if(s==='setup')previewAt=0;}
-  state=s;stage.dataset.state=s;if(s!=='race')window.BallZLiveCoach?.hide($('raceCoach'));
+  state=s;stage.dataset.state=s;if(s!=='race'){window.BallZLiveCoach?.hide($('raceCoach'));raceLesson?.hide()}
   const driving=config.physical&&['countdown','race'].includes(s);
   controls?.setDriving?.(driving);controls?.setLessonSkip?.(s==='practice'&&!!practice?.physical||s==='align'&&config.physical&&lessonPending);
   if(!driving){clearMotionHold();skipRecoveryFrame=false;}
@@ -702,7 +704,7 @@ function paintHud(){
   if(bumpAhead){
    const coach=$('raceCoach'),safe=bumpStatus==='safe';dataValue(coach,'direction','brake');dataValue(coach,'urgency','active');dataValue(coach,'bump',bumpStatus);
    setText('raceCoachDistance','SPEED BUMP AHEAD');setText('raceCoachPrompt',safe?'GOOD SPEED!':'SLOW DOWN!');
-   window.BallZLiveCoach?.hide(coach);
+   window.BallZLiveCoach?.hide(coach);raceLesson?.hide();
    // One original Ryan safety cue for each bump, never per sensor packet.
    const round=sim;let warned=bumpWarnings.get(round);if(!warned){warned=new Set();bumpWarnings.set(round,warned)}
    if(!safe&&!warned.has(hazard.distance)){
@@ -728,13 +730,19 @@ function paintHud(){
     // coaching from the real next marker; no new steering input.
     const words=near?'Hold your ball level.':delta<0?'Tip red down. Turn left.':'Tip blue down. Turn right.';
     window.BallZLiveCoach?.show($('raceCoach'),gesture,{session:round,channel:'racing',words,success:near&&Math.abs(steer)>.08,valid:()=>active&&ready&&state==='race'&&sim===round&&config.physical});
-   }else window.BallZLiveCoach?.hide($('raceCoach'));
+    // Move card: big the first time each turn is asked for, with the track in
+    // grey until the player tilts that way; reaching the star counts as learned.
+    const card=raceCard();
+    if(near)card?.step(null);
+    else card?.step(gesture,{verb:gesture==='left'?'Tilt left':'Tilt right',line:gesture==='left'?'Red side down':'Blue side down',gesture,tone:gesture,moving:gesture==='left'?steer<-.08:steer>.08});
+    $('raceCoach').dataset.bzMoveCard=String(!!card&&!near);
+   }else{window.BallZLiveCoach?.hide($('raceCoach'));raceLesson?.hide()}
 
    const lo=clamp((g.lane-reach+1)*50,0,100),hi=clamp((g.lane+reach+1)*50,0,100);
    styleValue($('raceGateZone'),'left',percent(lo));styleValue($('raceGateZone'),'width',percent(hi-lo));styleValue($('raceCarMarker'),'left',percent(clamp((sim.lane+1)*50,1,99)));
   }else{
    setText('raceCoachDistance','FINAL STRETCH');setText('raceCoachPrompt','Race to the finish!');
-   dataValue($('raceCoach'),'direction','finish');window.BallZLiveCoach?.hide($('raceCoach'));
+   dataValue($('raceCoach'),'direction','finish');window.BallZLiveCoach?.hide($('raceCoach'));raceLesson?.step(null);
   }
  }
 }

@@ -146,3 +146,5 @@
 #court-games[data-mode=arcade] #cgCanvas{transition:filter .45s ease}
 #court-games[data-mode=arcade][data-state=play][data-arcade-teach=true] #cgCanvas{filter:grayscale(1) brightness(.62)}
 @media(prefers-reduced-motion:reduce){#court-games[data-mode=arcade] #cgCanvas{transition:none}}
+/* The move card carries Arcade's instruction; never leave an empty panel. */
+#court-games[data-mode=arcade][data-state=play] #cgCoach:has(#cgTitle:empty):not([data-bz-coaching]){display:none!important}
