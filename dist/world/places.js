@@ -72,6 +72,9 @@
   for(const p of list){if(avoid.includes(p.id))continue;const d=distance(lat,lng,p.lat,p.lng);if(d<bestD){bestD=d;best=p;}}
   return best||list[0];
  }
+ // How Ryan names a place after "You found": "the Eiffel Tower", "Mount Fuji".
+ const THE=new Set(['eiffel','giza','grand-canyon','great-wall','sydney-opera','liberty','taj-mahal','barrier-reef','golden-gate','colosseum','burj-khalifa','galapagos','sahara','amazon','baobabs','ilulissat','perito-moreno','serengeti']);
+ function spoken(p){return p?(THE.has(p.id)?'the ':'')+p.name:'';}
  function flag(cc){return /^[A-Z]{2}$/.test(cc||'')?String.fromCodePoint(...[...cc].map(c=>0x1F1E6+c.charCodeAt(0)-65)):'';}
- return {places,distance,nearest,flag};
+ return {places,distance,nearest,flag,spoken};
 });
