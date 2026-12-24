@@ -35,7 +35,7 @@ LINES = [
 
 SHARD = int(os.environ.get("SHARD","0")); SHARDS = int(os.environ.get("SHARDS","1"))
 MINE = [l for i,l in enumerate(LINES) if i % SHARDS == SHARD]
-RETAKE = []
+RETAKE = [(513,"fish-sunny-lake","Sunny Lake!","title")]
 # Retakes: every shard renders the same few lines with its own seed, so each line gets several independent takes.
 if RETAKE:
     MINE = [(i,s+"-take"+str(SHARD)+"b",t,k) for (i,s,t,k) in RETAKE]
