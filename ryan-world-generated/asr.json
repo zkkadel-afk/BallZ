@@ -1,0 +1,2801 @@
+{
+ "ryan-world-001-spin-your-ball.mp3": {
+  "cue": "Spin your ball!",
+  "base.en": "Spin your ball.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "Spin your ball!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-002-tap-red-to-zoom-in-tap-blue-to-zoom-out.mp3": {
+  "cue": "Tap red to zoom in. Tap blue to zoom out.",
+  "base.en": "Tap red to zoom in. Tap blue to zoom out.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "Tap red to zoom in, tap blue to zoom out.",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-003-shake-to-fly-back-to-space.mp3": {
+  "cue": "Shake to fly back to space!",
+  "base.en": "Shake to fly back to space!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "Shake, to fly back to space!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-004-back-to-space.mp3": {
+  "cue": "Back to space!",
+  "base.en": "Back to space!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "Back to space!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-005-where-will-it-stop.mp3": {
+  "cue": "Where will it stop?",
+  "base.en": "Where will it stop?",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "Where will it stop?",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-006-tap-green-to-look-closer.mp3": {
+  "cue": "Tap green to look closer.",
+  "base.en": "Tap green to look closer.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "Tap green to look closer.",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-007-the-eiffel-tower.mp3": {
+  "cue": "You found the Eiffel Tower!",
+  "base.en": "You found the Eiffel Tower!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Eiffel Tower!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-008-the-great-pyramid-of-giza.mp3": {
+  "cue": "You found the Great Pyramid of Giza!",
+  "base.en": "You found the great pyramid of Giza!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Great Pyramid of Giza!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-009-the-grand-canyon.mp3": {
+  "cue": "You found the Grand Canyon!",
+  "base.en": "You found the Grand Canyon!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Grand Canyon!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-010-the-great-wall-of-china.mp3": {
+  "cue": "You found the Great Wall of China!",
+  "base.en": "You found the Great Wall of China!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Great Wall of China!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-011-the-sydney-opera-house.mp3": {
+  "cue": "You found the Sydney Opera House!",
+  "base.en": "You found the Sydney Opera House.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Sydney Opera House!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-012-mount-everest.mp3": {
+  "cue": "You found Mount Everest!",
+  "base.en": "You've found Mount Everest!",
+  "base.en_match": false,
+  "base.en_ratio": 0.958,
+  "small.en": "You found Mount Everest!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-013-the-statue-of-liberty.mp3": {
+  "cue": "You found the Statue of Liberty!",
+  "base.en": "You found the Statue of Liberty!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Statue of Liberty!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-014-the-taj-mahal.mp3": {
+  "cue": "You found the Taj Mahal!",
+  "base.en": "You found the Taj Mahal!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Taj Mahal!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-015-christ-the-redeemer.mp3": {
+  "cue": "You found Christ the Redeemer!",
+  "base.en": "You found Christ the Redeemer!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Christ the Redeemer!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-016-machu-picchu.mp3": {
+  "cue": "You found Machu Picchu!",
+  "base.en": "You found Machu Picchu!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Machu Picchu!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-017-niagara-falls.mp3": {
+  "cue": "You found Niagara Falls!",
+  "base.en": "You found Niagara Falls!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Niagara Falls!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-018-mount-fuji.mp3": {
+  "cue": "You found Mount Fuji!",
+  "base.en": "You found Mt. Fuji!",
+  "base.en_match": false,
+  "base.en_ratio": 0.919,
+  "small.en": "You found Mount Fuji!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-019-uluru.mp3": {
+  "cue": "You found Uluru!",
+  "base.en": "You found Uluru!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Uluru!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-020-mount-kilimanjaro.mp3": {
+  "cue": "You found Mount Kilimanjaro!",
+  "base.en": "You found Mount Kilimanjaro!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Mount Kilimanjaro!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-021-the-great-barrier-reef.mp3": {
+  "cue": "You found the Great Barrier Reef!",
+  "base.en": "You found the Great Barrier Reef.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Great Barrier Reef!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-022-the-golden-gate-bridge.mp3": {
+  "cue": "You found the Golden Gate Bridge!",
+  "base.en": "You found the Golden Gate Bridge!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Golden Gate Bridge!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-023-the-colosseum.mp3": {
+  "cue": "You found the Colosseum!",
+  "base.en": "You found the Colosseum!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Colosseum!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-024-big-ben.mp3": {
+  "cue": "You found Big Ben!",
+  "base.en": "You found Big Ben!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Big Ben!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-025-skogafoss.mp3": {
+  "cue": "You found Skogafoss!",
+  "base.en": "You found Scogafoss!",
+  "base.en_match": false,
+  "base.en_ratio": 0.947,
+  "small.en": "You found Skogafoss!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-026-kilauea-volcano.mp3": {
+  "cue": "You found Kilauea Volcano!",
+  "base.en": "You found Kilauea Volcano!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Kilauea Volcano!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-027-victoria-falls.mp3": {
+  "cue": "You found Victoria Falls!",
+  "base.en": "You found Victoria Falls.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Victoria Falls!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-028-petra.mp3": {
+  "cue": "You found Petra!",
+  "base.en": "You found Petra!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Petra!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-029-stonehenge.mp3": {
+  "cue": "You found Stonehenge!",
+  "base.en": "You found Stonehenge!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Stonehenge!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-030-venice.mp3": {
+  "cue": "You found Venice!",
+  "base.en": "You found Venice!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Venice!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-031-the-burj-khalifa.mp3": {
+  "cue": "You found the Burj Khalifa!",
+  "base.en": "You found the board's califa.",
+  "base.en_match": false,
+  "base.en_ratio": 0.83,
+  "small.en": "You found the board's Khalifa!",
+  "small.en_match": false,
+  "small.en_ratio": 0.889
+ },
+ "ryan-world-032-moraine-lake.mp3": {
+  "cue": "You found Moraine Lake!",
+  "base.en": "You found more rain late!",
+  "base.en_match": false,
+  "base.en_ratio": 0.87,
+  "small.en": "You found Moraine Lake!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-033-the-galapagos-islands.mp3": {
+  "cue": "You found the Galapagos Islands!",
+  "base.en": "You found the Galapagos Islands.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Galapagos Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-034-the-sahara-desert.mp3": {
+  "cue": "You found the Sahara Desert!",
+  "base.en": "You found the Sahara Desert!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Sahara Desert!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-035-antarctica.mp3": {
+  "cue": "You found Antarctica!",
+  "base.en": "You found Antarctica!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Antarctica!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-036-the-amazon-rainforest.mp3": {
+  "cue": "You found the Amazon Rainforest!",
+  "base.en": "You found the Amazon rainforest!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Amazon rainforest!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-037-angkor-wat.mp3": {
+  "cue": "You found Angkor Wat!",
+  "base.en": "You found Angkor what?",
+  "base.en_match": false,
+  "base.en_ratio": 0.976,
+  "small.en": "You found Angkor what?",
+  "small.en_match": false,
+  "small.en_ratio": 0.976
+ },
+ "ryan-world-038-santorini.mp3": {
+  "cue": "You found Santorini!",
+  "base.en": "You found Santa raining!",
+  "base.en_match": false,
+  "base.en_ratio": 0.857,
+  "small.en": "You found Santa Rainey!",
+  "small.en_match": false,
+  "small.en_ratio": 0.829
+ },
+ "ryan-world-039-table-mountain.mp3": {
+  "cue": "You found Table Mountain!",
+  "base.en": "You found table melon!",
+  "base.en_match": false,
+  "base.en_ratio": 0.844,
+  "small.en": "You found Table Mallon!",
+  "small.en_match": false,
+  "small.en_ratio": 0.826
+ },
+ "ryan-world-040-chichen-itza.mp3": {
+  "cue": "You found Chichen Itza!",
+  "base.en": "You found Chichen Itza!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Chichen Itza!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-041-neuschwanstein-castle.mp3": {
+  "cue": "You found Neuschwanstein Castle!",
+  "base.en": "You found no swan-stan castle!",
+  "base.en_match": false,
+  "base.en_ratio": 0.833,
+  "small.en": "You found no Swanstein Castle!",
+  "small.en_match": false,
+  "small.en_ratio": 0.9
+ },
+ "ryan-world-042-mount-rushmore.mp3": {
+  "cue": "You found Mount Rushmore!",
+  "base.en": "You found Mount Rossmore!",
+  "base.en_match": false,
+  "base.en_ratio": 0.917,
+  "small.en": "You found Mount Rushmore!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-043-old-faithful.mp3": {
+  "cue": "You found Old Faithful!",
+  "base.en": "You found Old Faithful!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Old Faithful!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-044-tromso.mp3": {
+  "cue": "You found Tromso!",
+  "base.en": "You found Tramso!",
+  "base.en_match": false,
+  "base.en_ratio": 0.938,
+  "small.en": "You found Tromso!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-045-easter-island.mp3": {
+  "cue": "You found Easter Island!",
+  "base.en": "You found Easter Island!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Easter Island!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-046-milford-sound.mp3": {
+  "cue": "You found Milford Sound!",
+  "base.en": "You found Milford Sound!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Milford Sound!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-047-bora-bora.mp3": {
+  "cue": "You found Bora Bora!",
+  "base.en": "You found Bora Bora!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Bora Bora!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-048-the-avenue-of-the-baobabs.mp3": {
+  "cue": "You found the Avenue of the Baobabs!",
+  "base.en": "You found the avenue of the Balbabs!",
+  "base.en_match": false,
+  "base.en_ratio": 0.971,
+  "small.en": "You found the avenue of the Balbabs!",
+  "small.en_match": false,
+  "small.en_ratio": 0.971
+ },
+ "ryan-world-049-lake-baikal.mp3": {
+  "cue": "You found Lake Baikal!",
+  "base.en": "You found Lake by call.",
+  "base.en_match": false,
+  "base.en_ratio": 0.837,
+  "small.en": "You found Lake Baikal!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-050-the-ilulissat-icefjord.mp3": {
+  "cue": "You found the Ilulissat Icefjord!",
+  "base.en": "You found the Olu Sott Ice Force!",
+  "base.en_match": false,
+  "base.en_ratio": 0.781,
+  "small.en": "You found the Olusat Ice Fork!",
+  "small.en_match": false,
+  "small.en_ratio": 0.852
+ },
+ "ryan-world-051-the-perito-moreno-glacier.mp3": {
+  "cue": "You found the Perito Moreno Glacier!",
+  "base.en": "You found the Pareto Moreno-Glaser!",
+  "base.en_match": false,
+  "base.en_ratio": 0.899,
+  "small.en": "You found the Pareto Moreno Glacier!",
+  "small.en_match": false,
+  "small.en_ratio": 0.943
+ },
+ "ryan-world-052-the-serengeti.mp3": {
+  "cue": "You found the Serengeti!",
+  "base.en": "You found the Serengeti!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Serengeti!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-053-red-square.mp3": {
+  "cue": "You found Red Square!",
+  "base.en": "You found red square!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Red Square!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-054-denali.mp3": {
+  "cue": "You found Denali!",
+  "base.en": "You found Denali!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Denali!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-055-ha-long-bay.mp3": {
+  "cue": "You found Ha Long Bay!",
+  "base.en": "You found Harlong Bay.",
+  "base.en_match": false,
+  "base.en_ratio": 0.952,
+  "small.en": "You found Haw Long Bay!",
+  "small.en_match": false,
+  "small.en_ratio": 0.977
+ },
+ "ryan-world-056-afghanistan.mp3": {
+  "cue": "You found Afghanistan!",
+  "base.en": "You found Afghanistan!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Afghanistan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-057-albania.mp3": {
+  "cue": "You found Albania!",
+  "base.en": "You found Albania!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Albania!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-058-algeria.mp3": {
+  "cue": "You found Algeria!",
+  "base.en": "You found Algeria!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Algeria!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-059-american-samoa.mp3": {
+  "cue": "You found American Samoa!",
+  "base.en": "You found American Samoa!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found American Samoa!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-060-andorra.mp3": {
+  "cue": "You found Andorra!",
+  "base.en": "You found Indora.",
+  "base.en_match": false,
+  "base.en_ratio": 0.909,
+  "small.en": "You found Endora!",
+  "small.en_match": false,
+  "small.en_ratio": 0.909
+ },
+ "ryan-world-061-angola.mp3": {
+  "cue": "You found Angola!",
+  "base.en": "You found Angola!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Angola!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-062-anguilla.mp3": {
+  "cue": "You found Anguilla!",
+  "base.en": "You found an guillot!",
+  "base.en_match": false,
+  "base.en_ratio": 0.895,
+  "small.en": "You found Anguilla!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-063-antigua-and-barbuda.mp3": {
+  "cue": "You found Antigua and Barbuda!",
+  "base.en": "You found Antigua and Barbuda!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Antigua and Barbuda!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-064-argentina.mp3": {
+  "cue": "You found Argentina!",
+  "base.en": "You found Argentina!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Argentina!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-065-armenia.mp3": {
+  "cue": "You found Armenia!",
+  "base.en": "You found Armenia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Armenia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-066-aruba.mp3": {
+  "cue": "You found Aruba!",
+  "base.en": "You found a Roomba!",
+  "base.en_match": false,
+  "base.en_ratio": 0.848,
+  "small.en": "You found Aruba!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-067-australia.mp3": {
+  "cue": "You found Australia!",
+  "base.en": "You found Australia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Australia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-068-austria.mp3": {
+  "cue": "You found Austria!",
+  "base.en": "You found Austria!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Austria!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-069-azerbaijan.mp3": {
+  "cue": "You found Azerbaijan!",
+  "base.en": "You found Azerbaijan!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Azerbaijan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-070-bahrain.mp3": {
+  "cue": "You found Bahrain!",
+  "base.en": "You found bad rain!",
+  "base.en_match": false,
+  "base.en_ratio": 0.914,
+  "small.en": "YOU FOUND BOT RAIN!",
+  "small.en_match": false,
+  "small.en_ratio": 0.857
+ },
+ "ryan-world-071-bangladesh.mp3": {
+  "cue": "You found Bangladesh!",
+  "base.en": "You found Bangladesh.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Bangladesh!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-072-barbados.mp3": {
+  "cue": "You found Barbados!",
+  "base.en": "You found Barbados!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Barbados!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-073-belarus.mp3": {
+  "cue": "You found Belarus!",
+  "base.en": "You found Belarus!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Belarus!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-074-belgium.mp3": {
+  "cue": "You found Belgium!",
+  "base.en": "You found Belgium!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Belgium!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-075-belize.mp3": {
+  "cue": "You found Belize!",
+  "base.en": "You found Belize!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Belize!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-076-benin.mp3": {
+  "cue": "You found Benin!",
+  "base.en": "You found Benin!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Benin!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-077-bermuda.mp3": {
+  "cue": "You found Bermuda!",
+  "base.en": "You found Bermuda!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Bermuda!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-078-bhutan.mp3": {
+  "cue": "You found Bhutan!",
+  "base.en": "You found Bhutan!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Bhutan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-079-bolivia.mp3": {
+  "cue": "You found Bolivia!",
+  "base.en": "You found Bolivia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Bolivia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-080-bosnia-and-herzegovina.mp3": {
+  "cue": "You found Bosnia and Herzegovina!",
+  "base.en": "You found Bosnia and her to go Vena!",
+  "base.en_match": false,
+  "base.en_ratio": 0.866,
+  "small.en": "You found Bosnia in Herzegovina!",
+  "small.en_match": false,
+  "small.en_ratio": 0.952
+ },
+ "ryan-world-081-botswana.mp3": {
+  "cue": "You found Botswana!",
+  "base.en": "You found Botswana!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Botswana!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-082-brazil.mp3": {
+  "cue": "You found Brazil!",
+  "base.en": "You found Brazil!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Brazil!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-083-brunei.mp3": {
+  "cue": "You found Brunei!",
+  "base.en": "You found Brunei!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Brunei!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-084-bulgaria.mp3": {
+  "cue": "You found Bulgaria!",
+  "base.en": "You found Bulgaria!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Bulgaria!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-085-burkina-faso.mp3": {
+  "cue": "You found Burkina Faso!",
+  "base.en": "You found Burkina Faso!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Burkina Faso?",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-086-burundi.mp3": {
+  "cue": "You found Burundi!",
+  "base.en": "You found Burundi.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Burundi.",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-087-cabo-verde.mp3": {
+  "cue": "You found Cabo Verde!",
+  "base.en": "You found Cabo Verde!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Cabo Verde!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-088-cambodia.mp3": {
+  "cue": "You found Cambodia!",
+  "base.en": "You found Cambodia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Cambodia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-089-cameroon.mp3": {
+  "cue": "You found Cameroon!",
+  "base.en": "You found Cameroon!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Cameroon!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-090-canada.mp3": {
+  "cue": "You found Canada!",
+  "base.en": "You found Canada!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Canada!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-091-chad.mp3": {
+  "cue": "You found Chad!",
+  "base.en": "You found Ted!",
+  "base.en_match": false,
+  "base.en_ratio": 0.815,
+  "small.en": "YOU FOUND SAD!",
+  "small.en_match": false,
+  "small.en_ratio": 0.889
+ },
+ "ryan-world-092-chile.mp3": {
+  "cue": "You found Chile!",
+  "base.en": "You found Shilly!",
+  "base.en_match": false,
+  "base.en_ratio": 0.839,
+  "small.en": "YOU FOUND SHILLY!",
+  "small.en_match": false,
+  "small.en_ratio": 0.839
+ },
+ "ryan-world-093-china.mp3": {
+  "cue": "You found China!",
+  "base.en": "You found China!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found China!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-094-colombia.mp3": {
+  "cue": "You found Colombia!",
+  "base.en": "You found Columbia!",
+  "base.en_match": false,
+  "base.en_ratio": 0.944,
+  "small.en": "You found Columbia!",
+  "small.en_match": false,
+  "small.en_ratio": 0.944
+ },
+ "ryan-world-095-comoros.mp3": {
+  "cue": "You found Comoros!",
+  "base.en": "You found comarose.",
+  "base.en_match": false,
+  "base.en_ratio": 0.914,
+  "small.en": "You found Conrose!",
+  "small.en_match": false,
+  "small.en_ratio": 0.882
+ },
+ "ryan-world-096-costa-rica.mp3": {
+  "cue": "You found Costa Rica!",
+  "base.en": "You found Costa Rica!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Costa Rica!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-097-croatia.mp3": {
+  "cue": "You found Croatia!",
+  "base.en": "You found Croatia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Croatia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-098-cuba.mp3": {
+  "cue": "You found Cuba!",
+  "base.en": "You found Cuba!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Cuba!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-099-curacao.mp3": {
+  "cue": "You found Curacao!",
+  "base.en": "You found Kirk as out!",
+  "base.en_match": false,
+  "base.en_ratio": 0.684,
+  "small.en": "You found Kurikizao!",
+  "small.en_match": false,
+  "small.en_ratio": 0.778
+ },
+ "ryan-world-100-cyprus.mp3": {
+  "cue": "You found Cyprus!",
+  "base.en": "You found Cypress!",
+  "base.en_match": false,
+  "base.en_ratio": 0.909,
+  "small.en": "You found Cypress!",
+  "small.en_match": false,
+  "small.en_ratio": 0.909
+ },
+ "ryan-world-101-czechia.mp3": {
+  "cue": "You found Czechia!",
+  "base.en": "You've found check ya!",
+  "base.en_match": false,
+  "base.en_ratio": 0.757,
+  "small.en": "You found Shekia!",
+  "small.en_match": false,
+  "small.en_ratio": 0.788
+ },
+ "ryan-world-102-cote-d-ivoire.mp3": {
+  "cue": "You found Cote d'Ivoire!",
+  "base.en": "You found Code Devoir!",
+  "base.en_match": false,
+  "base.en_ratio": 0.884,
+  "small.en": "You found Cote d'Ivoire!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-103-denmark.mp3": {
+  "cue": "You found Denmark!",
+  "base.en": "You found Denmark!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Denmark!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-104-djibouti.mp3": {
+  "cue": "You found Djibouti!",
+  "base.en": "You found your booty?",
+  "base.en_match": false,
+  "base.en_ratio": 0.684,
+  "small.en": "You found Djibouti?",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-105-dominica.mp3": {
+  "cue": "You found Dominica!",
+  "base.en": "You found Dominica!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Dominika!",
+  "small.en_match": false,
+  "small.en_ratio": 0.944
+ },
+ "ryan-world-106-ecuador.mp3": {
+  "cue": "You found Ecuador!",
+  "base.en": "You found Ecuador!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Ecuador!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-107-egypt.mp3": {
+  "cue": "You found Egypt!",
+  "base.en": "You found Egypt!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Egypt!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-108-el-salvador.mp3": {
+  "cue": "You found El Salvador!",
+  "base.en": "You found El Salvador!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found El Salvador!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-109-equatorial-guinea.mp3": {
+  "cue": "You found Equatorial Guinea!",
+  "base.en": "You found Equatorial Guinea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Equatorial Guinea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-110-eritrea.mp3": {
+  "cue": "You found Eritrea!",
+  "base.en": "You found Eritrea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Eritrea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-111-estonia.mp3": {
+  "cue": "You found Estonia!",
+  "base.en": "You found Estonia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Estonia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-112-eswatini.mp3": {
+  "cue": "You found Eswatini!",
+  "base.en": "You found a SWAT teeny!",
+  "base.en_match": false,
+  "base.en_ratio": 0.75,
+  "small.en": "You found a Swatini!",
+  "small.en_match": false,
+  "small.en_ratio": 0.919
+ },
+ "ryan-world-113-ethiopia.mp3": {
+  "cue": "You found Ethiopia!",
+  "base.en": "You found Ethiopia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Ethiopia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-114-fiji.mp3": {
+  "cue": "You found Fiji!",
+  "base.en": "You found Fiji!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Fiji!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-115-finland.mp3": {
+  "cue": "You found Finland!",
+  "base.en": "You found Finland!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Finland!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-116-france.mp3": {
+  "cue": "You found France!",
+  "base.en": "You found France!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found France!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-117-french-polynesia.mp3": {
+  "cue": "You found French Polynesia!",
+  "base.en": "You've found France Polynesia!",
+  "base.en_match": false,
+  "base.en_ratio": 0.889,
+  "small.en": "You found French Polynesia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-118-gabon.mp3": {
+  "cue": "You found Gabon!",
+  "base.en": "You found Gabon!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Gabon!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-119-georgia.mp3": {
+  "cue": "You found Georgia!",
+  "base.en": "You found Georgia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Georgia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-120-germany.mp3": {
+  "cue": "You found Germany!",
+  "base.en": "You found Germany!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Germany!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-121-ghana.mp3": {
+  "cue": "You found Ghana!",
+  "base.en": "You found Ghana!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Ghana!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-122-greece.mp3": {
+  "cue": "You found Greece!",
+  "base.en": "You found Greece.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Greece!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-123-greenland.mp3": {
+  "cue": "You found Greenland!",
+  "base.en": "You found Greenland!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Greenland!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-124-grenada.mp3": {
+  "cue": "You found Grenada!",
+  "base.en": "You found Granada.",
+  "base.en_match": false,
+  "base.en_ratio": 0.941,
+  "small.en": "You found Granada!",
+  "small.en_match": false,
+  "small.en_ratio": 0.941
+ },
+ "ryan-world-125-guam.mp3": {
+  "cue": "You found Guam!",
+  "base.en": "You found Guam!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Guam!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-126-guatemala.mp3": {
+  "cue": "You found Guatemala!",
+  "base.en": "You found Guatemala!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Guatemala!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-127-guernsey.mp3": {
+  "cue": "You found Guernsey!",
+  "base.en": "You found Guernsey!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Guernsey!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-128-guinea.mp3": {
+  "cue": "You found Guinea!",
+  "base.en": "You found Guinea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Guinea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-129-guinea-bissau.mp3": {
+  "cue": "You found Guinea-Bissau!",
+  "base.en": "You found Guinea Bissar!",
+  "base.en_match": false,
+  "base.en_ratio": 0.957,
+  "small.en": "You found guinea bazaar!",
+  "small.en_match": false,
+  "small.en_ratio": 0.826
+ },
+ "ryan-world-130-guyana.mp3": {
+  "cue": "You found Guyana!",
+  "base.en": "You found Guyana!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Guyana!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-131-haiti.mp3": {
+  "cue": "You found Haiti!",
+  "base.en": "You found Haiti!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Haiti!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-132-honduras.mp3": {
+  "cue": "You found Honduras!",
+  "base.en": "You found Honduras!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Honduras!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-133-hong-kong.mp3": {
+  "cue": "You found Hong Kong!",
+  "base.en": "You found Hong Kong!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Hong Kong!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-134-hungary.mp3": {
+  "cue": "You found Hungary!",
+  "base.en": "You found Hungary!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Hungary!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-135-iceland.mp3": {
+  "cue": "You found Iceland!",
+  "base.en": "You found Iceland.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Iceland!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-136-india.mp3": {
+  "cue": "You found India!",
+  "base.en": "You found India!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found India!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-137-indonesia.mp3": {
+  "cue": "You found Indonesia!",
+  "base.en": "You found Indonesia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Indonesia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-138-iran.mp3": {
+  "cue": "You found Iran!",
+  "base.en": "You found I ran!",
+  "base.en_match": false,
+  "base.en_ratio": 0.966,
+  "small.en": "You found Iran!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-139-iraq.mp3": {
+  "cue": "You found Iraq!",
+  "base.en": "You found Iraq!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Iraq!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-140-ireland.mp3": {
+  "cue": "You found Ireland!",
+  "base.en": "You found Ireland!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Ireland!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-141-israel.mp3": {
+  "cue": "You found Israel!",
+  "base.en": "You found Israel!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Israel!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-142-italy.mp3": {
+  "cue": "You found Italy!",
+  "base.en": "You found Italy!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Italy!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-143-jamaica.mp3": {
+  "cue": "You found Jamaica!",
+  "base.en": "You found Jamaica!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Jamaica!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-144-japan.mp3": {
+  "cue": "You found Japan!",
+  "base.en": "You found a pen!",
+  "base.en_match": false,
+  "base.en_ratio": 0.867,
+  "small.en": "You found Japan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-145-jersey.mp3": {
+  "cue": "You found Jersey!",
+  "base.en": "You found Jersey!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Jersey!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-146-jordan.mp3": {
+  "cue": "You found Jordan!",
+  "base.en": "You found Jordan.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Jordan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-147-kazakhstan.mp3": {
+  "cue": "You found Kazakhstan!",
+  "base.en": "You found Causic Stone!",
+  "base.en_match": false,
+  "base.en_ratio": 0.667,
+  "small.en": "You found Cossack Stone!",
+  "small.en_match": false,
+  "small.en_ratio": 0.698
+ },
+ "ryan-world-148-kenya.mp3": {
+  "cue": "You found Kenya!",
+  "base.en": "You found Kenya!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Kenya!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-149-kiribati.mp3": {
+  "cue": "You found Kiribati!",
+  "base.en": "You found Kira Bass.",
+  "base.en_match": false,
+  "base.en_ratio": 0.811,
+  "small.en": "You found Kiribati!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-150-kosovo.mp3": {
+  "cue": "You found Kosovo!",
+  "base.en": "You found Kosovo.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Kosovo!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-151-kuwait.mp3": {
+  "cue": "You found Kuwait!",
+  "base.en": "You found Kuwait!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Kuwait!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-152-kyrgyzstan.mp3": {
+  "cue": "You found Kyrgyzstan!",
+  "base.en": "You found Kyrgyzstan!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Kyrgyzstan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-153-laos.mp3": {
+  "cue": "You found Laos!",
+  "base.en": "You failed louse!",
+  "base.en_match": false,
+  "base.en_ratio": 0.667,
+  "small.en": "YOU FOUND LOUSE!",
+  "small.en_match": false,
+  "small.en_ratio": 0.897
+ },
+ "ryan-world-154-latvia.mp3": {
+  "cue": "You found Latvia!",
+  "base.en": "You found Latvia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Latvia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-155-lebanon.mp3": {
+  "cue": "You found Lebanon!",
+  "base.en": "You found Lebanon.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Lebanon!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-156-lesotho.mp3": {
+  "cue": "You found Lesotho!",
+  "base.en": "You found the suit too!",
+  "base.en_match": false,
+  "base.en_ratio": 0.667,
+  "small.en": "You found Lesotho!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-157-liberia.mp3": {
+  "cue": "You found Liberia!",
+  "base.en": "You found Liberia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Liberia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-158-libya.mp3": {
+  "cue": "You found Libya!",
+  "base.en": "You found Libya.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Libya!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-159-liechtenstein.mp3": {
+  "cue": "You found Liechtenstein!",
+  "base.en": "You found Lichtenstein!",
+  "base.en_match": false,
+  "base.en_ratio": 0.978,
+  "small.en": "You found Liechtenstein!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-160-lithuania.mp3": {
+  "cue": "You found Lithuania!",
+  "base.en": "You found Lithuania!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Lithuania!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-161-luxembourg.mp3": {
+  "cue": "You found Luxembourg!",
+  "base.en": "You found Luxembourg!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Luxembourg!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-162-macau.mp3": {
+  "cue": "You found Macau!",
+  "base.en": "You found Macau!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Macau!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-163-madagascar.mp3": {
+  "cue": "You found Madagascar!",
+  "base.en": "You found Madagascar!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Madagascar!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-164-malawi.mp3": {
+  "cue": "You found Malawi!",
+  "base.en": "You found Malawi!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Malawi!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-165-malaysia.mp3": {
+  "cue": "You found Malaysia!",
+  "base.en": "You found Malaysia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Malaysia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-166-mali.mp3": {
+  "cue": "You found Mali!",
+  "base.en": "You found Molly.",
+  "base.en_match": false,
+  "base.en_ratio": 0.828,
+  "small.en": "You found Molly!",
+  "small.en_match": false,
+  "small.en_ratio": 0.828
+ },
+ "ryan-world-167-malta.mp3": {
+  "cue": "You found Malta!",
+  "base.en": "You found Malta!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Malta!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-168-mauritania.mp3": {
+  "cue": "You found Mauritania!",
+  "base.en": "You found Mortania!",
+  "base.en_match": false,
+  "base.en_ratio": 0.895,
+  "small.en": "You found Mortenia!",
+  "small.en_match": false,
+  "small.en_ratio": 0.842
+ },
+ "ryan-world-169-mauritius.mp3": {
+  "cue": "You found Mauritius!",
+  "base.en": "You found Mauritius?",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Mauritius?",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-170-mexico.mp3": {
+  "cue": "You found Mexico!",
+  "base.en": "You found Mexico!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Mexico!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-171-micronesia.mp3": {
+  "cue": "You found Micronesia!",
+  "base.en": "You found Micronesia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Micronesia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-172-moldova.mp3": {
+  "cue": "You found Moldova!",
+  "base.en": "You found Moldova!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Moldova!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-173-monaco.mp3": {
+  "cue": "You found Monaco!",
+  "base.en": "You found Monaco!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Monaco!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-174-mongolia.mp3": {
+  "cue": "You found Mongolia!",
+  "base.en": "You found Mongolia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Mongolia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-175-montenegro.mp3": {
+  "cue": "You found Montenegro!",
+  "base.en": "You found Montenegro!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Montenegro!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-176-montserrat.mp3": {
+  "cue": "You found Montserrat!",
+  "base.en": "You found Montserrat!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Monster Rat!",
+  "small.en_match": false,
+  "small.en_ratio": 0.927
+ },
+ "ryan-world-177-morocco.mp3": {
+  "cue": "You found Morocco!",
+  "base.en": "You found Morocco!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Morocco!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-178-mozambique.mp3": {
+  "cue": "You found Mozambique!",
+  "base.en": "You found Mozambique!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Mozambique!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-179-myanmar.mp3": {
+  "cue": "You found Myanmar!",
+  "base.en": "You found my and Mar!",
+  "base.en_match": false,
+  "base.en_ratio": 0.919,
+  "small.en": "You found Mayan Marr!",
+  "small.en_match": false,
+  "small.en_ratio": 0.919
+ },
+ "ryan-world-180-namibia.mp3": {
+  "cue": "You found Namibia!",
+  "base.en": "You found Namibia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Namibia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-181-nauru.mp3": {
+  "cue": "You found Nauru!",
+  "base.en": "You've found Nauru!",
+  "base.en_match": false,
+  "base.en_ratio": 0.938,
+  "small.en": "You found Nauru!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-182-nepal.mp3": {
+  "cue": "You found Nepal!",
+  "base.en": "You found Nepal!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Nepal!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-183-new-caledonia.mp3": {
+  "cue": "You found New Caledonia!",
+  "base.en": "You found New Caledonia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found New Caledonia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-184-new-zealand.mp3": {
+  "cue": "You found New Zealand!",
+  "base.en": "You found New Zealand!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found New Zealand!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-185-nicaragua.mp3": {
+  "cue": "You found Nicaragua!",
+  "base.en": "You found Nicaragua!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Nicaragua!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-186-niger.mp3": {
+  "cue": "You found Niger!",
+  "base.en": "You found Niger.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Niger!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-187-nigeria.mp3": {
+  "cue": "You found Nigeria!",
+  "base.en": "You found Nigeria.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Nigeria!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-188-niue.mp3": {
+  "cue": "You found Niue!",
+  "base.en": "You found me, ooh-ay!",
+  "base.en_match": false,
+  "base.en_ratio": 0.667,
+  "small.en": "You found Niue!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-189-norfolk-island.mp3": {
+  "cue": "You found Norfolk Island!",
+  "base.en": "You found Norfolk Island!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Norfolk Island!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-190-north-korea.mp3": {
+  "cue": "You found North Korea!",
+  "base.en": "You found North Korea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found North Korea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-191-north-macedonia.mp3": {
+  "cue": "You found North Macedonia!",
+  "base.en": "Heh heh heh hah hah hah You found North Macedonia!",
+  "base.en_match": false,
+  "base.en_ratio": 0.676,
+  "small.en": "Ha ha ha ha ha ha ha! You found North Macedonia!",
+  "small.en_match": false,
+  "small.en_ratio": 0.704
+ },
+ "ryan-world-192-norway.mp3": {
+  "cue": "You found Norway!",
+  "base.en": "You found Norway.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Norway!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-193-oman.mp3": {
+  "cue": "You found Oman!",
+  "base.en": "You found Oman!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Oman!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-194-pakistan.mp3": {
+  "cue": "You found Pakistan!",
+  "base.en": "You found Pakistan!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Pakistan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-195-palau.mp3": {
+  "cue": "You found Palau!",
+  "base.en": "You found below!",
+  "base.en_match": false,
+  "base.en_ratio": 0.733,
+  "small.en": "You found Palau!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-196-palestine.mp3": {
+  "cue": "You found Palestine!",
+  "base.en": "You found Palestine!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Palestine!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-197-panama.mp3": {
+  "cue": "You found Panama!",
+  "base.en": "You found Panama!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Panama!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-198-papua-new-guinea.mp3": {
+  "cue": "You found Papua New Guinea!",
+  "base.en": "You found Papua New Guinea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Papa with New Guinea!",
+  "small.en_match": false,
+  "small.en_ratio": 0.893
+ },
+ "ryan-world-199-paraguay.mp3": {
+  "cue": "You found Paraguay!",
+  "base.en": "You found Paraguay!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Paraguay!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-200-peru.mp3": {
+  "cue": "You found Peru!",
+  "base.en": "You found Peru!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Peru!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-201-poland.mp3": {
+  "cue": "You found Poland!",
+  "base.en": "You found Poland!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Poland!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-202-portugal.mp3": {
+  "cue": "You found Portugal!",
+  "base.en": "You've found ports of gold!",
+  "base.en_match": false,
+  "base.en_ratio": 0.744,
+  "small.en": "You found Portugal!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-203-puerto-rico.mp3": {
+  "cue": "You found Puerto Rico!",
+  "base.en": "You found Puerto Rico!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Puerto Rico!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-204-qatar.mp3": {
+  "cue": "You found Qatar!",
+  "base.en": "You found guitar!",
+  "base.en_match": false,
+  "base.en_ratio": 0.839,
+  "small.en": "You found Katar!",
+  "small.en_match": false,
+  "small.en_ratio": 0.933
+ },
+ "ryan-world-205-romania.mp3": {
+  "cue": "You found Romania!",
+  "base.en": "You found Romania!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Romania!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-206-russia.mp3": {
+  "cue": "You found Russia!",
+  "base.en": "You found Russia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Russia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-207-rwanda.mp3": {
+  "cue": "You found Rwanda!",
+  "base.en": "You found Rwanda!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Rwanda!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-208-saint-barthelemy.mp3": {
+  "cue": "You found Saint Barthelemy!",
+  "base.en": "You found St. Bartle May!",
+  "base.en_match": false,
+  "base.en_ratio": 0.857,
+  "small.en": "You found St. Bartomei!",
+  "small.en_match": false,
+  "small.en_ratio": 0.766
+ },
+ "ryan-world-209-saint-helena.mp3": {
+  "cue": "You found Saint Helena!",
+  "base.en": "You found St. Helena.",
+  "base.en_match": false,
+  "base.en_ratio": 0.927,
+  "small.en": "You found St. Helena!",
+  "small.en_match": false,
+  "small.en_ratio": 0.927
+ },
+ "ryan-world-210-saint-kitts-and-nevis.mp3": {
+  "cue": "You found Saint Kitts and Nevis!",
+  "base.en": "You've found St. Kitts and Nevis.",
+  "base.en_match": false,
+  "base.en_ratio": 0.918,
+  "small.en": "You've found St. Kitts and Nevis!",
+  "small.en_match": false,
+  "small.en_ratio": 0.918
+ },
+ "ryan-world-211-saint-lucia.mp3": {
+  "cue": "You found Saint Lucia!",
+  "base.en": "You found St. Lucia!",
+  "base.en_match": false,
+  "base.en_ratio": 0.923,
+  "small.en": "You found St. Lucia!",
+  "small.en_match": false,
+  "small.en_ratio": 0.923
+ },
+ "ryan-world-212-saint-martin.mp3": {
+  "cue": "You found Saint Martin!",
+  "base.en": "You found Saint Martin!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found St. Martin!",
+  "small.en_match": false,
+  "small.en_ratio": 0.927
+ },
+ "ryan-world-213-saint-pierre-and-miquelon.mp3": {
+  "cue": "You found Saint Pierre and Miquelon!",
+  "base.en": "You found St. Pierre in Michelon!",
+  "base.en_match": false,
+  "base.en_ratio": 0.848,
+  "small.en": "You found St. Pierre in Mecalon!",
+  "small.en_match": false,
+  "small.en_ratio": 0.831
+ },
+ "ryan-world-214-saint-vincent-and-the-grenadines.mp3": {
+  "cue": "You found Saint Vincent and the Grenadines!",
+  "base.en": "You found St. Vincent and the Grenadines.",
+  "base.en_match": false,
+  "base.en_ratio": 0.963,
+  "small.en": "You found St. Vincent and the Grenadines!",
+  "small.en_match": false,
+  "small.en_ratio": 0.963
+ },
+ "ryan-world-215-samoa.mp3": {
+  "cue": "You found Samoa!",
+  "base.en": "You've found Samoa!",
+  "base.en_match": false,
+  "base.en_ratio": 0.938,
+  "small.en": "You found Samoa!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-216-san-marino.mp3": {
+  "cue": "You found San Marino!",
+  "base.en": "You found San Marino!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found San Marino!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-217-saudi-arabia.mp3": {
+  "cue": "You found Saudi Arabia!",
+  "base.en": "You found Saudi Arabia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Saudi Arabia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-218-senegal.mp3": {
+  "cue": "You found Senegal!",
+  "base.en": "You found Senegal!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Senegal!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-219-serbia.mp3": {
+  "cue": "You found Serbia!",
+  "base.en": "You found Serbia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Serbia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-220-sierra-leone.mp3": {
+  "cue": "You found Sierra Leone!",
+  "base.en": "You found Sierra Leone!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Sierra Leone!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-221-singapore.mp3": {
+  "cue": "You found Singapore!",
+  "base.en": "You found Singapore!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Singapore!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-222-sint-maarten.mp3": {
+  "cue": "You found Sint Maarten!",
+  "base.en": "You'll found St. Martin.",
+  "base.en_match": false,
+  "base.en_ratio": 0.837,
+  "small.en": "You found Scent Martin!",
+  "small.en_match": false,
+  "small.en_ratio": 0.864
+ },
+ "ryan-world-223-slovakia.mp3": {
+  "cue": "You found Slovakia!",
+  "base.en": "You found Slovakia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Slovakia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-224-slovenia.mp3": {
+  "cue": "You found Slovenia!",
+  "base.en": "You found Slovenia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Slovenia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-225-somalia.mp3": {
+  "cue": "You found Somalia!",
+  "base.en": "You found Somalia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Somalia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-226-south-africa.mp3": {
+  "cue": "You found South Africa!",
+  "base.en": "You found South Africa!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found South Africa!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-227-south-korea.mp3": {
+  "cue": "You found South Korea!",
+  "base.en": "You found South Korea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found South Korea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-228-south-sudan.mp3": {
+  "cue": "You found South Sudan!",
+  "base.en": "You found South Sudan!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found South Sudan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-229-spain.mp3": {
+  "cue": "You found Spain!",
+  "base.en": "You found Spain!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Spain!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-230-sri-lanka.mp3": {
+  "cue": "You found Sri Lanka!",
+  "base.en": "You found Sri Lanka!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Sri Lanka!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-231-sudan.mp3": {
+  "cue": "You found Sudan!",
+  "base.en": "You found Sudan!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Sudan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-232-suriname.mp3": {
+  "cue": "You found Suriname!",
+  "base.en": "You found Surinam!",
+  "base.en_match": false,
+  "base.en_ratio": 0.971,
+  "small.en": "You found Suriname!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-233-sweden.mp3": {
+  "cue": "You found Sweden!",
+  "base.en": "You found Sweden!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Sweden!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-234-switzerland.mp3": {
+  "cue": "You found Switzerland!",
+  "base.en": "You found Switzerland!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Switzerland!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-235-syria.mp3": {
+  "cue": "You found Syria!",
+  "base.en": "You've found Syria!",
+  "base.en_match": false,
+  "base.en_ratio": 0.938,
+  "small.en": "You found Syria!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-236-sao-tome-and-principe.mp3": {
+  "cue": "You found Sao Tome and Principe!",
+  "base.en": "You found Souto May and Prince-a-Pay!",
+  "base.en_match": false,
+  "base.en_ratio": 0.776,
+  "small.en": "You found Sao Tomé and Príncipe!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-237-taiwan.mp3": {
+  "cue": "You found Taiwan!",
+  "base.en": "You found Sidewong!",
+  "base.en_match": false,
+  "base.en_ratio": 0.765,
+  "small.en": "You found Taiwan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-238-tajikistan.mp3": {
+  "cue": "You found Tajikistan!",
+  "base.en": "You found Tajikistan!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Tajikistan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-239-tanzania.mp3": {
+  "cue": "You found Tanzania!",
+  "base.en": "You found Tanzania!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Tanzania!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-240-thailand.mp3": {
+  "cue": "You found Thailand!",
+  "base.en": "You found Thailand.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Thailand!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-241-timor-leste.mp3": {
+  "cue": "You found Timor-Leste!",
+  "base.en": "you've found to more less day.",
+  "base.en_match": false,
+  "base.en_ratio": 0.735,
+  "small.en": "You found to more less day!",
+  "small.en_match": false,
+  "small.en_ratio": 0.766
+ },
+ "ryan-world-242-togo.mp3": {
+  "cue": "You found Togo!",
+  "base.en": "You found Togo!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Togo!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-243-tonga.mp3": {
+  "cue": "You found Tonga!",
+  "base.en": "You found Tonga?",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Tonga!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-244-trinidad-and-tobago.mp3": {
+  "cue": "You found Trinidad and Tobago!",
+  "base.en": "You found Trinidad and Tobago.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Trinidad and Tobago!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-245-tunisia.mp3": {
+  "cue": "You found Tunisia!",
+  "base.en": "You found Tunisia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Tunisia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-246-turkey.mp3": {
+  "cue": "You found Turkey!",
+  "base.en": "You found Turkey!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "YOU FOUND TURKEY!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-247-turkmenistan.mp3": {
+  "cue": "You found Turkmenistan!",
+  "base.en": "You found Turkmenistan!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Turkmenistan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-248-tuvalu.mp3": {
+  "cue": "You found Tuvalu!",
+  "base.en": "You found two valu!",
+  "base.en_match": false,
+  "base.en_ratio": 0.882,
+  "small.en": "You found two-value!",
+  "small.en_match": false,
+  "small.en_ratio": 0.857
+ },
+ "ryan-world-249-uganda.mp3": {
+  "cue": "You found Uganda!",
+  "base.en": "Ha ha, you found Uganda!",
+  "base.en_match": false,
+  "base.en_ratio": 0.842,
+  "small.en": "Haha, you found Uganda!",
+  "small.en_match": false,
+  "small.en_ratio": 0.865
+ },
+ "ryan-world-250-ukraine.mp3": {
+  "cue": "You found Ukraine!",
+  "base.en": "You found Ukraine!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Ukraine!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-251-uruguay.mp3": {
+  "cue": "You found Uruguay!",
+  "base.en": "You found Uruguay!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Uruguay!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-252-uzbekistan.mp3": {
+  "cue": "You found Uzbekistan!",
+  "base.en": "You found his back a stand!",
+  "base.en_match": false,
+  "base.en_ratio": 0.652,
+  "small.en": "You found Uzbekistan!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-253-vanuatu.mp3": {
+  "cue": "You found Vanuatu!",
+  "base.en": "You found Bonwatu!",
+  "base.en_match": false,
+  "base.en_ratio": 0.824,
+  "small.en": "You found Vanuatu!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-254-vatican-city.mp3": {
+  "cue": "You found Vatican City!",
+  "base.en": "You found Vatican City!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Vatican City!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-255-venezuela.mp3": {
+  "cue": "You found Venezuela!",
+  "base.en": "You found Venezuela!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Venezuela!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-256-vietnam.mp3": {
+  "cue": "You found Vietnam!",
+  "base.en": "You found Vietnam!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Vietnam!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-257-wallis-and-futuna.mp3": {
+  "cue": "You found Wallis and Futuna!",
+  "base.en": "You found Wallace and Fatuna!",
+  "base.en_match": false,
+  "base.en_ratio": 0.873,
+  "small.en": "You found Wallace and Futuna!",
+  "small.en_match": false,
+  "small.en_ratio": 0.909
+ },
+ "ryan-world-258-western-sahara.mp3": {
+  "cue": "You found Western Sahara!",
+  "base.en": "You found Western Sahara!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Western Sahara!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-259-yemen.mp3": {
+  "cue": "You found Yemen!",
+  "base.en": "You found Yemen!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Yemen!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-260-zambia.mp3": {
+  "cue": "You found Zambia!",
+  "base.en": "You found Zambia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Zambia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-261-zimbabwe.mp3": {
+  "cue": "You found Zimbabwe!",
+  "base.en": "You found Zimbabwe!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Zimbabwe!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-262-the-bahamas.mp3": {
+  "cue": "You found the Bahamas!",
+  "base.en": "You found the Bahamas!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Bahamas!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-263-the-british-virgin-islands.mp3": {
+  "cue": "You found the British Virgin Islands!",
+  "base.en": "You found the British Virgin Islands!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the British Virgin Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-264-the-cayman-islands.mp3": {
+  "cue": "You found the Cayman Islands!",
+  "base.en": "You found the Cayman Islands!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Cayman Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-265-the-central-african-republic.mp3": {
+  "cue": "You found the Central African Republic!",
+  "base.en": "You found the Central African Republic.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Central African Republic!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-266-the-cook-islands.mp3": {
+  "cue": "You found the Cook Islands!",
+  "base.en": "You found the Cook Islands!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Cook Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-267-the-democratic-republic-of-the-congo.mp3": {
+  "cue": "You found the Democratic Republic of the Congo!",
+  "base.en": "You've found the Democratic Republic of the Congo.",
+  "base.en_match": false,
+  "base.en_ratio": 0.979,
+  "small.en": "You found the Democratic Republic of the Congo!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-268-the-dominican-republic.mp3": {
+  "cue": "You found the Dominican Republic!",
+  "base.en": "You've found the Dominican Republic!",
+  "base.en_match": false,
+  "base.en_ratio": 0.97,
+  "small.en": "You found the Dominican Republic!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-269-the-falkland-islands.mp3": {
+  "cue": "You found the Falkland Islands!",
+  "base.en": "You found the Falking Islands!",
+  "base.en_match": false,
+  "base.en_ratio": 0.915,
+  "small.en": "You found the f**king islands!",
+  "small.en_match": false,
+  "small.en_ratio": 0.877
+ },
+ "ryan-world-270-the-faroe-islands.mp3": {
+  "cue": "You found the Faroe Islands!",
+  "base.en": "You found the Faroe Islands!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Faroe Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-271-the-gambia.mp3": {
+  "cue": "You found the Gambia!",
+  "base.en": "You found the Gambia!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Gambia!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-272-the-isle-of-man.mp3": {
+  "cue": "You found the Isle of Man!",
+  "base.en": "You found the Isle of Man.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Isle of Man!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-273-the-maldives.mp3": {
+  "cue": "You found the Maldives!",
+  "base.en": "You found them all these!",
+  "base.en_match": false,
+  "base.en_ratio": 0.783,
+  "small.en": "You found them all these!",
+  "small.en_match": false,
+  "small.en_ratio": 0.783
+ },
+ "ryan-world-274-the-marshall-islands.mp3": {
+  "cue": "You found the Marshall Islands!",
+  "base.en": "You found the Marshall Islands!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Marshall Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-275-the-netherlands.mp3": {
+  "cue": "You found the Netherlands!",
+  "base.en": "You've found the Netherlands!",
+  "base.en_match": false,
+  "base.en_ratio": 0.962,
+  "small.en": "You found the Netherlands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-276-the-northern-mariana-islands.mp3": {
+  "cue": "You found the Northern Mariana Islands!",
+  "base.en": "You found the Northern Mariana Islands!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Northern Mariana Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-277-the-philippines.mp3": {
+  "cue": "You found the Philippines!",
+  "base.en": "You found the Philippines.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Philippines!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-278-the-pitcairn-islands.mp3": {
+  "cue": "You found the Pitcairn Islands!",
+  "base.en": "You found the Pitcairn Islands!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Pitcairn Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-279-the-republic-of-the-congo.mp3": {
+  "cue": "You found the Republic of the Congo!",
+  "base.en": "You found the Republic of the Conco!",
+  "base.en_match": false,
+  "base.en_ratio": 0.971,
+  "small.en": "You found the Republic of the Congo!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-280-the-seychelles.mp3": {
+  "cue": "You found the Seychelles!",
+  "base.en": "You found the same shells!",
+  "base.en_match": false,
+  "base.en_ratio": 0.857,
+  "small.en": "You found the Seychelles!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-281-the-solomon-islands.mp3": {
+  "cue": "You found the Solomon Islands!",
+  "base.en": "You found the Solomon Islands!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Solomon Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-282-the-turks-and-caicos-islands.mp3": {
+  "cue": "You found the Turks and Caicos Islands!",
+  "base.en": "You found the Turks and Caicas Islands!",
+  "base.en_match": false,
+  "base.en_ratio": 0.974,
+  "small.en": "You found the Turks and Caicos Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-283-the-u-s-virgin-islands.mp3": {
+  "cue": "You found the U.S. Virgin Islands!",
+  "base.en": "You found the U.S. Virgin Islands.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the U.S. Virgin Islands!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-284-the-united-arab-emirates.mp3": {
+  "cue": "You found the United Arab Emirates!",
+  "base.en": "You found the United Arab Emirates.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the United Arab Emirates!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-285-the-united-kingdom.mp3": {
+  "cue": "You found the United Kingdom!",
+  "base.en": "You found the United Kingdom!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the United Kingdom!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-286-the-united-states.mp3": {
+  "cue": "You found the United States!",
+  "base.en": "You found the United States!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the United States!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-287-the-aland-islands.mp3": {
+  "cue": "You found the Aland Islands!",
+  "base.en": "You found the Aland Islands!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Oland Islands!",
+  "small.en_match": false,
+  "small.en_ratio": 0.963
+ },
+ "ryan-world-288-baffin-bay.mp3": {
+  "cue": "You found Baffin Bay!",
+  "base.en": "You found Baffin Bay!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Baffin Bay!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-289-hudson-bay.mp3": {
+  "cue": "You found Hudson Bay!",
+  "base.en": "You found Hudson Bay!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found Hudson Bay!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-290-the-arabian-sea.mp3": {
+  "cue": "You found the Arabian Sea!",
+  "base.en": "You found the Arabian Sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Arabian Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-291-the-arctic-ocean.mp3": {
+  "cue": "You found the Arctic Ocean!",
+  "base.en": "You found the Arctic Ocean!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Arctic Ocean!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-292-the-atlantic-ocean.mp3": {
+  "cue": "You found the Atlantic Ocean!",
+  "base.en": "You found the Atlantic Ocean!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Atlantic Ocean!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-293-the-bay-of-bengal.mp3": {
+  "cue": "You found the Bay of Bengal!",
+  "base.en": "You found the Bay of Bengal!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Bay of Bengal!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-294-the-beaufort-sea.mp3": {
+  "cue": "You found the Beaufort Sea!",
+  "base.en": "You found the Beaufort Sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Beaufort Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-295-the-black-sea.mp3": {
+  "cue": "You found the Black Sea!",
+  "base.en": "You found the black sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Black Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-296-the-caribbean-sea.mp3": {
+  "cue": "You found the Caribbean Sea!",
+  "base.en": "You found the Caribbean Sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Caribbean Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-297-the-caspian-sea.mp3": {
+  "cue": "You found the Caspian Sea!",
+  "base.en": "You found the Caspian Sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Caspian Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-298-the-coral-sea.mp3": {
+  "cue": "You found the Coral Sea!",
+  "base.en": "You've found the Coral Sea!",
+  "base.en_match": false,
+  "base.en_ratio": 0.958,
+  "small.en": "You found the Coral Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-299-the-gulf-of-alaska.mp3": {
+  "cue": "You found the Gulf of Alaska!",
+  "base.en": "You found the Gulf of Alaska!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Gulf of Alaska!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-300-the-indian-ocean.mp3": {
+  "cue": "You found the Indian Ocean!",
+  "base.en": "You found the Indian Ocean.",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Indian Ocean!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-301-the-labrador-sea.mp3": {
+  "cue": "You found the Labrador Sea!",
+  "base.en": "You found the Labrador Sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Labrador Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-302-the-mediterranean-sea.mp3": {
+  "cue": "You found the Mediterranean Sea!",
+  "base.en": "You found the Mediterranean Sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Mediterranean Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-303-the-pacific-ocean.mp3": {
+  "cue": "You found the Pacific Ocean!",
+  "base.en": "You found the Pacific Ocean!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Pacific Ocean!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-304-the-philippine-sea.mp3": {
+  "cue": "You found the Philippine Sea!",
+  "base.en": "You found the Philippine Sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Philippine Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-305-the-red-sea.mp3": {
+  "cue": "You found the Red Sea!",
+  "base.en": "You found the Red Sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Red Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-306-the-ross-sea.mp3": {
+  "cue": "You found the Ross Sea!",
+  "base.en": "You found the raw seed!",
+  "base.en_match": false,
+  "base.en_ratio": 0.818,
+  "small.en": "You found the raw seed!",
+  "small.en_match": false,
+  "small.en_ratio": 0.818
+ },
+ "ryan-world-307-the-sea-of-okhotsk.mp3": {
+  "cue": "You found the Sea of Okhotsk!",
+  "base.en": "You've found the sea of O-Cote's cuss.",
+  "base.en_match": false,
+  "base.en_ratio": 0.794,
+  "small.en": "You found the sea of Okotzkuz!",
+  "small.en_match": false,
+  "small.en_ratio": 0.912
+ },
+ "ryan-world-308-the-south-china-sea.mp3": {
+  "cue": "You found the South China Sea!",
+  "base.en": "You found the South China Sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the South China Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-309-the-southern-ocean.mp3": {
+  "cue": "You found the Southern Ocean!",
+  "base.en": "You found the Southern Ocean!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Southern Ocean!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-310-the-tasman-sea.mp3": {
+  "cue": "You found the Tasman Sea!",
+  "base.en": "You found the Tasman Sea!",
+  "base.en_match": true,
+  "base.en_ratio": 1.0,
+  "small.en": "You found the Tasman Sea!",
+  "small.en_match": true,
+  "small.en_ratio": 1.0
+ },
+ "ryan-world-311-the-weddell-sea.mp3": {
+  "cue": "You found the Weddell Sea!",
+  "base.en": "You found the Whittle Sea!",
+  "base.en_match": false,
+  "base.en_ratio": 0.8,
+  "small.en": "You found the Whittle Sea!",
+  "small.en_match": false,
+  "small.en_ratio": 0.8
+ }
+}
