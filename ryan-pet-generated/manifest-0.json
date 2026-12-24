@@ -1,0 +1,84 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Warm, excited, genuine delight for a child playing with a cute pet. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "name": "Natural grounded adult male live sports commentator announcing a cute pet's name to a child, bright and warm. Say only the name, clearly, at normal speed, with a complete natural finish.",
+    "whisper": "Natural grounded adult male live sports commentator speaking softly and gently, almost a whisper, so a sleeping pet is not woken. Warm and calm. Clearly pronounce every word at normal pace. Do not clip the ending. Speak only the line."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 190,
+      "cue": "Welcome to Ball Pet!",
+      "spoken_text": "Welcome to Ball Pet!",
+      "asset": "ryan-190-welcome-to-ball-pet.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 1.78,
+      "mean_dbfs": -22.9,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 0.6,
+      "sha256": "95db008111dbd7d3a6cb4a714f31a5e85b0a45c974ccc62fb9ec623065399040"
+    },
+    {
+      "index": 194,
+      "cue": "Sleepy Hamster!",
+      "spoken_text": "Sleepy Hamster!",
+      "asset": "ryan-194-sleepy-hamster.mp3",
+      "category": "name",
+      "existing": false,
+      "seconds": 2.36,
+      "mean_dbfs": -24.4,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": -1.3,
+      "sha256": "2a66fb3bf312ec4e95ddcbc7891fb18c488bd269fcdeedf376b893328cc0966d"
+    },
+    {
+      "index": 198,
+      "cue": "Tilt your ball to roll it around.",
+      "spoken_text": "Tilt your ball to roll it around.",
+      "asset": "ryan-198-tilt-your-ball-to-roll-it-around.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.02,
+      "mean_dbfs": -22.7,
+      "peak_dbfs": -6.0,
+      "tempo": 1.0,
+      "gain_db": -0.8,
+      "sha256": "a60daa12c63ab9000edd985d00e313f076ea0ed743fda7932c23eb57bc93b156"
+    },
+    {
+      "index": 202,
+      "cue": "Hold still for a nap.",
+      "spoken_text": "Hold still for a nap.",
+      "asset": "ryan-202-hold-still-for-a-nap.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.02,
+      "mean_dbfs": -23.2,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 1.0,
+      "sha256": "e2eeb2fa743b7e36429463b38437eff44923cf02ac1d7d8a8bf25969f8f7edd8"
+    },
+    {
+      "index": 206,
+      "cue": "Your pet loves you!",
+      "spoken_text": "Your pet loves you!",
+      "asset": "ryan-206-your-pet-loves-you.mp3",
+      "category": "cheer",
+      "existing": false,
+      "seconds": 2.1,
+      "mean_dbfs": -23.3,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 0.3,
+      "sha256": "7cf55040f05a9d6d8d8cb7ffeb52bee13085e24d2f4800051d6cc7320699ef19"
+    }
+  ]
+}

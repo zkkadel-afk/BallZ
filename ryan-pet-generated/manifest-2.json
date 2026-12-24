@@ -1,0 +1,70 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Warm, excited, genuine delight for a child playing with a cute pet. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "name": "Natural grounded adult male live sports commentator announcing a cute pet's name to a child, bright and warm. Say only the name, clearly, at normal speed, with a complete natural finish.",
+    "whisper": "Natural grounded adult male live sports commentator speaking softly and gently, almost a whisper, so a sleeping pet is not woken. Warm and calm. Clearly pronounce every word at normal pace. Do not clip the ending. Speak only the line."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 192,
+      "cue": "Jelly Blob!",
+      "spoken_text": "Jelly Blob!",
+      "asset": "ryan-192-jelly-blob.mp3",
+      "category": "name",
+      "existing": false,
+      "seconds": 2.12,
+      "mean_dbfs": -24.2,
+      "peak_dbfs": -7.5,
+      "tempo": 1.0,
+      "gain_db": -0.4,
+      "sha256": "36816c08fba75bda5829d741f44a2c4aa6368d8774e378da338cd9dce5191be6"
+    },
+    {
+      "index": 196,
+      "cue": "Space Puppy!",
+      "spoken_text": "Space Puppy!",
+      "asset": "ryan-196-space-puppy.mp3",
+      "category": "name",
+      "existing": false,
+      "seconds": 2.04,
+      "mean_dbfs": -25.2,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": -0.5,
+      "sha256": "591ed618f7e3f84112271eafcf9f41a2c2d6fbfb5fe36f7d1debb67c1bc181ca"
+    },
+    {
+      "index": 200,
+      "cue": "Toss it up!",
+      "spoken_text": "Toss it up!",
+      "asset": "ryan-200-toss-it-up.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 1.22,
+      "mean_dbfs": -23.7,
+      "peak_dbfs": -7.0,
+      "tempo": 1.0,
+      "gain_db": 0.0,
+      "sha256": "9d977bbc8905c439082099b97685b324e160ad45f455d6be743ed2cf09ba184b"
+    },
+    {
+      "index": 204,
+      "cue": "Shh. It's sleeping.",
+      "spoken_text": "Shh. It's sleeping.",
+      "asset": "ryan-204-shh-it-s-sleeping.mp3",
+      "category": "whisper",
+      "existing": false,
+      "seconds": 2.42,
+      "mean_dbfs": -23.0,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 4.2,
+      "sha256": "9575cb998e18402e18473ce0a2d0512f8bf8012396eaaad49455088924482e1d"
+    }
+  ]
+}
