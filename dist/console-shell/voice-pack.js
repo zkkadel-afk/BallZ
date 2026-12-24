@@ -212,5 +212,11 @@ window.BallZVoicePack=Object.freeze({
  "new fish": "console-shell/voice/ryan-512-fish-new-fish.mp3",
  "coral reef": "console-shell/voice/ryan-514-fish-coral-reef.mp3",
  "moonlight lagoon": "console-shell/voice/ryan-515-fish-moonlight-lagoon.mp3",
- "sunny lake": "console-shell/voice/ryan-513-fish-sunny-lake-take3b.mp3"
+ "sunny lake": "console-shell/voice/ryan-513-fish-sunny-lake-take3b.mp3",
+ "hold ball2 in both hands. toss to skip": "console-shell/voice/ryan-104-racing-both-hands.mp3",
+ "lean forward to go faster": "console-shell/voice/ryan-105-racing-lean-forward.mp3",
+ "lean backward to slow down": "console-shell/voice/ryan-106-racing-lean-backward.mp3",
+ "ask a question, then shake": "console-shell/voice/ryan-107-eight-ballz-ask-then-shake.mp3",
+ "spin your ball like a top": "console-shell/voice/ryan-108-world-spin-like-a-top.mp3",
+ "twist the ball to look around": "console-shell/voice/ryan-109-world-twist-to-look.mp3"
 });
