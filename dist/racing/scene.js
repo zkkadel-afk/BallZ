@@ -738,7 +738,27 @@ class Scene {
   for(const id of ['coast','alpine'])if(!this.backdrops[id])this.backdrops[id]=load(THEMES[id].backdrop);
   for(const img of [this.atlas,this.groundAtlas,...Object.values(this.backdrops)])try{img?.decode?.()?.catch?.(()=>{})}catch{}
  }
- assetsReady(){return [this.atlas,this.groundAtlas,...Object.values(this.backdrops)].map(img=>imageReady(img)?1:0).join('')}
+ warm(course,frames=[]){
+  // Load and decode every image this course draws, build its textures and
+  // caches, then draw a few frames along the track. The race's first frames
+  // then find everything ready instead of loading or building it mid-race.
+  const theme=THEMES[course]||THEMES.coast;
+  if(theme.backdrop&&!this.backdrops[theme.id])this.backdrops[theme.id]=load(theme.backdrop);
+  if(theme.id==='coast'&&!this.backdrops.coast)this.backdrops.coast=load(THEMES.coast.backdrop);
+  const images=[this.atlas,this.groundAtlas,this.backdrops[theme.id]];
+  if(theme.id==='alpine'){if(!rockImg)rockImg=load('architecture.webp');images.push(rockImg)}
+  const settle=img=>!img||imageReady(img)?Promise.resolve():typeof img.decode==='function'?img.decode().catch(()=>{}):new Promise(done=>{img.addEventListener?.('load',done,{once:true});img.addEventListener?.('error',done,{once:true})});
+  return Promise.all(images.map(settle)).then(()=>{
+   if(this.destroyed||!this.ctx)return false;
+   this.textures(theme);if(theme.id==='alpine')rockFill(this.ctx);
+   // Camera smoothing and the resolution budget belong to the real race.
+   const keep=['cameraLane','lastTime','lastRenderTime','lastPhase','cameraLook','cameraBoost','cameraMotion','visualSteer','frameAvg','intervalAvg','qualityAt','renderQuality','lastLive'].map(k=>[k,this[k]]);
+   for(const f of frames){try{this.render(f)}catch{}}
+   for(const [k,v] of keep)this[k]=v;
+   return images.every(img=>!img||imageReady(img));
+  });
+ }
+ assetsReady(){return [this.atlas,this.groundAtlas,...Object.values(this.backdrops),rockImg].map(img=>imageReady(img)?1:0).join('')}
  needsRedraw(){return this.dimDirty||this.assetStamp!==this.assetsReady()}
  resize(){
   if(this.observer&&!this.dimDirty&&this.width&&this.height)return true;

@@ -42,6 +42,22 @@ async function main(){
  console.log('duo state',await ev('String(window.BallZRacingDuo.state)'));
  await sleep(5000);await report('duo');
  }catch(e){console.log('fail duo',e.message)}
+ // Direct render timing: the same countdown + race frames from a fresh page,
+ // without and with the loading step (menu time of 2 s given to both).
+ for(const course of ['coast','alpine','metro'])for(const withWarm of [false,true]){try{
+  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/index.html?devDemo=1&m='+Date.now()+'#racing'});
+  for(let i=0;i<150&&!(await ev('!!(window.BallZRaceScene&&window.BallZRacingPhysics)').catch(()=>false));i++)await sleep(100);
+  await sleep(1500);
+  const r=await ev(`(async()=>{const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483647';document.body.append(c);
+   const P=window.BallZRacingPhysics,S=window.BallZRaceScene,scene=S.create(c);scene.preload?.();await new Promise(q=>setTimeout(q,2000));
+   const race=new P.Race({course:'${course}',mode:'easy',players:1,physical:false,kart:true});
+   let warmMs=0;if(${withWarm}&&scene.warm){const t=performance.now();const fr=[];const w=new P.Race({course:'${course}',mode:'easy',players:1,physical:false,kart:true});for(const at of [.14,.3,.46,.62,.78,.92,0]){w.progress=at*w.track.length;fr.push(w.frame('countdown'))}await scene.warm('${course}',fr);warmMs=performance.now()-t}
+   const times=[],pop=[];const t0=performance.now();
+   for(let k=0;k<200;k++){const phase=k<40?'countdown':'race';if(phase==='race')race.step(1/30,0);const f=race.frame(phase);f.renderTime=k/30;const t=performance.now();scene.render(f);times.push(performance.now()-t);pop.push(scene.assetsReady?.()||'');if(k%10===0)await new Promise(q=>setTimeout(q,0))}
+   const raceT=times.slice(40).slice().sort((a,b)=>a-b),all=times.slice().sort((a,b)=>a-b);
+   return JSON.stringify({warmMs:Math.round(warmMs),firstRace:Math.round(times[40]),raceMax:Math.round(raceT.at(-1)),raceMedian:Math.round(raceT[raceT.length>>1]),over2xMedian:raceT.filter(x=>x>raceT[raceT.length>>1]*2).length,countdownMax:Math.round(Math.max(...times.slice(0,40))),assetsChanged:new Set(pop).size-1,stamps:[...new Set(pop)].join(',')})})()`);
+  console.log('RENDER',course,withWarm?'with-loading':'without',r);
+ }catch(e){console.log('fail render',course,e.message)}}
  console.log('logs',logs.join('\n'));
  socket.close();
 }
