@@ -178,10 +178,6 @@
 #math .ml-app[data-input=ball] .ml-mouse-only{display:none!important}
 #math .ml-app[data-input=mouse] .ml-ball-only{display:none!important}
 /* overlays */
-#math .ml-overlay{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:#0a0620d0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:16px;animation:ml-in .3s}
-#math .ml-card{display:flex;flex-direction:column;gap:14px;align-items:stretch;min-width:min(360px,90vw);padding:26px;border-radius:30px;background:linear-gradient(170deg,#3b1d94,#1e0f55);border:3px solid #ffffff38;box-shadow:0 30px 80px #000a}
-#math .ml-card h2{margin:0 0 6px;font-size:34px;font-weight:950;letter-spacing:-.04em}
-#math .ml-card .ml-btn{min-height:60px;font-size:22px}
 /* the move card from the shared BallZ lessons, kept in the corner */
 #math .bz-move-card{z-index:6}
 #math .ml-coach{position:absolute;right:16px;bottom:100px;z-index:6;pointer-events:none}
