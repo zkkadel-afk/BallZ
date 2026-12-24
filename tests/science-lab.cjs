@@ -68,6 +68,41 @@ for(const length of [.4,.6,1]){
 // Graph axis helpers.
 {const n=Graph.nice(-.03,1.17,4);assert(n.min<=-.03&&n.max>=1.17&&[.25,.5].includes(n.step));assert.equal(Graph.fmt(-0.0000001,.5),'0.0');assert.equal(Graph.fmt(-0.0000001,2),'0');assert.equal(Graph.darken('#ffffff',.5),'#808080');}
 
+// Bounce: drop height from the first fall, bounce heights from airtime,
+// energy kept = height ratio and bounciness e = speed ratio.
+for(const [height,e] of [[1,.75],[.5,.6],[1.5,.85]]){
+ const stream=C.sampleStream('bounce',{height,e}),out=[],b=C.createBounce({onResult:r=>out.push(r)});
+ while(!stream.done)for(const p of stream.next(101))b.push(p.a);b.end();
+ const [r,...extra]=out;assert(r&&!extra.length,'one bounce trial for '+height+' m, e '+e);
+ near(r.dropHeight,height,.03*height,'drop height before bouncing');
+ assert.equal(r.count,C.bouncePlan(height,e).list.length,'every bounce counted');
+ near(r.meanE,e,.01,'bounciness');near(r.meanKept,e*e,.015,'energy kept per bounce');
+ r.bounces.forEach((x,i)=>{if(i)near(x.height/r.bounces[i-1].height,e*e,.03,'bounce '+(i+1)+' keeps e² of the height');});
+ assert(r.trace.height.every(Number.isFinite)&&Math.max(...r.trace.height)<=height+.01,'height path stays under the drop height');
+}
+{let fired=0;const b=C.createBounce({onResult:()=>fired++});for(let i=0;i<800;i++)b.push([0,9.81,0]);b.end();assert.equal(fired,0,'no fall, no bounce trial');}
+
+// Throw: height = g·t²/8 and launch speed = g·t/2 from the hang time.
+for(const height of [.3,.6,1.2]){
+ const stream=C.sampleStream('throw',{height}),out=[],t=C.createThrow({onResult:r=>out.push(r)});
+ while(!stream.done)for(const p of stream.next(99))t.push(p.a,p.g);
+ const [r,...extra]=out;assert(r&&!extra.length,'one throw trial for '+height+' m');
+ near(r.height,height,.02*height+.005,'toss height');near(r.launchSpeed,Math.sqrt(2*C.G*height),.06,'launch speed');
+ near(r.hangtime,2*Math.sqrt(2*height/C.G),.006,'hang time');
+ near(Math.max(...r.trace.height),height,.02,'height path peaks at the top');
+}
+
+// Statistics for error bars: sample standard deviation (n−1).
+{const s=C.summarize([2,4,4,4,5,5,7,9]);near(s.mean,5,1e-9,'mean');near(s.sd,Math.sqrt(32/7),1e-9,'sample SD');near(s.se,s.sd/Math.sqrt(8),1e-9,'standard error');
+ assert.equal(C.summarize([3]).sd,0,'one trial has no spread');assert.equal(C.summarize([]).n,0);
+ const g=C.groupTrials([{label:'carpet',v:.4},{label:'Carpet ',v:.5},{label:'wood',v:.7},{label:'',v:.6}],t=>t.v);
+ assert.deepEqual(g.map(x=>[x.name,x.n]),[['carpet',1],['Carpet',1],['wood',1],['Trials',1]],'runs group by their name');}
+
+// Stage helpers and bars.
+{const Stage=require('../dist/science/science-stage.js');assert.equal(typeof Stage.create,'function');
+ near(Stage.at([0,1,2],[0,10,20],1.5),15,1e-9,'trace interpolation');assert.equal(Stage.at([0,1],[3,4],-1),3);
+ assert.equal(typeof Graph.bars,'function');assert.equal(typeof Graph.renderBars,'function');}
+
 // Menu and route hookup.
 const html=read('index.html'),app=read('release/worldtour-1/app.js'),consoleJs=read('console-shell/console.js'),loader=read('console-shell/game-loader.js');
 assert(html.includes('<section id="science" class="page" aria-label="Science Lab" hidden></section>'),'Science Lab page');
@@ -76,9 +111,11 @@ assert(html.includes(",'science']")&&html.includes("science:'Science Lab'"),'dee
 assert(/\[[^\]]*'science'[^\]]*\]\.includes\(p\)/.test(app),'router accepts Science Lab before its files load');
 assert(loader.includes("science:'Science Lab'"),'loading screen names Science Lab');
 assert(consoleJs.includes("entry.id!=='science'"),'Science Lab opens without a ball for sample data');
-for(const f of ['science/science-core.js','science/science-graph.js','science/science-lab.js','science/science.css'])assert(html.includes(f+'?v='),f+' loads on demand');
-assert(html.indexOf('science/science-core.js')<html.indexOf('science/science-lab.js')&&html.indexOf('science/science-graph.js')<html.indexOf('science/science-lab.js'),'core and graph load before the lab');
+for(const f of ['science/science-core.js','science/science-graph.js','science/science-stage.js','science/science-lab.js','science/science.css'])assert(html.includes(f+'?v='),f+' loads on demand');
+assert(['core','graph','stage'].every(f=>html.indexOf('science/science-'+f+'.js')<html.indexOf('science/science-lab.js')),'core, graph and stage load before the lab');
 const lab=read('science/science-lab.js');
 assert(lab.includes("BallZPlatform?.register('science'")&&lab.includes('sample(a,g,dt)'),'lab takes ball samples through the shared platform');
+for(const tab of ['drop','bounce','throw','spin','swing','explore'])assert(new RegExp('\\n  '+tab+':\\{name:').test(lab),tab+' experiment is listed');
+assert(lab.includes('const esc=')&&/\$\{esc\(t\.label/.test(lab),'run names are escaped before they reach the page');
 assert(!/navigator\.bluetooth|setPhase|recenter\(/.test(lab),'lab never touches Bluetooth or calibration');
-console.log('Science Lab: drop, spin, swing and Explore measurements match physics; menu hookup in place.');
+console.log('Science Lab: drop, bounce, throw, spin, swing and Explore measurements match physics; stats, stage and menu hookup in place.');

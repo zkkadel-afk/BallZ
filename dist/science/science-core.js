@@ -128,7 +128,7 @@
 
  // ---------- Swing: speed and pendulum period ----------
  function createSwing({onResult=()=>{},hz=HZ,length=.6}={}){
-  let L=length,axis=null,sign=0,crossings=[],clock=0,session=null,quiet=0;
+  let L=length,axis=null,sign=0,crossings=[],clock=0,session=null,quiet=0,lastSigned=0;
   const live={accel:new Series({seconds:8,pick:'extreme',centre:1}),speed:new Series({seconds:8})};
   function trackAxis(w){
    // Follow the main rotation axis, folding opposite swings onto one direction.
@@ -143,14 +143,14 @@
    clock+=dt;trackAxis(w);
    const omega=mag(w),speed=omega*L,gs=mag(a)/G;
    live.accel.push(gs,dt);live.speed.push(speed,dt);
-   const signed=axis?w[0]*axis[0]+w[1]*axis[1]+w[2]*axis[2]:0;
+   const signed=axis?w[0]*axis[0]+w[1]*axis[1]+w[2]*axis[2]:0;lastSigned=signed;
    // Direction changes with hysteresis; two changes make one full swing.
    if(signed>.4&&sign<=0){if(sign<0)crossings.push(clock);sign=1;}
    else if(signed<-.4&&sign>=0){if(sign>0)crossings.push(clock);sign=-1;}
-   if(!session&&omega>.9){session={t:0,peakSpeed:0,peakG:0,startCross:crossings.length,accel:new Series({seconds:60,hz:50,pick:'extreme',centre:1}),speed:new Series({seconds:60,hz:50})};quiet=0;}
+   if(!session&&omega>.9){session={t:0,peakSpeed:0,peakG:0,startCross:crossings.length,accel:new Series({seconds:60,hz:50,pick:'extreme',centre:1}),speed:new Series({seconds:60,hz:50}),omega:new Series({seconds:60,hz:50})};quiet=0;}
    if(!session)return;
    session.t+=dt;session.peakSpeed=Math.max(session.peakSpeed,speed);session.peakG=Math.max(session.peakG,gs);
-   session.accel.push(gs,dt);session.speed.push(speed,dt);
+   session.accel.push(gs,dt);session.speed.push(speed,dt);session.omega.push(signed,dt);
    quiet=omega<.35?quiet+dt:0;
    if(quiet>=1.2)end();
   }
@@ -163,19 +163,116 @@
    const s=session;session=null;if(!s)return;
    const p=periods(s.startCross),T=median(p);
    if(s.peakSpeed<.15)return;
-   const a=s.accel.snapshot(),v=s.speed.snapshot();
+   const a=s.accel.snapshot(),v=s.speed.snapshot(),o=s.omega.snapshot();
    onResult({kind:'swing',length:L,peakSpeed:s.peakSpeed,peakG:s.peakG,swings:Math.floor((crossings.length-s.startCross)/2),period:T||null,
     gravity:T>0?gravityFromPendulum(L,T):null,duration:Math.max(0,s.t-quiet),
-    trace:{time:a.t.map(x=>round(x,3)),accel:a.v.map(x=>round(x,3)),speed:v.v.map(x=>round(x,3))}});
+    trace:{time:a.t.map(x=>round(x,3)),accel:a.v.map(x=>round(x,3)),speed:v.v.map(x=>round(x,3)),omega:o.v.map(x=>round(x,3))}});
    crossings=[];
   }
-  return {push,live,end,setLength(m){if(m>0)L=m;},get length(){return L;},get swinging(){return !!session;},
+  return {push,live,end,setLength(m){if(m>0)L=m;},get length(){return L;},get swinging(){return !!session;},get signedRate(){return lastSigned;},
    get currentPeriod(){const p=periods(session?session.startCross:0);return p.length?median(p.slice(-4)):null;},
    get swingCount(){return session?Math.floor((crossings.length-session.startCross)/2):0;},
    reset(){axis=null;sign=0;crossings=[];clock=0;session=null;quiet=0;live.accel.clear();live.speed.clear();}};
  }
  // Small-angle pendulum: T = 2π·√(L/g) so g = 4π²·L/T².
  const gravityFromPendulum=(lengthM,period)=>lengthM>0&&period>0?4*Math.PI*Math.PI*lengthM/(period*period):null;
+
+ // ---------- Bounce: energy kept on every bounce ----------
+ // The first free fall gives the drop height (½·g·t²). Each bounce after it is
+ // a short flight up and back down; its airtime t gives the bounce height
+ // g·t²/8. Comparing heights shows how much energy each hit keeps, and the
+ // ratio of speeds is the coefficient of restitution e (bounciness).
+ const BOUNCE_MIN_S=.03,BOUNCE_END_S=.9;
+ function createBounce({onResult=()=>{},hz=HZ}={}){
+  let low=0,clock=0,lowStart=0,session=null,peak=0;
+  const pre=[],every=Math.round(hz/REC_HZ);let bucket=[],count=0;
+  const live={accel:new Series({seconds:6,pick:'extreme',centre:1})};
+  function push(a,dt=1/hz){
+   if(!finite(a))return;
+   clock+=dt;const gs=mag(a)/G,isLow=gs<FREE_FALL_G;
+   live.accel.push(gs,dt);
+   bucket.push(gs);
+   if(++count>=every){count=0;let best=bucket[0];for(const x of bucket)if(Math.abs(x-1)>Math.abs(best-1))best=x;bucket=[];
+    if(session){if(session.points.length<REC_HZ*12)session.points.push(best);}else{pre.push(best);if(pre.length>.4*REC_HZ)pre.shift();}}
+   if(isLow){if(low===0)lowStart=clock-dt;low++;return;}
+   if(low){
+    const dur=low/hz,start=lowStart;low=0;
+    if(!session&&dur>=MIN_FALL_S){session={fall:dur,release:start,flights:[],peaks:[],lastEnd:clock,points:[...pre],preLength:pre.length};peak=0;}
+    else if(session&&dur>=BOUNCE_MIN_S){session.peaks.push(peak);peak=0;session.flights.push({start:start-session.release,airtime:dur});session.lastEnd=clock;}
+   }
+   if(session){peak=Math.max(peak,gs);if(clock-session.lastEnd>BOUNCE_END_S)finish();}
+  }
+  function finish(){
+   const s=session;session=null;if(!s)return;
+   s.peaks.push(peak);peak=0;
+   const h0=.5*G*s.fall*s.fall;let prev=h0,prevT=null;
+   const bounces=s.flights.map((f,i)=>{
+    const h=G*f.airtime*f.airtime/8,kept=prev>0?h/prev:0,e=prevT===null?f.airtime/(2*s.fall):f.airtime/prevT;
+    const out={n:i+1,start:f.start,airtime:f.airtime,height:h,kept,e,energyLost:1-kept,impactG:s.peaks[i]};prev=h;prevT=f.airtime;return out;
+   });
+   const dt=1/REC_HZ,time=s.points.map((_,i)=>round((i-s.preLength)*dt,4));
+   // Height path worked out from the timing: the fall, then a parabola per bounce.
+   const height=time.map(t=>{
+    if(t<0)return h0;if(t<=s.fall)return Math.max(0,h0-.5*G*t*t);
+    for(const b of bounces){if(t>=b.start&&t<=b.start+b.airtime){const u=t-b.start,v0=G*b.airtime/2;return Math.max(0,v0*u-.5*G*u*u);}}
+    return 0;
+   });
+   onResult({kind:'bounce',fallTime:s.fall,dropHeight:h0,bounces,count:bounces.length,
+    meanE:bounces.length?mean(bounces.map(b=>b.e)):null,meanKept:bounces.length?mean(bounces.map(b=>b.kept)):null,
+    trace:{time,accel:s.points.map(x=>round(x,3)),height:height.map(x=>round(x,4))}});
+  }
+  return {push,live,end:finish,reset(){low=0;clock=0;session=null;peak=0;pre.length=0;bucket=[];count=0;live.accel.clear();},
+   get bouncing(){return !!session;},get count(){return session?session.flights.length:0;}};
+ }
+
+ // ---------- Throw: height and launch speed from hangtime ----------
+ // A toss that is caught at the height it left the hand rises for half the
+ // hangtime and falls for the other half, so height = g·t²/8 and launch
+ // speed = g·t/2. Both are calculated from the timed flight.
+ const THROW_MIN_S=.1;
+ function createThrow({onResult=()=>{},hz=HZ}={}){
+  let low=0,lowSpin=0,lowSpinSum=0,clock=0,rec=null,after=0;
+  const pre=[],every=Math.round(hz/REC_HZ);let bucket=[],count=0;
+  const live={accel:new Series({seconds:6,pick:'extreme',centre:1}),rpm:new Series({seconds:6})};
+  function push(a,w,dt=1/hz){
+   if(!finite(a))return;
+   clock+=dt;const gs=mag(a)/G,rpm=finite(w)?rpmOf(w):0,isLow=gs<FREE_FALL_G;
+   live.accel.push(gs,dt);live.rpm.push(rpm,dt);
+   bucket.push(gs);
+   if(++count>=every){count=0;let best=bucket[0];for(const x of bucket)if(Math.abs(x-1)>Math.abs(best-1))best=x;bucket=[];
+    if(rec)rec.points.push(best);else{pre.push(best);if(pre.length>.6*REC_HZ)pre.shift();}}
+   if(rec&&rec.after){rec.catchG=Math.max(rec.catchG,gs);if(--rec.after<=0)finish();return;}
+   if(isLow){if(low===0&&!rec){rec={points:[...pre],preLength:pre.length,launchG:Math.max(...pre,1),catchG:0,after:0};}low++;lowSpin=Math.max(lowSpin,rpm);lowSpinSum+=rpm;return;}
+   if(low){
+    const dur=low/hz,peak=lowSpin,avg=lowSpinSum/low;low=0;lowSpin=0;lowSpinSum=0;
+    if(dur>=THROW_MIN_S&&rec){rec.hangtime=dur;rec.peakRPM=peak;rec.meanRPM=avg;rec.after=Math.ceil(.5*hz);rec.catchG=gs;}
+    else rec=null;
+   }
+  }
+  function finish(){
+   const r=rec;rec=null;if(!r||!r.hangtime)return;
+   const T=r.hangtime,v0=G*T/2,h=G*T*T/8,dt=1/REC_HZ;
+   const time=r.points.map((_,i)=>round((i-r.preLength)*dt,4));
+   onResult({kind:'throw',hangtime:T,height:h,launchSpeed:v0,launchG:r.launchG,catchG:r.catchG,peakRPM:r.peakRPM,meanRPM:r.meanRPM,
+    trace:{time,accel:r.points.map(x=>round(x,3)),height:time.map(t=>t<0||t>T?0:round(Math.max(0,v0*t-.5*G*t*t),4)),velocity:time.map(t=>t<0||t>T?null:round(v0-G*t,3))}});
+  }
+  return {push,live,reset(){low=0;lowSpin=0;lowSpinSum=0;clock=0;rec=null;pre.length=0;bucket=[];count=0;live.accel.clear();live.rpm.clear();},
+   get flying(){return !!rec&&!rec.after&&low>=Math.ceil(THROW_MIN_S*hz);}};
+ }
+
+ // ---------- Trial statistics ----------
+ // Mean, sample standard deviation (n−1) and standard error for error bars.
+ function summarize(values){
+  const v=values.filter(Number.isFinite),n=v.length;
+  if(!n)return {n:0,mean:NaN,sd:NaN,se:NaN,min:NaN,max:NaN,spreadPct:NaN};
+  const m=mean(v),sd=n>1?Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/(n-1)):0;
+  return {n,mean:m,sd,se:sd/Math.sqrt(n),min:Math.min(...v),max:Math.max(...v),spreadPct:m?sd/Math.abs(m)*100:NaN};
+ }
+ function groupTrials(trials,value,label=t=>t.label||'Trials'){
+  const groups=new Map();
+  for(const t of trials){const k=String(label(t)).trim()||'Trials';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t);}
+  return [...groups].map(([name,list])=>({name,trials:list,...summarize(list.map(value))}));
+ }
 
  // ---------- Explore: every channel the ball gives ----------
  // Raw axes come straight from the sensor. Orientation is this lab's own
@@ -273,7 +370,13 @@
  // ---------- Sample data (no ball needed) ----------
  // Realistic 800 Hz streams built from the same physics the lab explains.
  function noise(seed){let s=seed>>>0||1;return(amount)=>{s=(s*1664525+1013904223)>>>0;return((s/4294967296)-.5)*2*amount;};}
- function sampleStream(kind,{height=1,length=.6,seed=7}={}){
+ // The bounce sample's flights: each hit keeps e² of the height.
+ function bouncePlan(height,e){
+  const list=[];let v=Math.sqrt(2*G*height),total=0;
+  for(let i=0;i<12;i++){v*=e;const air=2*v/G;if(air<.045)break;const contact=.008+.004*i/12,peak=Math.min(30,v*8);list.push({air,contact,peak});total+=air+contact;}
+  return {list,total};
+ }
+ function sampleStream(kind,{height=1,length=.6,seed=7,e=.75}={}){
   const n=noise(seed),dt=1/HZ;let i=0;
   const fall=Math.sqrt(2*height/G);
   const plan={
@@ -302,6 +405,28 @@
     // A pendulum's accelerometer feels the string's pull: g·cosθ + L·ω².
     return {a:[n(.12),G*Math.cos(th)+length*w*w+n(.14),n(.12)],g:[n(.04),n(.04),w+n(.04)]};
    }},
+   bounce:{duration:1.2+Math.sqrt(2*height/G)+bouncePlan(height,e).total+1.4,at(t){
+    const hold=1.2,fall=Math.sqrt(2*height/G),plan=bouncePlan(height,e);
+    if(t<hold){const wob=Math.sin(t*9)*.12;return {a:[n(.12)+wob,G+n(.15),n(.12)],g:[n(.04),n(.04),n(.04)]};}
+    let s=t-hold;if(s<fall)return {a:[n(.12),.12+n(.1),n(.12)],g:[.5+n(.03),n(.03),.2+n(.03)]};
+    s-=fall;
+    // Each hit is a short sharp spike, then the next flight.
+    for(const b of plan.list){
+     if(s<b.contact){const k=Math.sin(Math.PI*s/b.contact);return {a:[n(.3),G+k*b.peak*G+n(.3),n(.3)],g:[n(1.5),n(1.5),n(1.5)]};}
+     s-=b.contact;if(s<b.air)return {a:[n(.12),.12+n(.1),n(.12)],g:[.5+n(.05),n(.05),.2+n(.05)]};s-=b.air;
+    }
+    return {a:[n(.12),G+n(.15),n(.12)],g:[n(.03),n(.03),n(.03)]};
+   }},
+   throw:{duration:1.2+.2+2*Math.sqrt(2*height/G)+1.4,at(t){
+    const hold=1.2,push=.2,T=2*Math.sqrt(2*height/G);
+    if(t<hold)return {a:[n(.12),G+n(.15),n(.12)],g:[n(.04),n(.04),n(.04)]};
+    let s=t-hold;
+    // Speeding up in the hand to v0 = g·T/2, then free flight, then the catch.
+    if(s<push){const v0=G*T/2,acc=v0/push;return {a:[n(.2),G+acc*1.0*(1.2-.4*Math.cos(TAU*s/push))/1.2+n(.25),n(.2)],g:[n(.3),2+n(.2),n(.3)]};}
+    s-=push;if(s<T)return {a:[n(.12),.1+n(.1),n(.12)],g:[2.5+n(.05),1.4+n(.05),n(.05)]};
+    s-=T;if(s<.18){const k=Math.sin(Math.PI*s/.18);return {a:[n(.3),G+k*1.6*G+n(.3),n(.3)],g:[n(.4),n(.4),n(.4)]};}
+    return {a:[n(.12),G+n(.15),n(.12)],g:[n(.03),n(.03),n(.03)]};
+   }},
    explore:{duration:16,at(t){
     // Hold, toss and catch, spin in the hand, then a few shakes.
     if(t<1.5)return {a:[n(.12),G+n(.15),n(.12)],g:[n(.03),n(.03),n(.03)]};
@@ -320,5 +445,5 @@
    next(count){const out=[];for(let k=0;k<count&&i*dt<plan.duration;k++,i++)out.push(plan.at(i*dt));return out;}};
  }
 
- return {CHANNELS,createExplorer,stats,toCSV,G,HZ,GYRO_LIMIT,mag,rpmOf,mean,median,round,Series,createDrop,createSpin,createSwing,gravityFromDrop,gravityFromPendulum,sampleStream};
+ return {CHANNELS,createExplorer,createBounce,createThrow,summarize,groupTrials,bouncePlan,stats,toCSV,G,HZ,GYRO_LIMIT,mag,rpmOf,mean,median,round,Series,createDrop,createSpin,createSwing,gravityFromDrop,gravityFromPendulum,sampleStream};
 });

@@ -71,6 +71,41 @@
   if(!hasData&&empty){ctx.fillStyle=th.text;ctx.font='650 13px '+font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(empty,X+pad.l+pw/2,Y+pad.t+ph/2);}
   ctx.restore();
  }
+ // Average of each group as a bar, with an error bar of ± one standard
+ // deviation and every single trial as a dot, so spread is easy to see.
+ function bars(ctx,box,{groups=[],theme='dark',unit='',reference=null,referenceLabel='',font='system-ui, sans-serif',palette=['#b9fa66','#67d9ff','#ffd166','#c792ff','#ff9f5a','#ff6fae']}={}){
+  const th=THEMES[theme]||THEMES.dark,{x:X,y:Y,w:W,h:H}=box;
+  ctx.save();
+  if(th.bg!=='transparent'){ctx.fillStyle=th.bg;ctx.fillRect(X,Y,W,H);}
+  const pad={l:54,r:14,t:22,b:40},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+  let hi=0;for(const g of groups){hi=Math.max(hi,(g.mean||0)+(g.sd||0),...(g.values||[]));}
+  if(reference)hi=Math.max(hi,reference);
+  const ys=nice(0,hi||1,4),py=v=>Y+pad.t+(1-(v-ys.min)/((ys.max-ys.min)||1))*ph;
+  ctx.font='600 11px '+font;ctx.strokeStyle=th.grid;ctx.fillStyle=th.text;ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=ys.min;v<=ys.max+ys.step/2;v+=ys.step){const y=Math.round(py(v))+.5;ctx.beginPath();ctx.moveTo(X+pad.l,y);ctx.lineTo(X+W-pad.r,y);ctx.stroke();ctx.fillText(fmt(v,ys.step),X+pad.l-8,y);}
+  ctx.fillStyle=th.title;ctx.font='700 11px '+font;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(unit,X+6,Y+13);
+  const slot=pw/Math.max(1,groups.length),bw=Math.min(70,slot*.5);
+  groups.forEach((g,i)=>{
+   const cx=X+pad.l+slot*(i+.5),c=theme==='light'?darken(palette[i%palette.length]):palette[i%palette.length];
+   if(Number.isFinite(g.mean)){const top=py(g.mean);ctx.fillStyle=c+(theme==='light'?'55':'40');ctx.fillRect(cx-bw/2,top,bw,py(0)-top);ctx.fillStyle=c;ctx.fillRect(cx-bw/2,top,bw,3);}
+   for(const [k,v] of (g.values||[]).entries()){const jitter=((k%5)-2)*bw*.09;ctx.fillStyle=c;ctx.beginPath();ctx.arc(cx+jitter,py(v),3.2,0,Math.PI*2);ctx.fill();}
+   if(g.n>1&&Number.isFinite(g.sd)){const a=py(g.mean+g.sd),b=py(Math.max(0,g.mean-g.sd));ctx.strokeStyle=th.title;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(cx,a);ctx.lineTo(cx,b);ctx.moveTo(cx-9,a);ctx.lineTo(cx+9,a);ctx.moveTo(cx-9,b);ctx.lineTo(cx+9,b);ctx.stroke();}
+   ctx.fillStyle=th.title;ctx.font='700 11.5px '+font;ctx.textAlign='center';ctx.textBaseline='top';
+   const name=g.name.length>16?g.name.slice(0,15)+'…':g.name;ctx.fillText(name,cx,Y+pad.t+ph+8);
+   ctx.fillStyle=th.text;ctx.font='600 10px '+font;ctx.fillText((g.n||0)+' trial'+(g.n===1?'':'s'),cx,Y+pad.t+ph+22);
+  });
+  if(reference){const y=py(reference);ctx.strokeStyle=th.marker;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(X+pad.l,y);ctx.lineTo(X+W-pad.r,y);ctx.stroke();ctx.setLineDash([]);
+   if(referenceLabel){ctx.fillStyle=th.text;ctx.font='700 10px '+font;ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(referenceLabel,X+W-pad.r,y-3);}}
+  ctx.strokeStyle=th.axis;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X+pad.l+.5,Y+pad.t);ctx.lineTo(X+pad.l+.5,Y+pad.t+ph+.5);ctx.lineTo(X+W-pad.r,Y+pad.t+ph+.5);ctx.stroke();
+  ctx.restore();
+ }
+ function renderBars(canvas,options){
+  const dpr=Math.min(2,(typeof devicePixelRatio==='number'&&devicePixelRatio)||1);
+  const w=Math.max(120,canvas.clientWidth||600),h=Math.max(90,canvas.clientHeight||220);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  bars(ctx,{x:0,y:0,w,h},options);
+ }
  // Fit a canvas to its CSS size at device resolution, then draw.
  function render(canvas,options){
   const dpr=Math.min(2,(typeof devicePixelRatio==='number'&&devicePixelRatio)||1);
@@ -79,5 +114,5 @@
   const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   draw(ctx,{x:0,y:0,w,h},options);
  }
- return {draw,render,nice,fmt,darken,THEMES};
+ return {draw,render,bars,renderBars,nice,fmt,darken,THEMES};
 });
