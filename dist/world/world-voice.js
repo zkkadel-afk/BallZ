@@ -303,5 +303,7 @@ window.BallZVoiceAddons=Object.assign(window.BallZVoiceAddons||{},{world:Object.
  "you found the south china sea": "console-shell/voice/world/ryan-world-308-the-south-china-sea.mp3",
  "you found the southern ocean": "console-shell/voice/world/ryan-world-309-the-southern-ocean.mp3",
  "you found the tasman sea": "console-shell/voice/world/ryan-world-310-the-tasman-sea.mp3",
- "you found the weddell sea": "console-shell/voice/world/ryan-world-311-the-weddell-sea.mp3"
+ "you found the weddell sea": "console-shell/voice/world/ryan-world-311-the-weddell-sea.mp3",
+ "lean the ball to fly": "console-shell/voice/world/ryan-world-fly-lean.mp3",
+ "tap green to visit": "console-shell/voice/world/ryan-world-fly-visit.mp3"
 })});

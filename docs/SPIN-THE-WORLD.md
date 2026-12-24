@@ -4,30 +4,26 @@ One-ball explore mode (library: More Games, route `#world`). Replaces the
 EarthBall coming-soon card and reuses its art.
 
 ## Play
-- **Spin:** twist Ball2 around the vertical like a top. The globe follows the
-  hand, keeps spinning, clicks like a prize wheel while it slows, and lands
-  wherever it stops.
-- **Zoom anywhere:** tap red = closer, tap blue = farther (also +/−, mouse
-  wheel, pinch, the rail on the right). Every zoom step makes the same spin move
-  you less: from space one spin turns the whole world, a little closer it takes
-  about ten spins to go round, and all the way in a spin rolls you down the
-  street. The rail shows where you are: 🌍 space, 🗺️ country, 🏙️ city, 🏠 street.
-- **North and south:** from space, red pole toward the sky shows the north and
-  blue the south (only while the ball moves). Zoomed in, tilting glides north
-  or south a little, scaled to the zoom; twisting like a top never glides.
-- **Land anywhere:** a stop names the country, sea or ocean under the pin
-  ("You found Brazil!"), with its flag, from bundled Natural Earth outlines (no
-  network, no keys). Ryan says it once per new place. Near one of the 49 famous
-  places (within a few percent of the view, 4° at most from space, about 150 m
-  up close) the place card opens instead: live local time, weather, a fact,
-  and tap green = 3D zoom.
-- **Shake = back to space** from anywhere (toss and Escape too, or the 🚀
-  button).
-- **Earth view** (famous places): 3D satellite photos on real terrain. Twist =
-  look around (slow flyover when idle). Tap red = closer, tap blue = farther.
-  "Open in Google Earth" opens earth.google.com at the same spot.
-- No ball: Spin button, arrow keys (left/right spin a little, up/down move
-  north/south), +/−, drag the globe, Space, Escape.
+A free world explorer: one continuous flight. Nothing coasts, lands or moves by
+itself, and nothing is random.
+- **Lean = fly.** Hold blue left, red right. Lean left, right, forward (north /
+  ahead) or back; more lean is faster; level out and it stops right there.
+  Speed is a share of the screen per second, so it feels the same from space
+  and over a street. Leaning past 68 degrees is a new grip, not a direction,
+  and a ball that was put down counts as level.
+- **Spin like a top = turn,** exactly as far as the hands turn. From space it
+  rolls the globe; zoomed in it looks around, 360 degrees.
+- **Tap red = closer, tap blue = farther** anywhere, from space to a street.
+- **Pins:** 49 famous places stand on the globe. With one in the ring, tap green
+  to visit: the view flies there in 3D with a card (time, weather, a fact).
+  Fly off or zoom out and the card is gone.
+- **Names:** when you stop, a banner and Ryan name the country, sea or ocean in
+  the ring (bundled Natural Earth outlines, no network, no keys).
+- **Shake or toss = back to space** (Escape, or the 🚀 button).
+- Three short move cards teach lean, spin and tap; each steps aside after ten
+  seconds.
+- No ball: drag, wheel or pinch; hold the arrows to fly, A and D to turn, +/−,
+  Space to visit, Escape.
 
 ## Ryan
 `dist/world/world-voice.js` maps each line to a stock Ryan clip in
@@ -45,7 +41,7 @@ silent (the banner still shows).
 - `dist/console-controls/world-route.js` (eager): registers the
   `BallZPlatform` route adapter before the first route.
 - `dist/world/` (lazy template `data-bz-game="world"`): `world-motion.js`
-  (pure spin/look math, tested), `places.js`, `world-game.js`, `world.css`,
+  (pure flight math, tested), `places.js`, `world-game.js`, `world.css`,
   `vendor/maplibre-gl.js` 5.24.2 (BSD-3, license alongside).
 - Tests: `tests/world.cjs`; `tests/world-visual-preview.cjs` plays it in real
   Chrome on pull requests (workflow `world-visual-preview.yml`).
