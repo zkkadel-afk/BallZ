@@ -659,7 +659,7 @@
   if(force||now-tilesAt>140){tilesAt=now;
    const r=resultRead(),read=r?{label:r.hero.label,value:r.hero.value,unit:r.hero.unit}:liveRead();
    const lv=$('[data-sci-read-label]'),vv=$('[data-sci-read-value]'),uv=$('[data-sci-read-unit]'),se=$('[data-sci-status]');
-   if(lv.textContent!==read.label)lv.textContent=read.label;if(vv.textContent!==read.value){vv.textContent=read.value;vv.classList.toggle('is-empty',read.value==='–');}if(uv.textContent!==read.unit)uv.textContent=read.unit;
+   if(lv.textContent!==read.label)lv.textContent=read.label;if(vv.textContent!==read.value)vv.textContent=read.value;vv.classList.toggle('is-empty',read.value==='–');if(uv.textContent!==read.unit)uv.textContent=read.unit;
    const txt=statusText();if(se.textContent!==txt)se.textContent=txt;
    $('[data-sci-finish]').hidden=screen!=='swing'||!handlers.swing.swinging;
    $('[data-sci-quake-start]').hidden=screen!=='quake'||handlers.quake.running||!!sample||sourceState()==='none';
