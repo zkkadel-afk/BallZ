@@ -836,13 +836,15 @@ float sphereShadow(vec3 n,vec3 L){
 // Ball-local spherical dimples. Adjacent latitude rings are staggered
 // and their population follows circumference, so dimples stay round.
 vec3 golfDimple(vec3 p){
+ // 21 rows of dimples; the rows on the green groove are left smooth.
  float latitude=asin(clamp(p.y,-1.,1.)),longitude=atan(p.z,p.x);
- float row=floor((latitude+1.5707963)/(3.14159265/17.)+.5);
+ float row=floor((latitude+1.5707963)/(3.14159265/21.)+.5);
  vec3 nearest=vec3(0.,1.,0.);float best=-1.;
  for(int offset=-1;offset<=1;offset++){
-  float j=clamp(row+float(offset),0.,17.);
-  float lat=-1.5707963+j*3.14159265/17.;
-  float count=max(1.,floor(34.*cos(lat)+.5));
+  float j=clamp(row+float(offset),0.,21.);
+  float lat=-1.5707963+j*3.14159265/21.;
+  if(abs(sin(lat))<.12)continue;
+  float count=max(1.,floor(42.*cos(lat)+.5));
   float shift=mod(j,2.)*.5;
   float a=(floor(longitude*count/6.2831853-shift+.5)+shift)*6.2831853/count;
   vec3 center=vec3(cos(lat)*cos(a),sin(lat),cos(lat)*sin(a));
@@ -946,19 +948,25 @@ else if(vMat>3.5&&vMat<4.5){
   c+=sparkle*(glint+ripple);light=.93+.07*shade;
  }
 else if(vMat>4.5&&vMat<5.5){
-  // Match the controller's red -Y cap, blue +Y cap and central green groove.
+  // Candy-gloss Ball2 golf ball: deep red -Y half, deep blue +Y half, green
+  // groove with a crisp dark edge, real dimples and a polished clear coat.
   vec3 local=normalize(vec3(dot(n,uBallOrient[0]),dot(n,uBallOrient[1]),dot(n,uBallOrient[2])));
-  float side=local.y;
-  vec3 cap=side<0.?vec3(229.,65.,85.):vec3(53.,113.,230.);
-  c=mix(vec3(173.,240.,55.),cap,smoothstep(.045,.08,abs(side)))/255.;
+  float side=local.y,ay=abs(side);
+  vec3 cap=side<0.?vec3(.70,.15,.23):vec3(.12,.29,.74);
+  float groove=1.-smoothstep(.052,.064,ay),edge=smoothstep(.052,.064,ay)*(1.-smoothstep(.070,.086,ay));
+  c=mix(cap,vec3(.729,.984,.271),groove);c=mix(c,vec3(.10,.20,.07),edge*.75);
   vec3 dimple=golfDimple(local);
   vec3 delta=dimple-local*dot(local,dimple);
-  float radius=length(delta),pit=1.-smoothstep(.045,.090,radius);
+  float land=smoothstep(.07,.09,ay),radius=length(delta),pit=(1.-smoothstep(.040,.068,radius))*land;
   // Normal points into each shallow depression, not out like a raised dot.
-  float rim=(1.-smoothstep(.064,.094,radius))*smoothstep(.006,.055,radius);
-  vec3 dent=normalize(n+.13*rim*(uBallOrient*delta)/max(radius,.001));
-  c*=1.-.11*pit;
-  c+=vec3(.095)*pow(max(dot(dent,H),0.),39.);
+  float rim=(1.-smoothstep(.050,.072,radius))*smoothstep(.005,.045,radius)*land;
+  vec3 dent=normalize(n+.30*rim*(uBallOrient*delta)/max(radius,.001));
+  c*=1.-.18*pit;
+  vec3 R=reflect(-E,dent);float fres=.05+.95*pow(1.-max(dot(dent,E),0.),5.);
+  vec3 sheen=mix(uSky*.85,vec3(1.),smoothstep(.45,.95,R.y));
+  c+=vec3(1.)*pow(max(dot(dent,H),0.),160.)*(.55+.45*(1.-pit))*1.2;
+  c+=sheen*(.03+.40*fres)*(1.-.5*groove)*(1.-.4*pit);
+  c+=vec3(.729,.984,.271)*groove*.10;
   light=.49+.14*hemi+.48*max(dot(dent,L),0.)*mix(.37,1.,shade);
 
  }
