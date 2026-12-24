@@ -14,7 +14,7 @@
 #world .world-top>*{pointer-events:auto;}
 #world .world-home{min-height:46px;padding:10px 18px;border-radius:14px;background:var(--w-glass);color:var(--w-ink);border:1px solid var(--w-line);font-weight:800;font-size:16px;backdrop-filter:blur(10px);}
 #world .world-home-hint{display:none;font-size:12px;font-weight:750;opacity:.8;}
-#world[data-world-ball=ready][data-world-state=place] .world-home-hint,#world[data-world-ball=ready][data-world-state=earth] .world-home-hint{display:block;}
+#world[data-world-ball=ready][data-world-state=spin] .world-home-hint{display:block;}
 #world .world-brand{flex:1;text-align:center;font-weight:900;font-size:clamp(20px,2.6vw,30px);letter-spacing:-.04em;text-shadow:0 2px 14px #000a;}
 #world .world-brand b{color:var(--w-gold);}
 #world .world-ball{display:flex;align-items:center;gap:9px;min-height:46px;padding:6px 8px 6px 14px;border-radius:14px;background:var(--w-glass);border:1px solid var(--w-line);font-weight:750;font-size:15px;backdrop-filter:blur(10px);}
@@ -89,6 +89,37 @@
 #world .world-note{position:absolute;left:50%;top:84px;transform:translateX(-50%);margin:0;padding:12px 18px;border-radius:14px;background:#3a1420e6;border:1px solid #ff8a9a66;font-weight:750;z-index:5;text-align:center;}
 #world[data-world-state=landing] .world-prompt{display:none;}
 
+/* Zoom rail: tap red = closer, tap blue = farther, shake = back to space */
+#world .world-rail{position:absolute;right:clamp(12px,2vw,26px);top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:10px;z-index:3;}
+#world[data-world-state=spin] .world-rail{display:flex;}
+#world .world-zoom{display:flex;flex-direction:column;align-items:center;justify-content:center;width:76px;min-height:72px;padding:6px 4px;border-radius:22px;border:2px solid #ffffff55;cursor:pointer;box-shadow:0 10px 26px #0008;transition:transform .12s ease,opacity .2s ease;}
+#world .world-zoom strong{font-size:38px;line-height:1;font-weight:900;}
+#world .world-zoom span{font-size:12px;font-weight:800;opacity:.92;}
+#world .world-zoom:hover,#world .world-zoom:focus-visible{transform:scale(1.06);outline:none;border-color:#fff;}
+#world .world-zoom:active{transform:scale(.94);}
+#world .world-zoom:disabled{opacity:.35;cursor:default;transform:none;}
+#world .world-rocket{background:var(--w-glass);color:var(--w-ink);backdrop-filter:blur(10px);min-height:64px;}
+#world .world-rocket strong{font-size:28px;}
+#world[data-world-zoom=space] .world-rocket{visibility:hidden;}
+#world .world-levels{list-style:none;margin:0;padding:8px 6px;display:flex;flex-direction:column;gap:6px;border-radius:20px;background:var(--w-glass);border:1px solid var(--w-line);backdrop-filter:blur(10px);}
+#world .world-levels li{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;font-size:24px;opacity:.38;filter:grayscale(.7);transition:all .25s ease;}
+#world .world-levels li.is-on{opacity:1;filter:none;background:#ffffff26;box-shadow:0 0 0 2px var(--w-gold);transform:scale(1.12);}
+
+/* "You found …" banner for any country, sea or ocean */
+#world .world-found{position:absolute;left:50%;top:clamp(70px,11vh,104px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100% - 28px);padding:12px 24px 12px 16px;border-radius:24px;background:var(--w-glass);border:2px solid var(--w-gold);box-shadow:0 18px 44px #000a;backdrop-filter:blur(12px);z-index:4;pointer-events:none;}
+#world .world-found.world-rise-top{animation:world-rise-top .5s cubic-bezier(.2,1.4,.4,1) both;}
+#world .world-found-flag{font-size:clamp(40px,6vw,58px);line-height:1;filter:drop-shadow(0 3px 8px #0009);}
+#world .world-found small{display:block;font-size:13px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--w-gold);}
+#world .world-found b{display:block;font-size:clamp(26px,4vw,44px);line-height:1.02;font-weight:900;letter-spacing:-.04em;}
+#world .world-found b+span{display:block;font-size:clamp(14px,1.8vw,18px);font-weight:750;color:#d4e2fa;}
+#world .world-found b+span:empty{display:none;}
+
+/* Zoomed in: the map is the star, so the prompt shrinks */
+#world[data-world-state=spin]:not([data-world-zoom=space]) .world-prompt h2{font-size:clamp(24px,3.6vw,40px);}
+#world[data-world-state=spin]:not([data-world-zoom=space]) .world-twist{width:48px;height:48px;}
+#world[data-world-state=spin]:not([data-world-zoom=space]) .world-prompt{bottom:clamp(14px,3vh,30px);gap:6px;}
+@keyframes world-rise-top{from{transform:translate(-50%,-40px) scale(.8);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}
+
 @keyframes world-twist{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
 @keyframes world-wobble{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(3deg) scale(1.06)}}
 @keyframes world-drop{0%{transform:translateY(-140px) scale(.6);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
@@ -101,12 +132,17 @@
  #world .world-facts .world-chip:last-child{grid-column:span 2;}
  #world .world-card-head{gap:12px;}
  #world .world-key .world-btn{min-width:0;flex:1;}
+ #world .world-rail{right:8px;gap:7px;}
+ #world .world-zoom{width:62px;min-height:60px;border-radius:18px;}
+ #world .world-zoom strong{font-size:30px;}
+ #world .world-levels li{width:34px;height:34px;font-size:19px;}
+ #world .world-found{top:66px;padding:10px 16px 10px 12px;gap:10px;}
 }
 @media (max-height:620px){
  #world .world-facts{margin:10px 0 8px;}
  #world .world-fact{margin-bottom:10px;}
 }
 @media (prefers-reduced-motion:reduce){
- #world .world-twist,#world[data-world-prompt=fast] .world-prompt h2{animation:none;}
+ #world .world-twist,#world[data-world-prompt=fast] .world-prompt h2,#world .world-found.world-rise-top{animation:none;}
  #world.world-fast .world-map{filter:none;}
 }

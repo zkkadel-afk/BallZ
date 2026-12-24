@@ -336,3 +336,54 @@ Original stock Ryan, independently synthesized complete lines (pinned revision, 
 - Pick a new pet!
 
 Original stock Ryan, independently synthesized complete lines. Ryan names each pet and the five moves (tilt, shake, toss, rock, hold still) without saying colours. Decoded duration, levels and SHA-256 were checked; nobody has listened to these takes yet.
+
+## Smash Shop (Ryan, same pinned model and speaker)
+Rendered on a temporary GitHub Actions branch with the approved renderer (stock Ryan, pinned revision). Decoded duration, levels and SHA-256 checked; takes with extra words or long babble were rejected by duration and pause checks. No subjective audition or speech recognition is claimed.
+
+- Welcome to the Smash Shop!
+- How many smashers?
+- Pick a job!
+- Smash it!
+- Smash when the hammer is right over the nail!
+- Smash when the axe lines up with the log!
+- Smash the moles. Don't hit the bunny!
+- Smash as hard as you can and ring the bell!
+- Smash the sword while it's glowing hot!
+- Smash when the crack is on top!
+- Smash the plates right in the middle!
+- Bullseye!
+- Great hit!
+- Good hit!
+- Missed it!
+- Monster smash!
+- Ding ding ding!
+- Ouch! Watch the thumb!
+- Hey, not the bunny!
+- Too cold! Wait for the glow.
+- Clean split!
+- Stuck! Swing bigger!
+- Cracked it open!
+- Pass the ball to the next smasher!
+- Next job!
+- Last job of the day!
+- Shift over! Here's the board.
+- Smash Shop champion!
+- Bigger smash!
+- Almost rang the bell!
+
+## Glow Rally (Ryan, same pinned model and speaker)
+
+- Welcome to Glow Rally!
+- Hold your ball like a steering wheel.
+- Tilt the ball forward, away from you, to go up.
+- Tilt the ball backward, toward you, to go down.
+- Point for player one!
+- Point for player two!
+- Faster!
+- Super speed!
+- What a rally!
+- Player one wins!
+- Player two wins!
+- Big paddle!
+
+Original stock Ryan, independently synthesized complete lines from the same pinned model, in the friendly coach direction for children. Glow Rally speaks only these recordings and the existing countdown: the welcome, the steering-wheel grip and the two tilt moves (no colours in move words), each point, the speed-ups, a long rally, the bigger paddle and the winner.
