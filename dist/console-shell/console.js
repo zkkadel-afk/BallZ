@@ -163,6 +163,7 @@
     if(showConnect){const connectLabel=internalDemo?action:state.restoring||['connecting','calibrating','reconnecting'].includes(state.phase)?'Getting your ball ready…':'Connect your ball';if(heroConnectLabel.textContent!==connectLabel)heroConnectLabel.textContent=connectLabel;}
   }
   document.addEventListener('ballz:connection-ui',syncHeroConnection);
+  document.addEventListener('ballz:game-loaded',syncHeroConnection);
   window.addEventListener('storage',syncHeroConnection);
   document.addEventListener('DOMContentLoaded',syncHeroConnection,{once:true});
   document.addEventListener('ballz:arcade-unlocked',()=>tone('power'));
@@ -230,7 +231,7 @@
     current=entry;prefs.selected=entry.id;save();
     title.textContent=entry.title;desc.textContent=entry.desc;syncHeroConnection();
     $('bzUpcoming').hidden=!entry.coming;const previewToggle=$('bzPreviewToggle');if(previewToggle)previewToggle.hidden=entry.coming||!['golf','price','racing','basketball','court-games'].includes(entry.id);
-    scene(entry);warmChoiceArt(entry.id);rebuildShelf();if(changed&&sound){title.closest('.bz-hero-copy')?.animate?.([{opacity:.72,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:reduce()?0:210,easing:'ease-out'});window.BallZQuickPreview?.select(entry.id);}
+    scene(entry);warmChoiceArt(entry.id);window.BallZLazyGames?.warm(entry.id);rebuildShelf();if(changed&&sound){title.closest('.bz-hero-copy')?.animate?.([{opacity:.72,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:reduce()?0:210,easing:'ease-out'});window.BallZQuickPreview?.select(entry.id);}
     const selected=shelf.querySelector('.bz-active');
     if(changed&&sound)choiceCue(selected);
     if(selected && shelf.scrollWidth>shelf.clientWidth){shelf.scrollTo({left:Math.max(0,selected.offsetLeft-shelf.offsetLeft-(shelf.clientWidth-selected.clientWidth)/2),behavior:!sound||reduce()?'instant':'smooth'});}
@@ -266,10 +267,14 @@
     if(!panel.open)panel.showModal();
     keep.focus({preventScroll:true});
   }
+  let launchWaiting=false;
   function launch({skipQuickDemo=false,entry=current,decision=null,multiplayer=false}={}){
     if(entry.library){openPanel('library',shelf.querySelector('[data-game="more-games"]')||play);return;}
     if(retiredIds.has(entry.id)||entry.coming||!$(entry.id==='trivia-duel'?'trivia':entry.id))return;
     if(!multiplayer&&window.BallZDevDemo===false&&!connectionUI().ready){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
+    // Games other than Putt Club load on demand; their saved state is known once loaded.
+    const lazy=window.BallZLazyGames;
+    if(lazy?.needs(entry.id)){if(!launchWaiting){launchWaiting=true;lazy.prepare(entry.id).then(()=>{launchWaiting=false;launch({skipQuickDemo,entry,decision,multiplayer});},error=>{launchWaiting=false;console.warn(error?.message||error);});}return;}
     if(!decision&&entryHasSaved(entry.id)){chooseSavedGame(entry,{skipQuickDemo,multiplayer});return;}
     if(decision==='new')entryAction(entry.id,'new');
     else if(!decision)entryAction(entry.id,'fresh');
@@ -325,6 +330,7 @@
       }
       controllers.addEventListener('toggle',()=>{if(controllers.open&&!controllers.hidden)window.BallZMultiplayer?.mountGuest(guest);});
       document.addEventListener('ballz:multiplayer',updateGuestAvailability);updateGuestAvailability();
+      window.BallZLazyGames?.load('trivia').then(()=>{if(panel.open&&panel.dataset.panel==='multiplayer')updateGuestAvailability();},()=>{});
       stopPairUpdates=()=>document.removeEventListener('ballz:multiplayer',updateGuestAvailability);
     }else if(name==='controller'){
       // The main ball stays authoritative; multiplayer owns the independent guest link.
