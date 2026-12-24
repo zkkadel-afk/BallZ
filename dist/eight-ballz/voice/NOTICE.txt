@@ -1,0 +1,9 @@
+8 Ballz answer voice
+
+These 100 clips were made with Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M),
+voice "af_heart", licensed under the Apache License 2.0.
+Rendered by scripts/eight-ballz-voice-render.py with a light echo (heavier echo and a
+low-pass filter for the Spooky answers). manifest.json lists every clip with its text,
+length and sha256.
+
+Ryan (Qwen3-TTS) stays the site narrator; this voice is only the 8 Ball's answers.
