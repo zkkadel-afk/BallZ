@@ -226,6 +226,7 @@
     else if(entry.legacyArt){const graphic=entry.legacyArt.cloneNode(true);graphic.setAttribute('aria-hidden','true');button.append(graphic);}
     else button.classList.add('bz-tile-fallback');
     const h=document.createElement('span');h.className='bz-tile-name';h.textContent=entry.title;button.append(h);
+    if(entry.library&&entry.hub!=='labs'){const fresh=document.createElement('span');fresh.className='bz-tile-new';fresh.setAttribute('aria-hidden','true');fresh.textContent='New';button.append(fresh);}
     if(entry.coming||library==='multiplayer'){const status=document.createElement('span');status.className='bz-tile-tag';status.textContent=entry.coming?'Coming soon':'2 players';button.append(status);}
     button.setAttribute('aria-label',entry.title+(entry.coming?', coming soon':''));}
     if((library==='multiplayer'||library==='labs')&&entry.coming){button.disabled=true;return button;}
