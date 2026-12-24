@@ -6,16 +6,17 @@ on:
       - '.github/workflows/ryan-world-render.yml'
       - 'scripts/ryan-world-render.py'
       - 'scripts/ryan-world-lines.json'
+      - 'scripts/ryan-world-lines-b.json'
 permissions:
   contents: write
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,7 +33,9 @@ jobs:
       - name: Render and validate independently synthesized recordings
         env:
           SHARD: ${{ matrix.shard }}
-          SHARDS: '16'
+          SHARDS: '8'
+          LINES_FILE: scripts/ryan-world-lines-b.json
+          TAG: b
           OMP_NUM_THREADS: '4'
           MKL_NUM_THREADS: '4'
           HF_HUB_DISABLE_TELEMETRY: '1'
@@ -58,7 +61,7 @@ jobs:
           ls ryan-world-generated | wc -l
           git config user.name "BallZ asset renderer"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ryan-world-generated/*.mp3 ryan-world-generated/manifest-*.json
+          git add ryan-world-generated/*.mp3 ryan-world-generated/manifest-*.json || true
           git pull --rebase origin ai/claude/ryan-world-render-20261224 || true
           git commit -m "Render stock Ryan Spin the World lines for review"
           git push origin HEAD:refs/heads/ai/claude/ryan-world-render-20261224

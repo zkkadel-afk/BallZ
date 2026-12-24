@@ -1,0 +1,541 @@
+[
+ {
+  "n": 7,
+  "kind": "found",
+  "text": "You found the Eiffel Tower!",
+  "say": "You found the Eiffel Tower!",
+  "asset": "ryan-world-007-the-eiffel-tower.mp3"
+ },
+ {
+  "n": 10,
+  "kind": "found",
+  "text": "You found the Great Wall of China!",
+  "say": "You found the Great Wall of China!",
+  "asset": "ryan-world-010-the-great-wall-of-china.mp3"
+ },
+ {
+  "n": 14,
+  "kind": "found",
+  "text": "You found the Taj Mahal!",
+  "say": "You found the Taj Mahal!",
+  "asset": "ryan-world-014-the-taj-mahal.mp3"
+ },
+ {
+  "n": 15,
+  "kind": "found",
+  "text": "You found Christ the Redeemer!",
+  "say": "You found Christ the Redeemer!",
+  "asset": "ryan-world-015-christ-the-redeemer.mp3"
+ },
+ {
+  "n": 23,
+  "kind": "found",
+  "text": "You found the Colosseum!",
+  "say": "You found the Colosseum!",
+  "asset": "ryan-world-023-the-colosseum.mp3"
+ },
+ {
+  "n": 26,
+  "kind": "found",
+  "text": "You found Kīlauea Volcano!",
+  "say": "You found Kilauea Volcano!",
+  "asset": "ryan-world-026-kilauea-volcano.mp3"
+ },
+ {
+  "n": 30,
+  "kind": "found",
+  "text": "You found Venice!",
+  "say": "You found Venice!",
+  "asset": "ryan-world-030-venice.mp3"
+ },
+ {
+  "n": 31,
+  "kind": "found",
+  "text": "You found the Burj Khalifa!",
+  "say": "You found the Burj Khalifa!",
+  "asset": "ryan-world-031-the-burj-khalifa.mp3"
+ },
+ {
+  "n": 39,
+  "kind": "found",
+  "text": "You found Table Mountain!",
+  "say": "You found Table Mountain!",
+  "asset": "ryan-world-039-table-mountain.mp3"
+ },
+ {
+  "n": 42,
+  "kind": "found",
+  "text": "You found Mount Rushmore!",
+  "say": "You found Mount Rushmore!",
+  "asset": "ryan-world-042-mount-rushmore.mp3"
+ },
+ {
+  "n": 46,
+  "kind": "found",
+  "text": "You found Milford Sound!",
+  "say": "You found Milford Sound!",
+  "asset": "ryan-world-046-milford-sound.mp3"
+ },
+ {
+  "n": 47,
+  "kind": "found",
+  "text": "You found Bora Bora!",
+  "say": "You found Bora Bora!",
+  "asset": "ryan-world-047-bora-bora.mp3"
+ },
+ {
+  "n": 55,
+  "kind": "found",
+  "text": "You found Hạ Long Bay!",
+  "say": "You found Ha Long Bay!",
+  "asset": "ryan-world-055-ha-long-bay.mp3"
+ },
+ {
+  "n": 58,
+  "kind": "found",
+  "text": "You found Algeria!",
+  "say": "You found Algeria!",
+  "asset": "ryan-world-058-algeria.mp3"
+ },
+ {
+  "n": 62,
+  "kind": "found",
+  "text": "You found Anguilla!",
+  "say": "You found Anguilla!",
+  "asset": "ryan-world-062-anguilla.mp3"
+ },
+ {
+  "n": 63,
+  "kind": "found",
+  "text": "You found Antigua and Barbuda!",
+  "say": "You found Antigua and Barbuda!",
+  "asset": "ryan-world-063-antigua-and-barbuda.mp3"
+ },
+ {
+  "n": 71,
+  "kind": "found",
+  "text": "You found Bangladesh!",
+  "say": "You found Bangladesh!",
+  "asset": "ryan-world-071-bangladesh.mp3"
+ },
+ {
+  "n": 74,
+  "kind": "found",
+  "text": "You found Belgium!",
+  "say": "You found Belgium!",
+  "asset": "ryan-world-074-belgium.mp3"
+ },
+ {
+  "n": 78,
+  "kind": "found",
+  "text": "You found Bhutan!",
+  "say": "You found Bhutan!",
+  "asset": "ryan-world-078-bhutan.mp3"
+ },
+ {
+  "n": 79,
+  "kind": "found",
+  "text": "You found Bolivia!",
+  "say": "You found Bolivia!",
+  "asset": "ryan-world-079-bolivia.mp3"
+ },
+ {
+  "n": 87,
+  "kind": "found",
+  "text": "You found Cabo Verde!",
+  "say": "You found Cabo Verde!",
+  "asset": "ryan-world-087-cabo-verde.mp3"
+ },
+ {
+  "n": 90,
+  "kind": "found",
+  "text": "You found Canada!",
+  "say": "You found Canada!",
+  "asset": "ryan-world-090-canada.mp3"
+ },
+ {
+  "n": 94,
+  "kind": "found",
+  "text": "You found Colombia!",
+  "say": "You found Colombia!",
+  "asset": "ryan-world-094-colombia.mp3"
+ },
+ {
+  "n": 95,
+  "kind": "found",
+  "text": "You found Comoros!",
+  "say": "You found Comoros!",
+  "asset": "ryan-world-095-comoros.mp3"
+ },
+ {
+  "n": 103,
+  "kind": "found",
+  "text": "You found Denmark!",
+  "say": "You found Denmark!",
+  "asset": "ryan-world-103-denmark.mp3"
+ },
+ {
+  "n": 106,
+  "kind": "found",
+  "text": "You found Ecuador!",
+  "say": "You found Ecuador!",
+  "asset": "ryan-world-106-ecuador.mp3"
+ },
+ {
+  "n": 110,
+  "kind": "found",
+  "text": "You found Eritrea!",
+  "say": "You found Eritrea!",
+  "asset": "ryan-world-110-eritrea.mp3"
+ },
+ {
+  "n": 111,
+  "kind": "found",
+  "text": "You found Estonia!",
+  "say": "You found Estonia!",
+  "asset": "ryan-world-111-estonia.mp3"
+ },
+ {
+  "n": 119,
+  "kind": "found",
+  "text": "You found Georgia!",
+  "say": "You found Georgia!",
+  "asset": "ryan-world-119-georgia.mp3"
+ },
+ {
+  "n": 122,
+  "kind": "found",
+  "text": "You found Greece!",
+  "say": "You found Greece!",
+  "asset": "ryan-world-122-greece.mp3"
+ },
+ {
+  "n": 126,
+  "kind": "found",
+  "text": "You found Guatemala!",
+  "say": "You found Guatemala!",
+  "asset": "ryan-world-126-guatemala.mp3"
+ },
+ {
+  "n": 127,
+  "kind": "found",
+  "text": "You found Guernsey!",
+  "say": "You found Guernsey!",
+  "asset": "ryan-world-127-guernsey.mp3"
+ },
+ {
+  "n": 135,
+  "kind": "found",
+  "text": "You found Iceland!",
+  "say": "You found Iceland!",
+  "asset": "ryan-world-135-iceland.mp3"
+ },
+ {
+  "n": 138,
+  "kind": "found",
+  "text": "You found Iran!",
+  "say": "You found Iran!",
+  "asset": "ryan-world-138-iran.mp3"
+ },
+ {
+  "n": 142,
+  "kind": "found",
+  "text": "You found Italy!",
+  "say": "You found Italy!",
+  "asset": "ryan-world-142-italy.mp3"
+ },
+ {
+  "n": 143,
+  "kind": "found",
+  "text": "You found Jamaica!",
+  "say": "You found Jamaica!",
+  "asset": "ryan-world-143-jamaica.mp3"
+ },
+ {
+  "n": 151,
+  "kind": "found",
+  "text": "You found Kuwait!",
+  "say": "You found Kuwait!",
+  "asset": "ryan-world-151-kuwait.mp3"
+ },
+ {
+  "n": 154,
+  "kind": "found",
+  "text": "You found Latvia!",
+  "say": "You found Latvia!",
+  "asset": "ryan-world-154-latvia.mp3"
+ },
+ {
+  "n": 158,
+  "kind": "found",
+  "text": "You found Libya!",
+  "say": "You found Libya!",
+  "asset": "ryan-world-158-libya.mp3"
+ },
+ {
+  "n": 159,
+  "kind": "found",
+  "text": "You found Liechtenstein!",
+  "say": "You found Liechtenstein!",
+  "asset": "ryan-world-159-liechtenstein.mp3"
+ },
+ {
+  "n": 167,
+  "kind": "found",
+  "text": "You found Malta!",
+  "say": "You found Malta!",
+  "asset": "ryan-world-167-malta.mp3"
+ },
+ {
+  "n": 170,
+  "kind": "found",
+  "text": "You found Mexico!",
+  "say": "You found Mexico!",
+  "asset": "ryan-world-170-mexico.mp3"
+ },
+ {
+  "n": 174,
+  "kind": "found",
+  "text": "You found Mongolia!",
+  "say": "You found Mongolia!",
+  "asset": "ryan-world-174-mongolia.mp3"
+ },
+ {
+  "n": 175,
+  "kind": "found",
+  "text": "You found Montenegro!",
+  "say": "You found Montenegro!",
+  "asset": "ryan-world-175-montenegro.mp3"
+ },
+ {
+  "n": 183,
+  "kind": "found",
+  "text": "You found New Caledonia!",
+  "say": "You found New Caledonia!",
+  "asset": "ryan-world-183-new-caledonia.mp3"
+ },
+ {
+  "n": 186,
+  "kind": "found",
+  "text": "You found Niger!",
+  "say": "You found Niger!",
+  "asset": "ryan-world-186-niger.mp3"
+ },
+ {
+  "n": 190,
+  "kind": "found",
+  "text": "You found North Korea!",
+  "say": "You found North Korea!",
+  "asset": "ryan-world-190-north-korea.mp3"
+ },
+ {
+  "n": 191,
+  "kind": "found",
+  "text": "You found North Macedonia!",
+  "say": "You found North Macedonia!",
+  "asset": "ryan-world-191-north-macedonia.mp3"
+ },
+ {
+  "n": 199,
+  "kind": "found",
+  "text": "You found Paraguay!",
+  "say": "You found Paraguay!",
+  "asset": "ryan-world-199-paraguay.mp3"
+ },
+ {
+  "n": 202,
+  "kind": "found",
+  "text": "You found Portugal!",
+  "say": "You found Portugal!",
+  "asset": "ryan-world-202-portugal.mp3"
+ },
+ {
+  "n": 206,
+  "kind": "found",
+  "text": "You found Russia!",
+  "say": "You found Russia!",
+  "asset": "ryan-world-206-russia.mp3"
+ },
+ {
+  "n": 207,
+  "kind": "found",
+  "text": "You found Rwanda!",
+  "say": "You found Rwanda!",
+  "asset": "ryan-world-207-rwanda.mp3"
+ },
+ {
+  "n": 215,
+  "kind": "found",
+  "text": "You found Samoa!",
+  "say": "You found Samoa!",
+  "asset": "ryan-world-215-samoa.mp3"
+ },
+ {
+  "n": 218,
+  "kind": "found",
+  "text": "You found Senegal!",
+  "say": "You found Senegal!",
+  "asset": "ryan-world-218-senegal.mp3"
+ },
+ {
+  "n": 222,
+  "kind": "found",
+  "text": "You found Sint Maarten!",
+  "say": "You found Sint Maarten!",
+  "asset": "ryan-world-222-sint-maarten.mp3"
+ },
+ {
+  "n": 223,
+  "kind": "found",
+  "text": "You found Slovakia!",
+  "say": "You found Slovakia!",
+  "asset": "ryan-world-223-slovakia.mp3"
+ },
+ {
+  "n": 231,
+  "kind": "found",
+  "text": "You found Sudan!",
+  "say": "You found Sudan!",
+  "asset": "ryan-world-231-sudan.mp3"
+ },
+ {
+  "n": 234,
+  "kind": "found",
+  "text": "You found Switzerland!",
+  "say": "You found Switzerland!",
+  "asset": "ryan-world-234-switzerland.mp3"
+ },
+ {
+  "n": 238,
+  "kind": "found",
+  "text": "You found Tajikistan!",
+  "say": "You found Tajikistan!",
+  "asset": "ryan-world-238-tajikistan.mp3"
+ },
+ {
+  "n": 239,
+  "kind": "found",
+  "text": "You found Tanzania!",
+  "say": "You found Tanzania!",
+  "asset": "ryan-world-239-tanzania.mp3"
+ },
+ {
+  "n": 247,
+  "kind": "found",
+  "text": "You found Turkmenistan!",
+  "say": "You found Turkmenistan!",
+  "asset": "ryan-world-247-turkmenistan.mp3"
+ },
+ {
+  "n": 250,
+  "kind": "found",
+  "text": "You found Ukraine!",
+  "say": "You found Ukraine!",
+  "asset": "ryan-world-250-ukraine.mp3"
+ },
+ {
+  "n": 254,
+  "kind": "found",
+  "text": "You found Vatican City!",
+  "say": "You found Vatican City!",
+  "asset": "ryan-world-254-vatican-city.mp3"
+ },
+ {
+  "n": 255,
+  "kind": "found",
+  "text": "You found Venezuela!",
+  "say": "You found Venezuela!",
+  "asset": "ryan-world-255-venezuela.mp3"
+ },
+ {
+  "n": 263,
+  "kind": "found",
+  "text": "You found the British Virgin Islands!",
+  "say": "You found the British Virgin Islands!",
+  "asset": "ryan-world-263-the-british-virgin-islands.mp3"
+ },
+ {
+  "n": 266,
+  "kind": "found",
+  "text": "You found the Cook Islands!",
+  "say": "You found the Cook Islands!",
+  "asset": "ryan-world-266-the-cook-islands.mp3"
+ },
+ {
+  "n": 270,
+  "kind": "found",
+  "text": "You found the Faroe Islands!",
+  "say": "You found the Faroe Islands!",
+  "asset": "ryan-world-270-the-faroe-islands.mp3"
+ },
+ {
+  "n": 271,
+  "kind": "found",
+  "text": "You found the Gambia!",
+  "say": "You found the Gambia!",
+  "asset": "ryan-world-271-the-gambia.mp3"
+ },
+ {
+  "n": 279,
+  "kind": "found",
+  "text": "You found the Republic of the Congo!",
+  "say": "You found the Republic of the Congo!",
+  "asset": "ryan-world-279-the-republic-of-the-congo.mp3"
+ },
+ {
+  "n": 282,
+  "kind": "found",
+  "text": "You found the Turks and Caicos Islands!",
+  "say": "You found the Turks and Caicos Islands!",
+  "asset": "ryan-world-282-the-turks-and-caicos-islands.mp3"
+ },
+ {
+  "n": 286,
+  "kind": "found",
+  "text": "You found the United States!",
+  "say": "You found the United States!",
+  "asset": "ryan-world-286-the-united-states.mp3"
+ },
+ {
+  "n": 287,
+  "kind": "found",
+  "text": "You found the Åland Islands!",
+  "say": "You found the Aland Islands!",
+  "asset": "ryan-world-287-the-aland-islands.mp3"
+ },
+ {
+  "n": 295,
+  "kind": "found",
+  "text": "You found the Black Sea!",
+  "say": "You found the Black Sea!",
+  "asset": "ryan-world-295-the-black-sea.mp3"
+ },
+ {
+  "n": 298,
+  "kind": "found",
+  "text": "You found the Coral Sea!",
+  "say": "You found the Coral Sea!",
+  "asset": "ryan-world-298-the-coral-sea.mp3"
+ },
+ {
+  "n": 302,
+  "kind": "found",
+  "text": "You found the Mediterranean Sea!",
+  "say": "You found the Mediterranean Sea!",
+  "asset": "ryan-world-302-the-mediterranean-sea.mp3"
+ },
+ {
+  "n": 303,
+  "kind": "found",
+  "text": "You found the Pacific Ocean!",
+  "say": "You found the Pacific Ocean!",
+  "asset": "ryan-world-303-the-pacific-ocean.mp3"
+ },
+ {
+  "n": 311,
+  "kind": "found",
+  "text": "You found the Weddell Sea!",
+  "say": "You found the Weddell Sea!",
+  "asset": "ryan-world-311-the-weddell-sea.mp3"
+ }
+]

@@ -13,7 +13,8 @@ REVISION = "0c0e3051f131929182e2c023b9537f8b1c68adfe"
 COACH = "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line."
 FOUND = "Natural grounded adult male live sports commentator. Warm, excited, genuine wonder for a child who just spun a globe and discovered a real place on Earth. Say the place name clearly and correctly, in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line."
 DIRECTION = {"coach":COACH,"found":FOUND}
-ALL = json.loads(pathlib.Path("scripts/ryan-world-lines.json").read_text(encoding="utf-8"))
+ALL = json.loads(pathlib.Path(os.environ.get("LINES_FILE","scripts/ryan-world-lines.json")).read_text(encoding="utf-8"))
+TAG = os.environ.get("TAG","")
 SHARD = int(os.environ.get("SHARD","0")); SHARDS = int(os.environ.get("SHARDS","1"))
 MINE = [l for i,l in enumerate(ALL) if i % SHARDS == SHARD]
 OUT = pathlib.Path("ryan-world-generated"); OUT.mkdir(exist_ok=True)
@@ -64,10 +65,10 @@ for attempt in range(3):
             try: records.append(encode(line,wav,sr))
             except ValueError as e: print("Retake needed:",e,flush=True); retry.append(line)
         print(f"Rendered {len(records)}/{len(MINE)} (batch {time.monotonic()-t0:.1f}s)",flush=True)
-        (OUT/f"manifest-{SHARD}.json").write_text(json.dumps({"model":MODEL,"revision":REVISION,"speaker":"Ryan","direction":DIRECTION,"qa":"Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.","clips":records,"failed":[l["text"] for l in retry]},indent=2,ensure_ascii=False)+"\n")
+        (OUT/f"manifest-{TAG}{SHARD}.json").write_text(json.dumps({"model":MODEL,"revision":REVISION,"speaker":"Ryan","direction":DIRECTION,"qa":"Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.","clips":records,"failed":[l["text"] for l in retry]},indent=2,ensure_ascii=False)+"\n")
     todo=retry
     if not todo: break
 failed=[l["text"] for l in todo]
-(OUT/f"manifest-{SHARD}.json").write_text(json.dumps({"model":MODEL,"revision":REVISION,"speaker":"Ryan","direction":DIRECTION,"qa":"Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.","clips":records,"failed":failed},indent=2,ensure_ascii=False)+"\n")
+(OUT/f"manifest-{TAG}{SHARD}.json").write_text(json.dumps({"model":MODEL,"revision":REVISION,"speaker":"Ryan","direction":DIRECTION,"qa":"Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.","clips":records,"failed":failed},indent=2,ensure_ascii=False)+"\n")
 print("Failed after retakes:",failed,flush=True)
 assert records
