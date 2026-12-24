@@ -103,7 +103,7 @@
  function paintStars(){$('[data-ml-stars] b').textContent=String(stars);}
  function paintAgeChip(){const b=$('[data-ml="age"]');b.hidden=age===null||screen==='age';if(age!==null)b.innerHTML='Age <b>'+C.ageLabel(age)+'</b>';}
  function setScreen(name,html){
-  screen=name;app.dataset.screen=name;main.innerHTML='<section class="ml-screen ml-'+name+'">'+html+'</section>';
+  screen=name;app.dataset.screen=name;main.innerHTML='<section class="ml-screen ml-s-'+name+'">'+html+'</section>';
   focus=0;paintAgeChip();coach(null);
  }
  const focusables=()=>{

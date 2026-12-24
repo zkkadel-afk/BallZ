@@ -66,7 +66,7 @@
 @keyframes ml-wiggle{25%{transform:rotate(-4deg) scale(1.03)}75%{transform:rotate(4deg) scale(1.03)}}
 @media(max-width:700px){#math .ml-games{grid-template-columns:repeat(3,minmax(0,1fr))}#math .ml-game{aspect-ratio:1}}
 /* play */
-#math .ml-play{justify-content:space-between;gap:8px}
+#math .ml-s-play{justify-content:space-between;gap:8px}
 #math .ml-pips{display:flex;gap:8px;justify-content:center;align-items:center}
 #math .ml-pip{width:clamp(22px,3vw,34px);height:clamp(22px,3vw,34px);border-radius:50%;background:#ffffff1a;border:3px solid #ffffff30;display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,1.8,.4,1)}
 #math .ml-pip[data-s=now]{border-color:#fff;transform:scale(1.18);box-shadow:0 0 14px #fff8}
@@ -182,7 +182,7 @@
 #math .bz-move-card{z-index:6}
 #math .ml-coach{position:absolute;right:16px;bottom:100px;z-index:6;pointer-events:none}
 /* end of round */
-#math .ml-end{justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding-top:10px;gap:18px;-webkit-overflow-scrolling:touch}
+#math .ml-s-end{justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding-top:10px;gap:18px;-webkit-overflow-scrolling:touch}
 #math .ml-cele{position:relative;width:min(900px,100%);min-height:min(58vh,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;border-radius:36px;overflow:hidden;flex:none}
 #math .ml-cele-title{font-size:clamp(40px,7.6vw,96px);font-weight:950;letter-spacing:-.05em;line-height:1;margin:0;text-shadow:0 6px 0 #0005,0 12px 40px #0008;animation:ml-pop .7s cubic-bezier(.2,1.8,.4,1) .3s both}
 #math .ml-cele-score{display:flex;align-items:baseline;gap:10px;font-weight:950;font-size:clamp(60px,11vw,140px);letter-spacing:-.06em;line-height:1;animation:ml-pop .6s cubic-bezier(.2,1.8,.4,1) .8s both}
