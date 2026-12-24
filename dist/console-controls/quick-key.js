@@ -29,7 +29,7 @@
   if(document.hidden)return;
   const direct=!!document.body.dataset.bzDirectMenu;
   const panel=el('bzPanel'),live=document.body.dataset.bzBallPower==='live';
-  if(panel?.open)guide(panel.querySelector('#bzPanelBody'),panel.dataset.panel==='console'?'Shake · Close':'Toss · Back',['console','settings'].includes(panel.dataset.panel),!direct,live,'Click a choice · Back to return');
+  if(panel?.open)guide(panel.querySelector('#bzPanelBody'),panel.dataset.panel==='console'?'Shake · Close':'Toss · Back',panel.dataset.panel==='settings',!direct,live,'Click a choice · Back to return');
   const lobby=el('triviaLobby');
   guide(lobby,'Toss · Back',false,!direct&&visible(lobby),live);
   // Result choices carry their own color labels in ball mode. With a mouse,

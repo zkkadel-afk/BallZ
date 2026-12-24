@@ -66,9 +66,7 @@
 }
 #bowling .bowl-dialog .bowl-overlay-key{margin:18px auto 0;font-size:clamp(14px,1.4vw,19px);color:#e2f2ff;font-weight:800;display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
 body[data-bz-direct-menu=bowling] #bowling .bowl-overlay-key{display:none}
-#bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px;margin:20px auto 0}
-#bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions button{width:100%;max-width:none}
-#bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions button:first-child:not([hidden]){grid-column:1/-1;min-height:clamp(80px,15vh,126px)}
+#bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions{max-width:960px;margin:20px auto 0}
 #bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions button:not(:first-child) strong{font-size:clamp(17px,1.9vw,26px)}
 /* Preserve direct menus' own grouping, labels and selected action colors. */
 body[data-bz-direct-menu=bowling] #bowling #bowlOverlay[data-screen=paused] .bowl-dialog-actions{display:flex}
