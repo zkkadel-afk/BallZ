@@ -313,3 +313,26 @@ Original stock Ryan, independently synthesized complete lines from the same pinn
 - Sunny Lake!
 
 Original stock Ryan, independently synthesized complete lines (pinned revision, GitHub Actions CPU render) for the Big Catch fishing game. Levels, duration, SHA-256 and a speech-activity envelope were checked; no listening or speech-recognition check has been done yet.
+
+## Ball Pet (Ryan, same pinned model and speaker)
+
+- Welcome to Ball Pet!
+- Pick your pet!
+- Jelly Blob!
+- Baby Dragon!
+- Sleepy Hamster!
+- Little Robot!
+- Space Puppy!
+- Your pet lives inside your ball!
+- Tilt your ball to roll it around.
+- Give it a shake!
+- Toss it up!
+- Rock it gently, like a baby.
+- Hold still for a nap.
+- Uh oh! Somebody's dizzy!
+- Shh. It's sleeping.
+- You found every move!
+- Your pet loves you!
+- Pick a new pet!
+
+Original stock Ryan, independently synthesized complete lines. Ryan names each pet and the five moves (tilt, shake, toss, rock, hold still) without saying colours. Decoded duration, levels and SHA-256 were checked; nobody has listened to these takes yet.
