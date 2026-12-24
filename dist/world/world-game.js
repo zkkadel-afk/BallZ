@@ -194,6 +194,23 @@
   else if(state==='earth'){if(a==='right')zoomBy(1);else if(a==='left')zoomBy(-1);else if(a==='back')backToSpace();}
  }
 
+ // ---------- Move card ----------
+ // With Ball2: a big Spin card over a grey globe until the first spin, then a
+ // small chip on later spins. Earth view teaches Look around once.
+ let lesson=null,lookLearned=false;const taught=new Set();
+ function cards(){if(!lesson&&window.BallZMoveCard?.lesson)lesson=window.BallZMoveCard.lesson({host:root,grey:ui.map,idleMs:12000});return lesson}
+ function say(key,words){if(taught.has(key))return;taught.add(key);try{window.BallZVoice?.speak?.(words,{channel:'world',priority:2,replace:true,maxAge:2600,valid:()=>active});}catch{}}
+ function paintMoveCard(){
+  const l=cards();if(!l)return;
+  if(!active||!ready){l.hide();return}
+  if(state==='spin'&&!spinner.spinning&&!dragging){if(l.step('spin',{verb:'Spin',line:'Twist it like a top',chipLine:'',gesture:'twist-only',tone:'spin'})==='big')say('spin','Spin your ball like a top.');}
+  else if(state==='earth'&&!lookLearned){
+   if(looker.inputAge<.2&&Math.abs(looker.input)>.6){lookLearned=true;l.step(null);return}
+   if(l.step('look',{verb:'Look around',line:'Twist the ball',gesture:'twist-only',tone:'spin'})==='big')say('look','Twist the ball to look around.');
+  }
+  else l.step(null);
+ }
+
  // ---------- Frame loop ----------
  function frame(t){
   raf=active&&!document.hidden?requestAnimationFrame(frame):0;
@@ -215,6 +232,7 @@
   if(state==='returning'&&spinner.takeTwist())spinAgain();
   if(state==='earth'&&map&&now()>easeUntil&&!map.isMoving()){const d=looker.step(dt);if(Math.abs(d)>.0005)map.jumpTo({bearing:map.getBearing()+d});}
   if(['place','earth'].includes(state))readNav();
+  paintMoveCard();
  }
  function startLoop(){if(!raf&&active&&!document.hidden){last=0;raf=requestAnimationFrame(frame);}}
  function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
@@ -253,9 +271,9 @@
    if(!['place','earth'].includes(state))enterSpin(null);else if(state==='place'||state==='earth')startNav();
    paintBall();startLoop();clearInterval(clockTimer);clockTimer=setInterval(paintClock,15000);
   },
-  leave(){active=false;stopLoop();stopNav();clearInterval(clockTimer);if(['landing','diving','returning'].includes(state)){cancelFlight();if(state==='diving'&&place){setState('place');}else enterSpin(state==='returning'?place:null);}},
+  leave(){active=false;lesson?.hide();stopLoop();stopNav();clearInterval(clockTimer);if(['landing','diving','returning'].includes(state)){cancelFlight();if(state==='diving'&&place){setState('place');}else enterSpin(state==='returning'?place:null);}},
   suspend(){stopNav();spinner.reset();looker.reset();},
-  phase(isReady){const was=ready;ready=!!isReady;if(!active)return;paintBall();if(ready&&!was&&['place','earth'].includes(state))startNav();if(!ready)stopNav();},
+  phase(isReady){const was=ready;ready=!!isReady;if(!active)return;paintBall();if(!ready)lesson?.hide();if(ready&&!was&&['place','earth'].includes(state))startNav();if(!ready)stopNav();},
   sample(a,g,dt,q){
    if(!active||!ready)return;
    const up=M.upFromQuat(q);if(!up)return;
