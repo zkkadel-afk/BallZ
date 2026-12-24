@@ -334,7 +334,7 @@
     if(a.kind==='shake'){const k=Math.sin(t*TAU*4.2)*3.1*G*(t<.9?1:0);fWorld=add(fWorld,[k,k*.25,0]);wWorld=add(wWorld,[0,0,Math.sin(t*TAU*4.2)*2*(t<.9?1:0)]);a.done=t>.95;}
     else if(a.kind==='toss'){if(t<.14)fWorld=[0,2.1*G,0];else if(t<.72)fWorld=[0,0,0];else if(t<.8)fWorld=[0,2.6*G,0];a.done=t>.95;}
     else if(a.kind==='drop'){if(t<.55)fWorld=[0,0,0];else if(t<.6)fWorld=[0,5*G,0];a.done=t>.8;}
-    else if(a.kind==='rock'){const w=Math.sin(t*TAU*.8)*1.5*(t<4.4?1:0);wWorld=add(wWorld,[0,0,w]);a.done=t>4.5;}
+    else if(a.kind==='rock'){const w=Math.sin(t*TAU*.9)*1.5*(t<5/.9?1:0);wWorld=add(wWorld,[0,0,w]);a.done=t>5/.9;}
     else if(a.kind==='flip'){wWorld=add(wWorld,[t<.7?Math.PI/.7:0,0,0]);a.done=t>.72;}
    }
    this.acts=this.acts.filter(a=>!a.done);

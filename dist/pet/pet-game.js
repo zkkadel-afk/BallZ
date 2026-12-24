@@ -152,7 +152,7 @@
  function resize(){
   if(!scene)return;const r=root.getBoundingClientRect(),w=r.width||innerWidth,h=r.height||innerHeight,tall=h>w*1.2;
   // the pet lives at the bottom of the room, so keep the floor clear of the buttons
-  const f=screen==='pick'?(tall?{radius:.25,center:.33,maxW:.44}:{radius:.31,center:.38,maxW:.4}):(tall?{radius:.32,center:.42,maxW:.47}:{radius:.47,center:.44,maxW:.46});
+  const f=screen==='pick'?(tall?{radius:.19,center:.25,maxW:.42}:{radius:.27,center:.33,maxW:.4}):(tall?{radius:.32,center:.42,maxW:.47}:{radius:.45,center:.43,maxW:.46});
   scene.setFrame(f);scene.resize(w,h);
  }
  addEventListener('resize',()=>{if(active)resize();});

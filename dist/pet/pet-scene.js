@@ -303,7 +303,7 @@ function create(canvas,{onLost}={}){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
  renderer.setPixelRatio(Math.min(root.devicePixelRatio||1,1.75));
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+ renderer.shadowMap.enabled=true;renderer.localClippingEnabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();onLost?.();});
  if(!SPRITE.star)spriteTextures();
  const scene=new T.Scene();
@@ -324,9 +324,11 @@ function create(canvas,{onLost}={}){
  const room=new T.Group();scene.add(room);
  const shellMat=new T.MeshStandardMaterial({map:roomTexture(),side:T.BackSide,roughness:.82,metalness:0,envMapIntensity:.35});
  const shell=new T.Mesh(new T.SphereGeometry(1,128,96),shellMat);shell.receiveShadow=true;room.add(shell);
- const seam=new T.Mesh(new T.TorusGeometry(.988,.03,20,220),new T.MeshStandardMaterial({color:'#bafb45',emissive:'#9be62c',emissiveIntensity:.3,roughness:.35}));seam.rotation.x=Math.PI/2;seam.receiveShadow=true;room.add(seam);
+ // the seam and its lights stop at the window, so they never float in front of the glass
+ const windowClip=[new T.Plane(V(0,0,-1),GLASS)];
+ const seam=new T.Mesh(new T.TorusGeometry(.988,.03,20,220),new T.MeshStandardMaterial({color:'#bafb45',emissive:'#9be62c',emissiveIntensity:.3,roughness:.35,clippingPlanes:windowClip}));seam.rotation.x=Math.PI/2;seam.receiveShadow=true;room.add(seam);
  // fairy lights along the seam
- const bulbs=new T.InstancedMesh(new T.SphereGeometry(.017,16,12),new T.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:3,roughness:.3}),40);
+ const bulbs=new T.InstancedMesh(new T.SphereGeometry(.017,16,12),new T.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:3,roughness:.3,clippingPlanes:windowClip}),40);
  const cols=['#ffd35a','#ff7fc2','#7ff3ff','#fff4d6'].map(c=>new T.Color(c));const o3=new T.Object3D();
  for(let i=0;i<40;i++){const a=i/40*TAU;o3.position.set(Math.cos(a)*.955,0,Math.sin(a)*.955);o3.updateMatrix();bulbs.setMatrixAt(i,o3.matrix);bulbs.setColorAt(i,cols[i%4]);}
  room.add(bulbs);
@@ -398,7 +400,7 @@ function create(canvas,{onLost}={}){
   if(speed>1.2)shakeCam=Math.min(.035,shakeCam+speed*.006);
   const contact=V(...normalWorld).multiplyScalar(.97);if(glass)contact.copy(petPos).add(V(0,0,.2));
   for(let i=0;i<(speed>1.6?4:2);i++){const p=emit('puff',contact,{vel:[rand(-.25,.25),rand(.05,.25),rand(-.15,.15)],life:.4,size:.04,grow:1});if(p)p.s.material.opacity=.7;}
-  if(speed>2)for(let i=0;i<3;i++)emit('sparkle',petPos.clone().add(V(rand(-.15,.15),.2,.1)),{vel:[rand(-.6,.6),rand(.4,.9),0],life:.5,size:.06,additive:true,tint:'#fff2b0'});
+  if(speed>2.6)for(let i=0;i<2;i++)emit('sparkle',petPos.clone().add(V(rand(-.15,.15),.2,.1)),{vel:[rand(-.6,.6),rand(.4,.9),0],life:.5,size:.06,additive:true,tint:'#fff2b0'});
  }
  function fx(kind){
   if(!pet)return;
@@ -410,10 +412,10 @@ function create(canvas,{onLost}={}){
   }
   if(kind==='glitch'){for(let i=0;i<14;i++)emit('pixel',petPos.clone().add(V(rand(-.25,.25),rand(-.2,.3),rand(0,.25))),{vel:[rand(-.4,.4),rand(-.1,.4),0],life:rand(.25,.6),size:rand(.02,.045),additive:true});}
   if(kind==='heart'||kind==='love'){const n=kind==='love'?6:1;for(let i=0;i<n;i++)emit('heart',petPos.clone().addScaledVector(headUp,.22).add(V(rand(-.15,.15),0,.05)),{vel:[rand(-.15,.15),rand(.25,.45),0],life:1.6,size:rand(.06,.09),grow:.3});}
-  if(kind==='giggle'||kind==='whee'){for(let i=0;i<6;i++)emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.1,.3),.1)),{vel:[rand(-.3,.3),rand(.1,.5),0],life:.7,size:rand(.04,.07),additive:true,tint:'#ffffff',spin:3});}
+  if(kind==='giggle'||kind==='whee'){for(let i=0;i<3;i++)emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.1,.3),.1)),{vel:[rand(-.3,.3),rand(.1,.5),0],life:.7,size:rand(.04,.07),additive:true,tint:'#ffffff',spin:3});}
   if(kind==='grumble'){emit('drop',petPos.clone().addScaledVector(headUp,.22).add(V(.17,0,.1)),{vel:[.05,.1,0],life:.9,size:.06});}
   if(kind==='wake'){for(let i=0;i<4;i++)emit('sparkle',petPos.clone().addScaledVector(headUp,.25).add(V(rand(-.2,.2),0,.1)),{vel:[rand(-.2,.2),.4,0],life:.6,size:.05,additive:true});}
-  if(kind==='pop'){for(let i=0;i<12;i++)emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.2,.3),.15)),{vel:[rand(-.8,.8),rand(0,.9),rand(0,.3)],life:.8,size:rand(.05,.09),additive:true,tint:['#bafb45','#ffffff','#ffd35a'][i%3],spin:4});for(let i=0;i<6;i++)emit('puff',petPos.clone(),{vel:[rand(-.5,.5),rand(-.1,.5),rand(0,.3)],life:.45,size:.06,grow:1.2});}
+  if(kind==='pop'){for(let i=0;i<7;i++)emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.2,.3),.15)),{vel:[rand(-.8,.8),rand(0,.9),rand(0,.3)],life:.8,size:rand(.05,.09),additive:true,tint:['#bafb45','#ffffff','#ffd35a'][i%3],spin:4});for(let i=0;i<6;i++)emit('puff',petPos.clone(),{vel:[rand(-.5,.5),rand(-.1,.5),rand(0,.3)],life:.45,size:.06,grow:1.2});}
  }
 
  // s: {roomQ:[w,x,y,z], pos:[x,y,z], vel:[...], felt:[...], contact, state, face, airborne, rocking, petAccel:[...]}
@@ -481,7 +483,7 @@ function create(canvas,{onLost}={}){
   if(s.state==='asleep'){zzAt-=dt;if(zzAt<=0){zzAt=1.15;emit('z',head.clone().add(V(.12,0,.05)),{vel:[.07,.16,0],life:2.2,size:.05,grow:1.2});}}else zzAt=.4;
   if(s.state==='love'){heartAt-=dt;if(heartAt<=0){heartAt=.35;fx('heart');}}
   if(s.state==='love'||s.rocking){if(Math.random()<dt*1.2)emit('note',head.clone().add(V(rand(-.2,.2),0,.05)),{vel:[rand(-.08,.08),.2,0],life:1.6,size:.06});}
-  if(s.state==='giggle'){sparkleAt-=dt;if(sparkleAt<=0){sparkleAt=.25;emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.2,.3),.1)),{vel:[0,.2,0],life:.5,size:.05,additive:true,spin:3});}}
+  if(s.state==='giggle'){sparkleAt-=dt;if(sparkleAt<=0){sparkleAt=.55;emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.2,.3),.1)),{vel:[0,.2,0],life:.5,size:.05,additive:true,spin:3});}}
   stepParticles(dt);
   // camera shake after a big bonk
   shakeCam*=Math.exp(-dt*8);
