@@ -1,6 +1,8 @@
 /* An animated demonstration replaces the tiny static icon; no new overlay,
    no pointer targets, and no changes to menu/recovery/result ownership. */
-.bz-live-motion{display:block;max-width:100%;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;pointer-events:none}
+.bz-live-motion{display:block;max-width:100%;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;pointer-events:none;
+ /* move card: the opening lesson's bright card, one ball, no hands */
+ background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f7fbfb 50%,#dce9ea 100%);border-radius:14px;box-shadow:0 0 0 2px #ffffff2e,0 6px 18px #0004}
 .bz-live-motion[hidden]{display:none!important}
 #court-games[data-state=play][data-fc-input=ball] .cg-coach[data-bz-coaching] #fcGesture,
 #bowling [data-input=ball] .bowl-command[data-bz-coaching] #bowlPose,
