@@ -699,8 +699,8 @@
 #racing #raceHUD .race-coach #raceCoachPrompt::before{content:none;display:none}
 #racing #raceHUD .race-coach[data-direction=brake] #raceCoachDistance{font-size:clamp(18px,1.9vw,30px)}
 #racing #raceHUD .race-coach[data-direction=brake] #raceCoachPrompt{font-size:clamp(26px,3vw,48px)}
-/* Touch arrows sit at mid height, clear of the speed dial and the wheel. */
-#racing .race-touch{bottom:auto;top:46%}
+/* Touch arrows sit either side of the steering wheel, clear of the speed dial and coach. */
+#racing .race-touch{top:auto;bottom:var(--pad);left:50%;right:auto;width:clamp(360px,52vw,680px);transform:translateX(-50%)}
 /* The countdown sits above the kart, not on it. */
 #racing .race-countdown{place-content:start center;padding-top:9vh}
 /* Pause, help and results show the track being raced, not always Coral Coast. */
