@@ -132,3 +132,12 @@ The list above describes the original archived 89-clip recording session, not th
 - Slow down! Speed bump ahead!
 
 A single complete utterance from the same pinned stock Ryan speaker, used once per approaching speed bump when the kart exceeds its safe crossing speed.
+
+### Racing driving lesson
+
+- Hold Ball2 like a steering wheel, red facing you. Toss to skip.
+- Tilt the ball forward, away from you, to speed up.
+- Tilt the ball backward, toward you, to slow down.
+- Hold your ball still. During the race, tap blue twice to pause.
+
+Original stock Ryan, independently synthesized complete lines. The existing turn-left and turn-right recordings are reused. The lesson waits for speech; tossing skips immediately.
