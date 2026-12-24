@@ -13,7 +13,7 @@
   function save(){try{localStorage.setItem(storageKey, JSON.stringify(prefs));}catch{}}
   const flagshipIds=['golf','racing','court-games','bowling'];
   const retiredIds=new Set(['color','spin']);
-  const moreGames={id:'more-games',title:'More Games',desc:'Play Candy Cane Olympics, Trivia and Price This!',kind:'',library:true};
+  const moreGames={id:'more-games',title:'More Games',desc:'Play Candy Cane Olympics, Trivia, Price This! and Science Lab',kind:'',library:true};
   function featuredGames(entries){
     return [...flagshipIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean),moreGames];
   }
@@ -312,7 +312,8 @@
     if(typeof duo!=='undefined'&&duo&&!multiplayer)return;
     if(entry.library){openPanel('library',shelf.querySelector('[data-game="more-games"]')||play);return;}
     if(retiredIds.has(entry.id)||entry.coming||!$(entry.id==='trivia-duel'?'trivia':entry.id))return;
-    if(!multiplayer&&window.BallZDevDemo===false&&!connectionUI().ready){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
+    // Science Lab has sample data, so it opens without a ball.
+    if(!multiplayer&&window.BallZDevDemo===false&&!connectionUI().ready&&entry.id!=='science'){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
     // Games other than Putt Club load on demand; their saved state is known once loaded.
     const lazy=window.BallZLazyGames;
     if(lazy?.needs(entry.id)){if(!launchWaiting){launchWaiting=true;lazy.prepare(entry.id).then(()=>{launchWaiting=false;launch({skipQuickDemo,entry,decision,multiplayer});},error=>{launchWaiting=false;console.warn(error?.message||error);});}return;}
