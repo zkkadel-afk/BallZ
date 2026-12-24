@@ -138,6 +138,7 @@
    if(this.mode==='nav'){
     this.nav.start();this.status('settling',MESSAGE.settle);return;
    }
+   if(this.lessonSkip)this.nav.start();
    this.status('settling',this.neutral===null?MESSAGE.grip:MESSAGE.center);
   }
   activate(mode){
@@ -168,7 +169,10 @@
    if(this.mode==='steer')this.begin();
    return this;
   }
-  setLessonSkip(enabled){this.lessonSkip=!!enabled;}
+  setLessonSkip(enabled){
+   enabled=!!enabled;if(enabled===this.lessonSkip)return;this.lessonSkip=enabled;
+   if(this.mode==='steer'&&this.available&&this.ready){if(enabled)this.nav.start();else this.nav.stop();}
+  }
   setDriving(enabled){
    enabled=!!enabled;if(enabled===this.driving)return this;
    this.driving=enabled;this.recovery=null;this.invalidStreak=0;
@@ -252,10 +256,16 @@
     this.resetLocal();
     if(this.mode==='nav'){
      this.nav.start();this.status('settling',MESSAGE.settle);
-    }else this.status('settling',this.neutral===null?MESSAGE.grip:MESSAGE.center);
+    }else{if(this.lessonSkip)this.nav.start();this.status('settling',this.neutral===null?MESSAGE.grip:MESSAGE.center);}
    }
    const n=Math.hypot(...q),up=bodyUp(q.map(x=>x/n));
    if(this.mode==='nav'){this.navigationSample(a,g,dt,up);return;}
+   // Only during the lesson, reuse the same menu toss detector.
+   if(this.lessonSkip){
+    this.nav.push(a,g,dt,up);const ev=this.nav.frame();
+    if(ev.action==='back'){this.emit('onAction','lesson-skip');return;}
+    if(ev.action==='fault')this.nav.start();
+   }
    this.steeringSample(a,g,dt,up,angle);
   }
   navigationSample(a,g,dt,up){
@@ -287,10 +297,9 @@
    // Pause must also work before the first neutral has been acquired.
    // Only two deliberate blue taps are consumed by this detector.
    const firstBlue=this.pause.first,blueClock=this.pause.clock;
-   const pause=this.pause.push(a,g,dt,up,false,this.lessonSkip);
+   const pause=this.pause.push(a,g,dt,up,false,false);
    this.pauseHint(this.pause.waiting);
    if(pause?.fault){this.interrupt(pause.fault==='flight'?'flight':'invalid',MESSAGE.unsafe);return;}
-   if(pause?.tap==='green'&&this.lessonSkip){this.emit('onAction','lesson-skip');return;}
    if(pause?.pause){
     this.emit('onDiagnostic',{event:'double-blue',pairGapMs:firstBlue===null?null:Math.round((blueClock+dt-firstBlue)*1000),gyroRadPerSec:Number(speed.toFixed(2)),gravityG:Number(ratio.toFixed(2)),steer:Number(this.steer.toFixed(2)),throttle:Number(this.throttle.toFixed(2))});
     this.reportSteer(0,true);this.emit('onAction','menu');return;
