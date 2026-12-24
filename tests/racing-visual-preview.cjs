@@ -27,6 +27,11 @@ async function main(){
  await ev(`document.getElementById('qa-canvas')?.remove();true`);
  await ev(`(window.BallZRacing.enter(),window.BallZRacing.startDemo(),true)`);
  await sleep(5500);await shot('hud-demo');
+ await ev(`(window.BallZRacing.leave(),true)`);await sleep(300);
+ await ev(`(location.hash='#home',true)`);await sleep(400);await ev(`(location.hash='#racing',true)`);await sleep(800);
+ await ev(`(window.BallZRacing.enter(),true)`);await sleep(500);await ev(`(window.BallZRacing.action('right'),true)`);await sleep(300);await shot('menu-alpine');
+ await ev(`(window.BallZRacing.action('select'),true)`);await sleep(500);await ev(`(window.BallZRacing.action('select'),true)`);await sleep(6000);await shot('alpine-race-hud');
+ await ev(`(window.BallZRacing.action('menu'),true)`);await sleep(800);await shot('alpine-pause');
  socket.close();
 }
 main().catch(e=>{console.error(e);process.exit(1)});

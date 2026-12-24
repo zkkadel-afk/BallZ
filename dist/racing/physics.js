@@ -302,6 +302,13 @@
           r.boost=Math.max(0,r.boost-dt);
           r.turn=clamp((targetLane-r.lane)*2,-1,1);
         }
+        // Keep the field together: rivals drift gently toward the middle of
+        // the pack (never more than a small fixed amount), so a race has
+        // karts around you to chase and pass instead of an empty road.
+        if(this.kart){
+          const live=this.rivals.filter(o=>o.finished===null),centre=(live.reduce((t,o)=>t+o.progress,0)+this.progress)/(live.length+1);
+          targetSpeed+=clamp((centre-r.progress)*.03,0,1.1)-clamp((r.progress-this.progress-70)*.02,0,.8);
+        }
         r.lane=smooth(r.lane,targetLane,Math.min(1,dt*(this.flagship?1.65:1.4)));
         const bump=this.brakes.find(b=>b.distance>=r.progress&&b.distance-r.progress<25);
         if(bump)targetSpeed=Math.min(targetSpeed,bump.rivalLimit-.7);
