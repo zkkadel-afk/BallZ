@@ -52,7 +52,7 @@ LINES = [
 SHARD = int(os.environ.get("SHARD","0")); SHARDS = int(os.environ.get("SHARDS","1"))
 MINE = [l for i,l in enumerate(LINES) if i % SHARDS == SHARD]
 # Retakes: every shard renders the same few lines with its own seed, so each line gets several independent takes.
-RETAKE = []
+RETAKE = [(413,"shake-to-play-again","Shake to play again!","coach"),(427,"jingle-bells","Jingle Bells","title"),(432,"in-the-hall-of-the-mountain-king","In the Hall of the Mountain King","title"),(436,"the-entertainer","The Entertainer","title"),(437,"hot-cross-buns","Hot Cross Buns","title")]
 if RETAKE:
     MINE = [(i,s+"-take"+str(SHARD)+"b",t,k) for (i,s,t,k) in RETAKE]
 DIRECTION = {"coach":COACH,"cheer":CHEER,"title":TITLE,"word":WORD}
