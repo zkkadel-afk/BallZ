@@ -49,12 +49,13 @@
     alpine:course('alpine','Alpine Run','Golden peaks & mountain bends',1130,
       z=>wave(z,75,275,-.77)+wave(z,295,475,.85)+wave(z,520,710,-.91)+wave(z,750,980,.65),
       z=>wave(z,80,590,11)+wave(z,315,980,16)+wave(z,930,1220,5),
-      [[165,.60],[335,-.60],[550,.58],[745,-.59],[1020,.1]],
+      // Stars sit on the inside of each bend, the same way the arrow signs point.
+      [[165,-.60],[335,.60],[550,-.58],[745,.59],[1020,.1]],
       [[240,-.26],[645,.23]],'#ffc66e'),
     metro:course('metro','Neon Metro','Electric city & rapid corners',1210,
       z=>wave(z,100,265,.85)+wave(z,295,445,-.97)+wave(z,500,690,.85)+wave(z,765,925,-1)+wave(z,960,1120,.72),
       z=>wave(z,160,540,5)+wave(z,680,1120,9),
-      [[190,-.60],[365,.60],[570,-.59],[765,.60],[950,-.60],[1130,0]],
+      [[190,.60],[365,-.60],[570,.59],[765,-.60],[950,.60],[1130,0]],
       [[255,.08],[665,.05],[1055,.1]],'#bc8dff')
   };
   const MODES={
@@ -155,7 +156,7 @@
       const manualRate=this.kart?(this.mode.id==='easy'?1.55:1.80):2.15;
       this.steer=smooth(this.steer,clamp(rawSteer,-1,1),1-Math.exp(-15*dt));
       const nudge=manual?0:-this.lane*this.mode.assist*(1-Math.min(1,Math.abs(this.steer)*2));
-      let newVelocity=manual?this.steer*manualRate:this.steer*strength+curve*this.mode.curveDrift+nudge;
+      let newVelocity=manual?this.steer*manualRate:this.steer*strength-curve*this.mode.curveDrift+nudge;
       if(manual){
         // The ball is a steering wheel: it turns the kart's nose, and the kart
         // travels where it points. A bend turns the road under you, so you

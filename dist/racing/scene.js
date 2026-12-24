@@ -206,11 +206,17 @@ function drawRidge(g,w,horizon,fog,seed,color,height){
  }
  points.push([w*2,horizon+15]);poly(g,points,tinted(color,fog,.18));
 }
+const NEON=['#36f3ff','#ff4fd8','#8a7bff','#ffcf4a','#3dff9e'];
 function metroSkyline(g,w,h,hz,curve,t){
  // All towers are original and deterministic; layers move at different depths.
- const sky=gradient(g,0,0,0,hz+70,[[0,'#090d25'],[.5,'#1b1b47'],[1,'#b079a1']]);
+ const sky=gradient(g,0,0,0,hz+70,[[0,'#0a0a2e'],[.45,'#24145a'],[.8,'#7a2f8f'],[1,'#ff6fb0']]);
  g.fillStyle=sky;g.fillRect(0,0,w,h);
- glow(g,w*.68+curve*30,hz*.56,Math.max(w,h)*.44,'#a663a6',.20);
+ glow(g,w*.68+curve*30,hz*.56,Math.max(w,h)*.44,'#c45cd0',.28);
+ // Landmark lattice tower glowing on the skyline.
+ {const tx=w*.56-curve*w*.02,base=hz+2,top=hz-h*.34,tw=w*.028;glow(g,tx,top+h*.1,h*.22,'#ff4d6d',.22);
+  poly(g,[[tx-tw,base],[tx+tw,base],[tx+tw*.18,top+h*.05],[tx-tw*.18,top+h*.05]],'#c9324f');
+  for(let k=1;k<7;k++){const yy=base-(base-top)*k/7,half=tw*(1-k/7*.82);stroke(g,[[tx-half,yy],[tx+half,yy]],'#ffd4dc',Math.max(1,h/500));}
+  stroke(g,[[tx,top+h*.05],[tx,top-h*.04]],'#ffe1e6',Math.max(1,h/420));oval(g,tx,top+h*.12,tw*.55,tw*.35,'#ffd27a');}
  const moonX=w*.71-curve*25,moonY=h*.13;
  glow(g,moonX,moonY,h*.18,'#b4d7ff',.23);oval(g,moonX,moonY,h*.039,h*.039,'#e8eeff');
  for(let j=0;j<55;j++){
@@ -228,15 +234,29 @@ function metroSkyline(g,w,h,hz,curve,t){
    poly(g,[[x+ww,y],[x+ww*.89,y+5],[x+ww*.89,hz+layer*h*.025],[x+ww,hz+layer*h*.025]],side);
    if(hash(seed+512)>.78){const aw=ww*.46,ah=bh*.16;g.fillStyle=c;g.fillRect(x+ww*.27,y-ah,aw,ah);stroke(g,[[x+ww*.50,y-ah],[x+ww*.50,y-ah-bh*.1]],c,2);}
    if(layer===2&&hash(seed+32)>.68){g.fillStyle='#54bcda';g.fillRect(x+ww*.09,y+bh*.08,ww*.08,bh*.80);}
+   // Neon trim and vertical signs, like the menu picture's glowing towers.
+   if(layer>=1){const neon=NEON[(seed>>>0)%NEON.length];g.save();g.globalAlpha=.85;stroke(g,[[x,y+bh],[x,y],[x+ww,y]],neon,Math.max(1,h/520));g.restore();
+    if(hash(seed+77)>.55){const sx=x+ww*(.15+hash(seed+78)*.6),sh=bh*.38;glow(g,sx,y+bh*.35,ww*.9,neon,.16);g.fillStyle=neon;g.fillRect(sx,y+bh*.16,Math.max(2,ww*.07),sh);}
+    if(hash(seed+91)>.80){const bw2=ww*.8,by2=y+bh*.10;g.fillStyle='#120f2a';g.fillRect(x+ww*.1,by2,bw2,bh*.10);stroke(g,[[x+ww*.1,by2+bh*.10],[x+ww*.1+bw2,by2+bh*.10]],NEON[(seed+2)%NEON.length],Math.max(1,h/400));}}
    const nx=layer===0?3:4,ny=layer===0?8:Math.max(6,Math.floor(bh/15));
    for(let yy=1;yy<ny;yy++)for(let xx=0;xx<nx;xx++){
     if(hash(seed*37+yy*9+xx)<.48)continue;
-    g.fillStyle=hash(seed+yy*7+xx)>.8?'#da8ea4':layer===0?'#696b84':'#5f88b2';
-    g.globalAlpha=.54+layer*.15;
+    const wv=hash(seed+yy*7+xx);g.fillStyle=wv>.86?'#ff7ad9':wv>.74?'#ffd27a':layer===0?'#7b7fb0':'#7cc8ff';
+    g.globalAlpha=.62+layer*.14;
     g.fillRect(x+ww*(.12+xx*.76/nx),y+bh*yy/ny,Math.max(1,ww*.10),Math.max(1,bh/ny*.16));g.globalAlpha=1;
    }
   }
  }
+}
+/** Glass monorail tube across the city, as in the menu picture. */
+function metroTube(g,w,h,hz,curve){
+ const y=hz-h*.10,shift=-curve*w*.03;
+ g.save();g.globalAlpha=.9;
+ const tube=gradient(g,0,y-h*.035,0,y+h*.035,[[0,'#7ff7ff'],[.45,'#1c6f8f'],[1,'#0b2236']]);
+ g.fillStyle=tube;g.fillRect(-20,y-h*.03,w+40,h*.05);
+ stroke(g,[[-20,y-h*.03],[w+20,y-h*.03]],'#b9ffff',Math.max(1,h/360));stroke(g,[[-20,y+h*.02],[w+20,y+h*.02]],'#36f3ff',Math.max(1,h/300));
+ for(let i=-1;i<9;i++){const px=i*w/7.5+shift;g.fillStyle='#1b2440';g.fillRect(px,y+h*.02,w*.012,hz-y+h*.02);glow(g,px,y,h*.05,'#36f3ff',.12);}
+ g.restore();
 }
 /** Sculpted rear view of an original Ball2-core racing machine. */
 const BOOST_HUES=Object.freeze({star:'#ffdb79',boost:'#58eaff',glide:'#c6a3ff',fastlane:'#ffad58',draft:'#9de8ff',corner:'#a8ff9c',flow:'#a8ff9c'});
@@ -354,21 +374,43 @@ function cityBuilding(g,p,dir,seed,theme){
  poly(g,[[x,y],[outer,y],[outer,y-h],[x,y-h]],front);
  poly(g,[[x,y],[x-inset,y-s*.2],[x-inset,y-h+s*.42],[x,y-h]],'#33435d');
  poly(g,[[x,y-h],[outer,y-h],[outer-inset,y-h-s*.52],[x-inset,y-h-s*.52]],'#4c4869');
- stroke(g,[[x,y-h],[x,y]],hash(seed+22)>.5?'#59a8cc':'#ad75db',Math.max(1,s*.10));
+ const edgeNeon=NEON[(seed>>>0)%NEON.length];glow(g,x,y-h*.5,s*3.2,edgeNeon,.10);
+ stroke(g,[[x,y-h],[x,y]],edgeNeon,Math.max(1,s*.14));stroke(g,[[x,y-h],[outer,y-h]],edgeNeon,Math.max(1,s*.10));
  const nx=4,ny=Math.min(15,Math.round(h/(s*2.0)));
  if(s>2.8){
   for(let i=0;i<nx;i++)for(let j=1;j<=ny;j++){
    if(hash(seed*17+i*19+j)<.47)continue;
-   g.fillStyle=hash(seed+i+j)>.81?'rgba(243,160,201,.65)':'rgba(128,194,234,.46)';
+   const wv=hash(seed+i+j);g.fillStyle=wv>.84?'rgba(255,122,217,.85)':wv>.70?'rgba(255,210,122,.75)':'rgba(124,200,255,.7)';
    g.fillRect(Math.min(x,outer)+w*(.10+i*.22),y-h+j*h/(ny+1),w*.12,Math.max(1,h/(ny+1)*.24));
   }
  }
- if(hash(seed+70)>.63&&s>3){
+ if(hash(seed+70)>.45&&s>3){
   const bh=s*2.2,bw=w*.74;const bx=Math.min(x,outer)+w*.13,by=y-h*.48;
   rounded(g,bx,by,bw,bh,s*.08,'#17253c');
   stroke(g,[[bx,by+bh],[bx+bw,by+bh]],'#6df7e7',Math.max(1,s*.07));
   for(let i=0;i<3;i++)poly(g,[[bx+bw*(.19+i*.22),by+bh*.15],[bx+bw*(.27+i*.22),by+bh*.15],[bx+bw*(.19+i*.22),by+bh*.85],[bx+bw*(.11+i*.22),by+bh*.85]],i===1?'#69ebff':'#bb92ec');
  }
+}
+function blossom(g,p,seed){
+ const s=p.s,x=p.x,y=p.y,h=s*5.2;
+ stroke(g,[[x,y],[x+s*.2,y-h*.55],[x-s*.1,y-h*.8]],'#3b2430',Math.max(1,s*.28));
+ glow(g,x,y-h*.8,s*3.6,'#ff7ad9',.18);
+ const pinks=['#ffb7dd','#ff9ccd','#ffd1ea','#f58cc4'];
+ for(let i=0;i<9;i++){const a=hash(seed*9+i)*TAU,r=s*(.6+hash(seed*5+i)*1.4);oval(g,x+Math.cos(a)*r*1.2,y-h*.82+Math.sin(a)*r*.7,s*(.9+hash(seed+i)*.6),s*(.7+hash(seed+i*3)*.4),pinks[i%4]);}
+ if(s>3)for(let i=0;i<5;i++)oval(g,x+(hash(seed+i*17)-.5)*s*5,y-hash(seed+i*19)*h*.4,s*.08,s*.05,'#ffc4e4');
+}
+function cliff(g,P,a,b,lat,H,seed){
+ const steps=4,pts=[];
+ for(let i=0;i<=steps;i++){const z=a+(b-a)*i/steps,bump=Math.sin(i/steps*Math.PI);pts.push({base:P.at(z,lat,0),top:P.at(z,lat+Math.sign(lat)*1.2,H*(.75+.25*bump)+hash(seed*3+i)*2)});}
+ if(pts.some(q=>!q.base||!q.top))return;
+ const face=[...pts.map(q=>[q.base.x,q.base.y]),...pts.slice().reverse().map(q=>[q.top.x,q.top.y])];
+ const top=Math.min(...pts.map(q=>q.top.y)),bot=Math.max(...pts.map(q=>q.base.y));
+ poly(g,face,gradient(g,0,top,0,bot,[[0,'#c9c4b8'],[.35,'#9a958a'],[.8,'#6f6c66'],[1,'#4f5150']]));
+ // Cracks and ledges for a rocky look.
+ for(let i=0;i<steps;i++){const A=pts[i],B=pts[i+1];const mx=(A.top.x+B.base.x)/2,my=(A.top.y+B.base.y)/2;stroke(g,[[A.top.x,A.top.y],[mx,my],[B.base.x,B.base.y]],'rgba(60,58,54,.45)',Math.max(1,A.base.s*.12));}
+ // Snow cap.
+ const cap=[...pts.map(q=>[q.top.x,q.top.y]),...pts.slice().reverse().map(q=>[q.top.x,q.top.y+(q.base.y-q.top.y)*.13])];
+ poly(g,cap,'#f4f8fb');
 }
 function lamp(g,p,side,theme){
  const s=p.s;if(s<1.5)return;
@@ -529,6 +571,32 @@ function scenery(g,P,theme,atlas,state){
    }
   }
  }
+ if(theme.id==='metro'){
+  // Cherry blossom trees glowing pink along the neon road.
+  for(let k=Math.max(0,Math.floor(z0/19));k<=Math.ceil(z1/19);k++){
+   const side=k%2?1:-1,z=k*19+hash(k*13)*6,p=P.at(z,side*(HALF+2.6));
+   if(!p||p.s<.5||p.x<-p.s*8||p.x>P.w+p.s*8)continue;
+   object(z,()=>blossom(g,p,k));
+  }
+ }
+ if(theme.id==='alpine'){
+  // Rock cliffs rise beside the road, with snow on top, and a deeper pine forest.
+  for(let k=Math.max(0,Math.floor(z0/46));k<=Math.ceil(z1/46);k++){
+   if(hash(k*7+3)<.42)continue;
+   const side=hash(k*11)>.5?1:-1,a=k*46+4,b=a+26+hash(k*5)*12,lat=side*(HALF+3.4),H=9+hash(k*3)*9;
+   if(a<z0||a>z1)continue;
+   object(a,()=>cliff(g,P,a,b,lat,H,k));
+  }
+  for(let k=Math.max(0,Math.floor(z0/11));k<=Math.ceil(z1/11);k++){
+   for(const side of [-1,1]){
+    const seed=k*53+side*7,z=k*11+hash(seed)*9,p=P.at(z,side*(HALF+10+hash(seed+1)*9));
+    if(!p||p.s<.25||p.x<-p.s*12||p.x>P.w+p.s*12)continue;
+    object(z,()=>{const hh=p.s*(8+hash(seed+2)*6);g.globalAlpha=1-clamp((p.d-120)/420,0,.6);
+     if(hash(seed+4)>.6)oval(g,p.x,p.y,hh*.42,hh*.07,'rgba(246,250,255,.75)');
+     if(!sprite(g,atlas,'pine',p.x,p.y,hh,hash(seed)>.5))plantFallback(g,'pine',p.x,p.y,hh);g.globalAlpha=1;});
+   }
+  }
+ }
  const lampSpacing=theme.id==='metro'?26:76;
  for(let z=Math.max(0,Math.ceil(z0/lampSpacing)*lampSpacing);z<z1;z+=lampSpacing){
   for(const side of [-1,1]){
@@ -686,22 +754,23 @@ class Scene {
     if(!this.metroCache||this.metroCache.width!==cw||this.metroCache.height!==ch){
      const canvas=document.createElement('canvas');canvas.width=cw;canvas.height=ch;
      const c=canvas.getContext('2d',{alpha:false});
-     if(c){metroSkyline(c,cw,ch,ch*.34,0,0);this.metroCache=canvas;}
+     if(c){metroSkyline(c,cw,ch,ch*.34,0,0);metroTube(c,cw,ch,ch*.34,0);this.metroCache=canvas;}
     }
     if(this.metroCache){
      const expanded=w*1.18,shift=-P.curve*w*.044,dy=horizon-h*.34;
      g.fillStyle=theme.sky;g.fillRect(0,0,w,h);g.drawImage(this.metroCache,(w-expanded)*.5+shift,dy,expanded,h);return;
     }
    }
-   metroSkyline(g,w,h,horizon,P.curve,time);return;
+   metroSkyline(g,w,h,horizon,P.curve,time);metroTube(g,w,h,horizon,P.curve);return;
   }
   const sky=gradient(g,0,0,0,h*.73,[[0,tinted(theme.sky,'#102b49',.13)],[.30,theme.sky],[.72,theme.fog],[1,theme.farGround]]);
   g.fillStyle=sky;g.fillRect(0,0,w,h);
   if(!this.backdrops[theme.id])this.backdrops[theme.id]=load(theme.backdrop);
   const img=this.backdrops[theme.id];
   if(imageReady(img)){
-   const dw=w*1.16,dh=Math.max(h*.93,dw*img.naturalHeight/img.naturalWidth),
-    dx=(w-dw)*.5-P.curve*w*.042+Math.sin(time*.035)*w*.008,dy=horizon-dh*(theme.id==='coast'?.57:.64);
+   // Alpine zooms into the painted range so the snowy peaks tower over the road.
+   const alp=theme.id==='alpine',dw=w*(alp?2.3:1.16),dh=Math.max(h*.93,dw*img.naturalHeight/img.naturalWidth),
+    dx=(alp?w*.5-dw*.60:(w-dw)*.5)-P.curve*w*.042+Math.sin(time*.035)*w*.008,dy=horizon-dh*(theme.id==='coast'?.57:alp?.625:.64);
    g.drawImage(img,dx,dy,dw,dh);
    // Roadside foreground blends with the existing artwork's far atmosphere.
    const mist=gradient(g,0,horizon-h*.11,0,horizon+h*.19,[[0,fade(theme.fog,0)],[.38,fade(theme.fog,.13)],[.70,fade(theme.fog,.28)],[1,fade(theme.fog,0)] ]);
