@@ -123,13 +123,25 @@
   if(canvas)canvas.hidden=true;
   if(root)delete root.dataset.alignmentLive;
  }
+ // Like the lobby ball's frame blend, glide each change over a few frames
+ // instead of painting every correction as a jump. Time-based, so 60 Hz
+ // and 120 Hz screens feel the same; a long gap shows the pose directly.
+ const ALIGNMENT_SMOOTH_MS=45;
+ function smoothAlignmentAxis(state,target,now){
+  const dt=Number.isFinite(now)&&Number.isFinite(state.at)?now-state.at:Infinity;
+  if(Number.isFinite(now))state.at=now;
+  if(!state.shown||!(dt>=0&&dt<250)){state.shown=target.slice();return state.shown;}
+  const k=1-Math.exp(-dt/ALIGNMENT_SMOOTH_MS),next=state.shown.map((v,i)=>v+(target[i]-v)*k),len=Math.hypot(...next);
+  state.shown=len>1e-6?next.map(v=>v/len):target.slice();
+  return state.shown;
+ }
  function renderAlignmentPreview(doc,input,ball){
   const root=doc.getElementById('calibration'),canvas=doc.getElementById('bzAlignmentBall');
   if(!root||root.hidden||doc.hidden||!canvas||!ball?.previewSurface||!ball?.createPreviewPose)return;
   let state=alignmentPreviews.get(doc);
   if(!state){
    const ctx=canvas.getContext('2d');if(!ctx)return;
-   state={preview:createAlignmentPreview(ball),ctx,surface:null,pixels:null,axis:null,size:0,live:false};
+   state={preview:createAlignmentPreview(ball),ctx,surface:null,pixels:null,axis:null,target:null,shown:null,at:null,size:0,live:false};
    alignmentPreviews.set(doc,state);
   }
   // Size to actual device pixels (not a fixed upscaled thumbnail). The
@@ -141,7 +153,9 @@
    canvas.width=canvas.height=size;state.size=size;
    state.surface=ball.previewSurface(size);state.pixels=state.ctx.createImageData(size,size);
   }
-  const measured=state.preview.sample(input),axis=measured||state.axis||BLUE_UP_AXIS;
+  const measured=state.preview.sample(input);
+  if(measured)state.target=measured;
+  const axis=smoothAlignmentAxis(state,state.target||BLUE_UP_AXIS,input?.now);
   if(resized||!state.axis||Math.hypot(...axis.map((v,i)=>v-state.axis[i]))>.003){
    state.surface.draw(state.pixels.data,axis);state.ctx.putImageData(state.pixels,0,0);state.axis=axis;
   }
@@ -392,5 +406,5 @@
   dialog.append(title,desc,list,actions);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   doc.body.append(dialog);try{dialog.showModal();return true;}catch{dialog.remove();return false;}
  }
- return {describe,momentFor,startupMoment,failureMoment,powerFor,waveGeometry,alignmentPercent,alignmentCoachView,renderAlignmentCoach,createAlignmentPreview,renderAlignmentPreview,resetAlignmentPreview,mount,chooseKnown,snapshot:()=>snapshot()};
+ return {describe,momentFor,startupMoment,failureMoment,powerFor,waveGeometry,alignmentPercent,alignmentCoachView,renderAlignmentCoach,createAlignmentPreview,smoothAlignmentAxis,renderAlignmentPreview,resetAlignmentPreview,mount,chooseKnown,snapshot:()=>snapshot()};
 });
