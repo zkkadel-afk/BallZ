@@ -299,9 +299,9 @@ console.log('Actual Full Court runtime: motion samples animate the ball before c
  h.sample(.30,1,[26,0,0]);assert.equal(h.picture().attempts,0,'held spin cannot start the clock');
  h.sample(.25);h.sample(.05,1.55);h.sample(.08,.12,[2*Math.PI/.24,0,0]);h.sample(.08,.12,[0,-2*Math.PI/.24,0]);h.sample(.08,.12,[0,0,2*Math.PI/.24]);assert(h.get('cgSpinRead').hidden,'no numerical spin overlay during shooting');h.sample(.04,1.55);
  assert.equal(h.picture().attempts,1,'flight end commits immediately');h.sample(.17);assert.equal(h.picture().attempts,1);assert.equal(h.picture().arcade,0);
- h.sample(.75);assert.equal(h.picture().arcade,1);assert.equal(h.get('cgPoints').textContent,'1');
- h.api.setReady(false);const time=h.picture().remaining;h.advance(2);assert.equal(h.api.state,'pause');h.api.setReady(true);h.get('cgResume').click();h.sample(.1);assert(Math.abs(h.picture().remaining-time)<.2);assert.equal(h.picture().arcade,1);
- h.sample(30);assert.equal(h.api.state,'finish');assert(h.get('cgOverlayText').textContent.includes('1 🏀'));
+ h.sample(.75);assert.equal(h.picture().arcade,2);assert.equal(h.get('cgPoints').textContent,'2');
+ h.api.setReady(false);const time=h.picture().remaining;h.advance(2);assert.equal(h.api.state,'pause');h.api.setReady(true);h.get('cgResume').click();h.sample(.1);assert(Math.abs(h.picture().remaining-time)<.2);assert.equal(h.picture().arcade,2);
+ h.sample(30);assert.equal(h.api.state,'finish');assert(h.get('cgOverlayText').textContent.includes('2 points'));
 }
 console.log('Actual route callbacks: Ball2 supported pass switches player, no false score; Arcade qualifying shot starts clock, score waits for rim, reconnect freezes time, results at buzzer.');
 
@@ -319,13 +319,13 @@ console.log('Natural grip, total signed-independent multi-axis airborne travel, 
  const h=runtime({narration:true});h.api.setReady(true);h.api.enter();h.get('cgArcade').click();assert.equal(h.api.state,'play','connected Arcade Basketball starts on court from the mode picker');h.sample(.6);
  const spin=[2*Math.PI/.30,0,0];
  h.sample(.04,1.55);h.sample(.30,.1,spin);h.sample(.04,1.55);h.sample(.18);h.sample(.75);
- assert.equal(h.picture().arcade,1);
+ assert.equal(h.picture().arcade,2);
  h.sample(h.picture().remaining-.20);h.sample(.04,1.55);h.sample(.30,.1,spin);
  assert.equal(h.picture().remaining,0);assert.equal(h.api.state,'play','buzzer waits for a previously released toss');
  assert.equal(h.requests.filter(e=>e.title==='Time!').length,1,'clock cue is requested on the buzzer even with a pending shot');
  assert.equal(h.requests.find(e=>e.title==='Time!').state,'play');
- h.sample(.04,1.55);h.sample(.18);h.sample(1.6);
- assert.equal(h.picture().arcade,2);assert.equal(h.api.state,'finish','last released basket scores before results');
+ h.sample(.04,1.55);h.sample(.18);h.sample(3.4);
+ assert.equal(h.picture().arcade,6);assert.equal(h.api.state,'finish','last released basket scores before results');
  assert.equal(h.requests.filter(e=>e.title==='Time!').length,1,'result overlay must not request the buzzer voice again');
 }
 console.log('Arcade production callback: pre-buzzer release finishes after time, scores once, and then shows results.');

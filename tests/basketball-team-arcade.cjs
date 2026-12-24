@@ -42,9 +42,9 @@ assert(rival.rivalPass,'AI teammate receives a later-possession pass');rivalRece
 rival.tick(.35);assert.equal(rival.rivalPlayer,rivalReceiver);assert.equal(rival.opponent,0,'pass is not a score');
 const r=new M.ArcadeRound();r.tick(10);assert.equal(r.remaining,30,'instructions do not spend timed play');assert(!r.shoot(.01));
 assert(r.shoot(1));assert.equal(r.score,0);assert.equal(r.attempts,1);
-r.tick(.23);assert(r.shoot(.25));r.tick(.46);assert.equal(r.score,1,'score on first rim arrival');r.tick(.30);assert.equal(r.score,1,'short misses do not score');
-assert.equal(r.last.kind,'short');assert(r.shoot(2.15));r.tick(.69);assert.equal(r.last.kind,'long');assert.equal(r.score,1);
-r.tick(r.remaining-.10);assert(r.shoot(1));r.tick(.16);assert.equal(r.remaining,0);assert(!r.done,'in-progress shot counts after buzzer');assert(!r.shoot(1),'no new attempts after buzzer');r.tick(1.38);assert(r.done);assert.equal(r.score,2);
+r.tick(.23);assert(r.shoot(.25));r.tick(.46);assert.equal(r.score,2,'perfect scores two on first rim arrival');r.tick(.30);assert.equal(r.score,2,'short misses do not score');
+assert.equal(r.last.kind,'short');assert(r.shoot(2.15));r.tick(.69);assert.equal(r.last.kind,'long');assert.equal(r.score,2);
+r.tick(r.remaining-.10);assert(r.shoot(1));r.tick(.16);assert.equal(r.remaining,0);assert(!r.done,'in-progress shot counts after buzzer');assert(!r.shoot(1),'no new attempts after buzzer');r.tick(1.38);assert(r.done);assert.equal(r.score,6,'final ten seconds double a perfect');
 assert.equal(r.attempts,4);
 let labels=[];function fakeCanvas(w=960,h=540){let c;const el={width:w,height:h,getBoundingClientRect:()=>({width:w,height:h}),getContext:()=>c};const gradient={addColorStop(){}};c=new Proxy({canvas:el,createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,fillText(v){labels.push(v)}},{get(t,k){return k in t?t[k]:(...args)=>{for(const v of args)if(typeof v==='number')assert(Number.isFinite(v),'finite '+k)}},set(t,k,v){t[k]=v;return true}});return el}
 global.document={createElement:()=>fakeCanvas()};global.BallZLivingBall={draw(){}};

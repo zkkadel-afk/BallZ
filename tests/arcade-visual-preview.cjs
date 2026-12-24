@@ -84,7 +84,7 @@ async function main(){
  await until("document.getElementById('court-games').dataset.state==='play'&&document.getElementById('cgAct').getClientRects().length>0",'demo gameplay');await sleep(250);
  await evalPage("document.getElementById('cgAct').click()");await sleep(400);
  await shot('flight',1600,900,.8);
- await until("Number(document.getElementById('cgPoints').textContent)===1",'demo registers exactly one basket, using original model');
+ await until("Number(document.getElementById('cgPoints').textContent)===2",'demo registers exactly one basket, using original model');
  console.log('Arcade visual preview passed — real desktop and phone browser render, coach containment, and demo scoring.');
  // Round 3 visual stages. Reload into clean routes; do not touch physical input.
  await size(1280,720);
