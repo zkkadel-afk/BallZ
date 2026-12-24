@@ -26,7 +26,7 @@ for(const mode of ['dial','button']){
  {const t=setup(mode);t.feed(.5);t.tap('blue',.045);t.feed(.11,rest,[0,0,4]);t.tap('blue',.6);assert(!t.e.includes(pause),'rotation breaks a pair');}
  {const t=setup(mode);t.feed(.5);t.tap('blue',.045);t.feed(.16,[0,0,0]);t.feed(.5);assert(!t.e.includes(pause),'airborne ball cannot pause');}
 }
-{const t=setup('nav');t.feed(.5);t.tap();t.tap('blue',.6);assert.deepEqual(t.e,['right','right'],'menu retains rapid blue browsing');}
+{const t=setup('nav');t.feed(.5);t.tap();t.tap('blue',.6);assert.deepEqual(t.e,['left','left'],'menu retains rapid blue browsing');}
 console.log('Universal blue-pause arbitration: two taps pause without side effects, single blue remains, red/green and menu browsing unchanged, no shake/rotation/flight pause.');
 
 for(const mode of ['dial','button']){

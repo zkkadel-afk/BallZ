@@ -66,7 +66,7 @@ returning.render('',false,true,false);resume.disabled=false;
 returning.render('golf',true,true,true);assert.equal(doc.activeElement,resume,'saved round outranks remembered setup');
 returning.render('',false,true,false);returning.render('price',true,true,true);assert.equal(doc.activeElement,pricePlay,'remembered Price setup receives Play focus');returning.render('',false,true,false);
 const js=fs.readFileSync('dist/console-controls/menu-controls.js','utf8');
-assert(js.includes('return {home:navigable()'));assert(js.includes('const navigable=()=>onMenu()||!!extraRoute()'));assert(js.includes("if(action==='back'||action==='menu'){cue('back');showPage('home');sync();return;}"));
+assert(js.includes('return {home:navigable()'));assert(js.includes('const navigable=()=>onMenu()||!!extraRoute()'));assert(js.includes("if(action==='back'){cue('back');showPage('home');sync();return;}"));
 assert(js.includes('if(transfer&&onMenu()&&session.listening)enable'));
 // Exercise the live sync routine: every route change drops both an inline
 // menu's pending selection and stale detector input, while an unchanged route

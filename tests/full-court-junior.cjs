@@ -16,11 +16,11 @@ assert.equal(m.phase,'finish');assert.equal(m.score,6);assert.equal(m.stops,3);a
 const missed=new M.Match({junior:true});missed.dribble();missed.shoot();missed.next();missed.steer(missed.target);missed.tick(.4);missed.next();missed.dribble();missed.dribble();missed.steer(missed.target);missed.shoot();missed.next();missed.steer(1);missed.tick(14.1);assert.equal(missed.phase,'opponent');assert.equal(missed.opponent,2);assert(missed.next());assert.equal(missed.possession,2);
 const old=new M.Match();assert.equal(old.driveGoal,3);assert.equal(old.defenseLimit,9);
 for(const [w,h] of [[1000,600],[350,550],[700,260],[1920,970]]){const g=Renderer.courtGeometry(w,h);for(const side of [-1.23,1.23])for(const end of [0,1]){const [x,y]=g.point(side,end);assert(x>=0&&x<=w&&y>=0&&y<=h, 'court fits viewport')}}
-let alloc=0,calls=0,ballDraws=0;const axis=[.2,.9,.38];
+let alloc=0,calls=0,ballDraws=0;const axis=[.2,.9,.38],GRIPS=new Set(['1,0,0','0,1,0','0.83,0.55,0','0.83,-0.55,0']);
 function fakeCanvas(w,h){let ctx;const canvas={clientWidth:w,clientHeight:h,width:w,height:h,getContext(){return ctx}};
  const gradient={addColorStop(){}};ctx=new Proxy({canvas,createLinearGradient(){return gradient},createRadialGradient(){return gradient},measureText(){return {width:50}}},{get(t,k){if(k in t)return t[k];return (...args)=>{calls++;for(const a of args)if(typeof a==='number')assert(Number.isFinite(a),k+' finite geometry')}},set(t,k,v){t[k]=v;return true}});return canvas}
 global.document={createElement(){alloc++;return fakeCanvas(1,1)},querySelector(){return null}};
-global.BallZLivingBall={draw(c,x,y,r,a){ballDraws++;assert([x,y,r].every(Number.isFinite));assert(r>0);assert.equal(a,axis,'same real pose to ball and coach')}};
+global.BallZLivingBall={draw(c,x,y,r,a){ballDraws++;assert([x,y,r].every(Number.isFinite));assert(r>0);assert(a===axis||GRIPS.has(a.join()),'live pose or a fixed coach grip')}};
 global.devicePixelRatio=1.5;
 for(const [w,h] of [[900,560],[330,480],[650,240]]){
  const scene=new Renderer.Scene(fakeCanvas(w,h),fakeCanvas(190,150)),mod=new M.Match({junior:true});

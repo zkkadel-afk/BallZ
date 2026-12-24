@@ -8,7 +8,7 @@ for(const dt of [.00125,.01,.02]){
    send([0,G,0],zeros,.24);send([0,G*1.55,0],zeros,.04);
    send([0,G*.12,0],axis.map(v=>v*speed),.30);
    assert(Math.abs(shot.turns-goal)<1e-7,'equal angular travel around '+axis);
-   assert.equal(shot.phase,'flight');send([0,G*1.55,0],zeros,.04);assert.equal(send([0,G,0],zeros,.18),'shot');
+   assert.equal(shot.phase,'flight');assert.equal(send([0,G*1.55,0],zeros,.04),'shot');assert.equal(send([0,G,0],zeros,.18),null,'one shot per flight');
   }
   const shot=new M.SpinShot({minTurns:goal===1?.12:.5}),speed=goal*TAU/.30;
   const send=(a,g,sec)=>{let out=null;for(let j=0;j<Math.round(sec/dt);j++)out=shot.push(M.sample(a,g,dt,q))||out;return out};
@@ -17,7 +17,7 @@ for(const dt of [.00125,.01,.02]){
   for(const axis of [[-1,0,0],[0,1,0],[0,0,-1],[1/Math.sqrt(2),-1/Math.sqrt(2),0]]){
    send([0,G*.12,0],axis.map(v=>v*speed),.06);assert(shot.turns>n,'any axis, reversal or oblique spin adds travel');n=shot.turns
   }
-  assert(Math.abs(shot.turns-goal)<1e-7);send([0,G*1.55,0],zeros,.04);assert.equal(send([0,G,0],zeros,.18),'shot');
+  assert(Math.abs(shot.turns-goal)<1e-7);assert.equal(send([0,G*1.55,0],zeros,.04),'shot');assert.equal(send([0,G,0],zeros,.18),null,'one shot per flight');
  }
 }
 // Classifier uses the impact onset frame, not the later confirmation. The

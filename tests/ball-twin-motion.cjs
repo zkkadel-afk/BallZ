@@ -24,6 +24,6 @@ for(let i=0;i<10;i++)feed(shake,[30,-G*2,30],[3,4,2],Q,400);assert(shake.positio
 assert(rotate(Q,[0,-G,0])[1]>9.8);
 s.reset();assert(!s.ready&&s.position[1]===R&&s.records.length===0&&s.rawTrace.length===0);
 const html=fs.readFileSync('dist/index.html','utf8'),other=fs.readFileSync('dist/putt-club.html','utf8');
-assert.equal(html,other);assert(html.includes('data-game="twin"'));assert(!html.includes('data-bz-roadmap="ball-twin"'));for(const name of ['earthball','ball-beats','motion-canvas'])assert(html.includes('data-bz-roadmap="'+name+'"'));
+assert.equal(html,other);assert(fs.readFileSync('dist/console-shell/console.js','utf8').includes("launch({entry:soloEntries.find(e=>e.id==='twin')})"),'Twin opens from the console menu');assert(!html.includes('data-bz-roadmap="ball-twin"'));for(const name of ['earthball','ball-beats','motion-canvas'])assert(html.includes('data-bz-roadmap="'+name+'"'));
 assert(!html.includes('src="ball-twin/twin-renderer.js'));assert(html.includes('id="twinCapture" hidden'));
 console.log('Ball Twin: red-up auto reference, invalid input, zero drift at rest, synthetic lift, wrist twist vs 360-degree body turn, flight, shake, bounds, full-rate capture, reset, lazy route and roadmap passed.');

@@ -53,6 +53,7 @@ a.activate(input);assert.equal(a.context(),'ball-keyboard');a.handle('select');a
 a.activate(input);a.handle('back');assert.equal(saved,1);
 const source=fs.readFileSync('dist/app.js','utf8'),pause=source.slice(source.indexOf('function arcadeMenuChoose('),source.indexOf('function arcadeRoundMenu('));
 let picked=-1;const buttons=[0,1,2].map(i=>({classList:{toggle(){}},focus(){},click(){picked=i}})),context={arcadeMenuFocus:0,arcadeGameDialog:{querySelectorAll:()=>buttons},window:{}};
-vm.runInNewContext(pause+';arcadeMenuTap("red");arcadeMenuTap("blue");arcadeMenuTap("groove")',context);assert.equal(picked,1);
-vm.runInNewContext('arcadeMenuTap("blue");arcadeMenuTap("blue");arcadeMenuTap("groove")',context);assert.equal(picked,2);
+vm.runInNewContext(pause+';arcadeMenuTap("red");arcadeMenuTap("groove")',context);assert.equal(picked,1);
+vm.runInNewContext('arcadeMenuTap("red");arcadeMenuTap("groove")',context);assert.equal(picked,2);
+vm.runInNewContext('arcadeMenuTap("blue");arcadeMenuTap("groove")',context);assert.equal(picked,1,'blue is left');
 console.log('Ball-only route ownership, result/resume, Twin, keyboard, pause focus passed.');

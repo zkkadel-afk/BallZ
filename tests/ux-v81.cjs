@@ -23,7 +23,7 @@ const menu=fs.readFileSync('dist/console-controls/menu-controls.js','utf8'),guid
 assert(!/speechSynthesis|SpeechSynthesisUtterance|Hear the instruction/.test(guides));
 const voice=fs.readFileSync('dist/console-shell/ballz-voice.js','utf8');assert(menu.includes("window.BallZVoice?.speak(words,{channel:'practice'")&&voice.includes('hidden:()=>doc.hidden')&&voice.includes('muted:()=>!!win.BallZMasterSound'));
 assert(menu.includes('if(muted)stopPracticeVoice()'));
-assert(menu.includes('stopPracticeVoice();if(practice.open)practice.close()'));
+assert(menu.includes('stopPracticeVoice(finishToss);if(practice.open)practice.close();'));
 assert(menu.includes('paintCharge(step);speakPractice(move[3])'));
 require('../dist/putt-sound');const a=PuttSound.sample('crowd');
 assert.equal(a.length,Math.round(PuttSound.rate*2.05));
