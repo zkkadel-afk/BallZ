@@ -11,7 +11,7 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
  const aliases={'trivia-duel':'trivia'};
- const names={racing:'Racing',bowling:'Bowling Club',basketball:'Basketball','court-games':'Basketball',trivia:'Trivia','candy-olympics':'Candy Cane Olympics',world:'Spin the World'};
+ const names={racing:'Racing',bowling:'Bowling Club',basketball:'Basketball','court-games':'Basketball',trivia:'Trivia','candy-olympics':'Candy Cane Olympics',science:'Science Lab',world:'Spin the World'};
  const groupFor=id=>aliases[id]||id||'';
  const groupsOf=template=>String(template.getAttribute('data-bz-game')||'').split(/\s+/).filter(Boolean);
  // How long a route may wait silently before the existing "Opening…" screen shows.

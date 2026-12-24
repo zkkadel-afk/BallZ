@@ -116,7 +116,7 @@ const tpl=html.match(/<template data-bz-game="world">(.*?)<\/template>/s)[1];
 for(const f of ['world/vendor/maplibre-gl.js','world/vendor/maplibre-gl.css','world/places.js','world/world-motion.js','world/world-game.js','world/world.css']){assert(tpl.includes(f),'lazy '+f);assert(fs.existsSync(path.join(root,'dist',f)),'file '+f);}
 const entryAt=html.indexOf('console-controls/world-route.js'),appAt=html.indexOf('release/worldtour-1/app.js'),platformAt=html.indexOf('console-controls/platform.js');
 assert(entryAt>platformAt&&entryAt<appAt,'route registers after the platform and before the first route');
-assert(/valid=\[[^\]]*'world'\]/.test(html),'boot screen knows the route');
+assert(/valid=\[[^\]]*'world'[^\]]*\]/.test(html),'boot screen knows the route');
 const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
 assert(!/[?&](key|apikey|access_token|token)=/i.test(game),'no API keys in the client');
 assert(!/navigator\.bluetooth|requestDevice/.test(game),'no second Bluetooth connection');
