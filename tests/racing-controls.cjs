@@ -223,8 +223,8 @@ console.log('Race motion recovery: isolated malformed samples ignored, sub-timeo
 
 {
  const t=setup();t.feed(.4);t.tap('green');assert.deepEqual(t.actions,[],'green never skips normal gameplay');
- t.c.setLessonSkip(true);t.tap('green');assert.deepEqual(t.actions,['lesson-skip']);
- t.doubleBlue();assert.deepEqual(t.actions,['lesson-skip','menu'],'blue still goes back');
- t.c.setLessonSkip(false);t.tap('green');assert.deepEqual(t.actions,['lesson-skip','menu'],'green is lesson-only');
- console.log('Physical lesson skip: green works only when opted in; original blue double tap remains intact.');
+ t.c.setLessonSkip(true);t.feed(.3);t.doubleBlue();assert.deepEqual(t.actions,['menu'],'double blue still goes back');
+ t.feed(.3);const a=grav(wheel(0)).map(v=>v*1.5);t.feed(.05,0,a);t.feed(.05,0,[0,0,0]);assert.deepEqual(t.actions,['menu','lesson-skip'],'one released toss skips while lesson is active');
+ t.c.setLessonSkip(false);t.feed(.4);t.tap('green');assert.deepEqual(t.actions,['menu','lesson-skip']);
+ console.log('Physical lesson skip: toss works only when opted in; original blue double tap remains intact.');
 }
