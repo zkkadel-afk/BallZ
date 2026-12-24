@@ -685,6 +685,10 @@
  #racing #raceOverlay .race-demo-effect,#racing #raceOverlay .race-demo-grip{border-radius:12px}
  #racing #raceOverlay[data-kind=practice] .race-practice-match .race-match-photo{max-width:100%}
 }
+/* Big steering wheel at the bottom of the screen. It turns with Ball2 like a
+   real wheel; only its top shows, like a kart's dashboard, below the kart. */
+#racing .race-wheel{position:absolute;left:50%;bottom:0;width:clamp(170px,30vmin,340px);aspect-ratio:1;transform:translate(-50%,46%);pointer-events:none;filter:drop-shadow(0 8px 18px #000a);z-index:2}
+#racing .race-wheel svg{display:block;width:100%;height:100%;transform-origin:50% 50%;will-change:transform}
 /* Hands-free move art in "How to drive": five cards in a row. */
 #racing #raceOverlay[data-kind=help] .race-help-steps.race-move-help{width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,16px);align-items:start}
 #racing #raceOverlay[data-kind=help] .race-move-help>div{padding:6px 0;gap:4px;min-width:0}
