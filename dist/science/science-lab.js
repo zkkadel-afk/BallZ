@@ -246,7 +246,7 @@
   if(kind==='drop'){const h=parseFloat(prefs.dropHeightCm);trial.measuredHeightCm=h>0?h:null;trial.gravity=h>0?C.gravityFromDrop(h/100,r.fallTime):null;}
   const g=scoreGuess(kind,trial);trial.guess=g;guess=null;
   list.push(trial);if(list.length>24)list.shift();
-  captured[kind]=trial;compare[kind].clear();
+  captured[kind]=trial;compare[kind].clear();if(src==='ball')learnedMoves.add(kind);
   if(kind!==screen){persist();return;}
   phase='result';view='trial';syncStage();stage.replay();
   const newStars=checkStars(kind,trial,g?.grade),newRecords=checkRecords(kind,trial);
@@ -404,6 +404,25 @@
  }
 
  // ---------- Ball or practice data ----------
+ // ---------- Move card ----------
+ // With Ball2 connected, a mission's move shows on a big card over a grey
+ // screen until the first real trial of this visit, then as a small chip.
+ // It steps aside while the ball moves, so the experiment can be watched.
+ const MOVES={drop:{verb:'Drop',line:'Hold still, then let go',gesture:'drop'},bounce:{verb:'Drop',line:'Let it bounce',gesture:'bounce'},
+  toss:{verb:'Toss',line:'Straight up, then catch',gesture:'toss-plain',tone:'spin'},catch:{verb:'Toss',line:'Catch it softly',gesture:'toss-plain',tone:'spin'},
+  spin:{verb:'Spin',line:'Like a top',gesture:'twist-only',tone:'spin'},shake:{verb:'Shake',line:'Back and forth',gesture:'shake',tone:'shake'}};
+ const learnedMoves=new Set();let moveCard=null;
+ function paintMoveCard(){
+  const screenEl=$('[data-sci-screen]'),canvas=$('[data-sci-stage]');
+  if(!moveCard&&window.BallZMoveCard?.create&&screenEl)moveCard=window.BallZMoveCard.create({host:screenEl});
+  const c=moveCard,move=MOVES[screen];if(!c)return;
+  const h=handlers[STATIONS[screen]?.handler],moving=!!(h&&(h.falling||h.bouncing||h.flying||h.spinning||h.shaking));
+  const show=active&&!section.hidden&&!sample&&!!move&&phase==='test'&&['ball','idle'].includes(sourceState())&&!moving;
+  if(!show){c.hide();canvas.dataset.bzLearning='false';return}
+  const big=!learnedMoves.has(screen);
+  c.show({verb:move.verb,line:big?move.line:'',gesture:move.gesture,size:big?'big':'chip',tone:move.tone||'go'});
+  canvas.dataset.bzLearning=String(big);
+ }
  function ballReady(){try{return typeof calDone!=='undefined'&&!!calDone;}catch{return false;}}
  function sourceState(){
   if(sample)return 'sample';
@@ -657,7 +676,7 @@
   dirty=true;paint(true);
  }
  function paint(force=false){
-  const now=performance.now();paintSource();
+  const now=performance.now();paintSource();paintMoveCard();
   if(screen==='map')return;
   if(force||now-tilesAt>150){tilesAt=now;const se=$('[data-sci-status]'),txt=statusText();if(se.textContent!==txt)se.textContent=txt;
    $('[data-sci-finish]').hidden=screen!=='swing'||!handlers.swing.swinging;
@@ -684,7 +703,7 @@
   raf=requestAnimationFrame(frame);
  }
  function start(){if(active)return;active=true;lastFrame=0;raf=requestAnimationFrame(frame);}
- function stop(){active=false;if(raf)cancelAnimationFrame(raf);raf=0;}
+ function stop(){active=false;if(raf)cancelAnimationFrame(raf);raf=0;paintMoveCard();}
 
  // ---------- Moving around ----------
  function resetHandlers(){for(const h of Object.values(handlers))h.reset();handlers.swing.setLength(prefs.swingLengthCm/100);quakeSeen=0;}

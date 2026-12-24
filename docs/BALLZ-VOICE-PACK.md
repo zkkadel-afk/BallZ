@@ -151,6 +151,22 @@ Original stock Ryan, independently synthesized complete lines. The existing turn
 
 Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The first line is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
 
+### Racing without colours
+
+- Hold Ball2 in both hands. Toss to skip.
+- Lean forward to go faster.
+- Lean backward to slow down.
+
+Original stock Ryan, independently synthesized complete lines. In Racing Ryan never names a colour: he says turn left, turn right, lean forward, lean backward and hold your ball level.
+
+### 8 Ballz and Spin the World move cards
+
+- Ask a question, then shake.
+- Spin your ball like a top.
+- Twist the ball to look around.
+
+Original stock Ryan, independently synthesized complete lines, each read once with its move card the first time the move is asked for.
+
 ## Math Lab (Ryan, same pinned model and speaker)
 
 - Welcome to Math Lab!
@@ -297,3 +313,60 @@ Original stock Ryan, independently synthesized complete lines from the same pinn
 - Sunny Lake!
 
 Original stock Ryan, independently synthesized complete lines (pinned revision, GitHub Actions CPU render) for the Big Catch fishing game. Levels, duration, SHA-256 and a speech-activity envelope were checked; no listening or speech-recognition check has been done yet.
+
+## Ball Pet (Ryan, same pinned model and speaker)
+
+- Welcome to Ball Pet!
+- Pick your pet!
+- Jelly Blob!
+- Baby Dragon!
+- Sleepy Hamster!
+- Little Robot!
+- Space Puppy!
+- Your pet lives inside your ball!
+- Tilt your ball to roll it around.
+- Give it a shake!
+- Toss it up!
+- Rock it gently, like a baby.
+- Hold still for a nap.
+- Uh oh! Somebody's dizzy!
+- Shh. It's sleeping.
+- You found every move!
+- Your pet loves you!
+- Pick a new pet!
+
+Original stock Ryan, independently synthesized complete lines. Ryan names each pet and the five moves (tilt, shake, toss, rock, hold still) without saying colours. Decoded duration, levels and SHA-256 were checked; nobody has listened to these takes yet.
+
+## Smash Shop (Ryan, same pinned model and speaker)
+Rendered on a temporary GitHub Actions branch with the approved renderer (stock Ryan, pinned revision). Decoded duration, levels and SHA-256 checked; takes with extra words or long babble were rejected by duration and pause checks. No subjective audition or speech recognition is claimed.
+
+- Welcome to the Smash Shop!
+- How many smashers?
+- Pick a job!
+- Smash it!
+- Smash when the hammer is right over the nail!
+- Smash when the axe lines up with the log!
+- Smash the moles. Don't hit the bunny!
+- Smash as hard as you can and ring the bell!
+- Smash the sword while it's glowing hot!
+- Smash when the crack is on top!
+- Smash the plates right in the middle!
+- Bullseye!
+- Great hit!
+- Good hit!
+- Missed it!
+- Monster smash!
+- Ding ding ding!
+- Ouch! Watch the thumb!
+- Hey, not the bunny!
+- Too cold! Wait for the glow.
+- Clean split!
+- Stuck! Swing bigger!
+- Cracked it open!
+- Pass the ball to the next smasher!
+- Next job!
+- Last job of the day!
+- Shift over! Here's the board.
+- Smash Shop champion!
+- Bigger smash!
+- Almost rang the bell!
