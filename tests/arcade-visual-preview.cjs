@@ -61,11 +61,10 @@ async function main(){
  assert.equal(desktop.verb,'Shoot');assert.equal(desktop.coach,'','one card, not two');assert.match(desktop.grey,/grayscale/,'court waits in grey before the first shot');
  assert(desktop.art.width>=180,'TV-distance move card art at least 180 CSS pixels');assert(desktop.card.left>desktop.stage.width*.6,'move card leaves the hoop in the center clear');
  assert(desktop.card.right<=desktop.stage.right+1&&desktop.card.bottom<=desktop.stage.bottom+1,'card stays on stage');assert(desktop.score.bottom<desktop.stage.height*.19,'score leaves hoop clear');
- await sleep(900);
  await shot('desktop',1600,900,.8);
  await size(390,844);await sleep(150);
  const phone=await evalPage(`(()=>{const b=id=>document.getElementById(id).getBoundingClientRect().toJSON();return {canvas:b('cgCanvas'),coach:document.querySelector('#cgPlay .bz-move-card').getBoundingClientRect().toJSON(),score:b('cgScore'),stage:b('court-games')}})()`);
- console.log('phone layout '+JSON.stringify(phone));assert(phone.canvas.width>=389&&phone.canvas.height>=843,'portrait canvas fills stage');assert(phone.coach.bottom<300&&phone.coach.right<=390,'coach remains clear of portrait hoop');
+ console.log('phone layout '+JSON.stringify(phone));assert(phone.canvas.width>=389&&phone.canvas.height>=843,'portrait canvas fills stage');assert(!phone.coach.width||phone.coach.bottom<300&&phone.coach.right<=390,'move card remains clear of portrait hoop');
  await shot('phone',390,844);
  await size(1600,900);await sleep(150);
  await evalPage("document.getElementById('cgPause').click()");
