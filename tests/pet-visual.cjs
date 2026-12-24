@@ -41,6 +41,16 @@ async function main(){
  await evalPage(D+'.startPlay()');await sleep(1500);await shot('21-phone-play');
  // lobby: home shelf with More Games
  await size(1600,900);await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1#home'});await sleep(3500);await shot('30-home');
+ // lobby art pieces: the room with a happy pet, and large portraits of every pet
+ await size(1600,900);await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1#pet'});
+ await until("!!window.BallZPet&&!document.getElementById('pet').hidden&&!document.documentElement.hasAttribute('data-ballz-boot')",'Ball Pet reopens');
+ await sleep(1500);await evalPage(D+'.mute(true)');
+ await evalPage("(()=>{const st=document.createElement('style');st.textContent='#pet .bp-top,#pet .bp-bottom,#pet .bp-tag,#pet .bp-bubble,#pet .bp-coach,#pet .bp-banner{display:none!important}';document.head.append(st);return 1})()");
+ await evalPage(D+".setPet('puppy')");await evalPage(D+'.startPlay()');await sleep(600);
+ await evalPage(D+".scene.setFrame({radius:.43,center:.5,maxW:.5})");await sleep(2500);
+ await evalPage(D+".brain.set('love')");await sleep(1300);await shot('40-art-room','jpeg',1);
+ const big=await evalPage(D+".scene.portraits(['jelly','dragon','hamster','robot','puppy'],560)");
+ for(const [id,url] of Object.entries(big)){const b64=url.split(',')[1];for(const [i,chunk] of b64.match(/.{1,3400}/g).entries())console.log('VISUAL_PREVIEW 41-portrait-'+id+' '+i+' '+chunk);}
  console.log(logs.join('\n'));
  process.exit(0);
 }

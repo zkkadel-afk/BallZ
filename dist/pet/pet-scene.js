@@ -518,9 +518,9 @@ function create(canvas,{onLost}={}){
  }
  function render(){composer.render();}
  // Small portraits of each pet for the chooser, made once.
- function portraits(ids){
+ function portraits(ids,size=220){
   const out={},w=width,h=height,prev=petId,saveBg=scene.background;
-  const size=220;renderer.setPixelRatio(1);renderer.setSize(size,size,false);
+renderer.setPixelRatio(1);renderer.setSize(size,size,false);
   const cam=new T.PerspectiveCamera(28,1,.1,10);cam.position.set(0,.06,1.55);cam.lookAt(0,0,0);
   const hidden=[room,bezel,lime,glass,blob];hidden.forEach(o=>o.visible=false);
   scene.background=null;renderer.setClearColor(0x000000,0);

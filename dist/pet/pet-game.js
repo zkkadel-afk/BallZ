@@ -427,7 +427,7 @@
    ballTaps(a,g,dt,up);
   },
   // for tests and previews
-  _debug:{get screen(){return screen;},get pet(){return petId;},get state(){return brain.state;},get brain(){return brain;},get found(){return [...discovery.found];},get room(){return room;},get motion(){return motion;},
+  _debug:{get screen(){return screen;},get pet(){return petId;},get state(){return brain.state;},get brain(){return brain;},get scene(){return scene;},get found(){return [...discovery.found];},get room(){return room;},get motion(){return motion;},
    setPet,startPlay,showPick,nav,act,found,mouseMove,puppetAct,mute(on){ryanOk=!on;}}
  };
  // Opening #pet directly runs before the router knows this route.
