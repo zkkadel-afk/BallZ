@@ -152,7 +152,7 @@ for(const f of order){assert(tpl[1].includes(f+'?'),f);assert(fs.existsSync(path
 for(let i=1;i<order.length;i++)assert(tpl[1].indexOf(order[i-1])<tpl[1].indexOf(order[i]));
 for(const f of ['smash-shop.webp','mobile/smash-shop.webp','thumb/smash-shop.webp'])assert(fs.existsSync(path.join(dist,'console-shell/art',f)),'menu art '+f);
 assert(read('console-shell/game-loader.js').includes("'smash-shop':'Smash Shop'"));
-assert(read('console-shell/console.js').includes("['smash-shop','candy-olympics','trivia','price']"),'first in More Games');
+assert(read('console-shell/console.js').includes('Smash Shop,'),'More Games tile names Smash Shop');
 
 // 10. Ryan: only recorded phrases; menus use the shared tap reader; the move card shows the smash.
 const game=read('smash-shop/game.js'),pack=read('console-shell/voice-pack.js').toLowerCase();

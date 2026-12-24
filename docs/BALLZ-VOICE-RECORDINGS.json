@@ -7,7 +7,7 @@
   "approved_style": "Live-game commentator; natural grounded and brisk delivery with genuinely responsive energy.",
   "private_or_restricted_audio_used": false,
   "existing_cue_count": 41,
-  "reusable_phrase_count": 185,
+  "reusable_phrase_count": 203,
   "preprocessing": "Individual synthesized audio; trimmed quiet margins, modest pitch-preserving tempo when needed, static gain, short fades, mono 24 kHz MP3.",
   "target_mean_dbfs": -21.0,
   "target_peak_dbfs": -4.5,
@@ -4982,6 +4982,438 @@
     },
     {
       "index": 253,
+      "cue": "Welcome to Ball Pet!",
+      "spoken_text": "Welcome to Ball Pet!",
+      "asset": "ryan-440-pet-welcome-to-ball-pet.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 1.78,
+      "mean_dbfs": -22.9,
+      "peak_dbfs": -5.2,
+      "tempo": 1,
+      "gain_db": 0.6,
+      "sha256": "95db008111dbd7d3a6cb4a714f31a5e85b0a45c974ccc62fb9ec623065399040",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 254,
+      "cue": "Pick your pet!",
+      "spoken_text": "Pick your pet!",
+      "asset": "ryan-441-pet-pick-your-pet.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 1.218,
+      "mean_dbfs": -23.7,
+      "peak_dbfs": -6.1,
+      "tempo": 1,
+      "gain_db": 0.0,
+      "sha256": "a8bb1b8c98feab39ad7dd14d5c8a68e0e9607764dee307a70a3955fdce66739e",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 255,
+      "cue": "Jelly Blob!",
+      "spoken_text": "Jelly Blob!",
+      "asset": "ryan-442-pet-jelly-blob.mp3",
+      "category": "pet-name",
+      "existing": false,
+      "seconds": 2.12,
+      "mean_dbfs": -24.2,
+      "peak_dbfs": -7.5,
+      "tempo": 1,
+      "gain_db": -0.4,
+      "sha256": "36816c08fba75bda5829d741f44a2c4aa6368d8774e378da338cd9dce5191be6",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 256,
+      "cue": "Baby Dragon!",
+      "spoken_text": "Baby Dragon!",
+      "asset": "ryan-443-pet-baby-dragon.mp3",
+      "category": "pet-name",
+      "existing": false,
+      "seconds": 2.12,
+      "mean_dbfs": -24.2,
+      "peak_dbfs": -6.4,
+      "tempo": 1,
+      "gain_db": 1.0,
+      "sha256": "c94f13d6fd24cbfb11e0820a847421ca567f4b9be406f88327a599e52dde1689",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 257,
+      "cue": "Sleepy Hamster!",
+      "spoken_text": "Sleepy Hamster!",
+      "asset": "ryan-444-pet-sleepy-hamster.mp3",
+      "category": "pet-name",
+      "existing": false,
+      "seconds": 2.36,
+      "mean_dbfs": -24.4,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": -1.3,
+      "sha256": "2a66fb3bf312ec4e95ddcbc7891fb18c488bd269fcdeedf376b893328cc0966d",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 258,
+      "cue": "Little Robot!",
+      "spoken_text": "Little Robot!",
+      "asset": "ryan-445-pet-little-robot.mp3",
+      "category": "pet-name",
+      "existing": false,
+      "seconds": 2.12,
+      "mean_dbfs": -26.3,
+      "peak_dbfs": -5.2,
+      "tempo": 1,
+      "gain_db": -0.6,
+      "sha256": "344bf08973bed0740cd140b364aeec950b3cb9b135bc6fa01c9c3640b8d506e8",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 259,
+      "cue": "Space Puppy!",
+      "spoken_text": "Space Puppy!",
+      "asset": "ryan-446-pet-space-puppy.mp3",
+      "category": "pet-name",
+      "existing": false,
+      "seconds": 2.04,
+      "mean_dbfs": -25.2,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": -0.5,
+      "sha256": "591ed618f7e3f84112271eafcf9f41a2c2d6fbfb5fe36f7d1debb67c1bc181ca",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 260,
+      "cue": "Your pet lives inside your ball!",
+      "spoken_text": "Your pet lives inside your ball!",
+      "asset": "ryan-447-pet-your-pet-lives-inside-your-ball.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 2.66,
+      "mean_dbfs": -22.3,
+      "peak_dbfs": -5.4,
+      "tempo": 1,
+      "gain_db": -0.6,
+      "sha256": "f8d5c20bb557bb1b256fbb0b39c9e3f7b564f91abf9484d63debd0b6795c48c8",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 261,
+      "cue": "Tilt your ball to roll it around.",
+      "spoken_text": "Tilt your ball to roll it around.",
+      "asset": "ryan-448-pet-tilt-your-ball-to-roll-it-around.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 2.02,
+      "mean_dbfs": -22.7,
+      "peak_dbfs": -6.0,
+      "tempo": 1,
+      "gain_db": -0.8,
+      "sha256": "a60daa12c63ab9000edd985d00e313f076ea0ed743fda7932c23eb57bc93b156",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 262,
+      "cue": "Give it a shake!",
+      "spoken_text": "Give it a shake!",
+      "asset": "ryan-449-pet-give-it-a-shake.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 1.3,
+      "mean_dbfs": -25.7,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": -1.1,
+      "sha256": "a198f95e0da0515419e53281d9b7cc680b072422b212e0c250ad272cfc5968a0",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 263,
+      "cue": "Toss it up!",
+      "spoken_text": "Toss it up!",
+      "asset": "ryan-450-pet-toss-it-up.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 1.22,
+      "mean_dbfs": -23.7,
+      "peak_dbfs": -7.0,
+      "tempo": 1,
+      "gain_db": 0.0,
+      "sha256": "9d977bbc8905c439082099b97685b324e160ad45f455d6be743ed2cf09ba184b",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 264,
+      "cue": "Rock it gently, like a baby.",
+      "spoken_text": "Rock it gently, like a baby.",
+      "asset": "ryan-451-pet-rock-it-gently-like-a-baby.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 2.42,
+      "mean_dbfs": -26.3,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": -1.1,
+      "sha256": "b5dc20f0fcdb0e79114dd935344ddab5bd5978f0f615171ba70a71868b67cbdd",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 265,
+      "cue": "Hold still for a nap.",
+      "spoken_text": "Hold still for a nap.",
+      "asset": "ryan-452-pet-hold-still-for-a-nap.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 2.02,
+      "mean_dbfs": -23.2,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": 1.0,
+      "sha256": "e2eeb2fa743b7e36429463b38437eff44923cf02ac1d7d8a8bf25969f8f7edd8",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 266,
+      "cue": "Uh oh! Somebody's dizzy!",
+      "spoken_text": "Uh oh! Somebody's dizzy!",
+      "asset": "ryan-453-pet-uh-oh-somebody-s-dizzy.mp3",
+      "category": "pet-cheer",
+      "existing": false,
+      "seconds": 2.498,
+      "mean_dbfs": -23.6,
+      "peak_dbfs": -5.2,
+      "tempo": 1,
+      "gain_db": 0.6,
+      "sha256": "039b28c14b3cf6d845a23148b1270381f57fbb4a15501c0fd4d89d6222671d40",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 267,
+      "cue": "Shh. It's sleeping.",
+      "spoken_text": "Shh. It's sleeping.",
+      "asset": "ryan-454-pet-shh-it-s-sleeping.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 2.42,
+      "mean_dbfs": -23.0,
+      "peak_dbfs": -5.2,
+      "tempo": 1,
+      "gain_db": 4.2,
+      "sha256": "9575cb998e18402e18473ce0a2d0512f8bf8012396eaaad49455088924482e1d",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 268,
+      "cue": "You found every move!",
+      "spoken_text": "You found every move!",
+      "asset": "ryan-455-pet-you-found-every-move.mp3",
+      "category": "pet-cheer",
+      "existing": false,
+      "seconds": 2.58,
+      "mean_dbfs": -22.6,
+      "peak_dbfs": -5.2,
+      "tempo": 1,
+      "gain_db": 4.1,
+      "sha256": "97be446a3ef3c6e4cbfb8bfa9a2ad9b9e78b5d0da341f62ee6fbbf105fea8554",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 269,
+      "cue": "Your pet loves you!",
+      "spoken_text": "Your pet loves you!",
+      "asset": "ryan-456-pet-your-pet-loves-you.mp3",
+      "category": "pet-cheer",
+      "existing": false,
+      "seconds": 2.1,
+      "mean_dbfs": -23.3,
+      "peak_dbfs": -5.2,
+      "tempo": 1,
+      "gain_db": 0.3,
+      "sha256": "7cf55040f05a9d6d8d8cb7ffeb52bee13085e24d2f4800051d6cc7320699ef19",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 270,
+      "cue": "Pick a new pet!",
+      "spoken_text": "Pick a new pet!",
+      "asset": "ryan-457-pet-pick-a-new-pet.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 1.38,
+      "mean_dbfs": -23.4,
+      "peak_dbfs": -10.7,
+      "tempo": 1,
+      "gain_db": 0.7,
+      "sha256": "2b7ecf3f717792d68eeab22d58641c22a85242ca85870b745f7b41e886a3cf8a",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "39aa0e5",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 271,
       "cue": "Welcome to the Smash Shop!",
       "spoken_text": "Welcome to the Smash Shop!",
       "asset": "ryan-300-smash-welcome.mp3",
@@ -5005,7 +5437,7 @@
       }
     },
     {
-      "index": 254,
+      "index": 272,
       "cue": "How many smashers?",
       "spoken_text": "How many smashers?",
       "asset": "ryan-301-smash-how-many-smashers.mp3",
@@ -5029,7 +5461,7 @@
       }
     },
     {
-      "index": 255,
+      "index": 273,
       "cue": "Pick a job!",
       "spoken_text": "Pick a job!",
       "asset": "ryan-302-smash-pick-a-job.mp3",
@@ -5053,7 +5485,7 @@
       }
     },
     {
-      "index": 256,
+      "index": 274,
       "cue": "Smash it!",
       "spoken_text": "Smash it!",
       "asset": "ryan-303-smash-smash-it.mp3",
@@ -5077,7 +5509,7 @@
       }
     },
     {
-      "index": 257,
+      "index": 275,
       "cue": "Smash when the hammer is right over the nail!",
       "spoken_text": "Smash when the hammer is right over the nail!",
       "asset": "ryan-304-smash-nail-intro.mp3",
@@ -5101,7 +5533,7 @@
       }
     },
     {
-      "index": 258,
+      "index": 276,
       "cue": "Smash when the axe lines up with the log!",
       "spoken_text": "Smash when the axe lines up with the log!",
       "asset": "ryan-305-smash-wood-intro.mp3",
@@ -5125,7 +5557,7 @@
       }
     },
     {
-      "index": 259,
+      "index": 277,
       "cue": "Smash the moles. Don't hit the bunny!",
       "spoken_text": "Smash the moles. Don't hit the bunny!",
       "asset": "ryan-306-smash-moles-intro.mp3",
@@ -5149,7 +5581,7 @@
       }
     },
     {
-      "index": 260,
+      "index": 278,
       "cue": "Smash as hard as you can and ring the bell!",
       "spoken_text": "Smash as hard as you can and ring the bell!",
       "asset": "ryan-307-smash-bell-intro.mp3",
@@ -5173,7 +5605,7 @@
       }
     },
     {
-      "index": 261,
+      "index": 279,
       "cue": "Smash the sword while it's glowing hot!",
       "spoken_text": "Smash the sword while it's glowing hot!",
       "asset": "ryan-308-smash-smith-intro.mp3",
@@ -5197,7 +5629,7 @@
       }
     },
     {
-      "index": 262,
+      "index": 280,
       "cue": "Smash when the crack is on top!",
       "spoken_text": "Smash when the crack is on top!",
       "asset": "ryan-309-smash-coconut-intro.mp3",
@@ -5221,7 +5653,7 @@
       }
     },
     {
-      "index": 263,
+      "index": 281,
       "cue": "Smash the plates right in the middle!",
       "spoken_text": "Smash the plates right in the middle!",
       "asset": "ryan-310-smash-plates-intro.mp3",
@@ -5245,7 +5677,7 @@
       }
     },
     {
-      "index": 264,
+      "index": 282,
       "cue": "Bullseye!",
       "spoken_text": "Bullseye!",
       "asset": "ryan-311-smash-bullseye.mp3",
@@ -5269,7 +5701,7 @@
       }
     },
     {
-      "index": 265,
+      "index": 283,
       "cue": "Great hit!",
       "spoken_text": "Great hit!",
       "asset": "ryan-312-smash-great-hit.mp3",
@@ -5293,7 +5725,7 @@
       }
     },
     {
-      "index": 266,
+      "index": 284,
       "cue": "Good hit!",
       "spoken_text": "Good hit!",
       "asset": "ryan-313-smash-good-hit.mp3",
@@ -5317,7 +5749,7 @@
       }
     },
     {
-      "index": 267,
+      "index": 285,
       "cue": "Missed it!",
       "spoken_text": "Missed it!",
       "asset": "ryan-314-smash-missed-it.mp3",
@@ -5341,7 +5773,7 @@
       }
     },
     {
-      "index": 268,
+      "index": 286,
       "cue": "Monster smash!",
       "spoken_text": "Monster smash!",
       "asset": "ryan-315-smash-monster-smash.mp3",
@@ -5365,7 +5797,7 @@
       }
     },
     {
-      "index": 269,
+      "index": 287,
       "cue": "Ding ding ding!",
       "spoken_text": "Ding ding ding!",
       "asset": "ryan-316-smash-ding-ding-ding.mp3",
@@ -5389,7 +5821,7 @@
       }
     },
     {
-      "index": 270,
+      "index": 288,
       "cue": "Ouch! Watch the thumb!",
       "spoken_text": "Ouch! Watch the thumb!",
       "asset": "ryan-317-smash-watch-the-thumb.mp3",
@@ -5413,7 +5845,7 @@
       }
     },
     {
-      "index": 271,
+      "index": 289,
       "cue": "Hey, not the bunny!",
       "spoken_text": "Hey, not the bunny!",
       "asset": "ryan-318-smash-not-the-bunny.mp3",
@@ -5437,7 +5869,7 @@
       }
     },
     {
-      "index": 272,
+      "index": 290,
       "cue": "Too cold! Wait for the glow.",
       "spoken_text": "Too cold! Wait for the glow.",
       "asset": "ryan-319-smash-too-cold.mp3",
@@ -5461,7 +5893,7 @@
       }
     },
     {
-      "index": 273,
+      "index": 291,
       "cue": "Clean split!",
       "spoken_text": "Clean split!",
       "asset": "ryan-320-smash-clean-split.mp3",
@@ -5485,7 +5917,7 @@
       }
     },
     {
-      "index": 274,
+      "index": 292,
       "cue": "Stuck! Swing bigger!",
       "spoken_text": "Stuck! Swing bigger!",
       "asset": "ryan-321-smash-stuck-swing-bigger.mp3",
@@ -5509,7 +5941,7 @@
       }
     },
     {
-      "index": 275,
+      "index": 293,
       "cue": "Cracked it open!",
       "spoken_text": "Cracked it open!",
       "asset": "ryan-322-smash-cracked-it-open.mp3",
@@ -5533,7 +5965,7 @@
       }
     },
     {
-      "index": 276,
+      "index": 294,
       "cue": "Pass the ball to the next smasher!",
       "spoken_text": "Pass the ball to the next smasher!",
       "asset": "ryan-323-smash-pass-the-ball.mp3",
@@ -5557,7 +5989,7 @@
       }
     },
     {
-      "index": 277,
+      "index": 295,
       "cue": "Next job!",
       "spoken_text": "Next job!",
       "asset": "ryan-324-smash-next-job.mp3",
@@ -5581,7 +6013,7 @@
       }
     },
     {
-      "index": 278,
+      "index": 296,
       "cue": "Last job of the day!",
       "spoken_text": "Last job of the day!",
       "asset": "ryan-325-smash-last-job.mp3",
@@ -5605,7 +6037,7 @@
       }
     },
     {
-      "index": 279,
+      "index": 297,
       "cue": "Shift over! Here's the board.",
       "spoken_text": "Shift over! Here's the board.",
       "asset": "ryan-326-smash-shift-over.mp3",
@@ -5629,7 +6061,7 @@
       }
     },
     {
-      "index": 280,
+      "index": 298,
       "cue": "Smash Shop champion!",
       "spoken_text": "Smash Shop champion!",
       "asset": "ryan-327-smash-champion.mp3",
@@ -5653,7 +6085,7 @@
       }
     },
     {
-      "index": 281,
+      "index": 299,
       "cue": "Bigger smash!",
       "spoken_text": "Bigger smash!",
       "asset": "ryan-328-smash-bigger-smash.mp3",
@@ -5677,7 +6109,7 @@
       }
     },
     {
-      "index": 282,
+      "index": 300,
       "cue": "Almost rang the bell!",
       "spoken_text": "Almost rang the bell!",
       "asset": "ryan-329-smash-almost-rang-the-bell.mp3",
