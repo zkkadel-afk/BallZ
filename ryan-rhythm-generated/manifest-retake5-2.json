@@ -1,0 +1,42 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Warm, excited, genuine celebration for a child who just finished a song in a music game. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "title": "Natural grounded adult male live sports commentator, warmly announcing the name of a song to a child, like a friendly radio host. Say only the song title, clearly, at normal pace, with a complete natural finish.",
+    "word": "Natural grounded adult male live sports commentator. Say the single word clearly and brightly at normal speed, with a complete natural finish. No other words."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 453,
+      "cue": "Tap the color that matches each note.",
+      "spoken_text": "Tap the color that matches each note.",
+      "asset": "ryan-453-match-the-color-take2b.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.82,
+      "mean_dbfs": -22.3,
+      "peak_dbfs": -5.6,
+      "tempo": 1.0,
+      "gain_db": 3.9,
+      "sha256": "694e32b4851b2b2e45a6d09fa968a1d9145e00f4e28bcd9a86706806c5a4b336"
+    },
+    {
+      "index": 454,
+      "cue": "Same color, right on the line!",
+      "spoken_text": "Same color, right on the line!",
+      "asset": "ryan-454-same-color-on-the-line-take2b.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 2.5,
+      "mean_dbfs": -22.4,
+      "peak_dbfs": -5.6,
+      "tempo": 1.0,
+      "gain_db": 0.6,
+      "sha256": "77ae1e8f4daaa9e92cef6827555914db18f59ddb703345795f5a9d5fa2a7ea2e"
+    }
+  ]
+}
