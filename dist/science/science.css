@@ -15,6 +15,8 @@
 #science .sci-brand{margin:0;font-size:clamp(24px,3.2vw,38px);font-weight:950;letter-spacing:-.04em;text-shadow:0 4px 18px #0008;}
 #science .sci-brand b{color:var(--lime);}
 #science .sci-top-right{display:flex;gap:8px;align-items:center;}
+#science .sci-ball-hint{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#00000018;font-size:13px;font-weight:800;opacity:.85;}
+#science .sci-ball-hint[hidden]{display:none;}
 #science .sci-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 18px;border-radius:16px;background:#ffffff14;border:2px solid #ffffff2e;font-weight:850;font-size:17px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .12s,background .2s,border-color .2s;}
 #science .sci-btn:hover{background:#ffffff24;border-color:#ffffff5c;}
 #science .sci-btn:active{transform:scale(.96);}

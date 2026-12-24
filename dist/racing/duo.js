@@ -83,7 +83,7 @@
   else button(actions,'Back',()=>{state='lobby';mode('nav');paintLobby()});
  }
  function startAlign(){
-  state='align';aligned=[false,false];mode('steer');for(const c of ctl)c?.recenter?.();paintLobby();
+  state='align';aligned=[false,false];mode('steer');for(const c of ctl)c?.recenter?.();paintLobby();warm();
   if(keyboardOnly())beginCountdown();
  }
  function bothAligned(){return keyboardOnly()||(aligned[0]||!ready[0])&&(aligned[1]||!ready[1])}
@@ -95,9 +95,38 @@
   results=null;
   for(let i=0;i<2;i++){races[i].lane=i?.45:-.45;halves[i].el.dataset.course=id}
  }
- function beginCountdown(){
-  newRaces();state='countdown';countdown=3.2;overlay.hidden=true;page.dataset.state=state;
+ // Load and draw the whole track on both screens before the lights, so the
+ // race doesn't stutter in its first seconds. It starts during the grip step.
+ let warmKey='',warmJob=null,warmDone=false,loadToken=0;
+ function warmFrames(i,id){
+  const frames=[];
+  try{
+   const r=new P.Race({course:id,mode:'easy',players:2,physical:true,kart:true}),len=r.track.length||1000;
+   for(const at of [.14,.3,.46,.62,.78,.92,0]){
+    r.progress=at*len;r.lane=i?.45:-.45;r.rivals?.forEach((o,k)=>{o.progress=r.progress+10+k*8;o.lane=[-.45,.45,0][k%3]});
+    const f=r.frame('countdown');f.paint=PAINT[i];f.renderTime=at*60;frames.push(f);
+   }
+  }catch{}
+  return frames;
+ }
+ function warm(){
+  const id=COURSES[course];
   for(let i=0;i<2;i++){if(!scenes[i])scenes[i]=S.create(halves[i].canvas)}
+  if(warmKey===id&&warmJob)return warmJob;
+  warmKey=id;warmDone=false;
+  const limit=new Promise(done=>setTimeout(()=>done(false),5000));
+  const job=Promise.race([Promise.resolve().then(()=>Promise.all(scenes.map((sc,i)=>typeof sc?.warm==='function'?sc.warm(id,warmFrames(i,id)):true))),limit]).catch(()=>false).then(ok=>{if(warmKey===id)warmDone=true;return ok});
+  warmJob=job;return job;
+ }
+ function beginCountdown(){
+  for(let i=0;i<2;i++){if(!scenes[i])scenes[i]=S.create(halves[i].canvas)}
+  if(!(warmDone&&warmKey===COURSES[course])&&scenes.every(sc=>typeof sc?.warm==='function')){
+   const token=++loadToken;state='loading';races=[];page.dataset.state=state;
+   const slow=setTimeout(()=>{if(token===loadToken&&active&&state==='loading'){showBigText('Loading track');text(overlay.querySelector('p'),P.TRACKS[COURSES[course]].name)}},180);
+   warm().then(()=>{clearTimeout(slow);if(token===loadToken&&active&&state==='loading')beginCountdown()});
+   return;
+  }
+  newRaces();state='countdown';countdown=3.2;overlay.hidden=true;page.dataset.state=state;
   showBigText('3');
  }
  function showBigText(t){overlay.hidden=false;overlay.dataset.kind='count';text(overlay.querySelector('h2'),t);text(overlay.querySelector('p'),'');overlay.querySelector('.race-duo-tracks').hidden=true;overlay.querySelector('.race-duo-seats').replaceChildren();overlay.querySelector('.race-duo-actions').replaceChildren()}
@@ -157,8 +186,9 @@
  function action(a,from){
   if(!active)return;
   if(pauseMenu?.open){if(a!=='menu')pauseMenu.action(a,'ball');return}
+  if((a==='back'||a==='menu')&&state==='loading'){loadToken++;state='lobby';mode('nav');paintLobby();return}
   if(a==='menu'){if(state==='race'||state==='countdown')pause(LABEL[from]+' paused the race.');else if(state==='align')overlay.querySelector('.race-duo-actions button')?.click();return}
-  if(state==='race'||state==='countdown'||state==='align')return;
+  if(state==='race'||state==='countdown'||state==='align'||state==='loading')return;
   const primaryBtn=overlay.querySelector('.race-duo-actions [data-primary]');
   if(state==='lobby'){
    if(a==='left'||a==='right'){course=(course+(a==='right'?1:COURSES.length-1))%COURSES.length;paintLobby();return}
