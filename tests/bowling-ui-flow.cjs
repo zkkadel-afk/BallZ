@@ -38,11 +38,15 @@ console.log('Bowling flow: Saved games ask before resuming, select setup remains
 // A strike followed by a spare still uses the spare notation on ball three.
 const format=vm.runInNewContext(game.slice(game.indexOf('function frameText('),game.indexOf('function updateHUD('))+'\nframeText');
 for(const [rolls,expected] of [[[7,3,7],'7  /  7'],[[7,3,10],'7  /  X'],[[10,7,3],'X  7  /'],[[10,10,10],'X  X  X'],[[0,10,0],'–  /  –'],[[10,0,10],'X  –  /'],[[7,2],'7  2']])assert.equal(format(rolls),expected);
-const assist=vm.runInNewContext(game.slice(game.indexOf('function shotAngle('),game.indexOf('function bestKey('))+'\nshotAngle',{physical:()=>true,config:{frames:3},lane:{pins:Array(10).fill({standing:true})}});
-assert.equal(assist(0),0);assert.equal(assist(.04),.04);assert.equal(assist(-.04),-.04);
-assert(Math.abs(assist(.006)-assist(.002))<.002,'quick play has finer input around the pocket');
-for(let a=-.04;a<.039;a+=.0001)assert(assist(a)<=assist(a+.0001),'no snap or reversal');
-console.log('Bowling fill-ball notation and continuous preview-aligned pocket sensitivity passed.');
+// The player's aim is the shot: no hidden correction between arrow and ball.
+assert(!/shotAngle/.test(game));
+const title=d=>vm.runInNewContext(game.slice(game.indexOf('function lineTitle('),game.indexOf('// Overhead view'))+'\nlineTitle()',{lineResult:d===null?null:{degrees:d}});
+assert.equal(title(null),'Watch the lane');assert.equal(title(3),'Super straight!');assert.equal(title(-10),'Nice and straight!');assert.equal(title(-25),'Curved left!');assert.equal(title(25),'Curved right!');
+// Rounds saved in an older mode continue in the current one with bumpers up.
+const modern=vm.runInNewContext(game.slice(game.indexOf('const modern='),game.indexOf('let config='))+'\nmodern');
+for(const mode of ['roll','toss','twist'])assert.equal(modern({mode}).mode,'sport');
+assert.equal(modern({mode:'demo'}).mode,'demo');assert.equal(modern({}).bumpers,true);assert.equal(modern({bumpers:false}).bumpers,false);
+console.log('Bowling fill-ball notation, straightness words and older saved rounds passed.');
 
 const resumeDescription=vm.runInNewContext(game.slice(game.indexOf('function savedRoundDescription('),game.indexOf('function restore('))+'\nsavedRoundDescription',{themes:{club:{name:'The Club'}},window:{BallZBowlingPhysics:require('../dist/bowling/physics.js')}});
 assert.equal(resumeDescription({config:{theme:'club',players:1,frames:3},history:[10]}),'The Club · Frame 2 of 3 · 1 player');
