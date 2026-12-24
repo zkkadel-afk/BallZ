@@ -6,7 +6,9 @@ const C=require(path.join(dist,'eight-ballz/core.js'));
 const Render=require(path.join(dist,'eight-ballz/render.js'));
 
 // 1. Decks: short, kid-readable answers with a mood and rarity.
-assert.deepEqual(C.DECK_ORDER,['classic','silly','cosmic','dare']);
+assert.deepEqual(C.DECK_ORDER,['classic','silly','spooky','dare']);
+assert.equal(C.ALL.length,100,'100 answers in all');
+assert.deepEqual(C.DECK_ORDER.map(id=>C.DECKS[id].name),['Classic','Funny','Spooky','Dare']);
 const ids=new Set();
 for(const id of C.DECK_ORDER){
  const d=C.DECKS[id];assert(d.answers.length>=15,id+' has plenty of answers');
@@ -54,8 +56,18 @@ assert.equal(C.pick('nope',.5,{random:()=>0}).deck,'classic');
 
 // 4. Saved progress.
 assert(C.validSave({deck:'silly',found:['classic-0','dare-3'],asked:4}));
-for(const bad of [null,{deck:'x',found:[],asked:0},{deck:'classic',found:['zzz'],asked:0},{deck:'classic',found:[],asked:-1}])assert(!C.validSave(bad));
+for(const bad of [null,{deck:'classic',found:[3],asked:0},{deck:'classic',found:[],asked:-1},{deck:'classic',found:[],asked:0,worlds:'x'}])assert(!C.validSave(bad));
+// older saves (the old Cosmic style) keep everything that still exists
+assert.deepEqual(C.cleanSave({deck:'cosmic',found:['cosmic-2','classic-0'],asked:3}),{deck:'classic',found:['cosmic-2'].filter(id=>C.byId(id)).concat(['classic-0']),asked:3,worlds:[]});
+assert.deepEqual(C.cleanSave({deck:'spooky',found:['spooky-1'],asked:1,worlds:['ocean','moon']}).worlds,['ocean']);
 const pr=C.progress(['classic-0','classic-0','silly-1']);assert.equal(pr.found,2);assert.equal(pr.total,C.ALL.length);assert.equal(pr.decks.classic.found,1);
+
+// 4b. Worlds: each style opens its own world; two super rare worlds turn up now and then.
+assert.equal(Object.keys(C.WORLDS).length,6);assert.deepEqual(Object.keys(C.WORLDS).filter(w=>C.WORLDS[w].superRare),['rainbow','ocean']);
+for(const d of C.DECK_ORDER)assert.equal(C.pickWorld(C.DECKS[d].answers[0],.5,()=>.99),C.WORLD_FOR[d]);
+assert.equal(C.pickWorld(C.DECKS.classic.answers[0],0,()=>.001),'rainbow');
+assert(C.superRareOdds({rarity:'common'},1)>C.superRareOdds({rarity:'common'},0)&&C.superRareOdds({rarity:'legendary'},0)>.5&&C.superRareOdds({rarity:'common'},1)<.1);
+const Scenes=require(path.join(dist,'eight-ballz/scenes.js'));for(const w of ['stage',...Object.keys(C.WORLDS)])assert(Scenes.ids.includes(w),'backdrop '+w);
 
 // 5. The answer die is a true icosahedron with its answer face toward the player, point up.
 assert.equal(Render.DIE.verts.length,12);assert.equal(Render.DIE.faces.length,20);
@@ -80,7 +92,7 @@ assert(html.includes('data-page="eight-ballz"')&&html.includes('<h3>8 Ballz</h3>
 assert(html.includes('<section id="eight-ballz" class="page" aria-label="8 Ballz" hidden></section>'));
 assert(html.indexOf('src="console-shell/eight-ballz-route.js?')>0&&html.indexOf('src="console-shell/eight-ballz-route.js?')<html.indexOf('src="release/worldtour-1/app.js?'),'route registered before the router opens a deep link');
 const tpl=html.match(/<template data-bz-game="eight-ballz">([\s\S]*?)<\/template>/);assert(tpl,'game files load on demand');
-const order=['eight-ballz/style.css','eight-ballz/core.js','eight-ballz/render.js','eight-ballz/game.js'];
+const order=['eight-ballz/style.css','eight-ballz/core.js','eight-ballz/scenes.js','eight-ballz/render.js','eight-ballz/game.js'];
 for(const f of order){assert(tpl[1].includes(f+'?'),f);assert(fs.existsSync(path.join(dist,f)));}
 for(let i=1;i<order.length;i++)assert(tpl[1].indexOf(order[i-1])<tpl[1].indexOf(order[i]));
 for(const f of ['eight-ballz.webp','mobile/eight-ballz.webp','thumb/eight-ballz.webp'])assert(fs.existsSync(path.join(dist,'console-shell/art',f)),'menu art '+f);
