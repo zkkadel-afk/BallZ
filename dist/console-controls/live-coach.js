@@ -6,7 +6,7 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach=api.create();
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
  'use strict';
- const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success','drive-left','drive-right','drive-forward','drive-back','drive-hold','shoot','shoot-three','drop','bounce']);
+ const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success','drive-left','drive-right','drive-forward','drive-back','drive-hold','shoot','shoot-three','drop','bounce','smash']);
  const TAU=Math.PI*2;
  // Move cards: one Ball2, one target and one motion cue on a bright card,
  // matching the opening lesson. No hands are drawn anywhere.
@@ -110,6 +110,7 @@
   else if(gesture==='tap-blue'||gesture==='tap-green-up')blueUp=true;
   else if(gesture==='red-floor'){floorY=124;y=60+34*p;a=-Math.PI/2;} // red side up, set on the floor
   else if(gesture==='floor'){floorY=124;y=60+34*p;}
+  else if(gesture==='smash'){y=76+(cycle>.42&&cycle<.56?3:0);} // a big hit from above
   else if(gesture==='tilt'){floorY=124;y=94;a=Math.sin(cycle*TAU)*.42;}
   else if(gesture==='roll'||gesture==='steer'){
    lane=true;const aiming=gesture==='steer'&&cycle<.5,q=aiming?0:gesture==='steer'?(cycle-.5)*2:p;
@@ -143,6 +144,14 @@
   else if(gesture==='pass')arrow(c,120,26,1,0,colors.go);
   else if(gesture.startsWith('cross-'))arrow(c,gesture.endsWith('left')?40:200,72,gesture.endsWith('left')?-1:1,0,colors.go);
   else if(gesture==='blue')arrow(c,120,24,0,-1,colors.right);
+  else if(gesture==='smash'){
+   // the hit comes down, then the impact bursts out
+   const fall=Math.min(1,cycle/.42),hit=cycle>=.42&&cycle<.8,k=hit?(cycle-.42)/.38:0;
+   if(!hit||reduced)arrow(c,120,reduced?20:14+fall*14,0,1,colors.go,reduced?1:.35+.65*fall);
+   if(hit||reduced){const kk=reduced?.5:k;c.save();c.globalAlpha=reduced?1:1-kk*.8;c.strokeStyle=colors.go;c.lineCap='round';c.lineWidth=5;
+    for(let i=0;i<8;i++){const a=-Math.PI/2+(i-3.5)*.42,r0=r+8+kk*10,r1=r+20+kk*16;c.beginPath();c.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);c.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);c.stroke()}
+    c.restore()}
+  }
   else if(gesture==='roll'||gesture==='steer'){if(gesture==='steer'&&(reduced||cycle<.5)){arrow(c,56,40,-1,0,colors.go);arrow(c,184,40,1,0,colors.go)}else arrow(c,192,56,0,-1,colors.go)}
   else if(gesture==='toss'||gesture==='toss-plain'){arrow(c,192,48,0,-1,colors.toss);if(gesture==='toss')curved(c,x,y,r+11,-.2*Math.PI,-.8*Math.PI,true,colors.toss)}
   else if(gesture==='twist'||gesture==='twist-only'||gesture==='power'){
