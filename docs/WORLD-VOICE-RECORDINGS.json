@@ -21,6 +21,7 @@
    "tempo": 1,
    "gain_db": -5.6,
    "sha256": "96ca6fb467bc48ab2ea27012bd8787a7a35a2cd1403a86fc952cbf8dfca2a853",
+   "take": "ryan-world-001-spin-your-ball.mp3",
    "kind": "coach"
   },
   {
@@ -36,6 +37,7 @@
    "tempo": 1,
    "gain_db": -0.7,
    "sha256": "4f43eb61ce09d5e2395d99c75b3813efed748303524e860ea294f22332a7784a",
+   "take": "ryan-world-002-tap-red-to-zoom-in-tap-blue-to-zoom-out.mp3",
    "kind": "coach"
   },
   {
@@ -51,6 +53,7 @@
    "tempo": 1,
    "gain_db": 2.9,
    "sha256": "64c0f6fdd28a71e47ed98597791c1f650d892f84469271041e33dd662ff3abaa",
+   "take": "ryan-world-003-shake-to-fly-back-to-space.mp3",
    "kind": "coach"
   },
   {
@@ -66,6 +69,7 @@
    "tempo": 1,
    "gain_db": 3.4,
    "sha256": "72fb6414c00289344f7af4458acff7c719c7cd82b369dc6b53a3d119eaf449fe",
+   "take": "ryan-world-004-back-to-space.mp3",
    "kind": "coach"
   },
   {
@@ -81,6 +85,7 @@
    "tempo": 1,
    "gain_db": 3.6,
    "sha256": "b94a64c92d04d7a767738ed77f17ffb733790189c3628e81a34c54445564fe7a",
+   "take": "ryan-world-005-where-will-it-stop.mp3",
    "kind": "coach"
   },
   {
@@ -96,6 +101,7 @@
    "tempo": 1,
    "gain_db": 0.1,
    "sha256": "b8660c093623b0865e8f321a55703113da0fd5143d937627dce8e5beeae8a917",
+   "take": "ryan-world-006-tap-green-to-look-closer.mp3",
    "kind": "coach"
   },
   {
@@ -111,6 +117,7 @@
    "tempo": 1,
    "gain_db": 1.8,
    "sha256": "7ca29110a739b00f540fd926caad83de3bb1eadedcec33f5b78ff4e5404d29c1",
+   "take": "ryan-world-007-the-eiffel-tower.mp3",
    "kind": "found"
   },
   {
@@ -126,6 +133,7 @@
    "tempo": 1,
    "gain_db": 3.9,
    "sha256": "c187c112aa553cd3554b3d13e727b490137ccdbc38f717c39ad27cc5da38729f",
+   "take": "ryan-world-008-the-great-pyramid-of-giza.mp3",
    "kind": "found"
   },
   {
@@ -141,6 +149,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "36b028d956b52c0b9926de877f91e71758c74f1445fbdce44d4073390f8131ac",
+   "take": "ryan-world-009-the-grand-canyon.mp3",
    "kind": "found"
   },
   {
@@ -156,6 +165,7 @@
    "tempo": 1,
    "gain_db": -0.5,
    "sha256": "1f431c1c75c84034004d04f1e80c8ab456ea3441336f8d850904530de93d46f6",
+   "take": "ryan-world-010-the-great-wall-of-china.mp3",
    "kind": "found"
   },
   {
@@ -171,6 +181,7 @@
    "tempo": 1,
    "gain_db": -1,
    "sha256": "649c37803b5c265e0e2f4fdb529fe5a19e69a724e2f7000eb722371cb5ed26e7",
+   "take": "ryan-world-011-the-sydney-opera-house.mp3",
    "kind": "found"
   },
   {
@@ -186,6 +197,7 @@
    "tempo": 1,
    "gain_db": 4,
    "sha256": "c1a3863a3ef1e71557d16cb30b57da6777bca49665931e0abedb79ea483255f3",
+   "take": "ryan-world-012-mount-everest.mp3",
    "kind": "found"
   },
   {
@@ -201,6 +213,7 @@
    "tempo": 1,
    "gain_db": 0.5,
    "sha256": "63390d93933d6de1963798ee64f053340a240299b5b089a915c0bcf0a199c853",
+   "take": "ryan-world-013-the-statue-of-liberty.mp3",
    "kind": "found"
   },
   {
@@ -216,6 +229,7 @@
    "tempo": 1,
    "gain_db": -3.8,
    "sha256": "428305f8407923e9fea90c6ec63469d2833255fea6a41ee0e1d830b0dce62cf1",
+   "take": "ryan-world-014-the-taj-mahal.mp3",
    "kind": "found"
   },
   {
@@ -231,6 +245,7 @@
    "tempo": 1,
    "gain_db": 5.3,
    "sha256": "12c598e8b2869f60b250af05882e630370b6488c99309980e753eefec3b6a4a3",
+   "take": "ryan-world-015-christ-the-redeemer.mp3",
    "kind": "found"
   },
   {
@@ -246,6 +261,7 @@
    "tempo": 1,
    "gain_db": 0.3,
    "sha256": "46d6d0bb94efe97eb2e0d59ac08f64fb7ec4de443555101f1490086a05dd2e6e",
+   "take": "ryan-world-016-machu-picchu.mp3",
    "kind": "found"
   },
   {
@@ -261,6 +277,7 @@
    "tempo": 1,
    "gain_db": -1.4,
    "sha256": "976e26cca6d43e50f277800f753a2ab1bcd21793348cd4d7b3ef5545e893b22e",
+   "take": "ryan-world-017-niagara-falls.mp3",
    "kind": "found"
   },
   {
@@ -276,6 +293,7 @@
    "tempo": 1,
    "gain_db": 2.5,
    "sha256": "c516088991119cc8c1ed1a6b13e497663d016ffd69dcde2bcc579eab612c199b",
+   "take": "ryan-world-018-mount-fuji.mp3",
    "kind": "found"
   },
   {
@@ -291,6 +309,7 @@
    "tempo": 1,
    "gain_db": 1.5,
    "sha256": "0d3e136cdbe6cce50158dc20c6c72b7fe8dbc26145b4a34d6fd1bd85d537ac9a",
+   "take": "ryan-world-019-uluru.mp3",
    "kind": "found"
   },
   {
@@ -306,6 +325,7 @@
    "tempo": 1,
    "gain_db": -1.8,
    "sha256": "71b1d70955945889bf93957229b8b396b3a9b8ede5b503ce430b77a0a490620c",
+   "take": "ryan-world-020-mount-kilimanjaro.mp3",
    "kind": "found"
   },
   {
@@ -321,6 +341,7 @@
    "tempo": 1,
    "gain_db": 0.1,
    "sha256": "9a741484ebe388dfee353d7fa67e1ee89d952ea39e1ed33e48706551442b9ea5",
+   "take": "ryan-world-021-the-great-barrier-reef.mp3",
    "kind": "found"
   },
   {
@@ -336,6 +357,7 @@
    "tempo": 1,
    "gain_db": 4.4,
    "sha256": "1b2d61da1316f62b74eb86d9441d6c14b64339435bcbb4f0ac4800d057ce57a8",
+   "take": "ryan-world-022-the-golden-gate-bridge.mp3",
    "kind": "found"
   },
   {
@@ -351,6 +373,7 @@
    "tempo": 1,
    "gain_db": 3.7,
    "sha256": "0f1d860e12f092a6cd9d0c2b285667b311359e635ce8076d5f6ada3134579ac0",
+   "take": "ryan-world-023-the-colosseum.mp3",
    "kind": "found"
   },
   {
@@ -366,6 +389,7 @@
    "tempo": 1,
    "gain_db": 4.5,
    "sha256": "c78a3cdfb49db2edd6101364489188b5ad24eefa8283eeb56d7b756bf4bb0512",
+   "take": "ryan-world-024-big-ben.mp3",
    "kind": "found"
   },
   {
@@ -381,6 +405,7 @@
    "tempo": 1,
    "gain_db": 0.1,
    "sha256": "19a8d2506b8d25352772912302de70d6018dae3855f4bdfc7f8c7679044aed58",
+   "take": "ryan-world-025-skogafoss.mp3",
    "kind": "found"
   },
   {
@@ -396,6 +421,7 @@
    "tempo": 1,
    "gain_db": 3.8,
    "sha256": "1ce24d3ccaf340ca9373b47896eb2a965107d5efccca3ead979ff8cbd40e2d04",
+   "take": "ryan-world-026-kilauea-volcano.mp3",
    "kind": "found"
   },
   {
@@ -411,6 +437,7 @@
    "tempo": 1,
    "gain_db": -0.9,
    "sha256": "d1861576f7a2aadf4765cf9760fbd59b0f66d4faf25a680147997068345fa142",
+   "take": "ryan-world-027-victoria-falls.mp3",
    "kind": "found"
   },
   {
@@ -426,6 +453,7 @@
    "tempo": 1,
    "gain_db": 1.8,
    "sha256": "0d4b2060fa6837953cb09abde3bd9dac1faffa41fcd10dc78d8f1f3f1cc8f357",
+   "take": "ryan-world-028-petra.mp3",
    "kind": "found"
   },
   {
@@ -441,6 +469,7 @@
    "tempo": 1,
    "gain_db": 1.7,
    "sha256": "e6c1419ab751025c5f969fe02d9db5d3653860f9bafe2b8d5be7a3982737f4d0",
+   "take": "ryan-world-029-stonehenge.mp3",
    "kind": "found"
   },
   {
@@ -456,6 +485,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "cb9c871a6921ccad62d3935d4ecc83d195bd51a58cdd0c85cf3043f36eb47750",
+   "take": "ryan-world-030-venice.mp3",
    "kind": "found"
   },
   {
@@ -471,6 +501,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "9f22fa3f07a68a3f450c8c4e9d6b6de1318e9fddb8b429e12146c26a02a3b7c2",
+   "take": "ryan-world-031-the-burj-khalifa.mp3",
    "kind": "found"
   },
   {
@@ -486,6 +517,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "47941dc4b30dea83492be06e09bad9758838224d224054a53b48046e2fdd411f",
+   "take": "ryan-world-032-moraine-lake.mp3",
    "kind": "found"
   },
   {
@@ -501,6 +533,7 @@
    "tempo": 1,
    "gain_db": -0.8,
    "sha256": "1b017317fb279beddd8469ab445af46337ab62a4b728e966e0869c0384726776",
+   "take": "ryan-world-033-the-galapagos-islands.mp3",
    "kind": "found"
   },
   {
@@ -516,6 +549,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "b78a747a25d373c0523b155931db75173e2d5eec379c7ba4246ae9a124559d97",
+   "take": "ryan-world-034-the-sahara-desert.mp3",
    "kind": "found"
   },
   {
@@ -531,6 +565,7 @@
    "tempo": 1,
    "gain_db": -1.1,
    "sha256": "ca33ab24b5824de64c49bc4c56b1589367cb64069021e0d748961f4528a4a6de",
+   "take": "ryan-world-035-antarctica.mp3",
    "kind": "found"
   },
   {
@@ -546,6 +581,7 @@
    "tempo": 1,
    "gain_db": 1,
    "sha256": "1eefa83f028002d49019d11696c820126151e3105083eb33b2ddafb026f3d945",
+   "take": "ryan-world-036-the-amazon-rainforest.mp3",
    "kind": "found"
   },
   {
@@ -561,6 +597,7 @@
    "tempo": 1,
    "gain_db": -0.5,
    "sha256": "3bf86107300accf1552958496f203ba69dc81764f6e45538c43e24219ba83c0a",
+   "take": "ryan-world-037-angkor-wat.mp3",
    "kind": "found"
   },
   {
@@ -576,6 +613,23 @@
    "tempo": 1,
    "gain_db": 1.5,
    "sha256": "0371d12c95e45b56b4f1b10566793b31d1cbb50cfba2970aa903c28cdc46af5c",
+   "take": "ryan-world-038-santorini.mp3",
+   "kind": "found"
+  },
+  {
+   "index": 39,
+   "cue": "You found Table Mountain!",
+   "spoken_text": "You found Table Mountain!",
+   "asset": "ryan-world-039-table-mountain.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.42,
+   "mean_dbfs": -22.4,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 1.3,
+   "sha256": "cbfa1cd22e9d8a4d2f1a6b04c51a0d0c7dfb24bcaf1b33f280ae75b7ce9d6ca5",
+   "take": "ryan-world-039-table-mountain-take2.mp3",
    "kind": "found"
   },
   {
@@ -591,6 +645,7 @@
    "tempo": 1,
    "gain_db": 4.6,
    "sha256": "01f457db1c22de549f167e72406b54e243d18c0a20ecd1bfe615e3b7a2f382ea",
+   "take": "ryan-world-040-chichen-itza.mp3",
    "kind": "found"
   },
   {
@@ -606,6 +661,7 @@
    "tempo": 1,
    "gain_db": 3.4,
    "sha256": "1310eb3025ede71ffb4b85288252aeccbbf1e00b6f03c4f7908e4e254c0a5590",
+   "take": "ryan-world-041-neuschwanstein-castle.mp3",
    "kind": "found"
   },
   {
@@ -621,6 +677,7 @@
    "tempo": 1,
    "gain_db": 1.8,
    "sha256": "0934aa9012ed3ef195f39b66d8bb0e163f19c23b648801d2b0a66ba7dc8dc992",
+   "take": "ryan-world-042-mount-rushmore.mp3",
    "kind": "found"
   },
   {
@@ -636,6 +693,7 @@
    "tempo": 1,
    "gain_db": 0.5,
    "sha256": "c3456f921b5102bfc93547acd33af76a1e09ea1f2db1f3607949ffc69800522d",
+   "take": "ryan-world-043-old-faithful.mp3",
    "kind": "found"
   },
   {
@@ -651,6 +709,7 @@
    "tempo": 1,
    "gain_db": 2.9,
    "sha256": "cddc356cad28fce82f4098f2213bc8a69cd78b8fbe24847ef8c100fb61d379e3",
+   "take": "ryan-world-044-tromso.mp3",
    "kind": "found"
   },
   {
@@ -666,6 +725,7 @@
    "tempo": 1,
    "gain_db": -0.1,
    "sha256": "5e79f5c3497a6dd2e80b13164ad55c201e89052121d30c9c152fc6aa8ac28951",
+   "take": "ryan-world-045-easter-island.mp3",
    "kind": "found"
   },
   {
@@ -681,6 +741,7 @@
    "tempo": 1,
    "gain_db": 2,
    "sha256": "6986396978d5f69a80985dacd39d925265c3a60039af45596809c17a9bbb5c62",
+   "take": "ryan-world-046-milford-sound.mp3",
    "kind": "found"
   },
   {
@@ -696,6 +757,7 @@
    "tempo": 1,
    "gain_db": 1,
    "sha256": "f985081b10b8e223ea225c3c6331866a5e1df1dfb39040d9ea17729182c89b2e",
+   "take": "ryan-world-047-bora-bora.mp3",
    "kind": "found"
   },
   {
@@ -711,6 +773,7 @@
    "tempo": 1,
    "gain_db": 0.3,
    "sha256": "67e47f1cc22b56b73d4347e6361322860d1c0ac7b7c4f0e412c0e2681cf80d41",
+   "take": "ryan-world-048-the-avenue-of-the-baobabs.mp3",
    "kind": "found"
   },
   {
@@ -726,6 +789,7 @@
    "tempo": 1,
    "gain_db": 1.4,
    "sha256": "e0f53aa686d45d5c14c2cf5ae55155fa78563eec0e1c498b0d97ca6d0e0d09e9",
+   "take": "ryan-world-049-lake-baikal.mp3",
    "kind": "found"
   },
   {
@@ -741,6 +805,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "b7388d0187a8c7d2e0048debded31d5df400a383c9a9e4e9f8f20651c886059f",
+   "take": "ryan-world-050-the-ilulissat-icefjord.mp3",
    "kind": "found"
   },
   {
@@ -756,6 +821,7 @@
    "tempo": 1,
    "gain_db": 0.4,
    "sha256": "82f70ed20a417ca6d17c500bda62c5f7865823962ecf8b2d7efed90cc10e3d86",
+   "take": "ryan-world-051-the-perito-moreno-glacier.mp3",
    "kind": "found"
   },
   {
@@ -771,6 +837,7 @@
    "tempo": 1,
    "gain_db": 4.7,
    "sha256": "dd71b1873981c1c18b52ecad6210f63a0c3fd14a5f34d19f1c1a125acdf21701",
+   "take": "ryan-world-052-the-serengeti.mp3",
    "kind": "found"
   },
   {
@@ -786,6 +853,7 @@
    "tempo": 1,
    "gain_db": 2,
    "sha256": "28bdaae3aec151ffce617f02ddd7599804a0599f4f9b3c28cfcc4a1d01dff3b0",
+   "take": "ryan-world-053-red-square.mp3",
    "kind": "found"
   },
   {
@@ -801,6 +869,7 @@
    "tempo": 1,
    "gain_db": -0.8,
    "sha256": "52d7a8a7381fac7863f3b345fc4e5659c284bf2c8ddeaa522d0a3de0e5a0159c",
+   "take": "ryan-world-054-denali.mp3",
    "kind": "found"
   },
   {
@@ -816,6 +885,7 @@
    "tempo": 1,
    "gain_db": 0.3,
    "sha256": "5172876c998dec2417e1b8efe0ea4901ae43c724e5b3ceb0e2414ab061c91100",
+   "take": "ryan-world-055-ha-long-bay.mp3",
    "kind": "found"
   },
   {
@@ -831,6 +901,7 @@
    "tempo": 1,
    "gain_db": -0.2,
    "sha256": "dba4e4c4b892881224c86ba48cd121495b23e66da08bd335996492d9f4558944",
+   "take": "ryan-world-056-afghanistan.mp3",
    "kind": "found"
   },
   {
@@ -846,6 +917,7 @@
    "tempo": 1,
    "gain_db": -0.6,
    "sha256": "ff473697d8c66b868376a20002c14c95af5cbf867a55867f562fd64054059b3e",
+   "take": "ryan-world-057-albania.mp3",
    "kind": "found"
   },
   {
@@ -861,6 +933,7 @@
    "tempo": 1,
    "gain_db": 2.2,
    "sha256": "8fe3bc654712967620c33cf66e51a4badbb80d71813d97c2337f3c9d4e53350f",
+   "take": "ryan-world-058-algeria.mp3",
    "kind": "found"
   },
   {
@@ -876,6 +949,7 @@
    "tempo": 1,
    "gain_db": -0.6,
    "sha256": "0370118403fc1e85b1b36255551661f81c9d07cb90c4fa7914f4866c526c52d6",
+   "take": "ryan-world-059-american-samoa.mp3",
    "kind": "found"
   },
   {
@@ -891,6 +965,7 @@
    "tempo": 1,
    "gain_db": 2.8,
    "sha256": "f14390a1aebb79563ed5a3bb379c45d26885b1f4c333afd3be09eb9783aa36dd",
+   "take": "ryan-world-060-andorra.mp3",
    "kind": "found"
   },
   {
@@ -906,6 +981,7 @@
    "tempo": 1,
    "gain_db": 1.3,
    "sha256": "7d286527b011240fdc244c721cf30a6c0463f7c7cdd797f5c27e2484dc2aa7f7",
+   "take": "ryan-world-061-angola.mp3",
    "kind": "found"
   },
   {
@@ -921,6 +997,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "efd75da7dc7a2aa61072e8ce55cd5c66ebfb83f22fd8cd9a330cf9ae8fa2fc7f",
+   "take": "ryan-world-062-anguilla.mp3",
    "kind": "found"
   },
   {
@@ -936,6 +1013,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "9c9ff2b18d77bf6cdacb4465b5a1e047225194d8ccc62fc08d312bdafd303e0c",
+   "take": "ryan-world-063-antigua-and-barbuda.mp3",
    "kind": "found"
   },
   {
@@ -951,6 +1029,7 @@
    "tempo": 1,
    "gain_db": 2.4,
    "sha256": "8087a248dbf3362201afacde3b49a8f3a5215e0fcb05c241081ae17bb191fe6b",
+   "take": "ryan-world-064-argentina.mp3",
    "kind": "found"
   },
   {
@@ -966,6 +1045,7 @@
    "tempo": 1,
    "gain_db": -1.8,
    "sha256": "f829b5665d695f8f98a898fdf85d5bd05df0e0b3835aaa2f498a986c7656e0c1",
+   "take": "ryan-world-065-armenia.mp3",
    "kind": "found"
   },
   {
@@ -981,6 +1061,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "6853dec7868748fae5c0b158c1531944ec9d0823f70c81aa2bd3cf5d6b53d393",
+   "take": "ryan-world-066-aruba.mp3",
    "kind": "found"
   },
   {
@@ -996,6 +1077,7 @@
    "tempo": 1,
    "gain_db": 1.1,
    "sha256": "64bb4f9030c38379d51a758a74b67a34166c165a74cc48f9dd6186017d794100",
+   "take": "ryan-world-067-australia.mp3",
    "kind": "found"
   },
   {
@@ -1011,6 +1093,7 @@
    "tempo": 1,
    "gain_db": -0.1,
    "sha256": "2da8388f6a4a8e2bb589f78c6484e432678304c2bf4a54c97a34467d734d2f4a",
+   "take": "ryan-world-068-austria.mp3",
    "kind": "found"
   },
   {
@@ -1026,6 +1109,7 @@
    "tempo": 1,
    "gain_db": 0.8,
    "sha256": "1ae063d69a61ede02a2f10f0d8e92f41bf91cdcdb487ce1ae27e0675fe8239dd",
+   "take": "ryan-world-069-azerbaijan.mp3",
    "kind": "found"
   },
   {
@@ -1041,6 +1125,7 @@
    "tempo": 1,
    "gain_db": 0.9,
    "sha256": "f5c497715701729374db12e4078f0b65503b8261bb59839966d0f5f8fcbe37de",
+   "take": "ryan-world-070-bahrain.mp3",
    "kind": "found"
   },
   {
@@ -1056,6 +1141,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "52b65103b21bb9dc035689038a926d7759e844b0c27a50b9971b706f9a22291e",
+   "take": "ryan-world-071-bangladesh.mp3",
    "kind": "found"
   },
   {
@@ -1071,6 +1157,7 @@
    "tempo": 1,
    "gain_db": -1,
    "sha256": "f15e295f6973df4c388b45243b71ca7d21e477c121489bc27e9bf999136340f9",
+   "take": "ryan-world-072-barbados.mp3",
    "kind": "found"
   },
   {
@@ -1086,6 +1173,7 @@
    "tempo": 1,
    "gain_db": 0.3,
    "sha256": "e779af789e01d27806fb1ef55b39688b8c41fe3172cb234275686d8a671ce152",
+   "take": "ryan-world-073-belarus.mp3",
    "kind": "found"
   },
   {
@@ -1101,6 +1189,7 @@
    "tempo": 1,
    "gain_db": 2.9,
    "sha256": "23e92268eb30538b250a2a926eaae599703ed760a5e59efc1790de419e50c9c5",
+   "take": "ryan-world-074-belgium.mp3",
    "kind": "found"
   },
   {
@@ -1116,6 +1205,7 @@
    "tempo": 1,
    "gain_db": 2.3,
    "sha256": "88aba77a4592f5c34c7cdf2ce03a83f7184437bccbd855b7b403ef3b7c69be98",
+   "take": "ryan-world-075-belize.mp3",
    "kind": "found"
   },
   {
@@ -1131,6 +1221,7 @@
    "tempo": 1,
    "gain_db": 2.8,
    "sha256": "672d5752191a05e29d588d18dad088f1f5093419a0badcef7008a17fd92d2056",
+   "take": "ryan-world-076-benin.mp3",
    "kind": "found"
   },
   {
@@ -1146,6 +1237,7 @@
    "tempo": 1,
    "gain_db": 2.9,
    "sha256": "f8f44a12bdcaecf95dc2d40e10bef022af3c5232b435b2fbc17a5d6827b90cfe",
+   "take": "ryan-world-077-bermuda.mp3",
    "kind": "found"
   },
   {
@@ -1161,6 +1253,7 @@
    "tempo": 1,
    "gain_db": -1,
    "sha256": "6ab0ca4889c18cf50d77eb87ff6e76e1f38d40d304a18bb34cce218e02fa59fa",
+   "take": "ryan-world-078-bhutan.mp3",
    "kind": "found"
   },
   {
@@ -1176,6 +1269,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "a872c1a0a5b31e64d7607a11687aec314387a2dd89ba932c0df0729ab000a839",
+   "take": "ryan-world-079-bolivia.mp3",
    "kind": "found"
   },
   {
@@ -1191,6 +1285,7 @@
    "tempo": 1,
    "gain_db": 1.2,
    "sha256": "2ca5dc7fd3eeae7fb243fd10e72baaa6105dc4bd9ddf8818d8016474d90177b5",
+   "take": "ryan-world-080-bosnia-and-herzegovina.mp3",
    "kind": "found"
   },
   {
@@ -1206,6 +1301,7 @@
    "tempo": 1,
    "gain_db": 4.8,
    "sha256": "56a4ad3e89f2702a1c3ebb0a5e72e83e6cf9d7ee1aa636d017b674a3e08f8393",
+   "take": "ryan-world-081-botswana.mp3",
    "kind": "found"
   },
   {
@@ -1221,6 +1317,7 @@
    "tempo": 1,
    "gain_db": -0.5,
    "sha256": "6a6bfb20fc0a2aaf65e02cb41add5f4b3c7f393ae31254f7622dc181caa34f78",
+   "take": "ryan-world-082-brazil.mp3",
    "kind": "found"
   },
   {
@@ -1236,6 +1333,7 @@
    "tempo": 1,
    "gain_db": 3.1,
    "sha256": "2ac5b5bbbfcfc5b36c0d8dbe89237975fbff38ed549c6b1762abc25e5fa243c1",
+   "take": "ryan-world-083-brunei.mp3",
    "kind": "found"
   },
   {
@@ -1251,6 +1349,7 @@
    "tempo": 1,
    "gain_db": 2.8,
    "sha256": "26f094a264c11f90b06aacb185101d57b5823e04d43404f92e40f551bb4b951e",
+   "take": "ryan-world-084-bulgaria.mp3",
    "kind": "found"
   },
   {
@@ -1266,6 +1365,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "b6c9c973fd84f7ee9847073c47ae8ac7eca68066fc8a9c44b7506ea5a469ae04",
+   "take": "ryan-world-085-burkina-faso.mp3",
    "kind": "found"
   },
   {
@@ -1281,6 +1381,7 @@
    "tempo": 1,
    "gain_db": 1.2,
    "sha256": "a25f7e982ae7a7765f5c70f6ba0c907f6dadafad90ef9f250369aa504f3dd4c7",
+   "take": "ryan-world-086-burundi.mp3",
    "kind": "found"
   },
   {
@@ -1296,6 +1397,7 @@
    "tempo": 1,
    "gain_db": 1.3,
    "sha256": "afe42e3f17be724cb4347d5be24086b6eb83685415852fa5a1047b68f900b0e5",
+   "take": "ryan-world-087-cabo-verde.mp3",
    "kind": "found"
   },
   {
@@ -1311,6 +1413,7 @@
    "tempo": 1,
    "gain_db": -2.6,
    "sha256": "08cbf46e7f8867201f803278a0a2712bba38e4c3d70c15b99eb4ee221e037531",
+   "take": "ryan-world-088-cambodia.mp3",
    "kind": "found"
   },
   {
@@ -1326,6 +1429,7 @@
    "tempo": 1,
    "gain_db": 2.5,
    "sha256": "aed2fc966aeeba3a2e15b7688af1d676ae26f702b5769e2092fd826615cebd1b",
+   "take": "ryan-world-089-cameroon.mp3",
    "kind": "found"
   },
   {
@@ -1341,6 +1445,23 @@
    "tempo": 1,
    "gain_db": -3.1,
    "sha256": "3bfa3f9859b95cb324b24cce358cf1a2bb4dbf8a5b4eb6dab7c3cb670301d42f",
+   "take": "ryan-world-090-canada.mp3",
+   "kind": "found"
+  },
+  {
+   "index": 91,
+   "cue": "You found Chad!",
+   "spoken_text": "You found Chad!",
+   "asset": "ryan-world-091-chad.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.86,
+   "mean_dbfs": -22.8,
+   "peak_dbfs": -7.4,
+   "tempo": 1,
+   "gain_db": 0.5,
+   "sha256": "09af3086a3b6e1bb7b86c4304d0af7b74eeb470266f999599883854af80d7750",
+   "take": "ryan-world-091-chad-take3.mp3",
    "kind": "found"
   },
   {
@@ -1356,6 +1477,7 @@
    "tempo": 1,
    "gain_db": 3.9,
    "sha256": "7d3a813c3425f4a3fc2ccc1bcd632d0eb662200b5a38e7306e66613ebc0e7888",
+   "take": "ryan-world-092-chile.mp3",
    "kind": "found"
   },
   {
@@ -1371,6 +1493,7 @@
    "tempo": 1,
    "gain_db": 0.5,
    "sha256": "d61be10e9319e45d810716c5fb7d24f0759a6f04ca207c2d18770b7368317651",
+   "take": "ryan-world-093-china.mp3",
    "kind": "found"
   },
   {
@@ -1386,6 +1509,7 @@
    "tempo": 1,
    "gain_db": -2.5,
    "sha256": "f8c2102234844e1070ed8696d086c1fcb2daa7344391ba082944e60ebf7273d7",
+   "take": "ryan-world-094-colombia.mp3",
    "kind": "found"
   },
   {
@@ -1401,6 +1525,7 @@
    "tempo": 1,
    "gain_db": 0.7,
    "sha256": "d3fbea0ba7e4169321ac43505375833e820309a4c6410a3f3ca251e5f7a1b81f",
+   "take": "ryan-world-095-comoros.mp3",
    "kind": "found"
   },
   {
@@ -1416,6 +1541,7 @@
    "tempo": 1,
    "gain_db": -0.7,
    "sha256": "48e152461318ce667369aa2a6f32eff72bfb6ee83b76cc97bb7a90cbc787b124",
+   "take": "ryan-world-096-costa-rica.mp3",
    "kind": "found"
   },
   {
@@ -1431,6 +1557,7 @@
    "tempo": 1,
    "gain_db": 0.9,
    "sha256": "df58801b60baf337b8f58c28940c6c6e6a80afe5f0ecaeb3d8b4c4a804283d01",
+   "take": "ryan-world-097-croatia.mp3",
    "kind": "found"
   },
   {
@@ -1446,6 +1573,23 @@
    "tempo": 1,
    "gain_db": -1.9,
    "sha256": "ad622f2adf535654865f78f181e0a4c4f93c136ff6434d7071df4c07511505c8",
+   "take": "ryan-world-098-cuba.mp3",
+   "kind": "found"
+  },
+  {
+   "index": 99,
+   "cue": "You found Curaçao!",
+   "spoken_text": "You found Curacao!",
+   "asset": "ryan-world-099-curacao.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.26,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -7.7,
+   "tempo": 1,
+   "gain_db": -1.1,
+   "sha256": "6cccd87152e5fca192239603ea42efc6d463dd6d0978e7a6b06ffc087005cd40",
+   "take": "ryan-world-099-curacao-take4.mp3",
    "kind": "found"
   },
   {
@@ -1461,6 +1605,7 @@
    "tempo": 1,
    "gain_db": 2,
    "sha256": "544498a7d40361290dfaee74e7fe0bea6bd06c3304121e60cbcbd8d2d9a9ab83",
+   "take": "ryan-world-100-cyprus.mp3",
    "kind": "found"
   },
   {
@@ -1476,6 +1621,7 @@
    "tempo": 1,
    "gain_db": 0.6,
    "sha256": "a9284981a61dd3a350499f6c2378e85c5423a0c67e69043352c0718ccc658ab4",
+   "take": "ryan-world-101-czechia.mp3",
    "kind": "found"
   },
   {
@@ -1491,6 +1637,7 @@
    "tempo": 1,
    "gain_db": -0.7,
    "sha256": "fd092f0c33b570e9592ac84880e667d6d7b97b6cd71f64eaafcc6c9bcdf5bb77",
+   "take": "ryan-world-102-cote-d-ivoire.mp3",
    "kind": "found"
   },
   {
@@ -1506,6 +1653,7 @@
    "tempo": 1,
    "gain_db": -2.2,
    "sha256": "d3643015c749cd2f35b77ae57a1816a9e9c3e98c9553def6e1896eb3e067f8e4",
+   "take": "ryan-world-103-denmark.mp3",
    "kind": "found"
   },
   {
@@ -1521,6 +1669,7 @@
    "tempo": 1,
    "gain_db": 2.3,
    "sha256": "fa0bde052adbfddd6e5aea52839c3c52eb505e4b6631e4b4c2c51083b1ab2ed2",
+   "take": "ryan-world-104-djibouti.mp3",
    "kind": "found"
   },
   {
@@ -1536,6 +1685,7 @@
    "tempo": 1,
    "gain_db": 0.6,
    "sha256": "a6103768ad9588b1433020ccb1f335388191a8f06c475b4fff804021406fa186",
+   "take": "ryan-world-105-dominica.mp3",
    "kind": "found"
   },
   {
@@ -1551,6 +1701,7 @@
    "tempo": 1,
    "gain_db": 0.7,
    "sha256": "3b325ec5e8a9837ca6305ccc58cb3953e6b827915fc867690a9b943d23df834c",
+   "take": "ryan-world-106-ecuador.mp3",
    "kind": "found"
   },
   {
@@ -1566,6 +1717,7 @@
    "tempo": 1,
    "gain_db": 1.9,
    "sha256": "a49cf0f67efb90407ba7a6d2a53a2bb4e227672dc15fc67b0f8d184cd85b3789",
+   "take": "ryan-world-107-egypt.mp3",
    "kind": "found"
   },
   {
@@ -1581,6 +1733,7 @@
    "tempo": 1,
    "gain_db": -4.2,
    "sha256": "76968e211a4ad4f1dd1b3bd3090033314cd1d1925716a7b2c03e34912e4541d0",
+   "take": "ryan-world-108-el-salvador.mp3",
    "kind": "found"
   },
   {
@@ -1596,6 +1749,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "7781bafbc211098f0e14a95761b942e46bb53d396d0d2fe3bf82c5d4a5807a25",
+   "take": "ryan-world-109-equatorial-guinea.mp3",
    "kind": "found"
   },
   {
@@ -1611,6 +1765,7 @@
    "tempo": 1,
    "gain_db": 2.8,
    "sha256": "6fd339532c6aa999c2acdf89377b532438a3d245a422a41bfd315cc921fa8117",
+   "take": "ryan-world-110-eritrea.mp3",
    "kind": "found"
   },
   {
@@ -1626,6 +1781,7 @@
    "tempo": 1,
    "gain_db": 2.8,
    "sha256": "aff4c30ebc9980317ccf2f24adb5a5b1fb59eca1388b2c01b581083d98aaa37e",
+   "take": "ryan-world-111-estonia.mp3",
    "kind": "found"
   },
   {
@@ -1641,6 +1797,7 @@
    "tempo": 1,
    "gain_db": -1,
    "sha256": "b3bcb6c14c5d9932e46b9ffd0c54a82b35ff83fd31396704067f35356dba0706",
+   "take": "ryan-world-112-eswatini.mp3",
    "kind": "found"
   },
   {
@@ -1656,6 +1813,7 @@
    "tempo": 1,
    "gain_db": 2.9,
    "sha256": "edcf1d3017634ffe7c06b10cebdafbad75e88009cc3b5ffb45b877ce32dd0489",
+   "take": "ryan-world-113-ethiopia.mp3",
    "kind": "found"
   },
   {
@@ -1671,6 +1829,7 @@
    "tempo": 1,
    "gain_db": 2.7,
    "sha256": "1393e59a7ca0defca5a9c45844217cce4e159f391047e6115f933883deb8fa8d",
+   "take": "ryan-world-114-fiji.mp3",
    "kind": "found"
   },
   {
@@ -1686,6 +1845,7 @@
    "tempo": 1,
    "gain_db": 6.1,
    "sha256": "1608f48b42a897ea360a2eeccf873e83182336dedf2b466e89822036b0d58220",
+   "take": "ryan-world-115-finland.mp3",
    "kind": "found"
   },
   {
@@ -1701,6 +1861,7 @@
    "tempo": 1,
    "gain_db": 3.2,
    "sha256": "14f4a2729c651a078cfa7ec67c85a17fb16ec03acc7ef43bb0909313783d6210",
+   "take": "ryan-world-116-france.mp3",
    "kind": "found"
   },
   {
@@ -1716,6 +1877,7 @@
    "tempo": 1,
    "gain_db": -0.3,
    "sha256": "96cb4151bb3b30c0df79a80ff80d5b9327556a36f988d4de1bf9a4c5d640bcb9",
+   "take": "ryan-world-117-french-polynesia.mp3",
    "kind": "found"
   },
   {
@@ -1731,6 +1893,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "74581f4efa704bb4f3077eafe7b1689a0ace7eb3a70ef6bb2ccc6d2f16bf0638",
+   "take": "ryan-world-118-gabon.mp3",
    "kind": "found"
   },
   {
@@ -1746,6 +1909,7 @@
    "tempo": 1,
    "gain_db": 1,
    "sha256": "34de598e7be1adcc15c39f716346e0315f12472e98ea87224cfba67903f88afa",
+   "take": "ryan-world-119-georgia.mp3",
    "kind": "found"
   },
   {
@@ -1761,6 +1925,7 @@
    "tempo": 1,
    "gain_db": 0.2,
    "sha256": "1d33e1cdc9c33eabdf9b2b7d526a5abe7283487b5f986e7d9baadb5eaf0cf457",
+   "take": "ryan-world-120-germany.mp3",
    "kind": "found"
   },
   {
@@ -1776,6 +1941,7 @@
    "tempo": 1,
    "gain_db": 1.1,
    "sha256": "deaeafa78e0d7b7c06208f4633c779a18faf10c626cf633b402718ca33ab0245",
+   "take": "ryan-world-121-ghana.mp3",
    "kind": "found"
   },
   {
@@ -1791,6 +1957,7 @@
    "tempo": 1,
    "gain_db": -0.3,
    "sha256": "0607e583fd165c39511dc466b60081cb402f037ca94f46f6a833c98d1efff7fc",
+   "take": "ryan-world-122-greece.mp3",
    "kind": "found"
   },
   {
@@ -1806,6 +1973,7 @@
    "tempo": 1,
    "gain_db": 1,
    "sha256": "d6c0c409d0a31a63111689f741cbb7d7253f127c5b6575fe66c66efb8c4ea7dc",
+   "take": "ryan-world-123-greenland.mp3",
    "kind": "found"
   },
   {
@@ -1821,6 +1989,7 @@
    "tempo": 1,
    "gain_db": -0.3,
    "sha256": "39af60d51a66ea90b43f6c5b3a9f431285320debe13809746d95ef667cec358a",
+   "take": "ryan-world-124-grenada.mp3",
    "kind": "found"
   },
   {
@@ -1836,6 +2005,7 @@
    "tempo": 1,
    "gain_db": -2,
    "sha256": "258c926919b147a38dfa28f7cc29a387c4c10eeb251ed20dd38a3316c74a28a9",
+   "take": "ryan-world-125-guam.mp3",
    "kind": "found"
   },
   {
@@ -1851,6 +2021,7 @@
    "tempo": 1,
    "gain_db": 0,
    "sha256": "484bd02428b0bf92a4d6b754a07eae19a8d85e7095f1d499928460504f8d4931",
+   "take": "ryan-world-126-guatemala.mp3",
    "kind": "found"
   },
   {
@@ -1866,6 +2037,7 @@
    "tempo": 1,
    "gain_db": 2.5,
    "sha256": "3d4c3f8cafdf2c0636f1f45ef2ab94c3a41b896cd869ebc190086115896d0c62",
+   "take": "ryan-world-127-guernsey.mp3",
    "kind": "found"
   },
   {
@@ -1881,6 +2053,7 @@
    "tempo": 1,
    "gain_db": 6.2,
    "sha256": "642de4256bc52886a73a6b527ca23dcd9c5e4d521574523784e9f6cb2c1049d7",
+   "take": "ryan-world-128-guinea.mp3",
    "kind": "found"
   },
   {
@@ -1896,6 +2069,7 @@
    "tempo": 1,
    "gain_db": 3.9,
    "sha256": "832c0684ac311fdb712c23ca4e0863e77b1c6b3a409b9b51b28e36b89c6de9a0",
+   "take": "ryan-world-129-guinea-bissau.mp3",
    "kind": "found"
   },
   {
@@ -1911,6 +2085,7 @@
    "tempo": 1,
    "gain_db": 1.4,
    "sha256": "1f9e15a566adcebc58e3a299924820d1a934f5ae44b37763f66877746e6c06b0",
+   "take": "ryan-world-130-guyana.mp3",
    "kind": "found"
   },
   {
@@ -1926,6 +2101,7 @@
    "tempo": 1,
    "gain_db": 0.2,
    "sha256": "3b86cfa4d646a8d5f2ca3d7f079eced581abd8cd1748a6543f54df32d282b32d",
+   "take": "ryan-world-131-haiti.mp3",
    "kind": "found"
   },
   {
@@ -1941,6 +2117,7 @@
    "tempo": 1,
    "gain_db": -1,
    "sha256": "e6b6671ba5689f03286d307bc6bac43444ea6c93b7d882de0613da2b4248e87d",
+   "take": "ryan-world-132-honduras.mp3",
    "kind": "found"
   },
   {
@@ -1956,6 +2133,7 @@
    "tempo": 1,
    "gain_db": 0.5,
    "sha256": "924771c3bfd9d9ae1c13489bdec977d9a8957d12de6bffa08f45453b1a3cb1ac",
+   "take": "ryan-world-133-hong-kong.mp3",
    "kind": "found"
   },
   {
@@ -1971,6 +2149,7 @@
    "tempo": 1,
    "gain_db": -0.6,
    "sha256": "77eff2c312711ead79286f4b43c4fbe1e88a481c0fcb2142453169f8f01bbecb",
+   "take": "ryan-world-134-hungary.mp3",
    "kind": "found"
   },
   {
@@ -1986,6 +2165,7 @@
    "tempo": 1,
    "gain_db": 5.5,
    "sha256": "3ea2da4cbdba2842f9eaabda6b85c9b38ea5809719ab2a596ebf7d375c8dcef6",
+   "take": "ryan-world-135-iceland.mp3",
    "kind": "found"
   },
   {
@@ -2001,6 +2181,7 @@
    "tempo": 1,
    "gain_db": 3.3,
    "sha256": "bac0162388027e35826a102d79e1c75590ed015e5e1a92c37250b02af96f1c77",
+   "take": "ryan-world-136-india.mp3",
    "kind": "found"
   },
   {
@@ -2016,6 +2197,7 @@
    "tempo": 1,
    "gain_db": 4.2,
    "sha256": "303d8b07432fa43991719f4c057b06777157f94dc786ffd3bd8d1e7ac84fe3bf",
+   "take": "ryan-world-137-indonesia.mp3",
    "kind": "found"
   },
   {
@@ -2031,6 +2213,7 @@
    "tempo": 1,
    "gain_db": 3.2,
    "sha256": "637197801e98662ea47a48c5ee63a4a9eecd7235a9f30a9bcb756791eb10f35e",
+   "take": "ryan-world-138-iran.mp3",
    "kind": "found"
   },
   {
@@ -2046,6 +2229,7 @@
    "tempo": 1,
    "gain_db": 0.3,
    "sha256": "0f30ae96d46222cb91ce393508f35448a417dd6c9a797bc6f6f945a862955f9c",
+   "take": "ryan-world-139-iraq.mp3",
    "kind": "found"
   },
   {
@@ -2061,6 +2245,7 @@
    "tempo": 1,
    "gain_db": 1,
    "sha256": "b3bcafe330f7c5e500354f023b1f939f90f0607823b4f8093a0021a8deddb970",
+   "take": "ryan-world-140-ireland.mp3",
    "kind": "found"
   },
   {
@@ -2076,6 +2261,7 @@
    "tempo": 1,
    "gain_db": 5.9,
    "sha256": "3921d62fc0ff0065d658bef35e4ed52dcb3f256919e4c1694628ef07581770f0",
+   "take": "ryan-world-141-israel.mp3",
    "kind": "found"
   },
   {
@@ -2091,6 +2277,7 @@
    "tempo": 1,
    "gain_db": 0.7,
    "sha256": "16d2968d701387fbbc0a87acab8f9d9ee7f1234b6c8643dacf063b861512f024",
+   "take": "ryan-world-142-italy.mp3",
    "kind": "found"
   },
   {
@@ -2106,6 +2293,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "e809413df96a0d203890e315750effe5c6be071bbb83dddad6066108dd34df62",
+   "take": "ryan-world-143-jamaica.mp3",
    "kind": "found"
   },
   {
@@ -2121,6 +2309,7 @@
    "tempo": 1,
    "gain_db": -2.3,
    "sha256": "1edac4adc06f4985e4d4b60243644ff5f44ee5d10a20da73ebaf2168e2ad7e9f",
+   "take": "ryan-world-144-japan.mp3",
    "kind": "found"
   },
   {
@@ -2136,6 +2325,7 @@
    "tempo": 1,
    "gain_db": -2.3,
    "sha256": "0c851dac819a732fe44d8917f950d2000d51db8b7c3758e7d6a0c20f87308d57",
+   "take": "ryan-world-145-jersey.mp3",
    "kind": "found"
   },
   {
@@ -2151,6 +2341,23 @@
    "tempo": 1,
    "gain_db": 2.7,
    "sha256": "af74b52b5ffb95ebab5fe78381a4ea8ba8f62f7a4da1001884a37c2dc8b690be",
+   "take": "ryan-world-146-jordan.mp3",
+   "kind": "found"
+  },
+  {
+   "index": 147,
+   "cue": "You found Kazakhstan!",
+   "spoken_text": "You found Kazakhstan!",
+   "asset": "ryan-world-147-kazakhstan.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.1,
+   "mean_dbfs": -22.6,
+   "peak_dbfs": -5.4,
+   "tempo": 1,
+   "gain_db": 1.2,
+   "sha256": "42d63ea9255aabf75736c255bb68de38e8113356c8004d6c9990c0ca017749cc",
+   "take": "ryan-world-147-kazakhstan-take2.mp3",
    "kind": "found"
   },
   {
@@ -2166,6 +2373,7 @@
    "tempo": 1,
    "gain_db": 3.3,
    "sha256": "e058c64778e14035fe373c98893252f9afa7677d9ceab628bb55c6e15e86e050",
+   "take": "ryan-world-148-kenya.mp3",
    "kind": "found"
   },
   {
@@ -2181,6 +2389,7 @@
    "tempo": 1,
    "gain_db": 4.7,
    "sha256": "a19bf426d6434dd264790bc935098d976ef9e2f86e0cf2e0377624c4c6ab1454",
+   "take": "ryan-world-149-kiribati.mp3",
    "kind": "found"
   },
   {
@@ -2196,6 +2405,7 @@
    "tempo": 1,
    "gain_db": -0.3,
    "sha256": "8da0c9eae7ba9c18ef7f524431a9acd2708f19f9b8ac9e046f51b2ea01cb619d",
+   "take": "ryan-world-150-kosovo.mp3",
    "kind": "found"
   },
   {
@@ -2211,6 +2421,7 @@
    "tempo": 1,
    "gain_db": 1,
    "sha256": "7e0ea55b424287763fecc7a8ab1cf511ce08614a7d2700fded80ff806420a04c",
+   "take": "ryan-world-151-kuwait.mp3",
    "kind": "found"
   },
   {
@@ -2226,6 +2437,7 @@
    "tempo": 1,
    "gain_db": 1.6,
    "sha256": "25dee1bc0105a9de0855473ceeeaebbc61d7a58b1f7179364686b500210afbdb",
+   "take": "ryan-world-152-kyrgyzstan.mp3",
    "kind": "found"
   },
   {
@@ -2241,6 +2453,7 @@
    "tempo": 1,
    "gain_db": -0.6,
    "sha256": "673794ae602dfad856f8a3f38509598471d8b2256b06335c8e3cd633465b5436",
+   "take": "ryan-world-153-laos.mp3",
    "kind": "found"
   },
   {
@@ -2256,6 +2469,7 @@
    "tempo": 1,
    "gain_db": 1.7,
    "sha256": "c4d7e1932e876d2a304fe8a6699c4bfb3f10888243fa22ddb2c42307531be2e4",
+   "take": "ryan-world-154-latvia.mp3",
    "kind": "found"
   },
   {
@@ -2271,6 +2485,7 @@
    "tempo": 1,
    "gain_db": -3.6,
    "sha256": "eb589daa2cee07be1ed68f336e7b3161a69aa35da6c0a49122471b74b354259f",
+   "take": "ryan-world-155-lebanon.mp3",
    "kind": "found"
   },
   {
@@ -2286,6 +2501,7 @@
    "tempo": 1,
    "gain_db": 2,
    "sha256": "ad29dae25e2acfb107797f436f0466dab456662929d6fd8769fba5b552af4a61",
+   "take": "ryan-world-156-lesotho.mp3",
    "kind": "found"
   },
   {
@@ -2301,6 +2517,7 @@
    "tempo": 1,
    "gain_db": 0.9,
    "sha256": "463f965acaf5e9aaac354b11cc5a1c981c49c9483ad75d9f44931cec1920b7b8",
+   "take": "ryan-world-157-liberia.mp3",
    "kind": "found"
   },
   {
@@ -2316,6 +2533,7 @@
    "tempo": 1,
    "gain_db": 6.7,
    "sha256": "67759a9bc84a287a9e6270ef65b98a7b9092c14acc6fd575a5b439458a23c1cd",
+   "take": "ryan-world-158-libya.mp3",
    "kind": "found"
   },
   {
@@ -2331,6 +2549,7 @@
    "tempo": 1,
    "gain_db": 2.4,
    "sha256": "4d21e9c8dccaab01390e216555066bc2c421ae4dc446d8f83bdfe1a98d674dca",
+   "take": "ryan-world-159-liechtenstein.mp3",
    "kind": "found"
   },
   {
@@ -2346,6 +2565,7 @@
    "tempo": 1,
    "gain_db": 0.2,
    "sha256": "d8264d64d97156c387b8f7bc1527e63b92fe45cd1586e3a44628fc29636d195d",
+   "take": "ryan-world-160-lithuania.mp3",
    "kind": "found"
   },
   {
@@ -2361,6 +2581,7 @@
    "tempo": 1,
    "gain_db": 1.7,
    "sha256": "555924b6ccfda0d5df59e42515cc030740ff0bd446df4a9757afb364e1b0cde9",
+   "take": "ryan-world-161-luxembourg.mp3",
    "kind": "found"
   },
   {
@@ -2376,6 +2597,7 @@
    "tempo": 1,
    "gain_db": 1.4,
    "sha256": "3e3baa261c4fea1238a476572242da893f65cc522aab08c12a5595b0d89eec23",
+   "take": "ryan-world-162-macau.mp3",
    "kind": "found"
   },
   {
@@ -2391,6 +2613,7 @@
    "tempo": 1,
    "gain_db": 0.5,
    "sha256": "7059ed3943f71d8079fe6e81e111856c41a91f33e2f75b0f2f6263b0aaf21b83",
+   "take": "ryan-world-163-madagascar.mp3",
    "kind": "found"
   },
   {
@@ -2406,6 +2629,7 @@
    "tempo": 1,
    "gain_db": -1.5,
    "sha256": "c16e585e38d01eb35efc2580b1e2adeee768743e4dabafa2e6b5ade2447bb76b",
+   "take": "ryan-world-164-malawi.mp3",
    "kind": "found"
   },
   {
@@ -2421,6 +2645,7 @@
    "tempo": 1,
    "gain_db": 3.1,
    "sha256": "3bc979649de17c689d476caeccf928cc254fddb0aabd39aa1713268c6e4d30a9",
+   "take": "ryan-world-165-malaysia.mp3",
    "kind": "found"
   },
   {
@@ -2436,6 +2661,7 @@
    "tempo": 1,
    "gain_db": 3.9,
    "sha256": "c0b3269518bff1acc8358b022643058497360ed87d9c66afb8dbec05557062ef",
+   "take": "ryan-world-166-mali.mp3",
    "kind": "found"
   },
   {
@@ -2451,6 +2677,7 @@
    "tempo": 1,
    "gain_db": 1.7,
    "sha256": "bf0262f4e7e9630ea76652095df5f06ad6cc0cf1a5403dd87124a7c4d3f5e4b9",
+   "take": "ryan-world-167-malta.mp3",
    "kind": "found"
   },
   {
@@ -2466,6 +2693,7 @@
    "tempo": 1,
    "gain_db": 0.2,
    "sha256": "adc6950d58ca8a8629a7cee190b21e9d793999ef21a00e731f3eb0205abcaa45",
+   "take": "ryan-world-168-mauritania.mp3",
    "kind": "found"
   },
   {
@@ -2481,6 +2709,7 @@
    "tempo": 1,
    "gain_db": 2.2,
    "sha256": "b70bb2092e9e5c2cc0239a37b2dadf3b16268722bec5621a26eb99e761be64b2",
+   "take": "ryan-world-169-mauritius.mp3",
    "kind": "found"
   },
   {
@@ -2496,6 +2725,7 @@
    "tempo": 1,
    "gain_db": -2.2,
    "sha256": "c9b5e5106b4e7fcf04e5bbaea53f35e53c369915451c9dcd34bb225b3ef58926",
+   "take": "ryan-world-170-mexico.mp3",
    "kind": "found"
   },
   {
@@ -2511,6 +2741,7 @@
    "tempo": 1,
    "gain_db": 3.5,
    "sha256": "a7278062d79814281f66adfe89e57cd35fac4a23f4603728f91e30b9eb7bd3c2",
+   "take": "ryan-world-171-micronesia.mp3",
    "kind": "found"
   },
   {
@@ -2526,6 +2757,7 @@
    "tempo": 1,
    "gain_db": -0.3,
    "sha256": "a33fa1bcb57069d39475080a35908f84a4a091cf16c07515d43a84593b266961",
+   "take": "ryan-world-172-moldova.mp3",
    "kind": "found"
   },
   {
@@ -2541,6 +2773,7 @@
    "tempo": 1,
    "gain_db": 0.8,
    "sha256": "77be08b167ae895cee6a7d83868fcdc56cbc76a995811fd448a0ade286e55020",
+   "take": "ryan-world-173-monaco.mp3",
    "kind": "found"
   },
   {
@@ -2556,6 +2789,7 @@
    "tempo": 1,
    "gain_db": -2,
    "sha256": "0cb4c1fe2a17673af6ac4a1650f1cbd508c7ef277f6517ed0abfd6707927eb1c",
+   "take": "ryan-world-174-mongolia.mp3",
    "kind": "found"
   },
   {
@@ -2571,6 +2805,7 @@
    "tempo": 1,
    "gain_db": 2.7,
    "sha256": "ab2cebf2344d3d36ef810ece2095650af531aab1e66de6c5d2cea0dae05a98b7",
+   "take": "ryan-world-175-montenegro.mp3",
    "kind": "found"
   },
   {
@@ -2586,6 +2821,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "8ccf39fb74d7f83db7cf3041a39b0f3480a7868d6dbd38289820593ea26de905",
+   "take": "ryan-world-176-montserrat.mp3",
    "kind": "found"
   },
   {
@@ -2601,6 +2837,7 @@
    "tempo": 1,
    "gain_db": -0.6,
    "sha256": "b7d53d75f27423ed0464d7ab4d3011f18da5fc59623b56906d6d00a09b63e155",
+   "take": "ryan-world-177-morocco.mp3",
    "kind": "found"
   },
   {
@@ -2616,6 +2853,7 @@
    "tempo": 1,
    "gain_db": 2.5,
    "sha256": "68bb1364a7d7ae4a4ec001cad0da4a95024faacc3c77a65264350990b6e5038c",
+   "take": "ryan-world-178-mozambique.mp3",
    "kind": "found"
   },
   {
@@ -2631,6 +2869,7 @@
    "tempo": 1,
    "gain_db": -2.9,
    "sha256": "9836626b93c4dda5b111ec1adf74b931bae261c3743ef74098e1737a9a095162",
+   "take": "ryan-world-179-myanmar.mp3",
    "kind": "found"
   },
   {
@@ -2646,6 +2885,7 @@
    "tempo": 1,
    "gain_db": 1.9,
    "sha256": "f604a7cb2183fb97860c080d38d273e4e3d621ef54326b260050f5f5eaa24d0b",
+   "take": "ryan-world-180-namibia.mp3",
    "kind": "found"
   },
   {
@@ -2661,6 +2901,7 @@
    "tempo": 1,
    "gain_db": -2.3,
    "sha256": "4d7b3cd527a7777644c3ffb43dd67524fa1ee12f4946eaee2c49cbcc8ef6a4b1",
+   "take": "ryan-world-181-nauru.mp3",
    "kind": "found"
   },
   {
@@ -2676,6 +2917,7 @@
    "tempo": 1,
    "gain_db": -2.2,
    "sha256": "b855bf9c907e5bb131149492ed837dd68d55ee4df3c6dda70474d7d90b3a32cb",
+   "take": "ryan-world-182-nepal.mp3",
    "kind": "found"
   },
   {
@@ -2691,6 +2933,7 @@
    "tempo": 1,
    "gain_db": 0.9,
    "sha256": "e3e1b44f480b0bcb30232c353971931423223d017f82404a771c8b32913cbf63",
+   "take": "ryan-world-183-new-caledonia.mp3",
    "kind": "found"
   },
   {
@@ -2706,6 +2949,7 @@
    "tempo": 1,
    "gain_db": 3.2,
    "sha256": "25578438d9238631f6c2f7deb2eb3e0a758285a18beb504393581b3518a07a70",
+   "take": "ryan-world-184-new-zealand.mp3",
    "kind": "found"
   },
   {
@@ -2721,6 +2965,7 @@
    "tempo": 1,
    "gain_db": 0.4,
    "sha256": "8aa6244f4ddc680994e0e33e97562711fb178a308b27879175387070e4c035f8",
+   "take": "ryan-world-185-nicaragua.mp3",
    "kind": "found"
   },
   {
@@ -2736,6 +2981,7 @@
    "tempo": 1,
    "gain_db": 2.7,
    "sha256": "4656192aaeb2fab0d6c4d0d1d237125fedd4bd362e25cdff32542e60e5c92c0d",
+   "take": "ryan-world-186-niger.mp3",
    "kind": "found"
   },
   {
@@ -2751,6 +2997,7 @@
    "tempo": 1,
    "gain_db": 1.4,
    "sha256": "606b1b52cef9c5255c66c6c56acbb30b7efda520668a099e1332c0ef9050e76d",
+   "take": "ryan-world-187-nigeria.mp3",
    "kind": "found"
   },
   {
@@ -2766,6 +3013,7 @@
    "tempo": 1,
    "gain_db": 0,
    "sha256": "f57929434f8c427835fdadf840f4440d465ee1df27bf9b052ce0900457eef6a0",
+   "take": "ryan-world-188-niue.mp3",
    "kind": "found"
   },
   {
@@ -2781,6 +3029,7 @@
    "tempo": 1,
    "gain_db": 3.1,
    "sha256": "81fc3d6ec20b1610b11bd907386993b116332f52eeb4f2a9269305caeed1e102",
+   "take": "ryan-world-189-norfolk-island.mp3",
    "kind": "found"
   },
   {
@@ -2796,6 +3045,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "69b23707d2d4291c99be928b97ac1eaaf89fece8950eeb92368cc7dba5d1c2aa",
+   "take": "ryan-world-190-north-korea.mp3",
    "kind": "found"
   },
   {
@@ -2811,6 +3061,7 @@
    "tempo": 1,
    "gain_db": -0.3,
    "sha256": "f983d1bc4f03991f12e5116ec3b347ffadc862b019cb04b4468615a107174be6",
+   "take": "ryan-world-191-north-macedonia.mp3",
    "kind": "found"
   },
   {
@@ -2826,6 +3077,7 @@
    "tempo": 1,
    "gain_db": -2.1,
    "sha256": "66b6fbae26555d153828a64300b9ce72df6d41179832e3bbfc5378df364ce26b",
+   "take": "ryan-world-192-norway.mp3",
    "kind": "found"
   },
   {
@@ -2841,6 +3093,7 @@
    "tempo": 1,
    "gain_db": -0.6,
    "sha256": "a703600a0f325e2d62ec8d0ef71a7e18c964bbd4650114357827a67fca999b50",
+   "take": "ryan-world-193-oman.mp3",
    "kind": "found"
   },
   {
@@ -2856,6 +3109,7 @@
    "tempo": 1,
    "gain_db": 1.6,
    "sha256": "e60cf4970b53bf29df10318d99cc37af16082772146d92772c60a25ddb05e049",
+   "take": "ryan-world-194-pakistan.mp3",
    "kind": "found"
   },
   {
@@ -2871,6 +3125,7 @@
    "tempo": 1,
    "gain_db": 2.8,
    "sha256": "be1aa7115ad2feb07140a62f4517d889f9979ed3135772d76ea791f1935208a3",
+   "take": "ryan-world-195-palau.mp3",
    "kind": "found"
   },
   {
@@ -2886,6 +3141,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "7ac7a2853dac6a92eec8a26df176864771523eadea3e86880bb1abc5aa6a3513",
+   "take": "ryan-world-196-palestine.mp3",
    "kind": "found"
   },
   {
@@ -2901,6 +3157,7 @@
    "tempo": 1,
    "gain_db": 5.2,
    "sha256": "f444e77b5f2c907d5095e73f2c6c45d6c438a7977c2007ebaa9d5a38c8891883",
+   "take": "ryan-world-197-panama.mp3",
    "kind": "found"
   },
   {
@@ -2916,6 +3173,7 @@
    "tempo": 1,
    "gain_db": 1.8,
    "sha256": "62f026ba73696de3318b8cafa1df86561b98255ec79ce46341a3da6e843f284a",
+   "take": "ryan-world-198-papua-new-guinea.mp3",
    "kind": "found"
   },
   {
@@ -2931,6 +3189,7 @@
    "tempo": 1,
    "gain_db": 1.1,
    "sha256": "92ac1da097bba0214a9e1520058ac309c4f8c92119358c28308b3ff7d84145e1",
+   "take": "ryan-world-199-paraguay.mp3",
    "kind": "found"
   },
   {
@@ -2946,6 +3205,7 @@
    "tempo": 1,
    "gain_db": -0.2,
    "sha256": "d7afd128f7b36628a8d5eab1920679d604dc3b1d48b9845c8e572bb65c59b1c6",
+   "take": "ryan-world-200-peru.mp3",
    "kind": "found"
   },
   {
@@ -2961,6 +3221,7 @@
    "tempo": 1,
    "gain_db": -0.5,
    "sha256": "952c91631ad42c75743a1e93f3db5aac4ea54ccb4f8e72a210fc5ccf8e535a41",
+   "take": "ryan-world-201-poland.mp3",
    "kind": "found"
   },
   {
@@ -2976,6 +3237,7 @@
    "tempo": 1,
    "gain_db": 1.6,
    "sha256": "7c15d2bab83275c853b17f029e9ac209e6e46d7fe0e1864700fcb498a1a0d90a",
+   "take": "ryan-world-202-portugal.mp3",
    "kind": "found"
   },
   {
@@ -2991,6 +3253,7 @@
    "tempo": 1,
    "gain_db": -1.6,
    "sha256": "a210d19a73b70c8d75eb581104f91346ebf4bfa5c6eef02001f58afd7a47c775",
+   "take": "ryan-world-203-puerto-rico.mp3",
    "kind": "found"
   },
   {
@@ -3006,6 +3269,7 @@
    "tempo": 1,
    "gain_db": 3.3,
    "sha256": "5ca26de8a00ead4433cd9cdb3a1436eea7f5c7e9afb8ec37b9b60553ae73b878",
+   "take": "ryan-world-204-qatar.mp3",
    "kind": "found"
   },
   {
@@ -3021,6 +3285,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "7e5e34ab7856bdd2357ca4dd7a6ea330277fed4fdfe8be4a0f3577255bc69548",
+   "take": "ryan-world-205-romania.mp3",
    "kind": "found"
   },
   {
@@ -3036,6 +3301,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "ffd51908a052d27fe7896e8f0d02d592880fc721b5529edeab9c9bb46b625971",
+   "take": "ryan-world-206-russia.mp3",
    "kind": "found"
   },
   {
@@ -3051,6 +3317,7 @@
    "tempo": 1,
    "gain_db": -0.3,
    "sha256": "7d1b718f4cc5570fbcd155e3d7bcbb11e1391b437a5e6009465aa6041b7b2205",
+   "take": "ryan-world-207-rwanda.mp3",
    "kind": "found"
   },
   {
@@ -3066,6 +3333,7 @@
    "tempo": 1,
    "gain_db": -2,
    "sha256": "99a53cd4a39afcd9cdb0e2bed81a2bac80e4018ef9bff7eabc3a1bf19bcf47df",
+   "take": "ryan-world-208-saint-barthelemy.mp3",
    "kind": "found"
   },
   {
@@ -3081,6 +3349,7 @@
    "tempo": 1,
    "gain_db": 2.2,
    "sha256": "63e381e4cd39f2d10463ca0a79d1fdbacb2157ad695f942012d7b7549b687d72",
+   "take": "ryan-world-209-saint-helena.mp3",
    "kind": "found"
   },
   {
@@ -3096,6 +3365,7 @@
    "tempo": 1,
    "gain_db": 4,
    "sha256": "5dafd6d0ace8a93d8b119386c35b8e070bfec43005ca6b2dada8a0206ffaf0d4",
+   "take": "ryan-world-210-saint-kitts-and-nevis.mp3",
    "kind": "found"
   },
   {
@@ -3111,6 +3381,7 @@
    "tempo": 1,
    "gain_db": 0,
    "sha256": "b14cb436449f0ca25eca6a3ea22f153d491528914d6d3aa0baac5655d224d317",
+   "take": "ryan-world-211-saint-lucia.mp3",
    "kind": "found"
   },
   {
@@ -3126,6 +3397,7 @@
    "tempo": 1,
    "gain_db": 1.5,
    "sha256": "6d22b957bcaa8d254d4729f0f9d67bc1db406b39374c49290e80c210377f766c",
+   "take": "ryan-world-212-saint-martin.mp3",
    "kind": "found"
   },
   {
@@ -3141,6 +3413,7 @@
    "tempo": 1,
    "gain_db": -1.7,
    "sha256": "98e9459fb17a1d54753ea4488c7784aeb524d5df2e036d91fa2413dbe6d4f028",
+   "take": "ryan-world-213-saint-pierre-and-miquelon.mp3",
    "kind": "found"
   },
   {
@@ -3156,6 +3429,7 @@
    "tempo": 1,
    "gain_db": 3.8,
    "sha256": "7f498add0662df3f675e454f52ff24d40d80b7acbfaa895d67f8130e5a5ae156",
+   "take": "ryan-world-214-saint-vincent-and-the-grenadines.mp3",
    "kind": "found"
   },
   {
@@ -3171,6 +3445,7 @@
    "tempo": 1,
    "gain_db": 0.1,
    "sha256": "d653d639a78112626fd563a544e99ec07e50d87de4a0500264dab0496c8c8501",
+   "take": "ryan-world-215-samoa.mp3",
    "kind": "found"
   },
   {
@@ -3186,6 +3461,7 @@
    "tempo": 1,
    "gain_db": 3.6,
    "sha256": "ebfdad8604a76e91982aaf2b90ebe9492605f8d320389774f5b14132aaae9d99",
+   "take": "ryan-world-216-san-marino.mp3",
    "kind": "found"
   },
   {
@@ -3201,6 +3477,7 @@
    "tempo": 1,
    "gain_db": 0.6,
    "sha256": "c4cc799d8ff6869e1a403aef22ef6eb36dd711ffab3ed64cabcc43c8a2397676",
+   "take": "ryan-world-217-saudi-arabia.mp3",
    "kind": "found"
   },
   {
@@ -3216,6 +3493,7 @@
    "tempo": 1,
    "gain_db": -2.8,
    "sha256": "d082065ade83b90ad913cb78a1eefff24e963e9e5d1a8fe0561bf131442f6d56",
+   "take": "ryan-world-218-senegal.mp3",
    "kind": "found"
   },
   {
@@ -3231,6 +3509,7 @@
    "tempo": 1,
    "gain_db": 0.4,
    "sha256": "1499d80b853ab5d1465f35fe2f1942560bb654786e6341f237f6bce2f70c72cb",
+   "take": "ryan-world-219-serbia.mp3",
    "kind": "found"
   },
   {
@@ -3246,6 +3525,7 @@
    "tempo": 1,
    "gain_db": 4.4,
    "sha256": "1dd30c4c20c442ee43c3fe2298a53824a43dba579345ec20b7e25bc86472e062",
+   "take": "ryan-world-220-sierra-leone.mp3",
    "kind": "found"
   },
   {
@@ -3261,6 +3541,7 @@
    "tempo": 1,
    "gain_db": 1.8,
    "sha256": "ce13e04a1fe7e126bfa4468d3f5558bfeb606424e1a71c196d4836339fba8e16",
+   "take": "ryan-world-221-singapore.mp3",
    "kind": "found"
   },
   {
@@ -3276,6 +3557,7 @@
    "tempo": 1,
    "gain_db": -0.9,
    "sha256": "981d04a6292e27c427d96a1b03731bde8c60a37b9ddb1e5788aaf09099ccc710",
+   "take": "ryan-world-222-sint-maarten.mp3",
    "kind": "found"
   },
   {
@@ -3291,6 +3573,7 @@
    "tempo": 1,
    "gain_db": 1.2,
    "sha256": "1bb6693550dc7e00334ab8f42b328909dce720f25f50dd2a522b89026af4bcdf",
+   "take": "ryan-world-223-slovakia.mp3",
    "kind": "found"
   },
   {
@@ -3306,6 +3589,7 @@
    "tempo": 1,
    "gain_db": 6.2,
    "sha256": "a0c88c4718d6fbd65cec5a4cd9e12e64e9543a609d885fe12b67b2c28b4bbebc",
+   "take": "ryan-world-224-slovenia.mp3",
    "kind": "found"
   },
   {
@@ -3321,6 +3605,7 @@
    "tempo": 1,
    "gain_db": -0.8,
    "sha256": "2d2a2c5192bbe0dc44a17ae85b86b6b4833a91df97556378af11f9bc14f11e3d",
+   "take": "ryan-world-225-somalia.mp3",
    "kind": "found"
   },
   {
@@ -3336,6 +3621,7 @@
    "tempo": 1,
    "gain_db": 2.2,
    "sha256": "ee85fbccb61a8968fe13425c064257713c30c683d0336088a77d1281a5628e79",
+   "take": "ryan-world-226-south-africa.mp3",
    "kind": "found"
   },
   {
@@ -3351,6 +3637,7 @@
    "tempo": 1,
    "gain_db": -1.2,
    "sha256": "71eb3fc7a558078bae5c6727e5f345a4801ee72b6424e95145f586ce8f0acf66",
+   "take": "ryan-world-227-south-korea.mp3",
    "kind": "found"
   },
   {
@@ -3366,6 +3653,7 @@
    "tempo": 1,
    "gain_db": -1.2,
    "sha256": "dc5a3a1d3c64a93e82f33ed41585f32a1a70fcb19783a40fe1bc27aa7a5af683",
+   "take": "ryan-world-228-south-sudan.mp3",
    "kind": "found"
   },
   {
@@ -3381,6 +3669,7 @@
    "tempo": 1,
    "gain_db": 3.8,
    "sha256": "f3a37b3443b75f87cc83bf6cdcd537ed498652cbcb0d47351a1cdfac42229f29",
+   "take": "ryan-world-229-spain.mp3",
    "kind": "found"
   },
   {
@@ -3396,6 +3685,7 @@
    "tempo": 1,
    "gain_db": 0.7,
    "sha256": "956b701a6d8d5553bf57bfe934a42998f12834dd2321a3bd7621ea7cbe370590",
+   "take": "ryan-world-230-sri-lanka.mp3",
    "kind": "found"
   },
   {
@@ -3411,6 +3701,7 @@
    "tempo": 1,
    "gain_db": -0.3,
    "sha256": "ae728872f17e3de4737bc3424e38c497b34d63b47366df9075944393543cba48",
+   "take": "ryan-world-231-sudan.mp3",
    "kind": "found"
   },
   {
@@ -3426,6 +3717,7 @@
    "tempo": 1,
    "gain_db": -0.6,
    "sha256": "5dcab7d30054e600c02c0462c3ca8ba92b21b690cff2fbed8ce743a390beb1db",
+   "take": "ryan-world-232-suriname.mp3",
    "kind": "found"
   },
   {
@@ -3441,6 +3733,7 @@
    "tempo": 1,
    "gain_db": 1.2,
    "sha256": "830755878d9a38cc198dbfbf9e949f491f089f74841ab07ceab0254647320bd8",
+   "take": "ryan-world-233-sweden.mp3",
    "kind": "found"
   },
   {
@@ -3456,6 +3749,7 @@
    "tempo": 1,
    "gain_db": 4.4,
    "sha256": "16ebc187648294d7adfaea2d62ea16b728826abffc73ac95880f87980c37e697",
+   "take": "ryan-world-234-switzerland.mp3",
    "kind": "found"
   },
   {
@@ -3471,6 +3765,7 @@
    "tempo": 1,
    "gain_db": 2.5,
    "sha256": "66ae0136b26aed17499e5436401707de7e177f6c8f3b1b6978a9bdf3e0f7f11d",
+   "take": "ryan-world-235-syria.mp3",
    "kind": "found"
   },
   {
@@ -3486,6 +3781,7 @@
    "tempo": 1,
    "gain_db": 5.3,
    "sha256": "b96d1ef9e0c2c3a4e2de22a34c9cd5da4fa93ab506deae11d910dfe013995efe",
+   "take": "ryan-world-236-sao-tome-and-principe.mp3",
    "kind": "found"
   },
   {
@@ -3501,6 +3797,7 @@
    "tempo": 1,
    "gain_db": 1.4,
    "sha256": "e64c15130378895abe9242a2bb49f80b8f8b8d8db57ad109275b6eb30ee461c4",
+   "take": "ryan-world-237-taiwan.mp3",
    "kind": "found"
   },
   {
@@ -3516,6 +3813,7 @@
    "tempo": 1,
    "gain_db": 1.4,
    "sha256": "bccbab21e5524c6f84b18c99f7847a03a9c5fe2368c5d93f5735df62730d28cd",
+   "take": "ryan-world-238-tajikistan.mp3",
    "kind": "found"
   },
   {
@@ -3531,6 +3829,7 @@
    "tempo": 1,
    "gain_db": -0.1,
    "sha256": "5519de9328c98ff4720cb69096002aef944098f2dc639b5f072a15578cfe36d3",
+   "take": "ryan-world-239-tanzania.mp3",
    "kind": "found"
   },
   {
@@ -3546,6 +3845,7 @@
    "tempo": 1,
    "gain_db": 1,
    "sha256": "98f99b39a429514f17784f8af40226e9b9ae79029651a383f822bccf01071e95",
+   "take": "ryan-world-240-thailand.mp3",
    "kind": "found"
   },
   {
@@ -3561,6 +3861,7 @@
    "tempo": 1,
    "gain_db": 1.3,
    "sha256": "e6e4df39bdf776eed9e48d3035fbb3c6f872800bb23673222848e05535634aeb",
+   "take": "ryan-world-241-timor-leste.mp3",
    "kind": "found"
   },
   {
@@ -3576,6 +3877,7 @@
    "tempo": 1,
    "gain_db": 0.3,
    "sha256": "c55fa22a53333492ce8d2139dffec67e83c9062af8c3a4e388301e6a3cea4d08",
+   "take": "ryan-world-242-togo.mp3",
    "kind": "found"
   },
   {
@@ -3591,6 +3893,7 @@
    "tempo": 1,
    "gain_db": -4,
    "sha256": "37742c67068e6dba74ec210638ad613004549656776a40db76e8c466f29a9bb9",
+   "take": "ryan-world-243-tonga.mp3",
    "kind": "found"
   },
   {
@@ -3606,6 +3909,7 @@
    "tempo": 1,
    "gain_db": 3.1,
    "sha256": "f782dc2222e1f66ff637e32e6bfebd5d670cdf91cf0d4c87d2e57de4c629767a",
+   "take": "ryan-world-244-trinidad-and-tobago.mp3",
    "kind": "found"
   },
   {
@@ -3621,6 +3925,7 @@
    "tempo": 1,
    "gain_db": 2.2,
    "sha256": "e45055c366bda404a631ebd54fb3f8c0d7d002e1c5b31b379a73b9fcf3be34d5",
+   "take": "ryan-world-245-tunisia.mp3",
    "kind": "found"
   },
   {
@@ -3636,6 +3941,7 @@
    "tempo": 1,
    "gain_db": 1.9,
    "sha256": "a68f250c563c486cc55d81790c249ee962cd13ac198c07409414b2875689ecae",
+   "take": "ryan-world-246-turkey.mp3",
    "kind": "found"
   },
   {
@@ -3651,6 +3957,7 @@
    "tempo": 1,
    "gain_db": 2.3,
    "sha256": "b89e2881b201a6988e7fc8b9f04bad372352ffaf6c52f0f87e82d9f90989c583",
+   "take": "ryan-world-247-turkmenistan.mp3",
    "kind": "found"
   },
   {
@@ -3666,6 +3973,23 @@
    "tempo": 1,
    "gain_db": 0.8,
    "sha256": "ba9976552756407fe0d4ba15055ad0cddbc9980572d22b2d891b2bd76772011c",
+   "take": "ryan-world-248-tuvalu.mp3",
+   "kind": "found"
+  },
+  {
+   "index": 249,
+   "cue": "You found Uganda!",
+   "spoken_text": "You found Uganda!",
+   "asset": "ryan-world-249-uganda.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.02,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -5.8,
+   "tempo": 1,
+   "gain_db": 4.1,
+   "sha256": "f6cfdfaecb522c6431836c8a7c3df31fb4af45208eddc478cb85a6ada5fb1c5a",
+   "take": "ryan-world-249-uganda-take2.mp3",
    "kind": "found"
   },
   {
@@ -3681,6 +4005,7 @@
    "tempo": 1,
    "gain_db": 1.1,
    "sha256": "2518decbb161a6c6b1cf67e474c7734886241b1be05c92ae684f9c8dae318718",
+   "take": "ryan-world-250-ukraine.mp3",
    "kind": "found"
   },
   {
@@ -3696,6 +4021,7 @@
    "tempo": 1,
    "gain_db": 0.4,
    "sha256": "f339e7d6fb35b2cca958df1151569bd0efa7d874eaabbbe68bf97b4c34021709",
+   "take": "ryan-world-251-uruguay.mp3",
    "kind": "found"
   },
   {
@@ -3711,6 +4037,7 @@
    "tempo": 1,
    "gain_db": 5.4,
    "sha256": "19aa4f622a74288e75b0bf1d84d6a5b82483447c2206c76057215b51a48ac826",
+   "take": "ryan-world-252-uzbekistan.mp3",
    "kind": "found"
   },
   {
@@ -3726,6 +4053,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "9063c9726420cbb66f7336dd623fd1c95bf9109d2b6ed5157bc80251e3474262",
+   "take": "ryan-world-253-vanuatu.mp3",
    "kind": "found"
   },
   {
@@ -3741,6 +4069,7 @@
    "tempo": 1,
    "gain_db": 0.8,
    "sha256": "01c08845a039ad221077a51dcb7062fc6906c6fc812d109cc0c5e12a44ad7031",
+   "take": "ryan-world-254-vatican-city.mp3",
    "kind": "found"
   },
   {
@@ -3756,6 +4085,7 @@
    "tempo": 1,
    "gain_db": 0.4,
    "sha256": "d4c5d50e87583ec7263024448161da098c20ec6ea516481fe5b9913e2a1ffde1",
+   "take": "ryan-world-255-venezuela.mp3",
    "kind": "found"
   },
   {
@@ -3771,6 +4101,7 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "c43ea91d1a6cc517e7a6f4f0b5358d47ce3efcf8eee50d3687daa5f781f474e9",
+   "take": "ryan-world-256-vietnam.mp3",
    "kind": "found"
   },
   {
@@ -3786,6 +4117,7 @@
    "tempo": 1,
    "gain_db": -0.5,
    "sha256": "456ac6e07fd1acdf47f18891d494826a8742dbd5d35f8edde4d5a516e828b434",
+   "take": "ryan-world-257-wallis-and-futuna.mp3",
    "kind": "found"
   },
   {
@@ -3801,6 +4133,7 @@
    "tempo": 1,
    "gain_db": 0.7,
    "sha256": "c359b3d6ca8217e71af1659bc68f38c64baf72c628618adbe21be8dfeea7f239",
+   "take": "ryan-world-258-western-sahara.mp3",
    "kind": "found"
   },
   {
@@ -3816,6 +4149,7 @@
    "tempo": 1,
    "gain_db": 1.2,
    "sha256": "ae3c2ec7e6b8b27d0ba60c9fff27a4853d0a743657d042a367637391d446cedd",
+   "take": "ryan-world-259-yemen.mp3",
    "kind": "found"
   },
   {
@@ -3831,6 +4165,7 @@
    "tempo": 1,
    "gain_db": 4.1,
    "sha256": "41c3e42299ba89b5990e684302147a95a8dd76d8bf18e23476307b92773d0c75",
+   "take": "ryan-world-260-zambia.mp3",
    "kind": "found"
   },
   {
@@ -3846,6 +4181,7 @@
    "tempo": 1,
    "gain_db": -0.8,
    "sha256": "bc78b35e318c117150280c2dc6827e3069d8b199b6fd62fe69db4c2045bb663e",
+   "take": "ryan-world-261-zimbabwe.mp3",
    "kind": "found"
   },
   {
@@ -3861,6 +4197,7 @@
    "tempo": 1,
    "gain_db": -0.8,
    "sha256": "b0109ca5527c696d08bd5fdadc1e9b25e93f2fdf7bf6475badc2c42961575c17",
+   "take": "ryan-world-262-the-bahamas.mp3",
    "kind": "found"
   },
   {
@@ -3876,6 +4213,7 @@
    "tempo": 1,
    "gain_db": 4.5,
    "sha256": "70d18ce9b295b16310b6a1e343744c7863eec74ab249b30df525032a13d5160b",
+   "take": "ryan-world-263-the-british-virgin-islands.mp3",
    "kind": "found"
   },
   {
@@ -3891,6 +4229,7 @@
    "tempo": 1,
    "gain_db": 3.4,
    "sha256": "d4b510f9cb09d6e8cbc1b780d0b7563c8e27a9b55f6d97124bfffbf897a19131",
+   "take": "ryan-world-264-the-cayman-islands.mp3",
    "kind": "found"
   },
   {
@@ -3906,6 +4245,7 @@
    "tempo": 1,
    "gain_db": -1.9,
    "sha256": "239963d954145014c7bd412ae11d42e40c196a9f08eba05bdd6a19a53d26aac3",
+   "take": "ryan-world-265-the-central-african-republic.mp3",
    "kind": "found"
   },
   {
@@ -3921,6 +4261,7 @@
    "tempo": 1,
    "gain_db": 0.8,
    "sha256": "108c2a192d073b1fc171c2c2c06f5fbe1db86cb9abf61799b7a3c6d31eef10d7",
+   "take": "ryan-world-266-the-cook-islands.mp3",
    "kind": "found"
   },
   {
@@ -3936,6 +4277,7 @@
    "tempo": 1,
    "gain_db": 1,
    "sha256": "e4b9371332a3a1a55ce11fed9d1335aadaf7b9be5a9d16f4601edac1a0216074",
+   "take": "ryan-world-267-the-democratic-republic-of-the-congo.mp3",
    "kind": "found"
   },
   {
@@ -3951,6 +4293,23 @@
    "tempo": 1,
    "gain_db": -1,
    "sha256": "bcd5e949e31273f6f6e4f4454d6f2c54161bdbf2b873616d222ab30421ca8ab4",
+   "take": "ryan-world-268-the-dominican-republic.mp3",
+   "kind": "found"
+  },
+  {
+   "index": 269,
+   "cue": "You found the Falkland Islands!",
+   "spoken_text": "You found the Falkland Islands!",
+   "asset": "ryan-world-269-the-falkland-islands.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 3.06,
+   "mean_dbfs": -22.2,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 1.9,
+   "sha256": "1dc5dd7c83d53faa7e7169337cc5c76ab72915b82e86f8f6b5cf7eba0a652ef7",
+   "take": "ryan-world-269-the-falkland-islands-take3.mp3",
    "kind": "found"
   },
   {
@@ -3966,6 +4325,7 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "9dcf96983c5c2cd4b8fd312dbad90109ff15f7badb3176f69f73f3350fc89e53",
+   "take": "ryan-world-270-the-faroe-islands.mp3",
    "kind": "found"
   },
   {
@@ -3981,6 +4341,7 @@
    "tempo": 1,
    "gain_db": 3.4,
    "sha256": "f9cefc2e907af9fd80c0e31a67f3cea3780245cd46fb285bf68966cf500e1d52",
+   "take": "ryan-world-271-the-gambia.mp3",
    "kind": "found"
   },
   {
@@ -3996,6 +4357,23 @@
    "tempo": 1,
    "gain_db": 1.4,
    "sha256": "7e8f6cec828ead4c8bc9aeec4a785eaef7774a9005710b79ab513defc7e29c24",
+   "take": "ryan-world-272-the-isle-of-man.mp3",
+   "kind": "found"
+  },
+  {
+   "index": 273,
+   "cue": "You found the Maldives!",
+   "spoken_text": "You found the Maldives!",
+   "asset": "ryan-world-273-the-maldives.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.42,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -5.8,
+   "tempo": 1,
+   "gain_db": -0.5,
+   "sha256": "c0ed7f95215c256d24e0d66a808109e3396d37523f10ed0fe8a76a318d8e4b21",
+   "take": "ryan-world-273-the-maldives-take2.mp3",
    "kind": "found"
   },
   {
@@ -4011,6 +4389,7 @@
    "tempo": 1,
    "gain_db": 0.6,
    "sha256": "2a8478027fbcc1c296d9fa0527d529756fc54a2b2e381fd05ea8355ccf112d26",
+   "take": "ryan-world-274-the-marshall-islands.mp3",
    "kind": "found"
   },
   {
@@ -4026,6 +4405,7 @@
    "tempo": 1,
    "gain_db": -1.5,
    "sha256": "a71afe41fca56dde07e60ed19065d24e950ff4745ac80ba15542ac00abb18934",
+   "take": "ryan-world-275-the-netherlands.mp3",
    "kind": "found"
   },
   {
@@ -4041,6 +4421,7 @@
    "tempo": 1,
    "gain_db": 3.7,
    "sha256": "6fd5095a3d42540f348b2a486bc9a8637e47f5239a63ed4a3a1e1ea8c823b2e4",
+   "take": "ryan-world-276-the-northern-mariana-islands.mp3",
    "kind": "found"
   },
   {
@@ -4056,6 +4437,7 @@
    "tempo": 1,
    "gain_db": 1.8,
    "sha256": "d3ad37af309079c198492c161b10dec5ccca65ba6ca42997d3816d75ca6ae029",
+   "take": "ryan-world-277-the-philippines.mp3",
    "kind": "found"
   },
   {
@@ -4071,6 +4453,7 @@
    "tempo": 1,
    "gain_db": 3.3,
    "sha256": "9c763d5d12d3376a8a1be756ec8ac3153bcd21446ed58c9951965f5882945c96",
+   "take": "ryan-world-278-the-pitcairn-islands.mp3",
    "kind": "found"
   },
   {
@@ -4086,6 +4469,7 @@
    "tempo": 1,
    "gain_db": -0.8,
    "sha256": "be14bab56c3d387d0a780b2a07f4108212e402317c13d0b9bb1dc7bdd69077d6",
+   "take": "ryan-world-279-the-republic-of-the-congo.mp3",
    "kind": "found"
   },
   {
@@ -4101,6 +4485,7 @@
    "tempo": 1,
    "gain_db": 4.1,
    "sha256": "d4174c0541796ea67e3c1fe93faa5b172058686fc50e4faa6a1a67e7d3b597f1",
+   "take": "ryan-world-280-the-seychelles.mp3",
    "kind": "found"
   },
   {
@@ -4116,6 +4501,7 @@
    "tempo": 1,
    "gain_db": 2.5,
    "sha256": "066ac12ddc36fc526c62253386876e9a496248eea23af71afe1cc41714c858a4",
+   "take": "ryan-world-281-the-solomon-islands.mp3",
    "kind": "found"
   },
   {
@@ -4131,6 +4517,7 @@
    "tempo": 1,
    "gain_db": -1.5,
    "sha256": "1f7eb9c908bd86c549c2aaf4bad3a0ee80aa7da80e1c4011ec7e5cd65fc5e7da",
+   "take": "ryan-world-282-the-turks-and-caicos-islands.mp3",
    "kind": "found"
   },
   {
@@ -4146,6 +4533,7 @@
    "tempo": 1,
    "gain_db": 2.8,
    "sha256": "89169084f5bae97f1e29a414a948baa49e3dfa490d54573d78314bf460f9fa1d",
+   "take": "ryan-world-283-the-u-s-virgin-islands.mp3",
    "kind": "found"
   },
   {
@@ -4161,6 +4549,7 @@
    "tempo": 1,
    "gain_db": 3.6,
    "sha256": "26ccaa00189b8fdfa55f587386b3d0a33360bc938c03945874e75ffae9027792",
+   "take": "ryan-world-284-the-united-arab-emirates.mp3",
    "kind": "found"
   },
   {
@@ -4176,6 +4565,7 @@
    "tempo": 1,
    "gain_db": 4.2,
    "sha256": "59e8d7d71f102928f8497d353de42cc1be53bbddbc1c2061ff8f6206b023f881",
+   "take": "ryan-world-285-the-united-kingdom.mp3",
    "kind": "found"
   },
   {
@@ -4191,6 +4581,7 @@
    "tempo": 1,
    "gain_db": 1.7,
    "sha256": "9103e7a839e6ab2766ffe28d236cf9e88dd0e21967dcd0d2015b555fe895bd6f",
+   "take": "ryan-world-286-the-united-states.mp3",
    "kind": "found"
   },
   {
@@ -4206,6 +4597,7 @@
    "tempo": 1,
    "gain_db": 1.6,
    "sha256": "df9ad6935c01e3b403f2d58e919c658753514910f06d15b5ad5016666091b294",
+   "take": "ryan-world-287-the-aland-islands.mp3",
    "kind": "found"
   },
   {
@@ -4221,6 +4613,7 @@
    "tempo": 1,
    "gain_db": -0.4,
    "sha256": "de92314fe88bd27317e27b7e99e6c38d13118aec01b7c51c6b7f5938583fd4f8",
+   "take": "ryan-world-288-baffin-bay.mp3",
    "kind": "found"
   },
   {
@@ -4236,6 +4629,7 @@
    "tempo": 1,
    "gain_db": 0.5,
    "sha256": "f15c39cecee7334830a47856dd84c989d9ed9c75a0d5bb20858b88aabebb4527",
+   "take": "ryan-world-289-hudson-bay.mp3",
    "kind": "found"
   },
   {
@@ -4251,6 +4645,7 @@
    "tempo": 1,
    "gain_db": -1.4,
    "sha256": "a329c3c659c5268578b190f9f6a86655a36efa47fd258f91742cf9a9a2303dec",
+   "take": "ryan-world-290-the-arabian-sea.mp3",
    "kind": "found"
   },
   {
@@ -4266,6 +4661,7 @@
    "tempo": 1,
    "gain_db": 1,
    "sha256": "1226356cc52c7b82b0b736b67361b94b33ff6a1b4273416c4451ed3290c92016",
+   "take": "ryan-world-291-the-arctic-ocean.mp3",
    "kind": "found"
   },
   {
@@ -4281,6 +4677,7 @@
    "tempo": 1,
    "gain_db": 1.6,
    "sha256": "c2945727a35989271b19f6febfd2f0ff2f10f47a1ead08a8d0d1511dc9ec6c3f",
+   "take": "ryan-world-292-the-atlantic-ocean.mp3",
    "kind": "found"
   },
   {
@@ -4296,6 +4693,7 @@
    "tempo": 1,
    "gain_db": -2.4,
    "sha256": "14ab1eefb74e842294d9bf5f8c8c2a7a8d89fefd58bcef449ac54ff51acb5a98",
+   "take": "ryan-world-293-the-bay-of-bengal.mp3",
    "kind": "found"
   },
   {
@@ -4311,6 +4709,7 @@
    "tempo": 1,
    "gain_db": 0.8,
    "sha256": "b9dadd40b0973b767f3ca364ea3d4434db895fe01ee57b220cd4a3606680c591",
+   "take": "ryan-world-294-the-beaufort-sea.mp3",
    "kind": "found"
   },
   {
@@ -4326,6 +4725,7 @@
    "tempo": 1,
    "gain_db": 0.8,
    "sha256": "e0cdbefa09bce736da79acb7263b0e24a8a4ed50533d3d62695b7aaf89845283",
+   "take": "ryan-world-295-the-black-sea.mp3",
    "kind": "found"
   },
   {
@@ -4341,6 +4741,7 @@
    "tempo": 1,
    "gain_db": 3.4,
    "sha256": "37e241c3ca41c3299aeb30202073799525f20d4056e4b92cea7746f678666cfe",
+   "take": "ryan-world-296-the-caribbean-sea.mp3",
    "kind": "found"
   },
   {
@@ -4356,6 +4757,7 @@
    "tempo": 1,
    "gain_db": 5.7,
    "sha256": "fc03283d594e8544db61665a469fb71dfe61875bbcdb4c83d93e62dcce49fcc5",
+   "take": "ryan-world-297-the-caspian-sea.mp3",
    "kind": "found"
   },
   {
@@ -4371,6 +4773,7 @@
    "tempo": 1,
    "gain_db": 1.9,
    "sha256": "95b0b8f4e9a97790632dd7afff2c15b3522531dc7cf258c17aeb674711f700a9",
+   "take": "ryan-world-298-the-coral-sea.mp3",
    "kind": "found"
   },
   {
@@ -4386,6 +4789,7 @@
    "tempo": 1,
    "gain_db": -3.8,
    "sha256": "24aca84d384d81277965f8407259b119921bd19b3618e889803118d18ce7a25d",
+   "take": "ryan-world-299-the-gulf-of-alaska.mp3",
    "kind": "found"
   },
   {
@@ -4401,6 +4805,7 @@
    "tempo": 1,
    "gain_db": 2.8,
    "sha256": "b13873bd5188b8ead859024600f9e1a1171b32c696113e5c529aba722930dc19",
+   "take": "ryan-world-300-the-indian-ocean.mp3",
    "kind": "found"
   },
   {
@@ -4416,6 +4821,7 @@
    "tempo": 1,
    "gain_db": 1.8,
    "sha256": "bf1065435ed3ba3ead8b8e16f9d45863ea4307126e0fb72b4b0f45733d6aba90",
+   "take": "ryan-world-301-the-labrador-sea.mp3",
    "kind": "found"
   },
   {
@@ -4431,6 +4837,7 @@
    "tempo": 1,
    "gain_db": 3.7,
    "sha256": "6a7a43832c22481f2734625c2c3296aff516844c67974cdb2025d62ed09b1f0b",
+   "take": "ryan-world-302-the-mediterranean-sea.mp3",
    "kind": "found"
   },
   {
@@ -4446,6 +4853,7 @@
    "tempo": 1,
    "gain_db": 3.1,
    "sha256": "e2de05b5102f5a2af9a6ee675c430beaf6a15c155409476ecc2ed7a49af88a6b",
+   "take": "ryan-world-303-the-pacific-ocean.mp3",
    "kind": "found"
   },
   {
@@ -4461,6 +4869,7 @@
    "tempo": 1,
    "gain_db": 4.9,
    "sha256": "0fe71cd4c318db90b143fa77ea87e7a76287c4908e9290c3d86ee4b3cdffa9bf",
+   "take": "ryan-world-304-the-philippine-sea.mp3",
    "kind": "found"
   },
   {
@@ -4476,6 +4885,7 @@
    "tempo": 1,
    "gain_db": 3.6,
    "sha256": "398fe9685c83356e4222f8a29c4c33b77cf303aa8614ed7610798d917925b783",
+   "take": "ryan-world-305-the-red-sea.mp3",
    "kind": "found"
   },
   {
@@ -4491,6 +4901,7 @@
    "tempo": 1,
    "gain_db": -1.2,
    "sha256": "d8776da39a91b0a73bc601a9ae0a54a41b137f95bf2e8c10de8a509fd00be792",
+   "take": "ryan-world-307-the-sea-of-okhotsk.mp3",
    "kind": "found"
   },
   {
@@ -4506,6 +4917,7 @@
    "tempo": 1,
    "gain_db": 0.9,
    "sha256": "36098ffb174f5a971a8b85098082246c414b646cf2b7fa38c1e3902b670f0a85",
+   "take": "ryan-world-308-the-south-china-sea.mp3",
    "kind": "found"
   },
   {
@@ -4521,6 +4933,7 @@
    "tempo": 1,
    "gain_db": 1.2,
    "sha256": "2d163f1635157c05cffbec67b8ed3a03ab89fb59915f7e9d60bf561a25a083ee",
+   "take": "ryan-world-309-the-southern-ocean.mp3",
    "kind": "found"
   },
   {
@@ -4536,6 +4949,7 @@
    "tempo": 1,
    "gain_db": 1.5,
    "sha256": "ac28f354ec5cb810c3507c0c90e8b06592bc0188d2895608fc2ca3d170aae04a",
+   "take": "ryan-world-310-the-tasman-sea.mp3",
    "kind": "found"
   },
   {
@@ -4551,17 +4965,11 @@
    "tempo": 1,
    "gain_db": 0.3,
    "sha256": "87c2498a1041e8f1dc14f2dd02faf2b005af0325b2c08113f961d369234f75ac",
+   "take": "ryan-world-311-the-weddell-sea.mp3",
    "kind": "found"
   }
  ],
  "missing": [
-  "You found Table Mountain!",
-  "You found Chad!",
-  "You found Curaçao!",
-  "You found Kazakhstan!",
-  "You found Uganda!",
-  "You found the Falkland Islands!",
-  "You found the Maldives!",
   "You found the Ross Sea!"
  ]
 }
