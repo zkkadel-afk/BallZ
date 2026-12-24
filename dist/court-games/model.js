@@ -297,9 +297,12 @@ const SPIN_WINDOWS=Object.freeze({arcade:Object.freeze({min:.58,max:1.48,perfect
 const inWindow=(n,min,max)=>n>=min-1e-9&&n<=max+1e-9;
 const spinGrade=(turns,window)=>inWindow(turns,window.perfectMin,window.perfectMax)?'perfect':inWindow(turns,window.min,window.max)?'make':turns<window.min?'short':'long';
 // Arcade-only scoring: forgiving classic window, tighter optional moving target.
-const ARCADE_FLIGHT=.68,ARCADE_RETURN=1.52;
+// Points: basket 1, perfect 2; doubled on fire and doubled again for a shot
+// released in the final ten seconds.
+const ARCADE_FLIGHT=.68,ARCADE_RETURN=1.52,ARCADE_FIRE=5,ARCADE_SHOW=10;
 class ArcadeRound{
- constructor({challenge='classic',theme=0}={}){this.challenge=challenge;this.theme=theme;this.perfectStreak=0;this.streak=0;this.bestStreak=0;this.misses=0;this.remaining=30;this.started=false;this.pendingRelease=false;this.score=0;this.attempts=0;this.shots=[];this.last=null;this.resultAge=0;this.elapsed=0}
+ constructor({challenge='classic',theme=0}={}){this.challenge=challenge;this.theme=theme;this.perfectStreak=0;this.streak=0;this.bestStreak=0;this.misses=0;this.remaining=30;this.started=false;this.pendingRelease=false;this.score=0;this.attempts=0;this.shots=[];this.last=null;this.resultAge=0;this.elapsed=0;this.makes=0;this.perfects=0;this.fireAt=ARCADE_FIRE;this.showAt=ARCADE_SHOW;this.ignitedAt=0;this.moment=null}
+ get onFire(){return this.streak>=ARCADE_FIRE}
  get accepting(){return this.remaining>0}
  get done(){return !this.accepting&&!this.pendingRelease&&!this.shots.length}
  hoopAt(time=this.elapsed){return this.challenge==='moving'?Math.sin(time*1.65)*88:0}
@@ -314,14 +317,21 @@ class ArcadeRound{
   const kind=make?(perfect||Math.abs(turns-1)<.22?'swish':'bank'):Math.abs(turns-1)<.67?'rim-out':grade;
   const side=this.attempts%2?1:-1,hoop=this.hoopAt(this.elapsed+ARCADE_FLIGHT);
   const contact=kind==='bank'?'board':kind==='long'?'board':kind==='short'?'floor':kind==='rim-out'?'rim':'net';
-  this.shots.push({id:this.attempts,turns,side,hoop,make,perfect,kind,contact,age:0,resolved:false,perfectStreak:0,streak:0});return true
+  this.shots.push({id:this.attempts,turns,side,hoop,make,perfect,kind,contact,age:0,resolved:false,perfectStreak:0,streak:0,show:this.remaining<=ARCADE_SHOW,hot:false,points:0,lost:0,buzzer:false});return true
  }
  tick(dt){
   if(!Number.isFinite(dt)||dt<=0)return [];
-  if(this.started){this.remaining=Math.max(0,this.remaining-dt);this.elapsed+=dt}
+  if(this.started){const before=this.remaining;this.remaining=Math.max(0,this.remaining-dt);this.elapsed+=dt;if(before>ARCADE_SHOW&&this.remaining<=ARCADE_SHOW)this.moment={kind:'show',at:this.elapsed}}
   this.resultAge+=dt;const events=[];
   for(const shot of this.shots){shot.age+=dt;if(!shot.resolved&&shot.age>=ARCADE_FLIGHT){
-   shot.resolved=true;if(shot.make){this.score++;this.streak++;this.misses=0}else{this.streak=0;this.misses++}
+   shot.resolved=true;
+   if(shot.make){
+    shot.hot=this.onFire;shot.points=(shot.perfect?2:1)*(shot.hot?2:1)*(shot.show?2:1);shot.buzzer=this.remaining===0;
+    this.score+=shot.points;this.makes++;if(shot.perfect)this.perfects++;this.streak++;this.misses=0;
+    if(this.streak===ARCADE_FIRE){this.ignitedAt=this.elapsed;this.moment={kind:'fire',at:this.elapsed}}
+    else if(this.streak%10===0)this.moment={kind:'streak',at:this.elapsed};
+    if(shot.buzzer)this.moment={kind:'buzzer',at:this.elapsed};
+   }else{shot.lost=this.streak;this.streak=0;this.misses++}
    this.bestStreak=Math.max(this.bestStreak,this.streak);this.perfectStreak=shot.perfect?this.perfectStreak+1:0;
    shot.streak=this.streak;shot.perfectStreak=this.perfectStreak;this.last=shot;this.resultAge=Math.max(0,shot.age-ARCADE_FLIGHT);events.push(shot)
   }}

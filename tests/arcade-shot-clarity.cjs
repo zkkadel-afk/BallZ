@@ -3,7 +3,7 @@ const M=require('../dist/court-games/model.js'),R=require('../dist/court-games/a
 const g=R.photoGeom(1280,720);
 for(const [turns,kind,make] of [[1,'swish',true],[.62,'bank',true],[.5,'rim-out',false],[1.6,'rim-out',false],[.2,'short',false],[1.9,'long',false]]){
  const r=new M.ArcadeRound();assert(r.shoot(turns));assert(!r.score);const s=r.shots[0];assert.equal(s.kind,kind);assert.equal(s.make,make);
- r.tick(.68);assert.equal(r.score,Number(make));
+ r.tick(.68);assert.equal(r.score,make?(turns===1?2:1):0);
  const q=R.shotPose(g,{...s,age:.78});if(!make){assert(!q.through);assert(Math.abs(q.x-g.rim[0])>g.rimRx*.65,'miss should be off center')}
  r.tick(.9);assert(!r.shots.length);
 }

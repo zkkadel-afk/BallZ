@@ -299,9 +299,9 @@ console.log('Actual Full Court runtime: motion samples animate the ball before c
  h.sample(.30,1,[26,0,0]);assert.equal(h.picture().attempts,0,'held spin cannot start the clock');
  h.sample(.25);h.sample(.05,1.55);h.sample(.08,.12,[2*Math.PI/.24,0,0]);h.sample(.08,.12,[0,-2*Math.PI/.24,0]);h.sample(.08,.12,[0,0,2*Math.PI/.24]);assert(h.get('cgSpinRead').hidden,'no numerical spin overlay during shooting');h.sample(.04,1.55);
  assert.equal(h.picture().attempts,1,'flight end commits immediately');h.sample(.17);assert.equal(h.picture().attempts,1);assert.equal(h.picture().arcade,0);
- h.sample(.75);assert.equal(h.picture().arcade,1);assert.equal(h.get('cgPoints').textContent,'1');
- h.api.setReady(false);const time=h.picture().remaining;h.advance(2);assert.equal(h.api.state,'pause');h.api.setReady(true);h.get('cgResume').click();h.sample(.1);assert(Math.abs(h.picture().remaining-time)<.2);assert.equal(h.picture().arcade,1);
- h.sample(30);assert.equal(h.api.state,'finish');assert(h.get('cgOverlayText').textContent.includes('1 🏀'));
+ h.sample(.75);assert.equal(h.picture().arcade,2);assert.equal(h.get('cgPoints').textContent,'2');
+ h.api.setReady(false);const time=h.picture().remaining;h.advance(2);assert.equal(h.api.state,'pause');h.api.setReady(true);h.get('cgResume').click();h.sample(.1);assert(Math.abs(h.picture().remaining-time)<.2);assert.equal(h.picture().arcade,2);
+ h.sample(30);assert.equal(h.api.state,'finish');assert(h.get('cgOverlayText').textContent.includes('2 points'));
 }
 console.log('Actual route callbacks: Ball2 supported pass switches player, no false score; Arcade qualifying shot starts clock, score waits for rim, reconnect freezes time, results at buzzer.');
 

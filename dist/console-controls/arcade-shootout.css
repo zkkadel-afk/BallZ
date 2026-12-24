@@ -132,3 +132,11 @@
  #court-games[data-mode=arcade][data-state=play] #cgProgress i{width:24px;height:24px;font-size:12px}
  #court-games[data-mode=arcade][data-state=play] #cgSpinRead{font-size:12px}
 }
+
+/* Showtime scoreboard and results celebration. */
+#court-games[data-mode=arcade] #cgPoints{display:inline-block;transform-origin:50% 60%}
+#court-games[data-mode=arcade][data-state=play][data-arcade-fire=true] #cgPoints{color:#ffb13d;text-shadow:0 0 18px #ff5a1f}
+#court-games[data-mode=arcade][data-state=play][data-arcade-show=true] #cgScore{border-color:#ffd24a;box-shadow:0 0 34px #ffb01f73}
+#court-games .cg-confetti{display:none}
+#court-games[data-mode=arcade][data-state=finish] .cg-confetti{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#court-games[data-mode=arcade][data-state=finish] .cg-overlay>div{position:relative;z-index:0}

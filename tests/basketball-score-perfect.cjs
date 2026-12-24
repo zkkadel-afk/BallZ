@@ -7,7 +7,7 @@ const cases=(w)=>[
 for(const [turns,make,perfect] of cases(M.SPIN_WINDOWS.arcade)){
  const r=new M.ArcadeRound();assert(r.shoot(turns));assert.equal(r.score,0);
  r.tick(.67);assert.equal(r.score,0);r.tick(.02);
- assert.equal(r.last.make,make,'Arcade '+turns);assert.equal(r.last.perfect,perfect);assert.equal(r.score,Number(make));assert.equal(r.last.kind,make?(perfect||Math.abs(turns-1)<.22?'swish':'bank'):Math.abs(turns-1)<.67?'rim-out':turns<1?'short':'long');
+ assert.equal(r.last.make,make,'Arcade '+turns);assert.equal(r.last.perfect,perfect);assert.equal(r.score,make?(perfect?2:1):0);assert.equal(r.last.kind,make?(perfect||Math.abs(turns-1)<.22?'swish':'bank'):Math.abs(turns-1)<.67?'rim-out':turns<1?'short':'long');
 }
 function nextShot(m,turns,aim=.5){
  for(let i=0;i<m.driveGoal;i++)assert(m.dribble());
