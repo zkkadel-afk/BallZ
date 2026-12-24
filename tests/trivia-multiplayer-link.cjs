@@ -30,7 +30,7 @@ const link=create({bluetooth:{requestDevice:async()=>chosen},primary:()=>primary
  time=1600;assert.equal(link.snapshot().phase,'stale');assert(!link.snapshot().ready);
  second.data.send([1]);assert(link.snapshot().ready);
  second.gatt.disconnect();assert(!link.snapshot().ready);assert.equal(link.snapshot().id,'two');assert.equal(first.disconnects,0);
- assert(await link.connect({retry:true}));second.data.send([229,3,0,0,0]);assert(link.snapshot().ready);assert.equal(decoderCount,2);
+ assert(await link.connect({retry:true}));second.data.send([220,3,0,0,0]);assert(link.snapshot().ready);assert.equal(decoderCount,2);
  link.releaseForPrimary('one');assert(link.snapshot().ready);
  link.releaseForPrimary('two');assert(!link.snapshot().ready);assert.equal(second.data.listeners.get('characteristicvaluechanged').size,0);assert.equal(first.disconnects,0);
  primary={id:'one',ready:false};assert(!await link.connect());assert.equal(second.connects,2);
