@@ -631,5 +631,28 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   send([first,3,0]);assert.equal(t.run('started'),false);send([0,0,68]);
   assert.equal(t.run('started'),true);assert.deepEqual(t.ctx.fed,[first,3,0,0,0,68]);
  }
+ // Captured order: the header follows the enter-streaming command (7), before
+ // the start request (8). It must be used, and 8 must not then be sent.
+ // Data from a stream left over before command 7 is never treated as a header.
+ for(const early of [true,false]){
+  const d=ball('early-'+early),t=setup({selected:d}),written=[];
+  const [cmd,stream,extra]=t.run('[C,D,E]');
+  t.ctx.Ball2Decoder=class{feed(b){(t.ctx.fed??=[]).push(...b)}};
+  const send=bytes=>data.fn({target:Object.assign(data,{value:new DataView(Uint8Array.from(bytes).buffer)})});
+  const make=uuid=>({uuid,removeEventListener(){},addEventListener(_,fn){this.fn=fn},async startNotifications(){},async writeValueWithResponse(b){
+   written.push(Buffer.from(b).toString('hex'));
+   if(written.length===1)send([220,3,0,0,0,1]);
+   if(b[0]===7&&early)send([220,3,0,0,0,68]);
+   if(written.length===8&&!early)send([220,3,0,0,0,68]);
+  }});
+  const data=make(stream),channels=[make(cmd),data,make(extra)];
+  d.gatt.connect=async()=>{d.gatt.connected=true;return d.gatt};
+  d.gatt.getPrimaryService=async()=>({getCharacteristics:async()=>channels});
+  const pending=t.run('chooseDevice()');
+  for(let i=0;i<200;i++){await Promise.resolve();for(const [id,task] of [...t.timers])if([40,100].includes(task.ms)){t.timers.delete(id);task.fn();}}
+  await pending;
+  assert.equal(t.run('started'),true);assert.equal(written.length,early?7:8);
+  assert.deepEqual(t.ctx.fed,[220,3,0,0,0,68],'only the new stream is decoded');
+ }
  console.log('Bluetooth reconnect: saved-device matching, no unexpected chooser, cancel, switch, revoked permission, bounded retries, stalled native GATT calls, stream timeout, targeted advertisement discovery, automatic timed recovery without movement, cancel recovery, startup bytes and per-ball calibration all passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

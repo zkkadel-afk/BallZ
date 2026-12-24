@@ -125,7 +125,8 @@
      for(let i=0;i<STEPS.length;i++){
       if(!active()||decoder)return;
       const [u,h]=STEPS[i];if(!chars[u])throw Error('Startup channel missing');
-      if(i===STEPS.length-1){prefix=[];armed=true;}
+      // Entering streaming state can already send the stream header.
+      if(i===STEPS.length-2){prefix=[];armed=true;}
       await chars[u].writeValueWithResponse(Uint8Array.from(h.match(/../g),x=>parseInt(x,16)));
       if(!active())return;
       acknowledged=i+1;

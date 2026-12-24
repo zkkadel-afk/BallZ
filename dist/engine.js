@@ -473,7 +473,7 @@ function recordConnectionResult(result){
  }catch{}
 }
 function connectionReport(){
- return {build:'hand-tolerance-v8-motion-capture-4',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
+ return {build:'hand-tolerance-v8-motion-capture-5',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
   health:{phase,link:!!device?.gatt.connected,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),recoveries:streamRecoveries,lastRecoveryReason}};
 }
 // A slow radio link must not consume the time needed to start motion.
@@ -488,7 +488,7 @@ function extendDeadlineAfterLink(waitedMs){
 let streamRecoveryTimer=null,startupAcknowledged=0,lastConnectionFailure=null,lastNotificationCapture=null;
 function cancelStreamRecovery(){clearTimeout(streamRecoveryTimer);streamRecoveryTimer=null;}
 function connectionDiagnostics(){
- return {build:'hand-tolerance-v8-motion-capture-4',timing:connectionTiming(),lastFailure:lastConnectionFailure,lastNotificationCapture,preStartPackets,notifications:motionNotifications.map(n=>({...n})),commandReplies:commandReplies.map(n=>({...n})),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
+ return {build:'hand-tolerance-v8-motion-capture-5',timing:connectionTiming(),lastFailure:lastConnectionFailure,lastNotificationCapture,preStartPackets,notifications:motionNotifications.map(n=>({...n})),commandReplies:commandReplies.map(n=>({...n})),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
 }
 function finishConnectionWatchdog(){
  cancelStreamRecovery();clearFastGattTimer();clearTimeout(timeout);timeout=null;
@@ -564,8 +564,10 @@ async function openDevice(d){
    if(!active()||started)return;
    const [u,h]=steps[i];
    if(!chars[u])throw Error('Missing startup channel');
+   // Entering streaming state can resume an earlier stream at once, header
+   // included, before the explicit start request. Listen from that command.
+   if(i===steps.length-2){prefix=[];armed=true;}
    if(i===steps.length-1){
-    prefix=[];armed=true;
     setPhase('connecting','Waiting for precision stream…');
    }
    await chars[u].writeValueWithResponse(Uint8Array.from(h.match(/../g),x=>parseInt(x,16)));
