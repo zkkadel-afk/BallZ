@@ -8,35 +8,46 @@ for(const mode of ['kids','adults']){
 assert.deepEqual(ANSWER_ACTIONS,['left','right','select','back']);
 for(const [action,index] of ANSWER_ACTIONS.map((a,i)=>[a,i]))assert.equal(answerForAction(action),index);
 for(const action of ['menu','fault',null,'__proto__'])assert.equal(answerForAction(action),null);
-// New 10-question checkpoints survive late-game reloads; old five-question
-// rounds are still resumable without extending their original game.
+const {Duel:D2,award,speedBonus,streakBonus,stars,LEVELS,REVEAL_MS,WATCH_MS}=require('../dist/trivia/trivia-game.js');
+// Speed points: a right answer earns 500 plus a draining speed bonus, never less than 500.
+assert.equal(speedBonus(0,'kids'),500);assert.equal(speedBonus(LEVELS.kids.grace,'kids'),500);assert.equal(speedBonus(LEVELS.kids.duration,'kids'),0);
+assert.equal(speedBonus(LEVELS.adults.grace,'adults'),500);assert(speedBonus(9000,'adults')<speedBonus(4000,'adults'));
+assert.equal(award(LEVELS.kids.duration,'kids',1,false).total,500,'slow right answers still score');
+assert.equal(award(0,'kids',1,false).total,1000);assert.equal(award(0,'kids',2,false).total,1100);assert.equal(award(0,'kids',9,false).total,1300,'streak bonus caps at 300');
+assert.equal(award(0,'kids',1,true).total,2000,'final question doubles');assert.equal(streakBonus(0),0);
+assert.deepEqual([stars(10),stars(9),stars(6),stars(1),stars(0)],[3,3,2,1,0]);
+// New 10-question checkpoints survive late-game reloads; five-question rounds are still resumable.
 for(const length of [5,10]){
- const game=new Duel(deck(bank,'kids').slice(0,length),['ball-a']);let t=0;game.advance(t);
- for(let i=0;i<length-1;i++){t+=game.duration;game.tick(t);t+=3500;game.tick(t);}
+ const game=new Duel(deck(bank,'kids').slice(0,length),['ball-a'],0,'kids');let t=0;game.advance(t);
+ for(let i=0;i<length-1;i++){t+=game.watchFor()+game.duration;game.tick(t);t+=REVEAL_MS;game.tick(t);}
  assert.equal(game.index,length-1);const saved=game.checkpoint(t),restored=Duel.restore(saved,t);
- assert(restored);assert.equal(restored.questions.length,length);assert.equal(restored.index,length-1);
- assert(restored.resume(t,['ball-a']));t+=restored.duration;restored.tick(t);t+=3500;restored.tick(t);assert.equal(restored.phase,'finished');
- assert.equal(Duel.restore({...saved,index:length},t),null);
+ assert(restored);assert.equal(restored.questions.length,length);assert.equal(restored.index,length-1);assert.equal(restored.level,'kids');
+ assert(restored.resume(t,['ball-a']));t+=restored.watchFor()+restored.duration;restored.tick(t);t+=REVEAL_MS;restored.tick(t);assert.equal(restored.phase,'finished');
+ assert.equal(Duel.restore({...saved,index:length},t),null);assert.equal(Duel.restore({...saved,version:1},t),null,'old one-point saves start fresh');
 }
-const q={...bank.kids[0],correct:2},questions=[q,q,{...bank.kids.find(q=>q.kind==='memory'),correct:0},q,q];
-const d=new Duel(questions,['ball-a','ball-b']);d.advance(0);
+const q={...bank.kids[0],correct:2},memoryQ={...bank.kids.find(q=>q.kind==='memory'),correct:0},questions=[q,q,memoryQ,q,q];
+const d=new Duel(questions,['ball-a','ball-b'],0,'adults');d.advance(0);
 assert.deepEqual(d.guesses,[null,null]);assert(!d.guess(0,-1,50));assert(!d.guess(0,4,50));assert(!d.guess(0,null,50));
-// Red immediately submits one wrong guess; green immediately wins.
+// Red submits one wrong guess; the other player still answers and scores by speed.
 assert(d.guess(0,answerForAction('left'),200));assert.deepEqual(d.guesses,[0,null]);assert.deepEqual(d.locked,[true,false]);assert.equal(d.phase,'question');assert(!d.guess(0,2,201));
-assert(d.guess(1,answerForAction('select'),500));assert.equal(d.winner,1);assert.deepEqual(d.scores,[0,1]);assert(!d.guess(0,2,501));assert(!d.guess(1,2,502));
-d.tick(4000);assert.equal(d.index,1);assert.deepEqual(d.locked,[false,false]);assert.deepEqual(d.guesses,[null,null]);
-assert(d.pause(5000));const remaining=d.remaining(6000);assert(!d.guess(1,2,6000));assert(!d.tick(60000));assert(!d.resume(60000,['ball-a','different']));assert(d.resume(60000,['ball-a','ball-b']));assert.equal(d.remaining(60000),remaining);
-d.guess(0,0,60100);d.guess(1,3,60110);assert.equal(d.phase,'reveal');assert.equal(d.winner,null);assert.deepEqual(d.scores,[0,1]);
-d.tick(63610);assert.equal(d.question.kind,'memory');assert(!d.guess(0,0,63611));assert(d.guess(0,0,66610));assert.equal(d.winner,0);assert.deepEqual(d.scores,[1,1]);
-d.tick(70110);assert.equal(d.index,3);d.tick(88110);assert.equal(d.winner,null);assert.equal(d.phase,'reveal');
-d.tick(91610);assert.equal(d.index,4);d.tick(109610);d.tick(113110);assert.equal(d.phase,'finished');assert.equal(d.advance(114000),false);assert.deepEqual(d.scores,[1,1]);
+assert(d.guess(1,answerForAction('select'),500));assert.equal(d.winner,1);assert.equal(d.phase,'reveal');assert.deepEqual(d.scores,[0,1000]);assert.equal(d.awards[0].total,0);assert(!d.guess(0,2,501));
+d.tick(500+REVEAL_MS);assert.equal(d.index,1);assert.deepEqual(d.locked,[false,false]);assert.deepEqual(d.guesses,[null,null]);
+// Both right: each scores by their own time; the faster player is first.
+assert(d.guess(1,2,4500+2000));assert.equal(d.phase,'question','a right answer waits for the other player');assert(d.guess(0,2,4500+8000));
+assert.equal(d.winner,1);assert(d.awards[1].total>d.awards[0].total);assert.equal(d.awards[1].streak,100,'second right answer in a row');
+const afterTwo=[...d.scores];d.tick(12500+REVEAL_MS);assert.equal(d.question.kind,'memory');
+assert(d.pause(16100));const remaining=d.remaining(17000);assert(!d.guess(1,0,17000));assert(!d.tick(60000));assert(!d.resume(60000,['ball-a','different']));assert(d.resume(60000,['ball-a','ball-b']));assert.equal(d.remaining(60000),remaining);
+assert(d.watching(60000));assert(!d.guess(0,0,60100),'memory watch window blocks answers');
+const opens=d.opens;assert(d.guess(0,0,opens));assert.equal(d.awards[0].total,1100);d.tick(d.deadline);assert.equal(d.phase,'reveal');assert.equal(d.streak[1],0,'timeout ends a streak');
+d.tick(d.deadline);assert.equal(d.index,3);d.tick(d.deadline);assert.equal(d.winner,null);assert.equal(d.phase,'reveal');
+d.tick(d.deadline);assert.equal(d.index,4);assert(d.isFinal);assert(d.guess(0,2,d.opens));assert.equal(d.awards[0].total,2000,'final question is double');d.tick(d.deadline);d.tick(d.deadline);assert.equal(d.phase,'finished');assert.equal(d.advance(1e9),false);
+assert.deepEqual(d.scores,[afterTwo[0]+1100+2000,afterTwo[1]]);assert.equal(d.leader(),0);assert.deepEqual(d.correct,[3,2]);assert.deepEqual(d.bestStreak,[2,2]);
 // All four gestures can score without moving a cursor or selecting twice.
-for(let i=0;i<4;i++){const s=new Duel([{...q,correct:i}],['ball-a']);s.advance(0);assert(s.guess(0,answerForAction(ANSWER_ACTIONS[i]),123));assert.equal(s.winner,0);assert.deepEqual(s.scores,[1]);assert(!s.guess(0,i,124));}
-const solo=new Duel([q,q,questions[2],q,q],['ball-a']);solo.advance(0);
-assert.deepEqual(solo.scores,[0]);assert(!solo.guess(1,2,10));assert(solo.guess(0,2,300));assert.equal(solo.winner,0);assert.deepEqual(solo.scores,[1]);
-assert(!solo.guess(0,2,301));solo.tick(3800);assert.deepEqual(solo.guesses,[null]);assert.deepEqual(solo.locked,[false]);
-solo.guess(0,0,3900);assert.equal(solo.phase,'reveal');assert.equal(solo.winner,null);assert.deepEqual(solo.scores,[1]);
-solo.tick(7400);assert.equal(solo.question.kind,'memory');assert(!solo.guess(0,0,7401));assert(solo.pause(8000));assert(!solo.resume(10000,['ball-b']));assert(!solo.resume(10000,['ball-a','ball-b']));assert(solo.resume(10000,['ball-a']));
-assert(!solo.guess(0,0,12399));assert(solo.guess(0,0,12400));assert.deepEqual(solo.scores,[2]);solo.tick(15900);solo.tick(33900);assert.equal(solo.winner,null);solo.tick(37400);solo.tick(55400);solo.tick(58900);assert.equal(solo.phase,'finished');assert.deepEqual(solo.scores,[2]);
+for(let i=0;i<4;i++){const s=new Duel([{...q,correct:i}],['ball-a']);s.advance(0);assert(s.guess(0,answerForAction(ANSWER_ACTIONS[i]),123));assert.equal(s.winner,0);assert.equal(s.scores[0],2000);assert(!s.guess(0,i,124));}
+const solo=new Duel([q,q,memoryQ,q,q],['ball-a'],0,'kids');solo.advance(0);
+assert.deepEqual(solo.scores,[0]);assert(!solo.guess(1,2,10));assert(solo.guess(0,2,300));assert.equal(solo.phase,'reveal','solo reveals at once');assert.deepEqual(solo.scores,[1000]);
+assert(!solo.guess(0,2,301));solo.tick(300+REVEAL_MS);assert.deepEqual(solo.guesses,[null]);
+solo.guess(0,0,4000);assert.equal(solo.phase,'reveal');assert.equal(solo.winner,null);assert.deepEqual(solo.scores,[1000]);assert.equal(solo.streak[0],0);
+assert.equal(new Duel([q],['a'],0,'nonsense').level,'kids');
 for(const file of ['dist/index.html','dist/putt-club.html']){const html=fs.readFileSync(file,'utf8');assert(html.includes('data-page="trivia"'));assert(html.includes('id="trivia" class="page" hidden'));assert(html.includes('id="triviaStart" type="button" class="trivia-primary" disabled'));assert.deepEqual([...html.matchAll(/class="trivia-option" data-gesture="[^"]+" data-action="([^"]+)"/g)].map(m=>m[1]),ANSWER_ACTIONS);assert(html.includes('id="triviaResult"'));assert(!html.includes('data-cursor='));}
-console.log('Trivia: solo and duel, separate banks, all local clues, varied shuffled ten-round matches, direct gesture answers, single guesses, first correct point, pause/resume identity, memory timing, timeouts and tie.');
+console.log('Trivia Show: solo and duel, separate banks, local clues, shuffled ten-round matches, direct gesture answers, single guesses, speed points, streaks, double final, pause/resume identity, memory timing and timeouts.');
