@@ -35,6 +35,7 @@
   <div class="bc-overlay bc-book" hidden role="dialog" aria-label="Fish book"><div class="bc-card-menu bc-book-card">
    <h2>Today's fish</h2><p class="bc-book-total"></p>
    <div class="bc-book-spots"></div>
+   <p class="bc-menu-hint">Tap red or blue to scroll. Tap green to close.</p>
    <button type="button" class="bc-btn bc-menu-item" data-bc="close-book">Close</button>
   </div></div>
  </div>`;
@@ -139,7 +140,7 @@
   const ball=ballReady,phone=!ball&&now()-phoneAt<4;
   const main={ready:'Flick to cast!',casting:'',waiting:'Wait for a bite…',bite:'Shake!',fight:'Spin to reel!',caught:'',escaped:''}[phase];
   let sub='';
-  if(phase==='ready')sub=ball?'Swing the ball forward. Red or blue changes spot.':phone?'Flick your phone, or tap Cast':'Swipe up on the water, or tap Cast';
+  if(phase==='ready')sub=ball?'Swing to cast · Red or blue: new spot · Toss: menu':phone?'Flick your phone, or tap Cast':'Swipe up on the water, or tap Cast';
   else if(phase==='bite')sub=ball?'Shake the ball!':'Tap anywhere!';
   else if(phase==='fight')sub=ball?'Turn the ball round and round like a reel':phone?'Spin your phone, or hold the button':'Hold the button, or draw circles';
   else if(phase==='waiting')sub=ball?'The bobber dips when a fish bites':'';
@@ -170,9 +171,9 @@
  function openOverlay(name){
   if(name==='pause'){
    for(const el of root.querySelectorAll('.bc-overlay'))el.hidden=true;holdReel=keyReel=false;
-   pauseMenu??=window.BallZPauseMenu?.create({owner:'big-catch',host:root.querySelector('.bc-stage')||root,ready:()=>ballReady,onBack:()=>{closeOverlays();sfx.blip(false);}});
+   pauseMenu??=window.BallZPauseMenu?.create({owner:'big-catch',host:root.querySelector('.bc-stage')||root,ready:()=>ballReady,onBack:()=>{closeOverlays();sfx.blip(false);lastNavAt=now()+1.2;castPending=null;}});
    pauseMenu?.show({title:'Paused',detail:'The fish will wait for you.',actions:[
-    {id:'resume',label:'Keep fishing',sub:'Back to the water',primary:true,run:()=>{closeOverlays();sfx.blip(false);}},
+    {id:'resume',label:'Keep fishing',sub:'Back to the water',primary:true,run:()=>{closeOverlays();sfx.blip(false);lastNavAt=now()+.6;castPending=null;}},
     {id:'book',label:'Fish book',sub:'Every fish you have caught',run:()=>openOverlay('book')},
     {id:'home',label:'Home',sub:'Leave Big Catch',run:goHome}
    ]});
@@ -408,9 +409,12 @@
   if(pauseMenu?.open){pauseMenu.action(action,'ball');return;}
   const o=overlayOpen();
   if(o){
-   if(action==='left'||action==='right'){sfx.blip(action==='right');focusMenu(menuFocus+(action==='right'?1:-1));}
-   else if(action==='select')menuItems()[menuFocus]?.click();
-   else if(action==='back'){closeOverlays();sfx.blip(false);}
+   // The fish book scrolls with red (down) and blue (up); its only button is Close.
+   if((action==='left'||action==='right')&&o.classList.contains('bc-book')){const c=o.querySelector('.bc-book-card');c?.scrollBy?.({top:(action==='right'?1:-1)*c.clientHeight*.7,behavior:'smooth'});sfx.blip(action==='right');}
+   else if(action==='left'||action==='right'){sfx.blip(action==='right');focusMenu(menuFocus+(action==='right'?1:-1));}
+   else if(action==='select'){menuItems()[menuFocus]?.click();lastNavAt=now()+.6;castPending=null;}
+   // The toss that closes the menu is still flying: don't let it cast a line.
+   else if(action==='back'){closeOverlays();sfx.blip(false);lastNavAt=now()+1.2;castPending=null;}
    return;
   }
   if(phase!=='ready')return;

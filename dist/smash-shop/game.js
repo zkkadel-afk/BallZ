@@ -95,6 +95,7 @@
  let shift=[],stationIdx=0,playerIdx=0,results=[],kind='full',jobFocus=0,menuFocus=0;
  let sim=null,simId=null,view={},lastResult=null,finishedAt=0,turnRecord=false;
  let windup=null,meter={level:0,label:'',at:-9},paused=false,countTimer=[];
+ const TOSS_SCREENS=['front','intro','ready','count','play','result','board'];let smashQuietUntil=0;
  const jobOptions=[{id:'full',name:'Full shift',tag:'All 7 jobs',icon:'full'},{id:'quick',name:'Quick shift',tag:'3 surprise jobs',icon:'quick'},...STATIONS.map(s=>({id:s.id,name:s.name,tag:s.tag,icon:s.icon,color:s.color}))];
 
  // ---------- sound ----------
@@ -216,6 +217,7 @@
   const el=$('.ss-nav-hint');
   const navScreens=['players','jobs','final'];
   if(ballReady&&(navScreens.includes(screen)||overlayOpen())){el.hidden=false;el.textContent=screen==='players'&&!overlayOpen()?'Tap red or blue to change · Tap green to choose':'Tap red or blue to move · Tap green to choose';}
+  else if(ballReady&&TOSS_SCREENS.includes(screen)){el.hidden=false;el.textContent=screen==='front'?'Toss for Home':'Toss for the menu';}
   else el.hidden=true;
   stage.dataset.input=ballReady?'ball':'mouse';
  }
@@ -339,7 +341,7 @@
  // ---------- the smash ----------
  const TIER_LABEL={tap:'TAP',solid:'SOLID',big:'BIG!',monster:'MONSTER!'};
  function onSmash(power,source='ball'){
-  if(paused||overlayOpen())return;
+  if(paused||overlayOpen()||source==='ball'&&now()<smashQuietUntil)return;
   const t=now();
   if(screen==='front'){if(t-screenAt>.6)clockIn();return;}
   if(screen==='ready'){if(t-screenAt>.8)startCount();return;}
@@ -450,6 +452,7 @@
   sfx('blip',false);paintNavHint();
  }
  function resume(){closeOverlays();paused=false;lastFrame=0;sfx('blip',true);paintNavHint();
+  smashQuietUntil=now()+1; // the catch of the toss that closed the menu is not a smash
   // timers that waited while paused move the flow on now
   if(screen==='intro')later(()=>{if(screen==='intro')toReady();},1500);
   if(screen==='result'||screen==='board')later(()=>{if(screen==='result'||screen==='board')next();},2500);
@@ -466,7 +469,9 @@
  const navWanted=()=>!!overlayOpen()||['players','jobs','final'].includes(screen);
  function navSample(a,g,dt,up){
   if(!nav)return;
-  if(!navWanted()||now()<navQuietUntil){if(navOn){navOn=false;nav.stop();}return;}
+  // On smash screens the reader only listens for a toss (menu, or Home from the
+  // front door); slaps there are smashes.
+  if(!(navWanted()||TOSS_SCREENS.includes(screen))||now()<navQuietUntil){if(navOn){navOn=false;nav.stop();}return;}
   if(!navOn){navOn=true;nav.setGameplayPause?.(false);nav.start();}
   nav.push(a,g,dt,up);
   const {action}=nav.frame();if(!action)return;
@@ -476,6 +481,11 @@
  function navAction(action){
   if(pauseMenu?.open){pauseMenu.action(action,'ball');return;}
   const o=overlayOpen();
+  if(!o&&TOSS_SCREENS.includes(screen)){
+   if(action!=='back')return;
+   if(screen==='front')goHome();else openPause();
+   navQuietUntil=now()+.35;return;
+  }
   if(o||screen==='final'){
    if(action==='left'||action==='right'){sfx('blip',action==='right');focusMenu(menuFocus+(action==='right'?1:-1));}
    else if(action==='select')menuItems()[menuFocus]?.click();
