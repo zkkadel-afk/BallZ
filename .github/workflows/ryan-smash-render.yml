@@ -59,5 +59,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ryan-smash-generated/*.mp3 ryan-smash-generated/manifest-*.json
           git pull --rebase origin ai/claude/ryan-smash-render-1798133185 || true
-          git commit -m "Render stock Ryan Smash Shop lines for review"
+          git commit -m "Render stock Ryan Smash Shop retakes for review"
           git push origin HEAD:refs/heads/ai/claude/ryan-smash-render-1798133185

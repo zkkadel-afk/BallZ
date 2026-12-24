@@ -48,7 +48,7 @@ LINES = [
 SHARD = int(os.environ.get("SHARD","0")); SHARDS = int(os.environ.get("SHARDS","1"))
 MINE = [l for i,l in enumerate(LINES) if i % SHARDS == SHARD]
 # Retakes: every shard renders the same few lines with its own seed, so each line gets several independent takes.
-RETAKE = []
+RETAKE = [(300,"smash-welcome","Welcome to the Smash Shop!","coach"),(301,"smash-how-many-smashers","How many smashers?","coach"),(305,"smash-wood-intro","Smash when the axe lines up with the log!","coach"),(309,"smash-coconut-intro","Smash when the crack is on top!","coach"),(313,"smash-good-hit","Good hit!","cheer"),(317,"smash-watch-the-thumb","Ouch! Watch the thumb!","oops"),(319,"smash-too-cold","Too cold! Wait for the glow.","oops"),(321,"smash-stuck-swing-bigger","Stuck! Swing bigger!","oops"),(325,"smash-last-job","Last job of the day!","coach"),(329,"smash-almost-rang-the-bell","Almost rang the bell!","oops")]
 if RETAKE:
     MINE = [(i,s+"-take"+str(SHARD)+"b",t,k) for (i,s,t,k) in RETAKE]
 DIRECTION = {"coach":COACH,"cheer":CHEER,"oops":OOPS}
@@ -83,7 +83,7 @@ def encode(index, slug, text, kind, wav, sr):
         raise ValueError(f"Audio verification failed: {text}, {dur:.2f}s, mean {mean:.1f}, peak {peak:.1f}")
     return {"index":index,"cue":text,"spoken_text":text,"asset":asset,"category":kind,"existing":False,"seconds":round(dur,3),"mean_dbfs":round(mean,1),"peak_dbfs":round(peak,1),"tempo":1.0,"gain_db":round(gain,1),"sha256":hashlib.sha256(dest.read_bytes()).hexdigest()}
 
-torch.set_num_threads(4); torch.set_num_interop_threads(1); torch.manual_seed(20261224+SHARD*7919+(1 if RETAKE else 0))
+torch.set_num_threads(4); torch.set_num_interop_threads(1); torch.manual_seed(20261224+SHARD*7919+(17 if RETAKE else 0))
 model = Qwen3TTSModel.from_pretrained(snapshot_download(MODEL,revision=REVISION),device_map="cpu",dtype=torch.bfloat16,attn_implementation="sdpa")
 assert "ryan" in [s.lower() for s in model.get_supported_speakers()]
 print(f"Ryan model loaded, shard {SHARD}/{SHARDS}: {len(MINE)} lines",flush=True)
