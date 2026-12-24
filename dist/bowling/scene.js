@@ -775,7 +775,8 @@ class BallZBowlingScene{
  render(state={}){
   if(this.dead)return;
   const p=this.palette,ball=state.ball||{},pins=state.pins||[],a=Number(state.aim)||0,x=Number(state.position)||0,z=Number(ball.z)||0,dt=clamp(Number(state.dt)||1/60,.001,.1);
-  const live=root.BallZLivingBall?.liveAxis?.();
+  // A caller with its own ball (2-Ball Bowling) passes that ball's axis.
+  const live=Object.prototype.hasOwnProperty.call(state,'liveAxis')?state.liveAxis:root.BallZLivingBall?.liveAxis?.();
   const phase=String(state.phase||''),reduced=state.reduced===true,bumpers=state.bumpers===true,stage=STAGES[state.stage]&&phase==='aim'?state.stage:'aim';
   const party=state.celebrate&&partyCount(state.celebrate.kind)?state.celebrate:null,hit=state.bumperHit&&Number(state.bumperHit.age)<.35?state.bumperHit:null;
   const tick=/pause/i.test(phase)?0:dt,shot=z>.045||/rolling|rollout|shot|settling|celebrat|result/i.test(phase);
