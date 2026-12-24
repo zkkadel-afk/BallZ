@@ -249,7 +249,7 @@
    if(phase==='move'){ans='<div class="ml-move" data-move="spin"><span class="ml-ball"></span>Spin!</div><div class="ml-meter ml-ball-only"><i></i></div>';}
    else top=(p.prompt&&age!==4?'<div class="ml-prompt">'+p.prompt+'</div>':age===4?'<div class="ml-prompt" style="font-size:clamp(36px,6vw,70px)">How many?</div>':'')+sub;
   }else{
-   top=prompt+sub;
+   top=prompt+sub+(p.kind==='count'?'<div class="ml-prompt" style="font-size:clamp(36px,6vw,70px)">How many?</div>':'')+(p.layout==='side'&&!p.prompt&&p.cue?'<div class="ml-prompt" style="font-size:clamp(32px,5vw,60px)">'+(p.cue==='which one is smaller'?'Which is smaller?':'Which is bigger?')+'</div>':'');
    if(p.visual?.type==='pizza')mid='';
    else mid='<div class="ml-visual">'+visualHTML(p)+'</div>';
    if(p.mode==='dial'&&!p.prompt&&!p.visual)top='';

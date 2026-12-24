@@ -84,6 +84,7 @@
 #math .ml-visual{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;max-width:100%}
 #math .ml-items{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(4px,1vw,12px);max-width:min(760px,100%)}
 #math .ml-item{width:clamp(38px,6vw,70px);height:clamp(38px,6vw,70px);transition:transform .25s cubic-bezier(.2,1.8,.4,1),opacity .25s}
+#math .ml-visual .ml-item{width:clamp(56px,9vw,104px);height:clamp(56px,9vw,104px)}
 #math .ml-item svg{width:100%;height:100%;filter:drop-shadow(0 4px 0 #0004)}
 #math .ml-item[data-on=false]{opacity:.28;filter:grayscale(1)}
 #math .ml-item[data-on=false] svg{filter:none}
