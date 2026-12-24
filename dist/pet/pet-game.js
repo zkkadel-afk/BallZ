@@ -149,7 +149,12 @@
   scene.setPet(petId);
   return true;
  }
- function resize(){if(!scene)return;const r=root.getBoundingClientRect();scene.resize(r.width||innerWidth,r.height||innerHeight);scene.setFrame(screen==='pick'?1.12:1);}
+ function resize(){
+  if(!scene)return;const r=root.getBoundingClientRect(),w=r.width||innerWidth,h=r.height||innerHeight,tall=h>w*1.2;
+  // the pet lives at the bottom of the room, so keep the floor clear of the buttons
+  const f=screen==='pick'?(tall?{radius:.25,center:.33,maxW:.44}:{radius:.31,center:.38,maxW:.4}):(tall?{radius:.32,center:.42,maxW:.47}:{radius:.47,center:.44,maxW:.46});
+  scene.setFrame(f);scene.resize(w,h);
+ }
  addEventListener('resize',()=>{if(active)resize();});
 
  // ---------- screens ----------
@@ -165,13 +170,13 @@
   if(announce)say(PETS[id].cue,2);
  }
  function showPick(){
-  clearTimers();screen='pick';app.dataset.screen='pick';closeMenu();coach(null);hideBubble();
+  clearTimers();screen='pick';app.dataset.screen='pick';closeMenu();coach(null);hideBubble();resetPuppet();
   focus=Math.max(0,PET_ORDER.indexOf(petId));paintFocus();resize();
   setPet(PET_ORDER[focus],{announce:false});
   say('welcome to ball pet',3);later(()=>say('pick your pet',2),1700);
  }
  function startPlay(){
-  clearTimers();screen='play';app.dataset.screen='play';closeMenu();resize();
+  clearTimers();screen='play';app.dataset.screen='play';closeMenu();resize();resetPuppet();
   discovery=new C.Discovery();celebrated=false;saidLove=false;saidDizzy=-99;saidSleep=-99;
   brain=new C.Brain(PETS[petId]);needYaw=true;
   const tag=$('.bp-tag');tag.classList.remove('bp-in');void tag.offsetWidth;tag.classList.add('bp-in');
@@ -285,6 +290,7 @@
  // ---------- mouse, finger and keyboard play ----------
  function tiltBy(x,y,z){if(ballReady)return;puppet.turn(x,y,z);}
  function puppetAct(kind){if(ballReady)return;puppet.act(kind);}
+ function resetPuppet(){if(ballReady)return;puppet.q=[1,0,0,0];puppet.acts=[];puppet.pending=[0,0,0];motion.reset();room.reset();needYaw=true;}
  function mouseMove(move){
   if(ballReady)return;
   if(move==='tilt'){tiltBy(0,0,.9);later(()=>tiltBy(0,0,-.9),900);return;}

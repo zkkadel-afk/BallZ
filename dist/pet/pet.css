@@ -78,6 +78,10 @@
 @keyframes bp-nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes bp-found{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-4deg)}100%{transform:scale(1)}}
 @media (max-width:760px){
+ #pet .bp-top .bp-btn{min-height:40px;padding:7px 12px;font-size:14px;white-space:nowrap}
+ #pet .bp-brand{font-size:24px}
+ #pet .bp-tag{top:calc(env(safe-area-inset-top) + 62px);font-size:15px}
+ #pet .bp-tag img{width:28px;height:28px}
  #pet .bp-pets{flex-wrap:wrap}
  #pet .bp-petcard{width:calc(31vw - 8px);padding:6px 6px 9px}
  #pet .bp-petcard small{display:none}

@@ -179,7 +179,7 @@ function facePatch(r,{w=1.7,h=1.5,lift=.12,size=512,style,opts}){
 // Each pet is round, about 0.25 room units across, with its face toward +Z.
 function buildJelly(){
  const g=new T.Group(),parts={};
- const body=mesh(sphere(.25,64),M.phys('#38dcc4',{roughness:.1,clearcoat:1,clearcoatRoughness:.06,transparent:true,opacity:.84,sheen:1,sheenColor:new T.Color('#c9fff6'),sheenRoughness:.3,iridescence:.55,iridescenceIOR:1.3,emissive:'#0a6a5c',emissiveIntensity:.28,envMapIntensity:1.2}),{sy:.9});
+ const body=mesh(sphere(.25,64),M.phys('#1fd1b4',{roughness:.1,clearcoat:1,clearcoatRoughness:.06,transparent:true,opacity:.93,sheen:1,sheenColor:new T.Color('#c9fff6'),sheenRoughness:.3,iridescence:.55,iridescenceIOR:1.3,emissive:'#0a6a5c',emissiveIntensity:.28,envMapIntensity:1.2}),{sy:.9});
  const core=mesh(sphere(.16),M.std('#9bfff0',{emissive:'#53f5dc',emissiveIntensity:.55,transparent:true,opacity:.55,roughness:.2}),{y:-.03,sy:.85,shadow:false});
  const drip=mesh(sphere(.07),body.material,{y:.215,sy:1.25});
  const drip2=mesh(sphere(.035),body.material,{x:.02,y:.29});
@@ -302,37 +302,37 @@ const BUILD={jelly:buildJelly,dragon:buildDragon,hamster:buildHamster,robot:buil
 function create(canvas,{onLost}={}){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
  renderer.setPixelRatio(Math.min(root.devicePixelRatio||1,1.75));
- renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();onLost?.();});
  if(!SPRITE.star)spriteTextures();
  const scene=new T.Scene();
  scene.background=canvasTex(512,512,(g,W,H)=>{const r=g.createRadialGradient(W/2,H*.48,10,W/2,H/2,W*.75);r.addColorStop(0,'#1c2a78');r.addColorStop(.5,'#0b1240');r.addColorStop(1,'#04061a');g.fillStyle=r;g.fillRect(0,0,W,H);});
- const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new T.RoomEnvironment(),.04).texture;scene.environmentIntensity=.6;
- const camera=new T.PerspectiveCamera(30,1,.1,30);camera.position.set(0,.34,4.4);
- const look=V(0,-.1,0);camera.lookAt(look);
+ const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new T.RoomEnvironment(),.04).texture;scene.environmentIntensity=.32;
+ const camera=new T.PerspectiveCamera(30,1,.1,30);camera.position.set(0,.2,4.4);
+ const look=V(0,0,0);camera.lookAt(look);
 
  // lights live in the world, the room turns under them
- scene.add(new T.HemisphereLight('#cfe0ff','#ffb8a6',.75));
- const key=new T.DirectionalLight('#fff1dc',2.1);key.position.set(-1.2,3.2,2.6);key.castShadow=true;
+ scene.add(new T.HemisphereLight('#cfe0ff','#ffb8a6',.42));
+ const key=new T.DirectionalLight('#fff1dc',1.35);key.position.set(-1.2,3.2,2.6);key.castShadow=true;
  key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-1.2;key.shadow.camera.right=1.2;key.shadow.camera.top=1.2;key.shadow.camera.bottom=-1.2;key.shadow.camera.near=.5;key.shadow.camera.far=8;key.shadow.radius=6;key.shadow.bias=-.0015;key.shadow.normalBias=.02;
  scene.add(key);
- const rim=new T.DirectionalLight('#9ec4ff',.8);rim.position.set(2,1,-2);scene.add(rim);
- const nightlight=new T.PointLight('#ffd7a0',1.4,3.2,1.6);nightlight.position.set(.35,.45,-.2);scene.add(nightlight);
+ const rim=new T.DirectionalLight('#9ec4ff',.45);rim.position.set(2,1,-2);scene.add(rim);
+ const nightlight=new T.PointLight('#ffd7a0',.7,3.2,1.6);nightlight.position.set(.35,.45,-.2);scene.add(nightlight);
 
  // the room: the inside of Ball2
  const room=new T.Group();scene.add(room);
  const shellMat=new T.MeshStandardMaterial({map:roomTexture(),side:T.BackSide,roughness:.82,metalness:0,envMapIntensity:.35});
  const shell=new T.Mesh(new T.SphereGeometry(1,128,96),shellMat);shell.receiveShadow=true;room.add(shell);
- const seam=new T.Mesh(new T.TorusGeometry(.988,.03,20,220),new T.MeshStandardMaterial({color:'#bafb45',emissive:'#9be62c',emissiveIntensity:.55,roughness:.35}));seam.rotation.x=Math.PI/2;seam.receiveShadow=true;room.add(seam);
+ const seam=new T.Mesh(new T.TorusGeometry(.988,.03,20,220),new T.MeshStandardMaterial({color:'#bafb45',emissive:'#9be62c',emissiveIntensity:.3,roughness:.35}));seam.rotation.x=Math.PI/2;seam.receiveShadow=true;room.add(seam);
  // fairy lights along the seam
- const bulbs=new T.InstancedMesh(new T.SphereGeometry(.017,16,12),new T.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:2.2,roughness:.3}),40);
+ const bulbs=new T.InstancedMesh(new T.SphereGeometry(.017,16,12),new T.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:3,roughness:.3}),40);
  const cols=['#ffd35a','#ff7fc2','#7ff3ff','#fff4d6'].map(c=>new T.Color(c));const o3=new T.Object3D();
  for(let i=0;i<40;i++){const a=i/40*TAU;o3.position.set(Math.cos(a)*.955,0,Math.sin(a)*.955);o3.updateMatrix();bulbs.setMatrixAt(i,o3.matrix);bulbs.setColorAt(i,cols[i%4]);}
  room.add(bulbs);
  // The window: a dark bezel ring with a thin lime line, and a hint of glass.
  const bezel=new T.Mesh(new T.TorusGeometry(.998,.07,28,180),M.phys('#0c1428',{roughness:.25,metalness:.5,clearcoat:1,clearcoatRoughness:.12}));bezel.position.z=GLASS;scene.add(bezel);
- const lime=new T.Mesh(new T.TorusGeometry(.935,.008,10,180),M.glow('#bafb45',1.6));lime.position.z=GLASS+.02;scene.add(lime);
+ const lime=new T.Mesh(new T.TorusGeometry(.935,.007,10,180),M.glow('#bafb45',.8));lime.position.z=GLASS+.02;scene.add(lime);
  const glass=new T.Mesh(new T.CircleGeometry(.94,96),new T.MeshBasicMaterial({map:canvasTex(512,512,(g,W,H)=>{g.clearRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.rotate(-.7);const s=g.createLinearGradient(-W/2,0,W/2,0);s.addColorStop(0,'rgba(255,255,255,0)');s.addColorStop(.18,'rgba(255,255,255,.13)');s.addColorStop(.26,'rgba(255,255,255,0)');s.addColorStop(.3,'rgba(255,255,255,.07)');s.addColorStop(.34,'rgba(255,255,255,0)');g.fillStyle=s;g.fillRect(-W/2,-H/2,W,H);g.restore();const e=g.createRadialGradient(W/2,H/2,W*.36,W/2,H/2,W*.5);e.addColorStop(0,'rgba(255,255,255,0)');e.addColorStop(1,'rgba(180,210,255,.16)');g.fillStyle=e;g.beginPath();g.arc(W/2,H/2,W/2,0,TAU);g.fill();}),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
  glass.position.z=GLASS+.004;glass.renderOrder=10;scene.add(glass);
 
@@ -368,17 +368,20 @@ function create(canvas,{onLost}={}){
 
  // rendering pipeline with a soft bloom on lights and glows
  const composer=new T.EffectComposer(renderer);composer.addPass(new T.RenderPass(scene,camera));
- const bloom=new T.UnrealBloomPass(new T.Vector2(512,512),.42,.5,.9);composer.addPass(bloom);composer.addPass(new T.OutputPass());
- let width=1,height=1,frameScale=1;
+ const bloom=new T.UnrealBloomPass(new T.Vector2(512,512),.32,.35,1.15);composer.addPass(bloom);composer.addPass(new T.OutputPass());
+ let width=1,height=1,frame={radius:.5,center:.42,maxW:.46};
  function resize(w,h){
   width=Math.max(1,w);height=Math.max(1,h);renderer.setSize(width,height,false);composer.setSize(width,height);
   camera.aspect=width/height;
-  // keep the round window filling the space: fit by height, or by width on tall screens
-  const fitH=1.1,fitW=1.12/Math.min(1,camera.aspect);const half=Math.max(fitH,fitW);
-  const dist=half/Math.tan(camera.fov*Math.PI/360)*frameScale;
-  camera.position.set(0,.34*dist/4.4,dist);camera.lookAt(look);camera.updateProjectionMatrix();
+  // Size the round window in pixels, then slide it so its middle sits where the layout wants it.
+  const rPx=Math.min(height*frame.radius,width*frame.maxW),R=1.07;
+  const dist=R*(height/2)/(rPx*Math.tan(camera.fov*Math.PI/360));
+  camera.position.set(0,.2*dist/4.4,dist);camera.lookAt(look);
+  camera.setViewOffset(width,height,0,Math.round(height/2-height*frame.center),width,height);
+  camera.updateProjectionMatrix();baseCam.copy(camera.position);
  }
- function setFrame(s){frameScale=s;resize(width,height);}
+ const baseCam=V(0,.2,4.4);
+ function setFrame(f){frame={...frame,...f};resize(width,height);}
 
  // state for animation
  const squash={k:0,v:0,axis:V(0,1,0),stiff:240,damp:12};
@@ -394,7 +397,7 @@ function create(canvas,{onLost}={}){
   squash.axis.copy(n);squash.v-=Math.min(9,speed*(glass?4.2:3))*pet.squashy;
   if(speed>1.2)shakeCam=Math.min(.035,shakeCam+speed*.006);
   const contact=V(...normalWorld).multiplyScalar(.97);if(glass)contact.copy(petPos).add(V(0,0,.2));
-  for(let i=0;i<(speed>1.6?5:2);i++)emit('puff',contact,{vel:[rand(-.3,.3),rand(.05,.3),rand(-.2,.2)],life:.45,size:.07,grow:1.5});
+  for(let i=0;i<(speed>1.6?4:2);i++){const p=emit('puff',contact,{vel:[rand(-.25,.25),rand(.05,.25),rand(-.15,.15)],life:.4,size:.04,grow:1});if(p)p.s.material.opacity=.7;}
   if(speed>2)for(let i=0;i<3;i++)emit('sparkle',petPos.clone().add(V(rand(-.15,.15),.2,.1)),{vel:[rand(-.6,.6),rand(.4,.9),0],life:.5,size:.06,additive:true,tint:'#fff2b0'});
  }
  function fx(kind){
@@ -403,14 +406,14 @@ function create(canvas,{onLost}={}){
   if(kind==='sneeze'){
    const mouth=petPos.clone().addScaledVector(front,.26).addScaledVector(headUp,-.02);
    for(let i=0;i<22;i++)emit('spark',mouth,{vel:[rand(-.9,.9),rand(-.1,.9),rand(.6,1.6)],life:rand(.4,.8),size:rand(.03,.06),grav:1.5,additive:true,tint:['#ffd36b','#ff8a3d','#fff1a8'][i%3]});
-   for(let i=0;i<3;i++)emit('puff',mouth,{vel:[rand(-.2,.2),rand(0,.2),rand(.3,.6)],life:.7,size:.08,grow:2,tint:'#d9d0e8'});
+   for(let i=0;i<3;i++)emit('puff',mouth,{vel:[rand(-.2,.2),rand(0,.2),rand(.3,.6)],life:.6,size:.05,grow:1.4,tint:'#d9d0e8'});
   }
   if(kind==='glitch'){for(let i=0;i<14;i++)emit('pixel',petPos.clone().add(V(rand(-.25,.25),rand(-.2,.3),rand(0,.25))),{vel:[rand(-.4,.4),rand(-.1,.4),0],life:rand(.25,.6),size:rand(.02,.045),additive:true});}
   if(kind==='heart'||kind==='love'){const n=kind==='love'?6:1;for(let i=0;i<n;i++)emit('heart',petPos.clone().addScaledVector(headUp,.22).add(V(rand(-.15,.15),0,.05)),{vel:[rand(-.15,.15),rand(.25,.45),0],life:1.6,size:rand(.06,.09),grow:.3});}
   if(kind==='giggle'||kind==='whee'){for(let i=0;i<6;i++)emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.1,.3),.1)),{vel:[rand(-.3,.3),rand(.1,.5),0],life:.7,size:rand(.04,.07),additive:true,tint:'#ffffff',spin:3});}
   if(kind==='grumble'){emit('drop',petPos.clone().addScaledVector(headUp,.22).add(V(.17,0,.1)),{vel:[.05,.1,0],life:.9,size:.06});}
   if(kind==='wake'){for(let i=0;i<4;i++)emit('sparkle',petPos.clone().addScaledVector(headUp,.25).add(V(rand(-.2,.2),0,.1)),{vel:[rand(-.2,.2),.4,0],life:.6,size:.05,additive:true});}
-  if(kind==='pop'){for(let i=0;i<12;i++)emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.2,.3),.15)),{vel:[rand(-.8,.8),rand(0,.9),rand(0,.3)],life:.8,size:rand(.05,.09),additive:true,tint:['#bafb45','#ffffff','#ffd35a'][i%3],spin:4});for(let i=0;i<6;i++)emit('puff',petPos.clone(),{vel:[rand(-.5,.5),rand(-.1,.5),rand(0,.3)],life:.5,size:.1,grow:1.4});}
+  if(kind==='pop'){for(let i=0;i<12;i++)emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.2,.3),.15)),{vel:[rand(-.8,.8),rand(0,.9),rand(0,.3)],life:.8,size:rand(.05,.09),additive:true,tint:['#bafb45','#ffffff','#ffd35a'][i%3],spin:4});for(let i=0;i<6;i++)emit('puff',petPos.clone(),{vel:[rand(-.5,.5),rand(-.1,.5),rand(0,.3)],life:.45,size:.06,grow:1.2});}
  }
 
  // s: {roomQ:[w,x,y,z], pos:[x,y,z], vel:[...], felt:[...], contact, state, face, airborne, rocking, petAccel:[...]}
@@ -482,8 +485,7 @@ function create(canvas,{onLost}={}){
   stepParticles(dt);
   // camera shake after a big bonk
   shakeCam*=Math.exp(-dt*8);
-  camera.position.x=(Math.random()-.5)*shakeCam;camera.position.y=camera.position.z*.34/4.4+(Math.random()-.5)*shakeCam;
-  camera.lookAt(look);
+  camera.position.set(baseCam.x+(Math.random()-.5)*shakeCam,baseCam.y+(Math.random()-.5)*shakeCam,baseCam.z);camera.lookAt(look);
  }
  function paintFace(expr,dt){
   const f=pet.face;faceAt-=dt;
