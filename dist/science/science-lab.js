@@ -351,6 +351,7 @@
     </div>
    </div>
   </div>
+  <p class="sci-ball-keys" data-sci-ball-keys hidden aria-hidden="true"></p>
   <div class="sci-report" data-sci-report-view hidden role="dialog" aria-modal="true" aria-label="Lab report">
    <div class="sci-report-bar"><button type="button" class="sci-btn" data-sci-report-close>‹ Back</button><span class="sci-spacer"></span><button type="button" class="sci-btn" data-sci-report-csv>⬇ Data</button><button type="button" class="sci-btn" data-sci-print>🖨 Print or save PDF</button></div>
    <article class="sci-paper" data-sci-paper></article>
@@ -630,7 +631,7 @@
 
  // ---------- Render ----------
  let dirty=true,structure=true,tilesAt=0,sideKey='';
- function renderAll(){structure=true;dirty=true;paint(true);}
+ function renderAll(){structure=true;dirty=true;paint(true);if(typeof ballNav!=='undefined')paintNavFocus();}
  function renderStructure(){
   structure=false;
   const s=st(),explore=screen==='explore';
@@ -891,15 +892,78 @@
  window.addEventListener('resize',()=>{dirty=true;nbDirty=true;compareKey='';if(!$('[data-sci-report-view]').hidden){if(paperMode==='fair')drawFairBars();else if(paperMode==='report')drawPaperGraphs(screen);}});
 
  // ---------- Platform hookup ----------
+
+ // ---------- Ball2 buttons ----------
+ // Red/blue move a green ring along the bench (each experiment, then its
+ // Start/Record/Done button, Guess, Notebook and Home); green presses the
+ // ringed one. The ball's motion is the experiment, so a tap only counts
+ // when the ball was resting just before it, and a toss is never Back on the
+ // bench (it is the Toss experiment); a toss closes the guess, notebook or report.
+ const Menu=window.BallZMenuMotion,Net=window.BallZInternet;
+ const ballNav=Menu?.ButtonNavigation&&Net?.MotionInput&&typeof ImpactDetector!=='undefined'&&typeof ShakeDetector!=='undefined'?new Menu.ButtonNavigation(new Net.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true}):null;
+ let navOn=false,navClock=0,navJolt=-9,navMoving=0,navStill=0,navFocus=-1,navKey='',navScreen='',navPaintAt=0;const navCalm=[];
+ const shown=el=>!!el&&!el.hidden&&!el.closest('[hidden]');
+ const reportOpen=()=>!$('[data-sci-report-view]').hidden;
+ function navTargets(){
+  if(reportOpen())return [$('[data-sci-report-close]')];
+  if(notebookOpen)return [$('[data-sci-notebook-close]')];
+  if(guessOpen&&shown($('[data-sci-guess]')))return [...$$('[data-sci-guess] [data-sci-guess]'),$('[data-sci-guess-close]')].filter(shown);
+  return [...$$('.sci-bench [data-sci-go]'),$('[data-sci-quake-start]'),$('[data-sci-record]'),$('[data-sci-finish]'),$('[data-sci-guess-open]'),$('[data-sci-notebook-open]'),$('[data-sci-home]')].filter(shown);
+ }
+ function paintNavFocus(){
+  const list=navTargets(),key=reportOpen()?'report':notebookOpen?'notebook':guessOpen?'guess':'bench';
+  if(key!==navKey||key==='bench'&&screen!==navScreen){navKey=key;navScreen=screen;navFocus=key==='bench'?Math.max(0,list.findIndex(b=>b.dataset.sciGo===screen)):0;}
+  $$('.sci-ball-focus').forEach(el=>el.classList.remove('sci-ball-focus'));
+  const keys=$('[data-sci-ball-keys]'),live=sourceState()==='ball';
+  const words=key==='report'||key==='notebook'?'Tap red or blue to scroll · Tap green to close':'Tap red or blue to move · Tap green to choose';
+  keys.hidden=!live;if(keys.textContent!==words)keys.textContent=words;
+  if(!list.length||!live)return list;
+  navFocus=(navFocus+list.length)%list.length;
+  const el=list[navFocus];el.classList.add('sci-ball-focus');el.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'smooth'});
+  return list;
+ }
+ function navAction(action){
+  const list=paintNavFocus();
+  if(action==='back'){if(reportOpen())closeReport();else if(notebookOpen)closeNotebook();else if(guessOpen){guessOpen=false;renderAll();}else return;chime('tick');setTimeout(paintNavFocus,0);return;}
+  const pane=reportOpen()?$('[data-sci-report-view]'):notebookOpen?$('[data-sci-notebook]'):null;
+  if(pane&&(action==='left'||action==='right')){
+   const dir=action==='right'?1:-1;
+   for(const el of [pane,...pane.querySelectorAll('*')])if(el.scrollHeight>el.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(el).overflowY)){el.scrollBy?.({top:dir*el.clientHeight*.7,behavior:'smooth'});break;}
+   return;
+  }
+  if(!list.length)return;
+  if(action==='left'||action==='right'){navFocus+=action==='right'?1:-1;chime('tick');paintNavFocus();}
+  else if(action==='select'){const b=list[navFocus];if(b)b.click();paintNavFocus();setTimeout(paintNavFocus,0);}
+ }
+ function ballButtons(a,g,dt){
+  if(!ballNav||!active||section.hidden)return;
+  navClock+=dt;
+  // Sustained motion only: a tap's own short spike is not "moving".
+  if(Math.abs(C.mag(a)/G-1)>.15||C.rpmOf(g)>20){navMoving+=dt;navStill=0;}else if((navStill+=dt)>.03)navMoving=0;
+  if(navMoving>.06)navJolt=navClock;
+  // Show the ring as soon as the ball is live, not only after the first tap.
+  if(navClock-navPaintAt>.25){navPaintAt=navClock;if(!$('.sci-ball-focus'))paintNavFocus();}
+  navCalm.push([navClock,navClock-navJolt>.8]);while(navCalm.length&&navClock-navCalm[0][0]>.4)navCalm.shift();
+  // The quake hunt listens for tiny taps (it ends by itself): no buttons then.
+  if(screen==="quake"&&handlers.quake.running){if(navOn){navOn=false;ballNav.stop();}return;}
+  if(!navOn){navOn=true;ballNav.setGameplayPause?.(false);ballNav.start();}
+  let up=[0,1,0];try{if(typeof invRotate==='function')up=invRotate([0,1,0]);}catch{}
+  ballNav.push(a,g,dt,up);
+  const {action}=ballNav.frame();if(!action)return;
+  if(action==='fault'){ballNav.start();return;}
+  if(action==='menu'||!(navCalm[0]?.[1]))return;
+  navAction(action);
+ }
  const adapter={
   enter(){start();syncStage();renderAll();},
-  leave(){if(sample)stopSample();if(recording)stopRecording();if(!$('[data-sci-report-view]').hidden)closeReport();if(notebookOpen)closeNotebook();hush();stop();},
+  leave(){ballNav?.stop();navOn=false;if(sample)stopSample();if(recording)stopRecording();if(!$('[data-sci-report-view]').hidden)closeReport();if(notebookOpen)closeNotebook();hush();stop();},
   suspend(){if(recording&&!sample)stopRecording();},
   phase(){dirty=true;},
   sample(a,g,dt){
    lastBallAt=performance.now();
    if(sample)return; // practice data owns the screen until it stops
    feed(a,g,dt||1/C.HZ);dirty=true;
+   ballButtons(a,g,dt||1/C.HZ);
   }
  };
  window.BallZPlatform?.register('science',adapter);

@@ -24,7 +24,7 @@
   <div class="eb-caption" aria-live="polite" hidden><span class="eb-mood"></span><strong class="eb-answer"></strong></div>
   <div class="eb-bottom">
    <p class="eb-hint"><b class="eb-hint-main">Ask a question. Then shake!</b><span class="eb-hint-sub"></span></p>
-   <div class="eb-decks" role="radiogroup" aria-label="Answer style">${DECK_ORDER.map(id=>`<button type="button" class="eb-deck" role="radio" data-deck="${id}" style="--deck:${DECKS[id].color}"><b>${DECKS[id].name}</b><small>${DECKS[id].tagline}</small></button>`).join('')}</div>
+   <div class="eb-decks" role="radiogroup" aria-label="Answer style">${DECK_ORDER.map(id=>`<button type="button" class="eb-deck" role="radio" data-deck="${id}" style="--deck:${DECKS[id].color}"><b>${DECKS[id].name}</b><small>${DECKS[id].tagline}</small></button>`).join('')}<p class="eb-deck-keys" aria-hidden="true"><i class="eb-dot eb-dot-blue"></i><i class="eb-dot eb-dot-red"></i>Tap to change style</p></div>
    <button type="button" class="eb-btn eb-shake" data-eb="shake"><span class="eb-shake-icon" aria-hidden="true"></span>Shake for me</button>
   </div>
   <div class="eb-overlay eb-pause" hidden role="dialog" aria-label="8 Ballz menu"><div class="eb-card">
@@ -37,6 +37,7 @@
   <div class="eb-overlay eb-book" hidden role="dialog" aria-label="Answer book"><div class="eb-card eb-book-card">
    <h2>Answer book</h2><p class="eb-book-total"></p>
    <div class="eb-book-decks"></div>
+   <p class="eb-card-hint">Tap red or blue to scroll. Tap green to close.</p>
    <button type="button" class="eb-btn eb-menu-item" data-eb="close-book">Close</button>
   </div></div>
  </div>`;
@@ -164,7 +165,7 @@
  }
  function paintHint(){
   const sub=$('.eb-hint-sub');
-  const text=ballReady?'Tap red or blue to change answers · Tap green for menu':(phoneAt>now()-3?'Shake your phone, or grab the ball':'Grab the ball and shake it, or press Shake for me');
+  const text=ballReady?'Tap red or blue to change style · Tap green for menu':(phoneAt>now()-3?'Shake your phone, or grab the ball':'Grab the ball and shake it, or press Shake for me');
   if(sub.textContent!==text)sub.textContent=text;
   stage.dataset.input=ballReady?'ball':'mouse';
  }
@@ -304,7 +305,7 @@
   sceneTarget=0;
  }
  function fizzle(){
-  phase=answer?'answer':'idle';stage.dataset.phase=phase;lastShakeEnd=now();
+  phase=answer?'answer':'idle';stage.dataset.phase=phase;if(shakeCommitted)lastShakeEnd=now();
   if(!shakeCommitted||charge.tossed)return;
   fizzleSound();flashBanner('Shake a little longer!');
   if(now()-lastFizzleVoice>7){lastFizzleVoice=now();speak('Shake');}
@@ -343,7 +344,9 @@
  let navBusy=false;
  function navSample(a,g,dt,up){
   if(!nav)return;
-  const quiet=charge.level<.08&&phase!=='shaking'&&now()-lastShakeEnd>.7;
+  // Only a real (committed) shake, and a moment after it, silences the taps.
+  // A tap is a jolt too: gating on the shake meter swallowed every colour tap.
+  const quiet=!(phase==='shaking'&&shakeCommitted)&&now()-lastShakeEnd>.7;
   if(!quiet){if(!navBusy){navBusy=true;nav.stop();}return;}
   if(navBusy||!nav.active){navBusy=false;nav.setGameplayPause?.(false);nav.start();}
   nav.push(a,g,dt,up);
@@ -354,7 +357,9 @@
  function navAction(action){
   const o=overlayOpen();
   if(o){
-   if(action==='left'||action==='right'){blip(action==='right');focusMenu(menuFocus+(action==='right'?1:-1));}
+   // The answer book scrolls with red (down) and blue (up); its only button is Close.
+   if((action==='left'||action==='right')&&o.classList.contains('eb-book')){const c=o.querySelector('.eb-book-card');if(c)c.scrollBy?.({top:(action==='right'?1:-1)*c.clientHeight*.7,behavior:'smooth'});blip(action==='right');}
+   else if(action==='left'||action==='right'){blip(action==='right');focusMenu(menuFocus+(action==='right'?1:-1));}
    else if(action==='select'){menuItems()[menuFocus]?.click();}
    else if(action==='back'){closeOverlays();blip(false);}
    return;

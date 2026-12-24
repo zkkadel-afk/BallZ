@@ -85,3 +85,10 @@
 }
 @media (max-height:560px){#eight-ballz .eb-hint{display:none}}
 @media (prefers-reduced-motion:reduce){#eight-ballz .eb-caption.eb-in{animation:none}}
+
+/* Ball2: red and blue taps change the style. Show it right on the style list. */
+#eight-ballz .eb-deck-keys{display:none;margin:4px 0 0;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;color:#eef2ff;opacity:.85}
+#eight-ballz .eb-stage[data-input=ball] .eb-deck-keys{display:flex}
+#eight-ballz .eb-dot{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #ffffff55}
+#eight-ballz .eb-dot-blue{background:#3b82f6}
+#eight-ballz .eb-dot-red{background:#ef4444}
