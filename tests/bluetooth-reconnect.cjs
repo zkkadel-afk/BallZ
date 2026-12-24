@@ -595,5 +595,19 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   t.run('connectionTimedOut()');assert.equal(t.run('connectionDiagnostics().lastFailure.commandReplies[0].bytes'),'03 06 01');
   await switching;
  }
+ // A link that opens just as the deadline expires still gets time to start
+ // motion. The extension is granted once, not on every retry.
+ {
+  const d=ball('slow-link');let open;d.gatt.connect=()=>new Promise(r=>{open=()=>{d.gatt.connected=true;r(d.gatt)}});
+  d.gatt.getPrimaryService=()=>new Promise(()=>{});
+  const t=setup({selected:d});let clock=0;t.ctx.performance={now:()=>clock};const pending=t.run('chooseDevice()');for(let i=0;i<20;i++)await Promise.resolve();
+  const first=t.run('timeout');assert.equal(t.timers.get(first).ms,10000);
+  clock=10005;open();for(let i=0;i<20;i++)await Promise.resolve();
+  assert(!t.timers.has(first),'the expiring connection deadline is cancelled');
+  const second=t.run('timeout');assert.notEqual(second,first);assert.equal(t.timers.get(second).ms,10000);
+  t.run('extendDeadlineAfterLink(9000)');assert.equal(t.run('timeout'),second,'only one extension');
+  t.timers.get(second).fn();await pending;
+  assert.equal(t.run('phase'),'disconnected');assert.equal(t.run('connectionDiagnostics().lastFailure.stage'),'setup');
+ }
  console.log('Bluetooth reconnect: saved-device matching, no unexpected chooser, cancel, switch, revoked permission, bounded retries, stalled native GATT calls, stream timeout, targeted advertisement discovery, automatic timed recovery without movement, cancel recovery, startup bytes and per-ball calibration all passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});
