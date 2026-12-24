@@ -9,7 +9,7 @@ function skill(r){
  if(r.flagship){const g=r.nextMarker,curve=r.track.curve(r.progress+24),target=g&&g.distance-r.progress<100?g.lane:curve*.5;return Math.max(-1,Math.min(1,(target-r.lane)*1.8+curve*.17-r.lateral*.40));}
  const marker=[...r.track.gates,...r.track.pads].sort((a,b)=>a.distance-b.distance).find(g=>g.distance>=r.progress);
  const lane=marker&&marker.distance-r.progress<75?marker.lane:0;
- return Math.max(-1,Math.min(1,(lane-r.lane)*1.4-r.track.curve(r.progress+24)*.4));
+ return Math.max(-1,Math.min(1,(lane-r.lane)*1.4+r.track.curve(r.progress+24)*.4));
 }
 assert.equal(Object.keys(TRACKS).length,3);assert.equal(TRACKS.coast.length,1470);assert.equal(TRACKS.coast.sections.length,8);
 assert.equal(Object.keys(MODES).length,2);
@@ -98,7 +98,7 @@ console.log('Racing driving challenges: authored speed limits, clean boost, forg
 // Braking is not just cosmetic: a simple timed slow approach beats holding
 // maximum throttle on every ordinary Joyride course.
 for(const course of Object.keys(TRACKS)){
- const run=brake=>{const r=new Race({course,mode:'easy',players:1,physical:true,kart:true});let good=0;while(!r.done&&r.time<90){const b=r.nextBrake;r.step(1/60,0,brake&&b&&b.distance-r.progress<30?-.30:1);good+=r.drain().filter(e=>e.type==='brake-good').length}return {time:r.time,good};};
+ const run=brake=>{const r=new Race({course,mode:'easy',players:1,physical:true,kart:true});let good=0;while(!r.done&&r.time<90){const b=r.nextBrake;r.step(1/60,0,brake&&b&&b.distance-r.progress<30?-.20:1);good+=r.drain().filter(e=>e.type==='brake-good').length}return {time:r.time,good};};
  const flat=run(false),smart=run(true);assert.equal(smart.good,{coast:3,alpine:4,metro:5}[course]);assert(smart.time<flat.time,course+' rewards actual braking over full throttle');
 }
 

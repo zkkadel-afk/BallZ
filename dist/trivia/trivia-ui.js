@@ -40,7 +40,7 @@
   $('triviaLobby').hidden=true;$('triviaFinish').hidden=true;$('triviaPlay').hidden=false;$('triviaMenu').hidden=false;renderPause();render(true);return true;
  }
  const link=BallZMultiLink.create({bluetooth:navigator.bluetooth,primary,Decoder:Ball2Decoder,calibration:BallZCalibration,activated:()=>!!navigator.userActivation?.isActive,
-  onChange:()=>refreshConnections(true),onSample:(a,g,dt,up)=>{if(remoteSeat()===1)window.BallZMenuGuest?.(a,g,dt,up);sample(1,a,g,dt,up);}});
+  onChange:()=>refreshConnections(true),onSample:(a,g,dt,up)=>{if(remoteSeat()===1)window.BallZMenuGuest?.(a,g,dt,up);sample(1,a,g,dt,up);window.BallZSecondBall?.emit(a,g,dt,up);}});
  // Either player can hold the remote: the one ball that works the menus.
  // Player numbers, answers and scores never move with it.
  let remote=0;
