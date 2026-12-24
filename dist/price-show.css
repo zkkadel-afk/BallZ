@@ -46,7 +46,7 @@
 :root body.price-route #price#price#price[data-show] #priceTimer[data-tone=red]{--ps-tone:#ff5a6e;animation:ps-pulse .5s ease-in-out infinite alternate}
 :root body.price-route #price#price#price[data-show] #priceTimer .price-timer-readout{display:grid!important;place-items:center;gap:0!important;background:none!important;padding:0!important}
 :root body.price-route #price#price#price[data-show] #priceTimerSeconds{font-size:clamp(28px,3vw,46px)!important;line-height:1!important;font-weight:950;color:#fff!important}
-:root body.price-route #price#price#price[data-show] #priceTimerLabel{font-size:clamp(9px,.75vw,11px)!important;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#bcd0e2!important;max-width:9ch;text-align:center;line-height:1.05}
+:root body.price-route #price#price#price[data-show] #priceTimerLabel{font-size:clamp(8px,.65vw,10px)!important;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#bcd0e2!important;max-width:70%;overflow:hidden;white-space:normal!important;text-align:center;line-height:1.05}
 :root body.price-route #price#price#price[data-show] #priceTimer .price-timer-track{display:none!important}
 @keyframes ps-pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
 
@@ -148,7 +148,7 @@ body.price-physical #price#price#price[data-show] #priceRoundBody :is(#priceMinu
 
 /* Reveal: stamp, rolling price, closeness meter, player lines. */
 :root body.price-route #price#price#price[data-show] #priceRoundBody #priceResult:not([hidden]){position:relative;display:grid!important;grid-template-columns:1fr!important;justify-items:center;align-content:center;gap:clamp(8px,1.5vh,16px)!important;overflow:visible!important;
- background:radial-gradient(ellipse at 50% 0%,#2c4767,#0f2036 70%)!important;border:3px solid var(--ps-gold)!important;border-radius:28px!important;box-shadow:inset 0 0 0 5px #1b2d44,0 0 40px #f2cd7c33,0 18px 36px #000b!important;padding:clamp(26px,4vh,42px) clamp(16px,2vw,30px) clamp(16px,2.4vh,26px)!important}
+ background:radial-gradient(ellipse at 50% 0%,#2c4767,#0f2036 70%)!important;border:3px solid var(--ps-gold)!important;border-radius:28px!important;box-shadow:inset 0 0 0 5px #1b2d44,0 0 40px #f2cd7c33,0 18px 36px #000b!important;padding:clamp(44px,6.5vh,64px) clamp(16px,2vw,30px) clamp(16px,2.4vh,26px)!important}
 :root body.price-route #price#price#price[data-show] .price-result-head{display:grid;justify-items:center;gap:2px}
 :root body.price-route #price#price#price[data-show] .price-result-kicker{margin:0;color:#c6d6e6;font-size:clamp(12px,1vw,15px);font-weight:900;letter-spacing:.14em;text-transform:uppercase}
 :root body.price-route #price#price#price[data-show] #priceRoundBody[data-round-type=duel] .price-result-kicker{display:none}

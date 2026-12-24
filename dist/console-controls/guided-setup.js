@@ -121,7 +121,7 @@
     if(symbol==='match'){visual.replaceChildren();const mark=doc.createElement('div');mark.className='bz-lesson-target';mark.textContent='BLUE';visual.append(mark);}
     add('Next','Tap green',next);
    }else{
-    if(step==='price-aim'){heading.textContent='Change your guess';copy.textContent='Tap + or −.';visual.hidden=false;visual.dataset.gesture='guess';visual.innerHTML='<strong class="bz-lesson-guess">$5.00</strong>';const demo=amount=>()=>{visual.querySelector('strong').textContent=amount;success();};add('−','',demo('$4.75'));add('+','',demo('$5.25'),{selected:true});}
+    if(step==='price-aim'){heading.textContent='Change your guess';copy.textContent='Tap + or −.';visual.hidden=false;visual.dataset.gesture='guess';visual.innerHTML='<strong class="bz-lesson-guess">$20.00</strong>';const demo=amount=>()=>{visual.querySelector('strong').textContent=amount;success();};add('−','',demo('$18.00'));add('+','',demo('$25.00'),{selected:true});}
     else if(step==='price-lock'){heading.textContent='Lock your guess';copy.textContent='';add('Lock in','',success);}
     else if(step==='price-duel'){heading.textContent='Which costs more?';copy.textContent='';add('Apple','',()=>{feedback.hidden=false;feedback.textContent='Try the bike.';});add('Bike','',success,{selected:true});}
     else if(step==='price-predict'){heading.textContent='Guess higher';copy.textContent='';add('Lower','',()=>{feedback.hidden=false;feedback.textContent='Try higher.';});add('Higher','',success,{selected:true});}
