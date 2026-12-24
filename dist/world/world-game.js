@@ -120,9 +120,10 @@
  function takeView(){
   if(!map)return;const c=map.getCenter();flyer.place(c.lat,c.lng,map.getBearing());setRoamZoom(readZoom());viewZoom=roamZoom;hideFound();
  }
- function enterFly(){
+ // `known`: the flight already knows where it is; do not ask the map mid-animation.
+ function enterFly(known=false){
   cancelFlight();setState('fly');hand=false;padNow=map?.getPadding?.().bottom||0;
-  if(map)takeView();else setRoamZoom(roamZoom??globeZoom());
+  if(map&&!known)takeView();else setRoamZoom(roamZoom??globeZoom());
   startNav();
  }
  function closePlace(){if(!place)return;place=null;ui.card.hidden=true;}
@@ -135,6 +136,8 @@
   const gz=globeZoom(),before=roamZoom??gz,next=M.nextZoom(before,dir,gz);
   if(next===before){sound('back');return;}
   sound('move');setRoamZoom(next);hideFound();lessonDone('zoom');
+  // Closer in, the same spin looks around instead of turning the globe.
+  if(dir>0&&ready&&!said.look&&zoomed()){said.look=true;say('Twist the ball to look around.',2);}
   if(dir>0&&ready&&!said.shake&&next-gz>=5){said.shake=true;say('Shake to fly back to space!',1);}
  }
  // Kid-scale pitch: flat from space, tilted for 3D hills and cities up close.
@@ -152,7 +155,7 @@
   // While flying, the flight knows the exact spot; a tilted 3D camera does not.
   const c=map&&state==='visiting'?map.getCenter():{lat:flyer.lat,lng:flyer.lng},dz=Math.max(0,(viewZoom??0)-globeZoom());
   setState('returning');sound('back');say('Back to space!',3);closePlace();setNear(null);hideFound();setTerrain(false);
-  fly({center:[c.lng,c.lat],zoom:globeZoom()+sizeFix(globeZoom(),c.lat),pitch:0,bearing:0,padding:pad(flyPad()),duration:clamp(1300+dz*200,1300,3800),curve:1.4},()=>{flyer.place(c.lat,c.lng,0);setRoamZoom(globeZoom());enterFly();});
+  fly({center:[c.lng,c.lat],zoom:globeZoom()+sizeFix(globeZoom(),c.lat),pitch:0,bearing:0,padding:pad(flyPad()),duration:clamp(1300+dz*200,1300,3800),curve:1.4},()=>{flyer.place(c.lat,c.lng,0);setRoamZoom(globeZoom());viewZoom=roamZoom;enterFly(true);});
  }
  function say(words,priority=2){if(!words)return;try{window.BallZVoice?.speak?.(words,{channel:'world',priority,replace:true,maxAge:priority>=3?3200:5200,valid:()=>active});}catch{}}
  function flagOf(r){return r?.cc?PLACES.flag(r.cc):'';}
