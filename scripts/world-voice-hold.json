@@ -1,4 +1,6 @@
 {
- "why": "Held back after the offline speech check (extra words, or a name that could be misheard). A held line stays silent until a better take passes.",
- "cues": ["You found Uganda!","You found the Falkland Islands!","You found Kazakhstan!","You found the Maldives!","You found the Ross Sea!","You found Chad!","You found Table Mountain!","You found Curaçao!"]
+ "why": "Held back after the offline speech check: no take yet that both speech models hear as the exact words. A held line stays silent until a better take passes.",
+ "cues": [
+  "You found the Ross Sea!"
+ ]
 }
