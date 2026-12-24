@@ -47,7 +47,11 @@
   ctx.save();ctx.beginPath();ctx.rect(X+pad.l,Y+pad.t-2,pw,ph+4);ctx.clip();
   // Shaded sections, such as the free fall.
   for(const [a,b] of shade){const x0=px(a),x1=px(b);ctx.fillStyle=th.shade;ctx.fillRect(x0,Y+pad.t,x1-x0,ph);ctx.strokeStyle=th.shadeLine;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x0,Y+pad.t);ctx.lineTo(x0,Y+pad.t+ph);ctx.moveTo(x1,Y+pad.t);ctx.lineTo(x1,Y+pad.t+ph);ctx.stroke();ctx.setLineDash([]);}
-  for(const m of markers){const x=px(m.t);ctx.strokeStyle=m.color||th.marker;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,Y+pad.t);ctx.lineTo(x,Y+pad.t+ph);ctx.stroke();ctx.setLineDash([]);if(m.label){ctx.fillStyle=m.color||th.text;ctx.font='700 10px '+font;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(m.label,x+4,Y+pad.t+3);}}
+  // Labels that would overlap step down a row.
+  const placed=[];
+  for(const m of markers){const x=px(m.t);ctx.strokeStyle=m.color||th.marker;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,Y+pad.t);ctx.lineTo(x,Y+pad.t+ph);ctx.stroke();ctx.setLineDash([]);
+   if(m.label){ctx.font='700 10px '+font;const w=ctx.measureText(m.label).width+10;let row=0;while(placed.some(p=>p.row===row&&x<p.x+p.w&&x+w>p.x))row++;placed.push({x,w,row});
+    ctx.fillStyle=m.color||th.text;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(m.label,x+4,Y+pad.t+3+row*13);}}
   // Lines
   ctx.lineJoin='round';ctx.lineCap='round';
   for(const s of series){

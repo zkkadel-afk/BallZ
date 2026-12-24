@@ -181,7 +181,8 @@
   const chosen=new Set(prefs.explore),rec=captured.explore;
   return GROUPS.filter(g=>g.ids.some(id=>chosen.has(id))).map(g=>{
    const ids=g.ids.filter(id=>chosen.has(id));
-   const include=g.id==='gforce'?[0,1.2]:g.id==='rpm'||g.id==='turns'?[0]:[];
+   // A small minimum range keeps sensor noise from filling the graph.
+   const include={accel:[-2,10],gforce:[0,1.2],gyro:[-30,30],rpm:[0,60],motion:[-2,2],vspeed:[-1,1],jerk:[-5,5],angle:[0,30],turns:[0,1]}[g.id]||[];
    if(!live&&rec){const ti=rec.rows.map(r=>r[0]);return {title:g.name,unit:CH[ids[0]].unit,legend:ids,include,
     series:ids.map(id=>{const k=rec.columns.indexOf(id);return {t:ti,v:rec.rows.map(r=>r[k]),color:CH[id].color,label:CH[id].label};}),
     markers:rec.events.map(e=>({t:e.time,label:e.type==='flight'?'Air '+fix(e.airtime,2)+'s':'Hit '+fix(e.peakG,1)+'g',color:e.type==='flight'?'#5ef2c2':'#ff6fae'}))};}
@@ -196,7 +197,7 @@
   box.dataset.count=String(specs.length);
   for(const s of specs){
    const card=el('figure','sci-graph'),cap=el('figcaption'),title=el('strong','',s.title);cap.append(title);
-   if(s.legend){const lg=el('span','sci-legend');for(const id of s.legend){const k=el('em','',CH[id].label);k.style.setProperty('--c',CH[id].color);if(NOTES[id])k.title=NOTES[id];lg.append(k);}cap.append(lg);}
+   if(s.legend?.length>1){const lg=el('span','sci-legend');for(const id of s.legend){const k=el('em','',CH[id].label);k.style.setProperty('--c',CH[id].color);if(NOTES[id])k.title=NOTES[id];lg.append(k);}cap.append(lg);}
    const canvas=el('canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label',s.title+' graph, '+s.unit);
    card.append(cap,canvas);box.append(card);
   }
@@ -368,9 +369,11 @@
   if(tab==='swing'&&t)return {facts:[['Swing length',fix(t.length*100,0)+' cm'],['Top speed',fix(t.peakSpeed,2)+' m/s · '+fix(mph(t.peakSpeed),1)+' mph'],['Top g-force',fix(t.peakG,2)+' g'],['Swings',String(t.swings)],...(t.period?[['Time for one swing',fix(t.period,2)+' s']]:[]),...(t.gravity?[['Gravity from the pendulum',fix(t.gravity,2)+' m/s²']]:[])],
    story:`With a ${fix(t.length*100,0)} cm swing, the ball’s top speed was ${fix(t.peakSpeed,2)} m/s. G-force peaked at ${fix(t.peakG,2)} g at the bottom of the swing, where the string pulls hardest.`+(t.period?` Each full swing took ${fix(t.period,2)} seconds.`:'')+(t.gravity?` Using the pendulum formula, that gives gravity of ${fix(t.gravity,2)} m/s² (Earth: 9.81 m/s²).`:'')};
   if(tab==='explore'&&t){
-   const chosen=prefs.explore.length?prefs.explore:['gforce'];
-   return {facts:chosen.map(id=>{const k=t.columns.indexOf(id),s=C.stats(t.rows.map(r=>r[k]));return [CH[id].label+' ('+CH[id].unit+')','min '+fix(s.min,2)+' · max '+fix(s.max,2)+' · avg '+fix(s.mean,2)];}),
-    story:`I recorded ${fix(t.rows.length/t.rate,1)} seconds of motion at ${t.rate} readings a second. The ball noticed ${t.events.filter(e=>e.type==='flight').length} hangtimes and ${t.events.filter(e=>e.type==='impact').length} impacts.`+(t.events.find(e=>e.type==='flight')?` The longest hangtime was ${fix(Math.max(...t.events.filter(e=>e.type==='flight').map(e=>e.airtime)),2)} s.`:'')};
+   const chosen=prefs.explore.length?prefs.explore:['gforce'],col=id=>t.rows.map(r=>r[t.columns.indexOf(id)]);
+   const flights=t.events.filter(e=>e.type==='flight'),hits=t.events.filter(e=>e.type==='impact'),many=(n,word)=>n+' '+word+(n===1?'':'s');
+   return {facts:[['Recording',fix(t.rows.length/t.rate,1)+' s'],['Top g-force',fix(C.stats(col('gforce')).max,2)+' g'],['Top spin',fix(C.stats(col('rpm')).max,0)+' RPM'],['Hangtimes',String(flights.length)],['Impacts',String(hits.length)]],
+    table:chosen.map(id=>{const s=C.stats(col(id));return [CH[id].label,CH[id].unit,fix(s.min,2),fix(s.max,2),fix(s.mean,2)];}),
+    story:`I recorded ${fix(t.rows.length/t.rate,1)} seconds of motion at ${t.rate} readings a second. The ball noticed ${many(flights.length,'hangtime')} and ${many(hits.length,'impact')}.`+(flights.length?` The longest hangtime was ${fix(Math.max(...flights.map(e=>e.airtime)),2)} s, which means the ball rose about ${fix(Math.max(...flights.map(e=>e.height))*100,0)} cm.`:'')};
   }
   return null;
  }
@@ -385,6 +388,7 @@
    <section><h2>What I did</h2><p>${e.how}</p></section>
    <section><h2>Results${t.n?' · trial '+t.n:''}</h2><dl class="sci-facts">${facts.facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
    <section class="sci-paper-graphs">${reportGraphs().map((s,i)=>`<figure><figcaption>${s.title}</figcaption><canvas data-sci-report-graph="${i}"></canvas></figure>`).join('')}</section>
+   ${facts.table?`<section><h2>Every channel</h2><table class="sci-table"><thead><tr><th>Channel</th><th>Unit</th><th>Lowest</th><th>Highest</th><th>Average</th></tr></thead><tbody>${facts.table.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`:''}
    ${list.length>1?`<section><h2>All trials</h2>${trialsHTML().replace(/<div class="sci-card-head">[\s\S]*?<\/div>|<h3>Trials<\/h3>/,'')}</section>`:''}
    <section><h2>What it means</h2><p>${facts.story}</p><p class="sci-paper-science">${e.science}</p></section>
    <section><h2>The maths</h2><ul class="sci-formula">${e.formula.map(f=>`<li>${f}</li>`).join('')}</ul></section>`;
