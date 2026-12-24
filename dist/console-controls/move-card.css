@@ -48,3 +48,6 @@
 [data-bz-move-card=true] .bz-live-motion{display:none!important}
 /* A miss tip replaces the line underneath the verb, never stacks with it. */
 .bz-move-card:has(.bz-mc-note[data-kind=tip]:not(:empty)) .bz-mc-line{display:none}
+/* Racing keeps its map top right and its star count bottom right clear. */
+#racing .bz-move-card[data-size=big]{top:37%;bottom:14%;width:min(27vw,400px)}
+#racing .bz-move-card[data-size=chip]{bottom:17%}
