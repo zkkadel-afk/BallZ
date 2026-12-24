@@ -689,3 +689,20 @@
    real wheel; only its top shows, like a kart's dashboard, below the kart. */
 #racing .race-wheel{position:absolute;left:50%;bottom:0;width:clamp(170px,30vmin,340px);aspect-ratio:1;transform:translate(-50%,46%);pointer-events:none;filter:drop-shadow(0 8px 18px #000a);z-index:2}
 #racing .race-wheel svg{display:block;width:100%;height:100%;transform-origin:50% 50%;will-change:transform}
+/* Less reading for young drivers: the dial and boost bar show speed, the
+   coach shows a picture and one big arrow. */
+#racing #raceHUD #raceSpeed,#racing #raceHUD .race-speed>span:not(#raceGear),#racing #raceHUD #raceBoostLabel{display:none}
+#racing #raceHUD .race-speed{grid-template-columns:1fr;width:clamp(120px,12vw,180px);min-width:0}
+#racing #raceHUD .race-coach #raceCoachDistance{font-size:clamp(26px,3vw,46px);line-height:1;color:#ffe066;text-shadow:0 2px 6px #0008;grid-column:1}
+#racing #raceHUD .race-coach[data-target=pad] #raceCoachDistance{color:#7cf3ff}
+#racing #raceHUD .race-coach #raceCoachPrompt{font-size:clamp(46px,5.6vw,86px);line-height:.9}
+#racing #raceHUD .race-coach #raceCoachPrompt::before{content:none;display:none}
+#racing #raceHUD .race-coach[data-direction=brake] #raceCoachDistance{font-size:clamp(18px,1.9vw,30px)}
+#racing #raceHUD .race-coach[data-direction=brake] #raceCoachPrompt{font-size:clamp(26px,3vw,48px)}
+/* Touch arrows sit either side of the steering wheel, clear of the speed dial and coach. */
+#racing .race-touch{top:auto;bottom:var(--pad);left:50%;right:auto;width:clamp(360px,52vw,680px);transform:translateX(-50%)}
+/* The countdown sits above the kart, not on it. */
+#racing .race-countdown{place-content:start center;padding-top:9vh}
+/* Pause, help and results show the track being raced, not always Coral Coast. */
+#racing #raceStage[data-course=alpine] .race-overlay:is([data-kind=results],[data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]){background:radial-gradient(ellipse at 50% 48%,#091828ee 0%,#091828d9 41%,#0817258c 80%),url('assets/course-alpine.webp') center/cover no-repeat}
+#racing #raceStage[data-course=metro] .race-overlay:is([data-kind=results],[data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]){background:radial-gradient(ellipse at 50% 48%,#0a0a2aee 0%,#0b0b2cd9 41%,#0b0b2c8c 80%),url('assets/course-metro.webp') center/cover no-repeat}

@@ -49,12 +49,13 @@
     alpine:course('alpine','Alpine Run','Golden peaks & mountain bends',1130,
       z=>wave(z,75,275,-.77)+wave(z,295,475,.85)+wave(z,520,710,-.91)+wave(z,750,980,.65),
       z=>wave(z,80,590,11)+wave(z,315,980,16)+wave(z,930,1220,5),
-      [[165,.60],[335,-.60],[550,.58],[745,-.59],[1020,.1]],
+      // Stars sit on the inside of each bend, the same way the arrow signs point.
+      [[165,-.60],[335,.60],[550,-.58],[745,.59],[1020,.1]],
       [[240,-.26],[645,.23]],'#ffc66e'),
     metro:course('metro','Neon Metro','Electric city & rapid corners',1210,
       z=>wave(z,100,265,.85)+wave(z,295,445,-.97)+wave(z,500,690,.85)+wave(z,765,925,-1)+wave(z,960,1120,.72),
       z=>wave(z,160,540,5)+wave(z,680,1120,9),
-      [[190,-.60],[365,.60],[570,-.59],[765,.60],[950,-.60],[1130,0]],
+      [[190,.60],[365,-.60],[570,.59],[765,-.60],[950,.60],[1130,0]],
       [[255,.08],[665,.05],[1055,.1]],'#bc8dff')
   };
   const MODES={
@@ -96,8 +97,8 @@
   // Medal thresholds make finishing welcoming, and a gold run requires both
   // a clean collection line and a win. Ghosts are replay-only, never rivals.
   function medal(result,total){
-    return result.position===1&&result.stars===total?'gold':
-      result.position<=3&&result.stars>=Math.ceil(total/2)?'silver':'bronze';
+    // Kids read their place: 1st gold, 2nd silver, everyone else bronze.
+    return result.position===1?'gold':result.position===2?'silver':'bronze';
   }
   function validTrace(points,length,complete=false){
     if(!Array.isArray(points)||points.length<1||points.length>2401)return false;
@@ -155,7 +156,7 @@
       const manualRate=this.kart?(this.mode.id==='easy'?1.55:1.80):2.15;
       this.steer=smooth(this.steer,clamp(rawSteer,-1,1),1-Math.exp(-15*dt));
       const nudge=manual?0:-this.lane*this.mode.assist*(1-Math.min(1,Math.abs(this.steer)*2));
-      let newVelocity=manual?this.steer*manualRate:this.steer*strength+curve*this.mode.curveDrift+nudge;
+      let newVelocity=manual?this.steer*manualRate:this.steer*strength-curve*this.mode.curveDrift+nudge;
       if(manual){
         // The ball is a steering wheel: it turns the kart's nose, and the kart
         // travels where it points. A bend turns the road under you, so you
@@ -300,6 +301,13 @@
           targetSpeed=r.target+(this.flagship?2.15:0)-(this.kart&&this.mode.id==='easy'?.75:0)+(this.coastChallenge&&i===2?(this.mode.id==='easy'?1.8:2.1):0)- Math.abs(bend)*[.65,1.7,1.0][i]+Math.sin(r.progress*.008+i*3)*.9+(r.boost>0?4.2:0);
           r.boost=Math.max(0,r.boost-dt);
           r.turn=clamp((targetLane-r.lane)*2,-1,1);
+        }
+        // Keep the field together: rivals drift gently toward the middle of
+        // the pack (never more than a small fixed amount), so a race has
+        // karts around you to chase and pass instead of an empty road.
+        if(this.kart){
+          const live=this.rivals.filter(o=>o.finished===null),centre=(live.reduce((t,o)=>t+o.progress,0)+this.progress)/(live.length+1);
+          targetSpeed+=clamp((centre-r.progress)*.03,0,1.1)-clamp((r.progress-this.progress-70)*.02,0,.8);
         }
         r.lane=smooth(r.lane,targetLane,Math.min(1,dt*(this.flagship?1.65:1.4)));
         const bump=this.brakes.find(b=>b.distance>=r.progress&&b.distance-r.progress<25);
