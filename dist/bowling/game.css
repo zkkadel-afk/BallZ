@@ -155,3 +155,53 @@ html[data-ballz-route=bowling] #bowling button.bowl-choice.bowl-focused:not(.bow
  #bowling [data-input=ball] .bowl-instruction strong{font-size:25px}
  #bowling [data-input=ball] .bowl-instruction span{font-size:17px}
 }
+
+/* Move, Aim, Roll: the turn is always the same three beats, so show all three
+   and light the one to do now. */
+#bowling .bowl-steps{list-style:none;display:flex;gap:8px;margin:0;padding:0;flex:1 1 100%;grid-column:1/-1}
+#bowling .bowl-steps li{flex:1;text-align:center;font-size:clamp(15px,1.35vw,21px);font-weight:900;line-height:1;padding:10px 6px;border-radius:999px;background:#ffffff14;color:#b9cbd0;transition:background-color .2s,color .2s}
+#bowling .bowl-steps li[data-state=done]{background:#2f5a3a;color:#d9ffb0}
+#bowling .bowl-steps li[data-state=done]::before{content:'✓ '}
+#bowling .bowl-steps li[data-state=now]{background:#cafa59;color:#122010}
+#bowling [data-mode=rolling] .bowl-steps,#bowling [data-mode=result] .bowl-steps{display:none}
+#bowling .bowl-line{margin:0;flex:0 0 auto;width:clamp(74px,8vw,124px)}
+#bowling .bowl-line svg{display:block;width:100%;height:auto;overflow:visible}
+#bowling .bowl-line-zone{fill:#bafb4530}
+#bowling .bowl-line-ideal{stroke:#bafb45;stroke-width:4;stroke-linecap:round;fill:none}
+#bowling .bowl-line-path{stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#bowling .bowl-line-ball{fill:#fff;stroke:#0c202b;stroke-width:3}
+#bowling .bowl-line[data-straight=good] .bowl-line-path{stroke:#e9ffbd}
+#bowling .bowl-line[data-straight=good] .bowl-line-ball{fill:#cafa59}
+#bowling .bowl-line[data-straight=ok] :is(.bowl-line-path,.bowl-line-ball){--c:#ffd873}
+#bowling .bowl-line[data-straight=curved] :is(.bowl-line-path,.bowl-line-ball){--c:#ff9d5c}
+#bowling .bowl-line:not([data-straight=good]) .bowl-line-path{stroke:var(--c,#fff)}
+#bowling .bowl-line:not([data-straight=good]) .bowl-line-ball{fill:var(--c,#fff)}
+#bowling .bowl-bumper-chip{display:inline-flex;align-items:center;gap:9px}
+#bowling .bowl-bumper-chip::before{content:'';width:32px;height:18px;border-radius:99px;flex:none;background:radial-gradient(circle at 9px 50%,#fff 0 6px,transparent 6.6px),#ffffff38}
+#bowling .bowl-bumper-chip[data-on=true]::before{background:radial-gradient(circle at 23px 50%,#15301b 0 6px,transparent 6.6px),#cafa59}
+#bowling .bowl-toast{position:absolute;z-index:9;pointer-events:none;left:50%;top:43%;transform:translate(-50%,-50%);padding:16px 34px;border-radius:999px;background:#cafa59;color:#122010;font-size:clamp(30px,5vw,72px);font-weight:950;line-height:1.05;letter-spacing:-.03em;white-space:nowrap;box-shadow:0 10px 40px #0007;animation:bowl-pop .34s cubic-bezier(.2,.9,.3,1.35)}
+#bowling .bowl-toast[data-kind=down]{background:#eaf3f4;color:#12252c}
+@keyframes bowl-pop{from{transform:translate(-50%,-30%) scale(.7);opacity:0}}
+#bowling .bowl-banner[data-kind=result] p{background:var(--glass);border-radius:999px;padding:7px 18px;margin:9px 0 0}
+#bowling .bowl-banner[data-kind=strike]{background:radial-gradient(ellipse,#0000 30%,#07111c80)}
+@media(max-width:720px){
+ #bowling .bowl-steps li{padding:8px 4px}
+ #bowling .bowl-line{width:64px}
+ #bowling .bowl-toast{font-size:clamp(30px,9vw,44px);padding:12px 24px}
+}
+@media(prefers-reduced-motion:reduce){#bowling .bowl-toast{animation:none}}
+/* The card keeps clear of the ball and both slide arrows, then shrinks to the
+   straightness readout while the shot is travelling. */
+@media(min-width:721px){
+ #bowling #bowlStage[data-input=ball] .bowl-command{width:min(31vw,440px);padding:clamp(12px,1.2vw,18px);gap:10px}
+ #bowling #bowlStage[data-input=ball] .bowl-instruction strong{font-size:clamp(21px,2.3vw,34px)}
+ #bowling #bowlStage[data-input=ball] .bowl-instruction span{font-size:clamp(15px,1.3vw,21px)}
+}
+#bowling #bowlStage[data-input=ball]:is([data-mode=rolling],[data-mode=result]) .bowl-command{display:flex;flex-flow:row nowrap;align-items:center}
+#bowling #bowlStage:is([data-mode=rolling],[data-mode=result]) .bowl-line{order:-1}
+#bowling .bowl-setup{grid-template-columns:minmax(0,1fr)}
+@media(max-width:720px){
+ #bowling #bowlSetupBumpers{display:none}
+ #bowling .bowl-hud .bowl-bumper-chip{white-space:nowrap;padding-inline:9px;font-size:12px;gap:6px}
+ #bowling .bowl-banner:is([data-kind=result],[data-kind=spare]){bottom:150px}
+}

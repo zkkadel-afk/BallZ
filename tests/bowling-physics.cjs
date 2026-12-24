@@ -42,7 +42,32 @@ assert(pocket.events.some(e=>e.type==='impact'));
 const gutter=deliver({angle:.085,power:80});
 assert(gutter.result.gutter);assert.equal(gutter.result.knocked,0);assert(gutter.events.some(e=>e.type==='gutter'));
 assert(!gutter.events.some(e=>e.type==='impact'||e.type==='pinfall'),'gutters generate no fictional impacts/pins');
-const center=deliver({x:0,power:71});assert(center.result.knocked>2&&center.result.knocked<10,'direct head-pin hit can leave a split');
+// Fine sweeps, both sides: straight rolls pay off and results fall away naturally.
+function sweep(lo,hi,n=30){
+ const side=s=>Array.from({length:n},(_,i)=>deliver({x:s*(lo+(hi-lo)*(i+.5)/n),power:72}));
+ const right=side(1),left=side(-1),runs=[...right,...left];
+ const mean=list=>list.reduce((sum,run)=>sum+run.result.knocked,0)/list.length;
+ assert(Math.abs(mean(right)-mean(left))<=.1*mean(runs),'left and right play alike');
+ assert(runs.every(run=>!run.result.gutter&&run.time<6.1),'on-lane rolls settle promptly');
+ return {mean:mean(runs),strikes:runs.filter(run=>run.result.knocked===10).length/runs.length,min:Math.min(...runs.map(run=>run.result.knocked))};
+}
+const dead=sweep(0,.03),near=sweep(.03,.10),off=sweep(.10,.20),wide=sweep(.20,.35),edge=sweep(.35,.42);
+// Forgiving but not automatic: straight rolls never go badly, while strikes
+// still ask for a good line. The 1-3 and 1-2 pockets reward it best.
+assert(dead.strikes>=.25&&dead.min>=8&&dead.mean>=9,'a dead straight roll always does well');
+assert(near.mean>=9&&near.strikes>=.4&&near.strikes<=.75&&near.min>=8,'the pockets strike most often');
+assert(off.mean>=7.4&&off.mean<=8.5&&off.strikes<.2);
+assert(wide.mean>=5.3&&wide.mean<=6.9&&wide.strikes===0);
+assert(edge.mean>=2.8&&edge.min>=1,'even an edge ball knocks something down');
+assert(near.mean>off.mean&&off.mean>wide.mean&&wide.mean>edge.mean);
+assert.equal(deliver({power:72}).result.knocked,10,'a perfect roll strikes');
+// Pins are pushed on by the ball and never outrun a plausible elastic hit.
+{
+ const lane=new Lane();lane.launch({power:72});let fastest=0;
+ while(lane.active){lane.step(1/240);for(const p of lane.pins)fastest=Math.max(fastest,Math.hypot(p.vx,p.vz))}
+ assert(fastest>4&&fastest<11,'pins scatter without exploding');
+ assert(lane.pins[0].z>HEAD,'head pin falls away from the ball');
+}
 const slow=deliver({x:.07,power:15});assert(slow.result.knocked>0,'gentle roll reaches pin deck');assert(slow.time>pocket.time);
 const firstHit=run=>run.events.find(e=>e.type==='impact'&&e.source==='ball');
 assert(firstHit(pocket).impulse>firstHit(slow).impulse,'higher speed delivers a stronger real first impact');
@@ -52,6 +77,10 @@ const spareMask=Array(10).fill(false);spareMask[9]=true;
 const spare=deliver({x:.35,angle:.0058,power:58},spareMask);
 assert.equal(spare.result.knocked,1,'remaining corner pin can be picked up');
 assert.equal(spare.result.standing.filter(Boolean).length,0);
+const only=(...ids)=>Array.from({length:10},(_,i)=>ids.includes(i));
+for(const offset of [-.1,-.05,0,.05,.1])for(const id of [0,4,7])assert.equal(deliver({x:spots[id].x+offset,power:72},only(id)).result.knocked,1,'fair hit on a lone pin picks it up');
+assert.equal(deliver({x:.38,power:72},only(5,9)).result.knocked,2,'adjacent pair spare');
+for(let x=-.4;x<=.4;x+=.05)assert(deliver({x,power:72},only(6,9)).result.knocked<2,'7-10 split is no freebie');
 assert.deepEqual(deliver({x:.07,power:72},undefined,1/120).result,pocket.result,'fixed-step physics independent of paint frequency');
 assert.deepEqual(deliver({x:.07,power:72},undefined,1/30).result,pocket.result);
 assert.deepEqual(deliver({x:.07,power:72},undefined,1/30).events,pocket.events,'same confirmed events at different frame rates');
@@ -70,6 +99,60 @@ const a=new Lane(),b=new Lane();
 a.launch({power:50,hook:-1});b.launch({power:50,hook:1});
 for(let i=0;i<120;i++){a.step(1/60);b.step(1/60)}
 assert(a.ball.x<b.ball.x,'opposite hook yields opposite bend');
+// Curve: an early, growing, mirror-symmetric arc.
+function arc(hook){
+ const lane=new Lane();lane.launch({power:72,hook});const at=[];
+ while(lane.ball.z<HEAD-.2){lane.step(1/240);if(lane.ball.z>=(at.length+1)*4.5)at.push(lane.ball.x)}
+ assert.equal(lane.gutter,false);assert(lane.time>2.3&&lane.time<3);
+ return {end:lane.ball.x,at};
+}
+assert.equal(arc(0).end,0,'no hook is dead straight');
+let previousEnd=0;
+for(const [hook,lo,hi] of [[.15,.05,.08],[.3,.12,.17],[.6,.28,.34],[1,.46,.50]]){
+ const right=arc(hook),left=arc(-hook);
+ assert(right.end>=lo&&right.end<=hi,`hook ${hook} bends ${right.end}`);
+ assert(right.end>previousEnd);previousEnd=right.end;
+ assert.equal(left.end,-right.end,'mirror symmetric');
+ assert(right.at[1]>.15*right.end,'bend is under way by mid-lane');
+ right.at.slice(1).forEach((x,i)=>assert(x>right.at[i]));
+}
+// Live steering bends the path without a jump in position or velocity.
+{
+ const lane=new Lane();assert.equal(lane.steer(.5),false,'nothing to steer before launch');
+ lane.launch({power:72});for(let i=0;i<120;i++)lane.step(1/240);
+ const before={...lane.ball};
+ assert.equal(lane.steer(NaN),false);assert.equal(lane.hook,0);
+ assert.equal(lane.steer(5),true);assert.equal(lane.hook,1,'clamped');
+ assert.deepEqual({...lane.ball},before);
+ lane.step(1/240);assert(lane.ball.vx>0&&lane.ball.vx<.01&&Math.abs(lane.ball.x)<1e-4,'smooth change');
+ while(lane.ball.z<HEAD-.2)lane.step(1/240);
+ assert(lane.ball.x>.1&&lane.ball.x<arc(1).end,'late steering bends less than a full-lane hook');
+ while(lane.active)lane.step(1/60);assert.equal(lane.steer(0),false);
+ const lost=new Lane();lost.launch({angle:.2,power:72});while(!lost.gutter)lost.step(1/240);
+ assert.equal(lost.steer(-1),false,'no steering out of the gutter');
+ const railed=new Lane();railed.launch({angle:.1,power:72,bumpers:true});while(!railed.bumped)railed.step(1/240);
+ assert.equal(railed.steer(1),false,'no steering after a bumper');
+}
+// Bumpers: controlled rebounds, no gutters, every ball reaches the pins.
+assert.equal(pocket.result.bumped,false);assert.equal(gutter.result.bumped,false);
+assert(!gutter.events.some(e=>e.type==='bumper'),'bumpers are opt-in');
+for(const angle of [-.24,-.1,-.04,0,.04,.1,.24])for(const hook of [-1,-.5,0,.5,1])for(const x of [-.4,0,.4])for(const power of [15,72]){
+ const run=deliver({x,angle,hook,power,bumpers:true}),hits=run.events.filter(e=>e.type==='bumper');
+ assert.equal(run.result.gutter,false);assert(run.result.knocked>0,'bumped ball reaches the pins');
+ assert.equal(run.result.bumped,hits.length>0);assert(hits.length<=8,'no grinding');
+ hits.forEach((e,i)=>{
+  assert(Math.abs(e.side)===1&&Math.sign(e.x)===e.side&&e.z>0&&e.z<=HEAD+.05&&e.strength>=0&&e.strength<=1);
+  if(i)assert(e.time-hits[i-1].time>=.12-1e-9);
+ });
+}
+const bumpShot={x:.1,angle:.09,power:72,hook:.6,bumpers:true},bumped=deliver(bumpShot);
+assert(bumped.result.bumped);
+for(const dt of [1/30,1/120,1/144]){const run=deliver(bumpShot,undefined,dt);assert.deepEqual(run.result,bumped.result);assert.deepEqual(run.events,bumped.events,'bumpers are frame-rate independent')}
+{
+ const lane=new Lane();lane.launch(bumpShot);assert.equal(lane.bumpers,true);
+ while(lane.active){const vx=lane.ball.vx,was=lane.bumped;lane.step(1/240);if(!was&&lane.bumped){const kept=-lane.ball.vx/vx;assert(kept>.6&&kept<=.75,'lively, controlled rebound')}}
+ lane.rack();assert.equal(lane.bumpers,false);assert.equal(lane.bumped,false);
+}
 assert.equal(new Lane().launch({x:Infinity,angle:NaN,power:NaN,hook:NaN}),true,'bad input uses safe fallback');
 assert.equal(new Lane().rack(Array(10).fill(false)).launch({}),false,'cannot deliver against an empty rack');
 function match(seq,n=10){const m=new Match(1,n);for(const p of seq)m.record(p);assert(m.finished);return m}
@@ -97,4 +180,4 @@ r=m.record(2);assert(r.rerack&&r.spare);assert.equal(m.currentMax,10);
 r=m.record(7);assert(r.finished);
 assert.equal(m.players[0].total,46);assert.equal(m.players[1].total,37);
 assert.throws(()=>m.record(0));
-console.log('Bowling: deterministic contact simulation, pocket strike, gutters, spare masks, variable power/hook, correct standard ten-pin and multiplayer quick-game rules.');
+console.log('Bowling: deterministic contact simulation, straight-roll payoff sweeps, smooth curve and live steering, bumpers, gutters, spare masks, variable power/hook, correct standard ten-pin and multiplayer quick-game rules.');
