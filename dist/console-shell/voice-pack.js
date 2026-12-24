@@ -78,5 +78,9 @@ window.BallZVoicePack=Object.freeze({
  "score": "console-shell/voice/ryan-86-score.mp3",
  "select your player": "console-shell/voice/ryan-88-select-your-player.mp3",
  "ready for an adventure": "console-shell/voice/ryan-89-ready-for-an-adventure.mp3",
- "slow down! speed bump ahead": "console-shell/voice/ryan-92-speed-bump-ahead.mp3"
+ "slow down! speed bump ahead": "console-shell/voice/ryan-92-speed-bump-ahead.mp3",
+ "hold ball2 like a steering wheel, red facing you. toss to skip": "console-shell/voice/ryan-93-racing-grip-skip.mp3",
+ "tilt the ball forward, away from you, to speed up": "console-shell/voice/ryan-94-racing-accelerate.mp3",
+ "tilt the ball backward, toward you, to slow down": "console-shell/voice/ryan-95-racing-brake.mp3",
+ "hold your ball still. during the race, tap blue twice to pause": "console-shell/voice/ryan-96-racing-hold-pause.mp3"
 });

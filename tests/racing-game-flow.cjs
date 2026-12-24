@@ -3,7 +3,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const Physics=require('../dist/racing/physics.js');
 const source=fs.readFileSync('dist/racing/game.js','utf8');
-function harness({paired=false,store=new Map(),direct=false,readFirst=false,sound=false,reduced=true,realMotion=false,narration=false,firstLesson=false}={}){
+function harness({paired=false,store=new Map(),direct=false,readFirst=false,sound=false,reduced=true,realMotion=false,narration=false,firstLesson=false,voiceBusy=false}={}){
  // Other flow tests explicitly click the new Skip lesson button on every fresh race.
  // Lesson-specific tests leave it visible and exercise the full flow.
  let runningSim,renders=0,lastFrame;let t=1000,raf=[],seq=0,home=0,mode='off',status='off',callbacks,controllerReady=paired,recenters=0,actualControls=null;
@@ -45,7 +45,7 @@ function harness({paired=false,store=new Map(),direct=false,readFirst=false,soun
  const document={hidden:false,getElementById:id=>byId(id),createElement:tag=>new Node(tag),addEventListener:(k,fn)=>{events[k]=fn}};
  const w={BallZRacingPhysics:{...Physics,Race:class extends Physics.Race{constructor(...args){super(...args);runningSim=this}}},BallZRacingControls:{create(c){callbacks=c;if(realMotion){actualControls=require('../dist/racing/controls.js').create(c,{now:()=>t});return actualControls;}return {activate(m){if(m!==mode){mode=m;status=m==='steer'?'settling':m==='nav'?'ready':'off'}},setReady(r){controllerReady=r;if(!r&&mode==='steer')status='waiting'},sample(){},tick(){},recenter(){recenters++;status='settling'},snapshot(){return {state:status}}}}},BallZRacingScene:{create:()=>({render(f){renders++;lastFrame=f},destroy(){}})},BallZLivingBall:{liveAxis:()=>[1,0,0],draw:()=>true},BallZMasterSound:{muted:true},matchMedia:()=>({matches:reduced}),addEventListener:(k,fn)=>{windowEvents[k]=fn}};
  const coach={gesture:null};w.BallZLiveCoach={show(host,gesture,opts){assert(opts.valid());coach.gesture=gesture},hide(){coach.gesture=null}};
- const spoken=[];if(narration)w.BallZVoice={speak(words,opts){if(!opts?.valid||opts.valid()){spoken.push({words,state:w.BallZRacing?.state});return true;}return false;},stop(){}};
+ const spoken=[];let voicePlaying=false; if(narration){w.BallZMasterSound.muted=false;w.BallZVoice={get speaking(){return voicePlaying},speak(words,opts){if(!opts?.valid||opts.valid()){spoken.push({words,state:w.BallZRacing?.state});voicePlaying=voiceBusy;return true;}return false;},stop(){voicePlaying=false;}};}
  let music=null,muteListener=null;
  if(sound){
   w.Audio=class{constructor(src){this.src=src;this.paused=true;this.duration=90;music=this}play(){this.paused=false;return Promise.resolve()}pause(){this.paused=true}};
@@ -63,7 +63,7 @@ function harness({paired=false,store=new Map(),direct=false,readFirst=false,soun
   for(let i=0;i<n;i++){t+=1.25;api.sample(gravity.map(v=>v*scale),[0,0,0],1/800,q);if(i%13===12||i===n-1){const queue=raf;raf=[];for(const [,fn]of queue)fn(t)}}
  };
  const current=()=>root.querySelectorAll('button[data-choice]').find(b=>b.attrs['aria-current']==='true');
- return {api,get,tick,slowFrames,spoken,coach,feedMotion,actualControls:()=>actualControls,lastFrame:()=>lastFrame,music:()=>music,mute(value){w.BallZMasterSound.muted=value;muteListener?.(value)},hide(value){document.hidden=value;events.visibilitychange?.()},renders:()=>renders,current,store,sim:()=>runningSim,phase(next){context.phase=next?'ready':'off';context.calDone=next;api.setReady(next)},event(a){api.action(a);if(!firstLesson&&get('raceAlignSkip')&&!get('raceAlignSkip').hidden)get('raceAlignSkip').click()},motionReady(){status='ready';callbacks.onReady()},motionStatus(state,progress){status=state;callbacks.onStatus({state,progress})},motionSteer(v){callbacks.onSteer(v)},motionThrottle(v){callbacks.onThrottle(v)},motionPauseHint(v){callbacks.onPauseHint(v)},key(key,kind='keydown'){windowEvents[kind]?.({key,preventDefault(){}})},motionFault(reason){status='waiting';callbacks.onFault(reason)},mode:()=>mode,recenters:()=>recenters,home:()=>home};
+ return {api,get,tick,slowFrames,spoken,finishVoice(){voicePlaying=false},voicePlaying:()=>voicePlaying,coach,feedMotion,actualControls:()=>actualControls,lastFrame:()=>lastFrame,music:()=>music,mute(value){w.BallZMasterSound.muted=value;muteListener?.(value)},hide(value){document.hidden=value;events.visibilitychange?.()},renders:()=>renders,current,store,sim:()=>runningSim,phase(next){context.phase=next?'ready':'off';context.calDone=next;api.setReady(next)},event(a){api.action(a);if(!firstLesson&&get('raceAlignSkip')&&!get('raceAlignSkip').hidden)get('raceAlignSkip').click()},motionReady(){status='ready';callbacks.onReady()},motionStatus(state,progress){status=state;callbacks.onStatus({state,progress})},motionSteer(v){callbacks.onSteer(v)},motionThrottle(v){callbacks.onThrottle(v)},motionPauseHint(v){callbacks.onPauseHint(v)},key(key,kind='keydown'){windowEvents[kind]?.({key,preventDefault(){}})},motionFault(reason){status='waiting';callbacks.onFault(reason)},mode:()=>mode,recenters:()=>recenters,home:()=>home};
 }
 const saveKey='ballz-racing-sprint-v1';
 {
@@ -363,7 +363,7 @@ console.log('Actual Racing + actual controller: brief signal hold freezes race, 
  for(let k=0;k<4200&&h.api.state==='race';k++){const r=h.sim(),b=r.nextBrake,g=r.nextMarker,curve=r.track.curve(r.progress+24),target=g&&g.distance-r.progress<100?g.lane:curve*.5;h.motionThrottle(b&&b.distance-r.progress<30?-.30:1);h.motionSteer(Math.max(-1,Math.min(1,(target-r.lane)*1.8+curve*.17-r.lateral*.40)));h.tick(1/60)}
  assert.equal(h.api.state,'results');assert.equal(h.sim().position,1,'a skillful driver still earns the winning narration');
  assert.deepEqual(h.spoken.filter(e=>e.state==='race').map(e=>e.words),['Game on',...Array(3).fill('Slow down! Speed bump ahead!')]);
- assert(h.spoken.some(e=>e.state==='align'&&/steady/i.test(e.words)));
+ assert(h.spoken.some(e=>e.state==='align'&&/red facing you/i.test(e.words)));
  assert(h.spoken.some(e=>e.state==='results'&&/driving|win|race/i.test(e.words)));
  console.log('Race narration: visual star guidance kept, one start cue, one warning per speed bump, and one result cue.');
 }
@@ -453,3 +453,19 @@ console.log('Every racing lesson: one animated action at a time, fresh neutral b
  const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(4);assert.equal(h.api.state,'practice');h.feedMotion(.3);h.feedMotion(.05,0,0,1.5);h.feedMotion(.08,0,0,0);assert.equal(h.api.state,'align','physical toss skips inside the lesson');h.feedMotion(4);assert.equal(h.api.state,'countdown');
 }
 console.log('Racing instructions repeat on replays; physical toss skips during reading and practice without bypassing fresh grip.');
+
+{
+ // Narration keeps its pictured step on-screen even when motion is already correct.
+ const h=harness({paired:true,firstLesson:true,narration:true,voiceBusy:true});h.api.enter();h.event('select');
+ assert.equal(h.spoken.at(-1).words,"Hold Ball2 like a steering wheel, red facing you. Toss to skip.");h.motionReady();h.tick(2);assert.equal(h.api.state,'align');
+ h.finishVoice();h.tick(.1);assert.equal(h.api.state,'practice');assert.equal(h.spoken.at(-1).words,'Turn left.');
+ h.motionSteer(-.7);h.tick(.7);assert.equal(h.get('racePracticePrompt').textContent,'Turn left');h.motionSteer(0);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,'Turn right.');
+ h.motionSteer(.7);h.tick(.7);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,"Tilt the ball forward, away from you, to speed up.");
+ h.motionSteer(0);h.motionThrottle(.6);h.tick(.7);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,"Tilt the ball backward, toward you, to slow down.");
+ h.motionThrottle(-.6);h.tick(.7);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,"Hold your ball still. During the race, tap blue twice to pause.");
+ h.tick(.6);h.motionReady();h.tick(.7);assert.equal(h.api.state,'practice','final grip cannot cut off Ryan');h.finishVoice();h.tick(.1);assert.equal(h.api.state,'countdown');
+}
+{
+ const h=harness({paired:true,firstLesson:true,narration:true,voiceBusy:true});h.api.enter();h.event('select');assert(h.voicePlaying());h.event('lesson-skip');assert(!h.voicePlaying(),'toss interrupts the lesson on request');h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');
+}
+console.log('All driving instructions use Ryan; motion completion waits for speech, explicit skip stops it, and muted play remains unblocked.');

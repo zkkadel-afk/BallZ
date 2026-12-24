@@ -40,17 +40,17 @@ const vm=require('node:vm'),path=require('node:path'),crypto=require('node:crypt
 const ctx={window:{}};vm.runInNewContext(fs.readFileSync('dist/console-shell/voice-pack.js','utf8'),ctx);
 const manifest=ctx.window.BallZVoicePack;
 const report=JSON.parse(fs.readFileSync('docs/BALLZ-VOICE-RECORDINGS.json','utf8'));
-assert.equal(Object.keys(manifest).length,92-RETIRED.length);assert.equal(report.clips.length,92);
-assert.equal(report.clips.filter(c=>c.existing).length,41);assert.equal(report.clips.filter(c=>!c.existing).length,51);
+assert.equal(Object.keys(manifest).length,96-RETIRED.length);assert.equal(report.clips.length,96);
+assert.equal(report.clips.filter(c=>c.existing).length,41);assert.equal(report.clips.filter(c=>!c.existing).length,55);
 const docCues=fs.readFileSync('docs/BALLZ-VOICE-PACK.md','utf8').split('\n').filter(x=>x.startsWith('- ')).map(x=>x.slice(2));
-assert.equal(docCues.length,92);
+assert.equal(docCues.length,96);
 for(const cue of docCues){
  const src=manifest[normalize(cue)];
  if(RETIRED.includes(normalize(cue))){assert.equal(src,undefined,cue);continue;}
  assert(src&&src.startsWith('console-shell/voice/')&&src.endsWith('.mp3'),cue);
  const asset=fs.readFileSync(path.join('dist',src));assert(asset.length>2048,cue);
  const measured=report.clips.find(c=>c.cue===cue);
- assert(measured&&measured.seconds>0&&measured.seconds<5&&measured.peak_dbfs<=-3.8,cue);
+ assert(measured&&measured.seconds>0&&measured.seconds<(measured.index>=93?9:5)&&measured.peak_dbfs<=-3.8,cue);
  assert.equal(crypto.createHash('sha256').update(asset).digest('hex'),measured.sha256,cue);
 }
 for (const f of ['index.html','putt-club.html']){
@@ -143,4 +143,8 @@ console.log('Active family voice allowlist, retired/blocked phrases, approved re
  assert(host.courtCue('full','Perfect!',{round:another}));end();
  unsub();assert(states.includes(true)&&states.includes(false));
  console.log('Selective court host: quiet ordinary play, perfect-only praise, exceptional streak, single clock cue, records, win and smooth mixer verified.');
+}
+
+for(const cue of ["Hold Ball2 like a steering wheel, red facing you. Toss to skip.","Tilt the ball forward, away from you, to speed up.","Tilt the ball backward, toward you, to slow down.","Hold your ball still. During the race, tap blue twice to pause."]){
+ const clip=report.clips.find(c=>c.cue===cue);assert(clip&&manifest[normalize(cue)]);assert.equal(clip.synthesis.speaker,'Ryan');assert.equal(clip.synthesis.model_revision,report.model_revision);assert.equal(clip.synthesis.complete_utterance,true);assert.equal(clip.synthesis.silent_tail_seconds,.5);assert.equal(clip.tempo,1);
 }
