@@ -433,9 +433,13 @@
  // Preserve the original callback, receiver, arguments, return value and
  // exception behavior. Menu-only faults fail closed after original handling.
  const originalMotion=onMotion;
+ // In a two-ball session, player 2 can hold the remote. Exactly one ball
+ // feeds the menu detector, and a swap drops any half-finished gesture.
+ window.BallZMenuGuest=(a,g,dt,up)=>{try{sync();if(session.listening)session.push(a,g,dt,up,now());}catch{mouse('error');}};
+ window.BallZMenuGuest.reset=()=>session.resetPipeline(now());
  onMotion=function(...args){
   const value=originalMotion.apply(this,args);
-  try{sync();if(session.listening)session.push(accel,gyro,args[1],invRotate([0,1,0]),now());}catch{mouse('error');}
+  try{sync();if(session.listening&&window.BallZMultiplayer?.remoteSeat()!==1)session.push(accel,gyro,args[1],invRotate([0,1,0]),now());}catch{mouse('error');}
   // Independent read-only presentation; errors cannot alter the input owner.
   try{if(phase==='ready'&&calDone)window.BallZLivingBall?.capture?.(q);if(onMenu()&&environment().ready){window.BallZLivingBall?.sample(q);if(controlled()&&!practice.open&&!guide.open&&!tutorial?.open&&!window.BallZPuttSpacePrompt?.open)window.BallZGuidedSetup?.sample(accel,gyro,invRotate([0,1,0]),args[1]);}}catch{}
   return value;
