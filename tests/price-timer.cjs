@@ -131,8 +131,8 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
  const painted=harness(true,false,true);painted.$('priceEdition').value='family';await painted.run('priceStart(false)');
  assert(painted.decodes()>0,'preloads await decode');painted.setLayout(false);painted.frame(4000);assert.equal(painted.clock().remaining,15000);assert.equal(painted.clock().last,null);
  painted.setLayout(true);painted.frame(100);painted.frame(16);assert.equal(painted.clock().last,null);painted.frame(16);assert.equal(painted.clock().remaining,15000);assert.notEqual(painted.clock().last,null);
- painted.$('pricePlus').onclick({shiftKey:true});assert.equal(painted.run('priceGuess'),1000);
- painted.$('priceFine').click();painted.$('pricePlus').click();assert.equal(painted.run('priceGuess'),1001);
+ assert.equal(painted.run('priceGuess'),2000,'the ladder dial starts at $20');painted.$('pricePlus').onclick({shiftKey:true});assert.equal(painted.run('priceGuess'),4500,'shift jumps five ladder prices');
+ painted.$('priceFine').click();painted.$('pricePlus').click();assert.equal(painted.run('priceGuess'),4600,'fine tune moves one dollar');
  const oldItem=painted.run('priceSession.current.items[0].id');painted.frame(1200);painted.run('priceMediaGate.images[0].naturalWidth=0');painted.frame(300);
  await new Promise(setImmediate);assert.notEqual(painted.run('priceSession.current.items[0].id'),oldItem);assert.equal(painted.run('priceSession.history.length'),0);assert.equal(painted.clock().remaining,15000);
  painted.frame(100);painted.frame(16);painted.frame(16);painted.$('priceFine').click();painted.$('priceLock').click();assert.equal(painted.run('priceSession.state'),'reveal');assert(!painted.$('priceMotionState').textContent.includes('Fine dial'));
@@ -167,7 +167,7 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
  party.frame(5999);assert.equal(party.run('priceSession.answers.length'),0);party.frame(1);
  assert.equal(party.run('priceSession.answers[0].direction'),'timeout');assert.equal(party.run('priceSession.turn'),2);assert(party.run('priceAwaitingPass'));assert.equal(party.clock().remaining,6000);
  party.frame(5000);assert.equal(party.clock().remaining,6000);party.frame(1,{tap:'groove'});party.frame(650);party.frame(1,{tap:'blue'});
- assert.equal(party.run('priceSession.state'),'reveal');assert.equal(party.run('priceSession.players[0].score'),1000);assert.equal(party.run('priceSession.players[1].score'),0,'timeout does not earn exact-guess half credit');assert.equal(party.run('priceSession.players[2].score'),300);
+ assert.equal(party.run('priceSession.state'),'reveal');assert.equal(party.run('priceSession.players[0].score'),1000);assert.equal(party.run('priceSession.players[1].score'),0,'timeout does not earn exact-guess half credit');assert.equal(party.run('priceSession.players[2].score'),P.PREDICTION_POINTS/2);
  party.frame(10000);assert.equal(party.run('priceEvents.filter(e=>e.action==="time-expired").length'),1);assert.equal(party.run('priceSession.history.length'),1);
  // Loss of fresh sensor samples freezes a new turn until the explicit resume path.
  party.frame(1000,{tap:'blue'});assert(party.run('priceAwaitingPass'));party.frame(900,{tap:'groove'});party.frame(650);
@@ -186,20 +186,17 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
   spin.frame(500,{fresh:false});
   assert.equal(spin.run('priceSession.state'),'answer','fast rotary motion must not lock the guess');
   assert(!spin.run('pricePaused||priceMenuMode'),'fast rotary motion is not a menu gesture');
-  const guess=spin.run('priceGuess');assert(guess-prior>500,'dial must keep increasing every half second, block '+block+' '+guess+' vs '+prior);prior=guess;
+  const guess=spin.run('priceGuess');assert(guess>prior||guess===P.LADDER.at(-1),'dial must keep climbing the ladder until its top, block '+block+' '+guess+' vs '+prior);prior=guess;
  }
  // Reverse immediately, without requiring a stationary wait to clear a
  // candidate. The regular dial scale is unchanged.
  spin.run('for(let i=0;i<400;i++)priceSample([0,9.81,0],[0,4,0],1/800)');spin.frame(500,{fresh:false});
  assert(spin.run('priceGuess')<prior-300,'reverse twist must respond immediately');
  console.log('Actual Price dial: sustained fast turns, elevated acceleration, immediate reversal; no false selection or pause.');
- // Check the game-specific curve: slow and Fine sensitivity stay unchanged,
- // acceleration is symmetric, and moderate sustained turns reach high prices.
- assert.equal(spin.run('priceDialDelta({rawTwist:.01,twist:.04},false)'),4);
- assert.equal(spin.run('priceDialDelta({rawTwist:.01,twist:.18},true)'),1);
- assert.equal(spin.run('priceDialDelta({rawTwist:.1,twist:1.8},false)'),540);
- assert.equal(spin.run('priceDialDelta({rawTwist:-.1,twist:-1.8},false)'),-540);
- assert.equal(spin.run('priceDialDelta({rawTwist:-.01,twist:.04},false)'),4);
+ // Ladder clicks follow real rotation, not speed: one click per 1/16 turn.
+ assert.equal(spin.run('priceDialTurns({rawTwist:.25,twist:4.5})'),.25);
+ assert.equal(spin.run('priceDialTurns({rawTwist:-.0625,twist:.04})'),-.0625);
+ assert.equal(spin.run('priceDialTurns({})'),0);
  const expensive=harness(false,true);expensive.run('pricePhase("ready")');await expensive.run('priceStart(true)');expensive.frame(650);
  for(let i=0;i<14;i++){
   expensive.run('for(let j=0;j<400;j++)priceSample([0,9.81,0],[0,-6,0],1/800)');
@@ -208,8 +205,8 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
  assert(expensive.run('priceGuess')>=32900,'even the catalogue’s most expensive single item is reachable within seven simulated seconds');
  assert.equal(expensive.run('priceSession.state'),'answer');assert(!expensive.run('pricePaused||priceMenuMode'));
  expensive.frame(1,{tap:'red'});assert(expensive.run('priceFine'));assert.equal(expensive.$('priceFine').getAttribute('aria-pressed'),'true');
- assert.match(expensive.$('priceGrip').textContent,/slow twist for cents/);
- console.log('Price-only acceleration: slow precision, symmetric speed boost, Fine mode unchanged, high-value reachability in simulated motion.');
+ assert.match(expensive.$('priceGrip').textContent,/one dollar per click/);
+ console.log('Price ladder dial: speed-independent clicks, the catalogue top reachable in simulated motion, Fine tune by the dollar.');
 
 
  // Exercise the actual MotionInput flight shutdown, not a fabricated
