@@ -13,7 +13,7 @@
   function save(){try{localStorage.setItem(storageKey, JSON.stringify(prefs));}catch{}}
   const flagshipIds=['golf','racing','court-games','bowling'];
   const retiredIds=new Set(['color','spin']);
-  const moreGames={id:'more-games',title:'More Games',desc:'Play Candy Cane Olympics, Trivia, Price This! and Science Lab',kind:'',library:true};
+  const moreGames={id:'more-games',title:'More Games',desc:'Play Candy Cane Olympics, Trivia, Price This!, Science Lab and Spin the World',kind:'',library:true};
   function featuredGames(entries){
     return [...flagshipIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean),moreGames];
   }
@@ -153,7 +153,7 @@
   const warmCourses=()=>{if(current.id==='golf')window.BallZGuidedSetup?.warmCourseImages();};
   setup.addEventListener('pointerenter',warmCourses);
   setup.addEventListener('focus',warmCourses);
-  const demoGames=new Set(['golf','price','twin','bowling','racing','basketball','court-games']);
+  const demoGames=new Set(['golf','price','twin','bowling','racing','basketball','court-games','world']);
   const ballGames=new Set(['trivia']);
   function connectionUI(){
     const shared=window.BallZConnectionUX?.snapshot();if(shared)return shared;
