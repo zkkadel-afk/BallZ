@@ -657,7 +657,7 @@
   const metric=metricFor(kind),m=e.metrics[metric],groups=groupsFor(kind,metric),list=trials[kind];
   const field=(key,label,hint,rows=2)=>`<div class="sci-fair-field"><label for="sci-fair-${key}">${label}</label><textarea id="sci-fair-${key}" rows="${rows}" data-sci-fair-field="${key}" placeholder="${esc(hint)}">${esc(d[key]||'')}</textarea></div>`;
   return `<header><p>BallZ Science Lab · Science fair project</p>
-   <h1><input class="sci-fair-title" type="text" maxlength="80" data-sci-fair-field="title" value="${esc(d.title||e.questions[0])}" aria-label="Project title"></h1>
+   <h1><textarea class="sci-fair-title" rows="1" maxlength="80" data-sci-fair-field="title" aria-label="Project title">${esc(d.title||e.questions[0])}</textarea></h1>
    <div class="sci-meta"><label>Scientist <input type="text" placeholder="Your name" maxlength="40" value="${esc(f.name||'')}" data-sci-name></label><span>${new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})}</span>
    <label class="sci-fair-kind sci-noprint">Experiment <select data-sci-fair-kind>${KINDS.map(k=>`<option value="${k}" ${k===kind?'selected':''}>${EXPERIMENTS[k].title}</option>`).join('')}</select></label></div></header>
    <ol class="sci-fair-steps">
@@ -720,7 +720,7 @@
   if('sciPng' in d){savePicture();return;}
   if('sciNextFact' in d){factIndex++;$('[data-sci-fact]').textContent=EXPERIMENTS[tab].facts[factIndex%EXPERIMENTS[tab].facts.length];return;}
   if('sciClear' in d){trials[tab]=[];captured[tab]=null;compare[tab].clear();view='live';syncStage();persist();renderAll();return;}
-  if(d.sciFairQuestion){const t=$('[data-sci-fair-field="question"]');if(t){t.value=d.sciFairQuestion;saveFair(t);fit(t);}const title=$('[data-sci-fair-field="title"]');if(title){title.value=d.sciFairQuestion;saveFair(title);}return;}
+  if(d.sciFairQuestion){const t=$('[data-sci-fair-field="question"]');if(t){t.value=d.sciFairQuestion;saveFair(t);fit(t);}const title=$('[data-sci-fair-field="title"]');if(title){title.value=d.sciFairQuestion;saveFair(title);fit(title);}return;}
   if('sciFairDraft' in d){const t=$('[data-sci-fair-field="conclusion"]');if(t){t.value=(t.value.trim()?t.value.trim()+'\n\n':'')+fairDraft(fairData().kind);saveFair(t);fit(t);t.focus();}return;}
   if(d.sciPick){const t=trials[tab].find(x=>String(x.n)===d.sciPick);if(t){captured[tab]=t;compare[tab].clear();view='trial';if(!t.trace)say('Graphs are kept for trials from this visit only');syncStage();if(stageTrial())stage.replay();renderAll();}return;}
   if(d.sciChannel){const id=d.sciChannel,set=new Set(prefs.explore);set.has(id)?set.delete(id):set.add(id);prefs.explore=C.CHANNELS.map(c=>c.id).filter(x=>set.has(x));persist();checkBadges('explore',captured.explore);renderAll();$('[data-sci-channel="'+id+'"]')?.focus();return;}
@@ -739,7 +739,7 @@
  });
  section.addEventListener('input',ev=>{
   const t=ev.target;
-  if(t.matches('[data-sci-fair-field]')){saveFair(t);fit(t);}
+  if(t.matches('[data-sci-fair-field]')){if(t.dataset.sciFairField==='title'&&/\n/.test(t.value))t.value=t.value.replace(/\s*\n\s*/g,' ');saveFair(t);fit(t);}
   if(t.matches('[data-sci-name]')){prefs.fair.name=t.value.slice(0,40);persist();}
   if(t.matches('[data-sci-condition]')){prefs.condition[tab]=t.value.slice(0,30);persist();}
  });
