@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install --no-cache-dir faster-whisper==1.1.1
+      - run: python -m pip install --no-cache-dir faster-whisper==1.1.1 requests
       - run: python -u scripts/ryan-rhythm-asr.py
       - name: Save the report to the render branch only
         if: github.ref == 'refs/heads/ai/claude/ryan-rhythm-render-20261224'
