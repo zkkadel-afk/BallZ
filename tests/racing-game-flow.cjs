@@ -4,7 +4,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const Physics=require('../dist/racing/physics.js');
 const source=fs.readFileSync('dist/racing/game.js','utf8');
 function harness({paired=false,store=new Map(),direct=false,readFirst=false,sound=false,reduced=true,realMotion=false,narration=false,firstLesson=false}={}){
- if(!firstLesson&&!store.has('ballz-race-driving-practice-v1'))store.set('ballz-race-driving-practice-v1','true');
+ // Other flow tests explicitly click the new Skip lesson button on every fresh race.
+ // Lesson-specific tests leave it visible and exercise the full flow.
  let runningSim,renders=0,lastFrame;let t=1000,raf=[],seq=0,home=0,mode='off',status='off',callbacks,controllerReady=paired,recenters=0,actualControls=null;
  const events={},windowEvents={};
  const match=(n,s)=>{
@@ -57,12 +58,12 @@ function harness({paired=false,store=new Map(),direct=false,readFirst=false,soun
  const api=w.BallZRacing;const get=id=>byId(id);
  const tick=(seconds)=>{for(let i=0;i<Math.ceil(seconds*60);i++){t+=1000/60;const q=raf;raf=[];for(const [,fn]of q)fn(t)}};
  const slowFrames=(seconds,hz)=>{for(let i=0;i<Math.round(seconds*hz);i++){t+=1000/hz;const q=raf;raf=[];for(const [,fn]of q)fn(t)}};
- const feedMotion=(seconds,roll=0,pitch=0)=>{
+ const feedMotion=(seconds,roll=0,pitch=0,scale=1)=>{
   const mod=require('../dist/racing/controls.js'),a=-Math.PI/2-pitch,w=Math.cos(a/2),z=Math.sin(a/2),c=Math.cos(roll/2),s=Math.sin(roll/2),q=[w*c,-z*s,w*s,z*c],gravity=mod.bodyUp(q).map(v=>v*9.81),n=Math.round(seconds*800);
-  for(let i=0;i<n;i++){t+=1.25;api.sample(gravity,[0,0,0],1/800,q);if(i%13===12||i===n-1){const queue=raf;raf=[];for(const [,fn]of queue)fn(t)}}
+  for(let i=0;i<n;i++){t+=1.25;api.sample(gravity.map(v=>v*scale),[0,0,0],1/800,q);if(i%13===12||i===n-1){const queue=raf;raf=[];for(const [,fn]of queue)fn(t)}}
  };
  const current=()=>root.querySelectorAll('button[data-choice]').find(b=>b.attrs['aria-current']==='true');
- return {api,get,tick,slowFrames,spoken,coach,feedMotion,actualControls:()=>actualControls,lastFrame:()=>lastFrame,music:()=>music,mute(value){w.BallZMasterSound.muted=value;muteListener?.(value)},hide(value){document.hidden=value;events.visibilitychange?.()},renders:()=>renders,current,store,sim:()=>runningSim,phase(next){context.phase=next?'ready':'off';context.calDone=next;api.setReady(next)},event(a){api.action(a)},motionReady(){status='ready';callbacks.onReady()},motionStatus(state,progress){status=state;callbacks.onStatus({state,progress})},motionSteer(v){callbacks.onSteer(v)},motionThrottle(v){callbacks.onThrottle(v)},motionPauseHint(v){callbacks.onPauseHint(v)},key(key,kind='keydown'){windowEvents[kind]?.({key,preventDefault(){}})},motionFault(reason){status='waiting';callbacks.onFault(reason)},mode:()=>mode,recenters:()=>recenters,home:()=>home};
+ return {api,get,tick,slowFrames,spoken,coach,feedMotion,actualControls:()=>actualControls,lastFrame:()=>lastFrame,music:()=>music,mute(value){w.BallZMasterSound.muted=value;muteListener?.(value)},hide(value){document.hidden=value;events.visibilitychange?.()},renders:()=>renders,current,store,sim:()=>runningSim,phase(next){context.phase=next?'ready':'off';context.calDone=next;api.setReady(next)},event(a){api.action(a);if(!firstLesson&&get('raceAlignSkip')&&!get('raceAlignSkip').hidden)get('raceAlignSkip').click()},motionReady(){status='ready';callbacks.onReady()},motionStatus(state,progress){status=state;callbacks.onStatus({state,progress})},motionSteer(v){callbacks.onSteer(v)},motionThrottle(v){callbacks.onThrottle(v)},motionPauseHint(v){callbacks.onPauseHint(v)},key(key,kind='keydown'){windowEvents[kind]?.({key,preventDefault(){}})},motionFault(reason){status='waiting';callbacks.onFault(reason)},mode:()=>mode,recenters:()=>recenters,home:()=>home};
 }
 const saveKey='ballz-racing-sprint-v1';
 {
@@ -390,14 +391,14 @@ console.log('Racing narrator: routine resume and ordinary non-winning result sta
  h.motionSteer(0);h.motionThrottle(.6);h.tick(.55);assert.equal(h.get('racePracticeArt').dataset.motion,'brake');
  h.motionThrottle(-.6);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Match the ball');assert(!h.get('racePracticeMatch').hidden);h.tick(.6);assert.equal(h.api.state,'practice');assert.equal(h.recenters(),2);
  h.motionReady();h.tick(.55);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);assert.equal(race.time,0);
- assert.equal(h.store.get('ballz-race-driving-practice-v1'),'true');
+ assert.equal(h.store.get('ballz-race-driving-practice-v1'),undefined,'no permanent lesson suppression');
 }
 {
  const h=harness({paired:true,firstLesson:true});h.api.enter();h.event('select');h.motionReady();h.tick(1);const race=h.sim();
- assert.equal(h.get('racePracticeSkip').textContent,'Skip · Tap green');h.event('lesson-skip');assert.equal(h.api.state,'align');assert.equal(h.sim(),race);h.tick(2);assert.equal(h.api.state,'align');
+ assert.equal(h.get('racePracticeSkip').textContent,'Toss · Skip');h.event('lesson-skip');assert.equal(h.api.state,'align');assert.equal(h.sim(),race);h.tick(2);assert.equal(h.api.state,'align');
  h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);
 }
-console.log('First racing lesson: one animated action at a time, fresh neutral before launch, skip safely re-aligns, race preserved.');
+console.log('Every racing lesson: one animated action at a time, fresh neutral before launch, skip safely re-aligns, race preserved.');
 
 {
  const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);
@@ -433,6 +434,22 @@ console.log('First racing lesson: one animated action at a time, fresh neutral b
 {
  const h=harness({paired:true,direct:true});h.api.enter();h.get('raceHelp').click();h.tick(.2);
  h.event('left');assert(h.get('raceOverlay').hidden,'blue goes back from help');h.get('raceHelp').click();h.event('select');assert.equal(h.api.state,'practice');
- assert.equal(h.get('racePracticeSkip').textContent,'Skip · Tap green');h.event('lesson-skip');assert.equal(h.api.state,'setup');
- console.log('Racing photographed lesson: green Practice, blue Back, optional skip and sensor-owned progress verified.');
+ assert.equal(h.get('racePracticeSkip').textContent,'Toss · Skip');h.event('lesson-skip');assert.equal(h.api.state,'setup');
+ console.log('Racing photographed lesson: green Practice, blue Back, toss skip and sensor-owned progress verified.');
 }
+
+{
+ // Old completion marker must not suppress any future fresh race lesson.
+ const h=harness({paired:true,firstLesson:true,store:new Map([['ballz-race-driving-practice-v1','true']])});
+ h.api.enter();h.event('select');assert.equal(h.get('raceAlignSkip').textContent,'Toss · Skip lesson');h.motionReady();h.tick(1);assert.equal(h.api.state,'practice');
+ h.event('lesson-skip');h.motionReady();h.tick(4.2);assert.equal(h.api.state,'race');
+ h.event('menu');h.event('select');assert(!h.get('raceAlignSkip'),'resume does not repeat instructions');h.motionReady();h.tick(3.5);assert.equal(h.api.state,'race');
+ h.sim().progress=h.sim().track.length-1;h.sim().speed=20;h.tick(.5);assert.equal(h.api.state,'results');h.event('select');assert.equal(h.get('raceAlignSkip').textContent,'Toss · Skip lesson');h.motionReady();h.tick(1);assert.equal(h.api.state,'practice','race again repeats lesson');
+}
+{
+ const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(.3);h.feedMotion(.05,0,0,1.5);h.feedMotion(.08,0,0,0);assert.equal(h.api.state,'align');assert(!h.get('raceAlignSkip'),'physical toss skips during initial reading');h.feedMotion(4);assert.equal(h.api.state,'countdown');
+}
+{
+ const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(4);assert.equal(h.api.state,'practice');h.feedMotion(.3);h.feedMotion(.05,0,0,1.5);h.feedMotion(.08,0,0,0);assert.equal(h.api.state,'align','physical toss skips inside the lesson');h.feedMotion(4);assert.equal(h.api.state,'countdown');
+}
+console.log('Racing instructions repeat on replays; physical toss skips during reading and practice without bypassing fresh grip.');
