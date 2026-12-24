@@ -73,6 +73,8 @@ function texture(gold=false){
  c.putImageData(im,0,0);ballTextures[name]=tex;return tex;
 }
 function ball(c,x,y,r,angle=0,gold=false){
+ // Ball2 basketball skin (gold for showtime shots); the orange texture stays as the fallback.
+ if(root.BallZBallSkins?.drawSpin?.(c,x,y,r,angle,gold?'hoopGold':'hoop'))return;
  const tex=texture(gold);if(!tex){vectorBall(c,x,y,r,angle);return}
  c.save();c.translate(x,y);c.rotate(angle);c.drawImage(tex,-r,-r,2*r,2*r);c.restore();
  const lit=c.createRadialGradient(x-r*.42,y-r*.52,r*.02,x,y,r);

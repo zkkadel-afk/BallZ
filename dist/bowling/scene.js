@@ -50,10 +50,27 @@ precision mediump float;
 varying vec3 vP,vN,vC; varying float vM,vA;
 uniform vec3 uEye,uLight,uFog,uGlow,uAccent; uniform float uVenue,uVistaOn;
 uniform sampler2D uVista;
+uniform vec3 uBX,uBY,uBZ;uniform sampler2D uSkinA,uSkinN;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float smoothPulse(float x,float a,float b){return 1.-smoothstep(a,b,abs(x));}
 void main(){
  vec3 c=vC,n=normalize(vN),view=normalize(uEye-vP);
+ if(vM>8.5&&vM<9.5){
+  // Bowling skin (console-controls/ball-skins.js): marbled red/blue resin,
+  // finger holes and the green groove, oriented by the Ball2 pose basis.
+  vec3 lo=vec3(dot(n,uBX),dot(n,uBY),dot(n,uBZ));
+  vec2 uv=vec2(atan(lo.z,lo.x)/6.2831853+.5,acos(clamp(lo.y,-1.,1.))/3.1415927);
+  vec4 sa=texture2D(uSkinA,uv),sn=texture2D(uSkinN,uv);vec3 q=normalize(sn.xyz*2.-1.);
+  vec3 m=normalize(uBX*q.x+uBY*q.y+uBZ*q.z),l=normalize(uLight),h=normalize(l+view),r=reflect(-view,m);
+  float gloss=sa.w*1.25,f=.05+.95*pow(1.-max(0.,dot(m,view)),5.);
+  vec3 col=sa.rgb*(.34+.16*m.y+.80*max(0.,dot(m,l))+sn.w);
+  col+=gloss*pow(max(0.,dot(m,h)),180.)*1.5*uGlow;
+  float lights=.05+.22*max(0.,r.y)+(1.-smoothstep(.16,.34,length(vec2((r.x+.42)*1.5,r.y-.55))))*1.5+(1.-smoothstep(.10,.25,length(vec2((r.x-.5)*2.4,r.y-.35))))*.5;
+  col+=lights*(.18+.82*f)*gloss*mix(vec3(1.),uGlow,.45);
+  col+=pow(1.-max(0.,dot(n,view)),3.)*.08*uGlow;
+  col=mix(col,uFog,clamp((distance(vP,uEye)-24.)*.010,0.,.19));
+  gl_FragColor=vec4(clamp(col,0.,1.),vA);return;
+ }
  if(vM>4.5&&vM<5.5){
   float hx=abs(n.x)>.5?(vP.z+10.)/36.:(vP.x+20.)/40.;
   vec2 uv=vec2(clamp(hx,0.,1.),clamp((vP.y+3.8)/15.,0.,1.));
@@ -430,21 +447,24 @@ function pin(m,p,base,fall=0,angle=0,tumble=0){
  }
 }
 // Home's +Z faces the viewer. The lane camera looks down +Z.
-function sphere(m,b,axis){
+function sphere(m,b,axis,skin=false){
  const r=clamp(Number(b.radius)||.109,.07,.17),x=Number(b.x)||0,z=(Number(b.z)||0)*SZ;
  const center=V(x,r+.002-(Math.abs(x)>.55?.045:0),z);
  const pole=V(axis[0],axis[1],-axis[2]),u=norm(cross(pole,Math.abs(pole[1])<.9?V(0,1,0):V(1,0,0))),v=cross(pole,u);
+ // With the bowling skin the shader colours each pixel; vertex colours only
+ // tint the floor reflection, so keep them close to the deep resin halves.
+ const seg=skin?48:32;
  // Anchor rings at the edges of the green groove so it stays crisp at all angles.
  let last;
  for(const d of [-1,-.981,-.924,-.831,-.707,-.556,-.383,-.195,-.08,-.045,.045,.08,.195,.383,.556,.707,.831,.924,.981,1]){
-  const width=Math.sqrt(1-d*d),color=root.BallZLivingBall.hemisphere(d).map(c=>c/255);
+  const width=Math.sqrt(1-d*d),color=skin?(Math.abs(d)<.06?[.55,.75,.25]:d>0?[.10,.20,.62]:[.58,.10,.20]):root.BallZLivingBall.hemisphere(d).map(c=>c/255);
   const ring=[];
-  for(let j=0;j<32;j++){
-   const t=j*TAU/32,n=add(scale(pole,d),add(scale(u,width*Math.cos(t)),scale(v,width*Math.sin(t))));
-   ring.push([add(center,scale(n,r)),n,color,2]);
+  for(let j=0;j<seg;j++){
+   const t=j*TAU/seg,n=add(scale(pole,d),add(scale(u,width*Math.cos(t)),scale(v,width*Math.sin(t))));
+   ring.push([add(center,scale(n,r)),n,color,skin?9:2]);
   }
-  if(last)for(let j=0;j<32;j++){
-   const k=(j+1)%32;
+  if(last)for(let j=0;j<seg;j++){
+   const k=(j+1)%seg;
    for(const point of [last[j],ring[j],ring[k],last[j],ring[k],last[k]])m.vert(...point);
   }
   last=ring;
@@ -517,7 +537,7 @@ class BallZBowlingScene{
    const gl=this.gl;
    this.idleKey=null;this.pr=matrix(gl);gl.useProgram(this.pr);
    this.attrs=['aP','aN','aC','aM','aA'].map(n=>gl.getAttribLocation(this.pr,n));
-   this.uni={};for(const k of ['uVP','uEye','uLight','uFog','uGlow','uAccent','uVenue','uVista','uVistaOn'])this.uni[k]=gl.getUniformLocation(this.pr,k);
+   this.uni={};this.skin=null;for(const k of ['uVP','uEye','uLight','uFog','uGlow','uAccent','uVenue','uVista','uVistaOn','uBX','uBY','uBZ','uSkinA','uSkinN'])this.uni[k]=gl.getUniformLocation(this.pr,k);
    this.staticBuf=gl.createBuffer();this.liveBuf=gl.createBuffer();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.rebuild();
    this.vistaReady=false;
@@ -596,11 +616,19 @@ class BallZBowlingScene{
   }
   if(ball.visible!==false||aimVisible){const bx=!shot&&Number.isFinite(state.position)?state.position:Number.isFinite(ball.x)?ball.x:x,bz=z*SZ,r=Number(ball.radius)||.109;
    for(let k=0;k<4;k++)shadows.disc(bx,.005+k*.0001,bz+.018,r*(1.04+k*.20),r*(.69+k*.16),'#11202a',4,.16-k*.025);
-   sphere(objects,{...ball,x:bx,z},this.ballAxis);
+   const skin=this.bindSkin();
+   if(skin){const a=this.ballAxis;this.ballBasis=skin.basisFromAxis(V(a[0],a[1],-a[2]),this.ballBasis,V(0,.35,-1));
+    gl.uniform3fv(this.uni.uBX,this.ballBasis[0]);gl.uniform3fv(this.uni.uBY,this.ballBasis[1]);gl.uniform3fv(this.uni.uBZ,this.ballBasis[2]);}
+   sphere(objects,{...ball,x:bx,z},this.ballAxis,!!skin);
   }
   // Transparent contact shadows are drawn without depth writes; moving meshes stay opaque.
   gl.depthMask(false);this.draw(reflectedMesh(objects,eye,this.theme));this.draw(shadows);gl.depthMask(true);this.draw(objects);
  }
+ // Upload the shared bowling skin once per GL context (texture units 6 and 7).
+ bindSkin(){const api=root.BallZBallSkins,gl=this.gl;if(!api?.upload||!gl)return null;
+  try{if(!this.skin)this.skin=api.upload(gl,'bowl',[6,7]);}catch{this.skin=null}if(!this.skin)return null;
+  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,this.skin.albedo);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,this.skin.normal);gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1i(this.uni.uSkinA,6);gl.uniform1i(this.uni.uSkinN,7);return api}
  render2D(state,shot){
   const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,p=this.palette,ball=state.ball||{},pins=state.pins||[];
   // A low-cost illustrated alley for systems without WebGL. Same existing
@@ -620,7 +648,7 @@ class BallZBowlingScene{
   const wash=ctx.createLinearGradient(0,horizon,0,h);wash.addColorStop(0,'#111e285c');wash.addColorStop(.5,'#0000');wash.addColorStop(1,'#2c19122f');
   for(let lane=-1;lane<=1;lane++){const l=lane*1.56-.533,r=l+1.066;polygon([proj(l,0).slice(0,2),proj(r,0).slice(0,2),proj(r,19.5).slice(0,2),proj(l,19.5).slice(0,2)],wash)}
   for(const pinData of [...pins].sort((a,b)=>b.z-a.z)){if(pinData.visible===false)continue;const [x,y,d]=proj(pinData.x,pinData.z),s=h*.085*d;ctx.save();ctx.translate(x,y);ctx.rotate((pinData.fall||0)*Math.PI*.46);ctx.fillStyle='#f8f1dd';ctx.beginPath();ctx.moveTo(-s*.20,0);ctx.bezierCurveTo(-s*.37,-s*.46,-s*.08,-s*.62,-s*.1,-s*.82);ctx.bezierCurveTo(-s*.28,-s*1.11,s*.28,-s*1.11,s*.10,-s*.82);ctx.bezierCurveTo(s*.08,-s*.62,s*.37,-s*.46,s*.20,0);ctx.fill();ctx.fillStyle='#b53f3c';ctx.fillRect(-s*.12,-s*.72,s*.24,s*.105);ctx.restore()}
-  if(ball.visible!==false||!shot){let [x,y,d]=proj(!shot&&Number.isFinite(state.position)?state.position:Number(ball.x)||0,Number(ball.z)||0),r=h*.045*d;ctx.fillStyle='#10182075';ctx.beginPath();ctx.ellipse(x,y,r*1.08,r*.27,0,0,Math.PI*2);ctx.fill();root.BallZLivingBall.draw(ctx,x,y-r,r,this.ballAxis)}
+  if(ball.visible!==false||!shot){let [x,y,d]=proj(!shot&&Number.isFinite(state.position)?state.position:Number(ball.x)||0,Number(ball.z)||0),r=h*.045*d;ctx.fillStyle='#10182075';ctx.beginPath();ctx.ellipse(x,y,r*1.08,r*.27,0,0,Math.PI*2);ctx.fill();if(!root.BallZBallSkins?.drawAxis?.(ctx,x,y-r,r,this.ballAxis,'bowl','bowling'))root.BallZLivingBall.draw(ctx,x,y-r,r,this.ballAxis)}
  }
 }
 root.BallZBowlingScene=BallZBowlingScene;

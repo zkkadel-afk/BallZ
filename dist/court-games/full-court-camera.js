@@ -613,7 +613,7 @@ function ball(c,g,x,y,z,axis){
  const p=g.point(x,y,z);if(p.depth<.65)return;
  projectShadow(c,g,x,z,.20);const r=clamp(p.s*BALL_R,5,g.h*.085);
  // Same exact pose object delivered to the separate gesture coach.
- root.BallZLivingBall?.draw?.(c,p.x,p.y,r,axis);
+ if(!root.BallZBallSkins?.drawAxis?.(c,p.x,p.y,r,axis,'hoop','full-court'))root.BallZLivingBall?.draw?.(c,p.x,p.y,r,axis);
 }
 // Presentation-only impact points. A long ball contacts the far lip and
 // caroms away from the cylinder; a short ball never travels into the net.

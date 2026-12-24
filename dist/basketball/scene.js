@@ -157,6 +157,8 @@ class Scene{
   const x=p.x,y=p.y,r=clamp(p.s*.116,5,this.h*.12);
   // Use the same calibrated, red/blue shell and green groove renderer as
   // the console. A fallback retains that appearance if disconnected.
+  // Ball2 basketball skin (console-controls/ball-skins.js), turning with the live pose.
+  if(root.BallZBallSkins?.drawAxis?.(c,x,y,r,axis,'hoop','shootout'))return;
   if(root.BallZLivingBall?.draw?.(c,x,y,r,axis))return;
   c.save();c.translate(x,y);c.rotate(Math.atan2(axis?.[1]||0,axis?.[0]||1));c.beginPath();c.arc(0,0,r,0,TAU);c.clip();
   c.fillStyle='#e24055';c.fillRect(-r,-r,r*2,r*2);c.fillStyle='#3678e4';c.fillRect(0,-r,r,r*2);c.fillStyle='#aeea38';c.fillRect(-r*.055,-r,r*.11,r*2);
