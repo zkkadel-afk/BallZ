@@ -359,7 +359,7 @@
    say(streak>=3&&streak%3===0?'super streak':game==='shake'||game==='toss'?pick(['great counting','correct','you got it']):pick(['correct','you got it','awesome']),2);
    confettiBurst(28);paintPips();later(nextProblem,1500);
   }else if(!res.final){
-   sfx.no();if(mark){mark.dataset.mark='no';setTimeout(()=>{if(mark)delete mark.dataset.mark;},450);}say('so close! try again',2);
+   sfx.no();if(mark){mark.dataset.mark='no';setTimeout(()=>{if(mark)delete mark.dataset.mark;},450);}burst('no','Try again!');say('so close! try again',2);
   }else{
    lock=true;sfx.no();say('good try! here\'s the answer',2);
    // show the right answer

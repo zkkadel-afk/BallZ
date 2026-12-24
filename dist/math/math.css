@@ -7,7 +7,7 @@
 #math button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #math .ml-app{position:absolute;inset:0;display:flex;flex-direction:column}
 #math .ml-main{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column}
-#math .ml-hero-ball{--sz:clamp(90px,16vh,150px);animation:ml-bounce 1.6s cubic-bezier(.3,0,.5,1) infinite}
+#math .ml-ball.ml-hero-ball{--sz:clamp(90px,16vh,150px);animation:ml-bounce 1.6s cubic-bezier(.3,0,.5,1) infinite}
 @keyframes ml-bounce{0%,100%{transform:translateY(0) scale(1.04,.96)}12%{transform:translateY(0) scale(1)}50%{transform:translateY(-26px)}}
 /* floating symbols behind everything */
 #math .ml-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
