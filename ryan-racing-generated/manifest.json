@@ -1,0 +1,68 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "toss": "Natural grounded adult male live sports commentator. A concise, friendly single-word instruction. Say Toss clearly at normal speed, with a complete audible final s sound and natural finish. No other words.",
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded audio duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 93,
+      "cue": "Hold Ball2 like a steering wheel, red facing you. Toss to skip.",
+      "spoken_text": "Hold Ball2 like a steering wheel, red facing you. Toss to skip.",
+      "asset": "ryan-93-racing-grip-skip.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 4.42,
+      "mean_dbfs": -22.9,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 0.8,
+      "sha256": "cace9dd6544cb5b8bac49571f19a7ff3764c64ca883d0cc4f8936b1895017205"
+    },
+    {
+      "index": 94,
+      "cue": "Tilt the ball forward, away from you, to speed up.",
+      "spoken_text": "Tilt the ball forward, away from you, to speed up.",
+      "asset": "ryan-94-racing-accelerate.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 3.94,
+      "mean_dbfs": -22.4,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 1.1,
+      "sha256": "8bff2e7a0a29f6668dd13a6b796c3f0bd72992b3af2d170b7253710c49e23a80"
+    },
+    {
+      "index": 95,
+      "cue": "Tilt the ball backward, toward you, to slow down.",
+      "spoken_text": "Tilt the ball backward, toward you, to slow down.",
+      "asset": "ryan-95-racing-brake.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 4.42,
+      "mean_dbfs": -22.0,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 2.9,
+      "sha256": "9352d562f8062dbaeaa0f050796989543655a3268f266e71be12ad7c78d101b2"
+    },
+    {
+      "index": 96,
+      "cue": "Hold your ball still. During the race, tap blue twice to pause.",
+      "spoken_text": "Hold your ball still. During the race, tap blue twice to pause.",
+      "asset": "ryan-96-racing-hold-pause.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 4.5,
+      "mean_dbfs": -22.0,
+      "peak_dbfs": -5.4,
+      "tempo": 1.0,
+      "gain_db": -0.9,
+      "sha256": "7d468d9fc08bb6d302f40d0dce4b7119642a6f2003c7384a174642b994fc1270"
+    }
+  ]
+}
