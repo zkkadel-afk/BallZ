@@ -38,3 +38,5 @@ for(const index of [0,1,2,3,4]){
 console.log('Tutorial: single deliberate taps, one shake advances automatically, read gate, shake to rewind and one-toss skip.');
 
 assert(source.includes("['menu','Shake','Menu','Shake.']"));assert(source.includes("['back','Toss','Open BallZ'"));assert(!source.includes('Tap green to continue.'));
+
+assert(source.includes("'Toss to open BallZ':'Toss to skip'"),'tutorial skip label stays concise');assert(source.includes("'Toss to skip tutorial'"),'accessible skip label matches');

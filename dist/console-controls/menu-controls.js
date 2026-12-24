@@ -228,7 +228,7 @@
  ];
  function paintPracticeSkip(){
   const skip=get('bzPracticeSkip');
-  skip.textContent=step===practiceMoves.length-1?'Toss to open BallZ':'Toss once to skip';skip.setAttribute('aria-label',step===practiceMoves.length-1?'Open BallZ with one toss':'Skip tutorial with one toss');
+  skip.textContent=step===practiceMoves.length-1?'Toss to open BallZ':'Toss to skip';skip.setAttribute('aria-label',step===practiceMoves.length-1?'Open BallZ with one toss':'Toss to skip tutorial');
  }
  function paintCharge(count){practice.querySelectorAll('.bz-practice-charge i').forEach((part,i)=>part.dataset.charged=String(i<count));}
  function showPracticeStep(){
