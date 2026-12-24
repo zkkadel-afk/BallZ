@@ -163,10 +163,10 @@ const lab=read('math/math-lab.js');
 assert(!/localStorage|createStore|sessionStorage/.test(lab),'nothing saved between visits');
 new Function(lab);new Function(read('math/math-core.js'));
 // Ryan says every line the lab asks for (or it is skipped quietly)
-const cues=new Set([...lab.matchAll(/say\('([^']+)'/g)].map(m=>m[1]));
+const cues=new Set([...lab.matchAll(/say\('((?:[^'\\]|\\.)+)'/g)].map(m=>m[1].replace(/\\'/g,"'")));
 for(const g of ['shake','toss','hop','dice'])for(const age of C.AGES){const r=C.rng(age);for(let i=0;i<40;i++){const p=C.makeProblem(g,age,r);if(p.cue)cues.add(p.cue);for(const ph of p.phases||[])cues.add(ph.cue);}}
 for(const age of C.AGES)for(const n of [0,6,9,10])cues.add(C.celebration(age,n).cheer);
 const pack=read('console-shell/voice-pack.js');
 const missing=[...cues].filter(c=>!pack.toLowerCase().includes('"'+c.replace(/[.!?]+$/,'').toLowerCase()+'"'));
-if(missing.length)console.log('Ryan lines not in the pack yet (skipped quietly):',missing.join(' | '));
+assert.deepEqual(missing,[],'every Math Lab line has a Ryan recording');
 console.log('Math Lab: problems, rounds, celebrations, motion readers and wiring all pass ('+checked+' answers checked).');
