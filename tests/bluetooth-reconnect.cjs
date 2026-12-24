@@ -662,10 +662,14 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   const t=setup({id:'named',allowed:[odd,named,other]});t.stub();t.data.set('ballz-aligned-v1:odd','1');
   let shown;t.ctx.window.BallZConnectionUX={chooseKnown:list=>{shown=JSON.parse(JSON.stringify(list));return true}};
   await t.run('restoreDevice()');
-  assert.deepEqual(shown,[{id:'named',name:'Ball2-5F2',last:true},{id:'odd',name:'Ball2 · 1BB3',last:false}]);
+  assert.deepEqual(shown,[{id:'named',name:'Ball2-5F2',nickname:'',last:true},{id:'odd',name:'Ball2 · 1BB3',nickname:'',last:false}]);
   t.run("rememberBallName('odd','Ball2-39C');rememberBallName('odd','Unknown or Unsupported Device (x)')");
   t.ctx.odd=odd;assert.equal(t.run('ballLabel(odd)'),'Ball2-39C');
   t.data.set('ballz-player-stats-v1:ball:odd',JSON.stringify({nickname:'Red One'}));assert.equal(t.run('ballLabel(odd)'),'Red One');
+  t.data.set('ballz-player-stats-v1:ball:odd',JSON.stringify({nickname:'',spin:4}));
+  assert.equal(t.run("renameBall(odd,'  Big   Red ').name"),'Big Red');
+  assert.deepEqual(JSON.parse(t.data.get('ballz-player-stats-v1:ball:odd')),{nickname:'Big Red',spin:4},'renaming keeps saved scores');
+  assert.equal(t.run("renameBall(odd,'').name"),'Ball2-39C','a blank name restores the default');
   t.data.set('ballz-player-stats-v1:ball:a%2Fb%3D%3D',JSON.stringify({nickname:'Encoded'}));assert.equal(t.run("ballLabel({id:'a/b=='})"),'Encoded','real browser IDs are base64');
   t.data.set('ballz-ball-names-v1','broken');t.data.delete('ballz-player-stats-v1:ball:odd');assert.equal(t.run('ballLabel(odd)'),'Ball2 · 1BB3');
  }
