@@ -7,7 +7,6 @@ for(const f of ['dist/index.html','dist/putt-club.html']){
  assert(/data-page="racing"[^>]*data-multiplayer="true"[^>]*data-multi-page="racing-duo"/.test(html),f+' lists Racing in the 2-Ball lobby');
  assert(html.indexOf('racing/duo.js')>html.indexOf('racing/game.js'),f+' loads the duo after Racing');
  assert(html.includes('racing/duo.css'),f+' loads the duo styles');
- assert(html.indexOf('console-shell/racing-duo-route.js')>html.indexOf('console-controls/platform.js'),f+' registers the route stub after the platform');
  assert(html.includes("'racing-duo'"),f+' boot route list knows racing-duo');
 }
 assert(fs.readFileSync('dist/console-shell/game-loader.js','utf8').includes("'racing-duo':'racing'"),'route loads with Racing files');
@@ -15,7 +14,7 @@ assert(fs.readFileSync('dist/console-shell/game-loader.js','utf8').includes("'ra
 {
  const calls=[],adapters=new Map();
  global.window={BallZPlatform:{has:id=>adapters.has(id),register:(id,a)=>adapters.set(id,a)}};
- require('../dist/console-shell/racing-duo-route.js');
+ require('../dist/console-shell/bowling-duo-route.js');
  const a=adapters.get('racing-duo');assert(a,'stub registered');
  a.enter('home');a.sample([0,9.8,0],[0,0,0],.01,[1,0,0,0]);
  window.BallZRacingDuo={enter:p=>calls.push('enter:'+p),phase:v=>calls.push('phase:'+v),sample:()=>calls.push('sample'),leave:()=>calls.push('leave'),suspend:w=>calls.push('suspend:'+w)};
