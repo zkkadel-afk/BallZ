@@ -518,7 +518,7 @@ function newSeries(physical,confirmed=false){
 function startDriver(){
  window.BallZVoice?.stop('racing');write(STORE,null);hideDialog();coachGate='';coachNear=false;config.steerOnly=!!config.physical;sim=new Physics.Race(config);recordEligible=!config.legacyCoast;racePaint=currentPaint(config.physical).color;finalCue=false;boostStyle='';lastGear=sim.gear;loadGhost();resumeRace=false;steer=0;touch=0;keyboard.clear();lastSave=0;freshRecord=false;renderError=false;stage.dataset.course=config.course;
  setText('raceTrackName',Physics.TRACKS[config.course].name);setText('raceDriver',Number.isInteger(config.cup)?(config.cup>=3?'TOUR HEAT ':'CUP HEAT ')+(config.cup%3+1):config.players>1?`DRIVER ${driver+1} OF ${config.players}`:Physics.MODES[config.mode].name.toUpperCase());setText('raceStarMax','/ '+sim.track.gates.length);
- lessonPending=config.physical;
+ lessonPending=config.physical;warmTrack();
  if(config.physical)align(false);else beginCountdown(3);
 }
 const gripRead=window.BallZInstructionGate?.create({readMs:2500}),practiceRead=window.BallZInstructionGate?.create();
@@ -549,7 +549,48 @@ function align(resume){
  if(gripReading){if(lessonPending)navMode();else stopControls();setText('raceAlignStatus','Hold your ball like a steering wheel');}
  else{steerMode();controls?.recenter?.();}
 }
+// Load the whole track before the lights: images, textures, the city
+// skyline and the race music, plus a few drawn frames along the course, so
+// the first seconds of the race don't stutter while things load.
+let warmKey='',warmPromise=null,warmDone=false,loadToken=0;
+function warmFrames(){
+ const frames=[];
+ try{
+  const r=new Physics.Race({...config}),len=r.track.length||1000;
+  for(const at of [.14,.3,.46,.62,.78,.92,0]){
+   r.progress=at*len;r.rivals?.forEach((o,i)=>{o.progress=r.progress+10+i*8;o.lane=[-.45,.45,0][i%3]});
+   const f=r.frame('countdown');f.paint=racePaint;f.renderTime=at*60;frames.push(f);
+  }
+  if(sim&&sim.progress>0){const f=renderFrame('countdown');frames.push(f)}
+ }catch(e){console.warn('Racing warm frames',e)}
+ return frames;
+}
+function prepareRaceAudio(){
+ try{
+  if(sim?.flagship&&!raceMusic&&typeof window.Audio==='function'&&!window.BallZArcadeMusic?.ownsGameMusic){raceMusic=new window.Audio('console-shell/music/turbo-tags.mp3?v=lobby-ten');raceMusic.loop=true;raceMusic.preload='auto';raceMusic.volume=.065;raceMusic.load?.();}
+  const a=audio();
+  if(a&&sim?.flagship&&!tireBuffer){tireBuffer=a.createBuffer(1,Math.floor(a.sampleRate*.8),a.sampleRate);const samples=tireBuffer.getChannelData(0);let seed=6173;for(let i=0;i<samples.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;samples[i]=(seed/4294967296*2-1)*.6}}
+ }catch{}
+}
+function warmTrack(){
+ const key=config.course+':'+(sim?.flagship?'f':'')+(sim?.kart?'k':'');
+ if(!scene||typeof scene.warm!=='function'){warmKey=key;warmDone=true;return Promise.resolve(true)}
+ if(warmKey===key&&warmPromise)return warmPromise;
+ warmKey=key;warmDone=false;prepareRaceAudio();
+ const frames=warmFrames(),limit=new Promise(done=>setTimeout(()=>done(false),5000));
+ const job=Promise.race([Promise.resolve().then(()=>scene.warm(config.course,frames)),limit]).catch(()=>false).then(ok=>{if(warmKey===key)warmDone=true;sceneKey='';return ok});
+ warmPromise=job;return job;
+}
+function trackReady(){return warmDone&&warmKey===config.course+':'+(sim?.flagship?'f':'')+(sim?.kart?'k':'')}
 function beginCountdown(n=3){
+ if(!trackReady()){
+  const token=++loadToken;
+  hideDialog();setState('loading');
+  // Most loads finish in a blink; only say so when it takes a moment.
+  const slow=setTimeout(()=>{if(token===loadToken&&active&&state==='loading'){openDialog('Loading track',Physics.TRACKS[config.course].name,{kind:'loading',menu:false});dialog.querySelector('.race-dialog-actions')?.remove()}},180);
+  warmTrack().then(()=>{clearTimeout(slow);if(token===loadToken&&active&&state==='loading')beginCountdown(n)});
+  return;
+ }
  hideDialog();setState('countdown');countdown=n;displayCount=0;last=0;introActive=!!sim?.flagship&&n===3&&sim.time===0&&!resumeRace;introDrawAt=0;
  const showRivals=introActive&&!read('ballz-coast-rivals-seen-v1',false);if(showRivals)write('ballz-coast-rivals-seen-v1',true);
  $('raceStartLights').hidden=!sim?.flagship;$('raceIntroRivals').hidden=!showRivals;stage.dataset.coralStart=String(!!sim?.flagship);
@@ -899,7 +940,7 @@ function action(a,source='ball'){
   if(state==='setup'){backSetup();return}
   if(state==='results'){goHome();return}
   if(state==='paused'){if(confirmExit){confirmExit='';pauseDialogAgain()}else if(config.physical&&!ready){goHome()}else resume();return}
-  if(['race','countdown','align'].includes(state)){cue('back');pause('',false,source==='keyboard'?'keyboard-escape':'double-blue');return}
+  if(['race','countdown','align','loading'].includes(state)){cue('back');pause('',false,source==='keyboard'?'keyboard-escape':'double-blue');return}
  }
  if(!overlay.hidden&&overlay.dataset.kind==='align')return;
  if((state==='setup'||state==='paused'||state==='results')&&['left','right','select'].includes(a)){
@@ -987,7 +1028,7 @@ function frame(t){
   const track=Physics.TRACKS[config.course];try{scene.render({course:track.id,track,progress:60,distance:track.length,speed:0,steer,lane:practice.lane,phase:'practice',opponents:[],time:0,renderTime:t/1000,boost:0,status:''})}catch(e){renderError=true;console.error('Racing practice',e);showSetup('track')}
  }else if(state!=='setup'){
   try{
-   const track=Physics.TRACKS[config.course],f=sim?renderFrame(state==='align'?'practice':state):{course:track.id,track,progress:0,distance:track.length,speed:0,lane:0,phase:'practice',opponents:[],time:0};
+   const track=Physics.TRACKS[config.course],f=sim?renderFrame(state==='align'||state==='loading'?'practice':state):{course:track.id,track,progress:0,distance:track.length,speed:0,lane:0,phase:'practice',opponents:[],time:0};
    scene.render({...f,renderTime:t/1000});
   }catch(e){renderError=true;console.error('Racing render',e);pause('The track stopped. Choose a track to try again.',true,'render-error')}
  }else{
