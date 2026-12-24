@@ -141,9 +141,7 @@ async function main(){
  await until("window.BallZBowlingEntry&&document.querySelector('#bowlChoices button')",'bowling setup');
  await confirmationCue('#bowlChoices .bowl-theme-choice',true);
  await evalPage("window.BallZBowlingEntry.phase('ready');window.BallZBowlingEntry.openSetup();document.querySelector('#bowlChoices button').click();document.querySelector('#bowlChoices button').click();document.querySelector('#bowlChoices button').click()");
- await until("document.querySelectorAll('#bowlChoices .bz-live-motion').length===4",'four existing delivery styles illustrated');
- await confirmationCue('#bowlChoices button');
- await shot('bowling-delivery',1280,720,.7);
+ // Bowling no longer asks "How much room do you have?" (#98): one way to roll.
  await evalPage("window.BallZBowlingEntry.startDemo()");
  await until("document.getElementById('bowlStage').dataset.mode==='aim'&&document.getElementById('bowlCanvas').getClientRects().length",'actual bowling lane');
  await sleep(250);await shot('bowling-lane',1280,720,.65);
