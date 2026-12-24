@@ -272,73 +272,64 @@ function racer(g,x,y,s,color,theme,{main=false,steer=0,speed=0,boost=0,time=0,ax
   }
  }
  g.save();g.translate(x,y-s*bob);g.scale(s,s);g.rotate(clamp(steer,-1,1)*(flagship?.115:.061)+clamp(lean,-.18,.18)*.45+clamp(yaw,-.4,.4)*.75);
- // Wheels with broad contact patches and molded shoulder details.
+ // Open-wheel kart from the menu art, seen from behind: a low black frame,
+ // fat rear tyres with lime rims, small steering front tyres, and the ball
+ // sitting in the seat as the driver (rivals wear a helmet in their colour).
+ const LIME='#b8f43c',frame='#11181f',frame2='#1d2731';
+ // Front tyres: farther away, so higher and tucked in; they turn with steering.
  for(const side of [-1,1]){
-  let cx=side*.91;
-  if(flagship&&main){g.save();g.translate(cx,-.22);g.rotate(clamp(steer,-1,1)*.125);g.translate(-cx,.22)}
-  rounded(g,cx-.225,-.49,.45,.49,.084,'#101720');
-  rounded(g,cx-.182,-.47,.364,.438,.065,'#26313c');
-  rounded(g,cx-.155,-.445,.31,.393,.055,'#101721');
-  for(let t=0;t<4;t++)stroke(g,[[cx-.122,-.38+t*.087],[cx+.122,-.33+t*.087]],'#28323d',.018);
-  if(flagship&&main)g.restore();
+  const cx=side*.66;g.save();g.translate(cx,-.66);g.rotate(clamp(steer,-1,1)*.22);
+  rounded(g,-.13,-.15,.26,.30,.06,'#0b1117');rounded(g,-.105,-.13,.21,.26,.05,'#1f2933');
+  rounded(g,side>0?-.12:.075,-.12,.045,.24,.02,LIME);g.restore();
  }
- // Low honeycomb diffuser and raised aero fenders.
- poly(g,[[-.91,-.52],[-1.07,-.43],[-.88,-.16],[-.76,-.10],[.76,-.10],[.88,-.16],[1.07,-.43],[.91,-.52]],'#18232f');
- poly(g,[[-.81,-.21],[-.73,-.07],[.73,-.07],[.81,-.21]],'#080f18');
- for(let i=-4;i<=4;i++)poly(g,[[i*.15-.04,-.20],[i*.15+.04,-.20],[i*.15+.025,-.07],[i*.15-.025,-.07]],'#33424e');
- // Rear deck, split aero geometry, metallic gradients.
- const chassis=gradient(g,0,-1.2,0,-.13,[[0,bright],[.26,body],[.6,mid],[.82,dark],[1,'#15212a']]);
- poly(g,[[-1.09,-.53],[-.97,-.65],[-.71,-.78],[-.43,-.92],[.43,-.92],[.71,-.78],[.97,-.65],[1.09,-.53],[.97,-.25],[.68,-.19],[-.68,-.19],[-.97,-.25]],chassis);
- poly(g,[[-1.04,-.49],[-.91,-.62],[-.73,-.67],[-.62,-.55],[-.91,-.38]],mid);
- poly(g,[[1.04,-.49],[.91,-.62],[.73,-.67],[.62,-.55],[.91,-.38]],mid);
- // Side shoulders catch the sunlight around the glass cockpit.
- poly(g,[[-.73,-.78],[-.47,-.92],[-.35,-1.08],[-.15,-1.16],[-.23,-.75],[-.53,-.67]],bright);
- poly(g,[[.73,-.78],[.47,-.92],[.35,-1.08],[.15,-1.16],[.23,-.75],[.53,-.67]],bright);
- poly(g,[[-.81,-.69],[-.60,-.80],[-.51,-.71],[-.68,-.53]],dark);
- poly(g,[[.81,-.69],[.60,-.80],[.51,-.71],[.68,-.53]],dark);
- // Visible ball-driven power core. Both road gameplay and the home screen use
- // the same hemisphere axis; fallback is an honest decorative pose.
+ // Front nose and bars between the front tyres.
+ stroke(g,[[-.62,-.66],[.62,-.66]],frame2,.07);
+ poly(g,[[-.22,-.86],[.22,-.86],[.30,-.62],[-.30,-.62]],body);poly(g,[[-.18,-.84],[.18,-.84],[.12,-.72],[-.12,-.72]],dark);
+ // Main frame and side pods in the kart's colour with lime trim.
+ poly(g,[[-.70,-.56],[-.56,-.66],[.56,-.66],[.70,-.56],[.66,-.20],[-.66,-.20]],frame);
+ for(const side of [-1,1]){
+  poly(g,[[side*.36,-.62],[side*.66,-.57],[side*.70,-.36],[side*.40,-.30]],gradient(g,0,-.62,0,-.30,[[0,bright],[.5,body],[1,mid]]));
+  stroke(g,[[side*.38,-.60],[side*.67,-.55],[side*.70,-.37]],LIME,.035);
+ }
+ // Rear tyres: big and wide, with lime rims facing out.
+ for(const side of [-1,1]){
+  const cx=side*.90;
+  rounded(g,cx-.24,-.54,.48,.54,.10,'#0a1016');
+  rounded(g,cx-.20,-.51,.40,.48,.08,'#1b242d');
+  for(let t=0;t<4;t++)stroke(g,[[cx-.16,-.43+t*.105],[cx+.16,-.40+t*.105]],'#2a3540',.022);
+  rounded(g,side>0?cx+.13:cx-.19,-.47,.06,.40,.03,LIME);
+ }
+ // Seat back behind the driver.
+ rounded(g,-.33,-1.02,.66,.52,.16,frame2);rounded(g,-.27,-.97,.54,.40,.12,'#0d141a');
+ // Rear bumper bar, engine block and lights.
+ rounded(g,-.74,-.34,1.48,.11,.05,'#26303a');stroke(g,[[-.72,-.31],[.72,-.31]],LIME,.022);
+ rounded(g,-.24,-.48,.48,.20,.05,'#2f3944');for(let i=-2;i<=2;i++)stroke(g,[[i*.08,-.46],[i*.08,-.31]],'#1a222b',.025);
+ for(const side of [-1,1]){
+  const cx=side*.52;rounded(g,cx-.11,-.30,.22,.07,.03,'#f54361');
+  if(theme.id==='metro'||main)glow(g,cx,-.27,.20,'#ff315b',.16);
+ }
+ rounded(g,-.07,-.25,.14,.06,.025,main?theme.accent:'#7ce8ff');if(main)glow(g,0,-.22,.16,main?theme.accent:'#7ce8ff',.22);
+ // The driver.
  if(main){
- const orbR=.43,orbY=-.90;
- oval(g,0,orbY+.07,orbR+.085,orbR+.12,'#0d1721');
- oval(g,0,orbY-.005,orbR+.054,orbR+.054,gradient(g,0,orbY-.5,0,orbY+.5,[[0,'#e4fcff'],[.22,'#627d8d'],[.49,'#233a49'],[.9,'#0b1720'],[1,'#9dd8e5']]));
- let didDraw=false;
- if(main&&root.BallZLivingBall?.draw){
-  try{didDraw=!!root.BallZLivingBall.draw(g,0,orbY,orbR,axis||[.91,.35,-.20]);}catch{}
- }
- if(!didDraw){
-  // Low-cost three-color fallback for the player car.
-  g.save();g.beginPath();g.arc(0,orbY,orbR,0,TAU);g.clip();
-  g.translate(0,orbY);g.rotate(-.22+steer*.52+Math.sin(time*.65)*.07);
-  g.fillStyle='#e54155';g.fillRect(-orbR,-orbR,orbR,2*orbR);g.fillStyle='#3571e6';g.fillRect(0,-orbR,orbR,2*orbR);
-  g.fillStyle='#adf037';g.fillRect(-orbR*.071,-orbR,orbR*.142,2*orbR);g.restore();
-  const shine=g.createRadialGradient(-orbR*.3,orbY-orbR*.46,.025,0,orbY,orbR*1.05);
-  shine.addColorStop(0,'rgba(255,255,255,.47)');shine.addColorStop(.46,'rgba(255,255,255,.035)');shine.addColorStop(1,'rgba(1,7,20,.44)');oval(g,0,orbY,orbR,orbR,shine);
- }
- // Two small retaining arms make the sphere read as the vehicle's actual core.
- poly(g,[[-.43,-.92],[-.53,-.71],[-.41,-.58],[-.31,-.64],[-.34,-.91]],dark);
- poly(g,[[.43,-.92],[.53,-.71],[.41,-.58],[.31,-.64],[.34,-.91]],dark);
+  const orbR=.40,orbY=-1.02;
+  oval(g,0,orbY+.10,orbR+.06,orbR*.55,'rgba(0,0,0,.35)');
+  let didDraw=false;
+  if(root.BallZLivingBall?.draw){try{didDraw=!!root.BallZLivingBall.draw(g,0,orbY,orbR,axis||[.91,.35,-.20]);}catch{}}
+  if(!didDraw){
+   g.save();g.beginPath();g.arc(0,orbY,orbR,0,TAU);g.clip();
+   g.translate(0,orbY);g.rotate(-.22+steer*.52+Math.sin(time*.65)*.07);
+   g.fillStyle='#e54155';g.fillRect(-orbR,-orbR,orbR,2*orbR);g.fillStyle='#3571e6';g.fillRect(0,-orbR,orbR,2*orbR);
+   g.fillStyle='#adf037';g.fillRect(-orbR*.071,-orbR,orbR*.142,2*orbR);g.restore();
+   const shine=g.createRadialGradient(-orbR*.3,orbY-orbR*.46,.025,0,orbY,orbR*1.05);
+   shine.addColorStop(0,'rgba(255,255,255,.47)');shine.addColorStop(.46,'rgba(255,255,255,.035)');shine.addColorStop(1,'rgba(1,7,20,.44)');oval(g,0,orbY,orbR,orbR,shine);
+  }
  }else{
-  // Rival cars have a conventional tinted cockpit, not a Ball2 core.
-  poly(g,[[-.45,-.72],[-.32,-1.04],[-.20,-1.17],[.20,-1.17],[.32,-1.04],[.45,-.72]],gradient(g,0,-1.16,0,-.72,[[0,"#b4d1df"],[.30,"#385367"],[.75,"#172b3b"],[1,"#0b1721"]]));
-  stroke(g,[[-.31,-1.04],[-.40,-.76]],bright,.025);
-  stroke(g,[[.31,-1.04],[.40,-.76]],bright,.025);
- }
- // A fine, bright LED trim and brake lighting across swept rear wings.
- poly(g,[[-.94,-.47],[-.82,-.51],[-.46,-.46],[-.40,-.36],[-.80,-.39],[-.94,-.42]],'#29313e');
- poly(g,[[.94,-.47],[.82,-.51],[.46,-.46],[.40,-.36],[.80,-.39],[.94,-.42]],'#29313e');
- for(const side of [-1,1]){
-  let cx=side*.66;
-  rounded(g,cx-.23,-.46,.46,.064,.025,'#f54361');
-  rounded(g,cx-.19,-.451,.38,.021,.01,'#ffd0cc');
-  if(theme.id==='metro'||main)glow(g,cx,-.43,.24,'#ff315b',.17);
- }
- poly(g,[[-.24,-.38],[-.18,-.27],[.18,-.27],[.24,-.38]],'#101f2b');
- rounded(g,-.11,-.350,.22,.058,.02,main?theme.accent:'#a5becb');
- if(main){
-  // Small reflective wordmark sits low on the rear fascia; no extra HUD text.
-  g.textAlign='center';g.textBaseline='middle';g.font='900 .106px system-ui,sans-serif';
-  g.fillStyle='#cbe5ea';g.fillText('B A L L Z',0,-.20);
+  // Rival driver: a round helmet in the kart's colour with a dark visor band.
+  const r=.33,hy=-.96;
+  oval(g,0,hy,r,r,gradient(g,0,hy-r,0,hy+r,[[0,bright],[.45,body],[1,dark]]));
+  g.save();g.beginPath();g.arc(0,hy,r,0,TAU);g.clip();
+  g.fillStyle=tinted(body,'#ffffff',.65);g.fillRect(-r,hy-.05,2*r,.07);g.restore();
+  oval(g,-r*.32,hy-r*.45,r*.28,r*.16,'rgba(255,255,255,.35)');
  }
  g.restore();
 }
