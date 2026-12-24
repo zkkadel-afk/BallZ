@@ -18,7 +18,7 @@ async function main(){
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/index.html?devDemo=1#math'});
  for(let i=0;i<150&&!(await ev('!!window.BallZMathLab?._debug'));i++)await sleep(100);
  await sleep(1500);
- const M='window.BallZMathLab';
+ const M='window.BallZMathLab._debug';
  const dice=async(age,name,ball=false)=>{
   await ev(`(${M}.setAge(${age}),${M}.startGame('dice'),true)`);await sleep(1300);
   if(ball)await ev(`(document.querySelector('#math .ml-app').dataset.input='ball',true)`);
