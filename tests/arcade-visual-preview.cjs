@@ -164,6 +164,30 @@ async function main(){
  await evalPage("window.BallZRacing.startDemo()");
  await until("['race','countdown','align'].includes(document.getElementById('raceStage').dataset.state)",'actual racing scene');
  await sleep(300);await shot('racing-scene',1280,720,.65);
+ // New move cards in 8 Ballz, Science Lab and Spin the World: with Ball2
+ // connected, each shows its move card and paints the ball in real Chrome.
+ const cardInk=sel=>evalPage(`(()=>{const c=document.querySelector('${sel} .bz-move-card:not([hidden]) .bz-mc-art');if(!c)return {n:0};const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>40)n++;return {n,verb:c.parentNode.querySelector('.bz-mc-verb').textContent}})()`);
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-8ballz#eight-ballz'});
+ await until("window.BallZEightBallz&&!document.getElementById('eight-ballz').hidden",'8 Ballz stage');
+ await evalPage("window.BallZEightBallz.phase(true)");
+ await until("document.querySelector('#eight-ballz .bz-move-card:not([hidden])')",'8 Ballz move card');await sleep(300);
+ const eightInk=await cardInk('#eight-ballz');console.log('8 Ballz card ink '+JSON.stringify(eightInk));assert(eightInk.n>2000&&eightInk.verb==='Shake','8 Ballz Shake card paints its ball');
+ await shot('eight-ballz-card',1280,720,.6);
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-science#science'});
+ await until("window.BallZScienceLab&&!document.getElementById('science').hidden",'Science Lab');
+ await evalPage("window.BallZScienceLab.open('drop')");await sleep(200);
+ await evalPage("document.querySelector('#science [data-sci-skip]')?.click();window.BallZScienceLab.adapter.sample([0,9.81,0],[0,0,0],.00125)");
+ await until("document.querySelector('#science .bz-move-card:not([hidden])')",'Science Lab move card');await sleep(300);
+ const sciInk=await cardInk('#science');console.log('Science Lab card ink '+JSON.stringify(sciInk));assert(sciInk.n>2000&&sciInk.verb==='Drop','Science Lab Drop card paints its ball');
+ const sciFit=await evalPage("(()=>{const f=document.querySelector('#science [data-sci-screen]').getBoundingClientRect(),c=document.querySelector('#science .bz-move-card').getBoundingClientRect(),v=document.querySelector('#science .bz-mc-verb').getBoundingClientRect(),l=document.querySelector('#science .bz-mc-line').getBoundingClientRect();return {f:f.toJSON(),c:c.toJSON(),inside:[v,l].every(r=>r.height>0&&r.top>=f.top-1&&r.bottom<=f.bottom+1&&r.left>=f.left-1&&r.right<=f.right+1)}})()");
+ console.log('Science Lab card fit '+JSON.stringify(sciFit));assert(sciFit.inside,'Science Lab card words fit inside the stage picture');
+ await shot('science-card',1280,720,.6);
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-world#world'});
+ await until("window.BallZWorld&&!document.getElementById('world').hidden",'Spin the World');
+ await evalPage("window.BallZWorld.phase(true)");
+ await until("document.querySelector('#world .bz-move-card:not([hidden])')",'Spin the World move card');await sleep(300);
+ const worldInk=await cardInk('#world');console.log('Spin the World card ink '+JSON.stringify(worldInk));assert(worldInk.n>2000&&worldInk.verb==='Spin','Spin the World Spin card paints its ball');
+ await shot('world-card',1280,720,.6);
  // Local photo fixture only: verify the actual card renderer without external
  // retail dependencies. This is not a claim about the price of the product.
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-price#price'});
