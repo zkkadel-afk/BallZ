@@ -1,0 +1,272 @@
+/* Spin the World: spin Ball2 to spin a real globe, land on a famous place,
+   then dive into a 3D satellite view of it. Motion arrives only through the
+   shared BallZPlatform route adapter (console-controls/world-route.js); no extra Bluetooth.
+   Satellite photos: Esri World Imagery. Mountains: AWS Terrain Tiles.
+   Weather: Open-Meteo. All free, no keys. */
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id),root=$('world');
+ const M=window.BallZWorldMotion,PLACES=window.BallZWorldPlaces;
+ if(!root||!M||!PLACES||window.BallZWorld)return;
+ const now=()=>performance.now();
+ const text=(el,copy)=>{if(el&&el.textContent!==copy)el.textContent=copy;};
+ const sound=kind=>{try{window.BallZConsoleTone?.(kind);}catch{}};
+ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ const ui={map:$('worldMap'),prompt:$('worldPrompt'),promptTitle:$('worldPromptTitle'),promptHint:$('worldPromptHint'),spin:$('worldSpin'),speed:$('worldSpeed'),speedFill:$('worldSpeedFill'),pin:$('worldPin'),
+  card:$('worldCard'),emoji:$('worldEmoji'),name:$('worldName'),where:$('worldWhere'),time:$('worldTime'),weather:$('worldWeather'),weatherWords:$('worldWeatherWords'),day:$('worldDay'),fact:$('worldFact'),zoom:$('worldZoom'),again:$('worldAgain'),earth:$('worldEarth'),
+  explore:$('worldExplore'),exploreEmoji:$('worldExploreEmoji'),exploreName:$('worldExploreName'),exploreTime:$('worldExploreTime'),closer:$('worldCloser'),farther:$('worldFarther'),back:$('worldBack'),earth2:$('worldEarth2'),
+  ball:$('worldBall'),ballText:$('worldBallText'),connect:$('worldConnect'),note:$('worldNote'),burst:$('worldBurst')};
+
+ const spinner=new M.Spinner({lat:20,lng:-40}),looker=new M.Looker();
+ let active=false,ready=window.BallZWorldEntry?.ready||false,state='spin',place=null,recent=[],map=null,mapFailed=false,raf=0,last=0,dragging=false,flight=0,flightTimer=0,easeUntil=0,shownAt=0,clockTimer=0,nav=null,navRetryAt=0,promptMode='';
+
+ // ---------- Map ----------
+ const STYLE={
+  version:8,
+  projection:{type:'globe'},
+  sources:{
+   satellite:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community'},
+   labels:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},
+   terrain:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:15,attribution:'Terrain: AWS Terrain Tiles (Mapzen)'}
+  },
+  layers:[
+   {id:'space',type:'background',paint:{'background-color':'#06101f'}},
+   {id:'satellite',type:'raster',source:'satellite',paint:{'raster-fade-duration':180}},
+   {id:'labels',type:'raster',source:'labels',paint:{'raster-opacity':['interpolate',['linear'],['zoom'],1,.85,9,.75,14,.45],'raster-fade-duration':180}}
+  ],
+  sky:{'sky-color':'#5fb7ff','horizon-color':'#cde8ff','fog-color':'#bcdcff','sky-horizon-blend':.5,'horizon-fog-blend':.6,'fog-ground-blend':.4,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,5,1,8,0]}
+ };
+ const size=()=>({w:root.clientWidth||innerWidth,h:root.clientHeight||innerHeight});
+ const globeZoom=()=>{const {w,h}=size();return M.globeZoom(w,h-spinPad());};
+ // Keep the globe and the landed place in the open part of the screen, above
+ // the prompt, the place card and the Earth-view buttons.
+ const pad=bottom=>({top:0,left:0,right:0,bottom:Math.round(bottom)});
+ const spinPad=()=>clamp(size().h*.28,120,290);
+ const placePad=()=>{const {w,h}=size();return w<=650?h*.6:Math.min(h*.52,440);};
+ const earthPad=()=>clamp(size().h*.2,110,210);
+ let padNow=0;
+ function makeMap(){
+  if(map||mapFailed)return map;
+  if(!window.maplibregl){mapFailed=true;showNote('The globe could not load. Check the internet connection.');return null;}
+  try{
+   map=new maplibregl.Map({container:ui.map,style:STYLE,center:[spinner.lng,spinner.lat],zoom:globeZoom(),maxPitch:80,attributionControl:{compact:true},fadeDuration:150,dragRotate:true,touchPitch:true});
+   map.on('error',()=>{}); // A missing tile is never worth a console flood.
+   map.on('move',()=>{if(state==='place')placePin();});
+   map.on('dragstart',()=>{dragging=true;});
+   map.on('dragend',()=>{dragging=false;if(state==='spin'){const c=map.getCenter();spinner.resume(c.lat,c.lng);}});
+   map.on('webglcontextlost',()=>showNote('The globe paused. Reload the page to see it again.'));
+  }catch(error){map=null;mapFailed=true;showNote('This browser can’t show the 3D globe.');window.console?.warn?.('Spin the World map',error);}
+  return map;
+ }
+ function showNote(copy){text(ui.note,copy);ui.note.hidden=!copy;}
+ function setTerrain(on){
+  if(!map)return;
+  try{if(on&&!map.getTerrain())map.setTerrain({source:'terrain',exaggeration:1.35});else if(!on&&map.getTerrain())map.setTerrain(null);}catch{}
+ }
+ // One camera move at a time. `done` runs once, even if the map is missing
+ // or the move is interrupted, so the game can never get stuck mid-flight.
+ function fly(options,done){
+  const token=++flight;clearTimeout(flightTimer);
+  const finish=()=>{if(token!==flight)return;clearTimeout(flightTimer);flight++;done?.();};
+  if(!map){flightTimer=setTimeout(finish,350);return;}
+  map.once('moveend',finish);
+  flightTimer=setTimeout(finish,(options.duration||1000)+900);
+  try{map.flyTo({...options,essential:true});}catch{finish();}
+ }
+ function cancelFlight(){flight++;clearTimeout(flightTimer);try{map?.stop();}catch{}}
+
+ // ---------- Screens ----------
+ function setState(next){state=next;root.dataset.worldState=next;}
+ function prompt(mode){
+  if(promptMode===mode)return;promptMode=mode;
+  const copy={idle:[ready?'Spin your ball!':'Spin the globe!',ready?'Twist it like a top':'Press Spin or drag the globe'],fast:['Wheee!',''],slow:['Where will it stop?','']}[mode]||['',''];
+  text(ui.promptTitle,copy[0]);text(ui.promptHint,copy[1]);ui.promptHint.hidden=!copy[1];
+  root.dataset.worldPrompt=mode;
+ }
+ function enterSpin(from){
+  cancelFlight();setTerrain(false);setState('spin');padNow=map?.getPadding?.().bottom||0;
+  if(from)spinner.resume(from.lat,from.lng);else if(map){const c=map.getCenter();spinner.resume(c.lat,c.lng);}
+  ui.card.hidden=true;ui.explore.hidden=true;ui.pin.hidden=true;ui.prompt.hidden=false;promptMode='';prompt('idle');stopNav();
+ }
+ function land(event){
+  place=PLACES.nearest(event.lat,event.lng,recent);
+  recent=[place.id,...recent.filter(id=>id!==place.id)].slice(0,6);
+  setState('landing');sound('confirm');prompt('slow');
+  fly({center:[place.lng,place.lat],zoom:globeZoom()+.9,pitch:0,bearing:0,padding:pad(placePad()),duration:1700,curve:1.2},showPlace);
+ }
+ function showPlace(){
+  if(!place)return enterSpin();
+  setState('place');shownAt=now();spinner.takeTwist();place.weather=null;
+  ui.prompt.hidden=true;ui.explore.hidden=true;
+  ui.pin.hidden=false;placePin();ui.pin.classList.remove('world-drop');void ui.pin.offsetWidth;ui.pin.classList.add('world-drop');
+  burst();sound('success');
+  text(ui.emoji,place.emoji);text(ui.name,place.name);text(ui.where,(PLACES.flag(place.cc)+' '+place.where).trim());text(ui.fact,place.fact);
+  ui.earth.href=ui.earth2.href=M.googleEarthUrl(place);
+  paintClock();paintWeather(place);
+  ui.card.hidden=false;ui.card.classList.remove('world-rise');void ui.card.offsetWidth;ui.card.classList.add('world-rise');
+  startNav();
+ }
+ function zoomIn(){
+  if(state!=='place'||!place)return;
+  setState('diving');sound('confirm');ui.card.hidden=true;ui.pin.hidden=true;stopNav();
+  text(ui.exploreEmoji,place.emoji);text(ui.exploreName,place.name);paintClock();
+  setTerrain(true);
+  fly({center:[place.lng,place.lat],zoom:place.view.zoom,pitch:place.view.pitch,bearing:place.view.bearing,padding:pad(earthPad()),duration:5200,curve:1.55},()=>{
+   if(state!=='diving')return;setState('earth');looker.reset();ui.explore.hidden=false;startNav();
+  });
+ }
+ function zoomBy(step){
+  if(state!=='earth'||!map)return;
+  sound('move');easeUntil=now()+950;
+  try{map.easeTo({zoom:clamp(map.getZoom()+step,8,18.6),duration:900,essential:true});}catch{}
+ }
+ function backToSpace(){
+  if(!['earth','diving'].includes(state)||!place)return;
+  setState('returning');sound('back');ui.explore.hidden=true;stopNav();
+  fly({center:[place.lng,place.lat],zoom:globeZoom(),pitch:0,bearing:0,padding:pad(spinPad()),duration:3400,curve:1.4},()=>enterSpin(place));
+ }
+ function spinAgain(){
+  if(!['place','returning'].includes(state))return;
+  const from=map?map.getCenter():place;enterSpin(from?{lat:from.lat,lng:from.lng}:null);
+ }
+ // The pin and confetti sit on the landed place, wherever the camera put it.
+ function placePin(){
+  if(!place||!map||ui.pin.hidden)return;
+  try{const p=map.project([place.lng,place.lat]);for(const el of [ui.pin,ui.burst]){el.style.left=p.x+'px';el.style.top=p.y+'px';}}catch{}
+ }
+ function burst(){
+  if(!ui.burst)return;ui.burst.replaceChildren();
+  const colors=['#ff5a6a','#4aa8ff','#6ee27f','#ffd54d','#ffffff'];
+  for(let i=0;i<18;i++){const s=document.createElement('i');const a=i/18*Math.PI*2;s.style.setProperty('--x',Math.cos(a)*(90+Math.random()*60)+'px');s.style.setProperty('--y',Math.sin(a)*(90+Math.random()*60)+'px');s.style.background=colors[i%colors.length];ui.burst.append(s);}
+  ui.burst.classList.remove('world-pop');void ui.burst.offsetWidth;ui.burst.classList.add('world-pop');
+ }
+
+ // ---------- Live place info ----------
+ const locale=()=>navigator.language||'en-US';
+ const fahrenheit=()=>/^en-(US|LR)|^en$/i.test(locale())||locale()==='en-US';
+ function localTime(p){try{return new Intl.DateTimeFormat(locale(),{hour:'numeric',minute:'2-digit',timeZone:p.tz}).format(new Date());}catch{return '—';}}
+ function localHour(p){try{return Number(new Intl.DateTimeFormat('en-US',{hour:'numeric',hourCycle:'h23',timeZone:p.tz}).format(new Date()));}catch{return 12;}}
+ function paintClock(){
+  if(!place)return;const t=localTime(place);text(ui.time,t);text(ui.exploreTime,t+' there');
+  if(!place.weather){const h=localHour(place),day=h>=7&&h<19;text(ui.day,day?'☀️ Daytime':'🌙 Nighttime');}
+ }
+ const weatherCache=new Map();
+ async function paintWeather(p){
+  text(ui.weather,'…');text(ui.weatherWords,'');
+  const unit=fahrenheit()?'fahrenheit':'celsius',key=p.id+':'+unit,cached=weatherCache.get(key);
+  let data=cached&&Date.now()-cached.at<15*60e3?cached.data:null;
+  if(!data){
+   try{
+    const url='https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lng+'&current=temperature_2m,weather_code,is_day&temperature_unit='+unit+'&timezone=auto';
+    const ctrl=typeof AbortController==='function'?new AbortController():null,timer=setTimeout(()=>ctrl?.abort(),6000);
+    const res=await fetch(url,{signal:ctrl?.signal});clearTimeout(timer);
+    if(!res.ok)throw new Error('weather '+res.status);
+    const json=await res.json(),c=json?.current;
+    if(!c||!Number.isFinite(c.temperature_2m))throw new Error('weather data');
+    data={temp:Math.round(c.temperature_2m),code:c.weather_code,isDay:c.is_day!==0};weatherCache.set(key,{at:Date.now(),data});
+   }catch{data=null;}
+  }
+  if(place!==p)return;
+  if(!data){text(ui.weather,'—');text(ui.weatherWords,'Not available');place.weather=null;paintClock();return;}
+  place.weather=data;
+  const [icon,words]=M.weatherWords(data.code,data.isDay);
+  text(ui.weather,icon+' '+data.temp+'°'+(unit==='fahrenheit'?'F':'C'));text(ui.weatherWords,words);
+  text(ui.day,data.isDay?'☀️ Daytime':'🌙 Nighttime');
+ }
+
+ // ---------- Ball gestures for the place card and Earth view ----------
+ function makeNav(){
+  if(nav)return nav;
+  const MM=window.BallZMenuMotion,I=window.BallZInternet;
+  if(!MM?.ButtonNavigation||!I?.MotionInput||typeof ImpactDetector!=='function'||typeof ShakeDetector!=='function')return null;
+  try{nav=new MM.ButtonNavigation(new I.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true});}catch{nav=null;}
+  return nav;
+ }
+ function startNav(){if(!ready||!active)return;const n=makeNav();if(n){n.start();navRetryAt=0;}}
+ function stopNav(){try{nav?.stop();}catch{}}
+ function readNav(){
+  if(!nav||!ready)return;
+  const r=nav.frame();
+  if(r.action==='fault'){navRetryAt=now()+300;return;}
+  if(r.state==='off'){if(navRetryAt&&now()>=navRetryAt&&['place','earth'].includes(state))startNav();return;}
+  const a=r.action;if(!a||a==='menu')return;
+  if(state==='place'&&now()-shownAt>600){if(a==='select')zoomIn();else if(a==='back')spinAgain();}
+  else if(state==='earth'){if(a==='right')zoomBy(1);else if(a==='left')zoomBy(-1);else if(a==='back')backToSpace();}
+ }
+
+ // ---------- Frame loop ----------
+ function frame(t){
+  raf=active&&!document.hidden?requestAnimationFrame(frame):0;
+  const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(!dt)return;
+  if(state==='spin'){
+   if(!dragging){
+    for(const e of spinner.step(dt)){if(e.type==='spin')sound('move');else if(e.type==='tick')sound('move');else if(e.type==='land'){land(e);break;}}
+    if(state==='spin'&&map){
+     const k=1-Math.exp(-dt/.35),z=map.getZoom(),gz=globeZoom();padNow+=(spinPad()-padNow)*k;
+     map.jumpTo({center:[spinner.lng,spinner.lat],zoom:z+(gz-z)*k,pitch:map.getPitch()*(1-k),bearing:map.getBearing()*(1-k),padding:pad(padNow)});
+    }
+   }
+   const s=spinner.speed;
+   ui.speedFill.style.transform='scaleX('+clamp(s/700,0,1).toFixed(3)+')';
+   root.classList.toggle('world-fast',s>380);
+   if(state==='spin')prompt(spinner.spinning?(s>260?'fast':'slow'):'idle');
+  }else root.classList.remove('world-fast');
+  if(state==='place'&&now()-shownAt>700&&spinner.takeTwist())spinAgain();
+  if(state==='returning'&&spinner.takeTwist())spinAgain();
+  if(state==='earth'&&map&&now()>easeUntil&&!map.isMoving()){const d=looker.step(dt);if(Math.abs(d)>.0005)map.jumpTo({bearing:map.getBearing()+d});}
+  if(['place','earth'].includes(state))readNav();
+ }
+ function startLoop(){if(!raf&&active&&!document.hidden){last=0;raf=requestAnimationFrame(frame);}}
+ function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
+
+ // ---------- Connection chip ----------
+ function paintBall(){
+  root.dataset.worldBall=ready?'ready':'off';
+  text(ui.ballText,ready?'Ball2 ready':'No ball');
+  ui.connect.hidden=ready;
+  window.BallZPlatform?.refreshRecovery?.();
+  if(state==='spin'){promptMode='';prompt('idle');}
+ }
+ if(ui.connect)window.BallZPlatform?.bindRecovery?.(ui.connect);
+
+ // ---------- Buttons, keys ----------
+ ui.spin.addEventListener('click',()=>{if(state==='place'){spinAgain();}if(state!=='spin')return;spinner.fling(Math.random()<.5?-1:1);sound('confirm');});
+ ui.zoom.addEventListener('click',zoomIn);
+ ui.again.addEventListener('click',()=>{spinAgain();if(state==='spin'){spinner.fling(1);sound('confirm');}});
+ ui.closer.addEventListener('click',()=>zoomBy(1));
+ ui.farther.addEventListener('click',()=>zoomBy(-1));
+ ui.back.addEventListener('click',backToSpace);
+ document.addEventListener('keydown',e=>{
+  if(!active||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('button,a,input,textarea,select,[contenteditable]'))return;
+  if(e.key===' '){e.preventDefault();if(state==='spin'){spinner.fling(Math.random()<.5?-1:1);sound('confirm');}else if(state==='place')zoomIn();}
+  else if(e.key==='Escape'){if(state==='place'){e.preventDefault();spinAgain();}else if(state==='earth'){e.preventDefault();backToSpace();}}
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLoop();else if(active)startLoop();});
+ addEventListener('resize',()=>{if(active&&map){map.resize();placePin();}});
+
+ // ---------- Route hooks (called through console-controls/world-route.js) ----------
+ window.BallZWorld={
+  enter(previous,isReady){
+   active=true;ready=!!isReady;root.dataset.worldBall=ready?'ready':'off';
+   const fresh=!map;makeMap();
+   if(map){map.resize();if(fresh)map.once('load',()=>map.resize());}
+   if(!['place','earth'].includes(state))enterSpin(null);else if(state==='place'||state==='earth')startNav();
+   paintBall();startLoop();clearInterval(clockTimer);clockTimer=setInterval(paintClock,15000);
+  },
+  leave(){active=false;stopLoop();stopNav();clearInterval(clockTimer);if(['landing','diving','returning'].includes(state)){cancelFlight();if(state==='diving'&&place){setState('place');}else enterSpin(state==='returning'?place:null);}},
+  suspend(){stopNav();spinner.reset();looker.reset();},
+  phase(isReady){const was=ready;ready=!!isReady;if(!active)return;paintBall();if(ready&&!was&&['place','earth'].includes(state))startNav();if(!ready)stopNav();},
+  sample(a,g,dt,q){
+   if(!active||!ready)return;
+   const up=M.upFromQuat(q);if(!up)return;
+   if(['spin','landing','place','returning'].includes(state))spinner.push(g,up,dt);
+   if(state==='earth')looker.push(g,up,dt);
+   if(nav&&['place','earth'].includes(state)){try{nav.push(a,g,dt,up);}catch{}}
+  },
+  get state(){return state;},
+  get place(){return place;},
+  // Test hooks: deterministic landing without a ball or a map.
+  _landAt(lat,lng){if(state!=='spin')enterSpin();land({lat,lng});},
+  _zoomIn:()=>zoomIn(),_back:()=>backToSpace(),_again:()=>spinAgain()
+ };
+})();
