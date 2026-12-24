@@ -23,6 +23,7 @@
  const pick=(r,list)=>list[Math.floor(r()*list.length)%list.length];
  const MINUS='\u2212',TIMES='\u00d7',DIVIDE='\u00f7';
  const neg=n=>n<0?MINUS+Math.abs(n):String(n);
+ const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=n=>String(n).split('').map(c=>SUP[+c]).join('');
  const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;};
  // Exact fraction label: 5/4 -> "1 1/4", 2/4 -> "1/2", -3/2 -> "−1 1/2"
  function frac(n,d){
@@ -106,7 +107,7 @@
     phases:[{shakes:g,effect:'take',size:s,cue:'shake the ball and count'}]},age,g,{near:[1,2,3],min:1});
   }
   const base=pick(r,[2,2,3]),n=base===2?int(r,3,7):int(r,2,4),ans=base**n;
-  return choice(r,{game:'shake',q:base+'^'+n,prompt:base+'<sup>'+n+'</sup>',sub:'Each shake '+(base===2?'doubles':'triples'),cue:'shake the ball and count',icon,start:1,
+  return choice(r,{game:'shake',q:base+sup(n),prompt:base+'<sup>'+n+'</sup>',sub:'Each shake '+(base===2?'doubles':'triples'),cue:'shake the ball and count',icon,start:1,
    phases:[{shakes:n,effect:base===2?'double':'triple',cue:'shake the ball and count'}]},age,ans,{near:[base**(n-1),base**(n+1)-ans,base,2].map(Math.abs).filter(Boolean),min:1});
  }
  // What the screen holds after k shakes of a phase list (for the picture).
@@ -293,8 +294,8 @@
    r=>{const a=int(r,-12,12),b=int(r,2,12),plus=r()<.5,ans=plus?a+b:a-b;return choice(r,{game:'quiz',kind:'integers',q:neg(a)+(plus?' + ':' '+MINUS+' ')+b,prompt:neg(a)+(plus?' + ':' '+MINUS+' ')+b},12,ans,{near:[2*b,1,2],fmt:neg});},
    r=>{const x=int(r,2,15),a=int(r,2,9);if(r()<.5){return choice(r,{game:'quiz',kind:'equation',q:'x + '+a+' = '+(x+a),prompt:'x + '+a+' = '+(x+a),sub:'x = ?'},12,x,{near:[a,1,2],min:-20});}
     return choice(r,{game:'quiz',kind:'equation',q:a+'x = '+a*x,prompt:a+'x = '+a*x,sub:'x = ?'},12,x,{near:[1,2,a],min:1});},
-   r=>{const n=int(r,2,15);return r()<.5?choice(r,{game:'quiz',kind:'square',q:n+'^2',prompt:n+'<sup>2</sup>'},12,n*n,{near:[n,2*n+1,1],min:0})
-    :choice(r,{game:'quiz',kind:'root',q:'sqrt '+n*n,prompt:'&radic;'+n*n},12,n,{near:[1,2],min:1});},
+   r=>{const n=int(r,2,15);return r()<.5?choice(r,{game:'quiz',kind:'square',q:n+'²',prompt:n+'<sup>2</sup>'},12,n*n,{near:[n,2*n+1,1],min:0})
+    :choice(r,{game:'quiz',kind:'root',q:'√'+n*n,prompt:'&radic;'+n*n},12,n,{near:[1,2],min:1});},
    r=>{const d=pick(r,[3,4,5,6,8]),a=int(r,1,d-1),b=int(r,1,d-1),num=a+b;
     return choice(r,{game:'quiz',kind:'fraction-add',q:a+'/'+d+' + '+b+'/'+d,prompt:'<sup>'+a+'</sup>&frasl;<sub>'+d+'</sub> + <sup>'+b+'</sup>&frasl;<sub>'+d+'</sub>'},12,num,{near:[1,2,d],min:1,fmt:v=>frac(v,d)});},
    r=>{const p=pick(r,[5,15,30,40,60]),n=pick(r,[20,40,60,80,120,200]),ans=p*n/100;
