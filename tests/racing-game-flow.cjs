@@ -87,7 +87,7 @@ const saveKey='ballz-racing-sprint-v1';
  const saved=JSON.parse(h.store.get(saveKey));assert(saved.sim.progress>paused);
  h.api.enter();h.api.startDemo();assert.equal(h.api.state,'countdown','quick launch directly resumes saved solo Coast demo');
  h.tick(55);assert.equal(h.api.state,'results');assert(!h.store.has(saveKey));
- assert.match(h.get('raceDialogTitle').textContent,/^[1-4](st|nd|rd|th) place!$/);assert.match(h.get('raceOverlay').textContent,/challenge medal/);assert.match(h.get('raceOverlay').textContent,/First race recorded!/);assert(h.get('raceDialogInner').querySelector('.race-medal-emblem'));assert.equal(h.get('raceDialogInner').querySelector('.race-star-art').children.length,Physics.TRACKS.coast.gates.length);assert(h.get('raceDialogInner').querySelector('.race-result-details'));
+ assert.match(h.get('raceDialogTitle').textContent,/^[1-4](st|nd|rd|th) place!$/);assert.match(h.get('raceOverlay').textContent,/(Gold|Silver|Bronze) medal/);assert.match(h.get('raceOverlay').textContent,/First race recorded!/);assert(h.get('raceDialogInner').querySelector('.race-medal-emblem'));assert.equal(h.get('raceDialogInner').querySelector('.race-star-art').children.length,Physics.TRACKS.coast.gates.length);assert(h.get('raceDialogInner').querySelector('.race-result-details'));
  const records=JSON.parse(h.store.get('ballz-racing-driver-records-v2'));assert(Physics.validTrace(records['coast-r3-easy-demo-kart'].trace,Physics.TRACKS.coast.length,true));assert(['bronze','silver','gold'].includes(records['coast-r3-easy-demo-kart'].medal));
  h.event('select');assert.equal(h.api.state,'countdown','race again is primary result action');assert(h.get('raceIntroRivals').hidden,'rival introduction appears only once');h.tick(4);assert(h.get('raceGhostDelta').hidden,'no constant PB telemetry on Coast');assert(h.lastFrame().opponents.some(o=>o.ghost),'ghost is still rendered');h.sim().progress=h.sim().track.length-150;h.tick(.1);assert(!h.get('raceGhostDelta').hidden,'PB gap appears on final stretch');
 }
@@ -131,7 +131,7 @@ console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, 
  h.key('ArrowRight');h.tick(.55);h.key('ArrowRight','keyup');assert.equal(h.get('racePracticePrompt').textContent,'Center the ball');
  h.tick(.55);assert.equal(h.api.state,'setup');assert.equal(h.get('raceDialogTitle').textContent,'You’re ready to race!');
  assert(!h.store.has(saveKey));h.event('select');h.api.startDemo();h.tick(3.5);
- assert(!h.get('raceCoach').hidden);assert(h.get('raceCoachDistance').textContent.includes('NEXT STAR'));assert.equal(h.get('raceCoach').dataset.direction,'left');
+ assert(!h.get('raceCoach').hidden);assert(h.get('raceCoachDistance').textContent==='★');assert.equal(h.get('raceCoach').dataset.direction,'left');
  h.tick(55);assert.equal(h.api.state,'results');assert(h.store.has('ballz-racing-driver-records-v2'));
 }
 {
@@ -176,7 +176,7 @@ console.log('Coral Cup: all three heats, clean-corner goals, champion award, loc
  const r=h.sim(),g=r.nextMarker,reach=g.width/2+.10;
  // Slightly inside the same green collection region drawn in the HUD.
  r.lane=g.lane+reach-.07;r.lateral=0;r.heading=0;h.tick(.05);
- assert.equal(h.get('raceCoachPrompt').textContent,'HOLD THIS LINE');
+ assert.equal(h.get('raceCoachPrompt').textContent,'↑');
  assert.equal(h.get('raceCoach').dataset.direction,'center');
 }
 console.log('Coral Coast green gate and hold-line instruction agree.');
@@ -205,7 +205,7 @@ console.log('Racing actual menu action dispatch: course browsing, red restart co
  assert.equal(h.get('raceInstruction').textContent,'Tilt to steer');
  h.tick(.1);assert.equal(h.get('raceAlignBall').attrs['aria-label'],'Live Ball2 orientation');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');
- assert(h.get('raceHint').textContent.includes('Back slows down')&&h.get('raceHint').textContent.includes('farther back to reverse'));
+ assert(h.get('raceHint').textContent.includes('Lean back to slow down'));
  h.motionPauseHint(true);assert(h.get('racePauseHint').textContent.includes('Tap blue again'));
  h.motionPauseHint(false);assert(h.get('racePauseHint').textContent.includes('Tap blue twice'));
  h.motionThrottle(1);h.tick(2);assert(h.sim().speed>25);
@@ -367,7 +367,7 @@ console.log('Actual Racing + actual controller: brief signal hold freezes race, 
 {
  const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);
  assert.equal(h.api.state,'race');
- assert(!h.get('raceCoach').hidden);assert(h.get('raceCoachDistance').textContent.includes('NEXT STAR'));
+ assert(!h.get('raceCoach').hidden);assert(h.get('raceCoachDistance').textContent==='★');
  for(let k=0;k<4200&&h.api.state==='race';k++){const d=ballDriver(h.sim());h.motionThrottle(d.throttle);h.motionSteer(d.steer);h.tick(1/60)}
  assert.equal(h.api.state,'results');assert.equal(h.sim().position,1,'a skillful driver still earns the winning narration');
  const said=h.spoken.filter(e=>e.state==='race').map(e=>e.words);
@@ -417,12 +417,12 @@ console.log('Every racing lesson: one animated action at a time, fresh neutral b
  const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);
  const r=h.sim(),b=r.brakes[0],dial=h.get('raceSpeedNeedle').parentElement;
  r.progress=b.distance-110;r.speed=35;h.motionThrottle(1);h.tick(.2);
- assert.equal(h.get('raceCoachDistance').textContent,'SPEED BUMP AHEAD');assert.equal(h.get('raceCoachPrompt').textContent,'LEAN BACK!');assert.equal(dial.dataset.bump,'fast');
+ assert.equal(h.get('raceCoachDistance').textContent,'BUMP');assert.equal(h.get('raceCoachPrompt').textContent,'LEAN BACK!');assert.equal(dial.dataset.bump,'fast');
  r.speed=(b.limit+b.crashLimit)/2;h.motionThrottle(0);h.tick(.017);
  assert.equal(dial.dataset.bump,'caution');assert.equal(h.get('raceCoachPrompt').textContent,'LEAN BACK!');
- r.speed=b.limit-3;h.motionThrottle(-.3);h.tick(.2);assert.equal(dial.dataset.bump,'safe');assert.equal(h.get('raceCoachPrompt').textContent,'GOOD SPEED!');
+ r.speed=b.limit-3;h.motionThrottle(-.3);h.tick(.2);assert.equal(dial.dataset.bump,'safe');assert.equal(h.get('raceCoachPrompt').textContent,'GOOD!');
  r.progress=b.distance-1;r.speed=38;h.motionThrottle(1);h.tick(.12);
- assert.match(h.get('raceToast').textContent,/BOING/);assert(r.brakePenalty>0);assert.notEqual(h.get('raceCoachDistance').textContent,'SPEED BUMP AHEAD','the passed bump is no longer shown');
+ assert.match(h.get('raceToast').textContent,/BOING/);assert(r.brakePenalty>0);assert.notEqual(h.get('raceCoachDistance').textContent,'BUMP','the passed bump is no longer shown');
  assert.equal(h.spoken.filter(e=>e.words==='Lean backward! Bump ahead!').length,1);
  console.log('Speed bump warning, one Ryan cue, matching safe-speed feedback, playful stall and post-bump HUD verified.');
 }
