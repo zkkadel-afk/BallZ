@@ -151,6 +151,22 @@ Original stock Ryan, independently synthesized complete lines. The existing turn
 
 Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The first line is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
 
+### Racing without colours
+
+- Hold Ball2 in both hands. Toss to skip.
+- Lean forward to go faster.
+- Lean backward to slow down.
+
+Original stock Ryan, independently synthesized complete lines. In Racing Ryan never names a colour: he says turn left, turn right, lean forward, lean backward and hold your ball level.
+
+### 8 Ballz and Spin the World move cards
+
+- Ask a question, then shake.
+- Spin your ball like a top.
+- Twist the ball to look around.
+
+Original stock Ryan, independently synthesized complete lines, each read once with its move card the first time the move is asked for.
+
 ## Math Lab (Ryan, same pinned model and speaker)
 
 - Welcome to Math Lab!
@@ -276,3 +292,24 @@ Original stock Ryan, independently synthesized complete lines from the same pinn
 - The William Tell Overture
 - The Entertainer
 - Hot Cross Buns
+
+### Big Catch fishing cues
+
+- Welcome to Big Catch! Let's go fishing!
+- Flick the ball to cast!
+- A bite! Shake to hook it!
+- Fish on! Spin the ball to reel it in!
+- Spin, spin, spin!
+- What a catch!
+- Into the cooler!
+- It got away. Cast again!
+- It swam off. Wait for the next bite.
+- Big fish! Hold on tight!
+- The legends are awake!
+- Super rare catch!
+- New fish!
+- Coral Reef
+- Moonlight Lagoon
+- Sunny Lake!
+
+Original stock Ryan, independently synthesized complete lines (pinned revision, GitHub Actions CPU render) for the Big Catch fishing game. Levels, duration, SHA-256 and a speech-activity envelope were checked; no listening or speech-recognition check has been done yet.

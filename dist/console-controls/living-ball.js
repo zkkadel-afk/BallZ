@@ -45,6 +45,11 @@
   return multiply([Math.cos(yaw),0,Math.sin(yaw),0],up);
  }
  function conjugate(q){return [q[0],-q[1],-q[2],-q[3]];}
+ // Scale a rotation toward identity: a small, gradual share of a correction.
+ function partial(c,t){
+  const sign=c[0]<0?-1:1;
+  return normalized(c.map((v,i)=>(i?0:1)*(1-t)+v*sign*t))||c;
+ }
  function createPreviewPose(){
   // A visual-only gyro noise floor. Slow tilt remains observable through
   // gravity; very slow yaw and sensor bias cannot be distinguished at startup.
@@ -53,55 +58,104 @@
   // pose. Until bias is known, a changing native quaternion on its own is
   // not evidence of a turn. Latch once and consume (but don't render) drift.
   const HOLD_SAMPLES=120,HOLD_GRAVITY=.055,HOLD_RATE=.85,RATE_CHANGE=.25;
+  // A hand-held ball is never perfectly still: 8-12 Hz tremor and single
+  // accelerometer spikes look like movement for a moment. Movement must
+  // last before the still display lets go, unless it is plainly deliberate.
+  // The rotation during that short wait is replayed, not lost.
+  const RELEASE_MS=90,STRONG_GRAVITY=.12,STRONG_RATE=2.2;
+  // Time-based filters, so 60 Hz and 120 Hz displays behave the same.
+  // While moving, gravity gently levels the picture (like the calibrated
+  // engine filter the lobby ball uses) instead of snapping to raw samples.
+  const GRAVITY_TAU=60,RATE_TAU=120,LEVEL_TAU=220,LEVEL_MAX_RATE=3;
   const BLUE_UP_MIN=Math.sqrt(3)/2,NEAR_POLE=Math.cos(Math.PI/30);
   let pose=null,previous=null,previousTime=null,count=0,gravityAnchor=null,gravitySince=0,held=null,blockedAt=0;
-  let filteredGravity=null,filteredGyro=null,lastGravityAt=-Infinity;
+  let filteredGravity=null,filteredGyro=null,lastGravityAt=-Infinity,lastTime=null;
   const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
   function reset(){
-   pose=previous=null;previousTime=null;count=0;gravityAnchor=held=filteredGravity=filteredGyro=null;
+   pose=previous=null;previousTime=lastTime=null;count=0;gravityAnchor=held=filteredGravity=filteredGyro=null;
    gravitySince=blockedAt=0;lastGravityAt=-Infinity;
   }
   function sample({quaternion,acceleration,gyro,stationary,tiltOnly=false,sampleCount=0,lastSampleAt,now=0}={}){
    if(!sampleCount||!Number.isFinite(lastSampleAt)||now-lastSampleAt>1000)return null;
    const q=normalized(quaternion);if(!q)return null;
    if(sampleCount<count)reset();count=sampleCount;
+   const frame=lastTime===null?Infinity:Math.max(0,now-lastTime);lastTime=now;
    const gravity=gravityDirection(acceleration);
    const realRate=Array.isArray(gyro)&&gyro.length===3&&gyro.every(Number.isFinite);
-   const rate=realRate?Math.hypot(...gyro):Infinity;
-   const blendVector=(old,next)=>old?old.map((v,i)=>v+(next[i]-v)*.25):next.slice();
-   if(realRate)filteredGyro=blendVector(filteredGyro,gyro);
+   const filter=(old,next,tau)=>{
+    if(!old||!(frame<1000))return next.slice();
+    const k=1-Math.exp(-frame/tau);return old.map((v,i)=>v+(next[i]-v)*k);
+   };
+   if(realRate)filteredGyro=filter(filteredGyro,gyro,RATE_TAU);
+   const rate=realRate?Math.hypot(...filteredGyro):Infinity;
    if(gravity){
-    filteredGravity=blendVector(filteredGravity,gravity);lastGravityAt=now;
-    if(!gravityAnchor||distance(gravity,gravityAnchor)>GRAVITY_STILL){gravityAnchor=gravity;gravitySince=now;}
+    // Only fresh gravity counts; after a gap start from the new reading.
+    if(now-lastGravityAt>120)filteredGravity=null;
+    filteredGravity=filter(filteredGravity,gravity,GRAVITY_TAU);lastGravityAt=now;
+    const level=filteredGravity.map(v=>v/Math.hypot(...filteredGravity));
+    if(!gravityAnchor||distance(level,gravityAnchor)>GRAVITY_STILL){gravityAnchor=level;gravitySince=now;}
    }else gravityAnchor=null;
+   const steady=gravityAnchor&&now-lastGravityAt<=120?gravityAnchor:null;
    const n=stationary?.n||0;
    const average=n>=HOLD_SAMPLES&&Array.isArray(stationary.a)?gravityDirection(stationary.a.map(v=>v/n)):null;
    if(n<blockedAt)blockedAt=0;
+   // After a real move, the native average still holds samples from
+   // before it, until its own countdown restarts. Don't trust it until then.
+   const fresh=blockedAt?null:average;
    let released=false;
-   if(held&&(
-    now-lastGravityAt>120||
-    (gravity&&distance(gravity,held.gravity)>.11)||
-    (filteredGravity&&distance(filteredGravity,held.gravity)>HOLD_GRAVITY)||
-    (filteredGyro&&(Math.hypot(...filteredGyro)>HOLD_RATE||distance(filteredGyro,held.gyro)>RATE_CHANGE))
-   )){
-    held=null;blockedAt=n;released=true;
+   if(held){
+    // A brand-new latch compares against a single reading, so it gets a
+    // looser tolerance until the native average or 0.3 s refines it.
+    const gap=now-lastGravityAt>120,settled=held.settled||now-held.since>=300;
+    const moving=gap||
+     (gravity&&distance(gravity,held.gravity)>.11)||
+     (steady&&distance(steady,held.gravity)>(settled?HOLD_GRAVITY:2*HOLD_GRAVITY))||
+     (realRate&&(rate>HOLD_RATE||settled&&distance(filteredGyro,held.gyro)>RATE_CHANGE));
+    const strong=gap||(steady&&distance(steady,held.gravity)>STRONG_GRAVITY)||(realRate&&rate>STRONG_RATE);
+    if(!moving){held.movingSince=null;held.from=null;}
+    else{
+     if(held.movingSince===null){held.movingSince=now;held.from=previous;held.fromTime=previousTime;}
+     if(strong||now-held.movingSince>=RELEASE_MS){
+      // Replay the rotation since movement began.
+      if(held.from){previous=held.from;previousTime=held.fromTime;}
+      held=null;blockedAt=n;released=true;
+     }
+    }
    }
    // Seed an honest still pose immediately, then re-latch only when gravity
    // and the current measured rate are steady. Native stillness works even
    // when the player has the red side up or is outside the acceptance angle,
    // and the latch survives the native countdown's periodic resets.
    if(!held&&!released&&realRate&&gravity&&rate<=HOLD_RATE&&
-     (!pose||(!blockedAt&&(average||now-gravitySince>=GRAVITY_MS)))){
-    const reference=average&&distance(gravity,average)<=HOLD_GRAVITY?average:gravity;
+     (!pose||(steady&&(fresh||now-gravitySince>=GRAVITY_MS)))){
+    const current=pose?steady:gravity;
+    const reference=fresh&&distance(current,fresh)<=HOLD_GRAVITY?fresh:current;
     if(!pose)pose=normalized(multiply(startupReference(q,reference),q));
     else if(distance(rotateVector(pose,reference),[0,1,0])>TILT_DEADBAND)
      pose=normalized(multiply(gravityCorrection(pose,reference),pose))||pose;
-    held={gravity:reference,gyro:filteredGyro.slice(),axis:axis(pose),accepted:false};
+    held={gravity:reference,gyro:filteredGyro.slice(),axis:axis(pose),accepted:false,since:now,settled:false,movingSince:null,from:null,fromTime:null};
+   }
+   if(held&&held.movingSince===null){
+    // The latch starts from one reading. While still, refine what "still"
+    // means: the native average when it agrees, else a slow follow of the
+    // filtered reading. A slow real tilt still outruns this and releases.
+    if(fresh&&distance(fresh,held.gravity)<=HOLD_GRAVITY)held.gravity=fresh;
+    else if(steady&&frame<1000){
+     const k=1-Math.exp(-frame/1000),next=held.gravity.map((v,i)=>v+(steady[i]-v)*k),len=Math.hypot(...next);
+     if(len>1e-6)held.gravity=next.map(v=>v/len);
+    }
+    // Same for the uncorrected gyro: one reading includes tremor, and it may
+    // still be settling after a turn. The native still average is its bias.
+    const bias=fresh&&Array.isArray(stationary.sum)&&stationary.sum.length===3?stationary.sum.map(v=>v/n):null;
+    if(bias&&bias.every(Number.isFinite)){held.gyro=bias;held.settled=true;}
+    else if(realRate&&frame<1000){
+     const k=1-Math.exp(-frame/400);held.gyro=held.gyro.map((v,i)=>v+(filteredGyro[i]-v)*k);
+    }
    }
    if(held){
     // Near either pole, sensor mounting/noise must not skew the seam.
     // Only the real accepted blue-up hold may use the wider calibration tolerance.
-    const accepted=!tiltOnly&&average&&average[1]>=BLUE_UP_MIN;
+    const accepted=!tiltOnly&&fresh&&fresh[1]>=BLUE_UP_MIN&&distance(fresh,held.gravity)<=HOLD_GRAVITY;
     const pole=accepted?1:held.gravity[1]>NEAR_POLE?1:held.gravity[1]<-NEAR_POLE?-1:0;
     if(pole&&(!held.accepted||accepted)){
      const a=[0,pole,0];
@@ -111,7 +165,9 @@
      }
      if(accepted)held.accepted=true;
     }
-    previous=q;previousTime=now;
+    // While deciding whether a wobble is a real move, keep the start so
+    // the move can be replayed; otherwise consume the drift.
+    if(held.movingSince===null){previous=q;previousTime=now;}
     return held.axis;
    }
    if(!pose){
@@ -120,21 +176,20 @@
    }else{
     const delta=normalized(multiply(conjugate(previous),q));
     const dt=Math.max(1,now-previousTime)/1000;
-    const speed=Array.isArray(gyro)&&gyro.length===3&&gyro.every(Number.isFinite)?Math.hypot(...gyro):
+    const speed=realRate?Math.hypot(...gyro):
      2*Math.atan2(Math.hypot(...delta.slice(1)),Math.abs(delta[0]))/dt;
     // Consume every native delta, even ones we suppress. Otherwise ignored
     // drift accumulates and jumps the preview on the next deliberate turn.
-    if(speed>=TURN_SPEED)pose=normalized(multiply(pose,delta))||pose;
-    if(released&&gravity&&speed<TURN_SPEED)
-     pose=normalized(multiply(gravityCorrection(pose,gravity),pose))||pose;
-    // Stable gravity restores the real tilt, even at slow speeds. Don't
-    // treat transient linear acceleration or hand tremor as rotation.
-    if(gravity&&now-gravitySince>=GRAVITY_MS){
-     const up=rotateVector(pose,gravityAnchor);
-     // For a stable gravity reference, reject even larger transverse gyro
-     // drift immediately; low-speed changes are only visible beyond noise.
-     if(speed>=TURN_SPEED||Math.hypot(up[0],up[1]-1,up[2])>TILT_DEADBAND)
-      pose=normalized(multiply(gravityCorrection(pose,gravityAnchor),pose))||pose;
+    if(speed>=TURN_SPEED||released&&2*Math.atan2(Math.hypot(...delta.slice(1)),Math.abs(delta[0]))>.03)
+     pose=normalized(multiply(pose,delta))||pose;
+    // Filtered gravity levels the real tilt, even at slow speeds, a share
+    // per frame. Hand tremor and single spikes are averaged out first.
+    if(steady&&(realRate?rate:speed)<LEVEL_MAX_RATE){
+     const up=rotateVector(pose,steady);
+     if(Math.hypot(up[0],up[1]-1,up[2])>TILT_DEADBAND){
+      const t=frame<1000?1-Math.exp(-frame/LEVEL_TAU):1;
+      pose=normalized(multiply(partial(gravityCorrection(pose,steady),t),pose))||pose;
+     }
     }
    }
    previous=q;previousTime=now;
