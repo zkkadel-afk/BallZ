@@ -1,0 +1,42 @@
+name: Render BallZ stock Ryan Science Lab narration
+on:
+  push:
+    branches: [ai/claude/ryan-science-render-1798129427]
+    paths:
+      - '.github/workflows/ryan-science-render.yml'
+      - 'scripts/ryan-science-render.py'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install local CPU synthesis runtime
+        run: |
+          python -m pip install --no-cache-dir torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir qwen-tts==0.1.1 soundfile imageio-ffmpeg==0.6.0
+          mkdir -p "$RUNNER_TEMP/ballz-bin"
+          ln -s "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" "$RUNNER_TEMP/ballz-bin/ffmpeg"
+          "$RUNNER_TEMP/ballz-bin/ffmpeg" -version
+          echo "$RUNNER_TEMP/ballz-bin" >> "$GITHUB_PATH"
+          python -m pip check
+      - name: Render and validate independently synthesized recordings
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: python -u scripts/ryan-science-render.py
+      - name: Save approved-format outputs to render branch only
+        if: github.ref == 'refs/heads/ai/claude/ryan-science-render-1798129427'
+        run: |
+          git config user.name "BallZ asset renderer"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ryan-science-generated/*.mp3 ryan-science-generated/manifest.json
+          git commit -m "Render stock Ryan Science Lab narration for review"
+          git push origin HEAD:refs/heads/ai/claude/ryan-science-render-1798129427
