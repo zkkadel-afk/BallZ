@@ -221,7 +221,7 @@
   function tile(entry,library=false,existing=null){
     const button=existing||document.createElement('button');
     if(!existing){button.type='button';button.className='bz-tile';button.dataset.game=entry.id;button.dataset.remoteSafe='true';
-    if(entry.library){const graphic=document.createElement('span');graphic.className='roadmap-art '+(entry.hub==='labs'?'bz-labs-art':'bz-more-art');graphic.setAttribute('aria-hidden','true');if(entry.hub!=='labs'){for(const side of ['left','mid','right']){const card=document.createElement('span');card.className='bz-fan bz-fan-'+side;graphic.append(card);}}button.append(graphic);}
+    if(entry.library){const graphic=document.createElement('span');graphic.className='roadmap-art '+(entry.hub==='labs'?'bz-labs-art':'bz-more-art');graphic.setAttribute('aria-hidden','true');button.append(graphic);}
     else if(entry.image){const img=document.createElement('img');img.src=art(entry.image,true);img.alt='';img.draggable=false;img.addEventListener('error',()=>img.remove(),{once:true});img.loading='lazy';img.decoding='async';img.fetchPriority='low';button.append(img);}
     else if(entry.legacyArt){const graphic=entry.legacyArt.cloneNode(true);graphic.setAttribute('aria-hidden','true');button.append(graphic);}
     else button.classList.add('bz-tile-fallback');
