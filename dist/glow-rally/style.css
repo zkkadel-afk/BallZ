@@ -49,6 +49,7 @@
 #glow-rally .grly-toast{position:absolute;z-index:4;top:clamp(110px,22%,200px);left:25%;transform:translateX(-50%);font-size:clamp(18px,2vw,32px);font-weight:950;padding:10px 22px;border-radius:999px;background:#ffc94a;color:#2b1d00;box-shadow:0 8px 30px #0008,0 0 30px #ffc94a77;pointer-events:none;white-space:nowrap;animation:grly-toast .32s cubic-bezier(.2,1.5,.35,1)}
 #glow-rally .grly-toast[data-toast="1"]{left:75%;background:#5fd3ff;color:#062433;box-shadow:0 8px 30px #0008,0 0 30px #5fd3ff77}
 @keyframes grly-toast{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+#glow-rally [data-mode=final] .grly-menu{display:none}
 #glow-rally .grly-menu{position:absolute;z-index:4;left:50%;bottom:var(--pad);transform:translateX(-50%);min-height:40px;padding:6px 14px;font-size:14px}
 #glow-rally .grly-button{font:inherit;font-weight:850;border:1px solid var(--border);border-radius:13px;background:#10163aea;color:#fff;cursor:pointer;box-shadow:0 4px 14px #0005}
 #glow-rally button:hover,#glow-rally button:focus-visible{outline:2px solid #fff;outline-offset:2px}

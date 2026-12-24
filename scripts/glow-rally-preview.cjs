@@ -28,9 +28,9 @@ async function main(){
  for(let i=0;i<40&&(await ev('BallZGlowRally.rally.heat'))<3;i++)await sleep(400);
  await sleep(300);await shot('rally-hot');
  console.log('state',await ev('JSON.stringify(BallZGlowRally.state)'));
- await ev("window.__track=[0];true");
+ await ev("window.__track=[0];window.__miss=setInterval(()=>{const R=BallZGlowRally.rally;R.setTarget(1,R.ball.y<4.5?-1:1)},16);true");
  for(let i=0;i<60&&(await ev('BallZGlowRally.rally.state'))!=='point';i++)await sleep(100);
- await sleep(250);await shot('point');
+ await sleep(300);await shot('point');await ev('clearInterval(window.__miss);true');
  for(let i=0;i<80&&(await ev("BallZGlowRally.rally.score[0]"))<2;i++)await sleep(200);
  await sleep(2200);await shot('big-paddle');
  await press('Escape');await sleep(600);await shot('pause');await press('Escape');

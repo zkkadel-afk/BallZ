@@ -113,7 +113,7 @@ function mount(win){
   const w=canvas.clientWidth||win.innerWidth||1280,h=canvas.clientHeight||win.innerHeight||720;dpr=Math.min(2,win.devicePixelRatio||1);
   if(Math.round(w*dpr)!==canvas.width||Math.round(h*dpr)!==canvas.height){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
   W=w;H=h;
-  const R=rally.rules,top=Math.max(64,h*.15),pad=Math.max(12,w*.025),bottom=Math.max(70,h*.13);
+  const R=rally.rules,top=Math.max(92,h*.19),pad=Math.max(12,w*.025),bottom=Math.max(70,h*.12);
   const s=Math.min((w-2*pad)/R.width,(h-top-bottom)/R.height);
   court={s,x:(w-s*R.width)/2,y:top+(h-top-bottom-s*R.height)/2};
  }
