@@ -12,6 +12,15 @@
   {bass:48,notes:[60,64,69,74]},{bass:40,notes:[59,64,67,71]},
   {bass:41,notes:[57,60,65,69]},{bass:43,notes:[59,62,69,74]}
  ];
+ // Verdict takes: [midi, offset, seconds, level, wave]. Wins climb, misses
+ // fall softly, and a shuffled order keeps any one from wearing out.
+ const TR='triangle',TAKES={
+  success:[[[72,0,.17,.085,TR],[76,.085,.19,.08,TR],[79,.17,.27,.075,TR]],[[74,0,.16,.085,TR],[78,.08,.18,.08,TR],[81,.16,.28,.075,TR]],[[76,0,.11,.08,TR],[83,.1,.3,.078,TR],[88,.1,.2,.03]],[[69,0,.14,.08],[73,.07,.14,.08],[76,.14,.14,.078],[81,.21,.28,.07]],[[72,0,.1,.08,TR],[79,.09,.12,.08,TR],[84,.18,.28,.066,TR]]],
+  miss:[[[65,0,.16,.073,TR],[60,.095,.25,.065,TR]],[[67,0,.14,.07,TR],[63,.1,.26,.064,TR]],[[62,0,.12,.07,TR],[62,.12,.1,.055,TR],[57,.22,.26,.064,TR]],[[66,0,.15,.068],[61,.1,.28,.066]]],
+  neutral:[[[67,0,.16,.07,TR],[72,.11,.22,.065,TR]],[[69,0,.15,.07,TR],[71,.1,.22,.064,TR]],[[65,0,.14,.068],[70,.1,.24,.066]]],
+  perfect:[[[72,0,.13,.08,TR],[76,.08,.17,.08,TR],[79,.16,.18,.075,TR],[84,.25,.28,.06]],[[74,0,.1,.08,TR],[78,.07,.12,.08,TR],[81,.14,.14,.075,TR],[86,.21,.34,.06],[90,.21,.26,.024]],[[79,0,.09,.076,TR],[79,.09,.08,.066,TR],[84,.18,.14,.075,TR],[91,.29,.34,.05]],[[67,0,.1,.08,TR],[72,.07,.1,.08,TR],[76,.14,.1,.078,TR],[79,.21,.12,.075,TR],[88,.3,.32,.052]]],
+  lock:[[[69,0,.09,.075],[76,.065,.16,.07]],[[71,0,.08,.075],[78,.06,.16,.068]],[[67,0,.08,.075],[74,.06,.08,.07],[79,.12,.14,.06]]]
+ };
  class ShowAudio{
   constructor({volume=.42,muted=false,music=true,contextFactory=null,clock=()=>Date.now(),setTimer=(fn,ms)=>global.setInterval(fn,ms),clearTimer=id=>global.clearInterval(id)}={}){
    this.volume=cap(Number.isFinite(volume)?volume:.42,0,1);this.muted=!!muted;this.musicEnabled=!!music;this.externalMusic=false;this.contextFactory=contextFactory;
@@ -88,18 +97,17 @@
    const t=this.ctx.currentTime+.015;
    const note=(midi,offset,duration=.15,amp=.09,type='sine')=>this.tone({at:t+offset,midi,duration,amp,type,attack:.009});
    // Original short UI motifs. Incorrect is a gentle descent, not an alarm.
+   const takes=TAKES[kind];
+   if(takes){const orders=this.takeOrder||={},o=orders[kind]||={left:[],last:-1};
+    if(!o.left.length){o.left=takes.map((_,i)=>i).sort(()=>Math.random()-.5);if(o.left.at(-1)===o.last)o.left.unshift(o.left.pop());}
+    for(const n of takes[o.last=o.left.pop()])note(...n);return;}
    switch(kind){
     case 'start': note(67,0,.14,.06,'triangle');note(74,.095,.22,.055,'triangle');break;
-    case 'lock': note(69,0,.09,.075);note(76,.065,.16,.07);break;
     case 'fine': note(76,0,.09,.05);break;
-    case 'success': note(72,0,.17,.085,'triangle');note(76,.085,.19,.08,'triangle');note(79,.17,.27,.075,'triangle');break;
-    case 'miss': note(65,0,.16,.073,'triangle');note(60,.095,.25,.065,'triangle');break;
-    case 'neutral': note(67,0,.16,.07,'triangle');note(72,.11,.22,.065,'triangle');break;
-    case 'perfect': note(72,0,.13,.08,'triangle');note(76,.08,.17,.08,'triangle');note(79,.16,.18,.075,'triangle');note(84,.25,.28,.06);break;
     case 'finish': note(60,0,.15,.07,'triangle');note(64,.11,.15,.07,'triangle');note(67,.22,.15,.07,'triangle');note(72,.33,.38,.065,'triangle');break;
     case 'next': note(67,0,.08,.05);break;
    }
   }
  }
- const api={ShowAudio};global.BallZAudio=api;if(typeof module!=='undefined')module.exports=api;
+ const api={ShowAudio,TAKES};global.BallZAudio=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
