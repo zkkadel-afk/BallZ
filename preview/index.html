@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smash Shop preview</title>
+<meta name="claude:search" content="A preview of Smash Shop, a family party game for the BallZ motion ball. Players take turns smashing at seven workshop stations: hammer a nail, chop logs, bop moles, ring a strongman bell, forge a sword, crack coconuts and smash plates. Warm wooden workshop look with chunky buttons. Hold and release the mouse to smash.">
+<link rel="stylesheet" href="move-card.css"><link rel="stylesheet" href="style.css">
+<style>html,body{margin:0;height:100%;background:#2a160c;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif}</style>
+</head><body>
+<section id="smash-shop" class="page" aria-label="Smash Shop"></section>
+<script>
+window.BallZPlatform={createStore:(k)=>({read(){try{return JSON.parse(localStorage.getItem('ss-'+k))}catch{return null}},write(v){try{localStorage.setItem('ss-'+k,JSON.stringify(v))}catch{}}})};
+window.showPage=()=>{};
+</script>
+<script src="live-coach.js"></script><script src="move-card.js"></script>
+<script src="core.js"></script><script src="render.js"></script><script src="game.js"></script>
+<script>
+{
+ const G=window.BallZSmashShop,D=G._debug,C=window.BallZSmashShopCore,S=C.SIMS;
+ G.enter();
+ const mode=location.hash.slice(1);
+ const aligned={nail:x=>Math.abs(S.nail.hammer(x)-x.nx)<x.w*.3&&!(x.thumb&&Math.abs(S.nail.hammer(x)-x.thumb.x)<x.thumb.w),wood:x=>!x.resolved&&Math.abs(x.lx-.5)<x.w*.3,
+  moles:x=>{const hx=S.moles.hammer(x);return x.holes.some(o=>o.who&&o.who!=='bunny'&&!o.bonk&&o.up>.45&&Math.abs(o.x-hx)<.03);},bell:x=>S.bell.pulse(x)<.05,
+  smith:x=>x.hot&&!x.struck&&Math.abs(x.heat-.6)<.05,coconut:x=>x.wait<=0&&Math.abs(S.coconut.offset(x))<.1,plates:x=>x.plates.some(p=>!p.broken&&Math.abs(p.x-.5)<.02)};
+ if(mode==='art'){document.querySelector('.ss-top').style.display='none';document.querySelector('.ss-front').style.display='none';}
+ else if(mode.startsWith('play-')){
+  const id=mode.slice(5),n=+(new URLSearchParams(location.search).get('p')||2);
+  D.clockIn();D.setCount(n);D.playersOk();D.chooseJob(id);D.next();D.startCount();
+  setInterval(()=>{if(D.screen==='play'&&D.sim&&aligned[D.sim.id](D.sim))D.onSmash(.75+Math.random()*.25);},16);
+ }else if(mode==='jobs'){D.clockIn();D.setCount(3);D.playersOk();}
+ else if(mode==='players'){D.clockIn();D.setCount(3);}
+ else if(mode.startsWith('intro-')){D.clockIn();D.setCount(2);D.playersOk();D.chooseJob(mode.slice(6));}
+}
+</script>
+</body></html>

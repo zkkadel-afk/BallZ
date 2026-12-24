@@ -1,0 +1,38 @@
+name: Smash Shop screenshots (temporary)
+on:
+  push:
+    branches: [ai/claude/smash-shop-shots-1798134643]
+    paths: ['preview/**','.github/workflows/smash-shots.yml']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Screenshots in real Chrome
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory preview >/tmp/http.log 2>&1 &
+          sleep 1
+          mkdir -p shots
+          shot(){ google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --hide-scrollbars --force-device-scale-factor=1 --window-size=$2 --virtual-time-budget=$3 --screenshot="shots/$1.png" "http://127.0.0.1:8765/index.html#$4" 2>/dev/null || echo "failed $1"; }
+          shot front 1600,900 3000 front
+          shot players 1600,900 3000 players
+          shot jobs 1600,900 3000 jobs
+          shot intro-nail 1600,900 2500 intro-nail
+          for s in nail wood moles bell smith coconut plates; do shot play-$s-a 1600,900 5200 play-$s; shot play-$s-b 1600,900 9800 play-$s; done
+          shot result-bell 1600,900 16000 play-bell
+          shot phone-play-nail 390,844 7000 play-nail
+          shot phone-jobs 390,844 3000 jobs
+          shot art-wide 1600,900 2500 art
+          shot art-tall 800,710 2500 art
+          ls -la shots
+      - name: Save to this branch only
+        run: |
+          git config user.name "BallZ screenshot bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots/*.png
+          git commit -m "Smash Shop screenshots for review" || exit 0
+          git pull --rebase origin ai/claude/smash-shop-shots-1798134643 || true
+          git push origin HEAD:refs/heads/ai/claude/smash-shop-shots-1798134643
