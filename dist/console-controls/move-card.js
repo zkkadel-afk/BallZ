@@ -35,5 +35,30 @@
   function hide(){if(el.hidden)return;el.hidden=true;state={};hint('');if(frame){env.cancelAnimationFrame?.(frame);frame=0}}
   return {el,show,hint,success,bump,hide,get size(){return el.hidden?'':el.dataset.size},get shown(){return !el.hidden}};
  }
- return {create};
+ // A game's learning flow on top of one card. Call step() with the move the
+ // game wants now (or null). The first time a move is asked for, the card is
+ // big and the game greys out until the player starts the move (moving) or
+ // the game moves on. Once the game moves past a move it counts as learned and
+ // the card becomes a chip; it grows back if the same move waits too long.
+ function lesson({document:doc=root.document,host,grey,place='right',idleMs=5000,coach,env=root}={}){
+  const card=create({document:doc,host,coach,env});card.el.dataset.place=place;
+  const learned=new Set(),now=()=>env.performance?.now?.()??Date.now();
+  let current=null,since=0,grew=false;
+  function setGrey(on){if(grey)grey.dataset.bzLearning=String(!!on)}
+  function step(key,o={}){
+   if(!key){if(current)learned.add(current);current=null;card.hide();setGrey(false);return 'hidden'}
+   if(key!==current){if(current&&o.learnPrevious!==false)learned.add(current);current=key;since=now();grew=false}
+   const fresh=!learned.has(key),stalled=!fresh&&now()-since>idleMs;
+   const size=fresh||stalled?'big':'chip';
+   card.show({verb:o.verb,line:size==='chip'?(o.chipLine??o.line):o.line,gesture:o.gesture,size,tone:o.tone});
+   if(stalled&&!grew){grew=true;card.bump()}
+   setGrey(fresh&&o.grey!==false&&!o.moving);
+   return size;
+  }
+  function learn(key){if(key)learned.add(key)}
+  function hide(){current=null;card.hide();setGrey(false)}
+  function forget(){learned.clear();hide()}
+  return {step,learn,hide,forget,card,get current(){return current},learned:key=>learned.has(key)};
+ }
+ return {create,lesson};
 });

@@ -83,7 +83,7 @@ function init(){if(lane)return true;try{lane=new window.BallZBowlingPhysics.Lane
  onAction:action
  });return true;}catch(e){console.error('Bowling initialization',e);$('bowlQuestion').textContent='Bowling could not load';$('bowlSub').textContent='Return home and try again.';return false;}}
 function setTheme(id){config.theme=themes[id]?id:'club';stage.dataset.theme=config.theme;scene?.setTheme(config.theme);$('bowlAlley').textContent=themes[config.theme].name;}
-function setState(s){if(s!=='aim')window.BallZLiveCoach?.hide($('bowlCommand'));state=s;stage.dataset.mode=s;stage.dataset.input=physical()?'ball':'demo';$('bowlMenuBtn').textContent=physical()?'Ⅱ Pause · Tap blue twice':'Ⅱ Pause · Esc';setup.hidden=s!=='setup';hud.hidden=s==='setup';}
+function setState(s){if(s!=='aim'){window.BallZLiveCoach?.hide($('bowlCommand'));bowlLesson?.step(null)}state=s;stage.dataset.mode=s;stage.dataset.input=physical()?'ball':'demo';$('bowlMenuBtn').textContent=physical()?'Ⅱ Pause · Tap blue twice':'Ⅱ Pause · Esc';setup.hidden=s!=='setup';hud.hidden=s==='setup';}
 function renderSetupKey(){
  $('bowlSetupHint').innerHTML=ready?
   '<span data-key-color="blue"><b>Tap blue</b> Left</span><span data-key-color="red"><b>Tap red</b> Right</span><span data-key-color="green"><b>Tap green</b> Choose</span><span><b>Toss</b> Back</span>':
@@ -92,11 +92,17 @@ function renderSetupKey(){
 }
 function setPrompt(title,detail,pose=''){const icon=$('bowlPose');icon.hidden=!pose;icon.dataset.pose=pose;if($('bowlPrompt').textContent!==title)$('bowlPrompt').textContent=title;if($('bowlDetail').textContent!==detail)$('bowlDetail').textContent=detail;}
 // One readable next action; pose art is decorative and never the only cue.
+// Move card: big on a grey lane the first time each move is asked for
+// (setup moves only; the lane stays in colour while aiming), then a chip.
+let bowlLesson=null;
+function bowlCard(){if(!bowlLesson&&window.BallZMoveCard?.lesson)bowlLesson=window.BallZMoveCard.lesson({host:stage,grey:canvas});return bowlLesson}
 function deliveryCoach(gesture,words){
- const host=$('bowlCommand'),coach=window.BallZLiveCoach;
- if(state!=='aim'||!physical()||!ready||!gesture){coach?.hide(host);return}
+ const host=$('bowlCommand'),coach=window.BallZLiveCoach,card=bowlCard();
+ if(state!=='aim'||!physical()||!ready||!gesture){coach?.hide(host);card?.step(null);host.dataset.bzMoveCard='false';return}
  const round=match;
  coach?.show(host,gesture,{channel:'bowling',session:round,words,valid:()=>visible&&ready&&physical()&&state==='aim'&&match===round});
+ card?.step(gesture,{verb:$('bowlPrompt').textContent,line:$('bowlDetail').textContent,gesture,tone:'go',grey:['floor','blue','hold','pickup'].includes(gesture)});
+ host.dataset.bzMoveCard=String(!!card);
 }
 function physicalPrompt(message){
  const cues=[

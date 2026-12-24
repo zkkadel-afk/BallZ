@@ -18,6 +18,20 @@ assert(!card.el.hidden);assert.equal(card.size,'big');assert.equal(card.el.child
 card.hint('Too many spins','tip');assert.equal(card.el.children[3].textContent,'Too many spins');
 card.show({verb:'Shoot',line:'1 spin',gesture:'shoot',size:'chip',tone:'shot'});assert.equal(card.size,'chip');
 card.hide();assert(card.el.hidden);assert.equal(card.size,'');
+// Learning flow: big on a grey game the first time, colour back on the move,
+// a chip once the game moves on, and the card grows back after a stall.
+{const lessonHost=el(),grey={dataset:{}};let clock=0;const {lesson}=require('../dist/console-controls/move-card.js');
+ const L=lesson({document:doc,host:lessonHost,grey,coach:{draw},env:{performance:{now:()=>clock},requestAnimationFrame:()=>1,cancelAnimationFrame(){},matchMedia:()=>({matches:false})}});
+ assert.equal(L.step('blue',{verb:'Hold blue up',gesture:'blue'}),'big');assert.equal(grey.dataset.bzLearning,'true','new move: game waits in grey');
+ assert.equal(L.step('twist',{verb:'Twist to aim',gesture:'twist'}),'big');assert(L.learned('blue'),'moving on counts as learned');
+ L.step('twist',{verb:'Twist to aim',gesture:'twist',moving:true});assert.equal(grey.dataset.bzLearning,'false','the move brings the colour back');
+ L.hide();assert(!L.learned('twist'),'a pause is not progress');assert.equal(grey.dataset.bzLearning,'false');
+ assert.equal(L.step('blue',{verb:'Hold blue up',gesture:'blue'}),'chip');assert.equal(grey.dataset.bzLearning,'false','learned move: colour stays');
+ clock+=5200;assert.equal(L.step('blue',{verb:'Hold blue up',gesture:'blue'}),'big','stalled: the card grows back');assert.equal(grey.dataset.bzLearning,'false');
+ L.step('steer',{verb:'Aim & roll',gesture:'steer',grey:false});assert.equal(grey.dataset.bzLearning,'false','games can keep the view in colour');
+ assert.equal(L.step(null),'hidden');assert(L.learned('steer'));assert.equal(L.card.size,'');}
+for(const [file,hook] of [['dist/bowling/game.js','bowlCard()'],['dist/racing/game.js','raceCard()'],['dist/release/worldtour-1/golf-ui.js','golfCard()']])assert(fs.readFileSync(file,'utf8').includes(hook),file+' uses the move card');
+assert(fs.readFileSync('dist/racing/game.js','utf8').includes("verb:gesture==='left'?'Tilt left':'Tilt right'"),'racing says tilt left / tilt right');
 // Basketball always says shoot or shot, never toss, in what the player reads or hears.
 const game=fs.readFileSync('dist/court-games/game.js','utf8');
 for(const words of ['Gentle toss','Toss · 1 spin','Toss + spin','Toss in progress','Toss gently','One smooth spin'])assert(!game.includes(words),words);
@@ -27,4 +41,4 @@ for(const words of ['Shoot it up with one spin.','Too many spins.','Not enough s
 for(const f of ['index.html','putt-club.html']){const h=fs.readFileSync('dist/'+f,'utf8'),at=x=>h.indexOf(x);
  assert(at('console-controls/live-coach.js')<at('console-controls/move-card.js')&&at('console-controls/move-card.js')<at('court-games/game.js'));assert(at('console-controls/move-card.css')>0)}
 const css=fs.readFileSync('dist/console-controls/arcade-shootout.css','utf8');assert(/data-arcade-teach=true\] #cgCanvas\{filter:grayscale\(1\)/.test(css),'grey court before the first shot');
-console.log('Move cards: hands-free art for every move, shared big/chip card, Arcade says shoot with recorded Ryan lines, grey court until the first shot.');
+console.log('Move cards: hands-free art for every move, shared big/chip card and grey-until-you-move learning in Bowling, Racing and Putt Club, Arcade says shoot with recorded Ryan lines, grey court until the first shot.');

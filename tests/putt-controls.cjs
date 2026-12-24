@@ -10,7 +10,8 @@ function node(){return {style:{},dataset:{},children:[],append(...items){this.ch
  classList:{toggle(){}}}}
 const $=id=>dom[id]??=node();
 let liveGesture=null;const BallZLiveCoach={show(el,gesture,opts){assert(opts.valid());liveGesture=gesture},hide(){liveGesture=null}};
-const ctx=vm.createContext({BallZLiveCoach,console,$,page:'golf',performance:{now:()=>now},navigator:{bluetooth:{}},
+const cardSteps=[];let cardCurrent=null;const BallZMoveCard={lesson:()=>({step(k,o){if(k){assert(o.verb&&o.gesture===k);cardSteps.push(k)}cardCurrent=k||null;return k?'big':'hidden'},hide(){cardCurrent=null},get current(){return cardCurrent}})};
+const ctx=vm.createContext({BallZLiveCoach,BallZMoveCard,console,$,page:'golf',performance:{now:()=>now},navigator:{bluetooth:{}},
  window:{addEventListener:(k,v)=>keys[k]=v},document:{createElement:node,body:node(),addEventListener(){}},
  BallZTour:Tour,BallZGolf:G,BallZGolfRoll:require('../dist/golf-roll.js'),
  BallZInternet:require('../dist/internet-engine.js'),BallZMenuMotion:require('../dist/console-controls/motion-menu-core.js'),ImpactDetector:null,ShakeDetector:null,
@@ -273,3 +274,4 @@ run('golfFrame(performance.now())');assert.equal(run('golfMenuMode'),'','toss re
 tiltFeed(.018,[0,0,0],upright,[0,50,0]);tiltFeed(.25,[0,0,0],upright);
 run('golfFrame(performance.now())');assert.equal(run('golfMenuMode'),'');assert(!run('golfPause'));assert.equal(run('golfShots'),0);assert.equal(run('golfAim'),.27);assert.equal(run('golfPower'),31);
 console.log('Native Putt menu: long toss resumes same hole without an extra stroke.');
+assert(cardSteps.includes('twist')&&cardSteps.includes('power'),'Putt Club teaches twist and power on the move card');
