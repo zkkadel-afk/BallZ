@@ -1,0 +1,83 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Warm, excited, genuine celebration for a child who just finished a math round. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "number": "Natural grounded adult male live sports commentator counting along with a child. Say the single number clearly and brightly at normal speed, with a complete natural finish. No other words."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 142,
+      "cue": "Eight.",
+      "spoken_text": "Eight.",
+      "asset": "ryan-142-num-8-take1b.mp3",
+      "category": "number",
+      "existing": false,
+      "seconds": 1.8,
+      "mean_dbfs": -27.9,
+      "peak_dbfs": -5.1,
+      "tempo": 1.0,
+      "gain_db": 5.8,
+      "sha256": "7ca02b409c18467268762b628c8b7a2de11461689708baaab23b47e6d00e1eed"
+    },
+    {
+      "index": 145,
+      "cue": "Eleven!",
+      "spoken_text": "Eleven!",
+      "asset": "ryan-145-num-11-take1b.mp3",
+      "category": "number",
+      "existing": false,
+      "seconds": 1.88,
+      "mean_dbfs": -24.9,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": -0.7,
+      "sha256": "a72f635029915287249461cb4ddd465585dab2653bffe5a13855d26e5790d154"
+    },
+    {
+      "index": 145,
+      "cue": "Eleven.",
+      "spoken_text": "Eleven.",
+      "asset": "ryan-145-num-11b-take1b.mp3",
+      "category": "number",
+      "existing": false,
+      "seconds": 2.12,
+      "mean_dbfs": -24.2,
+      "peak_dbfs": -8.0,
+      "tempo": 1.0,
+      "gain_db": 4.1,
+      "sha256": "139c833f393e7a1f6f6e3611c57ce5fb22ed08e6f8d433618332bb8dfa2e7e98"
+    },
+    {
+      "index": 150,
+      "cue": "Sixteen.",
+      "spoken_text": "Sixteen.",
+      "asset": "ryan-150-num-16-take1b.mp3",
+      "category": "number",
+      "existing": false,
+      "seconds": 3.16,
+      "mean_dbfs": -23.3,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 0.8,
+      "sha256": "56ce79539dfb1320f0a9f758062e97bc4972549f5e24588471b5a8a61b2f81d1"
+    },
+    {
+      "index": 161,
+      "cue": "Ninety.",
+      "spoken_text": "Ninety.",
+      "asset": "ryan-161-num-90-take1b.mp3",
+      "category": "number",
+      "existing": false,
+      "seconds": 1.72,
+      "mean_dbfs": -25.2,
+      "peak_dbfs": -8.4,
+      "tempo": 1.0,
+      "gain_db": 7.1,
+      "sha256": "b6b478247fb154d49d68dc2d21464204cb3322daa068d3c9af42a2ad0e80e90c"
+    }
+  ]
+}
