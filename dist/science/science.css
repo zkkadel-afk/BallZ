@@ -91,9 +91,9 @@
 #science .sci-side{display:flex;flex-direction:column;gap:12px;min-width:0;}
 #science .sci-screen{position:relative;margin:0;overflow:hidden;padding:0;}
 #science .sci-screen canvas{display:block;width:100%;height:clamp(240px,34vh,340px);}
-#science .sci-screen-bar{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;align-items:center;}
-#science .sci-seg{display:flex;gap:2px;padding:2px;border-radius:12px;background:#000a;}
-#science .sci-mini{min-width:36px;min-height:34px;padding:4px 8px;border-radius:10px;border:0;background:#000a;font-weight:900;font-size:13px;}
+#science .sci-screen-bar{display:flex;gap:6px;align-items:center;justify-content:flex-end;padding:8px 10px;border-top:1px solid var(--line);}
+#science .sci-seg{display:flex;gap:2px;padding:2px;border-radius:12px;background:#ffffff0d;}
+#science .sci-mini{min-width:36px;min-height:34px;padding:4px 8px;border-radius:10px;border:0;background:#ffffff14;font-weight:900;font-size:13px;}
 #science .sci-seg .sci-mini{background:none;}
 #science .sci-mini[aria-pressed=true]{background:var(--lime);color:#1c3300;}
 #science .sci-mini:disabled{opacity:.4;cursor:default;}

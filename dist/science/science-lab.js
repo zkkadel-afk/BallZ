@@ -199,7 +199,7 @@
  // ---------- State ----------
  // phase: 'test' while waiting or moving, 'result' after a run until the
  // ball moves again. A guess is optional and never blocks a test.
- let screen='drop',phase='test',guess=null,guessOpen=false,lastBallAt=0,lastMotionAt=0,liveG=1,sample=null,sampleClock=0,recording=null,paperMode='report',notebookOpen=false;
+ let screen='drop',phase='test',guess=null,guessOpen=false,lastBallAt=-1e9,lastMotionAt=0,liveG=1,sample=null,sampleClock=0,recording=null,paperMode='report',notebookOpen=false;
  const captured=Object.fromEntries(ORDER.map(k=>[k,null]));
  const compare=Object.fromEntries(KINDS.map(k=>[k,new Set()]));
  const events=[];
@@ -420,7 +420,7 @@
  // result, marked measured or worked out.
  function liveRead(){
   const k=st().handler,h=handlerOf(),gRead={label:'Pull on the ball',value:fix(liveG,2),unit:'g'};
-  if(sourceState()==='none'&&!sample)return {label:{spin:'Spin',quake:'Wobble'}[k]||(screen==='explore'?'G-force':'Pull on the ball'),value:'–',unit:{spin:'RPM',quake:'mg'}[k]||'g'};
+  if(sourceState()==='none'&&!sample)return {label:{spin:'Spin',quake:'Wobble'}[k]||(screen==='explore'?'G-force':'Pull on the ball'),value:'–',unit:''};
   if(screen==='explore'){const v=handlers.explore.live.gforce?.v?.at(-1);return {label:'G-force',value:fix(Number.isFinite(v)?v:liveG,2),unit:'g'};}
   if(k==='bounce'&&h.bouncing)return {label:'Bounces',value:String(h.count),unit:''};
   if(k==='spin')return {label:'Spin',value:fix(h.live.rpm.v.at(-1)||0,0),unit:'RPM'};
@@ -649,7 +649,7 @@
   const mg=$('[data-sci-myguess]'),gs=s.guess;mg.hidden=!(gs&&guess!=null&&!r);if(!mg.hidden)mg.textContent='🎯 Your guess: '+fix(guess,gs.digits)+(gs.unit?' '+gs.unit:'');
   const sb=$('[data-sci-sample]');sb.textContent=sample?'■ Stop':'▶ Practice';sb.setAttribute('aria-pressed',String(!!sample));
   $$('[data-sci-slow]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sciSlow===prefs.slow)));
-  $('[data-sci-replay]').disabled=!stageTrial();
+  $('.sci-screen-bar').hidden=!stageTrial();
   renderNotebook();
  }
  function paint(force=false){
@@ -662,7 +662,7 @@
    const txt=statusText();if(se.textContent!==txt)se.textContent=txt;
    $('[data-sci-finish]').hidden=screen!=='swing'||!handlers.swing.swinging;
    $('[data-sci-quake-start]').hidden=screen!=='quake'||handlers.quake.running||!!sample||sourceState()==='none';
-   const rec=$('[data-sci-record]');rec.hidden=screen!=='explore';rec.textContent=recording?'⏹ Stop · '+fix(handlers.explore.recordedSeconds,0)+' s':'⏺ Record';
+   const rec=$('[data-sci-record]');rec.hidden=screen!=='explore'||(!recording&&sourceState()==='none');rec.textContent=recording?'⏹ Stop · '+fix(handlers.explore.recordedSeconds,0)+' s':'⏺ Record';
    if(notebookOpen)renderNotebook();
   }
   drawGraphs();dirty=false;
