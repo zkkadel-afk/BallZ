@@ -169,3 +169,8 @@ body:not([data-bz-menu-owner=ball]) #golfMenu .bz-motion-focus::after{content:no
  :root body #trivia[data-mode=duel]:has(#triviaLobby:not([hidden])) .trivia-lobby-art{display:none}
  :root #trivia #triviaFinish .trivia-stars i{width:40px}
 }
+/* Bowling turn box: the move card replaces the small picture, so its column
+   goes too. The words sit on top and Move, Aim, Roll span the full width. */
+:root #bowling #bowlStage[data-input=ball] .bowl-command[data-bz-move-card=true]{grid-template-columns:minmax(0,1fr);gap:10px}
+:root #bowling #bowlStage[data-input=ball] .bowl-command[data-bz-move-card=true]>*{grid-column:1/-1}
+:root #bowling #bowlStage[data-input=ball] .bowl-command[data-bz-move-card=true]>:is(.bowl-instruction,.bowl-steps){grid-row:auto}
