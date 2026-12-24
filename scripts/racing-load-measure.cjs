@@ -1,7 +1,7 @@
 /* Temporary: measure frame hitches around the Racing start in headless Chrome. */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function main(){
- let pages;for(let i=0;i<100;i++){try{pages=await(await fetch('http://127.0.0.1:9222/json/list')).json();if(pages.length)break}catch{}await sleep(100)}
+ let pages;for(let i=0;i<300;i++){try{pages=await(await fetch('http://127.0.0.1:9222/json/list')).json();if(pages.find(p=>p.type==='page'))break}catch{}await sleep(100)}
  const socket=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
  await new Promise((res,rej)=>{socket.onopen=res;socket.onerror=rej});
  let seq=0;const pending=new Map();const logs=[];
