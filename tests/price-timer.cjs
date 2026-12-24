@@ -160,7 +160,7 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
  party.run('priceSetGuess(priceSession.current.items[0].cents)');party.frame(100,{tap:'blue'});assert.equal(party.run('priceSession.state'),'predict');assert(party.run('priceAwaitingPass'));
  assert(!party.$('pricePass').hidden);assert(party.$('priceTimer').hidden);assert.equal(party.clock().remaining,6000);assert.match(party.$('pricePassHint').textContent,/6-second timer/);
  // Pass time and accidental inputs must never start/consume/submit the next player's turn.
- party.frame(5000,{tap:'red'});assert(party.run('priceAwaitingPass'));assert.equal(party.clock().remaining,6000);assert.equal(party.clock().last,null);
+ party.frame(5000,{tap:'blue'});assert(party.run('priceAwaitingPass'));assert.equal(party.clock().remaining,6000);assert.equal(party.clock().last,null);
  party.$('pricePredictHigher').click();assert.equal(party.run('priceSession.answers.length'),0);
  party.frame(1,{tap:'blue'});assert(party.run('priceAwaitingPass'),'blue tap cannot accidentally confirm a pass');party.frame(1,{tap:'groove'});assert(!party.run('priceAwaitingPass'));assert(party.$('pricePass').hidden);assert.equal(party.clock().remaining,6000);
  party.frame(649);assert.equal(party.clock().last,null);party.frame(1);assert.equal(party.clock().remaining,6000);
@@ -236,7 +236,7 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
  assert(retry.run('priceAwaitingPass'));assert.equal(retry.clock().remaining,10000);assert(retry.$('priceRetryPass').hidden);assert.equal(retry.$('pricePassTitle').textContent,'Pass to Player 1');assert(retry.$('pricePassNotice').hidden);
  retry.frame(2000);assert.equal(retry.clock().last,null);retry.frame(1,{tap:'groove'});retry.frame(650);retry.run('priceSetGuess(priceSession.current.items[0].cents)');retry.frame(1,{tap:'blue'});
  retry.frame(1000,{tap:'groove'});retry.frame(650);retry.frame(1,{tap:'red'});assert.equal(retry.run('priceSession.turn'),2);
- assert.equal(retry.$('priceRetryPass').textContent,'Retry previous prediction');retry.$('priceRetryPass').click();
+ assert.equal(retry.$('priceRetryPass').textContent,'Tap red · Retry previous prediction');retry.$('priceRetryPass').click();
  assert.equal(retry.run('priceSession.turn'),1);assert.equal(retry.run('priceSession.answers.length'),0);assert.equal(retry.clock().remaining,6000);
  retry.frame(1000,{tap:'groove'});retry.frame(650);retry.frame(1,{tap:'blue'});retry.frame(1000,{tap:'groove'});retry.frame(650);retry.frame(1,{tap:'blue'});
  assert.equal(retry.run('priceSession.state'),'reveal');assert.equal(retry.run('priceSession.history.length'),1);assert.equal(retry.run('priceSession.players[0].score'),1000);assert(retry.$('priceRetryPass').hidden);assert(retry.$('priceRetryPrediction').hidden);
@@ -296,9 +296,9 @@ function harness(withImages=false,realMotion=false,visualGate=false,checkpoint=n
  console.log('Native Price menu accepts long toss at release, keeps current guess.');
  // Both game types use the same bundled products. Daily replay stays on the
  // seeded challenge; even obsolete stored online selections start Normal Game.
- const daily=harness();await daily.run('priceStart(false)');const dayItems=daily.run('JSON.stringify(priceSession.rounds)');assert.equal(daily.$('priceEditionStatus').textContent,'Daily Challenge');await daily.run('priceReplayNew()');assert.equal(daily.run('JSON.stringify(priceSession.rounds)'),dayItems);assert.equal(daily.$('priceEdition').value,'daily');
- const normal=harness();assert.equal(normal.run('priceModeLabel("family")'),'Family Pace');assert.deepEqual(JSON.parse(normal.run('JSON.stringify(priceDisplayTitle("Cozypal Interactive IQ Level 2 Slow Feeding Dog Puzzle Toy"))')),['Cozypal dog puzzle feeder','Interactive IQ · Level 2 · Slow feeding']);normal.$('priceEdition').value='party';await normal.run('priceStart(false)');assert.equal(normal.$('priceEditionStatus').textContent,'Classic Game');assert.equal(normal.run('priceMode'),'party');
- const obsolete=harness();obsolete.$('priceEdition').value='online';await obsolete.run('priceStart(false)');assert.equal(obsolete.$('priceEditionStatus').textContent,'Classic Game');assert.equal(obsolete.run('priceMode'),'party');
+ const daily=harness();await daily.run('priceStart(false)');const dayItems=daily.run('JSON.stringify(priceSession.rounds)');assert.equal(daily.$('priceEditionStatus').textContent,'Daily');await daily.run('priceReplayNew()');assert.equal(daily.run('JSON.stringify(priceSession.rounds)'),dayItems);assert.equal(daily.$('priceEdition').value,'daily');
+ const normal=harness();assert.equal(normal.run('priceModeLabel("family")'),'Family');assert.deepEqual(JSON.parse(normal.run('JSON.stringify(priceDisplayTitle("Cozypal Interactive IQ Level 2 Slow Feeding Dog Puzzle Toy"))')),['Cozypal dog puzzle feeder','Interactive IQ · Level 2 · Slow feeding']);normal.$('priceEdition').value='party';await normal.run('priceStart(false)');assert.equal(normal.$('priceEditionStatus').textContent,'Quick');assert.equal(normal.run('priceMode'),'party');
+ const obsolete=harness();obsolete.$('priceEdition').value='online';await obsolete.run('priceStart(false)');assert.equal(obsolete.$('priceEditionStatus').textContent,'Quick');assert.equal(obsolete.run('priceMode'),'party');
  console.log('Only Normal and Daily modes: bundled data, daily replay, and obsolete selection fallback passed.');
  const early=harness();await early.run('priceStart(false)');early.run('priceOpenMenu();priceAskMenu("end");priceConfirmMenu()');assert.equal(early.run('priceSession.state'),'finished');assert(!early.run('priceCanBonus()'));assert(early.$('priceBonusOffer').hidden,'no bonus for an early end');
 })().catch(err=>{console.error(err);process.exitCode=1});

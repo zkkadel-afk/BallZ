@@ -25,8 +25,9 @@ function cameraGeometry(w,h,x,z,{closer=false,guideX=null,team=false,dolly=0,zoo
  const portrait=w/h<.83,follow=portrait?.78:.57,dist=(closer?5.95:6.5)+dolly,eye=3.12,pitch=.19,cz=z-dist,cy=eye;
  const cp=Math.cos(pitch),sp=Math.sin(pitch);
  // On defense, widen just enough to see both the player and the lane.
+ // Upright phones zoom out a little so both team wings stay on screen.
  // Zoom is stable throughout the possession; the camera only pans gently.
- const guarding=Number.isFinite(guideX),f=(team?Math.min(h*1.12,w*.73):Math.min(h*1.09,w*(guarding?.79:1.21)))*zoom;
+ const guarding=Number.isFinite(guideX),f=(team?Math.min(h*1.12,w*(portrait?.61:.73)):Math.min(h*1.09,w*(guarding?.79:1.21)))*zoom;
  let cx=x*(team?.28:follow);if(guarding&&!team){const span=w*.42*(dist*cp+eye*sp)/f,lo=Math.max(x,guideX)-span,hi=Math.min(x,guideX)+span;cx=lo<=hi?clamp(cx,lo,hi):(x+guideX)*.5}
  function point(x,y,z){const dz=z-cz,dy=y-cy,depth=dz*cp-dy*sp,up=dy*cp+dz*sp,s=f/Math.max(.65,depth);return {x:w*.5+(x-cx)*s,y:h*.455-up*s,s,depth}}
  function atDepth(px,py,z){const dz=z-cz,v=(h*.455-py)/f,dy=dz*(v*cp-sp)/(cp+v*sp),depth=dz*cp-dy*sp;return {x:cx+(px-w*.5)*depth/f,y:cy+dy,z}}

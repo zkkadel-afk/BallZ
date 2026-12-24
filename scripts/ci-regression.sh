@@ -16,3 +16,16 @@ for test in "${tests[@]}"; do
 done
 printf '\nAll %s active-flow regression suites passed.\n' "${#tests[@]}"
 
+# Every other suite runs too, so older tests cannot silently go stale.
+# Skipped: export-reports needs a private device recording as an argument;
+# arcade-visual-preview needs a running Chrome and has its own workflow.
+skip=" ${tests[*]} export-reports arcade-visual-preview "
+extra=0
+for file in tests/*.cjs; do
+  name="$(basename "$file" .cjs)"
+  [[ "$skip" == *" $name "* ]] && continue
+  printf '\n=== %s ===\n' "$name"
+  node "$file"
+  extra=$((extra + 1))
+done
+printf '\nAll %s remaining suites passed.\n' "$extra"

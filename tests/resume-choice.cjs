@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const shell=fs.readFileSync('dist/console-shell/console.js','utf8');
 const source=shell.slice(shell.indexOf('  function savedGame('),shell.indexOf("  play.addEventListener('click',launch)"));
 function harness(id,{saved=true,library=false}={}){
- const calls=[],buttons=[],title={},close={setAttribute(){}},panel={open:library,dataset:{panel:library?'library':''},querySelector:()=>close,showModal(){this.open=true},close(){this.open=false}};
+ const calls=[],buttons=[],title={},close={setAttribute(){}},panel={style:{setProperty(){},removeProperty(){}},open:library,dataset:{panel:library?'library':''},querySelector:()=>close,showModal(){this.open=true},close(){this.open=false}};
  const game={hasSaved:saved,resumeSaved:()=>calls.push('continue:'+id),discardSaved:()=>calls.push('new:'+id),startDemo:()=>calls.push('demo:'+id)};
  const window={BallZDevDemo:false,BallZBowlingEntry:game,BallZRacing:game,BallZBasketball:game,BallZPlatform:{resumeLabel:()=>saved?'Continue':null,invoke:(key,action)=>calls.push(action+':'+key)}};
  const current={id,title:id};const context=vm.createContext({current,window,panel,panelBody:{replaceChildren(){buttons.length=0},append(...xs){buttons.push(...xs)}},document:{activeElement:{}},pendingFocus:null,stopPairUpdates:null,retiredIds:new Set(),$:key=>key==='bzPanelTitle'?title:true,tone(){},quickPuttAvailable:()=>false,quickPriceAvailable:()=>false,connectionUI:()=>({ready:true}),go:id=>calls.push('go:'+id),menuButton:(label,description,click)=>({label,description,click,dataset:{},focus(){}})});

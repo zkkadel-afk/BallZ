@@ -24,7 +24,7 @@ assert.equal(calls.filter(e=>e[0]==='enter').length,1);
 assert.deepEqual(calls.filter(e=>e[0]==='sample'),[['sample',[1,2,3],[.1,.2,.3],.02,[1,0,0,0]]]);
 assert.equal(calls.filter(e=>e[0]==='leave').length,1);assert.equal(elements.find(e=>e.id==='racing').hidden,true);
 vm.runInContext("showPage('racing')",context);assert.deepEqual(calls.slice(-2),[['ready',false],['enter']]);
-const shell=read('console-shell/console.js');assert(shell.includes('entry?.startDemo()')&&shell.includes('quickRace'));assert(read('console-shell/quick-preview.js').includes('renderer.create(canvas)'));
+const shell=read('console-shell/console.js');assert(shell.includes('window.BallZRacing?.startDemo()')&&shell.includes('quickRace'));assert(read('console-shell/quick-preview.js').includes('renderer.create(canvas)'));
 console.log('Racing route, script order, artwork, one input bridge, clean lifecycle, ready gate, compatibility mirrors and demo/preview integration verified.');
 
 for(const entry of ['basketball/physics.js','basketball/controls.js','basketball/scene.js','basketball/game.js']){
