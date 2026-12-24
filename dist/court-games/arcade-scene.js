@@ -83,6 +83,9 @@ function texture(gold=false){
 // Seams are drawn on the sphere itself, so the ball is seen to really turn.
 const SEAMS=(()=>{const n=36,out=[];for(const kind of [0,1,2,3]){const pts=[];for(let i=0;i<=n;i++){const t=i/n*TAU;if(kind===0)pts.push([0,Math.cos(t),Math.sin(t)]);else if(kind===1)pts.push([Math.cos(t),0,Math.sin(t)]);else{const x=(kind===2?1:-1)*(.60-.20*Math.cos(2*t)),q=Math.sqrt(1-x*x);pts.push([x,q*Math.sin(t),q*Math.cos(t)])}}out.push(pts)}return out})();
 function ball(c,x,y,r,turn=0,gold=false,roll=0){
+ // Ball2 basketball skin (gold for showtime shots), turned by the same spin and
+ // roll as the seams below; the orange ball stays as the fallback without WebGL.
+ if(root.BallZBallSkins?.drawSpin?.(c,x,y,r,roll,gold?'hoopGold':'hoop',turn))return;
  const tex=texture(gold);if(!tex){vectorBall(c,x,y,r,turn);return}
  c.drawImage(tex,x-r,y-r,2*r,2*r);
  const ct=Math.cos(turn),st=Math.sin(turn),cr=Math.cos(roll),sr=Math.sin(roll);c.beginPath();
