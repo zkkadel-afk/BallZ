@@ -1,0 +1,72 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "toss": "Natural grounded adult male live sports commentator. A concise, friendly single-word instruction. Say Toss clearly at normal speed, with a complete audible final s sound and natural finish. No other words.",
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded audio duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 580,
+      "cue": "One clean spin! Too many spins, or not a full spin, is a miss.",
+      "spoken_text": "One clean spin! Too many spins, or not a full spin, is a miss.",
+      "asset": "ryan-580-arcade-one-clean-spin-rule.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 5.46,
+      "mean_dbfs": -23.8,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 1.6,
+      "sha256": "be7e7b46851f9030701653d70734214743e64f88176a21f98f483e1c669e99ee",
+      "asr_check": "One clean spin, too many spins or not a full spin is a miss."
+    },
+    {
+      "index": 581,
+      "cue": "One clean spin.",
+      "spoken_text": "One clean spin.",
+      "asset": "ryan-581-arcade-one-clean-spin.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.62,
+      "mean_dbfs": -23.3,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 5.4,
+      "sha256": "2c2d0842be42aa2ebc17503b94f106a37c35a1672378a48f17f3d3b49d7b8586",
+      "asr_check": "One clean spin."
+    },
+    {
+      "index": 582,
+      "cue": "Miss! Too many spins.",
+      "spoken_text": "Miss! Too many spins.",
+      "asset": "ryan-582-arcade-miss-too-many-spins.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.34,
+      "mean_dbfs": -22.5,
+      "peak_dbfs": -5.5,
+      "tempo": 1.0,
+      "gain_db": 6.5,
+      "sha256": "fe5af941bf6ddea4451e395756e6782f2ea2dc497ef23f23aa18a033d0210e6e",
+      "asr_check": "Miss! Too many spins!"
+    },
+    {
+      "index": 583,
+      "cue": "Miss! Not a full spin.",
+      "spoken_text": "Miss! Not a full spin.",
+      "asset": "ryan-583-arcade-miss-not-a-full-spin.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.42,
+      "mean_dbfs": -22.4,
+      "peak_dbfs": -7.0,
+      "tempo": 1.0,
+      "gain_db": 0.1,
+      "sha256": "3ee7997ae8d63d4ac064583b00c3dee45c0615e79287474e19f37598440e6933",
+      "asr_check": "Miss! Not a full spin!"
+    }
+  ]
+}
