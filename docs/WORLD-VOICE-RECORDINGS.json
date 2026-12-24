@@ -219,6 +219,21 @@
    "kind": "found"
   },
   {
+   "index": 15,
+   "cue": "You found Christ the Redeemer!",
+   "spoken_text": "You found Christ the Redeemer!",
+   "asset": "ryan-world-015-christ-the-redeemer.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.58,
+   "mean_dbfs": -22.4,
+   "peak_dbfs": -5.9,
+   "tempo": 1,
+   "gain_db": 5.3,
+   "sha256": "12c598e8b2869f60b250af05882e630370b6488c99309980e753eefec3b6a4a3",
+   "kind": "found"
+  },
+  {
    "index": 16,
    "cue": "You found Machu Picchu!",
    "spoken_text": "You found Machu Picchu!",
@@ -681,6 +696,21 @@
    "tempo": 1,
    "gain_db": 2,
    "sha256": "6986396978d5f69a80985dacd39d925265c3a60039af45596809c17a9bbb5c62",
+   "kind": "found"
+  },
+  {
+   "index": 47,
+   "cue": "You found Bora Bora!",
+   "spoken_text": "You found Bora Bora!",
+   "asset": "ryan-world-047-bora-bora.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.1,
+   "mean_dbfs": -22.6,
+   "peak_dbfs": -5.8,
+   "tempo": 1,
+   "gain_db": 1,
+   "sha256": "f985081b10b8e223ea225c3c6331866a5e1df1dfb39040d9ea17729182c89b2e",
    "kind": "found"
   },
   {
@@ -1149,6 +1179,21 @@
    "kind": "found"
   },
   {
+   "index": 79,
+   "cue": "You found Bolivia!",
+   "spoken_text": "You found Bolivia!",
+   "asset": "ryan-world-079-bolivia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.86,
+   "mean_dbfs": -22.8,
+   "peak_dbfs": -5.9,
+   "tempo": 1,
+   "gain_db": 2.1,
+   "sha256": "a872c1a0a5b31e64d7607a11687aec314387a2dd89ba932c0df0729ab000a839",
+   "kind": "found"
+  },
+  {
    "index": 80,
    "cue": "You found Bosnia and Herzegovina!",
    "spoken_text": "You found Bosnia and Herzegovina!",
@@ -1611,6 +1656,21 @@
    "tempo": 1,
    "gain_db": 2.8,
    "sha256": "6fd339532c6aa999c2acdf89377b532438a3d245a422a41bfd315cc921fa8117",
+   "kind": "found"
+  },
+  {
+   "index": 111,
+   "cue": "You found Estonia!",
+   "spoken_text": "You found Estonia!",
+   "asset": "ryan-world-111-estonia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.78,
+   "mean_dbfs": -22.9,
+   "peak_dbfs": -6.6,
+   "tempo": 1,
+   "gain_db": 2.8,
+   "sha256": "aff4c30ebc9980317ccf2f24adb5a5b1fb59eca1388b2c01b581083d98aaa37e",
    "kind": "found"
   },
   {
@@ -2079,6 +2139,21 @@
    "kind": "found"
   },
   {
+   "index": 143,
+   "cue": "You found Jamaica!",
+   "spoken_text": "You found Jamaica!",
+   "asset": "ryan-world-143-jamaica.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.02,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -5.5,
+   "tempo": 1,
+   "gain_db": 2.6,
+   "sha256": "e809413df96a0d203890e315750effe5c6be071bbb83dddad6066108dd34df62",
+   "kind": "found"
+  },
+  {
    "index": 144,
    "cue": "You found Japan!",
    "spoken_text": "You found Japan!",
@@ -2541,6 +2616,21 @@
    "tempo": 1,
    "gain_db": -2,
    "sha256": "0cb4c1fe2a17673af6ac4a1650f1cbd508c7ef277f6517ed0abfd6707927eb1c",
+   "kind": "found"
+  },
+  {
+   "index": 175,
+   "cue": "You found Montenegro!",
+   "spoken_text": "You found Montenegro!",
+   "asset": "ryan-world-175-montenegro.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.18,
+   "mean_dbfs": -22.6,
+   "peak_dbfs": -5.8,
+   "tempo": 1,
+   "gain_db": 2.7,
+   "sha256": "ab2cebf2344d3d36ef810ece2095650af531aab1e66de6c5d2cea0dae05a98b7",
    "kind": "found"
   },
   {
@@ -3009,6 +3099,21 @@
    "kind": "found"
   },
   {
+   "index": 207,
+   "cue": "You found Rwanda!",
+   "spoken_text": "You found Rwanda!",
+   "asset": "ryan-world-207-rwanda.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.1,
+   "mean_dbfs": -22.6,
+   "peak_dbfs": -6.6,
+   "tempo": 1,
+   "gain_db": -0.3,
+   "sha256": "7d1b718f4cc5570fbcd155e3d7bcbb11e1391b437a5e6009465aa6041b7b2205",
+   "kind": "found"
+  },
+  {
    "index": 208,
    "cue": "You found Saint Barthélemy!",
    "spoken_text": "You found Saint Barthelemy!",
@@ -3471,6 +3576,21 @@
    "tempo": 1,
    "gain_db": 1.4,
    "sha256": "bccbab21e5524c6f84b18c99f7847a03a9c5fe2368c5d93f5735df62730d28cd",
+   "kind": "found"
+  },
+  {
+   "index": 239,
+   "cue": "You found Tanzania!",
+   "spoken_text": "You found Tanzania!",
+   "asset": "ryan-world-239-tanzania.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.18,
+   "mean_dbfs": -25.7,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": -0.1,
+   "sha256": "5519de9328c98ff4720cb69096002aef944098f2dc639b5f072a15578cfe36d3",
    "kind": "found"
   },
   {
@@ -3939,6 +4059,21 @@
    "kind": "found"
   },
   {
+   "index": 271,
+   "cue": "You found the Gambia!",
+   "spoken_text": "You found the Gambia!",
+   "asset": "ryan-world-271-the-gambia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.94,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -6.4,
+   "tempo": 1,
+   "gain_db": 3.4,
+   "sha256": "f9cefc2e907af9fd80c0e31a67f3cea3780245cd46fb285bf68966cf500e1d52",
+   "kind": "found"
+  },
+  {
    "index": 272,
    "cue": "You found the Isle of Man!",
    "spoken_text": "You found the Isle of Man!",
@@ -4404,6 +4539,21 @@
    "kind": "found"
   },
   {
+   "index": 303,
+   "cue": "You found the Pacific Ocean!",
+   "spoken_text": "You found the Pacific Ocean!",
+   "asset": "ryan-world-303-the-pacific-ocean.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.42,
+   "mean_dbfs": -23.8,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 3.1,
+   "sha256": "e2de05b5102f5a2af9a6ee675c430beaf6a15c155409476ecc2ed7a49af88a6b",
+   "kind": "found"
+  },
+  {
    "index": 304,
    "cue": "You found the Philippine Sea!",
    "spoken_text": "You found the Philippine Sea!",
@@ -4524,16 +4674,5 @@
    "kind": "found"
   }
  ],
- "missing": [
-  "You found Christ the Redeemer!",
-  "You found Bora Bora!",
-  "You found Bolivia!",
-  "You found Estonia!",
-  "You found Jamaica!",
-  "You found Montenegro!",
-  "You found Rwanda!",
-  "You found Tanzania!",
-  "You found the Gambia!",
-  "You found the Pacific Ocean!"
- ]
+ "missing": []
 }
