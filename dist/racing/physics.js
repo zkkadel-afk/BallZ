@@ -97,8 +97,8 @@
   // Medal thresholds make finishing welcoming, and a gold run requires both
   // a clean collection line and a win. Ghosts are replay-only, never rivals.
   function medal(result,total){
-    return result.position===1&&result.stars===total?'gold':
-      result.position<=3&&result.stars>=Math.ceil(total/2)?'silver':'bronze';
+    // Kids read their place: 1st gold, 2nd silver, everyone else bronze.
+    return result.position===1?'gold':result.position===2?'silver':'bronze';
   }
   function validTrace(points,length,complete=false){
     if(!Array.isArray(points)||points.length<1||points.length>2401)return false;

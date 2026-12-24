@@ -395,22 +395,32 @@ function blossom(g,p,seed){
  const s=p.s,x=p.x,y=p.y,h=s*5.2;
  stroke(g,[[x,y],[x+s*.2,y-h*.55],[x-s*.1,y-h*.8]],'#3b2430',Math.max(1,s*.28));
  glow(g,x,y-h*.8,s*3.6,'#ff7ad9',.18);
- const pinks=['#ffb7dd','#ff9ccd','#ffd1ea','#f58cc4'];
- for(let i=0;i<9;i++){const a=hash(seed*9+i)*TAU,r=s*(.6+hash(seed*5+i)*1.4);oval(g,x+Math.cos(a)*r*1.2,y-h*.82+Math.sin(a)*r*.7,s*(.9+hash(seed+i)*.6),s*(.7+hash(seed+i*3)*.4),pinks[i%4]);}
+ // Layered blossom: darker underside, mid clusters, bright tips.
+ const layers=[['#c9568f',0.10,1.0],['#ee86bf',-.10,.85],['#ffb3da',-.28,.66],['#ffe0f0',-.42,.40]];
+ for(const [col,dy,sc] of layers)for(let i=0;i<10;i++){const a=hash(seed*9+i+sc*31)*TAU,r=s*(.4+hash(seed*5+i+sc*7)*1.5)*sc;oval(g,x+Math.cos(a)*r*1.35,y-h*(.82-dy*.5)+Math.sin(a)*r*.55,s*(.55+hash(seed+i)*.45)*sc,s*(.42+hash(seed+i*3)*.3)*sc,col);}
  if(s>3)for(let i=0;i<5;i++)oval(g,x+(hash(seed+i*17)-.5)*s*5,y-hash(seed+i*19)*h*.4,s*.08,s*.05,'#ffc4e4');
 }
+let rockImg=null,rockPattern=null,rockCtx=null;
+function rockFill(g){
+ if(!rockImg)rockImg=load('architecture.webp');
+ if((!rockPattern||rockCtx!==g)&&imageReady(rockImg)){rockPattern=makePattern(g,rockImg,[0,0,380,330]);rockCtx=g;}
+ return rockPattern;
+}
 function cliff(g,P,a,b,lat,H,seed){
- const steps=4,pts=[];
- for(let i=0;i<=steps;i++){const z=a+(b-a)*i/steps,bump=Math.sin(i/steps*Math.PI);pts.push({base:P.at(z,lat,0),top:P.at(z,lat+Math.sign(lat)*1.2,H*(.75+.25*bump)+hash(seed*3+i)*2)});}
+ // A jagged rock face with a stone texture, side shading and a snowy top.
+ const steps=6,pts=[];
+ for(let i=0;i<=steps;i++){const z=a+(b-a)*i/steps,bump=Math.sin(i/steps*Math.PI),jag=(hash(seed*3+i)-.5)*H*.35;pts.push({base:P.at(z,lat,0),top:P.at(z,lat+Math.sign(lat)*1.6,Math.max(3,H*(.65+.35*bump)+jag))});}
  if(pts.some(q=>!q.base||!q.top))return;
  const face=[...pts.map(q=>[q.base.x,q.base.y]),...pts.slice().reverse().map(q=>[q.top.x,q.top.y])];
  const top=Math.min(...pts.map(q=>q.top.y)),bot=Math.max(...pts.map(q=>q.base.y));
- poly(g,face,gradient(g,0,top,0,bot,[[0,'#c9c4b8'],[.35,'#9a958a'],[.8,'#6f6c66'],[1,'#4f5150']]));
- // Cracks and ledges for a rocky look.
- for(let i=0;i<steps;i++){const A=pts[i],B=pts[i+1];const mx=(A.top.x+B.base.x)/2,my=(A.top.y+B.base.y)/2;stroke(g,[[A.top.x,A.top.y],[mx,my],[B.base.x,B.base.y]],'rgba(60,58,54,.45)',Math.max(1,A.base.s*.12));}
- // Snow cap.
- const cap=[...pts.map(q=>[q.top.x,q.top.y]),...pts.slice().reverse().map(q=>[q.top.x,q.top.y+(q.base.y-q.top.y)*.13])];
- poly(g,cap,'#f4f8fb');
+ poly(g,face,'#8d877b');
+ const pat=rockFill(g);
+ if(pat){g.save();g.beginPath();g.moveTo(face[0][0],face[0][1]);for(const f of face)g.lineTo(f[0],f[1]);g.closePath();g.clip();
+  const sc=Math.max(.15,pts[0].base.s/18);g.translate(pts[0].base.x,pts[0].base.y);g.scale(sc,sc);g.globalAlpha=.85;g.fillStyle=pat;g.fillRect(-4000,-4000,8000,8000);g.restore();}
+ poly(g,face,gradient(g,0,top,0,bot,[[0,'rgba(255,250,240,.10)'],[.5,'rgba(40,36,30,.0)'],[1,'rgba(20,24,22,.45)']]));
+ for(let i=0;i<steps;i++){const A=pts[i],B=pts[i+1];if(hash(seed+i*5)>.5)stroke(g,[[A.top.x,A.top.y],[(A.top.x+B.base.x)/2,(A.top.y*1.2+B.base.y*.8)/2],[(A.base.x+B.base.x)/2,(A.base.y+B.base.y)/2]],'rgba(45,40,34,.5)',Math.max(1,A.base.s*.10));}
+ const cap=[...pts.map(q=>[q.top.x,q.top.y]),...pts.slice().reverse().map((q,i)=>[q.top.x,q.top.y+(q.base.y-q.top.y)*(.10+.08*hash(seed+i*9))])];
+ poly(g,cap,'#f5f9fc');stroke(g,pts.map(q=>[q.top.x,q.top.y]),'#ffffff',Math.max(1,pts[0].base.s*.06));
 }
 function lamp(g,p,side,theme){
  const s=p.s;if(s<1.5)return;
@@ -592,7 +602,6 @@ function scenery(g,P,theme,atlas,state){
     const seed=k*53+side*7,z=k*11+hash(seed)*9,p=P.at(z,side*(HALF+10+hash(seed+1)*9));
     if(!p||p.s<.25||p.x<-p.s*12||p.x>P.w+p.s*12)continue;
     object(z,()=>{const hh=p.s*(8+hash(seed+2)*6);g.globalAlpha=1-clamp((p.d-120)/420,0,.6);
-     if(hash(seed+4)>.6)oval(g,p.x,p.y,hh*.42,hh*.07,'rgba(246,250,255,.75)');
      if(!sprite(g,atlas,'pine',p.x,p.y,hh,hash(seed)>.5))plantFallback(g,'pine',p.x,p.y,hh);g.globalAlpha=1;});
    }
   }
@@ -769,8 +778,8 @@ class Scene {
   const img=this.backdrops[theme.id];
   if(imageReady(img)){
    // Alpine zooms into the painted range so the snowy peaks tower over the road.
-   const alp=theme.id==='alpine',dw=w*(alp?2.3:1.16),dh=Math.max(h*.93,dw*img.naturalHeight/img.naturalWidth),
-    dx=(alp?w*.5-dw*.60:(w-dw)*.5)-P.curve*w*.042+Math.sin(time*.035)*w*.008,dy=horizon-dh*(theme.id==='coast'?.57:alp?.625:.64);
+   const alp=theme.id==='alpine',dw=w*(alp?3.0:1.16),dh=Math.max(h*.93,dw*img.naturalHeight/img.naturalWidth),
+    dx=(alp?w*.5-dw*.62:(w-dw)*.5)-P.curve*w*.042+Math.sin(time*.035)*w*.008,dy=horizon-dh*(theme.id==='coast'?.57:alp?.605:.64);
    g.drawImage(img,dx,dy,dw,dh);
    // Roadside foreground blends with the existing artwork's far atmosphere.
    const mist=gradient(g,0,horizon-h*.11,0,horizon+h*.19,[[0,fade(theme.fog,0)],[.38,fade(theme.fog,.13)],[.70,fade(theme.fog,.28)],[1,fade(theme.fog,0)] ]);
@@ -889,6 +898,11 @@ class Scene {
    if(a.s>4&&!inTunnel){
     const shadow=.045+.07*Math.pow(.5+.5*Math.sin(z*.15),3);
     strip(g,a,b,-.91,.91,fade(theme.id==='metro'?'#487cbe':'#1f3540',shadow*(1-fog)));
+   }
+   if(theme.id==='metro'&&!inTunnel){
+    // Wet road: soft neon reflections from the towers and signs.
+    const n=Math.floor(z/8),c=NEON[((n%NEON.length)+NEON.length)%NEON.length],k=hash(n*7);
+    if(k>.35){const l=-.85+hash(n*3)*1.7;strip(g,a,b,l-.05-k*.06,l+.05+k*.06,fade(c,(.10+.10*k)*(1-fog)));}
    }
    if(a.s>5)for(const lane of [-.62,0,.62]){
     strip(g,a,b,lane-.12,lane+.12,tinted(theme.id==='metro'?'#263044':'#46535b',theme.fog,fog*.95));

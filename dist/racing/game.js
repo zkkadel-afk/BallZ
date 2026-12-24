@@ -824,13 +824,8 @@ function replayTip(result,medal,total){
   if(corners)return heat.goal+' · Focus: drive '+corners+' more clean '+(corners===1?'corner':'corners')+'.';
   return heat.goal;
  }
- if(medal==='gold')return 'Next challenge: beat '+Physics.formatTime(Math.min(result.time,Number.isFinite(result.delta)?result.time-result.delta:result.time))+'!';
- if(medal==='silver'){
-  if(missing&&result.position>1)return 'Gold goal: win and collect '+missing+' more '+(missing===1?'star':'stars')+'.';
-  return missing?'Gold goal: collect '+missing+' more '+(missing===1?'star':'stars')+' and win again.':'Gold goal: finish 1st and collect every star again.';
- }
- if(silver)return 'Silver goal: collect '+silver+' more '+(silver===1?'star':'stars')+' and finish in the top 3.';
- return 'Silver goal: finish in the top 3 and collect at least '+Math.ceil(total/2)+' stars again.';
+ if(medal==='gold')return 'Beat '+Physics.formatTime(Math.min(result.time,Number.isFinite(result.delta)?result.time-result.delta:result.time))+'!';
+ return result.position===2?'Win for gold!':'Get 2nd for silver!';
 }
 function presentResults(result,announce=true){
  const multi=config.players>1,more=driver<config.players-1;
@@ -841,7 +836,7 @@ function presentResults(result,announce=true){
  if(!multi){
   overlay.dataset.flagship=String(!!sim.flagship);overlay.dataset.medal=medal;
   const hero=doc.createElement('div');hero.className='race-victory-medal';hero.dataset.medal=medal;
-  const face=doc.createElement('span');face.className='race-medal-name';face.textContent=medal[0].toUpperCase()+medal.slice(1)+' challenge medal';hero.append(face);const emblem=doc.createElement('b');emblem.className='race-medal-emblem';emblem.setAttribute('aria-hidden','true');emblem.textContent='★';hero.append(emblem);
+  const face=doc.createElement('span');face.className='race-medal-name';face.textContent=medal[0].toUpperCase()+medal.slice(1)+' medal';hero.append(face);const emblem=doc.createElement('b');emblem.className='race-medal-emblem';emblem.setAttribute('aria-hidden','true');emblem.textContent='★';hero.append(emblem);
   const celebrate=doc.createElement('div');celebrate.className='race-medal-burst';celebrate.setAttribute('aria-hidden','true');
   for(let i=0;i<8;i++)celebrate.append(doc.createElement('i'));hero.append(celebrate);
   $('raceDialogTitle').before(hero);
@@ -857,7 +852,7 @@ function presentResults(result,announce=true){
  panel.before(ribbon);
  if(!multi){
   const summary=doc.createElement('div');summary.className='race-medal-summary';summary.dataset.medal=medal;
-  const goal=doc.createElement('span');if(sim.flagship)goal.className='race-replay-tip';goal.textContent=sim.flagship?replayTip(result,medal,sim.track.gates.length):Number.isInteger(result.cup)?(result.cupPassed?'Heat cleared · '+cupLevel(config.physical,result.cup>=3)+'/3':CUP_HEATS[result.cup].goal):medal==='gold'?'Perfect race · defend your best time!':medal==='silver'?'Gold goal: win and collect every star.':'Silver goal: top 3 with at least half the stars.';summary.append(goal);
+  const goal=doc.createElement('span');if(sim.flagship)goal.className='race-replay-tip';goal.textContent=sim.flagship?replayTip(result,medal,sim.track.gates.length):Number.isInteger(result.cup)?(result.cupPassed?'Heat cleared · '+cupLevel(config.physical,result.cup>=3)+'/3':CUP_HEATS[result.cup].goal):medal==='gold'?'You won!':medal==='silver'?'Win for gold!':'Get 2nd for silver!';summary.append(goal);
   if(Number.isFinite(result.delta)){const d=doc.createElement('span');d.textContent=Math.abs(result.delta)<.005?'Matched your best':Math.abs(result.delta).toFixed(2)+'s '+(result.delta<0?'faster than':'behind')+' your PB';summary.append(d)}
   if(result.margin){const margin=doc.createElement('span');margin.textContent=result.margin;summary.append(margin)}
   if(sim.flagship){const corners=doc.createElement('span');corners.textContent='Clean corners: '+(result.corners||0)+' / '+sim.track.corners.length;summary.append(corners)}
