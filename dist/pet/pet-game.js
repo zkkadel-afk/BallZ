@@ -257,6 +257,7 @@
    if(action==='left'||action==='right'){focus=(focus+(action==='right'?1:-1)+PET_ORDER.length)%PET_ORDER.length;setPet(PET_ORDER[focus]);paintFocus();sfx.tick(action==='right');}
    else if(action==='select')startPlay();
    else if(action==='menu')openMenu();
+   else if(action==='back')goHome();
    return;
   }
   if(action==='select'||action==='menu')openMenu();

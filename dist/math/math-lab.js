@@ -29,13 +29,13 @@
   dice:'<svg viewBox="0 0 120 120"><g transform="rotate(-12 44 62)"><rect x="12" y="30" width="62" height="62" rx="14" fill="#fff" stroke="#2a1a6b" stroke-width="4"/><g fill="#2a1a6b"><circle cx="28" cy="46" r="6"/><circle cx="43" cy="61" r="6"/><circle cx="58" cy="76" r="6"/></g></g><g transform="rotate(14 86 74)"><rect x="60" y="48" width="50" height="50" rx="12" fill="#fff" stroke="#2a1a6b" stroke-width="4"/><g fill="#2a1a6b"><circle cx="73" cy="61" r="5"/><circle cx="97" cy="61" r="5"/><circle cx="73" cy="85" r="5"/><circle cx="97" cy="85" r="5"/></g></g><path d="M20 18q40-22 80 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M92 8l8 10-12 4" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   quiz:'<svg viewBox="0 0 120 120"><rect x="10" y="14" width="100" height="70" rx="18" fill="#fff"/><text x="60" y="62" text-anchor="middle" font-size="38" font-weight="900" fill="#2a1a6b">3+4</text><path d="M40 84l-6 18 22-18" fill="#fff"/><circle cx="92" cy="98" r="16" fill="#bafb45" stroke="#fff" stroke-width="4"/><path d="M84 98l6 6 10-12" stroke="#1c3300" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
  };
- const BALL_DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="mlbh" cx=".35" cy=".28" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="mlb" x1="0" x2="1"><stop offset=".44" stop-color="#3f8cff"/><stop offset=".44" stop-color="#bafb45"/><stop offset=".56" stop-color="#bafb45"/><stop offset=".56" stop-color="#ff5a6e"/></linearGradient></defs></svg>';
+ const BALL_DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="mlbh" cx=".35" cy=".28" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="mlb" x1="0" x2="1"><stop offset=".44" stop-color="#3f8cff"/><stop offset=".44" stop-color="#bafb45"/><stop offset=".56" stop-color="#bafb45"/><stop offset=".56" stop-color="#ff5a6e"/></linearGradient><radialGradient id="mldf" cx=".34" cy=".28" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f2f8"/><stop offset="1" stop-color="#d9d4e6"/></radialGradient><linearGradient id="mlds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc9de"/><stop offset="1" stop-color="#9a93b4"/></linearGradient><radialGradient id="mldp" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#0c0818"/><stop offset=".7" stop-color="#1d1630"/><stop offset="1" stop-color="#3b3352"/></radialGradient></defs></svg>';
  const SYMBOLS=['+','−','×','÷','=','7','3','½','π','9','%','4'];
 
  root.innerHTML=BALL_DEFS+`<div class="ml-app" data-screen="age" data-input="mouse">
   <div class="ml-sky" aria-hidden="true">${SYMBOLS.map((s,i)=>`<span style="--x:${(i*8.3+3)%96}%;--s:${40+(i*17)%60}px;--d:${18+(i*7)%16}s;--dl:-${(i*3.7)%20}s;--r:${(i%2?-1:1)*(20+i*9)}deg">${s}</span>`).join('')}</div>
   <header class="ml-top">
-   <button type="button" class="ml-btn" data-ml="home"><span aria-hidden="true">‹</span> Home</button>
+   <button type="button" class="ml-btn ml-home" data-ml="home"><span aria-hidden="true">‹</span> Home<small class="ml-home-hint ml-ball-only" aria-hidden="true"></small></button>
    <h1 class="ml-brand"><span class="ml-ball" aria-hidden="true"></span>Math <b>Lab</b></h1>
    <div class="ml-chips"><button type="button" class="ml-chip" data-ml="age" aria-label="Change age" hidden></button><span class="ml-chip" data-ml-stars aria-label="Stars"><svg class="ml-star" viewBox="0 0 100 100">${ICON.star}</svg><b>0</b></span></div>
   </header>
@@ -102,8 +102,15 @@
  // ---------- helpers ----------
  function paintStars(){$('[data-ml-stars] b').textContent=String(stars);}
  function paintAgeChip(){const b=$('[data-ml="age"]');b.hidden=age===null||screen==='age';if(age!==null)b.innerHTML='Age <b>'+C.ageLabel(age)+'</b>';}
+ // The ball's way out, shown under Home: shake (or toss while shaking is the move) opens the menu.
+ function escapeMoves(){return game==='shake'?['back']:game==='toss'?['menu']:['back'];}
+ function paintHomeHint(){
+  const h=$('.ml-home-hint');if(!h)return;
+  const t=screen!=='play'?'Shake: Home':phase==='move'?(escapeMoves()[0]==='menu'?'Shake: menu':'Toss: menu'):'Shake: menu';
+  if(h.textContent!==t)h.textContent=t;
+ }
  function setScreen(name,html){
-  screen=name;app.dataset.screen=name;main.innerHTML='<section class="ml-screen ml-s-'+name+'">'+html+'</section>';
+  screen=name;app.dataset.screen=name;main.innerHTML='<section class="ml-screen ml-s-'+name+'">'+html+'</section>';paintHomeHint();
   focus=0;paintAgeChip();coach(null);
  }
  const focusables=()=>{
@@ -204,9 +211,16 @@
   }
   return s+'</svg>';
  }
- function dieHTML(n,extra=''){
-  const on={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[];
-  return '<span class="ml-die" '+extra+' aria-label="'+n+'">'+Array.from({length:9},(_,i)=>'<i data-on="'+on.includes(i)+'"></i>').join('')+'</span>';
+ // a real six-sided die: rounded ivory cube with a visible lower edge, soft shine and carved dark pips
+ const DIE_FACES={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+ function dieSVG(n){
+  const on=DIE_FACES[n]||[];
+  const pips=on.map(i=>{const x=27+(i%3)*23,y=26+(i/3|0)*23,r=n===1?11.5:9;
+   return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#mldp)"/><path d="M'+(x+r*.94).toFixed(1)+' '+(y+r*.34).toFixed(1)+'A'+(r*.98).toFixed(1)+' '+(r*.98).toFixed(1)+' 0 0 1 '+(x-r*.34).toFixed(1)+' '+(y+r*.94).toFixed(1)+'" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" fill="none" stroke-linecap="round"/>';}).join('');
+  return '<svg viewBox="0 0 100 106" aria-hidden="true"><rect x="2" y="9" width="96" height="95" rx="21" fill="url(#mlds)"/><rect x="2" y="2" width="96" height="94" rx="21" fill="url(#mldf)"/><rect x="3.5" y="3.5" width="93" height="91" rx="19.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M16 12h40q-30 4-40 30z" fill="#fff" opacity=".7"/>'+pips+'</svg>';
+ }
+ function dieHTML(n,extra='',k=0){
+  return '<span class="ml-die" '+extra+' style="--tilt:'+[-5,4,-2,6][k%4]+'deg" role="img" aria-label="'+n+'">'+dieSVG(n)+'</span>';
  }
  function shakeHTML(p){
   const ph=p.phases,eff=ph[0].effect;
@@ -244,8 +258,8 @@
   }else if(game==='dice'){
    const d=p.dice;
    const face=n=>phase==='move'?((Math.random()*6|0)+1):n,dieAttr=phase==='move'?'data-wait="true"':'data-roll="'+fresh+'"';
-   if(p.fractions)mid='<div class="ml-dice">'+[0,1].map(k=>'<div class="ml-frac">'+dieHTML(face(d[2*k]),dieAttr)+'<hr>'+dieHTML(face(d[2*k+1]),dieAttr)+'</div>').join('<span class="ml-die-op">or</span>')+'</div>';
-   else mid='<div class="ml-dice">'+d.map(n=>dieHTML(phase==='move'?((Math.random()*6|0)+1):n,phase==='move'?'data-wait="true"':'data-roll="'+fresh+'"')).join('')+'</div>';
+   if(p.fractions)mid='<div class="ml-dice">'+[0,1].map(k=>'<div class="ml-frac">'+dieHTML(face(d[2*k]),dieAttr,2*k)+'<hr>'+dieHTML(face(d[2*k+1]),dieAttr,2*k+1)+'</div>').join('<span class="ml-die-op">or</span>')+'</div>';
+   else mid='<div class="ml-dice">'+d.map((n,k)=>dieHTML(face(n),dieAttr,k)).join('')+'</div>';
    if(phase==='move'){ans='<div class="ml-move" data-move="spin"><span class="ml-ball"></span>Spin!</div><div class="ml-meter ml-ball-only"><i></i></div>';}
    else top=(p.prompt&&age!==4?'<div class="ml-prompt">'+p.prompt+'</div>':age===4?'<div class="ml-prompt" style="font-size:clamp(36px,6vw,70px)">How many?</div>':'')+sub;
   }else{
@@ -261,7 +275,7 @@
    const label={shake:'Shake',toss:'Toss',dice:'Spin'}[game];
    ctl.innerHTML='<button type="button" class="ml-action ml-mouse-only" data-ml="move"><span class="ml-ball"></span>'+label+'</button><span class="ml-key ml-ball-only" data-k="move"><span class="ml-dot">!</span>'+label+' your ball</span>';
   }else ctl.innerHTML=p.mode==='dial'||p.mode==='hop'?legend('dial'):legend(p.layout==='side'?'side':'pick');
-  paintFocus();
+  paintFocus();paintHomeHint();
   if(game==='hop')placeBuddy(false);
  }
  const phaseOf=p=>{let left=shakesDone;for(const ph of p.phases){if(left<ph.shakes)return ph;left-=ph.shakes;}return p.phases[p.phases.length-1];};
@@ -322,7 +336,7 @@
   // tumble the dice faces, then land on the rolled numbers
   let n=0;const spin=setInterval(()=>{
    if(!active){clearInterval(spin);return;}
-   $$('.ml-die').forEach(d=>{const v=(Math.random()*6|0)+1,on={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v];d.querySelectorAll('i').forEach((pip,i)=>pip.dataset.on=String(on.includes(i)));d.dataset.wait='false';});
+   $$('.ml-die').forEach(d=>{d.innerHTML=dieSVG((Math.random()*6|0)+1);d.dataset.wait='false';d.dataset.tumble='true';});
    if(++n>7){clearInterval(spin);lock=false;toAnswer(true);}
   },80);
  }
@@ -452,14 +466,16 @@
    return;
   }
   if(screen==='play'){
-   if(action==='menu'){openPause();return;}
+   if(action==='menu'||action==='back'){openPause();return;}
    if(phase!=='answer')return;
    if(action==='left'){hitBall('blue');adjust(-1);}else if(action==='right'){hitBall('red');adjust(1);}else if(action==='select'){hitBall('green');submit();}
    return;
   }
   if(action==='left')moveFocus(-1);else if(action==='right')moveFocus(1);
   else if(action==='select')focusables()[focus]?.click();
-  else if(action==='back'&&screen==='games')showAge();
+  // shake always goes Home from the lab's own menus; toss steps back one screen
+  else if(action==='menu')goHome();
+  else if(action==='back'){if(screen==='games')showAge();else if(screen==='end')showGames();else goHome();}
  }
  function hitBall(k){const b=$('.ml-brand .ml-ball');if(b){b.dataset.hit='';void b.offsetWidth;b.dataset.hit=k;}}
  document.addEventListener('keydown',ev=>{
@@ -480,17 +496,27 @@
   reset(){this.shake.reset();this.toss.reset();this.spin.reset();}};
  const Menu=window.BallZMenuMotion,Net=window.BallZInternet;
  const tapNav=Menu?.ButtonNavigation&&Net?.MotionInput&&typeof ImpactDetector!=='undefined'&&typeof ShakeDetector!=='undefined'?new Menu.ButtonNavigation(new Net.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true}):null;
- let navOn=false,quietAt=0;
+ const escNav=tapNav?new Menu.ButtonNavigation(new Net.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true}):null;
+ let navOn=false,quietAt=0,escOn=false;
  function ballSample(a,g,dt,up){
   const t=now();
   if(screen==='play'&&phase==='move'&&$('[data-ml-pause]').hidden){
    if(navOn){navOn=false;tapNav?.stop();}
    quietAt=t;
+   // The move is the game, but the other big gesture still opens the menu.
+   if(escNav){
+    if(!escOn){escOn=true;escNav.setGameplayPause?.(false);escNav.start();}
+    escNav.push(a,g,dt,up);
+    const {action}=escNav.frame();
+    if(action==='fault')escNav.start();
+    else if(action&&escapeMoves().includes(action)&&!lock){escOn=false;escNav.stop();readers.reset();openPause();return;}
+   }
    if(game==='shake'&&readers.shake.push(a,dt))shake();
    if(game==='toss'&&readers.toss.push(a,dt))toss();
    if(game==='dice'){const rolled=readers.spin.push(g,dt);const m=$('.ml-meter i');if(m)m.style.width=Math.round(readers.spin.progress*100)+'%';if(rolled)roll();}
    return;
   }
+  if(escOn){escOn=false;escNav.stop();}
   if(!tapNav)return;
   // let a big move settle before taps count again
   if(t-quietAt<.6)return;
@@ -505,9 +531,9 @@
  function paintInput(){app.dataset.input=ballReady?'ball':'mouse';}
  window.BallZMathLab={
   enter(){active=true;closePause();paintInput();ac();if(age===null)showAge();else showGames();},
-  leave(){active=false;clearTimers();closePause();coach(null);tapNav?.stop();navOn=false;try{window.BallZVoice?.stop?.('math');}catch{}parts=[];},
+  leave(){active=false;clearTimers();closePause();coach(null);tapNav?.stop();navOn=false;escNav?.stop();escOn=false;try{window.BallZVoice?.stop?.('math');}catch{}parts=[];},
   suspend(){if(screen==='play')openPause();},
-  phase(ready){ballReady=!!ready;paintInput();if(!ready){tapNav?.stop();navOn=false;}},
+  phase(ready){ballReady=!!ready;paintInput();if(!ready){tapNav?.stop();navOn=false;escNav?.stop();escOn=false;}},
   checkpoint(){},
   sample(a,g,dt,q){
    if(!active||!Array.isArray(a)||!Array.isArray(g))return;

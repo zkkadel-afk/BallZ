@@ -18,6 +18,7 @@
   ball:$('worldBall'),ballText:$('worldBallText'),connect:$('worldConnect'),note:$('worldNote'),burst:$('worldBurst')};
 
  const spinner=new M.Spinner({lat:20,lng:-40}),looker=new M.Looker();
+ {const home=root.querySelector('.world-home');if(home&&!home.querySelector('.world-home-hint'))home.insertAdjacentHTML('beforeend','<small class="world-home-hint" aria-hidden="true">Shake</small>');}
  let active=false,ready=window.BallZWorldEntry?.ready||false,state='spin',place=null,recent=[],map=null,mapFailed=false,raf=0,last=0,dragging=false,flight=0,flightTimer=0,easeUntil=0,shownAt=0,clockTimer=0,nav=null,navRetryAt=0,promptMode='';
 
  // ---------- Map ----------
@@ -189,7 +190,9 @@
   const r=nav.frame();
   if(r.action==='fault'){navRetryAt=now()+300;return;}
   if(r.state==='off'){if(navRetryAt&&now()>=navRetryAt&&['place','earth'].includes(state))startNav();return;}
-  const a=r.action;if(!a||a==='menu')return;
+  const a=r.action;if(!a)return;
+  // Shake goes Home from the place card and the Earth view.
+  if(a==='menu'){if(now()-shownAt>600){sound('back');if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';}return;}
   if(state==='place'&&now()-shownAt>600){if(a==='select')zoomIn();else if(a==='back')spinAgain();}
   else if(state==='earth'){if(a==='right')zoomBy(1);else if(a==='left')zoomBy(-1);else if(a==='back')backToSpace();}
  }

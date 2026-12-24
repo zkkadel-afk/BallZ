@@ -33,6 +33,8 @@
 #science .sci-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
 #science .sci-back{font-size:22px;min-width:56px;}
 #science .sci-back span{font-size:16px;}
+#science .sci-ball-hint{align-self:center;padding:4px 12px;border-radius:999px;background:#0000002e;border:1px solid #ffffff30;font-size:15px;font-weight:800;white-space:nowrap;}
+#science .sci-ball-hint[hidden]{display:none;}
 #science .sci-heading h1{margin:0;font-size:clamp(30px,4.4vw,48px);font-weight:950;letter-spacing:-.03em;line-height:1;color:#fff;
  -webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);}
 #science .sci-heading em{font-style:normal;color:#ffd84d;}

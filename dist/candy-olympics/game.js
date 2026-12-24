@@ -151,7 +151,7 @@ function showMenu(){
  setState('menu');hideAll();tag('Game menu','Candy Cane Olympics');
  card(`<small class="cco-kicker">Game menu</small><h2 class="cco-disp">Take a break?</h2><p>Your medals are saved. Start over to change the number of players.</p>`,
   {blue:['Back to the medal table',showHub],red:['Start over',confirmRestart]});
- cue('Tap <span class="bl">blue</span> to go back','Tap red to start over');
+ cue('Tap <span class="bl">blue</span> to go back','Tap red to start over · Shake for Home');
 }
 function confirmRestart(){
  setState('confirm');hideAll();
@@ -303,6 +303,14 @@ function act(color,clicked=false){
  if(state==='hub'){if(color==='blue'){Sound.ui();showIntroOrPass()}else{Sound.ui();showMenu()}return}
  const fn=cardActions[color];if(fn){Sound.ui();fn()}
 }
+// Shake on any card: from the game menu (or before a game exists) it goes
+// Home; everywhere else it opens the game menu. Medals are saved either way.
+function shakeOut(){
+ if(!visible||performance.now()-stateAt<650)return;
+ Sound.ui();
+ if(state==='menu'||state==='setup'||state==='ceremony'||!game)goHome();
+ else showMenu();
+}
 function showIntroOrPass(){if(game.turnIndex===0)showIntro();else showPass()}
 function sample(a,g,dt,q){
  if(!visible||!Array.isArray(a)||!Array.isArray(g))return;
@@ -320,7 +328,7 @@ function sample(a,g,dt,q){
  if(['countdown','play'].includes(state))return;
  if(!menuInput)return;
  menuInput.push(a,g,dt);
- for(const e of menuInput.drain().events){if(e.type==='tap'&&(e.color==='red'||e.color==='blue'))act(e.color);if(e.type==='flight'||e.type==='signalLost')startMenuInput()}
+ for(const e of menuInput.drain().events){if(e.type==='tap'&&(e.color==='red'||e.color==='blue'))act(e.color);if(e.type==='shake'){shakeOut();startMenuInput();break}if(e.type==='flight'||e.type==='signalLost')startMenuInput()}
 }
 const keys=new Set();
 function onKey(ev){

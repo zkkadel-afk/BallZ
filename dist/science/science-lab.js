@@ -328,6 +328,7 @@
   <header class="sci-header">
    <button type="button" class="sci-btn sci-back" data-sci-home aria-label="Back to BallZ home">🏠</button>
    <button type="button" class="sci-btn sci-back" data-sci-map hidden aria-label="All missions">🗺️ <span>Missions</span></button>
+   <span class="sci-ball-hint" data-sci-ball-hint hidden aria-hidden="true"></span>
    <div class="sci-heading"><h1><span class="sci-flask" aria-hidden="true">🧪</span> Science <em>Lab</em></h1></div>
    <div class="sci-head-right">
     <span class="sci-star-total" title="Stars earned"><b aria-hidden="true">⭐</b><span data-sci-star-total>0</span><small>/${totalStars}</small></span>
@@ -670,7 +671,7 @@
   const map=screen==='map';
   section.dataset.sciScreen=screen;
   $('[data-sci-map-view]').hidden=!map;$('[data-sci-station-view]').hidden=map;
-  $('[data-sci-home]').hidden=!map;$('[data-sci-map]').hidden=map;
+  $('[data-sci-home]').hidden=!map;$('[data-sci-map]').hidden=map;paintBallHint();
   $('[data-sci-star-total]').textContent=String(countStars());
   if(map)renderMap();else renderStation();
   dirty=true;paint(true);
@@ -928,15 +929,49 @@
  window.addEventListener('afterprint',()=>{if($('[data-sci-report-view]').hidden)document.body.classList.remove('sci-printing');});
  window.addEventListener('resize',()=>{dirty=true;compareKey='';if(!$('[data-sci-report-view]').hidden){if(paperMode==='fair')drawFairBars();else if(paperMode==='report')drawPaperGraphs(screen);}});
 
+ // ---------- Ball2 way out ----------
+ // Every experiment move is a measurement, so the way out is the big gesture
+ // the station does not measure: shake (toss at the Shake station). On the map
+ // and while guessing, either one works. Explore records everything, so it
+ // keeps the on-screen Missions button.
+ const SM=window.BallZMenuMotion,SI=window.BallZInternet;
+ const exitNav=SM?.ButtonNavigation&&SI?.MotionInput&&typeof ImpactDetector!=='undefined'&&typeof ShakeDetector!=='undefined'?new SM.ButtonNavigation(new SI.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true}):null;
+ function exitMoves(){
+  if(screen==='map'||phase==='guess')return ['menu','back'];
+  if(screen==='explore')return [];
+  return screen==='shake'?['back']:['menu'];
+ }
+ function paintBallHint(){
+  const h=$('[data-sci-ball-hint]');if(!h)return;
+  const moves=exitMoves(),ball=performance.now()-lastBallAt<4000;
+  const t=!moves.length?'':(moves[0]==='back'?'Toss':'Shake')+(screen==='map'?' for Home':' for missions');
+  h.hidden=!ball||!t;if(h.textContent!==t)h.textContent=t;
+ }
+ function ballExit(a,g,dt){
+  if(!exitNav||!$('[data-sci-report-view]').hidden)return false;
+  let up=[0,1,0];try{if(typeof invRotate==='function')up=invRotate([0,1,0]);}catch{}
+  if(!exitNav.active){exitNav.setGameplayPause?.(false);exitNav.start();}
+  exitNav.push(a,g,dt,up);
+  const {action}=exitNav.frame();
+  if(action==='fault'){exitNav.start();return false;}
+  if(!action||!exitMoves().includes(action))return false;
+  exitNav.start();
+  if(screen==='map'){if(typeof showPage==='function')showPage('home');}
+  else openMap();
+  return true;
+ }
+
  // ---------- Platform hookup ----------
  const adapter={
   enter(){start();renderAll();if(screen==='map')setTimeout(()=>{if(!section.hidden&&screen==='map')speak(LINES.welcome,2);},500);},
-  leave(){if(sample)stopSample();if(recording)stopRecording();if(!$('[data-sci-report-view]').hidden)closeReport();hush();stop();},
+  leave(){exitNav?.stop();if(sample)stopSample();if(recording)stopRecording();if(!$('[data-sci-report-view]').hidden)closeReport();hush();stop();},
   suspend(){if(recording&&!sample)stopRecording();},
   phase(){dirty=true;},
   sample(a,g,dt){
-   lastBallAt=performance.now();
+   const fresh=performance.now()-lastBallAt>4000;
+   lastBallAt=performance.now();if(fresh)paintBallHint();
    if(sample)return; // practice data owns the screen until it stops
+   if(ballExit(a,g,dt||1/C.HZ))return;
    feed(a,g,dt||1/C.HZ);dirty=true;
   }
  };

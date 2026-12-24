@@ -59,7 +59,7 @@
    <div class="rr-combo"><small>Combo</small><span class="rr-combo-n">0</span></div>
    <div class="rr-count" hidden></div>
    <div class="rr-tip"><span class="rr-move" data-move="hit"><i><span class="rr-ball"></span></i>Hit the ball when a note reaches the line</span></div>
-   <button type="button" class="rr-btn rr-pause" data-rr="pause" aria-label="Pause">Pause</button>
+   <button type="button" class="rr-btn rr-pause" data-rr="pause" aria-label="Pause">Pause<small class="rr-hint-key">Toss</small></button>
   </section>
   <section class="rr-screen rr-done" aria-label="Song rescued" hidden>
    <div class="rr-results">
@@ -73,6 +73,7 @@
   <div class="rr-guide">
    <span class="rr-move" data-move="tilt" data-guide="tilt"><i><span class="rr-ball"></span></i>Tip to pick</span>
    <span class="rr-move" data-move="shake" data-guide="shake"><i><span class="rr-ball"></span></i>Shake to choose</span>
+   <span class="rr-move" data-move="toss" data-guide="toss"><i><span class="rr-ball"></span></i>Toss for Home</span>
    <button type="button" class="rr-btn rr-choose" data-rr="choose">Choose</button>
   </div>
   <div class="rr-overlay rr-pause-menu" hidden role="dialog" aria-label="Paused"><div class="rr-card">
@@ -81,6 +82,7 @@
    <button type="button" class="rr-btn" data-rr="restart">Start over</button>
    <button type="button" class="rr-btn" data-rr="songs">New song</button>
    <button type="button" class="rr-btn" data-rr="home">Back to Home</button>
+   <p class="rr-card-hint">Tip to pick · Shake to choose · Toss to keep playing</p>
   </div></div>
  </div>`;
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
@@ -161,6 +163,7 @@
   const chooseBtn=$('.rr-guide .rr-choose');chooseBtn.hidden=next==='done';
   $('[data-guide=tilt]').hidden=next==='done';
   $('[data-guide=shake]').innerHTML='<i><span class="rr-ball"></span></i>'+(next==='done'?'Shake to play again':'Shake to choose');
+  $('[data-guide=toss]').innerHTML='<i><span class="rr-ball"></span></i>'+(next==='pick'?'Toss for Home':'Toss to go back');
   shake.reset();tilt.reset();acceptAt=now()+(next==='done'?1.4:.5);
   if(next==='pick'){paintWheel();}
   if(next==='level'){paintLevels();}
@@ -239,9 +242,22 @@
  function openPause(){
   if(screen!=='play'||!game||paused)return;
   paused=true;game.pausedAt=songTime();game.player?.stop(.1);game.player=null;$('.rr-pause-menu').hidden=false;
+  pauseFocus=0;paintPauseFocus();shake.reset();tilt.reset();acceptAt=now()+.6;
   setTimeout(()=>$('.rr-pause-menu [data-rr=resume]')?.focus(),30);
  }
  function closePause(){paused=false;$('.rr-pause-menu').hidden=true;}
+ // Ball2 in the pause menu: tip to move, shake to choose, toss to keep playing.
+ let pauseFocus=0;
+ const pauseButtons=()=>$$('.rr-pause-menu .rr-btn');
+ function paintPauseFocus(){pauseButtons().forEach((b,i)=>b.dataset.focus=String(i===pauseFocus));}
+ // A toss always steps back: song → pause menu → keep playing; level or results → songs; songs → Home.
+ function tossBack(){
+  if(now()<acceptAt)return;
+  audio.blip(false);
+  if(screen==='play'){if(paused)resume();else openPause();}
+  else if(screen==='level'||screen==='done')backToSongs();
+  else goHome();
+ }
  function resume(){
   if(!game||!paused)return;closePause();
   const L=LEVELS[game.level],from=Math.max(0,game.pausedAt-1.2);
@@ -457,10 +473,26 @@
  window.addEventListener('resize',()=>{if(active&&!raf)startLoop();});
 
  // ---------- Ball2 ----------
+ const MM=window.BallZMenuMotion,MI=window.BallZInternet;
+ const backNav=MM?.ButtonNavigation&&MI?.MotionInput&&typeof ImpactDetector!=='undefined'&&typeof ShakeDetector!=='undefined'?new MM.ButtonNavigation(new MI.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true}):null;
  function ballSample(a,g,dt){
   ballAt=now();
+  if(backNav){
+   let up=[0,1,0];try{if(typeof invRotate==='function')up=invRotate([0,1,0]);}catch{}
+   if(!backNav.active){backNav.setGameplayPause?.(false);backNav.start();}
+   backNav.push(a,g,dt,up);
+   const {action}=backNav.frame();
+   if(action==='fault')backNav.start();
+   else if(action==='back'){shake.reset();tilt.reset();tossBack();return;}
+  }
   if(screen==='play'){
-   if(paused)return;
+   if(paused){
+    if(now()<acceptAt){shake.push(a,dt);tilt.push(a,dt);return;}
+    if(shake.push(a,dt)){shake.reset();pauseButtons()[pauseFocus]?.click();return;}
+    if(shake.level<.15&&!(shake.charge>.1)){const dir=tilt.push(a,dt);if(dir){const n=pauseButtons().length;pauseFocus=(pauseFocus+dir+n)%n;paintPauseFocus();audio.blip(dir>0);}}
+    else tilt.push(a,dt);
+    return;
+   }
    const hit=hits.push(a,g);if(hit)onHit('ball',hit.age,hit.force);
    shake.push(a,dt);
    return;
@@ -479,7 +511,7 @@
    if(screen==='pick'){paintWheel();clearTimeout(previewTimer);previewTimer=setTimeout(()=>{if(active&&screen==='pick')startPreview();},4600);setTimeout(()=>{if(active)speak('Welcome to Rhythm Rescue!',3);},400);setTimeout(()=>{if(active&&screen==='pick')speak('Tip the ball to pick a song.',2);},2500);}
    startLoop();
   },
-  leave(){active=false;clearTimeout(previewTimer);stopPreview();if(game&&!game.finished){endSong(false);}closePause();if(screen==='play')show('pick');if(raf)cancelAnimationFrame(raf);raf=0;save();},
+  leave(){active=false;backNav?.stop();clearTimeout(previewTimer);stopPreview();if(game&&!game.finished){endSong(false);}closePause();if(screen==='play')show('pick');if(raf)cancelAnimationFrame(raf);raf=0;save();},
   suspend(){if(screen==='play')openPause();stopPreview();pointerHeld=false;keyHeld=false;},
   phase(){},
   checkpoint(){save();},

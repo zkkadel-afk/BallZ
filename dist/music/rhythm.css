@@ -48,6 +48,11 @@
 #music .rr-move[data-move=tilt] .rr-ball{background:linear-gradient(90deg,var(--red) 0 46%,#3dfc84 46% 54%,var(--blue) 54%);animation:rr-tip 2.4s ease-in-out infinite}
 #music .rr-move[data-move=shake] .rr-ball{animation:rr-shake .5s ease-in-out infinite}
 #music .rr-move[data-move=hit] .rr-ball{animation:rr-bonk 1s ease-in-out infinite}
+#music .rr-move[data-move=toss] .rr-ball{animation:rr-toss 1.2s ease-in-out infinite}
+@keyframes rr-toss{0%,100%{transform:translateY(0)}45%{transform:translateY(-16px)}}
+#music .rr-hint-key{display:block;font-size:12px;font-weight:800;opacity:.75;margin-top:1px}
+#music .rr-card-hint{margin:4px 0 0;font-size:15px;font-weight:800;opacity:.75}
+#music .rr-pause-menu .rr-btn[data-focus=true]{border-color:var(--lime);background:#ffffff24;box-shadow:0 0 0 4px var(--lime)}
 #music .rr-choose{position:relative;min-width:170px;font-size:20px;padding:14px 26px;background:linear-gradient(180deg,#ff6fb5,#c13a86);border-color:#ffffff66;overflow:hidden}
 #music .rr-choose::after{content:"";position:absolute;left:0;bottom:0;height:6px;width:calc(var(--charge,0)*100%);background:var(--lime);box-shadow:0 0 12px var(--lime)}
 #music .rr-choose[data-charge=full]{animation:rr-pop .35s ease}
