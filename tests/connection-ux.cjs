@@ -5,7 +5,7 @@ assert.equal(ux.failureMoment({}),null);
 for(const stage of ['bluetooth','setup','stream','header','samples']){
  const retry=ux.failureMoment({lastFailure:{stage}});
  assert.equal(retry.kind,'retry');assert.equal(retry.action,'Try again');assert(!/wake|asleep/i.test(retry.detail));
- if(stage==='header')assert.match(retry.detail,/format/);
+ if(stage==='header'){assert.match(retry.detail,/motion startup/);assert(!/format|unsupported|incompatible/i.test(retry.detail));}
  if(stage==='stream')assert.match(retry.detail,/no motion/);
 }
 

@@ -73,7 +73,7 @@
  }
  function failureMoment(diagnostics){
   const failure=diagnostics?.lastFailure;if(!failure)return null;
-  const detail=failure.stage==='bluetooth'?'Bluetooth did not finish connecting. Try again.':failure.stage==='setup'?'Ball linked, but setup stopped. Try again.':failure.stage==='header'?'Ball linked, but its motion format was not recognized.':failure.stage==='samples'?'Ball linked, but usable motion did not arrive.':'Ball linked, but no motion arrived. Close other apps using this ball, then try again.';
+  const detail=failure.stage==='bluetooth'?'Bluetooth did not finish connecting. Try again.':failure.stage==='setup'?'Ball linked, but setup stopped. Try again.':failure.stage==='header'?'Ball linked, but motion startup did not finish. Try again.':failure.stage==='samples'?'Ball linked, but usable motion did not arrive.':'Ball linked, but no motion arrived. Close other apps using this ball, then try again.';
   return {kind:'retry',title:'Let’s try again',detail,action:'Try again'};
  }
  // Only real sensor readiness restores full color.
