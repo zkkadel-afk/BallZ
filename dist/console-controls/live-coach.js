@@ -53,7 +53,7 @@
   else if(cycle<k0){y=P0[1]+Math.sin(cycle/k0*Math.PI)*6;}
   else if(cycle<k1){k=(cycle-k0)/(k1-k0);const e=k<.5?2*k*k:1-(-2*k+2)**2/2;k=.15*k+.85*e;[x,y]=bez(k);r=24-15*k;a=-turns*TAU*k;}
   else if(cycle<.8){const q=(cycle-k1)/.18;x=hx;y=hy-3+q*26;r=9;a=-turns*TAU;front=q<.75;}
-  else{alpha=(cycle-.8)/.2;}
+  else{alpha=Math.min(1,(cycle-.8)/.04);}
   c.save();c.setLineDash([2,9]);c.lineCap='round';c.strokeStyle=colors.soft;c.lineWidth=3;c.beginPath();c.moveTo(...P0);c.quadraticCurveTo(...P1,...P2);c.stroke();c.restore();
   // motion streaks behind a ball in flight
   if(!reduced&&cycle>=k0&&cycle<k1){c.save();for(let i=1;i<=3;i++){const [sx,sy]=bez(Math.max(0,k-i*.05));c.globalAlpha=.18/i;ball(c,sx,sy,a,false,r+i)}c.restore()}
