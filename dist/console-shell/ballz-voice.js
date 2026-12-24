@@ -174,9 +174,16 @@
   }
   return {speak,stop,discard,subscribe,courtCue,get speaking(){return !!active;},get channel(){return active?.channel||null;},get activeCue(){return active?.key||null;},get voice(){return selected?.name||null;}};
  }
+ // Lazy games can add their own recorded Ryan lines (same format as the main
+ // pack) under window.BallZVoiceAddons[game]. The main pack always wins a tie.
+ function withAddons(win){
+  const base=win.BallZVoicePack||{},extra=win.BallZVoiceAddons;
+  if(!extra||typeof extra!=='object')return base;
+  return Object.assign({},...Object.values(extra).filter(v=>v&&typeof v==='object'),base);
+ }
  function mount(win,doc){
   const api=create({synthesis:win.speechSynthesis,Utterance:win.SpeechSynthesisUtterance,
-   makeAudio:win.Audio?src=>new win.Audio(src):null,clips:()=>win.BallZVoicePack||{},
+   makeAudio:win.Audio?src=>new win.Audio(src):null,clips:()=>withAddons(win),
    allowNative:()=>!win.BallZVoicePack,
    hidden:()=>doc.hidden,muted:()=>!!win.BallZMasterSound?.muted,now:()=>win.performance.now()});
   // Some browsers populate voices asynchronously. Warm the list; only a
@@ -188,5 +195,5 @@
   win.addEventListener('hashchange',()=>api.stop());
   return api;
  }
- return {create,mount,chooseVoice,voiceScore,normalize,familyCue,RETIRED};
+ return {create,mount,withAddons,chooseVoice,voiceScore,normalize,familyCue,RETIRED};
 });
