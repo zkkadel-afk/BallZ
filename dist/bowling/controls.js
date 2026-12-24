@@ -41,7 +41,7 @@ function engines(){
 // How far off the green line a roll may drift before it visibly curves.
 // Tune here after floor tests: `easy` degrees count as straight, `full`
 // degrees give the largest curve, `bend` softens the start of the ramp.
-const LINE=Object.freeze({easy:6,full:45,easyHook:.04,bend:1.15,settle:.10,arc:.90,sideArc:2.6,peak:1.3,reverseArc:2.2,maxSeconds:1.3,looseArc:3.4,sureTurn:2*TAU,rest:.35});
+const LINE=Object.freeze({easy:5,full:36,easyHook:.04,bend:1.05,settle:.10,arc:.90,sideArc:2.6,peak:1.3,reverseArc:2.2,maxSeconds:1.3,looseArc:3.4,sureTurn:2*TAU,rest:.35});
 const SHOT_POWER=72, MAX_MOVE=.40, SPORT_AIM=.028, MOVE_PER_TURN=1.7;
 function curveFor(degrees){
  const d=Math.abs(degrees),s=Math.sign(degrees);

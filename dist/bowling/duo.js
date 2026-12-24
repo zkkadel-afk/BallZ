@@ -15,8 +15,8 @@ const NAMES=['Player 1','Player 2'];
 // The ball's own status lines, in the same words solo Bowling Club uses.
 const CUES=[
  [/Hold blue up/,'Blue on top','Hold it in your hands.','blue'],
- [/Slide left or right/,'Move','Twist to slide. Tap green to lock.','twist'],
- [/Swing the arrow/,'Aim','Twist to aim. Tap green to lock.','twist'],
+ [/Slide left or right/,'Move','Twist like a lid. Tap green to lock.','twist'],
+ [/Swing the arrow/,'Aim','Twist like a lid. Tap green to lock.','twist'],
  [/Set the green line down/,'Roll straight!','Green line down, red on your right.','roll'],
  [/Roll straight/,'Roll straight!','Keep it on the green line.','roll'],
  [/Roll a little farther/,'Roll a little farther','Give it one smooth push.','roll'],
@@ -29,7 +29,7 @@ const CUES=[
 function lineTitle(r){
  if(!r)return 'Watch the lane';
  const d=r.degrees;
- return Math.abs(d)<=6?'Super straight!':Math.abs(d)<=14?'Nice and straight!':d<0?'Curved left!':'Curved right!';
+ return Math.abs(d)<=5?'Super straight!':Math.abs(d)<=10?'Nice and straight!':d<0?'Curved left!':'Curved right!';
 }
 function frameText(rolls=[]){return rolls.map((n,i)=>{const sameRack=i===1&&rolls[0]!==10||i===2&&rolls[0]===10&&rolls[1]!==10;return sameRack&&rolls[i-1]+n===10?'/':n===10?'X':n===0?'–':String(n)}).join(' ');}
 // Keyboard for play without balls: each lane has its own keys.
@@ -285,7 +285,7 @@ function mount(win){
   const v=views[i],lane=lanes[i],p=lane.prompt;text(v.title,p.title);text(v.detail,p.detail);
   const card=v.card;
   if(!card)return;
-  if(mode==='play'&&!paused&&lane.physical&&lane.state==='aim'&&!lane.offline&&p.gesture)card.step(p.gesture,{verb:p.title,line:p.detail,gesture:p.gesture,tone:'go',grey:['blue','hold','pickup'].includes(p.gesture)});
+  if(mode==='play'&&!paused&&lane.physical&&lane.state==='aim'&&!lane.offline&&p.gesture)card.step(p.gesture,{verb:p.title,line:p.detail,gesture:p.gesture,tone:'go',grey:['blue','hold','pickup'].includes(p.gesture),big:p.gesture==='blue'});
   else card.step(null);
  }
  function paint(i){
@@ -297,7 +297,7 @@ function mount(win){
   v.el.dataset.state=lane.state;v.el.dataset.stage=lane.stage;v.el.dataset.input=lane.physical?'ball':'keys';
   v.keys.hidden=lane.physical||mode!=='play'||lane.state!=='aim';
   text(v.keys.querySelector('[data-key=lock]'),lane.stage==='roll'?'Bowl':'Lock');
-  v.bumpers.dataset.on=String(lane.bumpers);text(v.bumpers,lane.bumpers?'Bumpers on':'Bumpers off');
+  v.bumpers.dataset.on=String(lane.bumpers);text(v.bumpers,(lane.bumpers?'Bumpers on':'Bumpers off')+(lane.physical?' · Shake':''));
   const off=mode==='play'&&lane.physical&&lane.offline;v.offline.hidden=!off;
   if(off){
    text(v.offline.querySelector('strong'),'Ball '+(i+1)+' disconnected');

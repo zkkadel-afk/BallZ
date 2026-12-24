@@ -28,12 +28,12 @@ root.innerHTML=`<div class="bowl-stage" id="bowlStage" data-mode="setup" data-th
  <section id="bowlHUD" class="bowl-hud" hidden>
    <div class="bowl-hud-top">
      <div class="bowl-turn"><span id="bowlAlley">The Club</span><strong id="bowlTurn">Player 1</strong><div class="bowl-turn-small"><span id="bowlFrame">Frame 1 of 10</span><span id="bowlBall">Ball 1</span></div></div>
-     <div class="bowl-hud-center"><div class="bowl-scorebox"><small>TOTAL SCORE</small><strong id="bowlTotal">0</strong><span id="bowlBest" hidden></span></div><div class="bowl-frame-strip" id="bowlFrames"></div></div>
+     <div class="bowl-hud-center"><div class="bowl-scorebox"><small>TOTAL SCORE</small><strong id="bowlTotal">0</strong><span id="bowlBest" hidden></span></div><ol class="bowl-steps" id="bowlSteps" aria-label="Your turn"><li data-step="move">Move</li><li data-step="aim">Aim</li><li data-step="roll">Roll</li></ol></div>
      <div class="bowl-top-right"><div class="bowl-pinbox"><div class="bowl-pinmap" id="bowlPinmap" aria-label="Standing pins"></div><span id="bowlPinfall" class="bowl-pinfall" aria-live="polite">10 standing</span></div><button class="bowl-button bowl-bumper-chip" id="bowlBumpers" type="button"></button><button class="bowl-button" id="bowlScoreBtn">Scorecard</button><button class="bowl-button" id="bowlMenuBtn">Ⅱ Menu</button></div>
    </div>
    <div class="bowl-command" id="bowlCommand">
       <div id="bowlPose" class="bowl-pose" hidden aria-hidden="true"></div><div class="bowl-instruction" aria-live="polite"><strong id="bowlPrompt">Aim your shot</strong><span id="bowlDetail">Choose a direction, then bowl.</span></div>
-      <ol class="bowl-steps" id="bowlSteps" aria-label="Your turn"><li data-step="move">Move</li><li data-step="aim">Aim</li><li data-step="roll">Roll</li></ol>
+      <div class="bowl-frame-strip" id="bowlFrames"></div>
       <figure class="bowl-line" id="bowlLine" hidden><svg viewBox="0 0 120 150" aria-hidden="true"><rect class="bowl-line-zone" x="47" y="6" width="26" height="138" rx="13"/><path class="bowl-line-ideal" d="M60 140V12"/><path class="bowl-line-path" id="bowlLinePath"/><circle class="bowl-line-ball" id="bowlLineBall" r="8" cx="60" cy="140"/></svg></figure>
       <div class="bowl-demo" id="bowlDemoControls" hidden><label>Move <input aria-label="Move" id="bowlMoveInput" type="range" min="-40" max="40" value="0"></label><label>Aim <input aria-label="Aim" id="bowlAimInput" type="range" min="-28" max="28" value="0"></label><label>Curve <input aria-label="Curve" id="bowlCurveInput" type="range" min="-100" max="100" value="0"></label><button class="bowl-primary" id="bowlLaunch">Bowl</button></div>
    </div>
@@ -112,14 +112,14 @@ function deliveryCoach(gesture,words,voiceKey){
  if(state!=='aim'||!physical()||!ready||!gesture){coach?.hide(host);card?.step(null);host.dataset.bzMoveCard='false';return}
  const round=match;
  coach?.show(host,gesture,{channel:'bowling',session:round,words,voiceKey:voiceKey||undefined,valid:()=>visible&&ready&&physical()&&state==='aim'&&match===round});
- card?.step(gesture,{verb:$('bowlPrompt').textContent,line:$('bowlDetail').textContent,gesture,tone:'go',grey:['floor','blue','hold','pickup'].includes(gesture)});
+ card?.step(gesture,{verb:$('bowlPrompt').textContent,line:$('bowlDetail').textContent,gesture,tone:'go',grey:['floor','blue','hold','pickup'].includes(gesture),big:gesture==='blue'});
  host.dataset.bzMoveCard=String(!!card);
 }
 function physicalPrompt(message){
  const cues=[
   [/Hold blue up/,'Blue on top','Hold it in your hands.','blue','blue',''],
-  [/Slide left or right/,'Move','Twist to slide. Tap green to lock.','blue','twist','Tap green.'],
-  [/Swing the arrow/,'Aim','Twist to aim. Tap green to lock.','blue','twist','Tap green.'],
+  [/Slide left or right/,'Move','Twist like a lid. Tap green to lock.','blue','twist','Tap green.'],
+  [/Swing the arrow/,'Aim','Twist like a lid. Tap green to lock.','blue','twist','Tap green.'],
   [/Set the green line down/,'Roll straight!','Green line down, red on your right.','side','roll','Roll the ball.'],
   [/Roll straight/,'Roll straight!','Keep it on the green line.','side','roll','Roll the ball.'],
   [/Roll a little farther/,'Roll a little farther','Give it one smooth push.','side','roll','One more try.'],
@@ -137,7 +137,7 @@ function physicalPrompt(message){
 function lineTitle(){
  if(!lineResult)return 'Watch the lane';
  const d=lineResult.degrees;
- return Math.abs(d)<=6?'Super straight!':Math.abs(d)<=14?'Nice and straight!':d<0?'Curved left!':'Curved right!';
+ return Math.abs(d)<=5?'Super straight!':Math.abs(d)<=10?'Nice and straight!':d<0?'Curved left!':'Curved right!';
 }
 // Overhead view of the ball's own path beside the green line it should follow.
 function drawLine(result){
@@ -163,7 +163,7 @@ function setAimStage(next){
 let toastTimer=0;
 function toast(text,kind=''){const el=$('bowlToast');el.textContent=text;el.dataset.kind=kind;el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true},1500);}
 function showBumpers(){
- for(const id of ['bowlBumpers','bowlSetupBumpers']){const b=$(id);b.dataset.on=String(config.bumpers);b.setAttribute('aria-pressed',String(config.bumpers));b.textContent=config.bumpers?'Bumpers on':'Bumpers off';}
+ for(const id of ['bowlBumpers','bowlSetupBumpers']){const b=$(id);b.dataset.on=String(config.bumpers);b.setAttribute('aria-pressed',String(config.bumpers));const label=document.createElement('span');label.textContent=(config.bumpers?'Bumpers on':'Bumpers off')+(ready?' · Shake':'');b.replaceChildren(label);if(ready){const ball=document.createElement('i');ball.className='bowl-shake-ball';ball.setAttribute('aria-hidden','true');b.append(ball);}}
 }
 function toggleBumpers(){
  if(!(state==='aim'||state==='setup'&&overlay.hidden))return;
@@ -291,8 +291,8 @@ function openHelp(){
  showOverlay('Ball2 controls',ready?'Choose with the green groove.':'Play with mouse or keyboard.',[{title:'Got it',click:closeOverlay,primary:true}]);
  const lesson=document.createElement('div');lesson.className='bz-sport-lesson bowl-lesson';
  const steps=ready?[
-  ['twist','1. Move','Blue up. Twist to slide left or right. Tap green.','<b>↶</b><i class="bz-sport-ball blue"></i><b>↷</b>'],
-  ['twist','2. Aim','Twist to swing the arrow. Tap green.','<b>↶</b><i class="bz-sport-ball blue"></i><b>↷</b>'],
+  ['twist','1. Move','Blue on top. Twist like a lid to slide. Tap green.','<b>↶</b><i class="bz-sport-ball blue"></i><b>↷</b>'],
+  ['twist','2. Aim','Twist like a lid to swing the arrow. Tap green.','<b>↶</b><i class="bz-sport-ball blue"></i><b>↷</b>'],
   ['roll','3. Roll','Green line down, red on your right. Roll it straight! Use a clear floor, or roll it in your hands.','<i class="bz-sport-ball"></i><b>→</b><i class="bz-sport-lane"></i>']
  ]:[
   ['aim','Move & aim','Arrow keys move, Enter locks. Then aim the same way.','<b class="bz-sport-keycap">←</b><b class="bz-sport-keycap">→</b>'],
