@@ -50,7 +50,7 @@ for(const words of ['Shoot it up with one spin.','Too many spins.','Not enough s
 for(const f of ['index.html','putt-club.html']){const h=fs.readFileSync('dist/'+f,'utf8'),at=x=>h.indexOf(x);
  assert(at('console-controls/live-coach.js')<at('console-controls/move-card.js')&&at('console-controls/move-card.js')<at('court-games/game.js'));assert(at('console-controls/move-card.css')>0)}
 // 8 Ballz, Spin the World and Science Lab teach their moves on the same card.
-for(const [file,words] of [['dist/eight-ballz/game.js',["verb:'Shake'","Ask a question, then shake."]],['dist/world/world-game.js',["verb:'Spin'","verb:'Look around'","Spin your ball like a top.","Twist the ball to look around."]],['dist/science/science-lab.js',["verb:'Drop'","verb:'Toss'","verb:'Spin'","gesture:'drop'","gesture:'bounce'"]]]){
+for(const [file,words] of [['dist/eight-ballz/game.js',["verb:'Shake'","Ask a question, then shake."]],['dist/world/world-game.js',["verb:'Spin'","verb:'Look around'","Spin your ball like a top.","Twist the ball to look around."]],['dist/science/science-lab.js',["verb:'Drop'","verb:'Toss'","verb:'Spin'","verb:'Shake'","gesture:'drop'","gesture:'bounce'"]]]){
  const src=fs.readFileSync(file,'utf8');assert(src.includes('BallZMoveCard'),file+' uses the move card');for(const w of words)assert(src.includes(w),file+' '+w);}
 for(const words of ['Ask a question, then shake.','Spin your ball like a top.','Twist the ball to look around.','Hold Ball2 in both hands. Toss to skip.','Lean forward to go faster.','Lean backward to slow down.'])assert(pack[words.toLowerCase().replace(/[.!?]+$/,'')],'recorded Ryan cue '+words);
 // Racing practice and How to drive use the hands-free art, not the hands photos.
