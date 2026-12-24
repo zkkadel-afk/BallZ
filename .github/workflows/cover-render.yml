@@ -1,0 +1,49 @@
+name: Temporary BallZ cover render
+on:
+  push:
+    branches: [ai/claude/cover-render-20261224]
+    paths: ['cover-render/prompts.json','cover-render/render.sh','.github/workflows/cover-render.yml','cover-render/jobs.json']
+permissions:
+  contents: write
+concurrency: {group: cover-render, cancel-in-progress: false}
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [glow-rally, smash-shop, big-catch, candy-olympics, eight-ballz, math-lab, science-lab, labs]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: Build stable-diffusion.cpp
+        run: |
+          git clone --depth 1 --recursive https://github.com/leejet/stable-diffusion.cpp "$RUNNER_TEMP/sdcpp"
+          cd "$RUNNER_TEMP/sdcpp" && git log -1 --format='%H %cd'
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON >/dev/null && cmake --build build -j4 --config Release >/dev/null
+          ls build/bin
+          echo "SD=$(ls -d $RUNNER_TEMP/sdcpp/build/bin/sd* | head -1)" >> "$GITHUB_ENV"
+      - name: Download FLUX.1-schnell (Apache-2.0) GGUF and encoders
+        run: |
+          M="$RUNNER_TEMP/models"; mkdir -p "$M"; echo "M=$M" >> "$GITHUB_ENV"
+          dl(){ curl -fL --retry 3 -o "$1" "$2"; }
+          dl "$M/flux.gguf" https://huggingface.co/leejet/FLUX.1-schnell-gguf/resolve/main/flux1-schnell-q4_k.gguf || dl "$M/flux.gguf" https://huggingface.co/city96/FLUX.1-schnell-gguf/resolve/main/flux1-schnell-Q4_K_S.gguf
+          dl "$M/ae.safetensors" https://huggingface.co/black-forest-labs/FLUX.1-schnell/resolve/main/ae.safetensors
+          dl "$M/clip_l.safetensors" https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors
+          dl "$M/t5.gguf" https://huggingface.co/city96/t5-v1_1-xxl-encoder-gguf/resolve/main/t5-v1_1-xxl-encoder-Q5_K_M.gguf
+          ls -la "$M"; free -g; df -h /
+      - name: Render
+        run: |
+          SEEDS=$(python3 -c "import json;print(' '.join(map(str,json.load(open('cover-render/jobs.json')).get('${{ matrix.name }}',[]))))")
+          [ -n "$SEEDS" ] && bash cover-render/render.sh "${{ matrix.name }}" "$SEEDS" || echo skip
+      - name: Save to render branch only
+        run: |
+          shopt -s nullglob; files=(cover-render/out/*.png); [ ${#files[@]} -gt 0 ] || exit 0
+          python3 -c "
+          from PIL import Image" 2>/dev/null || pip install -q pillow
+          for f in "${files[@]}"; do python3 -c "import sys;from PIL import Image;Image.open(sys.argv[1]).save(sys.argv[1][:-4]+'.webp',quality=96)" "$f"; rm "$f"; done
+          git config user.name "BallZ asset renderer"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cover-render/out; git commit -qm "Cover drafts: ${{ matrix.name }}"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin ai/claude/cover-render-20261224 && git push -q origin HEAD:refs/heads/ai/claude/cover-render-20261224 && break; sleep $((RANDOM%20+5)); done
