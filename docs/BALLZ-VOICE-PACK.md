@@ -150,3 +150,19 @@ Original stock Ryan, independently synthesized complete lines. The existing turn
 - Not enough spin.
 
 Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The first line is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
+
+### Racing without colours
+
+- Hold Ball2 in both hands. Toss to skip.
+- Lean forward to go faster.
+- Lean backward to slow down.
+
+Original stock Ryan, independently synthesized complete lines. In Racing Ryan never names a colour: he says turn left, turn right, lean forward, lean backward and hold your ball level.
+
+### 8 Ballz and Spin the World move cards
+
+- Ask a question, then shake.
+- Spin your ball like a top.
+- Twist the ball to look around.
+
+Original stock Ryan, independently synthesized complete lines, each read once with its move card the first time the move is asked for.

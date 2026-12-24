@@ -59,7 +59,7 @@ let ghost=null,recordEligible=true,lastGear=1,finalCue=false,racePaint=PAINTS[0]
 
 let motionHold=null,skipRecoveryFrame=false;
 let lessonPending=false,lessonSpeech=null;
-const gripWords="Hold Ball2 like a steering wheel, red facing you. Toss to skip.";
+const gripWords="Hold Ball2 in both hands. Toss to skip.";
 const bumpWarnings=new WeakMap();
 let active=false,ready=false,state='setup',step='track',choiceIndex=0,previewCourse=config.course,scene=null,controls=null,sim=null,driver=0,results=[],steer=0,throttle=0,keyboard=new Set(),touch=0,loop=0,last=0,previewAt=0,countdown=0,displayCount=0,resumeRace=false,pauseReason='',confirmExit='',freshRecord=false,toastUntil=0,lastDraw=0,screenStatus='',lastSave=0,liveAxis=null,ballPaintAt=0,renderError=false,alignReadyAt=0,practice=null;
 root.innerHTML=`
@@ -360,26 +360,18 @@ function controlStatus(s){
  const meter=$('raceAlignProgress');if(meter)meter.style.width=progress*100+'%';
 
 }
-const gripPhoto='racing/assets/grip-front.webp',sidePhoto='racing/assets/grip-side.webp';
-function lessonVisual(host,move){
- const profile=['faster','brake','pause'].includes(move);
- host.dataset.motion=move;
- const motionArrow=move==='steer'?'↶ &ensp; ↷':move==='left'||move==='faster'?'↶':move==='right'||move==='brake'?'↷':'';
- host.innerHTML='<div class="race-demo-grip'+(profile?' race-demo-side':'')+'"><img src="'+(profile?sidePhoto:gripPhoto)+'" alt="" draggable="false">'+(motionArrow?'<b class="race-demo-arrow">'+motionArrow+'</b>':move==='pause'?'<b class="race-demo-taps">×2</b>':'')+'</div>';
- if(profile&&move!=='pause'){const labels=doc.createElement('div');labels.className='race-demo-side-labels';labels.innerHTML='<span>Road</span><span>You</span>';host.querySelector('.race-demo-grip').append(labels);}
- if(move==='grip')return;
- const effect=doc.createElement('div');effect.className='race-demo-effect';
- effect.innerHTML='<div class="race-demo-road"><i></i><i></i><canvas width="300" height="190" aria-hidden="true"></canvas>'+(move==='pause'?'<b class="race-demo-pause">Ⅱ</b>':'')+'</div>';
- host.append(effect);window.BallZRacingScene?.kartPreview?.(effect.querySelector('canvas'),'#b9f44d');
-}
+// Racing's moves use the same hands-free move art as every other game.
+const helpGestures={grip:'drive-hold',steer:'drive-left',faster:'drive-forward',brake:'drive-back',pause:'tap-blue'};
+// "Match this": the hands-free ball held level, red facing you.
+function paintMatchArt(host){for(const c of host?.querySelectorAll?.('[data-match-art]')||[]){const ctx=c.getContext?.('2d');if(!ctx?.setTransform)continue;ctx.setTransform(2,0,0,2,0,0);window.BallZLiveCoach?.draw?.(ctx,'drive-hold',0,true)}}
 function help(){
  const panel=openDialog('How to drive',null,{kind:'help'});
- const info=doc.createElement('div');info.className='race-help-steps'+(ready?' race-photo-help':'');
+ const info=doc.createElement('div');info.className='race-help-steps'+(ready?' race-move-help':'');const demos=[];
  const copy=ready?[
   ['grip','Both hands','Red facing you'],
-  ['steer','Turn','Like a steering wheel'],
-  ['faster','Go faster','Tilt away from you'],
-  ['brake','Slow down','Tilt toward you'],
+  ['steer','Turn','Left or right'],
+  ['faster','Lean forward','Go faster'],
+  ['brake','Lean backward','Slow down'],
   ['pause','Pause','Tap blue twice']
  ]:[
   ['steer','Steer','Left or right','<b class="race-keycap">←</b><b class="race-keycap">→</b>'],
@@ -388,11 +380,13 @@ function help(){
  ];
  for(const [kind,title,detail,art] of copy){
   const cell=doc.createElement('div');cell.dataset.guide=kind;
-  const visual=doc.createElement('div');visual.className=ready?'race-photo-demo race-overview-demo':'race-help-icon';visual.setAttribute('aria-hidden','true');
-  if(ready)lessonVisual(visual,kind);else visual.innerHTML=art;
+  const visual=doc.createElement('div');visual.className=ready?'race-move-demo':'race-help-icon';visual.setAttribute('aria-hidden','true');
+  if(!ready)visual.innerHTML=art;else demos.push([visual,kind]);
   const a=doc.createElement('strong'),b=doc.createElement('span');a.textContent=title;b.textContent=detail;cell.append(visual,a,b);info.append(cell);
  }
- panel.before(info);button(panel,'Practice driving','',startPractice,{primary:true});button(panel,'Back to setup','',()=>{hideDialog();focusChoice(choiceIndex)});focusChoice(0);
+ panel.before(info);
+ // Paint each move once the cards are on screen.
+ for(const [visual,kind] of demos)window.BallZLiveCoach?.show(visual,helpGestures[kind],{session:info,valid:()=>visual.isConnected!==false});button(panel,'Practice driving','',startPractice,{primary:true});button(panel,'Back to setup','',()=>{hideDialog();focusChoice(choiceIndex)});focusChoice(0);
 }
 // Use the recorded Ryan host, and keep the matching visual on screen until
 // its spoken instruction finishes. Muted/unavailable audio must never trap play.
@@ -419,7 +413,7 @@ function lessonVoiceReady(){
 function stopLessonVoice(){lessonSpeech=null;window.BallZVoice?.stop('racing');}
 const practiceMoves={
  left:['Turn left','drive-left','Turn left.'],right:['Turn right','drive-right','Turn right.'],
- faster:['Tilt forward','drive-forward',"Tilt the ball forward, away from you, to speed up."],brake:['Tilt backward','drive-back',"Tilt the ball backward, toward you, to slow down."],center:['Hold still','drive-hold',"Hold your ball still. During the race, tap blue twice to pause."]
+ faster:['Lean forward','drive-forward',"Lean forward to go faster."],brake:['Lean backward','drive-back',"Lean backward to slow down."],center:['Hold still','drive-hold',"Hold your ball level."]
 };
 function practiceMove(p){return (p.physical?['left','right','faster','brake','center']:['left','right','center'])[p.step]}
 function practicePrompt(){
@@ -430,11 +424,10 @@ function practicePrompt(){
  const matching=physical&&(!shown.settled||move==='center');
  const [title,gesture,words]=practiceMoves[matching?'center':move];
  setText('racePracticePrompt',!physical&&move==='center'?'Center the ball':matching?(shown.centerReady?'Hold still':'Match the ball'):title);
- setText('racePracticeDetail',physical?(matching?'Both hands · Red facing you':move==='faster'?'Away from you · Go faster':move==='brake'?'Toward you · Slow down':'Like a steering wheel'):step===0?'Hold the left arrow.':step===1?'Hold the right arrow.':'Release the arrows.');
+ setText('racePracticeDetail',physical?(matching?'Both hands · Red facing you':move==='faster'?'Go faster':move==='brake'?'Slow down':move==='left'?'Turn the ball left':move==='right'?'Turn the ball right':'Keep it level'):step===0?'Hold the left arrow.':step===1?'Hold the right arrow.':'Release the arrows.');
  const art=$('racePracticeArt'),match=$('racePracticeMatch'),grip=$('racePracticeGrip');
- if(art)art.hidden=matching;if(match)match.hidden=!matching;if(grip)grip.hidden=!physical||matching;
+ if(art){art.hidden=matching;art.dataset.motion=move;}if(match)match.hidden=!matching;if(grip)grip.hidden=!physical||matching;
  if(matching){window.BallZLiveCoach?.hide(art);}
- else if(physical){window.BallZLiveCoach?.hide(art);art.className='race-practice-art race-photo-demo';lessonVisual(art,move);}
  else window.BallZLiveCoach?.show(art,gesture,{session:shown,valid:()=>active&&state==='practice'&&practice===shown&&!art.hidden});
  const dots=$('racePracticeSteps');if(dots){for(const [i,dot] of [...dots.children].entries())dot.dataset.status=i<step?'done':i===step?'now':'next'}
  if(physical&&(shown.settled||move==='center')){
@@ -458,8 +451,8 @@ function startPractice({race=false}={}){
  setState('practice');scene?.setPreview?.(false);
  const panel=openDialog('Learn to drive',null,{kind:'practice',menu:false});
  const guide=doc.createElement('div');guide.className='race-practice-guide';
- guide.innerHTML='<div id="racePracticeSteps" class="race-practice-steps" aria-hidden="true">'+ '<span></span>'.repeat(practice.physical?5:3)+'</div><strong id="racePracticePrompt" aria-live="polite">Hold still</strong><p id="racePracticeDetail"></p><div id="racePracticeArt" class="race-practice-art"></div><div id="racePracticeMatch" class="race-practice-match" hidden><div><span>Your ball</span><canvas id="racePracticeLive" width="220" height="220" aria-label="Your live ball"></canvas></div><b aria-hidden="true">→</b><div><span>Match this</span><img class="race-match-photo" src="racing/assets/grip-front.webp" alt="Both hands holding the ball, red facing you"></div></div><small id="racePracticeGrip">Both hands · Red facing you</small><div class="race-align-progress"><i id="racePracticeProgress"></i></div>';
- panel.before(guide);
+ guide.innerHTML='<div id="racePracticeSteps" class="race-practice-steps" aria-hidden="true">'+ '<span></span>'.repeat(practice.physical?5:3)+'</div><strong id="racePracticePrompt" aria-live="polite">Hold still</strong><p id="racePracticeDetail"></p><div id="racePracticeArt" class="race-practice-art"></div><div id="racePracticeMatch" class="race-practice-match" hidden><div><span>Your ball</span><canvas id="racePracticeLive" width="220" height="220" aria-label="Your live ball"></canvas></div><b aria-hidden="true">→</b><div><span>Match this</span><canvas class="race-match-photo race-match-art" data-match-art width="480" height="300" role="img" aria-label="Ball2 held level, red facing you"></canvas></div></div><small id="racePracticeGrip">Both hands · Red facing you</small><div class="race-align-progress"><i id="racePracticeProgress"></i></div>';
+ panel.before(guide);paintMatchArt(guide);
  if(!practice.physical){
   for(const [title,direction] of [['Hold left',-1],['Hold right',1]]){
    const b=doc.createElement('button');b.type='button';b.className='race-quiet';b.textContent=title;
@@ -533,13 +526,13 @@ function align(resume){
  hideDialog();setState('align');resumeRace=!!resume;screenStatus='';alignReadyAt=0;
  openDialog('Match the ball',null,{kind:'align',menu:false});
  const figure=doc.createElement('div');figure.className='race-align-figure';
- figure.innerHTML=`<div class="race-align-orb"><div class="race-grip-label">Your ball <small class="race-align-live" hidden>Live</small></div><canvas id="raceAlignBall" width="220" height="220" aria-label="Ball2 grip illustration"></canvas></div><b class="race-grip-arrow" aria-hidden="true">→</b><div class="race-align-orb race-grip-target"><div class="race-grip-label">Match this</div><img class="race-match-photo" src="racing/assets/grip-front.webp" alt="Both hands holding the ball, red facing you"></div>`;
+ figure.innerHTML=`<div class="race-align-orb"><div class="race-grip-label">Your ball <small class="race-align-live" hidden>Live</small></div><canvas id="raceAlignBall" width="220" height="220" aria-label="Ball2 grip illustration"></canvas></div><b class="race-grip-arrow" aria-hidden="true">→</b><div class="race-align-orb race-grip-target"><div class="race-grip-label">Match this</div><canvas class="race-match-photo race-match-art" data-match-art width="480" height="300" role="img" aria-label="Ball2 held level, red facing you"></canvas></div>`;paintMatchArt(figure);
  const status=doc.createElement('div');status.className='race-align-meter';status.innerHTML='<div class="race-align-progress"><i id="raceAlignProgress"></i></div><p id="raceAlignStatus" role="status">Both hands · Red facing you</p>';
  const panel=dialog.querySelector('.race-dialog-actions');panel.before(figure,status);ballCanvas($('raceAlignBall'),[.42,0,-.9075]);
  const back=doc.createElement('button');back.type='button';back.className='race-quiet';back.textContent='Cancel · Tap blue twice';back.onclick=()=>pause('Ready when you are.',false,'alignment-cancel');panel.append(back);
  if(lessonPending){const skip=doc.createElement('button');skip.id='raceAlignSkip';skip.type='button';skip.className='race-quiet';skip.textContent='Toss · Skip lesson';skip.onclick=()=>skipAlignmentLesson();panel.append(skip);}
 
- setText('raceInstruction','Tilt to steer');setText('raceHint','Tilt to steer · Forward faster · Back slows down · Tilt farther back to reverse');
+ setText('raceInstruction','Turn to steer');setText('raceHint','Turn to steer · Lean forward to go faster · Lean back to slow down · Lean farther back to reverse');
  if(lessonPending&&ready)lessonVoice(gripWords,()=>active&&state==='align'&&lessonPending);
  if(!ready){pause('Ball2 disconnected.',true,'connection');return}
  // An explicit Continue is a new grip, not a test of the exact pose
@@ -554,8 +547,8 @@ function beginCountdown(n=3){
  const showRivals=introActive&&!read('ballz-coast-rivals-seen-v1',false);if(showRivals)write('ballz-coast-rivals-seen-v1',true);
  $('raceStartLights').hidden=!sim?.flagship;$('raceIntroRivals').hidden=!showRivals;stage.dataset.coralStart=String(!!sim?.flagship);
  if(config.physical){steerMode()}else stopControls();
- setText('raceInstruction',config.physical?'Tilt to steer':'Steer with arrows');
- setText('raceHint',config.physical?'Tilt to steer · Forward faster · Back slows down · Tilt farther back to reverse':'Drive through green gates.');$('raceCountdown').hidden=false;
+ setText('raceInstruction',config.physical?'Turn to steer':'Steer with arrows');
+ setText('raceHint',config.physical?'Turn to steer · Lean forward to go faster · Lean back to slow down · Lean farther back to reverse':'Drive through green gates.');$('raceCountdown').hidden=false;
  setText('raceCountHint',Physics.TRACKS[config.course].name);
  countBeep(n);
 }
@@ -565,8 +558,8 @@ function countBeep(n){
 function raceStart(){
  hideDialog();setState('race');last=0;countdown=0;steer=config.physical?steer:0;lastSave=performance.now();
  if(!config.physical){$('raceTouch').hidden=false;stopControls()}
- setText('raceInstruction',config.physical?'Tilt to steer':'Use arrows to steer');
- setText('raceHint',config.physical?'Tilt to steer · Forward faster · Back slows down · Tilt farther back to reverse':'Collect stars and drive over pads for automatic boosts.');cue('go');startEngine();
+ setText('raceInstruction',config.physical?'Turn to steer':'Use arrows to steer');
+ setText('raceHint',config.physical?'Turn to steer · Lean forward to go faster · Lean back to slow down · Lean farther back to reverse':'Collect stars and drive over pads for automatic boosts.');cue('go');startEngine();
  toast('GO!','go',850);if(sim?.flagship&&!resumeRace&&sim.progress===0)speak('Game on');save();
 }
 function pause(reason='',auto=false,cause='manual'){
@@ -724,19 +717,20 @@ function paintHud(){
    const threshold=sim.flagship?Math.max(.05,reach-(coachNear?.008:.025)):Math.min(reach,Math.max(.18,g.width*.32)+(coachNear?.015:0));
    const near=coachNear=Math.abs(delta)<=threshold;
    const isStar=g.id.includes('-g'),padName=sim.kart?({surge:'BOOST PAD',glide:'GLIDE RAMP',fastlane:'FAST LANE'}[g.kind]||'BOOST PAD'):'BOOST PAD';dataValue($('raceCoach'),'urgency',sim.flagship&&near&&distance>65?'calm':'active');setText('raceCoachDistance',isStar?'NEXT STAR':padName);
-   setText('raceCoachPrompt',near?(config.physical?'HOLD STEADY':'HOLD THIS LINE'):delta<0?(config.physical?'TILT LEFT':'STEER LEFT'):(config.physical?'TILT RIGHT':'STEER RIGHT'));
+   setText('raceCoachPrompt',near?(config.physical?'HOLD STEADY':'HOLD THIS LINE'):delta<0?(config.physical?'TURN LEFT':'STEER LEFT'):(config.physical?'TURN RIGHT':'STEER RIGHT'));
    dataValue($('raceCoach'),'direction',near?'center':delta<0?'left':'right');
    if(config.physical&&ready){
     const round=sim,gesture=near?'hold':delta<0?'left':'right';
     // One recorded cue per direction per race, with continuous visual
     // coaching from the real next marker; no new steering input.
-    const words=near?'Hold your ball level.':delta<0?'Tip red down. Turn left.':'Tip blue down. Turn right.';
+    // Ryan never names a colour while racing: turn, lean, hold.
+    const words=near?'Hold your ball level.':delta<0?'Turn left.':'Turn right.';
     window.BallZLiveCoach?.show($('raceCoach'),gesture,{session:round,channel:'racing',words,success:near&&Math.abs(steer)>.08,valid:()=>active&&ready&&state==='race'&&sim===round&&config.physical});
     // Move card: big the first time each turn is asked for, with the track in
     // grey until the player tilts that way; reaching the star counts as learned.
     const card=raceCard();
     if(near)card?.step(null);
-    else card?.step(gesture,{verb:gesture==='left'?'Tilt left':'Tilt right',line:gesture==='left'?'Red side down':'Blue side down',gesture,tone:gesture,moving:gesture==='left'?steer<-.08:steer>.08});
+    else card?.step(gesture,{verb:gesture==='left'?'Turn left':'Turn right',line:gesture==='left'?'Red side down':'Blue side down',gesture,tone:gesture,moving:gesture==='left'?steer<-.08:steer>.08});
     $('raceCoach').dataset.bzMoveCard=String(!!card&&!near);
    }else{window.BallZLiveCoach?.hide($('raceCoach'));raceLesson?.hide()}
 

@@ -685,3 +685,10 @@
  #racing #raceOverlay .race-demo-effect,#racing #raceOverlay .race-demo-grip{border-radius:12px}
  #racing #raceOverlay[data-kind=practice] .race-practice-match .race-match-photo{max-width:100%}
 }
+/* Hands-free move art in "How to drive": five cards in a row. */
+#racing #raceOverlay[data-kind=help] .race-help-steps.race-move-help{width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,16px);align-items:start}
+#racing #raceOverlay[data-kind=help] .race-move-help>div{padding:6px 0;gap:4px;min-width:0}
+#racing #raceOverlay[data-kind=help] .race-move-demo{width:100%;aspect-ratio:8/5}
+#racing #raceOverlay[data-kind=help] .race-move-demo canvas{display:block;width:100%;height:auto}
+@media(max-width:720px){#racing #raceOverlay[data-kind=help] .race-help-steps.race-move-help{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#racing #raceOverlay canvas.race-match-art{aspect-ratio:8/5;border-radius:14px;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f7fbfb 50%,#dce9ea 100%)}

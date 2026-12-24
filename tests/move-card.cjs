@@ -40,7 +40,7 @@ card.hide();assert(card.el.hidden);assert.equal(card.size,'');
  L.step('steer',{verb:'Aim & roll',gesture:'steer',grey:false});assert.equal(grey.dataset.bzLearning,'false','games can keep the view in colour');
  assert.equal(L.step(null),'hidden');assert(L.learned('steer'));assert.equal(L.card.size,'');}
 for(const [file,hook] of [['dist/bowling/game.js','bowlCard()'],['dist/racing/game.js','raceCard()'],['dist/release/worldtour-1/golf-ui.js','golfCard()']])assert(fs.readFileSync(file,'utf8').includes(hook),file+' uses the move card');
-assert(fs.readFileSync('dist/racing/game.js','utf8').includes("verb:gesture==='left'?'Tilt left':'Tilt right'"),'racing says tilt left / tilt right');
+assert(fs.readFileSync('dist/racing/game.js','utf8').includes("verb:gesture==='left'?'Turn left':'Turn right'"),'racing says turn left / turn right');
 // Basketball always says shoot or shot, never toss, in what the player reads or hears.
 const game=fs.readFileSync('dist/court-games/game.js','utf8');
 for(const words of ['Gentle toss','Toss · 1 spin','Toss + spin','Toss in progress','Toss gently','One smooth spin'])assert(!game.includes(words),words);
@@ -49,5 +49,11 @@ const pack=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync('dist/co
 for(const words of ['Shoot it up with one spin.','Too many spins.','Not enough spin.','Nice! Keep shooting.'])assert(pack[words.toLowerCase().replace(/[.!?]+$/,'')],'recorded Ryan cue '+words);
 for(const f of ['index.html','putt-club.html']){const h=fs.readFileSync('dist/'+f,'utf8'),at=x=>h.indexOf(x);
  assert(at('console-controls/live-coach.js')<at('console-controls/move-card.js')&&at('console-controls/move-card.js')<at('court-games/game.js'));assert(at('console-controls/move-card.css')>0)}
+// 8 Ballz, Spin the World and Science Lab teach their moves on the same card.
+for(const [file,words] of [['dist/eight-ballz/game.js',["verb:'Shake'","Ask a question, then shake."]],['dist/world/world-game.js',["verb:'Spin'","verb:'Look around'","Spin your ball like a top.","Twist the ball to look around."]],['dist/science/science-lab.js',["verb:'Drop'","verb:'Toss'","verb:'Spin'","gesture:'drop'","gesture:'bounce'"]]]){
+ const src=fs.readFileSync(file,'utf8');assert(src.includes('BallZMoveCard'),file+' uses the move card');for(const w of words)assert(src.includes(w),file+' '+w);}
+for(const words of ['Ask a question, then shake.','Spin your ball like a top.','Twist the ball to look around.','Hold Ball2 in both hands. Toss to skip.','Lean forward to go faster.','Lean backward to slow down.'])assert(pack[words.toLowerCase().replace(/[.!?]+$/,'')],'recorded Ryan cue '+words);
+// Racing practice and How to drive use the hands-free art, not the hands photos.
+{const r=fs.readFileSync('dist/racing/game.js','utf8');assert(!/grip-front|lessonVisual|race-photo-demo/.test(r),'no hands photos in Racing lessons');}
 const css=fs.readFileSync('dist/console-controls/arcade-shootout.css','utf8');assert(/data-arcade-teach=true\] #cgCanvas\{filter:grayscale\(1\)/.test(css),'grey court before the first shot');
-console.log('Move cards: hands-free art for every move, shared big/chip card and grey-until-you-move learning in Bowling, Racing and Putt Club, Arcade says shoot with recorded Ryan lines, grey court until the first shot.');
+console.log('Move cards: hands-free art for every move, shared big/chip card and grey-until-you-move learning in Bowling, Racing, Putt Club, 8 Ballz, Spin the World and Science Lab, Arcade says shoot with recorded Ryan lines, grey court until the first shot.');

@@ -44,7 +44,7 @@ function harness({paired=false,store=new Map(),direct=false,readFirst=false,soun
  function byId(id,n=root){if(n.id===id)return n;for(const c of n.children)if(typeof c==='object'){const result=byId(id,c);if(result)return result}return null}
  const document={hidden:false,getElementById:id=>byId(id),createElement:tag=>new Node(tag),addEventListener:(k,fn)=>{events[k]=fn}};
  const w={BallZRacingPhysics:{...Physics,Race:class extends Physics.Race{constructor(...args){super(...args);runningSim=this}}},BallZRacingControls:{create(c){callbacks=c;if(realMotion){actualControls=require('../dist/racing/controls.js').create(c,{now:()=>t});return actualControls;}return {activate(m){if(m!==mode){mode=m;status=m==='steer'?'settling':m==='nav'?'ready':'off'}},setReady(r){controllerReady=r;if(!r&&mode==='steer')status='waiting'},sample(){},tick(){},recenter(){recenters++;status='settling'},snapshot(){return {state:status}}}}},BallZRacingScene:{create:()=>({render(f){renders++;lastFrame=f},destroy(){}})},BallZLivingBall:{liveAxis:()=>[1,0,0],draw:()=>true},BallZMasterSound:{muted:true},matchMedia:()=>({matches:reduced}),addEventListener:(k,fn)=>{windowEvents[k]=fn}};
- const coach={gesture:null};w.BallZLiveCoach={show(host,gesture,opts){assert(opts.valid());coach.gesture=gesture},hide(){coach.gesture=null}};const cardSteps=(globalThis.__raceCardSteps||=[]);w.BallZMoveCard={lesson:()=>({step(k,o){if(k){assert(/^Tilt (left|right)$/.test(o.verb));cardSteps.push(k)}return k?'big':'hidden'},hide(){},get current(){return null}})};
+ const coach={gesture:null};w.BallZLiveCoach={show(host,gesture,opts){assert(opts.valid());coach.gesture=gesture},hide(){coach.gesture=null}};const cardSteps=(globalThis.__raceCardSteps||=[]);w.BallZMoveCard={lesson:()=>({step(k,o){if(k){assert(/^Turn (left|right)$/.test(o.verb));cardSteps.push(k)}return k?'big':'hidden'},hide(){},get current(){return null}})};
  const spoken=[];let voicePlaying=false; if(narration){w.BallZMasterSound.muted=false;w.BallZVoice={get speaking(){return voicePlaying},speak(words,opts){if(!opts?.valid||opts.valid()){spoken.push({words,state:w.BallZRacing?.state});voicePlaying=voiceBusy;return true;}return false;},stop(){voicePlaying=false;}};}
  let music=null,muteListener=null;
  if(sound){
@@ -129,8 +129,8 @@ console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, 
  h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Match the ball');h.motionStatus('settling',.35);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');assert.equal(h.get('racePracticeProgress').style.width,'35%');
  h.motionReady();h.motionSteer(-.6);h.tick(.3);h.motionFault('stale');h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Match the ball');h.motionStatus('settling',.35);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');assert.equal(h.get('racePracticeProgress').style.width,'35%');
  h.motionReady();h.motionSteer(-.6);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
- h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Tilt forward');
- h.motionSteer(0);h.motionThrottle(.55);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Tilt backward');h.motionThrottle(-.25);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Match the ball');assert(!h.get('racePracticeMatch').hidden);h.tick(.6);assert.equal(h.api.state,'practice','requires fresh grip');h.motionReady();assert.equal(h.get('racePracticePrompt').textContent,'Hold still');h.tick(.55);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
+ h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Lean forward');
+ h.motionSteer(0);h.motionThrottle(.55);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Lean backward');h.motionThrottle(-.25);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Match the ball');assert(!h.get('racePracticeMatch').hidden);h.tick(.6);assert.equal(h.api.state,'practice','requires fresh grip');h.motionReady();assert.equal(h.get('racePracticePrompt').textContent,'Hold still');h.tick(.55);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
 }
 {
  const h=harness({paired:true});h.api.enter();h.get('raceHelp').click();h.event('select');h.phase(false);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
@@ -193,10 +193,10 @@ console.log('Racing actual menu action dispatch: course browsing, red restart co
 {
  const h=harness({paired:true,direct:true});h.api.enter();h.event('select');h.tick(.5);h.event('select');
  assert.equal(h.get('raceDialogTitle').textContent,'Match the ball');
- assert.equal(h.get('raceInstruction').textContent,'Tilt to steer');
+ assert.equal(h.get('raceInstruction').textContent,'Turn to steer');
  h.tick(.1);assert.equal(h.get('raceAlignBall').attrs['aria-label'],'Live Ball2 orientation');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');
- assert(h.get('raceHint').textContent.includes('Back slows down')&&h.get('raceHint').textContent.includes('farther back to reverse'));
+ assert(h.get('raceHint').textContent.includes('Lean back to slow down')&&h.get('raceHint').textContent.includes('farther back to reverse'));
  h.motionPauseHint(true);assert(h.get('racePauseHint').textContent.includes('Tap blue again'));
  h.motionPauseHint(false);assert(h.get('racePauseHint').textContent.includes('Tap blue twice'));
  h.motionThrottle(1);h.tick(2);assert(h.sim().speed>25);
@@ -363,7 +363,7 @@ console.log('Actual Racing + actual controller: brief signal hold freezes race, 
  for(let k=0;k<4200&&h.api.state==='race';k++){const r=h.sim(),b=r.nextBrake,g=r.nextMarker,curve=r.track.curve(r.progress+24),target=g&&g.distance-r.progress<100?g.lane:curve*.5;h.motionThrottle(b&&b.distance-r.progress<30?-.30:1);h.motionSteer(Math.max(-1,Math.min(1,(target-r.lane)*1.8+curve*.17-r.lateral*.40)));h.tick(1/60)}
  assert.equal(h.api.state,'results');assert.equal(h.sim().position,1,'a skillful driver still earns the winning narration');
  assert.deepEqual(h.spoken.filter(e=>e.state==='race').map(e=>e.words),['Game on',...Array(3).fill('Slow down! Speed bump ahead!')]);
- assert(h.spoken.some(e=>e.state==='align'&&/red facing you/i.test(e.words)));
+ assert(h.spoken.some(e=>e.state==='align'&&/both hands/i.test(e.words)));
  assert(h.spoken.some(e=>e.state==='results'&&/driving|win|race/i.test(e.words)));
  console.log('Race narration: visual star guidance kept, one start cue, one warning per speed bump, and one result cue.');
 }
@@ -421,9 +421,9 @@ console.log('Every racing lesson: one animated action at a time, fresh neutral b
  h.api.enter();h.event('select');h.feedMotion(4,0,10*rad);
  assert.equal(h.api.state,'practice');assert.equal(h.get('racePracticePrompt').textContent,'Turn left');
  h.feedMotion(3,-15*rad,10*rad);assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
- h.feedMotion(3,15*rad,10*rad);assert.equal(h.get('racePracticePrompt').textContent,'Tilt forward');
+ h.feedMotion(3,15*rad,10*rad);assert.equal(h.get('racePracticePrompt').textContent,'Lean forward');
  assert.match(h.get('racePracticeDetail').textContent,/Go faster/);
- h.feedMotion(3,0,32*rad);assert.equal(h.get('racePracticePrompt').textContent,'Tilt backward');
+ h.feedMotion(3,0,32*rad);assert.equal(h.get('racePracticePrompt').textContent,'Lean backward');
  assert.match(h.get('racePracticeDetail').textContent,/Slow down/);
  h.feedMotion(3,0,-12*rad);assert.equal(h.get('racePracticePrompt').textContent,'Match the ball');assert(!h.get('racePracticeMatch').hidden);
  h.feedMotion(3,0,-8*rad);assert.equal(h.api.state,'countdown','fresh level grip succeeds despite different pitch than initial grip');
@@ -452,17 +452,20 @@ console.log('Every racing lesson: one animated action at a time, fresh neutral b
 {
  const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(4);assert.equal(h.api.state,'practice');h.feedMotion(.3);h.feedMotion(.05,0,0,1.5);h.feedMotion(.08,0,0,0);assert.equal(h.api.state,'align','physical toss skips inside the lesson');h.feedMotion(4);assert.equal(h.api.state,'countdown');
 }
+// Ryan never names a colour in Racing.
+{const src=require('fs').readFileSync('dist/racing/game.js','utf8'),said=[...src.matchAll(/(?:gripWords=|practiceMoves=|const words=)[^\n]*/g)].map(m=>m[0]).join(' ');
+ for(const quote of said.match(/["'][A-Z][^"']*["']/g)||[])assert(!/\b(red|blue|green)\b/i.test(quote),'Ryan says no colour in Racing: '+quote);}
 console.log('Racing instructions repeat on replays; physical toss skips during reading and practice without bypassing fresh grip.');
 
 {
  // Narration keeps its pictured step on-screen even when motion is already correct.
  const h=harness({paired:true,firstLesson:true,narration:true,voiceBusy:true});h.api.enter();h.event('select');
- assert.equal(h.spoken.at(-1).words,"Hold Ball2 like a steering wheel, red facing you. Toss to skip.");h.motionReady();h.tick(2);assert.equal(h.api.state,'align');
+ assert.equal(h.spoken.at(-1).words,"Hold Ball2 in both hands. Toss to skip.");h.motionReady();h.tick(2);assert.equal(h.api.state,'align');
  h.finishVoice();h.tick(.1);assert.equal(h.api.state,'practice');assert.equal(h.spoken.at(-1).words,'Turn left.');
  h.motionSteer(-.7);h.tick(.7);assert.equal(h.get('racePracticePrompt').textContent,'Turn left');h.motionSteer(0);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,'Turn right.');
- h.motionSteer(.7);h.tick(.7);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,"Tilt the ball forward, away from you, to speed up.");
- h.motionSteer(0);h.motionThrottle(.6);h.tick(.7);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,"Tilt the ball backward, toward you, to slow down.");
- h.motionThrottle(-.6);h.tick(.7);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,"Hold your ball still. During the race, tap blue twice to pause.");
+ h.motionSteer(.7);h.tick(.7);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,"Lean forward to go faster.");
+ h.motionSteer(0);h.motionThrottle(.6);h.tick(.7);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,"Lean backward to slow down.");
+ h.motionThrottle(-.6);h.tick(.7);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,"Hold your ball level.");
  h.tick(.6);h.motionReady();h.tick(.7);assert.equal(h.api.state,'practice','final grip cannot cut off Ryan');h.finishVoice();h.tick(.1);assert.equal(h.api.state,'countdown');
 }
 {

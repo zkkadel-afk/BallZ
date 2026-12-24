@@ -86,5 +86,11 @@ window.BallZVoicePack=Object.freeze({
  "nice! keep shooting": "console-shell/voice/ryan-100-arcade-keep-shooting.mp3",
  "shoot it up with one spin": "console-shell/voice/ryan-101-arcade-shoot-one-spin.mp3",
  "too many spins": "console-shell/voice/ryan-102-arcade-too-many-spins.mp3",
- "not enough spin": "console-shell/voice/ryan-103-arcade-not-enough-spin.mp3"
+ "not enough spin": "console-shell/voice/ryan-103-arcade-not-enough-spin.mp3",
+ "hold ball2 in both hands. toss to skip": "console-shell/voice/ryan-104-racing-both-hands.mp3",
+ "lean forward to go faster": "console-shell/voice/ryan-105-racing-lean-forward.mp3",
+ "lean backward to slow down": "console-shell/voice/ryan-106-racing-lean-backward.mp3",
+ "ask a question, then shake": "console-shell/voice/ryan-107-eight-ballz-ask-then-shake.mp3",
+ "spin your ball like a top": "console-shell/voice/ryan-108-world-spin-like-a-top.mp3",
+ "twist the ball to look around": "console-shell/voice/ryan-109-world-twist-to-look.mp3"
 });

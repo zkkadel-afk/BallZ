@@ -238,6 +238,19 @@
   motionSample(acc,gyr,dt,x);
  });
 
+ // ---------- move card ----------
+ // With Ball2, a big Shake card over a grey ball until the first answer of a
+ // visit, like the opening lesson. The first shake brings the colour back.
+ let moveCard=null,learnedShake=false;
+ function card(){if(!moveCard&&window.BallZMoveCard?.create)moveCard=window.BallZMoveCard.create({host:stage});return moveCard}
+ function paintMoveCard(){
+  const c=card();if(!c)return;
+  const show=active&&ballReady&&!learnedShake&&!overlayOpen()&&phase!=='rising';
+  if(!show){c.hide();canvas.dataset.bzLearning='false';return}
+  c.show({verb:'Shake',line:'Ask a question first',gesture:'shake',size:'big',tone:'shake'});
+  canvas.dataset.bzLearning=String(phase!=='shaking');
+ }
+
  // ---------- game flow ----------
  function onEvents(events){
   // The answer is still rising: let it land before the next question.
@@ -267,7 +280,7 @@
   const a=Core.pick(deck,power,{recent});
   recent.push(a.id);if(recent.length>12)recent.shift();
   newFind=!found.has(a.id);found.add(a.id);asked++;save();paintFound();
-  answer=a;phase='rising';revealAt=now();lastShakeEnd=revealAt;stage.dataset.phase='rising';
+  learnedShake=true;answer=a;phase='rising';revealAt=now();lastShakeEnd=revealAt;stage.dataset.phase='rising';
   burstPending=revealAt+.55;captionAt=revealAt+.95;
   revealSound(a);
   if(a.rarity==='legendary')setTimeout(()=>active&&flashBanner('Legendary answer!','legendary'),550);
@@ -355,7 +368,7 @@
   if(captionAt&&t>=captionAt){captionAt=0;showCaption();}
   if(shaking&&Math.random()<dt*14)bubbleSound(charge.level);
   audioFrame(charge.level,charge.charge,shaking);
-  paintHint();
+  paintHint();paintMoveCard();
   const {w,h,scale}=resize();
   ctx.setTransform(scale,0,0,scale,0,0);
   const portrait=h>w*1.15,wide=w>h*1.15;
@@ -372,10 +385,10 @@
  paintDecks();paintFound();paintHint();
  window.BallZEightBallz={
   enter(){
-   active=true;closeOverlays();charge.reset();phase=answer?'answer':'idle';stage.dataset.phase=phase;
-   ensureAudio();startLoop();setTimeout(()=>{if(active&&!answer)speak('Shake');},700);
+   active=true;learnedShake=!!answer;closeOverlays();charge.reset();phase=answer?'answer':'idle';stage.dataset.phase=phase;
+   ensureAudio();startLoop();setTimeout(()=>{if(active&&!answer)speak(ballReady?'Ask a question, then shake.':'Shake');},700);
   },
-  leave(){active=false;closeOverlays();drag=null;autoUntil=0;autoHeld=false;nav?.stop();if(raf)cancelAnimationFrame(raf);raf=0;audioFrame(0,0,false);save();},
+  leave(){active=false;moveCard?.hide();canvas.dataset.bzLearning='false';closeOverlays();drag=null;autoUntil=0;autoHeld=false;nav?.stop();if(raf)cancelAnimationFrame(raf);raf=0;audioFrame(0,0,false);save();},
   suspend(){autoUntil=0;autoHeld=false;drag=null;},
   phase(ready){ballReady=!!ready;paintHint();if(!ready)nav?.stop();},
   checkpoint(){save();},

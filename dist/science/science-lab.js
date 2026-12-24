@@ -151,7 +151,7 @@
   const trial={...r,n,source:sample?'sample':'ball',at:Date.now(),label:(prefs.condition[kind]||'').trim().slice(0,30)};
   if(kind==='drop'){const h=parseFloat(prefs.dropHeightCm);trial.measuredHeightCm=h>0?h:null;trial.gravity=h>0?C.gravityFromDrop(h/100,r.fallTime):null;}
   list.push(trial);if(list.length>24)list.shift();
-  captured[kind]=trial;compare[kind].clear();
+  captured[kind]=trial;compare[kind].clear();if(!sample)learnedMoves.add(kind);
   if(kind===tab){view='trial';syncStage();stage.replay();say('Trial '+n+' saved');chime('trial');}
   checkBadges(kind,trial);
   persist();renderAll();
@@ -257,6 +257,24 @@
   if(tab==='explore'){hero.dataset.stage='off';return;}
   hero.dataset.stage='on';
   stage.show(tab,stageTrial(),{replay:false});
+ }
+
+ // ---------- Move card ----------
+ // With Ball2, each experiment shows its move on a big card over a grey stage
+ // until the first real trial of this visit, then as a small chip. The card
+ // steps aside while the ball is moving so the experiment can be watched.
+ const MOVES={drop:{verb:'Drop',line:'Hold still, then let go',gesture:'drop'},bounce:{verb:'Drop',line:'Let it bounce',gesture:'bounce'},
+  throw:{verb:'Toss',line:'Straight up, then catch',gesture:'toss-plain',tone:'spin'},spin:{verb:'Spin',line:'Like a top',gesture:'twist-only',tone:'spin'}};
+ const learnedMoves=new Set();let moveCard=null;
+ function paintMoveCard(){
+  if(!moveCard&&window.BallZMoveCard?.create)moveCard=window.BallZMoveCard.create({host:$('.sci-stage-card')});
+  const c=moveCard,move=MOVES[tab],canvas=$('[data-sci-stage]');if(!c)return;
+  const h=handlers[tab],moving=!!(h&&(h.falling||h.bouncing||h.flying||h.spinning));
+  const show=active&&!sample&&!!move&&['ball','idle'].includes(sourceState())&&!moving&&$('[data-sci-report-view]').hidden;
+  if(!show){c.hide();canvas.dataset.bzLearning='false';return}
+  const big=!learnedMoves.has(tab);
+  c.show({verb:move.verb,line:big?move.line:'',gesture:move.gesture,size:big?'big':'chip',tone:move.tone||'go'});
+  canvas.dataset.bzLearning=String(big);
  }
 
  // ---------- Source of samples ----------
@@ -486,7 +504,7 @@
    $('[data-sci-finish]').hidden=tab!=='swing'||!handlers.swing.swinging;
    refreshSide();
   }
-  drawGraphs();dirty=false;
+  drawGraphs();paintMoveCard();dirty=false;
  }
 
  // ---------- Loop ----------
@@ -505,7 +523,7 @@
   raf=requestAnimationFrame(frame);
  }
  function start(){if(active)return;active=true;lastFrame=0;raf=requestAnimationFrame(frame);}
- function stop(){active=false;if(raf)cancelAnimationFrame(raf);raf=0;}
+ function stop(){active=false;if(raf)cancelAnimationFrame(raf);raf=0;paintMoveCard();}
 
  // ---------- Sample data ----------
  function startSample(){

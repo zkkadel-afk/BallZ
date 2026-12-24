@@ -51,3 +51,12 @@
 /* Racing keeps its map top right and its star count bottom right clear. */
 #racing .bz-move-card[data-size=big]{top:37%;bottom:14%;width:min(27vw,400px)}
 #racing .bz-move-card[data-size=chip]{bottom:17%}
+.bz-move-card[data-tone=shake]{--bz-mc-tone:#c27c0e}.bz-move-card[data-tone=spin]{--bz-mc-tone:#7c4dcc}
+/* Spin the World: stay above the Earth view's key bar. */
+#world[data-world-state=earth] .bz-move-card[data-size=big]{bottom:clamp(150px,30%,260px)}
+#world .bz-move-card[data-size=chip]{bottom:clamp(120px,22%,220px)}
+/* Science Lab: the card sits inside the experiment's stage picture. */
+.sci-stage-card .bz-move-card[data-size=big]{inset:10px;width:auto;top:10px;bottom:10px;left:auto;right:10px;width:min(46%,340px);border-radius:18px;padding:12px}
+.sci-stage-card .bz-move-card[data-size=big] .bz-mc-verb{font-size:clamp(26px,3.4vw,52px)}
+.sci-stage-card .bz-move-card[data-size=big] .bz-mc-line{font-size:clamp(14px,1.5vw,22px)}
+.sci-stage-card .bz-move-card[data-size=chip]{bottom:52px;right:10px}
