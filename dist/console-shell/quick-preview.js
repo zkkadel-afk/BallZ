@@ -134,8 +134,11 @@
    };
  }
  const demonstrations={golf:golfDemo,price:priceDemo,color:colorDemo,spin:spinDemo,racing:racingDemo,basketball:basketballDemo,'court-games':courtGamesDemo};
- function begin(id,type){
+ function begin(id,type,afterLoad=false){
    if(!names[id]||!eligible()||(type!=='manual'&&(!settings.autoPreview||compact.matches)))return;
+   // Racing and Basketball previews use the game's own renderer, loaded on demand.
+   const lazy=window.BallZLazyGames;
+   if(!afterLoad&&lazy?.needs(id)){stop();scheduledType=type;if(type==='hover')hoverId=id;const wait=revision,again=()=>{if(wait===revision)begin(id,type,true);};lazy.load(id).then(again,again);return;}
    stop();mode=type;activeId=id;
    const stamp=revision,{stage,cue}=previewStage(id);card.hidden=false;button.setAttribute('aria-expanded',String(id===settings.selected));shell.classList.add('bz-preview-open');card.dataset.mode=type;
    let render;try{render=demonstrations[id](stage,cue);render(0);}catch{stop();return;}

@@ -1,0 +1,34 @@
+name: BallZ first load
+on:
+  pull_request:
+    paths:
+      - 'dist/index.html'
+      - 'dist/putt-club.html'
+      - 'dist/console-shell/game-loader.js'
+      - 'dist/console-shell/console.js'
+      - 'dist/console-shell/quick-preview.js'
+      - 'dist/release/worldtour-1/app.js'
+      - 'tests/first-load.cjs'
+      - '.github/workflows/first-load.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  first-load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Measure Home in real Chrome and open every on-demand game
+        run: |
+          git worktree add /tmp/ballz-main origin/main
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/ballz-http.log 2>&1 &
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory /tmp/ballz-main/dist >/tmp/ballz-main-http.log 2>&1 &
+          google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/ballz-chrome" about:blank >/tmp/ballz-chrome.log 2>&1 &
+          BALLZ_URL=http://127.0.0.1:8766/ node tests/first-load.cjs --browser --measure=main
+          node tests/first-load.cjs --browser
