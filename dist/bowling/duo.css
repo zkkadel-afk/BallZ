@@ -1,0 +1,112 @@
+/* 2-Ball Bowling: two lanes side by side. Every selector stays inside #bowling-duo. */
+#bowling-duo[hidden],#bowling-duo [hidden]{display:none!important}
+#bowling-duo{position:fixed;inset:0;z-index:80;margin:0!important;padding:0!important;width:100%;height:100dvh;max-width:none!important;background:#0b1420;color:#f7f9fb;font-family:inherit;overflow:hidden}
+#bowling-duo .bduo-stage{position:relative;width:100%;height:100%;isolation:isolate;--accent:#cafa59;--glass:rgba(8,22,29,.9);--border:#ffffff30;--pad:clamp(10px,1.4vw,24px)}
+#bowling-duo .bduo-lane[data-lane="0"]{--seat:#ffc94a;--seat-ink:#2b1d00}
+#bowling-duo .bduo-lane[data-lane="1"]{--seat:#5fd3ff;--seat-ink:#062433}
+#bowling-duo .bduo-art{position:absolute;inset:0;z-index:0;background:linear-gradient(100deg,#101c2ce8,#0f1e2c9e 61%,#081622c4),url(../console-shell/art/bowling.webp) center/cover}
+#bowling-duo [data-mode=play] .bduo-art{display:none}
+#bowling-duo .bduo-lanes{position:absolute;inset:0;display:flex;z-index:1}
+#bowling-duo [data-mode=setup] .bduo-lanes{visibility:hidden}
+#bowling-duo .bduo-lane{position:relative;flex:1 1 0;min-width:0;overflow:hidden;isolation:isolate}
+#bowling-duo .bduo-divider{flex:0 0 6px;background:linear-gradient(180deg,#ffc94a,#ffffff40 50%,#5fd3ff);box-shadow:0 0 18px #0009;z-index:2}
+#bowling-duo .bduo-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* Lane HUD: who, score, pins, frames. */
+#bowling-duo .bduo-top{position:absolute;top:var(--pad);left:var(--pad);right:var(--pad);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+#bowling-duo .bduo-player,#bowling-duo .bduo-score,#bowling-duo .bduo-pinmap,#bowling-duo .bduo-frames,#bowling-duo .bduo-prompt{background:var(--glass);border:1px solid var(--border);border-radius:14px;box-shadow:0 5px 22px #0005}
+#bowling-duo .bduo-player{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-left:5px solid var(--seat);min-width:0}
+#bowling-duo .bduo-player i{display:grid;place-items:center;flex:0 0 auto;width:clamp(30px,3vw,44px);height:clamp(30px,3vw,44px);border-radius:50%;background:var(--seat);color:var(--seat-ink);font-style:normal;font-weight:950;font-size:clamp(16px,1.6vw,24px)}
+#bowling-duo .bduo-player div{display:grid;gap:2px;min-width:0}
+#bowling-duo .bduo-player strong{font-size:clamp(17px,1.8vw,28px);line-height:1;font-weight:950;letter-spacing:-.035em;white-space:nowrap}
+#bowling-duo .bduo-player span{font-size:clamp(11px,1vw,15px);font-weight:760;color:#d5e4e4;white-space:nowrap}
+#bowling-duo .bduo-score{display:grid;justify-items:center;padding:6px 16px;min-width:74px}
+#bowling-duo .bduo-score small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#bdd0cf;font-weight:800}
+#bowling-duo .bduo-score strong{font-size:clamp(26px,3vw,46px);line-height:1;font-weight:950;font-variant-numeric:tabular-nums;color:var(--seat)}
+#bowling-duo .bduo-pinmap{display:grid;grid-template-columns:repeat(7,8px);grid-template-rows:repeat(4,8px);gap:3px;padding:9px 10px}
+#bowling-duo .bduo-pinmap i{width:8px;height:8px;border-radius:50%;background:#f8fff7;border:1px solid #c5d5d4;box-shadow:0 0 6px #c6ffd44c}
+#bowling-duo .bduo-pinmap i.out{background:#ffffff20;box-shadow:none;border-color:#ffffff24}
+#bowling-duo .bduo-pinmap i:nth-child(1){grid-area:4/4}#bowling-duo .bduo-pinmap i:nth-child(2){grid-area:3/3}#bowling-duo .bduo-pinmap i:nth-child(3){grid-area:3/5}#bowling-duo .bduo-pinmap i:nth-child(4){grid-area:2/2}#bowling-duo .bduo-pinmap i:nth-child(5){grid-area:2/4}#bowling-duo .bduo-pinmap i:nth-child(6){grid-area:2/6}#bowling-duo .bduo-pinmap i:nth-child(7){grid-area:1/1}#bowling-duo .bduo-pinmap i:nth-child(8){grid-area:1/3}#bowling-duo .bduo-pinmap i:nth-child(9){grid-area:1/5}#bowling-duo .bduo-pinmap i:nth-child(10){grid-area:1/7}
+#bowling-duo .bduo-frames{position:absolute;top:calc(var(--pad) + clamp(54px,5.4vw,78px));left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:4px;border-radius:11px;max-width:calc(100% - 2*var(--pad));pointer-events:none}
+#bowling-duo .bduo-frame{display:grid;justify-items:center;align-content:center;min-width:clamp(22px,2.4vw,46px);padding:3px 4px;border-radius:6px;background:#ffffff09;color:#d1d9db;font-variant-numeric:tabular-nums}
+#bowling-duo .bduo-frame small{font-size:10px;font-weight:650}
+#bowling-duo .bduo-frame strong{font-size:clamp(11px,1.05vw,16px);font-weight:850;white-space:nowrap}
+#bowling-duo .bduo-frame.is-current{background:var(--seat);color:var(--seat-ink)}
+/* One readable next action per lane. */
+#bowling-duo .bduo-prompt{position:absolute;left:50%;bottom:var(--pad);transform:translateX(-50%);width:min(92%,520px);display:grid;gap:3px;padding:clamp(10px,1.2vw,18px) clamp(14px,1.6vw,24px);text-align:center;pointer-events:none;border-top:4px solid var(--seat)}
+#bowling-duo .bduo-prompt strong{font-size:clamp(20px,2.2vw,34px);line-height:1.05;font-weight:950;letter-spacing:-.03em}
+#bowling-duo .bduo-prompt span{font-size:clamp(13px,1.2vw,18px);color:#d0dfdf;font-weight:700}
+#bowling-duo .bduo-prompt span:empty{display:none}
+#bowling-duo [data-input=keys] .bduo-prompt{bottom:calc(var(--pad) + clamp(54px,5vw,72px))}
+#bowling-duo .bduo-keys{position:absolute;left:50%;bottom:var(--pad);transform:translateX(-50%);display:flex;align-items:center;gap:8px}
+#bowling-duo .bduo-keys button,#bowling-duo .bduo-button{font:inherit;font-weight:850;font-size:clamp(15px,1.3vw,20px);min-height:46px;min-width:52px;border:1px solid var(--border);border-radius:13px;padding:8px 14px;background:#0c202bea;color:#fff;cursor:pointer;box-shadow:0 4px 14px #0005}
+#bowling-duo .bduo-keys .bduo-lock{background:var(--seat);color:var(--seat-ink);border-color:transparent;min-width:96px}
+#bowling-duo .bduo-keys small{font-size:13px;font-weight:800;color:#d5e4e4;background:#0008;border-radius:999px;padding:4px 10px;white-space:nowrap}
+#bowling-duo button:hover,#bowling-duo button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#bowling-duo .bduo-chip{position:absolute;right:var(--pad);top:calc(var(--pad) + clamp(110px,10.5vw,150px));font-size:12px;font-weight:850;padding:5px 11px;border-radius:999px;background:#0c202be6;border:1px solid var(--border);color:#b8c7ce;cursor:pointer}
+#bowling-duo .bduo-lane[data-lane="0"] .bduo-chip{right:auto;left:var(--pad)}
+#bowling-duo .bduo-chip[data-on=true]{color:#122010;background:var(--accent);border-color:transparent}
+#bowling-duo [data-mode=setup] .bduo-chip{display:none}
+/* Celebrations belong to one lane only. */
+#bowling-duo .bduo-banner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;text-align:center;pointer-events:none;animation:bduo-pop .42s cubic-bezier(.2,1.4,.35,1)}
+#bowling-duo .bduo-banner small{font-size:clamp(13px,1.2vw,18px);font-weight:900;color:var(--seat);letter-spacing:.04em;text-transform:uppercase}
+#bowling-duo .bduo-banner small:empty{display:none}
+#bowling-duo .bduo-banner strong{font-size:clamp(38px,6vw,96px);line-height:.95;font-weight:950;letter-spacing:-.04em;color:#fff;text-shadow:0 5px 0 #0006,0 0 40px #0009;white-space:nowrap}
+#bowling-duo .bduo-banner[data-kind=strike] strong{color:#ffe15c;text-shadow:0 5px 0 #7a4d00,0 0 50px #ffbf2e90}
+#bowling-duo .bduo-banner[data-kind=spare] strong{color:#9ff07a;text-shadow:0 5px 0 #23561a,0 0 44px #7fe05a80}
+#bowling-duo .bduo-banner[data-kind=done] strong{color:var(--seat)}
+#bowling-duo .bduo-banner span{font-size:clamp(15px,1.5vw,24px);font-weight:850;color:#fff;text-shadow:0 2px 10px #000b}
+#bowling-duo .bduo-banner span:empty{display:none}
+#bowling-duo .bduo-lane[data-state=done] .bduo-prompt{display:none}
+#bowling-duo .bduo-lane[data-state=done] .bduo-canvas{filter:brightness(.7)}
+@keyframes bduo-pop{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#bowling-duo .bduo-toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:clamp(18px,1.8vw,28px);font-weight:950;padding:10px 20px;border-radius:999px;background:var(--accent);color:#122010;box-shadow:0 8px 30px #0007;pointer-events:none;white-space:nowrap}
+#bowling-duo .bduo-offline{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#071019d9;backdrop-filter:blur(3px)}
+#bowling-duo .bduo-offline strong{font-size:clamp(24px,2.6vw,40px);font-weight:950;letter-spacing:-.03em}
+#bowling-duo .bduo-offline span{font-size:clamp(15px,1.4vw,20px);color:#d0dfdf;max-width:30em}
+#bowling-duo .bduo-menu{position:absolute;z-index:4;left:50%;bottom:var(--pad);transform:translateX(-50%);min-height:40px;padding:6px 14px;font-size:14px}
+/* Moves: a card per lane at that lane's outer edge, sized for half a screen. */
+#bowling-duo .bz-move-card{z-index:4;width:clamp(170px,17vw,320px);top:clamp(130px,22%,240px);bottom:clamp(120px,22%,220px)}
+#bowling-duo .bz-move-card .bz-mc-verb{font-size:clamp(24px,3vw,52px)}
+#bowling-duo .bz-move-card .bz-mc-line{font-size:clamp(13px,1.2vw,20px)}
+#bowling-duo .bz-move-card[data-size=chip]{top:auto;bottom:calc(var(--pad) + clamp(96px,9vw,130px));max-width:80%}
+/* Shared menus: setup, pause and results. */
+#bowling-duo .bduo-overlay{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:var(--pad);background:#050b11a8}
+#bowling-duo [data-mode=setup] .bduo-overlay{background:none}
+#bowling-duo .bduo-dialog{width:min(94vw,1180px);max-height:100%;overflow:auto;display:grid;justify-items:center;gap:clamp(12px,2.2vh,26px);text-align:center;padding:clamp(18px,3vw,40px);border-radius:26px;background:#0a1720ee;border:1px solid var(--border);box-shadow:0 20px 60px #000a}
+#bowling-duo [data-mode=setup] .bduo-dialog{background:none;border:0;box-shadow:none}
+#bowling-duo .bduo-dialog h1{margin:0;font-size:clamp(34px,5vw,74px);font-weight:950;letter-spacing:-.03em;line-height:1.02;text-shadow:0 4px 20px #0008}
+#bowling-duo .bduo-sub{margin:0;font-size:clamp(16px,1.6vw,23px);color:#e0e8e9;font-weight:700}
+#bowling-duo .bduo-seats{display:flex;gap:clamp(10px,2vw,28px);justify-content:center;flex-wrap:wrap}
+#bowling-duo .bduo-seat{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;padding:10px 20px 10px 12px;border-radius:18px;background:#10232ef0;border:2px solid #ffffff30;min-width:min(42vw,260px)}
+#bowling-duo .bduo-seat i{grid-row:1/3;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-style:normal;font-weight:950;font-size:24px;background:#ffc94a;color:#2b1d00}
+#bowling-duo .bduo-seat[data-lane="1"] i{background:#5fd3ff;color:#062433}
+#bowling-duo .bduo-seat strong{font-size:clamp(18px,1.7vw,26px);font-weight:950}
+#bowling-duo .bduo-seat span{font-size:clamp(13px,1.2vw,17px);font-weight:800;color:#b8c7ce}
+#bowling-duo .bduo-seat[data-ready=true]{border-color:#cafa59}
+#bowling-duo .bduo-seat[data-ready=true] span{color:#cafa59}
+#bowling-duo .bduo-choices,#bowling-duo .bduo-actions,#bowling-duo .bduo-results{display:flex;justify-content:center;align-items:stretch;gap:clamp(10px,1.6vw,24px);width:100%;flex-wrap:wrap}
+#bowling-duo .bduo-choice{position:relative;display:flex;flex:1 1 0;min-width:140px;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:clamp(120px,20vh,230px);padding:clamp(16px,2.4vw,36px) 16px;border-radius:19px;border:2px solid #ffffff35;background:#10232eec;color:#fff;font:inherit;cursor:pointer;isolation:isolate}
+#bowling-duo .bduo-actions .bduo-choice{flex:0 1 220px;min-height:auto;padding:14px 22px}
+#bowling-duo .bduo-choice strong{font-size:clamp(20px,2.6vw,40px);line-height:1.1;font-weight:900;letter-spacing:-.03em}
+#bowling-duo .bduo-actions .bduo-choice strong{font-size:clamp(18px,1.7vw,26px)}
+#bowling-duo .bduo-choice span{font-size:clamp(14px,1.3vw,19px);color:#b8c7ce}
+#bowling-duo .bduo-choice i{display:grid;place-items:center;width:clamp(46px,6vw,84px);height:clamp(46px,6vw,84px);border-radius:50%;border:2px solid #ffffff4d;background:#172e3d;color:#d6f8cf;font-style:normal;font-weight:950;font-size:clamp(26px,3.6vw,44px)}
+#bowling-duo .bduo-theme{min-height:clamp(200px,32vh,380px);justify-content:flex-end;align-items:flex-start;text-align:left;padding:22px;overflow:hidden}
+#bowling-duo .bduo-theme:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 35%,#071019df 87%),url(../console-shell/art/bowling.webp) center/cover}
+#bowling-duo .bduo-theme[data-theme=neon]:before{background:linear-gradient(180deg,transparent 25%,#071019ec 93%),url(assets/neon.webp) center/cover}
+#bowling-duo .bduo-theme[data-theme=alpine]:before{background:linear-gradient(180deg,transparent 25%,#071019e8 93%),url(assets/alpine.webp) center/cover}
+#bowling-duo .bduo-primary{border-color:#d9ff87}
+#bowling-duo .bduo-focused{outline:3px solid #fff!important;outline-offset:3px;border-color:var(--accent)!important;background:#cafa59!important;color:#122016!important;box-shadow:0 7px 34px #131c1390}
+#bowling-duo .bduo-focused span{color:#28402d}
+#bowling-duo .bduo-theme.bduo-focused{background:#122835!important;color:#fff!important}
+#bowling-duo .bduo-theme.bduo-focused span{color:#e8f0dd}
+#bowling-duo .bduo-theme.bduo-focused:after{content:'SELECT';font-size:13px;font-weight:900;color:#162415;background:var(--accent);padding:5px 12px;border-radius:999px}
+#bowling-duo .bduo-result{flex:0 1 260px;display:grid;justify-items:center;gap:4px;padding:16px 22px;border-radius:20px;background:#10232ef0;border:3px solid #ffffff2a}
+#bowling-duo .bduo-result span{font-size:clamp(16px,1.5vw,22px);font-weight:850;color:#d5e4e4}
+#bowling-duo .bduo-result strong{font-size:clamp(48px,6vw,96px);line-height:1;font-weight:950;font-variant-numeric:tabular-nums;color:#ffc94a}
+#bowling-duo .bduo-result[data-lane="1"] strong{color:#5fd3ff}
+#bowling-duo .bduo-result[data-win=true]{border-color:#cafa59;box-shadow:0 0 40px #cafa5940}
+#bowling-duo .bduo-guest:empty{display:none}
+#bowling-duo .bduo-guest{max-width:520px;width:100%}
+@media(max-aspect-ratio:1/1){#bowling-duo .bduo-player span{display:none}#bowling-duo .bduo-pinmap{display:none}}
+@media(prefers-reduced-motion:reduce){#bowling-duo .bduo-banner{animation:none}}
