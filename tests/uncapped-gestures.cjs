@@ -22,7 +22,7 @@ assert(spinShot(.25,.11).events.includes('retry'),'less than .12 spins still rej
 // An attempt released before the arcade buzzer resolves after it; a new
 // release after time or a cancelled reservation cannot score.
 const arcade=new C.ArcadeRound();arcade.shoot(1);arcade.tick(29.9);assert(arcade.beginRelease());arcade.tick(.2);assert(!arcade.accepting&&!arcade.done);
-assert(arcade.shoot(1));arcade.tick(.6);assert.equal(arcade.score,2,'ball still in flight');arcade.tick(.1);assert.equal(arcade.score,6);arcade.tick(1);assert(arcade.done);assert(!arcade.beginRelease());assert(!arcade.shoot(1));
+assert(arcade.shoot(1));arcade.tick(.6);assert.equal(arcade.score,2,'ball still in flight');arcade.tick(.1);assert.equal(arcade.score,6);arcade.tick(2.2);assert(arcade.done);assert(!arcade.beginRelease());assert(!arcade.shoot(1));
 const cancelled=new C.ArcadeRound();cancelled.shoot(1);cancelled.tick(29.9);cancelled.beginRelease();cancelled.tick(.2);cancelled.cancelRelease();assert(cancelled.done);assert(!cancelled.shoot(1));
 const r=[.00134,-.00435,.00449],gyro=[0,-70,0],dot=gyro.reduce((v,n,i)=>v+n*r[i],0),w2=gyro.reduce((v,n)=>v+n*n,0),centrifugal=gyro.map((n,i)=>n*dot-w2*r[i]);
 assert(Math.hypot(...centrifugal)>G*.35);

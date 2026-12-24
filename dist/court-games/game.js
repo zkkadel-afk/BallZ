@@ -53,7 +53,7 @@ function tone(k){window.BallZConsoleTone?.(k)}
 // Small envelopes and a single master gain obey the existing site mute.
 // Duck the court gently under the host, not the motion/score logic.
 function courtMix(){if(!arenaGain)return;const target=visible&&active()&&!document.hidden&&!window.BallZMasterSound?.muted ? .55*(window.BallZVoice?.speaking ? .78:1):0;const gain=arenaGain.gain,now=arenaAudio.currentTime;gain.cancelScheduledValues?.(now);if(!target){if(gain.setValueAtTime)gain.setValueAtTime(0,now);else gain.value=0;}else if(gain.setTargetAtTime)gain.setTargetAtTime(target,now,.08);else gain.value=target;}
-function courtSound(kind,streak=1){
+function courtSound(kind,streak=1,power=1){
  if(!visible||document.hidden||window.BallZMasterSound?.muted)return;
  try{
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -68,8 +68,9 @@ function courtSound(kind,streak=1){
   if(kind==='record'){[523,659,784,1047,1319].forEach((f,i)=>note(f,f,i===4?.6:.2,.075,i*.10));noise(950,.5,.84,.17,.05);noise(1700,.5,.8,.09,.3)}
   if(kind==='bounce'||kind==='rivalBounce'){const v=kind==='bounce'?1:.55;note(145,63,.15,.25*v);noise(760,1.1,.08,.13*v)}
   if(kind==='squeak'){noise(2600,4,.11,.12);note(1050,560,.07,.022)}
-  if(kind==='rim'){note(690,530,.10,.12);noise(1800,2.8,.12,.15)}
-  if(kind==='board'){note(240,95,.13,.13);noise(950,1.3,.12,.09)}
+  if(kind==='rim'){note(690,530,.10,.12*power);note(1130,1010,.16,.035*power);noise(1800,2.8,.12,.15*power)}
+  if(kind==='board'){note(240,95,.13,.13*power);noise(950,1.3,.12,.09*power)}
+  if(kind==='lane'){note(165,78,.10,.17*power);noise(620,1,.06,.09*power)}
   if(kind==='buzzer'){note(390,290,.24,.11)}
   if(kind==='release')noise(1250,.8,.15,.075);
   if(kind==='rivalSwish')noise(2100,.6,.26,.20);
@@ -344,7 +345,9 @@ function frame(t){raf=0;if(!visible)return;const realDt=lastFrame?Math.max(0,(t-
    // The clock is over and the last ball is in the air: hold the breath.
    const last=!arcade.accepting&&!arcade.pendingRelease&&arcade.shots.some(x=>!x.resolved),events=arcade.tick(realDt*(last?.45:1));
    if(arcade.moment!==moment)courtSound(arcade.moment.kind==='show'?'showtime':arcade.moment.kind==='buzzer'?'record':'ignite');
-   for(const result of events){if(result.make){if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)$('cgPoints').animate?.([{transform:'scale('+(result.points>1?1.7:1.35)+')'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});if(result.kind==='bank')courtSound('board');courtSound(result.streak>=5||result.perfect?'perfect':'swish',result.streak)}else courtSound(result.contact==='board'?'board':result.contact==='rim'?'rim':'bounce')}
+   for(const result of events){if(result.make){if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)$('cgPoints').animate?.([{transform:'scale('+(result.points>1?1.7:1.35)+')'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});courtSound(result.streak>=5||result.perfect?'perfect':'swish',result.streak)}}
+   // Every sound comes from an actual contact, as loud as the hit.
+   for(const hit of arcade.contacts)if(hit.power>.13)courtSound(hit.kind==='floor'?'lane':hit.kind==='wall'?'board':hit.kind,1,Math.min(1,.25+hit.power));
    if(wasAccepting&&!arcade.accepting){courtSound('buzzer');const round=arcade;if(physical)window.BallZVoice?.courtCue?.(mode,'Time!',{round,valid:()=>visible&&physical&&active()&&arcade===round&&!round.accepting});}
    const clock=Math.ceil(arcade.remaining);if(arcade.started&&clock!==arcadeTick&&clock>0&&clock<=5)tone('move');arcadeTick=clock;
    arcadeScene?.draw({round:arcade,gate:shotGate,liveOffset,axis:ballAxis});

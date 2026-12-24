@@ -3,6 +3,7 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZArcadeCourt=api})(globalThis,function(root){
 'use strict';
 const Perfect=root.BallZPerfectBasket||(typeof require==='function'?require('./perfect-feedback.js'):null);
+const Physics=root.BallZArcadePhysics||(typeof require==='function'?require('./arcade-physics.js'):null),Rope=root.BallZArcadeNet||(typeof require==='function'?require('./arcade-net.js'):null);
 const Show=root.BallZArcadeShow||(typeof require==='function'?require('./arcade-show.js'):null);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
 function path(c,pts,fill,stroke,width=1){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(fill){c.closePath();c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke()}}
@@ -16,7 +17,9 @@ function vectorBall(c,x,y,r,angle=0){
 // The original scene remains a lightweight loading/error fallback. The normal
 // stage uses an original environment plate calibrated to its physical hoop.
 // The model owns shot age, spin, success and all input; only pixels change.
-const PHOTO_W=1672,PHOTO_H=941,ART='court-games/shootout-hall.webp';
+const PHOTO_W=1672,PHOTO_H=941,ART='court-games/shootout-hall.webp',OPEN='court-games/shootout-open-rim.webp';
+// The same hall with the painted net removed, so a real one can hang there.
+let stage=null;
 let photo=null,photoPending=false,photoFailed=false;const ballTextures={};
 const waitingCards=new Set();
 function loadPhoto(){
@@ -25,6 +28,12 @@ function loadPhoto(){
  im.onload=()=>{photo=im;photoPending=false;for(const card of waitingCards)if(card.isConnected!==false)paintCard(card);waitingCards.clear()};
  im.onerror=()=>{photoPending=false;photoFailed=true;waitingCards.clear()};
  im.src=ART;
+ const rim=new root.Image();rim.decoding='async';rim.onload=()=>{stage={rim}};rim.src=OPEN;
+}
+const plateArt=()=>photo;
+function plate(){
+ if(!photo||!stage)return null;if(stage.full)return stage.full;
+ const el=root.document?.createElement?.('canvas'),c=el?.getContext?.('2d');if(!c)return null;el.width=PHOTO_W;el.height=PHOTO_H;c.drawImage(photo,0,0,PHOTO_W,PHOTO_H);c.drawImage(stage.rim,700,215,272,255);return stage.full=el;
 }
 function photoGeom(w,h){
  const top=w<h*.9?Math.min(100,h*.10):0,base=(h-top)/PHOTO_H,sy=base*1.18,sx=sy*Math.min(1.05,Math.max(1,w/(PHOTO_W*sy))),left=(w-PHOTO_W*sx)/2,split=470,lower=(h-top-split*sy)/(PHOTO_H-split);
@@ -33,7 +42,7 @@ function photoGeom(w,h){
  const at=(x,y)=>map(836+x*1.72,yCoord(y));
  return {w,h,at,map,scale:base*1.55,sx,sy,split,lower,left,photo:true,cx:w/2,top,rim:map(836,253),rimRx:120*sx,rimRy:32*sy,back:map(836,149),near:map(836,918)};
 }
-function photoBackdrop(c,g){
+function photoBackdrop(c,g,photo=plateArt()){
  const {w,h,sx,sy,left,top}=g,aw=PHOTO_W*sx;
  c.fillStyle='#0a0a0d';c.fillRect(0,0,w,h);
  if(aw<w){
@@ -63,8 +72,7 @@ function texture(gold=false){
   const x=(i+.5-n/2)/(n/2-1),y=(j+.5-n/2)/(n/2-1),rr=x*x+y*y,k=(j*n+i)*4;
   if(rr>1)continue;
   const z=Math.sqrt(Math.max(0,1-rr)),u=Math.atan2(x,z),v=Math.asin(y);
-  const seam=Math.min(Math.abs(y),Math.abs(x),Math.abs(x*.76+z*.65),Math.abs(x*.76-z*.65));
-  const lines=clamp((.025-seam)/.015,0,1),pit=Math.sin(u*190+Math.sin(v*87)*1.1)*Math.sin(v*196- Math.sin(u*92));
+  const lines=0,pit=Math.sin(u*190+Math.sin(v*87)*1.1)*Math.sin(v*196- Math.sin(u*92));
   const noise=((Math.sin(i*12.9898+j*78.233)*43758.5453)%1+1)%1;
   const pebble=(pit+.45*(noise-.5))*(.5+.5*z);
   const light=.47+.53*z,leather=1+.12*pebble,shade=light*leather;
@@ -72,31 +80,24 @@ function texture(gold=false){
  }
  c.putImageData(im,0,0);ballTextures[name]=tex;return tex;
 }
-function ball(c,x,y,r,angle=0,gold=false){
- const tex=texture(gold);if(!tex){vectorBall(c,x,y,r,angle);return}
- c.save();c.translate(x,y);c.rotate(angle);c.drawImage(tex,-r,-r,2*r,2*r);c.restore();
+// Seams are drawn on the sphere itself, so the ball is seen to really turn.
+const SEAMS=(()=>{const n=36,out=[];for(const kind of [0,1,2,3]){const pts=[];for(let i=0;i<=n;i++){const t=i/n*TAU;if(kind===0)pts.push([0,Math.cos(t),Math.sin(t)]);else if(kind===1)pts.push([Math.cos(t),0,Math.sin(t)]);else{const x=(kind===2?1:-1)*(.60-.20*Math.cos(2*t)),q=Math.sqrt(1-x*x);pts.push([x,q*Math.sin(t),q*Math.cos(t)])}}out.push(pts)}return out})();
+function ball(c,x,y,r,turn=0,gold=false,roll=0){
+ const tex=texture(gold);if(!tex){vectorBall(c,x,y,r,turn);return}
+ c.drawImage(tex,x-r,y-r,2*r,2*r);
+ const ct=Math.cos(turn),st=Math.sin(turn),cr=Math.cos(roll),sr=Math.sin(roll);c.beginPath();
+ for(const seam of SEAMS){let down=false;for(const [a,b,d] of seam){const v=b*ct-d*st,z=b*st+d*ct;if(z<-.02){down=false;continue}const px=x+(a*cr-v*sr)*r*.985,py=y+(a*sr+v*cr)*r*.985;if(down)c.lineTo(px,py);else c.moveTo(px,py);down=true}}
+ c.strokeStyle=gold?'#5c3a10':'#22130c';c.lineWidth=Math.max(1,r*.052);c.lineCap='round';c.lineJoin='round';c.stroke();
  const lit=c.createRadialGradient(x-r*.42,y-r*.52,r*.02,x,y,r);
  lit.addColorStop(0,'#fff0c94d');lit.addColorStop(.48,'#ffbf7008');lit.addColorStop(.82,'#180e080d');lit.addColorStop(1,'#0906099c');
  ellipse(c,x,y,r*.992,r*.992,lit);
 }
-function foregroundRim(c,g){
+function foregroundRim(c,g,photo=plateArt()){
  // Draw only the actual photographed front tube above a passing ball.
  // No second synthetic rim, no image-space guess at the scoring decision.
  const {map:m}=g;const p=(x,y)=>m(x,y);c.save();c.beginPath();
  c.moveTo(...p(715,252));c.bezierCurveTo(...p(729,270),...p(783,279),...p(836,279));c.bezierCurveTo(...p(889,279),...p(943,270),...p(957,252));
  c.lineTo(...p(957,264));c.bezierCurveTo(...p(942,284),...p(886,291),...p(836,291));c.bezierCurveTo(...p(786,291),...p(730,284),...p(715,264));c.closePath();c.clip();c.drawImage(photo,g.left,g.top,PHOTO_W*g.sx,PHOTO_H*g.sy);c.restore();
-}
-function swishNet(c,g,age,power=1){
- // Whip the actual photographed net: the hem snaps up and flares, then
- // settles to the exact original pixels. Edges of the patch never move.
- if(age<0||age>.5)return;
- const k=1-age/.5,up=Math.sin(Math.min(1,age/.5)*Math.PI*3)*k*k*34*power,sway=Math.sin(age*27)*k*9*power,X0=748,X1=924,Y0=286,Y1=462,nx=30,ny=10,cw=(X1-X0)/nx,ch=(Y1-Y0)/ny;
- c.save();c.beginPath();const [ax,ay]=g.map(X0,Y0),[bx,by]=g.map(X1,Y1);c.rect(ax,ay,bx-ax,by-ay);c.clip();
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-  const u=(i+.5)/nx*2-1,v=(j+.5)/ny,hold=Math.min(1,(1-Math.abs(u))*3.2)*Math.min(1,(1-v)*6),pull=hold*v*v;
-  const dx=(sway+u*up*.42)*pull,dy=-up*pull,sx=X0+i*cw,sy=Y0+j*ch,[x,y]=g.map(sx,sy);
-  c.drawImage(photo,sx-dx,sy-dy,cw+.6,ch+.6,x,y,(cw+.6)*g.sx,(ch+.6)*g.sy);
- }c.restore();
 }
 function groundShadow(c,x,y,r,opacity=.55){
  c.save();c.globalAlpha=opacity;const gr=c.createRadialGradient(x,y,1,x,y,r*1.5);gr.addColorStop(0,'#0a0505d9');gr.addColorStop(1,'#0a050500');
@@ -165,37 +166,36 @@ function cabinet(c,g){
  polygon([[-230,538],[230,538]],null,'#ffb95f',3);
  polygon([[-230,538],[230,538]],null,'#fff0c9',.9);
 }
-function net(c,g,react=0,front=false,perfect=false){
+function net(c,g,front=false,perfect=false){
  const {rim:[x,y],scale:k}=g,rx=70*k,ry=19*k;
- if(!front){
-  ellipse(c,x,y,rx,ry,null,perfect?'#70ff8c':'#ff8b39',5*k);
-  for(let i=0;i<10;i++){const a=i*TAU/10,dx=Math.cos(a);path(c,[[x+dx*rx,y+Math.sin(a)*ry],[x+dx*rx*.67,y+38*k+react*k],[x+dx*rx*.57,y+62*k]],null,perfect?'#b4ff9a':'#e8eaf0b0',1.35*k)}
-  for(let i=0;i<10;i++){const a=i*TAU/10,b=a+TAU/10;path(c,[[x+Math.cos(a)*rx,y+Math.sin(a)*ry],[x+Math.cos(b)*rx*.69,y+38*k+react*k],[x+Math.cos(a)*rx*.57,y+62*k]],null,perfect?'#b4ff9a':'#e8eaf09c',1.1*k)}
-  for(let i=0;i<3;i++)ellipse(c,x,y+24*k+i*17*k,rx*(.86-i*.13),ry*(.85-i*.15),null,perfect?'#a9ff8acc':'#ffffff7a',1.25*k);
- }else{
-  c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI);c.strokeStyle=perfect?'#d6ffac':'#ff9d4d';c.lineWidth=6*k;c.stroke();
- }
+ if(!front)ellipse(c,x,y,rx,ry,null,perfect?'#70ff8c':'#ff8b39',5*k);
+ else{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI);c.strokeStyle=perfect?'#d6ffac':'#ff9d4d';c.lineWidth=6*k;c.stroke()}
 }
-// Every outcome has a separate, continuous path. In particular a miss
-// never passes down the center of the net. Arrival matches model scoring.
-function shotPose(g,s,hoop=s.hoop||0){
- const {at:p,scale:k}=g,t=clamp(s.age/.68,0,1),side=s.side||1,base=s.hoop||0;
- const contactX=s.make?base:s.kind==='short'?side*93:base+side*(s.kind==='long'?83:65);
- const contactY=s.make?196:s.kind==='short'?264:s.kind==='long'?154:190;
- let x,y,r,through=false;
- if(s.age<.68){
-  x=mix(0,contactX,t);y=mix(438,contactY,t)-Math.sin(Math.PI*t)*(s.kind==='short'?75:150);r=mix(41,29,t);
-  if(s.kind==='bank'&&t>.55){if(t<.7){const v=(t-.55)/.15;x=mix(base*.55,base+side*48,v);y=mix(mix(438,196,.55)-Math.sin(Math.PI*.55)*150,140,v)}else{const v=(t-.7)/.30;x=mix(base+side*48,base,v);y=mix(140,196,v)}}
-  through=s.make&&s.age>.58;
- }else{
-  const u=clamp((s.age-.68)/.36,0,1),v=clamp((s.age-1.04)/.48,0,1);
-  const exit=side*(s.make?72:155);
-  if(s.make){x=mix(hoop,exit,u*u);y=mix(196,340,u);through=u<.58}
-  else{x=mix(contactX,exit,u);y=mix(contactY,340,u)-Math.sin(Math.PI*u)*(s.kind==='short'?16:54)}
-  r=mix(29,27,u);
-  if(s.age>=1.04){x=mix(exit,0,v);y=mix(340,438,v);r=mix(27,41,v)}
- }
- const [px,py]=p(x,y);return {x:px,y:py,r:r*k,angle:s.turns*TAU*t+Math.max(0,s.age-.68)*13,through};
+// One camera for ball, net and shadows, matched to the photographed rim.
+const FOCAL=840,EYE=1.71,AWAY=7,HORIZON=48;
+const unY=py=>py<=253?196+(py-253)/1.35:py<=700?196+(py-253)/(447/248):444+(py-700)/(177/33);
+function project(g,x,y,z){
+ const s=FOCAL/Math.max(1.2,AWAY-z),px=836+x*s,py=HORIZON+(EYE-y)*s,[sx,sy]=g.photo?g.map(px,py):g.at((px-836)/1.72,unY(py));
+ return [sx,sy,g.photo?s*g.sy:s/1.72*g.scale];
+}
+function ropes(c,g,mesh,near,shift,perfect){
+ if(!mesh)return;const cords=mesh.half(near);c.beginPath();
+ for(const [a,b] of cords){const [x,y]=project(g,a[0]+shift,a[1],a[2]),[u,v]=project(g,b[0]+shift,b[1],b[2]);c.moveTo(x,y);c.lineTo(u,v)}
+ const w=project(g,0,-.8,0)[2]*.040;c.lineCap='round';c.lineJoin='round';
+ c.strokeStyle='#120c08b0';c.lineWidth=w*1.75;c.stroke();c.strokeStyle=perfect?'#b4ff9a':near?'#e9dfd0':'#a3988a';c.lineWidth=w;c.stroke();
+}
+// Position comes from the integrated flight. With a moving hoop the ball
+// tracks the hoop on the way in, travels with it on contact, then lets go.
+function shotPose(g,s,hoop=s.hoop||0,hoopAt=null){
+ const [x,y,z,turn]=Physics.pose(s.flight,s.age),free=s.flight.score+.14,k=clamp(s.age/.6,0,1),off=(s.age>free&&hoopAt?hoopAt(s.born+free):hoop)/70*k*k*(3-2*k),[px,py,unit]=project(g,x+off,y,z);
+ const flat=Math.hypot(x,z),edge=Math.sqrt(Math.max(0,1-x*x)),low=y<-1.75;
+ const layer=low?(z<.45?1:2):flat>1.02&&z<0&&Math.abs(x)<1.1?0:z<edge&&flat<1.02?1:2;
+ return {x:px,y:py,r:Physics.BALL*unit,turn,roll:x*.35*(s.side||1)+.18,layer,z,at:[x,y,z],off,through:layer===1};
+}
+function impacts(c,g,s,off){
+ for(const hit of s.flight.hits){const a=s.age-hit.t;if(a<0||a>.16||hit.power<.22||hit.kind==='floor'||hit.kind==='wall')continue;
+  const [x,y,u]=project(g,hit.at[0]+off,hit.at[1],hit.at[2]),k=a/.16;c.save();c.globalAlpha=(1-k)*Math.min(1,hit.power*1.5);
+  for(let i=0;i<6;i++){const t=i*TAU/6+s.id,r0=u*(.05+.16*k),r1=u*(.10+.34*k*hit.power+.08);path(c,[[x+Math.cos(t)*r0,y+Math.sin(t)*r0],[x+Math.cos(t)*r1,y+Math.sin(t)*r1]],null,hit.kind==='board'?'#dff3ff':'#ffd08a',Math.max(1,u*.022))}c.restore()}
 }
 function hoopFeedback(c,g,round,noMotion){
  const r=round.last,a=round.resultAge;if(!r||a>.85)return;
@@ -203,55 +203,62 @@ function hoopFeedback(c,g,round,noMotion){
  c.save();c.globalAlpha=Math.min(1,(.85-a)*3);
  if(r.make){
   ellipse(c,x,y,rx,ry,null,r.hot||round.onFire?'#ffbb40':r.show?'#ffd95e':'#aaff81',Math.max(3,rx*.055));
- }else{
-  // Brief contact spark on the actual side of the miss, not a fake basket.
-  const q=shotPose(g,{...r,age:.68},round.hoopAt?.()||0);
-  if(r.contact!=='floor'&&a<.30){c.globalAlpha=1-a/.30;for(let i=0;i<5;i++){const angle=i*TAU/5;path(c,[[q.x+Math.cos(angle)*q.r,q.y+Math.sin(angle)*q.r],[q.x+Math.cos(angle)*q.r*1.6,q.y+Math.sin(angle)*q.r*1.6]],null,'#ffcb80',2)}}
  }
  c.restore()
 }
 class Scene{
- constructor(canvas){this.canvas=canvas;this.cache=null;this.media=root.matchMedia?.('(prefers-reduced-motion: reduce)');loadPhoto()}
+ constructor(canvas){this.canvas=canvas;this.cache=null;this.rope=Rope?new Rope.Net():null;this.media=root.matchMedia?.('(prefers-reduced-motion: reduce)');loadPhoto()}
  draw({round,gate,liveOffset=0,axis=[1,0,0]}){
   const el=this.canvas,r=el.getBoundingClientRect(),w=r.width||el.clientWidth||el.width,h=r.height||el.clientHeight||el.height;
   // Slow device: after a sustained stretch of late frames, draw fewer pixels.
   const now=root.performance?.now?.()||0,gap=now-(this.at||now);this.at=now;if(gap>0&&gap<250){this.pace=(this.pace??16)*.96+gap*.04;if(this.pace>30)this.lite=true}
   const dp=Math.min(this.lite?1:2,root.devicePixelRatio||1);
   if(w<4||h<4)return;if(el.width!==Math.round(w*dp)||el.height!==Math.round(h*dp)){el.width=Math.round(w*dp);el.height=Math.round(h*dp)}
-  const c=el.getContext('2d');c.setTransform(dp,0,0,dp,0,0);const usePhoto=!!photo&&round.challenge!=='moving',g=usePhoto?photoGeom(w,h):geom(w,h),{at:p,scale:k}=g,key=w+':'+h+':'+dp+':'+usePhoto;
-  if(this.cache?.key!==key){const off=root.document.createElement('canvas');off.width=el.width;off.height=el.height;const x=off.getContext('2d');x.setTransform(dp,0,0,dp,0,0);if(usePhoto)photoBackdrop(x,g);else cabinet(x,g);this.cache={key,off}}
+  const c=el.getContext('2d');c.setTransform(dp,0,0,dp,0,0);const open=plate(),usePhoto=!!photo&&round.challenge!=='moving',real=!usePhoto||!!open,g=usePhoto?photoGeom(w,h):geom(w,h),{at:p,scale:k}=g,key=w+':'+h+':'+dp+':'+usePhoto+real;
+  if(this.cache?.key!==key){const off=root.document.createElement('canvas');off.width=el.width;off.height=el.height;const x=off.getContext('2d');x.setTransform(dp,0,0,dp,0,0);if(usePhoto)photoBackdrop(x,g,open||photo);else cabinet(x,g);this.cache={key,off}}
   const noMotion=this.media?.matches||!!root.document?.querySelector?.('#bzConsole')?.classList.contains('bz-reduce');
   const hoop=round.hoopAt?.()||0;if(round.challenge==='moving')g.rim=p(hoop,196);
   c.save();Show?.camera(c,g,round,noMotion);
   c.drawImage(this.cache.off,0,0,w,h);
   if(round.theme){c.fillStyle=round.theme===1?'#513b9a26':'#0ca88c25';c.fillRect(0,0,w,h)}
-  const perfect=Perfect?.active(round.last,round.resultAge),react=round.last?.make&&round.resultAge<.22&&!noMotion?Math.sin(round.resultAge*31)*5:0;
-  if(g.photo&&round.last?.make&&!noMotion)swishNet(c,g,round.resultAge,round.last.perfect||round.last.hot?1:.7);
+  const perfect=Perfect?.active(round.last,round.resultAge),hoopAt=t=>round.hoopAt?.(t)||0,shift=round.challenge==='moving'?hoop/70:0;
+  // Advance the net by the time the balls themselves moved.
+  if(this.round!==round){this.round=round;this.time=round.elapsed;this.rope?.reset()}
+  const passed=clamp(round.elapsed-this.time,0,.1);this.time=round.elapsed;
+  if(real&&!noMotion)this.rope?.step(passed,back=>round.shots.map(s=>Physics.pose(s.flight,Math.max(0,s.age-back))));
   Show?.lights(c,g,round,noMotion);Show?.countdown(c,g,round,noMotion);
   // While on fire the burning rim is the celebration, not a green one.
   if(perfect&&!round.last.hot&&!round.onFire)Perfect.draw(c,g.rim[0],g.rim[1],g.rimRx||70*k,g.rimRy||19*k,round.resultAge,round.last.perfectStreak,noMotion);
-  if(!g.photo)net(c,g,react,false,perfect);
+  if(!g.photo)net(c,g,false,perfect);
   Show?.fire(c,g,round,noMotion);
+  // Balls pass behind, through or in front of the hoop at their real depth.
+  const gold=!!Show?.showing(round),balls=round.shots.map(s=>[s,shotPose(g,s,hoop,hoopAt)]).sort((a,b)=>a[1].z-b[1].z);
+  const drawBalls=layer=>{for(const [s,q] of balls)if(q.layer===layer){
+   const ground=Physics.floor(q.z),gap=q.at[1]-Physics.BALL-ground;if(gap<1.6&&q.z<Physics.LIP){const [x,y,u]=project(g,q.at[0]+q.off,ground,q.z);groundShadow(c,x,y,u*Physics.BALL*(1+gap*.3),.6*(1-gap/1.6))}
+   Show?.trail(c,s,age=>shotPose(g,{...s,age},hoop,hoopAt),Show.kindOf(s,round),noMotion,round.shots.length>2);
+   c.save();c.globalAlpha=clamp((s.flight.end-s.age)/.14,0,1);ball(c,q.x,q.y,q.r,q.turn,s.show,q.roll);c.restore();
+  }};
+  drawBalls(0);if(real)ropes(c,g,this.rope,false,shift,!g.photo&&perfect);drawBalls(1);if(real)ropes(c,g,this.rope,true,shift,!g.photo&&perfect);
+  if(g.photo)foregroundRim(c,g,open||photo);else net(c,g,true,perfect);
+  drawBalls(2);for(const [s,q] of balls)impacts(c,g,s,q.off);
   // The held ball comes off the rack: its middle slot empties until release.
-  const held=round.accepting&&!round.shots.length&&gate?.phase!=='flight'&&gate?.phase!=='catch',gold=!!Show?.showing(round);
-  for(let i=0;i<3;i++){if(held&&i===1)continue;const [x,y]=p((i-1)*94,477+(i===1?2:0)),rr=(g.photo?33:32)*k;groundShadow(c,x,y+rr*.76,rr);ball(c,x,y,rr,i*.77,gold)}
-  for(const s of round.shots){const q=shotPose(g,s,hoop);if(s.age>1.04)groundShadow(c,q.x,q.y+q.r*.7,q.r,.43);Show?.trail(c,s,age=>shotPose(g,{...s,age},hoop),Show.kindOf(s,round),noMotion,round.shots.length>2);ball(c,q.x,q.y,q.r,q.angle,s.show);if(g.photo&&q.through)foregroundRim(c,g)}
-  if(!g.photo)net(c,g,react,true,perfect);
+  const held=round.accepting&&round.shots.every(s=>s.age>1.05)&&gate?.phase!=='flight'&&gate?.phase!=='catch',unit=g.photo?g.sy:k/1.72;
+  for(let i=0;i<3;i++){if(held&&i===1)continue;const [x,y]=p((i-1)*94,481),rr=60*unit;groundShadow(c,x,y+rr*.76,rr);ball(c,x,y,rr,i*.9+.5,gold,i*.77)}
   hoopFeedback(c,g,round,noMotion);
   // Existing live lift and axis are displayed, not used to score. Scale
   // the visual lift independently so the held ball stays above the trough.
   if(held){
-   const [x,y0]=p(0,g.photo?438:438-clamp(liveOffset,-1,1)*36),y=g.photo?y0-clamp(liveOffset,-1,1)*45*k:y0,rr=41*k;
-   groundShadow(c,x,g.photo?p(0,444)[1]+rr*.6:y+rr,rr,.45);ball(c,x,y,rr,Math.atan2(axis[1]||0,axis[0]||1),gold);
+   const lift=clamp(liveOffset,-1,1)*.42,[hx,hy,hz]=Physics.START,[x,y,u]=project(g,hx,hy+lift,hz),[sx,sy]=project(g,0,Physics.floor(hz),hz),rr=Physics.BALL*u;
+   groundShadow(c,sx,sy,rr,.45);ball(c,x,y,rr,.4,gold,Math.atan2(axis[1]||0,axis[0]||1));
   }
   c.restore();Show?.front(c,g,round,noMotion);
  }
 }
 function paintCard(canvas){
  const c=canvas.getContext('2d'),g=photo?photoGeom(canvas.width,canvas.height):geom(canvas.width,canvas.height),{at:p,scale:k}=g;
- if(photo)photoBackdrop(c,g);else{cabinet(c,g);net(c,g,0,false);if(typeof root.Image==='function'&&!photoFailed)waitingCards.add(canvas);loadPhoto()}
+ if(photo)photoBackdrop(c,g);else{cabinet(c,g);const rope=Rope&&new Rope.Net();net(c,g,false);ropes(c,g,rope,false,0);ropes(c,g,rope,true,0);if(typeof root.Image==='function'&&!photoFailed)waitingCards.add(canvas);loadPhoto()}
  for(let i=0;i<3;i++){const [x,y]=p((i-1)*94,477);ellipse(c,x,y+19*k,33*k,8*k,'#020d176e');ball(c,x,y,32*k,i*.52)}
- const [x,y]=p(-66,286);ball(c,x,y,29*k,.55);if(!photo)net(c,g,0,true);
+ const [x,y]=p(-66,286);ball(c,x,y,29*k,.55);if(!photo)net(c,g,true);
 }
 return {Scene,geom,photoGeom,shotPose,paintCard};
 });
