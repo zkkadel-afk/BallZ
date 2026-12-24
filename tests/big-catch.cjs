@@ -1,0 +1,133 @@
+/* Big Catch: 60 fish in three spots, session-only super rares, cast/hook/reel
+   motion from real Ball2 units, a fair fish fight, art that draws every fish
+   and spot, route registration, menu integration and recorded Ryan lines.
+   Synthetic motion only; a real Ball2 still needs a human test. */
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const dist=path.join(__dirname,'..','dist'),read=f=>fs.readFileSync(path.join(dist,f),'utf8');
+const C=require(path.join(dist,'big-catch/core.js'));
+const Art=require(path.join(dist,'big-catch/art.js'));
+const G=9.81,dt=1/800;
+
+// 1. Fish: 60 in all, 20 per spot, every spot and fish open from the start.
+assert.deepEqual(C.SPOT_IDS,['lake','reef','lagoon']);
+assert.deepEqual(C.SPOTS.map(s=>s.name),['Sunny Lake','Coral Reef','Moonlight Lagoon']);
+assert.equal(C.FISH.length,60,'60 kinds of fish');
+const ids=new Set(),names=new Set();
+for(const spot of C.SPOT_IDS){
+ const list=C.fishAt(spot);assert.equal(list.length,20,spot+' has 20 fish');
+ const count=r=>list.filter(f=>f.rarity===r).length;
+ assert.deepEqual([count('common'),count('uncommon'),count('rare'),count('super')],[11,5,2,2],spot+' rarity mix');
+}
+for(const f of C.FISH){
+ assert(!ids.has(f.id)&&!names.has(f.name),'unique '+f.name);ids.add(f.id);names.add(f.name);
+ assert(Art.SHAPES[f.shape],f.name+' has a drawable shape');
+ assert(f.colors.length===4&&f.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c)),f.name+' colors');
+ assert(f.min>0&&f.max>f.min,f.name+' size range');assert(f.name.length<=18,f.name+' fits the card');
+ assert(f.strength>0&&f.strength<=1);
+}
+const avg=r=>{const l=C.FISH.filter(f=>f.rarity===r);return l.reduce((s,f)=>s+f.strength,0)/l.length;};
+assert(avg('common')<avg('uncommon')&&avg('uncommon')<avg('rare')&&avg('rare')<avg('super'),'rarer fish fight harder');
+
+// 2. Super rares wake up only after five catches in this session.
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(const spot of C.SPOT_IDS){
+ for(let i=0;i<1500;i++){const p=C.pickFish(spot,{random:rnd,catches:i%5,power:rnd()});assert.equal(p.fish.spot,spot);assert.notEqual(p.fish.rarity,'super','no super rares before five catches');assert(p.inches>=p.fish.min&&p.inches<=p.fish.max);}
+ let supers=0,kinds=new Set();for(let i=0;i<3000;i++){const p=C.pickFish(spot,{random:rnd,catches:5+i%9,power:rnd()});kinds.add(p.fish.id);if(p.fish.rarity==='super')supers++;}
+ assert(supers>30&&supers<600,spot+' super rares turn up after five catches: '+supers);
+ assert.equal(kinds.size,20,'every '+spot+' fish can bite');
+}
+assert.equal(C.SUPER_RARE_AFTER,5);
+assert(C.rarityWeights(false,1).rare>C.rarityWeights(false,0).rare,'a long cast gives slightly better odds');
+
+// 3. Casting: a swing of the ball (flick) casts once; resting and sharp taps do not.
+function casts(wave){const d=new C.FlickDetector(),out=[];for(const [a,g] of wave){const r=d.step(C.moveLevel(a,g),dt);if(r)out.push(r.power);}return out;}
+const still=n=>Array.from({length:n},()=>[[0,0,G],[0,0,0]]);
+const flick=(sec,amp,spin)=>Array.from({length:Math.round(sec/dt)},(_,i)=>{const s=Math.sin(Math.PI*i*dt/sec);return [[0,amp*G*s,G+amp*G*s*.5],[spin*s,0,0]];});
+const tap=Array.from({length:6},(_,j)=>[[0,0,G+15*G*Math.sin(Math.PI*(j+.5)/6)],[1,0,0]]);
+assert.deepEqual(casts(still(4000)),[],'a resting ball never casts');
+let c=casts([...still(400),...flick(.2,2.5,12),...still(800)]);assert.equal(c.length,1,'one flick, one cast');assert(c[0]>.8,'a big flick casts far');
+c=casts([...still(400),...flick(.25,1,7),...still(800)]);assert.equal(c.length,1,'a gentle flick also casts');assert(c[0]<.8);
+assert.deepEqual(casts([...still(400),...tap,...still(800)]),[],'a sharp tap is a button press, not a cast');
+c=casts([...still(400),...flick(.18,6,25),...still(800)]);assert.equal(c.length,1,'a wild, hard swing still casts once');
+const fd=new C.FlickDetector();for(let i=0;i<10;i++)assert.equal(fd.step(NaN,dt),null);assert.equal(fd.step(.9,-1),null);
+
+// 4. Hooking: any real jolt sets the hook; holding still does not.
+const hooked=wave=>{const h=new C.HookDetector();return wave.some(([a,g])=>h.step(C.moveLevel(a,g),dt));};
+assert(!hooked(still(2000)),'holding still does not hook');
+assert(hooked(Array.from({length:200},(_,i)=>[[14*Math.sin(i*dt*2*Math.PI*6),G,0],[5,2,1]])),'a shake hooks');
+assert(hooked([...flick(.2,2,10)]),'a flick hooks');
+assert(hooked(Array.from({length:40},(_,j)=>[[0,0,G+(j<6?20*G*Math.sin(Math.PI*(j+.5)/6):0)],[3,1,1]])),'a hard slap hooks');
+
+// 5. Reeling: spin speed in rad/s. Two turns a second is full speed.
+assert.equal(C.reelFromGyro([0,0,0]),0);assert.equal(C.reelFromGyro([0,0,1]),0);
+assert(C.reelFromGyro([0,0,2*Math.PI])>.4&&C.reelFromGyro([0,0,2*Math.PI])<.7,'one turn a second is about half speed');
+assert.equal(C.reelFromGyro([0,0,4*Math.PI]),1);assert.equal(C.reelFromGyro([0,30,0]),1,'spinning any way reels');
+const meter=new C.ReelMeter();for(let i=0;i<800;i++)meter.step(1,dt);assert(meter.value>.99);for(let i=0;i<80;i++)meter.step(0,dt);assert(meter.value>.6,'a quick stop does not drop the reel at once');
+
+// 6. The fight: you can lose by not reeling, but steady reeling lands every fish.
+function fight(f,reel,{start=.8,max=90,pause=null}={}){const F=new C.Fight(f,{random:rnd,start});let t=0;while(!F.done&&t<max){const r=pause&&t>=pause[0]&&t<pause[1]?0:reel;F.step(r,1/60);t+=1/60;}return {done:F.done,t};}
+for(const f of C.FISH){
+ assert.equal(fight(f,0).done,'escaped',f.name+' gets away if nobody reels');
+ const r=fight(f,.85);assert.equal(r.done,'landed',f.name+' is landed with steady reeling');assert(r.t<20,f.name+' fight is not too long: '+r.t.toFixed(1));
+ if(f.rarity==='common')assert.equal(fight(f,.85,{pause:[1,3]}).done,'landed','a two-second pause does not lose '+f.name);
+}
+const common=C.FISH.find(f=>f.rarity==='common'),legend=C.FISH.find(f=>f.rarity==='super');
+assert(fight(legend,.85).t>fight(common,.85).t*1.8,'big fish fight longer');
+assert.equal(fight(legend,.2).done,'escaped','a super rare out-pulls a lazy reel');
+assert.equal(fight(common,.3).done,'landed','a small fish is easy to land');
+const F=new C.Fight(common,{random:()=>.5});assert.deepEqual(F.step(NaN,NaN),[]);for(let i=0;i<600&&!F.done;i++)F.step(1,1/60);assert.equal(F.done,'landed');assert.deepEqual(F.step(1,1/60),[],'nothing after the end');
+const s=C.summary([{fish:common,inches:5},{fish:common,inches:9},{fish:legend,inches:70}]);
+assert.deepEqual([s.count,s.species,s.total,s.superRares,s.biggest.inches],[3,2,60,1,70]);
+assert.equal(C.sizeText(9),'9 in');assert.equal(C.sizeText(30),'2 ft 6 in');assert.equal(C.sizeText(36),'3 ft');
+
+// 7. Art draws every fish (also as a silhouette), every spot, the boat, rod, line and cooler.
+function stubContext(){
+ const calls={n:0};
+ const grad={addColorStop(){}};
+ return new Proxy({calls},{get(t,k){if(k in t)return t[k];if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>grad;if(k==='measureText')return ()=>({width:10});return typeof k==='string'&&/^[a-z]/.test(k)&&!['fillStyle','strokeStyle','lineWidth','globalAlpha','shadowBlur','shadowColor','font','textAlign','textBaseline','lineCap','lineJoin'].includes(k)?(...args)=>{t.calls.n++;for(const a of args)if(typeof a==='number')assert(Number.isFinite(a),'finite drawing value for '+k);}:t[k];},set(t,k,v){t[k]=v;return true;}});
+}
+const ctx=stubContext();
+for(const f of C.FISH){for(const opts of [{t:1},{t:2,silhouette:true},{t:3,flip:true,angle:.6}])Art.drawFish(ctx,f,100,100,140,opts);}
+for(const spot of C.SPOT_IDS)for(const [w,h] of [[1280,720],[390,844],[800,710]]){
+ Art.drawScene(ctx,w,h,spot,4.2);Art.drawDeck(ctx,w,h,Art.THEMES[spot],4.2);
+ const r=Art.drawRod(ctx,w,h,{tension:.7,aim:{x:w/2,y:h/2},reelSpin:3});Art.drawLine(ctx,r.tip,{x:w/2,y:h/2},{wiggle:3,t:1});
+ const box=Art.drawCooler(ctx,w,h,C.FISH.slice(0,25).map(f=>({fish:f})),4.2,{pop:.5});
+ assert(box.x>0&&box.x+box.w<=w&&box.y+box.h<=h,'cooler fits on screen at '+w+'x'+h);
+ const near=Art.waterPoint(w,h,0),far=Art.waterPoint(w,h,1);assert(far.y<near.y&&far.scale<near.scale,'far water is higher and smaller');
+}
+assert(ctx.calls.n>10000,'drawing ran');
+
+// 8. Route: a small eager stub registers with the shared lifecycle; the game loads on demand.
+const calls=[];let adapter=null;
+const win={BallZPlatform:{has:()=>false,register:(id,a)=>{if(id==='big-catch')adapter=a;else assert.equal(id,'eight-ballz');}}};
+vm.runInNewContext(read('console-shell/eight-ballz-route.js'),{window:win});
+assert(adapter&&adapter.resumeLabel()===null,'no Keep playing/New game prompt: nothing is saved');
+adapter.phase(true);adapter.enter('home');adapter.sample([0,G,0],[0,0,0],dt,[1,0,0,0]);
+win.BallZBigCatch={enter:p=>calls.push('enter:'+p),phase:r=>calls.push('phase:'+r),sample:()=>calls.push('sample'),leave:n=>calls.push('leave:'+n)};
+adapter.enter('home');adapter.sample([0,G,0],[0,0,0],dt,[1,0,0,0]);adapter.leave('home');
+assert.deepEqual(calls,['phase:true','enter:home','sample','leave:home'],'forwards once the game is loaded');
+
+// 9. Menu integration in both entry pages.
+const html=read('index.html');assert.equal(html,read('putt-club.html'));
+assert(html.includes('data-page="big-catch"')&&html.includes('<h3>Big Catch</h3>'),'More Games card');
+assert(html.includes('<section id="big-catch" class="page" aria-label="Big Catch" hidden></section>'));
+assert(html.indexOf('src="console-shell/eight-ballz-route.js?')>0&&html.indexOf('src="console-shell/eight-ballz-route.js?')<html.indexOf('src="release/worldtour-1/app.js?'),'route registered (in the shared stub file) before the router opens a deep link');
+assert(html.includes("'big-catch'")&&html.includes("'big-catch':'Big Catch'"),'deep link known at boot');
+const tpl=html.match(/<template data-bz-game="big-catch">([\s\S]*?)<\/template>/);assert(tpl,'game files load on demand');
+const order=['big-catch/style.css','big-catch/core.js','big-catch/art.js','big-catch/game.js'];
+for(const f of order){assert(tpl[1].includes(f+'?'),f);assert(fs.existsSync(path.join(dist,f)));}
+for(let i=1;i<order.length;i++)assert(tpl[1].indexOf(order[i-1])<tpl[1].indexOf(order[i]));
+for(const f of ['big-catch.webp','mobile/big-catch.webp','thumb/big-catch.webp'])assert(fs.existsSync(path.join(dist,'console-shell/art',f)),'menu art '+f);
+assert(read('console-shell/game-loader.js').includes("'big-catch':'Big Catch'"));
+assert(read('console-shell/console.js').includes('Play Big Catch,'),'More Games tile names Big Catch');
+
+// 10. Nothing is saved between visits; Ryan only says recorded lines; Ball2 input uses the shared reader.
+const game=read('big-catch/game.js'),pack=read('console-shell/voice-pack.js').toLowerCase();
+assert(!/createStore|localStorage|sessionStorage|indexedDB/.test(game),'no profiles or saved progress');
+const norm=t=>t.trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'').toLowerCase();
+const lines=[...game.matchAll(/speak\((['"])((?:(?!\1).)+)\1/g)].map(m=>m[2]);
+assert(lines.length>=12,'Ryan narrates the trip');
+for(const line of lines)assert(pack.includes('"'+norm(line)+'":'),'recorded phrase: '+line);
+for(const s of C.SPOTS)assert(game.includes('speak(S.name')&&pack.includes('"'+norm(s.name)+'":'),'spot name is recorded: '+s.name);
+assert(game.includes('new Menu.ButtonNavigation(')&&!/speechSynthesis/.test(game),'shared Ball2 buttons, no browser speech voice');
+console.log('Big Catch: 60 fish in 3 spots, super rares after 5 catches, flick/tap/shake/spin motion, fair fish fight, art for every fish and spot, lazy route, menu card, no saves and recorded Ryan lines verified.');
