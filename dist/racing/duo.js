@@ -1,5 +1,5 @@
 /* BallZ Racing for two balls: split screen, top and bottom. Both players get
-   the same wheel steering, turns, bumps and brake zones as solo Racing.
+   the same steering-only wheel driving as solo Racing: steady speed, no bumps.
    Ball 1 arrives through the platform route; ball 2 through BallZSecondBall. Neither is written to: each ball gets its
    own read-only Racing controls; ball 2's pose comes from the shared
    BallZSecondBall feed. Keyboard: player 1 uses the
@@ -89,7 +89,7 @@
  function bothAligned(){return keyboardOnly()||(aligned[0]||!ready[0])&&(aligned[1]||!ready[1])}
  function newRaces(){
   const id=COURSES[course];
-  races=[0,1].map(i=>new P.Race({course:id,mode:'easy',players:2,physical:true,kart:true}));
+  races=[0,1].map(i=>new P.Race({course:id,mode:'easy',players:2,physical:true,kart:true,steerOnly:true}));
   // One shared field: player 1's race runs two rivals for both screens.
   races[0].rivals=races[0].rivals.slice(0,2);races[1].rivals=[];
   results=null;
