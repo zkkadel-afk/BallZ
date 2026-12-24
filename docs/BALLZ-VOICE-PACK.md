@@ -209,3 +209,11 @@ Original stock Ryan, independently synthesized complete lines. Basketball always
 - Eighty.
 - Ninety.
 - One hundred.
+
+### Racing brake zone cues
+
+- Lean backward! Bump ahead!
+- Lean backward! Big turn ahead!
+- Nice! Now lean forward!
+
+Original stock Ryan, independently synthesized complete lines (pinned revision, GitHub Actions CPU render). Racing narration only says moves (lean backward, lean forward, turn left, turn right), never a colour. Each warning plays once per bump or sharp turn when the kart is too fast for it; the lean-forward cheer plays at most twice per race after a good slow-down. Levels, duration and SHA-256 were checked by the renderer; no listening or speech-recognition check has been done yet.
