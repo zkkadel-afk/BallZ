@@ -1,0 +1,24 @@
+name: Racing load measure (temporary)
+on:
+  push:
+    branches: [claude/project-thread-9xwxc3]
+    paths:
+      - '.github/workflows/racing-visual-preview.yml'
+      - 'scripts/racing-load-measure.cjs'
+      - 'dist/racing/**'
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Measure
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/http.log 2>&1 &
+          google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --autoplay-policy=no-user-gesture-required --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/chrome" about:blank >/tmp/chrome.log 2>&1 &
+          node scripts/racing-load-measure.cjs
