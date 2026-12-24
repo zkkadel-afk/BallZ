@@ -25,7 +25,7 @@ LINES = [
  (308,"smash-smith-intro","Smash the sword while it's glowing hot!","coach"),
  (309,"smash-coconut-intro","Smash when the crack is on top!","coach"),
  (310,"smash-plates-intro","Smash the plates right in the middle!","coach"),
- (311,"smash-perfect","Perfect!","cheer"),
+ (311,"smash-bullseye","Bullseye!","cheer"),
  (312,"smash-great-hit","Great hit!","cheer"),
  (313,"smash-good-hit","Good hit!","cheer"),
  (314,"smash-missed-it","Missed it!","oops"),
@@ -35,15 +35,15 @@ LINES = [
  (318,"smash-not-the-bunny","Hey, not the bunny!","oops"),
  (319,"smash-too-cold","Too cold! Wait for the glow.","oops"),
  (320,"smash-clean-split","Clean split!","cheer"),
- (321,"smash-stuck-smash-harder","It's stuck! Smash harder!","oops"),
+ (321,"smash-stuck-swing-bigger","Stuck! Swing bigger!","oops"),
  (322,"smash-cracked-it-open","Cracked it open!","cheer"),
  (323,"smash-pass-the-ball","Pass the ball to the next smasher!","coach"),
  (324,"smash-next-job","Next job!","coach"),
  (325,"smash-last-job","Last job of the day!","coach"),
  (326,"smash-shift-over","Shift over! Here's the board.","coach"),
  (327,"smash-champion","Smash Shop champion!","cheer"),
- (328,"smash-smash-harder","Smash harder!","coach"),
- (329,"smash-so-close-to-the-bell","So close to the bell!","oops"),
+ (328,"smash-bigger-smash","Bigger smash!","coach"),
+ (329,"smash-almost-rang-the-bell","Almost rang the bell!","oops"),
 ]
 SHARD = int(os.environ.get("SHARD","0")); SHARDS = int(os.environ.get("SHARDS","1"))
 MINE = [l for i,l in enumerate(LINES) if i % SHARDS == SHARD]
