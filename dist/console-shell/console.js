@@ -13,7 +13,7 @@
   function save(){try{localStorage.setItem(storageKey, JSON.stringify(prefs));}catch{}}
   const flagshipIds=['golf','racing','court-games','bowling'];
   const retiredIds=new Set(['color','spin']);
-  const moreGames={id:'more-games',title:'More Games',desc:'Play Candy Cane Olympics, Trivia, 8 Ballz, Price This! and Spin the World',kind:'',library:true,hub:'games'};
+  const moreGames={id:'more-games',title:'More Games',desc:'Play Ball Pet, Candy Cane Olympics, Trivia, 8 Ballz, Price This! and Spin the World',kind:'',library:true,hub:'games'};
   // Labs: the learning wing. One tile on the shelf opens Science Lab, Math Lab and what comes next.
   const labsHub={id:'labs',title:'Labs',desc:'Science Lab and Math Lab. Learn by playing with your ball.',kind:'',library:true,hub:'labs'};
   const labIds=['science','math'];
@@ -48,7 +48,7 @@
   const bowling=soloEntries.find(e=>e.id==='bowling');if(bowling)bowling.title='Bowling';
   const extras=soloEntries.filter(e=>!flagshipIds.includes(e.id)&&e.id!=='twin'&&!labIds.includes(e.id));
   const labEntries=[...labIds.map(id=>soloEntries.find(e=>e.id===id)).filter(Boolean),{id:'upcoming-music-lab',title:'Music Lab',desc:'Make music with your ball.',image:'ball-beats',kind:'Coming soon',coming:true}];
-  const libraryEntries=[...['candy-olympics','trivia','price'].map(id=>extras.find(e=>e.id===id)).filter(Boolean),...extras.filter(e=>!['candy-olympics','trivia','price'].includes(e.id))];
+  const libraryEntries=[...['pet','candy-olympics','trivia','price'].map(id=>extras.find(e=>e.id===id)).filter(Boolean),...extras.filter(e=>!['pet','candy-olympics','trivia','price'].includes(e.id))];
   const featured=featuredGames(soloEntries),all=[...soloEntries,labsHub,moreGames];
   // The 2-Ball lobby is this same home screen with only 2-Ball games on it.
   const duoEntries=multiEntries.map(e=>({...e,id:e.multiPage||e.id,kind:'2 players',duo:true}));

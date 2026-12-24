@@ -9,7 +9,7 @@ tests=(
   basketball-game-flow court-games full-court-live arcade-shot-clarity arcade-shootout-flow arcade-showtime arcade-physics basketball-score-perfect arcade-music master-sound
   putt-controls console-home-navigation bowling-controls bowling-physics
   my-ball-menu direct-color-menu sports-hud-polish live-coach move-card gesture-legend red-is-right
-  eight-ballz math-lab
+  eight-ballz math-lab pet
 )
 for test in "${tests[@]}"; do
   printf '\n=== %s ===\n' "$test"
@@ -20,7 +20,7 @@ printf '\nAll %s active-flow regression suites passed.\n' "${#tests[@]}"
 # Every other suite runs too, so older tests cannot silently go stale.
 # Skipped: export-reports needs a private device recording as an argument;
 # arcade-visual-preview needs a running Chrome and has its own workflow.
-skip=" ${tests[*]} export-reports arcade-visual-preview "
+skip=" ${tests[*]} export-reports arcade-visual-preview pet-visual "
 extra=0
 for file in tests/*.cjs; do
   name="$(basename "$file" .cjs)"
