@@ -57,8 +57,9 @@ records=[]; failed=[]; todo=list(MINE)
 for attempt in range(3):
     torch.manual_seed(20261224+SHARD*7919+attempt*104729)
     retry=[]
-    for start in range(0,len(todo),4):
-        batch = todo[start:start+4]; t0=time.monotonic()
+    B = int(os.environ.get("BATCH","4"))
+    for start in range(0,len(todo),B):
+        batch = todo[start:start+B]; t0=time.monotonic()
         with torch.inference_mode():
             wavs,sr = model.generate_custom_voice(text=[b["say"] for b in batch],language=["English"]*len(batch),speaker=["Ryan"]*len(batch),instruct=[DIRECTION[b["kind"]] for b in batch],max_new_tokens=256)
         for line,wav in zip(batch,wavs,strict=True):
