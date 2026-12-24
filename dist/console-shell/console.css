@@ -394,20 +394,32 @@ body[data-bz-ball-power=live] #bzConsole .bz-controller-hook{display:none}
 #bzConsole .bz-music-credit-list p{margin:6px 0}
 #bzConsole .bz-music-credit-list a{color:var(--bz-console-lime,#c8ff62)}
 
-/* More Games is a console destination, not another game or website link. */
-#bzConsole .bz-more-art,#bzConsole .bz-scene[data-art="more-games"]{background:#273446;overflow:hidden}
-#bzConsole :is(.bz-more-art,.bz-scene[data-art="more-games"])::before,
-#bzConsole :is(.bz-more-art,.bz-scene[data-art="more-games"])::after{content:"";position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
-#bzConsole .bz-more-art::before{background-image:url("art/thumb/trivia.webp");background-position:35% 50%;clip-path:polygon(0 0,66% 0,44% 100%,0 100%)}
-#bzConsole .bz-more-art::after{background-image:url("art/thumb/price-this.webp");background-position:72% 50%;clip-path:polygon(67% 0,100% 0,100% 100%,45% 100%)}
-#bzConsole .bz-scene[data-art="more-games"]::before{background-image:url("art/trivia.webp");background-position:35% 50%;clip-path:polygon(0 0,66% 0,45% 100%,0 100%)}
-#bzConsole .bz-scene[data-art="more-games"]::after{background-image:url("art/price-this.webp");background-position:78% 50%;clip-path:polygon(66.5% 0,100% 0,100% 100%,45.5% 100%)}
+/* More Games is a console destination, not another game or website link.
+   Its art is a fanned hand of the newest games inside it, so kids can see what's behind the card. */
+#bzConsole .bz-more-art{overflow:hidden;background:radial-gradient(ellipse 80% 70% at 62% 92%,#5a74c9 0,#2c3d74 42%,#141c33 78%)}
+#bzConsole .bz-more-art::before{content:"";position:absolute;inset:auto 0 0;height:48%;background:radial-gradient(ellipse 55% 60% at 62% 100%,#fff7c94d,#fff7c900 70%)}
+#bzConsole .bz-more-art .bz-fan{position:absolute;left:61%;bottom:-6%;width:40%;aspect-ratio:.78;margin-left:-20%;border:clamp(2px,.25vw,4px) solid #fff;border-radius:clamp(7px,.8vw,13px);background:#1d2540 center/cover no-repeat;box-shadow:0 clamp(5px,.6vw,10px) clamp(10px,1.2vw,20px) #0009;transform-origin:50% 135%;transition:transform 320ms cubic-bezier(.2,.7,.25,1)}
+#bzConsole .bz-more-art .bz-fan-left{background-image:url("art/thumb/candy-olympics.webp");background-position:50% 55%;transform:rotate(-17deg)}
+#bzConsole .bz-more-art .bz-fan-mid{background-image:url("art/thumb/eight-ballz.webp");background-position:52% 50%;transform:translateY(-6%);z-index:1}
+#bzConsole .bz-more-art .bz-fan-right{background-image:url("art/thumb/earthball.webp");background-position:80% 40%;transform:rotate(17deg)}
+#bzConsole .bz-tile.bz-active .bz-more-art .bz-fan-left{transform:rotate(-21deg)}
+#bzConsole .bz-tile.bz-active .bz-more-art .bz-fan-mid{transform:translateY(-10%)}
+#bzConsole .bz-tile.bz-active .bz-more-art .bz-fan-right{transform:rotate(21deg)}
+#bzConsole .bz-tile-new{position:absolute;right:clamp(7px,.8vw,13px);top:clamp(42px,4.6vw,74px);z-index:1;padding:clamp(3px,.35vw,6px) clamp(7px,.75vw,12px);border-radius:999px;background:var(--bz-lime,#c8ff62);color:#0d1406;font-size:clamp(11px,.95vw,16px);font-weight:900;letter-spacing:.06em;line-height:1;text-transform:uppercase;box-shadow:0 3px 10px #0007;pointer-events:none}
+/* The big backdrop behind the shelf shows the same three games side by side. */
+#bzConsole .bz-scene[data-art="more-games"]{overflow:hidden;background:#141c33 url("art/eight-ballz.webp") 50% 50%/cover no-repeat!important}
+#bzConsole .bz-scene[data-art="more-games"]::before,
+#bzConsole .bz-scene[data-art="more-games"]::after{content:"";position:absolute;top:0;bottom:0;width:42%;background-size:cover;background-repeat:no-repeat}
+#bzConsole .bz-scene[data-art="more-games"]::before{left:0;background-image:url("art/candy-olympics.webp");background-position:50% 50%;clip-path:polygon(0 0,100% 0,72% 100%,0 100%)}
+#bzConsole .bz-scene[data-art="more-games"]::after{right:0;background-image:url("art/earthball.webp");background-position:82% 40%;clip-path:polygon(28% 0,100% 0,100% 100%,0 100%)}
 #bzConsole .bz-panel[data-panel=library]{width:min(720px,94vw)}
 #bzConsole .bz-panel[data-panel=library] .bz-library-ready{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:650px){
- #bzConsole .bz-scene[data-art="more-games"]::before{background-image:url("art/mobile/trivia.webp")}
- #bzConsole .bz-scene[data-art="more-games"]::after{background-image:url("art/mobile/price-this.webp")}
+ #bzConsole .bz-scene[data-art="more-games"]{background-image:url("art/mobile/eight-ballz.webp")!important}
+ #bzConsole .bz-scene[data-art="more-games"]::before{background-image:url("art/mobile/candy-olympics.webp")}
+ #bzConsole .bz-scene[data-art="more-games"]::after{background-image:url("art/mobile/earthball.webp")}
 }
+@media(prefers-reduced-motion:reduce){#bzConsole .bz-more-art .bz-fan{transition:none}}
 
 /* Six shelf tiles (Labs added): names stay whole on one line. */
 @media(min-width:801px){#bzConsole .bz-shelf .bz-tile-name{font-size:clamp(20px,2.2vw,36px)}}
