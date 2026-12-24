@@ -8,7 +8,7 @@
  },
  "ryan-401-tip-the-ball-to-pick-a-song.mp3": {
   "cue": "Tip the ball to pick a song.",
-  "base.en": "Tip the ball to pick a song.",
+  "base.en": "Tip the ball to pick a song!",
   "base.en_match": true,
   "small.en": "Tip the ball to pick a song!",
   "small.en_match": true
@@ -73,7 +73,7 @@
   "cue": "Amazing rhythm!",
   "base.en": "Amazing rhythm.",
   "base.en_match": true,
-  "small.en": "Amazing rhythm!",
+  "small.en": "amazing rhythm.",
   "small.en_match": true
  },
  "ryan-411-nice-rhythm.mp3": {
@@ -92,14 +92,14 @@
  },
  "ryan-413-shake-to-play-again-take0b.mp3": {
   "cue": "Shake to play again!",
-  "base.en": "Shake to play again.",
+  "base.en": "Shake to play again!",
   "base.en_match": true,
-  "small.en": "Shake to play again! Ha ha ha ha ha ha ha!",
+  "small.en": "Shake to play again! Hahaha! Heh heh heh heh!",
   "small.en_match": false
  },
  "ryan-413-shake-to-play-again-take1b.mp3": {
   "cue": "Shake to play again!",
-  "base.en": "Shake to play again!",
+  "base.en": "Shake to play again.",
   "base.en_match": true,
   "small.en": "Shake to play again!",
   "small.en_match": true
@@ -122,7 +122,7 @@
   "cue": "Shake to play again!",
   "base.en": "Sheek to play again!",
   "base.en_match": false,
-  "small.en": "Hehehehehe! Sheek to play again!",
+  "small.en": "Hehehehe, sh!t to play again!",
   "small.en_match": false
  },
  "ryan-414-listen-for-the-beat.mp3": {
@@ -150,7 +150,7 @@
   "cue": "Row, Row, Row Your Boat",
   "base.en": "Row, row, row your boat!",
   "base.en_match": true,
-  "small.en": "Row, row, row your boat!",
+  "small.en": "Row, row, row your boat.",
   "small.en_match": true
  },
  "ryan-423-old-macdonald-had-a-farm.mp3": {
@@ -169,14 +169,14 @@
  },
  "ryan-425-the-itsy-bitsy-spider.mp3": {
   "cue": "The Itsy Bitsy Spider",
-  "base.en": "The It's the Bitsy Spider.",
-  "base.en_match": false,
-  "small.en": "The Itsy Bitsy Spider",
+  "base.en": "The Itsy Bitsy Spider.",
+  "base.en_match": true,
+  "small.en": "The Itsy Bitsy Spider.",
   "small.en_match": true
  },
  "ryan-426-frere-jacques.mp3": {
   "cue": "Frère Jacques",
-  "base.en": "Frayer Zaw",
+  "base.en": "for air, zaw.",
   "base.en_match": false,
   "small.en": "Frere Jock",
   "small.en_match": false
@@ -190,7 +190,7 @@
  },
  "ryan-427-jingle-bells-take1b.mp3": {
   "cue": "Jingle Bells",
-  "base.en": "Jingle Bells",
+  "base.en": "jingle bells",
   "base.en_match": true,
   "small.en": "Jingle Bells",
   "small.en_match": true
@@ -211,16 +211,16 @@
  },
  "ryan-427-jingle-bells.mp3": {
   "cue": "Jingle Bells",
-  "base.en": "Hahaha, jingle bells, hahahaha",
+  "base.en": "Hahaha! Jingle Bells!",
   "base.en_match": false,
-  "small.en": "Hahaha! Jingle Bells? Hahaha!",
+  "small.en": "Hahaha! Jingle Bells! Hahaha!",
   "small.en_match": false
  },
  "ryan-428-we-wish-you-a-merry-christmas.mp3": {
   "cue": "We Wish You a Merry Christmas",
-  "base.en": "We wish you a Merry Christmas.",
+  "base.en": "We wish you a merry Christmas.",
   "base.en_match": true,
-  "small.en": "We wish you a Merry Christmas!",
+  "small.en": "We wish you a Merry Christmas.",
   "small.en_match": true
  },
  "ryan-429-ode-to-joy.mp3": {
@@ -232,16 +232,16 @@
  },
  "ryan-430-fur-elise-take0b.mp3": {
   "cue": "Fur Elise",
-  "base.en": "FUR-O-LEAST",
+  "base.en": "FUR-O-LEAS",
   "base.en_match": false,
-  "small.en": "For a lease.",
+  "small.en": "FUR-O-LISE",
   "small.en_match": false
  },
  "ryan-430-fur-elise-take1b.mp3": {
   "cue": "Fur Elise",
   "base.en": "for a lease.",
   "base.en_match": false,
-  "small.en": "For a lease.",
+  "small.en": "for a lease.",
   "small.en_match": false
  },
  "ryan-430-fur-elise-take2b.mp3": {
@@ -262,7 +262,7 @@
   "cue": "Für Elise",
   "base.en": "Fear Elize.",
   "base.en_match": false,
-  "small.en": "FUR-E-LISE",
+  "small.en": "Fear Elise.",
   "small.en_match": false
  },
  "ryan-431-the-can-can.mp3": {
@@ -276,7 +276,7 @@
   "cue": "In the Hall of the Mountain King",
   "base.en": "In the Hall of the Mountain King",
   "base.en_match": true,
-  "small.en": "in the hall of the mountain king",
+  "small.en": "In the Hall of the Mountain King",
   "small.en_match": true
  },
  "ryan-432-in-the-hall-of-the-mountain-king-take1b.mp3": {
@@ -295,14 +295,14 @@
  },
  "ryan-432-in-the-hall-of-the-mountain-king-take3b.mp3": {
   "cue": "In the Hall of the Mountain King",
-  "base.en": "in the hall of the mountain king?",
+  "base.en": "in the Hall of the Mountain King?",
   "base.en_match": true,
-  "small.en": "In the hole of the Mountain King?",
+  "small.en": "in the hole of the mountain king?",
   "small.en_match": false
  },
  "ryan-432-in-the-hall-of-the-mountain-king.mp3": {
   "cue": "In the Hall of the Mountain King",
-  "base.en": "Heh, heh, heh, heh, heh, in the Hall of the Mountain King.",
+  "base.en": "Heh heh heh, in the Hall of the Mountain King.",
   "base.en_match": false,
   "small.en": "In the Hall of the Mountain King.",
   "small.en_match": true
@@ -311,7 +311,7 @@
   "cue": "When the Saints Go Marching In",
   "base.en": "When the Saints go marching in...",
   "base.en_match": true,
-  "small.en": "When the saints go marching in",
+  "small.en": "when the saints go marching in.",
   "small.en_match": true
  },
  "ryan-434-the-william-tell-overture.mp3": {
@@ -337,7 +337,7 @@
  },
  "ryan-436-the-entertainer-take1b.mp3": {
   "cue": "The Entertainer",
-  "base.en": "the entertainer writing",
+  "base.en": "The Entertainer, writing...",
   "base.en_match": false,
   "small.en": "The Entertainer, writing,",
   "small.en_match": false
@@ -400,8 +400,8 @@
  },
  "ryan-438-are-you-sleeping-take2b.mp3": {
   "cue": "Are You Sleeping?",
-  "base.en": "Heh heh heh heh are you sleeping?",
-  "base.en_match": false,
+  "base.en": "Are you sleeping?",
+  "base.en_match": true,
   "small.en": "Hahaha, are you sleeping?",
   "small.en_match": false
  },
@@ -410,6 +410,426 @@
   "base.en": "Are you sleeping?",
   "base.en_match": true,
   "small.en": "Are you sleeping?",
+  "small.en_match": true
+ },
+ "ryan-440-yankee-doodle-take0b.mp3": {
+  "cue": "Yankee Doodle",
+  "base.en": "Thank you Noodle",
+  "base.en_match": false,
+  "small.en": "Tinky doodle",
+  "small.en_match": false
+ },
+ "ryan-440-yankee-doodle-take1b.mp3": {
+  "cue": "Yankee Doodle",
+  "base.en": "Yankee doodle",
+  "base.en_match": true,
+  "small.en": "yankee doodle",
+  "small.en_match": true
+ },
+ "ryan-440-yankee-doodle-take2b.mp3": {
+  "cue": "Yankee Doodle",
+  "base.en": "Yankee Doodle.",
+  "base.en_match": true,
+  "small.en": "Yankee Doodle",
+  "small.en_match": true
+ },
+ "ryan-440-yankee-doodle-take3b.mp3": {
+  "cue": "Yankee Doodle",
+  "base.en": "Yankee Doodle",
+  "base.en_match": true,
+  "small.en": "Yankee Doodle",
+  "small.en_match": true
+ },
+ "ryan-441-deck-the-halls-take0b.mp3": {
+  "cue": "Deck the Halls",
+  "base.en": "Deck the halls!",
+  "base.en_match": true,
+  "small.en": "Deck the halls!",
+  "small.en_match": true
+ },
+ "ryan-441-deck-the-halls-take1b.mp3": {
+  "cue": "Deck the Halls",
+  "base.en": "Deck the halls.",
+  "base.en_match": true,
+  "small.en": "Deck the halls!",
+  "small.en_match": true
+ },
+ "ryan-441-deck-the-halls-take2b.mp3": {
+  "cue": "Deck the Halls",
+  "base.en": "Deck the holes.",
+  "base.en_match": false,
+  "small.en": "Deck the holes!",
+  "small.en_match": false
+ },
+ "ryan-441-deck-the-halls-take3b.mp3": {
+  "cue": "Deck the Halls",
+  "base.en": "Ugh, ugh, ugh, ugh, ugh. Deck the halls.",
+  "base.en_match": false,
+  "small.en": "Ahem, ahem, ahem. Deck the halls.",
+  "small.en_match": false
+ },
+ "ryan-442-joy-to-the-world-take0b.mp3": {
+  "cue": "Joy to the World",
+  "base.en": "Joy to the world.",
+  "base.en_match": true,
+  "small.en": "Joy to the world.",
+  "small.en_match": true
+ },
+ "ryan-442-joy-to-the-world-take1b.mp3": {
+  "cue": "Joy to the World",
+  "base.en": "Joy to the world.",
+  "base.en_match": true,
+  "small.en": "Joy to the world.",
+  "small.en_match": true
+ },
+ "ryan-442-joy-to-the-world-take2b.mp3": {
+  "cue": "Joy to the World",
+  "base.en": "Joy to the world!",
+  "base.en_match": true,
+  "small.en": "Joy to the world!",
+  "small.en_match": true
+ },
+ "ryan-442-joy-to-the-world-take3b.mp3": {
+  "cue": "Joy to the World",
+  "base.en": "So it's the world.",
+  "base.en_match": false,
+  "small.en": "So it's to the world!",
+  "small.en_match": false
+ },
+ "ryan-443-silent-night-take0b.mp3": {
+  "cue": "Silent Night",
+  "base.en": "Silent Night",
+  "base.en_match": true,
+  "small.en": "Silent Night!",
+  "small.en_match": true
+ },
+ "ryan-443-silent-night-take1b.mp3": {
+  "cue": "Silent Night",
+  "base.en": "Silent Night",
+  "base.en_match": true,
+  "small.en": "Silent Night",
+  "small.en_match": true
+ },
+ "ryan-443-silent-night-take2b.mp3": {
+  "cue": "Silent Night",
+  "base.en": "Silent Night",
+  "base.en_match": true,
+  "small.en": "Silent night",
+  "small.en_match": true
+ },
+ "ryan-443-silent-night-take3b.mp3": {
+  "cue": "Silent Night",
+  "base.en": "Silent Night.",
+  "base.en_match": true,
+  "small.en": "Silent Night",
+  "small.en_match": true
+ },
+ "ryan-444-auld-lang-syne-take0b.mp3": {
+  "cue": "Auld Lang Syne",
+  "base.en": "Old Lang sign.",
+  "base.en_match": false,
+  "small.en": "Auld Lang Syne",
+  "small.en_match": true
+ },
+ "ryan-444-auld-lang-syne-take1b.mp3": {
+  "cue": "Auld Lang Syne",
+  "base.en": "All links are in the description.",
+  "base.en_match": false,
+  "small.en": "Auld Lang Syne",
+  "small.en_match": true
+ },
+ "ryan-444-auld-lang-syne-take2b.mp3": {
+  "cue": "Auld Lang Syne",
+  "base.en": "All links in my",
+  "base.en_match": false,
+  "small.en": "Auld Lang Symmah.",
+  "small.en_match": false
+ },
+ "ryan-444-auld-lang-syne-take3b.mp3": {
+  "cue": "Auld Lang Syne",
+  "base.en": "All Dwayne's Son.",
+  "base.en_match": false,
+  "small.en": "Auld Lang Syne",
+  "small.en_match": true
+ },
+ "ryan-445-brahms-lullaby-take0b.mp3": {
+  "cue": "Brahms' Lullaby",
+  "base.en": "Brahms is lullaby.",
+  "base.en_match": false,
+  "small.en": "Brahms is lullaby.",
+  "small.en_match": false
+ },
+ "ryan-445-brahms-lullaby-take1b.mp3": {
+  "cue": "Brahms' Lullaby",
+  "base.en": "Brahms is lullaby.",
+  "base.en_match": false,
+  "small.en": "Rhoms is lullaby.",
+  "small.en_match": false
+ },
+ "ryan-445-brahms-lullaby-take2b.mp3": {
+  "cue": "Brahms' Lullaby",
+  "base.en": "Brahms is lullaby",
+  "base.en_match": false,
+  "small.en": "Brahms is lullaby",
+  "small.en_match": false
+ },
+ "ryan-445-brahms-lullaby-take3b.mp3": {
+  "cue": "Brahms' Lullaby",
+  "base.en": "Proms is lullaby.",
+  "base.en_match": false,
+  "small.en": "Proms is Lullaby.",
+  "small.en_match": false
+ },
+ "ryan-446-mozarts-little-night-music-take0b.mp3": {
+  "cue": "Mozart's Little Night Music",
+  "base.en": "Mozart's Little Night Music. Ha ha.",
+  "base.en_match": false,
+  "small.en": "Mozart's Little Night Music.",
+  "small.en_match": true
+ },
+ "ryan-446-mozarts-little-night-music-take1b.mp3": {
+  "cue": "Mozart's Little Night Music",
+  "base.en": "Mozart's Little Night Music.",
+  "base.en_match": true,
+  "small.en": "Mozart's Little Night Music.",
+  "small.en_match": true
+ },
+ "ryan-446-mozarts-little-night-music-take2b.mp3": {
+  "cue": "Mozart's Little Night Music",
+  "base.en": "Mozart's Little Night Music.",
+  "base.en_match": true,
+  "small.en": "Mozart's Little Night Music.",
+  "small.en_match": true
+ },
+ "ryan-446-mozarts-little-night-music-take3b.mp3": {
+  "cue": "Mozart's Little Night Music",
+  "base.en": "Mozart's Little Night Music.",
+  "base.en_match": true,
+  "small.en": "Mozart's Little Night Music.",
+  "small.en_match": true
+ },
+ "ryan-447-turkish-march-take0b.mp3": {
+  "cue": "Turkish March",
+  "base.en": "Turkish March",
+  "base.en_match": true,
+  "small.en": "Turkish March",
+  "small.en_match": true
+ },
+ "ryan-447-turkish-march-take1b.mp3": {
+  "cue": "Turkish March",
+  "base.en": "Birkysmarts!",
+  "base.en_match": false,
+  "small.en": "TurkishMarts",
+  "small.en_match": false
+ },
+ "ryan-447-turkish-march-take2b.mp3": {
+  "cue": "Turkish March",
+  "base.en": "Turkish Marts!",
+  "base.en_match": false,
+  "small.en": "Turkish Marts!",
+  "small.en_match": false
+ },
+ "ryan-447-turkish-march-take3b.mp3": {
+  "cue": "Turkish March",
+  "base.en": "Turkish March",
+  "base.en_match": true,
+  "small.en": "Turkish March",
+  "small.en_match": true
+ },
+ "ryan-448-minuet-in-g-take0b.mp3": {
+  "cue": "Minuet in G",
+  "base.en": "Minuet in G",
+  "base.en_match": true,
+  "small.en": "Menuet in G!",
+  "small.en_match": false
+ },
+ "ryan-448-minuet-in-g-take1b.mp3": {
+  "cue": "Minuet in G",
+  "base.en": "MiniWet and G",
+  "base.en_match": false,
+  "small.en": "Minuet in G",
+  "small.en_match": true
+ },
+ "ryan-448-minuet-in-g-take2b.mp3": {
+  "cue": "Minuet in G",
+  "base.en": "Mini-wet N-G",
+  "base.en_match": false,
+  "small.en": "Minuet NG",
+  "small.en_match": false
+ },
+ "ryan-448-minuet-in-g-take3b.mp3": {
+  "cue": "Minuet in G",
+  "base.en": "Minuet and G",
+  "base.en_match": false,
+  "small.en": "Minuet NG",
+  "small.en_match": false
+ },
+ "ryan-449-pop-goes-the-weasel-take0b.mp3": {
+  "cue": "Pop Goes the Weasel",
+  "base.en": "Up goes the weasel",
+  "base.en_match": false,
+  "small.en": "Up goes the weasel.",
+  "small.en_match": false
+ },
+ "ryan-449-pop-goes-the-weasel-take1b.mp3": {
+  "cue": "Pop Goes the Weasel",
+  "base.en": "Pot goes the weasel.",
+  "base.en_match": false,
+  "small.en": "Pat goes the weasel!",
+  "small.en_match": false
+ },
+ "ryan-449-pop-goes-the-weasel-take2b.mp3": {
+  "cue": "Pop Goes the Weasel",
+  "base.en": "Pop goes the weasel.",
+  "base.en_match": true,
+  "small.en": "Pop goes the weasel.",
+  "small.en_match": true
+ },
+ "ryan-449-pop-goes-the-weasel-take3b.mp3": {
+  "cue": "Pop Goes the Weasel",
+  "base.en": "Pop goes the weasel.",
+  "base.en_match": true,
+  "small.en": "Pop goes the weasel.",
+  "small.en_match": true
+ },
+ "ryan-450-this-old-man-take0b.mp3": {
+  "cue": "This Old Man",
+  "base.en": "This old man.",
+  "base.en_match": true,
+  "small.en": "This old man?",
+  "small.en_match": true
+ },
+ "ryan-450-this-old-man-take1b.mp3": {
+  "cue": "This Old Man",
+  "base.en": "This old man...",
+  "base.en_match": true,
+  "small.en": "This old man.",
+  "small.en_match": true
+ },
+ "ryan-450-this-old-man-take2b.mp3": {
+  "cue": "This Old Man",
+  "base.en": "This old man?",
+  "base.en_match": true,
+  "small.en": "This old man?",
+  "small.en_match": true
+ },
+ "ryan-450-this-old-man-take3b.mp3": {
+  "cue": "This Old Man",
+  "base.en": "This old man...",
+  "base.en_match": true,
+  "small.en": "This old man...",
+  "small.en_match": true
+ },
+ "ryan-451-greensleeves-take0b.mp3": {
+  "cue": "Greensleeves",
+  "base.en": "Green's Leaves",
+  "base.en_match": false,
+  "small.en": "green's leaves",
+  "small.en_match": false
+ },
+ "ryan-451-greensleeves-take1b.mp3": {
+  "cue": "Greensleeves",
+  "base.en": "Green's Leaves.",
+  "base.en_match": false,
+  "small.en": "Greens leaves.",
+  "small.en_match": false
+ },
+ "ryan-451-greensleeves-take2b.mp3": {
+  "cue": "Greensleeves",
+  "base.en": "Green Sleeves.",
+  "base.en_match": false,
+  "small.en": "Greens leaves.",
+  "small.en_match": false
+ },
+ "ryan-451-greensleeves-take3b.mp3": {
+  "cue": "Greensleeves",
+  "base.en": "Green's leads.",
+  "base.en_match": false,
+  "small.en": "Green's leaves",
+  "small.en_match": false
+ },
+ "ryan-452-here-comes-the-bride-take0b.mp3": {
+  "cue": "Here Comes the Bride",
+  "base.en": "Here comes the bride.",
+  "base.en_match": true,
+  "small.en": "Here comes the bride.",
+  "small.en_match": true
+ },
+ "ryan-452-here-comes-the-bride-take1b.mp3": {
+  "cue": "Here Comes the Bride",
+  "base.en": "Here comes the bride.",
+  "base.en_match": true,
+  "small.en": "Here comes the bride.",
+  "small.en_match": true
+ },
+ "ryan-452-here-comes-the-bride-take2b.mp3": {
+  "cue": "Here Comes the Bride",
+  "base.en": "Here comes the bride.",
+  "base.en_match": true,
+  "small.en": "Here comes the bride.",
+  "small.en_match": true
+ },
+ "ryan-452-here-comes-the-bride-take3b.mp3": {
+  "cue": "Here Comes the Bride",
+  "base.en": "Here comes the bride.",
+  "base.en_match": true,
+  "small.en": "Here comes the bride.",
+  "small.en_match": true
+ },
+ "ryan-453-match-the-color-take0b.mp3": {
+  "cue": "Tap the color that matches each note.",
+  "base.en": "Tap the color that matches each note.",
+  "base.en_match": true,
+  "small.en": "Tap the color that matches each note.",
+  "small.en_match": true
+ },
+ "ryan-453-match-the-color-take1b.mp3": {
+  "cue": "Tap the color that matches each note.",
+  "base.en": "Tap the color that matches each note.",
+  "base.en_match": true,
+  "small.en": "Tap the color that matches each note.",
+  "small.en_match": true
+ },
+ "ryan-453-match-the-color-take2b.mp3": {
+  "cue": "Tap the color that matches each note.",
+  "base.en": "Tap the color that matches each note.",
+  "base.en_match": true,
+  "small.en": "Tap the color that matches each note.",
+  "small.en_match": true
+ },
+ "ryan-453-match-the-color-take3b.mp3": {
+  "cue": "Tap the color that matches each note.",
+  "base.en": "Tap the color that matches each note.",
+  "base.en_match": true,
+  "small.en": "Tap the color that matches each note.",
+  "small.en_match": true
+ },
+ "ryan-454-same-color-on-the-line-take0b.mp3": {
+  "cue": "Same color, right on the line!",
+  "base.en": "Same color right on the line.",
+  "base.en_match": true,
+  "small.en": "Same color, right on the line!",
+  "small.en_match": true
+ },
+ "ryan-454-same-color-on-the-line-take1b.mp3": {
+  "cue": "Same color, right on the line!",
+  "base.en": "Same color right on the line.",
+  "base.en_match": true,
+  "small.en": "Same color right on the line.",
+  "small.en_match": true
+ },
+ "ryan-454-same-color-on-the-line-take2b.mp3": {
+  "cue": "Same color, right on the line!",
+  "base.en": "Same color right on the line.",
+  "base.en_match": true,
+  "small.en": "Same color right on the line!",
+  "small.en_match": true
+ },
+ "ryan-454-same-color-on-the-line-take3b.mp3": {
+  "cue": "Same color, right on the line!",
+  "base.en": "Same color right on the line.",
+  "base.en_match": true,
+  "small.en": "Same color, right on the line!",
   "small.en_match": true
  }
 }
