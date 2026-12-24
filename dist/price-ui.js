@@ -443,7 +443,7 @@ function priceMeter(actual,guesses){
 function priceRollAnswer(title,cents,cue){
  const token=++priceRollToken,result=$('priceResult'),raf=typeof window!=='undefined'&&typeof window.requestAnimationFrame==='function'?window.requestAnimationFrame.bind(window):null;
  const land=()=>{if(token!==priceRollToken)return;priceRevealPending=false;priceText('priceAnswer',title);result.dataset.landed='true';priceScoreList('priceScores',false,true);priceAudio.cue(cue);};
- if(!Number.isFinite(cents)||!raf){land();return;}
+ if(!Number.isFinite(cents)||!raf||pricePaused){land();return;}
  priceRevealPending=true;result.dataset.landed='false';priceScoreList('priceScores');
  const start=performance.now(),dur=1500,from=Math.log(100),to=Math.log(Math.max(100,cents));let lastTick=-Infinity;
  const step=now=>{
