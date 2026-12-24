@@ -7,6 +7,8 @@
 <script>
 window.BallZPlatform={createStore:(k)=>({read(){try{return JSON.parse(localStorage.getItem('ss-'+k))}catch{return null}},write(v){try{localStorage.setItem('ss-'+k,JSON.stringify(v))}catch{}}})};
 window.showPage=()=>{};
+// headless screenshots: keep frames coming under virtual time
+window.requestAnimationFrame=cb=>setTimeout(()=>cb(performance.now()),16);window.cancelAnimationFrame=id=>clearTimeout(id);
 </script>
 <script src="live-coach.js"></script><script src="move-card.js"></script>
 <script src="core.js"></script><script src="render.js"></script><script src="game.js"></script>

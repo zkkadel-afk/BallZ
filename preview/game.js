@@ -518,7 +518,7 @@
   if(st&&st.id==='moles'&&view.hammerX==null)view.hammerX=SIMS.moles.hammer(st);
   // On screens before play, let the station idle in the background.
   if(st&&screen!=='play'&&screen!=='result'&&!paused){idleStep(st,dt);}
-  const F=renderer.draw(ctx,{w,h,t:(st?st.t:t-t0),id:id&&st?id:null,state:st,view,Sims:SIMS,front:!st});
+  const F=renderer.draw(ctx,{w,h,t:(st?st.t:t-t0),id:id&&st?id:null,state:st,view,Sims:SIMS,front:st?false:screen==='front'?true:'room'});
   if(F)lastField=F;
   raf=requestAnimationFrame(frame);
  }
@@ -568,6 +568,6 @@
   },
   mute(on){voiceOn=!on;},
   // for tests and previews
-  _debug:{get screen(){return screen;},get sim(){return sim;},get players(){return players;},get results(){return results;},onSmash,clockIn,setCount,playersOk,chooseJob,startCount,beginPlay,finishTurn,next,navAction,get shift(){return shift;},get stationIdx(){return stationIdx;},get playerIdx(){return playerIdx;},reader}
+  _debug:{get screen(){return screen;},get sim(){return sim;},get players(){return players;},get results(){return results;},onSmash,clockIn,setCount,playersOk,chooseJob,startCount,beginPlay,finishTurn,next,navAction,showFinal,showBoard,get shift(){return shift;},get stationIdx(){return stationIdx;},get playerIdx(){return playerIdx;},reader}
  };
 })();

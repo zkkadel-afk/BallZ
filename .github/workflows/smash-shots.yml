@@ -21,8 +21,11 @@ jobs:
           shot players 1600,900 3000 players
           shot jobs 1600,900 3000 jobs
           shot intro-nail 1600,900 2500 intro-nail
-          for s in nail wood moles bell smith coconut plates; do shot play-$s-a 1600,900 5200 play-$s; shot play-$s-b 1600,900 9800 play-$s; done
+          for s in nail wood moles bell smith coconut plates; do shot play-$s-a 1600,900 6000 play-$s; shot play-$s-b 1600,900 11000 play-$s; done
           shot result-bell 1600,900 16000 play-bell
+          shot final 1600,900 3000 final
+          shot board 1600,900 3000 board
+          shot phone-play-wood 390,844 9000 play-wood
           shot phone-play-nail 390,844 7000 play-nail
           shot phone-jobs 390,844 3000 jobs
           shot art-wide 1600,900 2500 art

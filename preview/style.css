@@ -118,4 +118,15 @@
 #smash-shop .ss-pause-card h2{margin:0 0 6px;font-size:34px;font-weight:950}
 #smash-shop .ss-pause-card .ss-btn{font-size:20px;min-height:56px}
 @media(max-height:560px){#smash-shop .ss-card{padding:14px 20px;gap:8px}#smash-shop .ss-panel h2{font-size:clamp(24px,4vw,40px)}#smash-shop .ss-move-host .bz-move-card{width:min(300px,60vw)!important}#smash-shop .ss-stars{font-size:40px}}
+/* phones and narrow windows */
+@media(max-width:640px){
+ #smash-shop .ss-station{display:none}
+ #smash-shop .ss-hud{padding:4px 6px 4px 10px;gap:8px}
+ #smash-shop .ss-home{font-size:0;padding:8px 14px}#smash-shop .ss-home span{font-size:20px}
+ #smash-shop .bz-move-card.ss-mc-corner{display:none!important}
+ #smash-shop .ss-bottom{width:calc(100vw - 24px)}
+ #smash-shop .ss-hint{font-size:15px;padding:6px 14px}
+ #smash-shop .ss-meter{bottom:auto;top:76px;height:110px;width:22px}
+ #smash-shop .ss-card{padding:18px 16px}
+}
 @media(prefers-reduced-motion:reduce){#smash-shop *{animation-duration:.01s!important;transition:none!important}}
