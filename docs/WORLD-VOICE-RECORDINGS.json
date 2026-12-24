@@ -4552,6 +4552,36 @@
    "gain_db": 0.3,
    "sha256": "87c2498a1041e8f1dc14f2dd02faf2b005af0325b2c08113f961d369234f75ac",
    "kind": "found"
+  },
+  {
+   "index": 901,
+   "cue": "Lean the ball to fly!",
+   "spoken_text": "Lean the ball to fly!",
+   "asset": "ryan-world-fly-lean.mp3",
+   "category": "coach",
+   "existing": false,
+   "seconds": 1.62,
+   "mean_dbfs": -23.1,
+   "peak_dbfs": -7.1,
+   "tempo": 1.0,
+   "gain_db": -1.8,
+   "sha256": "df86a49f4e65111e153fc3c4af0566219720c9fd467bc74ad4982cafb2fbd6f3",
+   "kind": "coach"
+  },
+  {
+   "index": 902,
+   "cue": "Tap green to visit!",
+   "spoken_text": "Tap green to visit!",
+   "asset": "ryan-world-fly-visit.mp3",
+   "category": "coach",
+   "existing": false,
+   "seconds": 1.86,
+   "mean_dbfs": -22.8,
+   "peak_dbfs": -5.9,
+   "tempo": 1.0,
+   "gain_db": 3.8,
+   "sha256": "1f1cf482d88fe61cf2070b9975a6d0f0bd1d30358273e2c829bdd670e9eb78d1",
+   "kind": "coach"
   }
  ],
  "missing": [

@@ -1,88 +1,63 @@
-// Spin the World: spin physics, landing, look-around, places and page wiring.
+// Spin the World: free flight, turning, places, voice and page wiring.
 const assert=require('assert'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..');
 const M=require(path.join(root,'dist/world/world-motion.js'));
 const W=require(path.join(root,'dist/world/places.js'));
 const near=(a,b,e=1e-6)=>Math.abs(a-b)<=e;
-const dt=1/800,FRAME=1/60;
-// Feed `seconds` of ball samples with a frame step every 1/60 s.
-function run(s,seconds,g,up){const events=[];let t=0,f=0;while(t<seconds){s.push(g,up,dt);t+=dt;f+=dt;if(f>=FRAME){f-=FRAME;events.push(...s.step(FRAME));}}return events;}
-function coast(s,seconds){const events=[];for(let t=0;t<seconds;t+=FRAME)events.push(...s.step(FRAME));return events;}
-const upright=[0,1,0];
+const dt=1/800,FRAME=1/60,D=Math.PI/180;
+const ax=(a,t)=>{const k=Math.sin(t*D/2);return[Math.cos(t*D/2),a[0]*k,a[1]*k,a[2]*k];};
+const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+// A pair of hands: lean in the room (side: right, fwd: away), on top of a heading and a grip (blue left).
+const pose=(side=0,fwd=0,yaw=0,grip=ax([0,0,1],90))=>mul(mul(mul(ax([0,0,1],-side),ax([1,0,0],-fwd)),ax([0,1,0],yaw)),grip);
+function hold(f,seconds,q,{spin=0,span=40,space=false,wobble=.08}={}){const ev=[];let h=0;const yaw0=hold.yaw||0;for(let t=0;t<seconds;t+=FRAME){for(let k=0;k<13;k++){h+=spin*FRAME/13;const qq=typeof q==='function'?q(yaw0+h):q,up=M.upFromQuat(qq);f.push(up.map(v=>v*spin*D+(spin?0:wobble)),qq,FRAME/13);}ev.push(f.step(FRAME,span,space));}return ev.filter(Boolean);}
+const flyer=o=>{const f=new M.Flyer({lat:0,lng:0,...o});hold(f,.4,pose());assert(f.ready,'a short calm moment is enough to start');return f;};
 
 // Quaternion helpers: identity means blue pole up (calibration pose).
 assert.deepStrictEqual(M.upFromQuat([1,0,0,0]).map(v=>+v.toFixed(6)),[0,1,0]);
 const flip=M.upFromQuat([0,1,0,0]);assert(near(flip[1],-1,1e-9),'upside down: red pole up');
-assert.equal(M.redPoleUp([0,1,0]),-1);assert.equal(M.redPoleUp([0,-1,0]),1);
 assert.equal(M.upFromQuat([NaN,0,0,0]),null);assert.equal(M.upFromQuat([1,0,0]),null);
 assert(near(M.yawRate([0,3,0],[0,1,0]),3));assert(near(M.yawRate([3,0,0],[0,1,0]),0));
 assert.equal(M.wrap(190),-170);assert.equal(M.wrap(-190),170);
 
-// A hard twist flings the globe; it keeps spinning, ticks while slowing and lands once.
-{const s=new M.Spinner({lng:0,lat:0});
- const startLng=s.lng;
- let ev=run(s,.25,[0,12,0],upright);           // ~690°/s counter-clockwise twist
- assert(ev.some(e=>e.type==='spin'),'a hard twist starts a spin');
- assert(s.speed>400,'globe follows the hand: '+s.speed);
- assert(s.v<0,'counter-clockwise twist moves the view west');
- ev=run(s,.05,[0,0,0],upright);                 // hand stops
- assert(s.speed>350,'globe keeps spinning after the hand stops');
- const after=coast(s,8);
- const lands=after.filter(e=>e.type==='land');
- assert.equal(lands.length,1,'lands exactly once');
- assert(after.filter(e=>e.type==='tick').length>=3,'prize-wheel clicks while slowing');
- assert(Number.isFinite(lands[0].lng)&&lands[0].lng>=-180&&lands[0].lng<180);
- assert(lands[0].peak>400);
- assert(s.lng!==startLng);
- assert(!s.spinning&&s.speed===0);
- assert(coast(s,3).every(e=>e.type!=='land'),'no second landing while resting');}
+// Lean = fly that way, in all four directions; more lean is faster.
+for(const [name,side,fwd,east,north] of [['left',-25,0,-1,0],['right',25,0,1,0],['forward',0,25,0,1],['back',0,-25,0,-1]]){
+ const f=flyer();hold(f,1,pose(side,fwd));
+ assert.equal(Math.sign(Math.round(f.lng*10)),east,name+' lng '+f.lng);assert.equal(Math.sign(Math.round(f.lat*10)),north,name+' lat '+f.lat);
+ const g=flyer();hold(g,1,pose(side*.6,fwd*.6));assert(Math.hypot(g.lat,g.lng)<Math.hypot(f.lat,f.lng)*.7,'less lean is slower: '+name);
+}
+// Level out = stop right there. Nothing drifts, coasts or lands, however long you wait.
+{const f=flyer();hold(f,1,pose(30));hold(f,.6,pose());const lng=f.lng;assert.equal(f.speed,0);hold(f,20,pose());assert.equal(f.lng,lng,'the world waits');
+ const s=flyer();hold(s,1,pose(30),{space:true,span:360});hold(s,.6,pose(),{space:true,span:360});const at=s.lng;hold(s,20,pose(),{space:true,span:360});assert.equal(s.lng,at,'also from space');}
+// A small natural wobble is level.
+{const f=flyer();hold(f,3,pose(5,4));assert.equal(f.lat,0);assert.equal(f.lng,0);}
+// Speed is a share of the view: a street up close, an ocean from space.
+{const a=flyer(),b=flyer();hold(a,1,pose(30),{span:.01});hold(b,1,pose(30),{span:360,space:true});assert(a.lng>0&&a.lng<.005,'street '+a.lng);assert(b.lng>15&&b.lng<45,'space '+b.lng);}
 
-// A gentle turn moves the globe but never counts as a spin.
-{const s=new M.Spinner({lng:10,lat:0});
- const ev=[...run(s,1,[0,1.2,0],upright),...coast(s,3)];
- assert(!ev.some(e=>e.type==='spin'||e.type==='land'),'slow turning only browses');
- assert(s.lng<10,'slow turning still moves the globe');}
-
-// Wobble under the deadzone does nothing; invalid samples are ignored.
-{const s=new M.Spinner({lng:0,lat:0});
- run(s,1,[0,.2,0],upright);assert.equal(s.speed,0);
- s.push([NaN,1,0],upright,dt);s.push([0,9,0],[0,0,0],dt);s.push([0,9,0],upright,1);
- assert.equal(s.step(FRAME).length,0);assert.equal(s.speed,0);}
-
-// Twisting the other way brakes and reverses the globe.
-{const s=new M.Spinner({lng:0,lat:0});
- run(s,.2,[0,12,0],upright);assert(s.v<0);
- run(s,.25,[0,-12,0],upright);assert(s.v>300,'reverse twist reverses the globe');}
-
-// A short sharp twist between frames is not lost.
-{const s=new M.Spinner({lng:0,lat:0});
- for(let i=0;i<8;i++)s.push([0,i===4?14:0,0],upright,dt);
- s.step(FRAME);assert(s.speed>100,'peak sample within one frame pushes the globe');}
-
-// Red pole to the sky moves north, blue pole moves south, only while moving.
-{const s=new M.Spinner({lng:0,lat:0});
- run(s,1.5,[0,.2,.6],[0,-1,0]);assert(s.lat>45,'red up heads north: '+s.lat);
- run(s,2.5,[0,.2,.6],[0,1,0]);assert(s.lat<-45,'blue up heads south: '+s.lat);
- const lat=s.lat;run(s,2,[0,0,0],[0,-1,0]);assert(near(s.lat,lat,2),'a resting ball keeps its latitude');}
-
-// The deliberate twist gesture used to spin again from the place card.
-{const s=new M.Spinner();
- run(s,.05,[0,6,0],upright);assert(!s.takeTwist(),'a flick is not a twist');
- run(s,.3,[0,6,0],upright);assert(s.takeTwist(),'a real twist is detected');assert(!s.takeTwist(),'taken once');}
-
-// Mouse/keyboard fling and idle drift.
-{const s=new M.Spinner({lng:0,lat:0});
- s.fling(1);assert(s.spinning&&s.speed>=480*.2);
- assert.equal(coast(s,10).filter(e=>e.type==='land').length,1);
- const lng=s.lng;coast(s,6);assert(s.lng!==lng,'idle globe drifts slowly');assert(coast(s,4).every(e=>e.type!=='spin'),'drift is not a spin');}
-
-// Look around: twist turns the view; quiet hands start a slow orbit.
-{const l=new M.Looker();let turn=0;
- for(let t=0;t<.5;t+=dt){l.push([0,-2,0],upright,dt);if(Math.round(t/dt)%13===0)turn+=l.step(FRAME);}
- assert(turn>10,'clockwise twist turns the view clockwise: '+turn);
- l.reset();let orbit=0;for(let t=0;t<6;t+=FRAME)orbit+=l.step(FRAME);
- assert(orbit>3&&orbit<30,'slow flyover orbit when idle: '+orbit);
- assert.equal(l.step(NaN),0);}
+// Spin = turn exactly as far as the hands turned, then stop.
+for(const space of [true,false]){const f=flyer(),ev=[];
+ ev.push(...hold(f,1,y=>pose(0,0,y),{spin:180,space}));const turned=space?f.lng:f.bearing;
+ assert(near(Math.abs(turned),180,4),'half a turn of the ball is half a turn: '+turned);
+ hold(f,3,pose(0,0,180),{space});assert(near(space?f.lng:f.bearing,turned,1e-9),'no coasting');
+ assert.equal(space?f.bearing:f.lng,0,space?'the globe turns, not the camera':'the camera turns, not the place');}
+{const f=flyer();hold(f,2,y=>pose(0,0,y),{spin:180});assert(near(M.wrap(f.bearing),0,6),'two seconds at half a turn a second looks all the way around: '+f.bearing);}
+{const f=flyer();hold(f,.5,y=>pose(0,0,y),{spin:-90});assert(f.bearing>40,'clockwise turns the view clockwise');}
+// Spinning never flies away, and left is still left after the ball was spun around.
+{const f=flyer();hold(f,1,y=>pose(6,6,y),{spin:400});assert(Math.hypot(f.lat,f.lng)<.2);}
+for(const yaw of [90,180,270]){const f=flyer();hold(f,yaw/180,y=>pose(0,0,y),{spin:180,space:true});hold(f,.5,pose(0,0,yaw),{space:true});const lng=f.lng;hold(f,.8,pose(-25,0,yaw),{space:true});assert(M.wrap(f.lng-lng)<-1&&Math.abs(f.lat)<1,'left after '+yaw+': '+M.wrap(f.lng-lng)+','+f.lat);}
+// Forward is up the screen, whichever way you are looking.
+{const f=flyer({bearing:90});hold(f,1,pose(0,25));assert(f.lng>1&&Math.abs(f.lat)<.3,'looking east, forward flies east');}
+// A tumble in the hands is a new grip, not a direction; a ball put down stops.
+{const f=flyer();hold(f,.3,pose(85));hold(f,.6,pose(85));const lng=f.lng;hold(f,2,pose(85));assert(near(f.lng,lng,.05),'a new grip is level');
+ const g=flyer();hold(g,.5,pose(20));hold(g,3,pose(20),{wobble:0});const at=g.lng;hold(g,3,pose(20),{wobble:0});assert(near(g.lng,at,1e-6),'a ball on the table does not fly');}
+// Lost signal, bad samples and the poles are safe.
+{const f=flyer();hold(f,1,pose(30));for(let i=0;i<60;i++)f.step(FRAME,40,false);const lng=f.lng;for(let i=0;i<120;i++)f.step(FRAME,40,false);assert.equal(f.lng,lng,'no samples, no flight');
+ f.push([NaN,0,0],pose(),dt);f.push([0,0,0],[NaN,0,0,0],dt);f.push([0,0,0],pose(),9);assert.equal(f.step(NaN),'');assert(Number.isFinite(f.lat));
+ const p=flyer({lat:80});hold(p,5,pose(0,38));assert.equal(p.lat,82);}
+// One 'stopped' per journey names the spot; sitting still says nothing.
+{const f=flyer();const ev=[...hold(f,1,pose(30)),...hold(f,5,pose())];assert.deepStrictEqual(ev,['stopped']);assert.equal(hold(flyer(),5,pose()).length,0);}
+// Keyboard: hold to fly, let go to stop.
+{const f=new M.Flyer({lat:0,lng:0});f.steer(1,0);for(let i=0;i<60;i++)f.step(FRAME,40,false);assert(f.lng>1);f.steer(0,0);for(let i=0;i<60;i++)f.step(FRAME,40,false);assert.equal(f.speed,0);f.steer(0,0,90);for(let i=0;i<60;i++)f.step(FRAME,40,false);assert(near(f.bearing,90,2));}
+assert(!/Math\.random/.test(fs.readFileSync(path.join(root,'dist/world/world-motion.js'),'utf8')+fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8')),'nothing in the world is random');
 
 // Places: valid, unique, accurate enough to land anywhere on Earth.
 const ids=new Set();
@@ -106,35 +81,12 @@ assert.equal(M.googleEarthUrl({lat:48.8584,lng:2.2945,view:{zoom:16,pitch:65,bea
 assert(M.globeZoom(1920,1080)>M.globeZoom(400,700));
 assert.deepStrictEqual(M.weatherWords(0,false),['🌙','Clear night']);assert.equal(M.weatherWords(63)[1],'Rainy');assert.equal(M.weatherWords(1234)[1],'Weather');
 
-// Zoom anywhere: one spin turns the whole world from space, a street up close.
+// Zoom anywhere, and pins you can visit when they are in the ring.
 {const gz=M.globeZoom(1280,720);
- assert.equal(M.spinScale(gz,gz),1);assert.equal(M.spinScale(gz-1,gz),1);assert(near(M.spinScale(gz+3,gz),1/8));
  assert(near(M.viewSpan(10,1024),360/1024*2,1e-9));
- assert.equal(M.landmarkRadius(gz,1280),4,'from space famous places reach 4 degrees');
- assert(M.landmarkRadius(17,1280)<.01,'up close a famous place must be right there');
+ assert.equal(M.pinRadius(gz,1280),8,'from space a pin is easy to catch');assert(M.pinRadius(17,1280)<.01,'up close it must be right there');
  assert.equal(M.nextZoom(gz,1,gz),gz+2);assert.equal(M.nextZoom(gz,-1,gz),gz,'never farther than space');assert.equal(M.nextZoom(17,1,gz),M.ZOOM.max);
  assert.deepStrictEqual([gz,gz+3,gz+7,gz+12].map(z=>M.zoomLevel(z,gz)),['space','country','city','street']);
- // Same hard twist, three zooms: the distance shrinks with the zoom.
- const travel=scale=>{const s=new M.Spinner({lng:0,lat:0});s.setScale(scale);let d=0,prev=s.lng;const track=()=>{d+=Math.abs(M.wrap(s.lng-prev));prev=s.lng;};
-  for(let t=0;t<.3;t+=FRAME){for(let k=0;k<13;k++)s.push([0,t<.25?12:0,0],upright,dt);s.step(FRAME);track();}
-  for(let t=0;t<10;t+=FRAME){const ev=s.step(FRAME);track();if(ev.some(e=>e.type==='land'))break;}return {d,s};};
- const space=travel(1),country=travel(1/10),street=travel(Math.pow(2,-16));
- assert(space.d>300,'space: one spin turns the whole world: '+space.d);
- assert(country.d<space.d/5&&country.d>space.d/20,'zoomed a little: about ten spins to go round: '+country.d);
- assert(street.d<.02,'all the way in: a spin is a street, not a country: '+street.d);
- assert(street.s.zoomedIn&&!space.s.zoomedIn);
- // Up close, a spin keeps its ground length near the poles (longitude stretches).
- {const a=new M.Spinner({lng:0,lat:0}),b=new M.Spinner({lng:0,lat:60});for(const s of [a,b]){s.setScale(1e-3);s.fling(1,1);}
-  const da=Math.abs(coast(a,10).find(e=>e.type==='land').lng),db=Math.abs(coast(b,10).find(e=>e.type==='land').lng);assert(db>da*1.2,'longitude stretches at 60N');}
- // Zoomed in, tilting glides north/south slowly; twisting a pole-up ball (a top) does not.
- {const s=new M.Spinner({lng:0,lat:10});s.setScale(1/16);
-  run(s,1,[.8,0,0],[0,-1,0]);assert(s.lat>10.5&&s.lat<20,'red up glides north a little: '+s.lat);
-  const lat=s.lat;run(s,1,[0,9,0],[0,-1,0]);assert(near(s.lat,lat,.6),'spinning like a top does not glide: '+s.lat);
-  run(s,1,[.8,0,0],[0,1,0]);assert(s.lat<lat,'blue up glides south');
-  coast(s,1.5);const resting=s.lat;coast(s,3);assert.equal(s.lat,resting,'a still ball stops gliding');}
- // A zoomed-in globe never drifts by itself.
- {const s=new M.Spinner({lng:5,lat:0});s.setScale(.01);coast(s,8);assert.equal(s.lng,5);}
- {const s=new M.Spinner();s.setScale(NaN);assert.equal(s.scale,1);s.setScale(5);assert.equal(s.scale,1);}
 }
 
 // Where am I? Any spot on Earth names a country, a sea or an ocean, with no network.
@@ -187,7 +139,7 @@ assert(/valid=\[[^\]]*'world'[^\]]*\]/.test(html),'boot screen knows the route')
 const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
 assert(!/[?&](key|apikey|access_token|token)=/i.test(game),'no API keys in the client');
 assert(!/navigator\.bluetooth|requestDevice/.test(game),'no second Bluetooth connection');
-for(const id of ['worldRail','worldZoomIn','worldZoomOut','worldSpace','worldFound','worldFoundName'])assert(html.includes('id="'+id+'"'),'element '+id);
+for(const id of ['worldRail','worldZoomIn','worldZoomOut','worldSpace','worldFound','worldFoundName','worldAim','worldVisit','worldCard'])assert(html.includes('id="'+id+'"'),'element '+id);
 assert(tpl.indexOf('world-geo-data.js')<tpl.indexOf('world-geo.js')&&tpl.indexOf('world-geo.js')<tpl.indexOf('world-game.js'),'geo loads before the game');
 assert(/'menu'/.test(game)&&/toSpace/.test(game),'shake flies back to space');
 assert(!/fetch\([^)]*nominatim|reverse/i.test(game),'no online reverse geocoder');
@@ -200,4 +152,4 @@ const calls=[];global.BallZWorld={phase:r=>calls.push(['phase',r]),enter:(p,r)=>
 require(path.join(root,'dist/console-controls/world-route.js'));
 const a=registered.world;assert(a,'registered');a.phase(true);a.enter('home');a.sample([0,0,0],[0,0,0],.01,[1,0,0,0]);a.suspend('hidden');a.leave('home');
 assert.deepStrictEqual(calls.map(c=>c[0]),['phase','enter','sample','suspend','leave']);assert.deepStrictEqual(calls[1],['enter','home',true]);
-console.log('Spin the World: fling, glide, clicks, single landing, browse vs spin, deadzone, reverse, latitude tilt, twist, demo fling, look-around, zoom-scaled spins, zoomed glide, where-am-I lookup, Ryan lines, '+W.places.length+' places, wiring and route adapter passed.');
+console.log('Spin the World: lean to fly, level stops, 1:1 turns, left stays left, new grips, put-down ball, lost signal, keyboard, zoom, pins, where-am-I lookup, Ryan lines, '+W.places.length+' places, wiring and route adapter passed.');

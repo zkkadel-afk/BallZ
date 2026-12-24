@@ -1,6 +1,6 @@
-/* Spin the World in real headless Chrome: loads the production page with the
-   keyboard/mouse demo, lands on a famous place and on a country, zooms in with
-   the keyboard, spins a little, and flies back to space. Saves screenshots.
+/* Spin the World in real headless Chrome: loads the production page, flies and
+   turns with the keyboard, zooms, visits a pin, looks around and goes back to
+   space. Saves screenshots.
    Needs Chrome on :9222 and `python3 -m http.server 8765 --directory dist`. */
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -15,7 +15,7 @@ async function main(){
  socket.onmessage=e=>{const r=JSON.parse(e.data);if(r.method==='Runtime.exceptionThrown')errors.push(r.params.exceptionDetails?.exception?.description||r.params.exceptionDetails?.text);if(!r.id)return;const cb=pending.get(r.id);if(cb){pending.delete(r.id);r.error?cb.reject(Error(JSON.stringify(r.error))):cb.resolve(r.result)}};
  const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}))});
  async function evalPage(expression){const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value}
- async function until(expression,description,tries=250){for(let i=0;i<tries;i++){if(await evalPage(expression))return;await sleep(100)}throw Error('Timed out: '+description+' · '+await evalPage('JSON.stringify({state:window.BallZWorld?.state,zoom:window.BallZWorld?.zoom,found:window.BallZWorld?.found,text:document.body.innerText.slice(0,400)})'))}
+ async function until(expression,description,tries=250){for(let i=0;i<tries;i++){if(await evalPage(expression))return;await sleep(100)}throw Error('Timed out: '+description+' · '+await evalPage('JSON.stringify({state:window.BallZWorld?.state,zoom:window.BallZWorld?.zoom,found:window.BallZWorld?.found,view:window.BallZWorld?.view,text:document.body.innerText.slice(0,400)})'))}
  async function key(k){for(const type of ['keyDown','keyUp'])await cdp('Input.dispatchKeyEvent',{type,key:k,code:k.length===1?'':k,text:type==='keyDown'&&k.length===1?k:undefined});}
  async function shot(name,width,height){
   await sleep(1400);
@@ -26,43 +26,39 @@ async function main(){
  await cdp('Runtime.enable');await cdp('Page.enable');
  await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1#world'});
- await until("window.BallZWorld?.state==='spin'&&!!document.querySelector('#worldMap canvas')",'world opens');
- await sleep(3000);
- const gz=await evalPage('window.BallZWorld.zoom');
+ await until("window.BallZWorld?.state==='fly'&&!!document.querySelector('#worldMap canvas')",'world opens');
+ const view=()=>evalPage('BallZWorld.view');
+ const press=async(k,ms)=>{for(const type of ['keyDown','keyUp']){await cdp('Input.dispatchKeyEvent',{type,key:k,code:k});if(type==='keyDown')await sleep(ms);}};
+ await sleep(6000);
+ const gz=await evalPage('window.BallZWorld.zoom'),start=await view();
+ await sleep(1500);assert.deepEqual(await view(),start,'the world waits for the player');
  await shot('1-space',1280,720);
- // A famous place from space: the card.
- await evalPage("BallZWorld._lookAt(30,31);BallZWorld._landAt(29.98,31.13)");
- await until("BallZWorld.state==='place'",'famous place card');
- assert.equal(await evalPage("document.getElementById('worldName').textContent"),'Great Pyramid of Giza');
- await shot('2-famous-place',1280,720);
- await evalPage('BallZWorld._again()');await until("BallZWorld.state==='spin'",'back to spinning');
- // Anywhere else: a country.
- await evalPage("BallZWorld._lookAt(-12,-52);BallZWorld._landAt(-12,-52)");
- await until("BallZWorld.found==='Brazil'",'found Brazil');
- await shot('3-found-country',1280,720);
- // Zoom in with the keyboard (same as tapping red).
- for(let i=0;i<4;i++){await key('+');await sleep(250);}
- await until(`BallZWorld.zoom>=${gz}+7.9`,'zoomed in');
- await until("document.getElementById('world').dataset.worldZoom==='city'",'city level');
- await shot('4-zoomed-city',1280,720);
- // A small spin up close moves only a little.
- await key('ArrowRight');await sleep(4500);
- await until("BallZWorld.state==='spin'",'still roaming');
- await shot('5-after-small-spin',1280,720);
- for(let i=0;i<4;i++){await key('+');await sleep(250);}
- await until("document.getElementById('world').dataset.worldZoom==='street'",'street level');
- await shot('6-street',1280,720);
- // Back to space (same as a shake).
+ // Fly, let go, stay.
+ await press('ArrowRight',1200);await sleep(900);const flown=await view();assert(flown.lng!==start.lng&&flown.lat===start.lat,'flew east');
+ await sleep(1500);assert.equal((await view()).lng,flown.lng,'stopped right there');
+ // Name a country without moving the view.
+ await evalPage('BallZWorld._lookAt(-12,-52)');await until("BallZWorld.found==='Brazil'",'names Brazil');assert.equal((await view()).lat,-12);
+ await shot('2-brazil',1280,720);
+ // A pin in the ring can be visited.
+ await evalPage('BallZWorld._lookAt(29,30)');await until("BallZWorld.near?.name==='Great Pyramid of Giza'",'pyramid in the ring');
+ await shot('3-near-pin',1280,720);
+ await key(' ');await until("BallZWorld.state==='fly'&&BallZWorld.place&&!document.getElementById('worldCard').hidden",'visiting',300);
+ await sleep(5000);await shot('4-visit',1280,720);
+ // Look around in place.
+ const at=await view();await press('d',1200);await sleep(400);const turned=await view();assert(turned.bearing!==at.bearing&&turned.lat===at.lat,'looks around without moving');
+ // Fly off: the card goes by itself.
+ await press('ArrowUp',2500);await until("!BallZWorld.place&&document.getElementById('worldCard').hidden",'card closes',60);
+ await sleep(4000);await shot('5-fly-on',1280,720);
  await key('Escape');
- await until(`BallZWorld.state==='spin'&&Math.abs(BallZWorld.zoom-${gz})<.01&&document.getElementById('world').dataset.worldZoom==='space'`,'flew back to space',300);
- await shot('7-back-in-space',1280,720);
+ await until(`BallZWorld.state==='fly'&&Math.abs(BallZWorld.zoom-${gz})<.01&&document.getElementById('world').dataset.worldZoom==='space'`,'back to space',300);
+ for(let i=0;i<4;i++){await key('+');await sleep(250);}
+ await until("document.getElementById('world').dataset.worldZoom==='city'",'city level');await sleep(4000);
+ await shot('6-city',1280,720);
+ await key('Escape');await until("BallZWorld.state==='fly'&&document.getElementById('world').dataset.worldZoom==='space'",'back to space again',300);
  await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
- await sleep(800);
- await evalPage("BallZWorld._lookAt(36,138);BallZWorld._landAt(36.2,138.25)");
- await until("BallZWorld.state==='place'||BallZWorld.found",'phone landing');
- await shot('8-phone',390,844);
+ await sleep(2500);await shot('7-phone',390,844);
  assert.deepEqual(errors,[],'no page errors');
- console.log('Spin the World preview: space, famous place, found country, zoom city/street, small spin, back to space and phone passed.');
+ console.log('Spin the World preview: fly, stop, name, visit, look around, fly on, back to space, zoom and phone passed.');
  socket.close();
 }
 main().catch(e=>{console.error(e);process.exit(1)});
