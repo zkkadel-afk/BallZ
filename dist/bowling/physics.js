@@ -5,12 +5,21 @@
 (function(root){
 'use strict';
 const WIDTH=1.0668, HALF=WIDTH/2, HEAD=18.288, SPACING=.3048, ROW=SPACING*Math.sqrt(3)/2;
-const BALL_R=.108, PIN_R=.061, BALL_M=6.8, PIN_M=1.55, H=1/240;
+const BALL_R=.108, PIN_R=.061, BALL_M=6.343, PIN_M=1.547, H=1/240;
+// Contact tuning. A toppling pin sweeps a wider footprint than its belly, which
+// is what lets pins take out neighbours the ball itself never touches.
+const BALL_E=.652, PIN_E=.363, GRIP=.074, TOPPLE=.50;
+const FALL_REACH=.100, FALL_ALIGN=.024, FALL_SPREAD=.119;
+const STAND_DRAG=5.192, AIR_DRAG=2, DECK_DRAG=1.741;
+// Sideways curvature per metre at full hook; growing along the lane gives one
+// smooth arc whose shape does not depend on ball speed.
+const HOOK_CURVE=.0030, HOOK_POWER=1.05;
+const RAIL=HALF-BALL_R, RAIL_E=.72, RAIL_GAP=.12;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const finite=(n,fallback=0)=>Number.isFinite(n)?n:fallback;
 const spots=[];
 for(let row=0;row<4;row++)for(let col=0;col<=row;col++)spots.push({x:(col-row/2)*SPACING,z:HEAD+row*ROW});
-const hypot=Math.hypot;
+const hypot=(x,z)=>Math.sqrt(x*x+z*z); // exactly rounded, so identical on every engine
 const impactStrength=impulse=>clamp(impulse/13,0,1);
 class Lane{
  constructor(){this.rack()}
@@ -18,16 +27,24 @@ class Lane{
   this.pins=spots.map(({x,z},id)=>({id,x,z,standing:!!mask[id],fall:0,fallAngle:0,visible:!!mask[id],vx:0,vz:0,fallAge:0,fallDuration:.33,yaw:0,yawRate:0,tumble:0}));
   this.initial=this.pins.map(p=>p.standing);this.ball={x:0,z:0,visible:true,spin:0,radius:BALL_R,vx:0,vz:0};
   this.active=false;this.done=false;this.result=null;this.time=0;this.accumulator=0;this.gutter=false;this.deckTime=0;this.events=[];this.knocked=0;this.impacts=new Map();
+  this.hook=0;this.bumpers=false;this.bumped=false;this.bumperTime=-1;
   return this;
  }
- launch({x=0,angle=0,power=50,hook=0}={}){
+ launch({x=0,angle=0,power=50,hook=0,bumpers=false}={}){
   if(this.active||this.done||!this.initial.some(Boolean))return false;
   const p=clamp(finite(power,50),0,100)/100;
   // Gentle deliveries still reach the rack; stronger rolls have more pin carry.
   const speed=2.8+5.4*Math.pow(p,.76),a=clamp(finite(angle),-.24,.24);
   Object.assign(this.ball,{x:clamp(finite(x),-HALF+BALL_R+.006,HALF-BALL_R-.006),z:0,
    vx:Math.sin(a)*speed,vz:Math.cos(a)*speed,visible:true,spin:0});
-  this.hook=clamp(finite(hook),-1,1);this.active=true;
+  this.hook=clamp(finite(hook),-1,1);this.bumpers=bumpers===true;this.active=true;
+  return true;
+ }
+ // Refine the curve while the real ball is still rolling. Hook is a sideways
+ // acceleration, so changing it bends the path without any jump.
+ steer(hook){
+  if(!this.active||this.gutter||this.bumped||!Number.isFinite(hook)||this.ball.z>HEAD-.65)return false;
+  this.hook=clamp(hook,-1,1);
   return true;
  }
  drainEvents(){return this.events.splice(0)}
@@ -44,7 +61,7 @@ class Lane{
  knock(pin,vx,vz,force=false){
   if(!pin.standing)return false;
   const speed=hypot(vx,vz);
-  if(!force&&speed<.68)return false; // a light brush does not automatically count
+  if(!force&&speed<TOPPLE)return false; // a light brush does not automatically count
   pin.standing=false;
   pin.fallAngle=Math.atan2(vx,vz);pin.fallAge=0;
   // Firm hits tip promptly; the lightest successful contacts wobble longer.
@@ -75,7 +92,7 @@ class Lane{
   // Tangential contact friction is bounded by the normal impulse. It creates
   // a little pin spin without adding energy or inventing a knockdown.
   const tangentX=-nz,tangentZ=nx,tangent=rvx*tangentX+rvz*tangentZ;
-  const slip=clamp(-tangent/(ai+bi),-.02*impulse,.02*impulse);
+  const slip=clamp(-tangent/(ai+bi),-GRIP*impulse,GRIP*impulse);
   const ix=impulse*nx+slip*tangentX,iz=impulse*nz+slip*tangentZ;
   a.vx-=ix*ai;a.vz-=iz*ai;
   b.vx+=ix*bi;b.vz+=iz*bi;
@@ -90,38 +107,54 @@ class Lane{
  }
  pinRadius(p,other){
   if(p.standing)return PIN_R;
-  const progress=clamp(p.fallAge/.33,0,1);
+  const progress=clamp(p.fallAge/FALL_SPREAD,0,1);
   // A crosswise fallen pin presents a narrower profile than the same pin
   // sliding lengthwise. Keep the calibrated mean reach of the fallen body.
   const dx=other.x-p.x,dz=other.z-p.z,d=hypot(dx,dz)||1;
   const alignment=Math.abs((Math.sin(p.fallAngle)*dx+Math.cos(p.fallAngle)*dz)/d);
-  return PIN_R+(.050+.007*alignment)*progress;
+  return PIN_R+(FALL_REACH+FALL_ALIGN*alignment)*progress;
+ }
+ // Rail rebound. The hook is spent on contact so the ball leaves the rail
+ // instead of grinding along it all the way down the lane.
+ bounce(b){
+  const side=Math.sign(b.x),speed=b.vx*side;
+  b.x=side*RAIL;
+  if(speed<=0)return;
+  b.vx*=-RAIL_E;
+  if(this.hook*side>0)this.hook*=.2;
+  this.bumped=true;
+  if(this.bumperTime>=0&&this.time-this.bumperTime<RAIL_GAP)return;
+  this.bumperTime=this.time;
+  this.events.push({type:'bumper',side,x:side*HALF,z:b.z,strength:clamp(.15+speed/1.2,0,1),time:this.time});
  }
  tick(dt){
   this.time+=dt;const b=this.ball;
   if(b.visible){
    if(!this.gutter){
-    // The dry back section gently increases a hook; the lane never auto-aims.
-    const dry=clamp((b.z-9.5)/7.9,0,1);
-    b.vx+=this.hook*(.014+.20*dry)*dt;
+    // Bends from the first metres and tightens toward the pins; never auto-aims.
+    const bend=Math.sign(this.hook)*Math.pow(Math.abs(this.hook),HOOK_POWER);
+    b.vx+=bend*HOOK_CURVE*(.7+.9*clamp(b.z/HEAD,0,1))*b.vz*b.vz*dt;
     const resistance=.029; b.vx*=Math.exp(-resistance*dt);b.vz*=Math.exp(-resistance*dt);
    }else{b.vx=0;b.vz=Math.max(2.15,b.vz*Math.exp(-.075*dt));}
    b.x+=b.vx*dt;b.z+=b.vz*dt;b.spin+=hypot(b.vx,b.vz)*dt/BALL_R;
+   if(this.bumpers&&b.z<HEAD&&Math.abs(b.x)>=RAIL)this.bounce(b);
    // A ball whose centre passes the lane edge drops into the gutter.
    if(!this.gutter&&b.z<HEAD-.19&&Math.abs(b.x)>HALF-.008){
     this.gutter=true;b.x=Math.sign(b.x)*(HALF+.10);b.vx=0;
     this.events.push({type:'gutter',x:b.x,z:b.z});
    }
    if(!this.gutter&&b.z>HEAD-.65){
-    for(const p of this.pins)if(p.visible)this.contact(b,p,BALL_R,this.pinRadius(p,b),BALL_M,PIN_M,.43);
+    for(const p of this.pins)if(p.visible)this.contact(b,p,BALL_R,this.pinRadius(p,b),BALL_M,PIN_M,BALL_E);
    }
    if(b.z>20.65||b.z<-.4||this.time>12||(!this.gutter&&b.z>HEAD-.7&&hypot(b.vx,b.vz)<.2)){
     b.visible=false;this.deckTime=this.time;
    }
   }
+  // Nothing on the deck can move until the ball arrives.
+  if(b.visible&&b.z<=HEAD-.65)return;
   for(const p of this.pins){
    if(!p.visible)continue;
-   if(p.standing&&hypot(p.vx,p.vz)>.68)this.knock(p,p.vx,p.vz);
+   if(p.standing&&hypot(p.vx,p.vz)>TOPPLE)this.knock(p,p.vx,p.vz);
    if(!p.standing){
     p.fallAge+=dt;
     const u=clamp(p.fallAge/p.fallDuration,0,1);
@@ -133,7 +166,7 @@ class Lane{
     p.tumble+=clamp(lateral*3.25,-9,9)*p.fall*dt;
    }
    // Friction between pin and deck dissipates movement once the pin is lying down.
-   const friction=p.standing?2.9:1.28+1.9*clamp(p.fallAge/.33,0,1);
+   const friction=p.standing?STAND_DRAG:AIR_DRAG+DECK_DRAG*clamp(p.fallAge/.33,0,1);
    const drag=Math.exp(-friction*dt);
    p.vx*=drag;p.vz*=drag;p.x+=p.vx*dt;p.z+=p.vz*dt;
    // Deck side kickbacks keep good pocket shots lively; displaced pins lose energy.
@@ -147,8 +180,10 @@ class Lane{
   // Solve twice per fixed step to avoid overlaps when several pins collect.
   for(let pass=0;pass<2;pass++)for(let i=0;i<10;i++)for(let j=i+1;j<10;j++){
    const p=this.pins[i],q=this.pins[j];if(!p.visible||!q.visible)continue;
+   const reach=2*(PIN_R+FALL_REACH+FALL_ALIGN),dx=q.x-p.x,dz=q.z-p.z;
+   if(dx*dx+dz*dz>=reach*reach)continue;
    if(!p.vx&&!p.vz&&!q.vx&&!q.vz&&p.standing&&q.standing)continue;
-   this.contact(p,q,this.pinRadius(p,q),this.pinRadius(q,p),PIN_M,PIN_M,.52);
+   this.contact(p,q,this.pinRadius(p,q),this.pinRadius(q,p),PIN_M,PIN_M,PIN_E);
   }
   if(!b.visible&&this.time-this.deckTime>.58){
    const still=this.pins.every(p=>!p.visible||(hypot(p.vx,p.vz)<.12&&(p.standing||p.fall>=1)));
@@ -160,7 +195,7 @@ class Lane{
   this.active=false;this.done=true;this.ball.visible=false;
   const standing=this.pins.map(p=>p.standing);
   const knocked=this.initial.reduce((n,v,i)=>n+(v&&!standing[i]?1:0),0);
-  this.result={knocked,standing,gutter:this.gutter};
+  this.result={knocked,standing,gutter:this.gutter,bumped:this.bumped};
   this.events.push({type:'finish',...this.result,standing:[...standing]});
  }
 }

@@ -83,7 +83,7 @@ function player(c,x,y,r,team,step,celebrate,action='idle',bounce=0){
  c.restore();
  if(blue){c.beginPath();c.moveTo(x,y+r*1.05);c.lineTo(x-r*.16,y+r*.88);c.lineTo(x+r*.16,y+r*.88);c.closePath();c.fillStyle='#d2f6ff';c.fill()}
 }
-function drawBall(c,x,y,r,axis,ground=y+r*.65){const height=Math.abs(ground-y);ellipse(c,x+2,ground,r*.85*(1+Math.min(.5,height/(r*5))),r*.25,'#0005');root.BallZLivingBall?.draw?.(c,x,y,r,axis)}
+function drawBall(c,x,y,r,axis,ground=y+r*.65){const height=Math.abs(ground-y);ellipse(c,x+2,ground,r*.85*(1+Math.min(.5,height/(r*5))),r*.25,'#0005');if(!root.BallZBallSkins?.drawAxis?.(c,x,y,r,axis,'hoop','full-court-scene'))root.BallZLivingBall?.draw?.(c,x,y,r,axis)}
 class Scene{
  constructor(canvas,coach){this.canvas=canvas;this.coach=coach;this.camera=Camera?new Camera.CameraScene():null;this.cache=null;this.origin=null;this.last=null;this.lastV=null;this.lastRival=null;this.lastRivalV=null;this.media=root.matchMedia?.('(prefers-reduced-motion: reduce)')}
  reset(){this.camera?.reset();this.last=this.lastV=this.lastRival=this.lastRivalV=this.origin=null}

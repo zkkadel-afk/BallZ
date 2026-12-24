@@ -5,6 +5,11 @@
  const fact=(prompt,answer,...wrong)=>({kind:'fact',prompt,answer,options:[answer,...wrong]});
  const memory=(prompt,clue,answer,...wrong)=>({kind:'memory',prompt,clue,answer,options:[answer,...wrong]});
  return {
+ // Easy answers also show a picture, so children who can't read yet can play.
+ pictures:Object.freeze({Strawberry:'🍓',Apple:'🍎',Cherry:'🍒',Tomato:'🍅',Kiwi:'🥝',Lime:'🍋‍🟩',Grapes:'🍇',Pear:'🍐',Waffle:'🧇',Pancake:'🥞',Toast:'🍞',Cookie:'🍪',Orange:'🍊',Peach:'🍑',Lemon:'🍋',Carrot:'🥕',Popcorn:'🍿',Rice:'🍚',Cereal:'🥣',Marshmallows:'☁️',Broccoli:'🥦',Lettuce:'🥬',Peas:'🫛',Cucumber:'🥒',
+ Giraffe:'🦒',Zebra:'🦓',Hippo:'🦛',Tiger:'🐯',Ice:'🧊',Cloud:'☁️',Steam:'♨️',Rain:'🌧️',Earth:'🌍',Mars:'🔴',Venus:'🟡',Jupiter:'🪐',Bee:'🐝',Butterfly:'🦋',Ant:'🐜',Ladybug:'🐞',Butterflies:'🦋',Frogs:'🐸',Birds:'🐦',Beetles:'🪲',Ear:'👂',Nose:'👃',Tongue:'👅',Elbow:'💪',
+ 'Blue whale':'🐋',Elephant:'🐘','Great white shark':'🦈',Spring:'🌷',Summer:'☀️',Autumn:'🍂',Winter:'❄️',Puppy:'🐶',Kitten:'🐱',Cub:'🐻',Calf:'🐮',Clock:'⏰',Ruler:'📏',Spoon:'🥄',Pencil:'✏️',Eagle:'🦅',Penguin:'🐧',Ostrich:'🦤','Kiwi bird':'🥝',Space:'🚀','Ocean floor':'🌊',Volcanoes:'🌋',Deserts:'🏜️',Banana:'🍌',Grape:'🍇',
+ Dog:'🐶',Cat:'🐱',Rabbit:'🐰',Bear:'🐻',Diamond:'◆',Circle:'●',Square:'■',Triangle:'▲',Watermelon:'🍉',Boat:'⛵',Car:'🚗',Train:'🚂',Bicycle:'🚲',Green:'🟢',Purple:'🟣',Blue:'🔵'}),
  kids:[
   photo('strawberry','Strawberry','Apple','Cherry','Tomato'),
   photo('kiwi','Kiwi','Lime','Grapes','Pear'),

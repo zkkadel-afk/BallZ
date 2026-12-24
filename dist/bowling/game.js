@@ -6,17 +6,22 @@ const root=document.getElementById('bowling');if(!root)return;
 const $=id=>document.getElementById(id);
 const themes={club:{name:'The Club',desc:'Classic lanes · warm timber',color:'#d59456'},neon:{name:'After Hours',desc:'Electric lights · midnight lanes',color:'#b49bff'},alpine:{name:'Summit Lodge',desc:'Mountain views · fireside lanes',color:'#85d5dd'}};
 const STORE='ballz-bowling-round-v1', PREF='ballz-bowling-prefs-v1';
+const POWER=window.BallZBowlingControls?.SHOT_POWER??72,AIM=window.BallZBowlingControls?.SPORT_AIM??.028;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
 const write=(k,v)=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let config={theme:'club',players:1,frames:3,mode:'roll',space:'compact',...read(PREF,{})};
+// Saved rounds and preferences from the older roll, toss and seated modes
+// carry on in the one way Bowling Club is played now.
+const modern=c=>({...c,mode:c?.mode==='demo'?'demo':'sport',bumpers:c?.bumpers!==false});
+let config=modern({theme:'club',players:1,frames:3,mode:'sport',space:'compact',bumpers:true,...read(PREF,{})});
 let resumePending=false,shotStartPins=10,shotDown=0,streaks=[],dragAim=false;
-let step='alley',state='setup',ready=false,visible=false,match=null,lane=null,scene=null,controls=null,history=[],aim=0,position=0,power=66,focus=0,frameTime=0,last=0,stamp=0,wait=0,next=null,pausedFrom='aim',saved=read(STORE,null),soundCtx=null,activeAudio=new Set(),loop=0;
+let aimStage='move',hook=0,straightness=null,bumperHit=null,party=null,lineResult=null,liveLine=null;
+let step='alley',state='setup',ready=false,visible=false,match=null,lane=null,scene=null,controls=null,history=[],aim=0,position=0,focus=0,frameTime=0,last=0,stamp=0,wait=0,next=null,pausedFrom='aim',saved=read(STORE,null),soundCtx=null,activeAudio=new Set(),loop=0;
 root.innerHTML=`<div class="bowl-stage" id="bowlStage" data-mode="setup" data-theme="club">
  <canvas id="bowlCanvas" aria-label="Bowling lane"></canvas>
  <div class="bowl-setup-art"></div>
  <section id="bowlSetup" class="bowl-setup">
-   <header class="bowl-head"><button class="bowl-button" id="bowlBack">Home</button><strong>Bowling Club</strong><div class="bowl-setup-actions"><button class="bowl-button" id="bowlConnect" hidden>Connect ball</button><button class="bowl-button" id="bowlSetupHelp">Controls</button></div></header>
+   <header class="bowl-head"><button class="bowl-button" id="bowlBack">Home</button><strong>Bowling Club</strong><div class="bowl-setup-actions"><button class="bowl-button bowl-bumper-chip" id="bowlSetupBumpers" type="button"></button><button class="bowl-button" id="bowlConnect" hidden>Connect ball</button><button class="bowl-button" id="bowlSetupHelp">Controls</button></div></header>
    <div class="bowl-setup-main"><div class="bowl-title"><h1 id="bowlQuestion">Choose your alley</h1><p id="bowlSub"></p></div><div id="bowlChoices" class="bowl-choices"></div><div id="bowlResumeArea"></div></div>
    <footer class="bowl-foot" id="bowlSetupHint">Click to choose</footer>
  </section>
@@ -24,27 +29,28 @@ root.innerHTML=`<div class="bowl-stage" id="bowlStage" data-mode="setup" data-th
    <div class="bowl-hud-top">
      <div class="bowl-turn"><span id="bowlAlley">The Club</span><strong id="bowlTurn">Player 1</strong><div class="bowl-turn-small"><span id="bowlFrame">Frame 1 of 10</span><span id="bowlBall">Ball 1</span></div></div>
      <div class="bowl-hud-center"><div class="bowl-scorebox"><small>TOTAL SCORE</small><strong id="bowlTotal">0</strong><span id="bowlBest" hidden></span></div><div class="bowl-frame-strip" id="bowlFrames"></div></div>
-     <div class="bowl-top-right"><div class="bowl-pinbox"><div class="bowl-pinmap" id="bowlPinmap" aria-label="Standing pins"></div><span id="bowlPinfall" class="bowl-pinfall" aria-live="polite">10 standing</span></div><button class="bowl-button" id="bowlScoreBtn">Scorecard</button><button class="bowl-button" id="bowlMenuBtn">Ⅱ Menu</button></div>
+     <div class="bowl-top-right"><div class="bowl-pinbox"><div class="bowl-pinmap" id="bowlPinmap" aria-label="Standing pins"></div><span id="bowlPinfall" class="bowl-pinfall" aria-live="polite">10 standing</span></div><button class="bowl-button bowl-bumper-chip" id="bowlBumpers" type="button"></button><button class="bowl-button" id="bowlScoreBtn">Scorecard</button><button class="bowl-button" id="bowlMenuBtn">Ⅱ Menu</button></div>
    </div>
    <div class="bowl-command" id="bowlCommand">
       <div id="bowlPose" class="bowl-pose" hidden aria-hidden="true"></div><div class="bowl-instruction" aria-live="polite"><strong id="bowlPrompt">Aim your shot</strong><span id="bowlDetail">Choose a direction, then bowl.</span></div>
-      <div class="bowl-meter" id="bowlMotionMeter" hidden><small id="bowlMeterLabel">POWER</small><div class="bowl-meter-track"><span id="bowlMeterFill"></span></div><strong id="bowlPowerVal">66%</strong></div>
-      <div class="bowl-demo" id="bowlDemoControls" hidden><label>Direction <input aria-label="Direction" id="bowlAimInput" type="range" min="-40" max="40" value="0"></label><label>Power <input aria-label="Power" id="bowlPowerInput" type="range" min="12" max="100" value="66"></label><button class="bowl-primary" id="bowlLaunch">Bowl</button></div>
+      <ol class="bowl-steps" id="bowlSteps" aria-label="Your turn"><li data-step="move">Move</li><li data-step="aim">Aim</li><li data-step="roll">Roll</li></ol>
+      <figure class="bowl-line" id="bowlLine" hidden><svg viewBox="0 0 120 150" aria-hidden="true"><rect class="bowl-line-zone" x="47" y="6" width="26" height="138" rx="13"/><path class="bowl-line-ideal" d="M60 140V12"/><path class="bowl-line-path" id="bowlLinePath"/><circle class="bowl-line-ball" id="bowlLineBall" r="8" cx="60" cy="140"/></svg></figure>
+      <div class="bowl-demo" id="bowlDemoControls" hidden><label>Move <input aria-label="Move" id="bowlMoveInput" type="range" min="-40" max="40" value="0"></label><label>Aim <input aria-label="Aim" id="bowlAimInput" type="range" min="-28" max="28" value="0"></label><label>Curve <input aria-label="Curve" id="bowlCurveInput" type="range" min="-100" max="100" value="0"></label><button class="bowl-primary" id="bowlLaunch">Bowl</button></div>
    </div>
    <div class="bowl-banner" id="bowlBanner" hidden aria-live="polite"><span id="bowlBannerSmall"></span><strong id="bowlBannerTitle"></strong><p id="bowlBannerDetail"></p></div>
  </section>
+ <div class="bowl-toast" id="bowlToast" role="status" hidden></div>
  <div class="bowl-overlay" id="bowlOverlay" hidden><div class="bowl-dialog"><div id="bowlOverlayBody"></div></div></div>
  </div>`;
 const stage=$('bowlStage'),setup=$('bowlSetup'),hud=$('bowlHUD'),choices=$('bowlChoices'),overlay=$('bowlOverlay'),canvas=$('bowlCanvas');
 const physical=()=>config.mode!=='demo';
-const labelMode=()=>({roll:'Roll',toss:'Toss',twist:'Seated',demo:'Keyboard & mouse'}[config.mode]);
 function tone(kind,strength=1){
  if(!visible||document.hidden||window.BallZMasterSound?.muted)return;
  try{
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;soundCtx ||=new C();
   if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{});
   const t=soundCtx.currentTime,level=clamp(strength,.1,1),out=soundCtx.createGain();
-  out.gain.value=(kind==='impact'?.21+.12*level:kind==='strike'?.29:.18)*(window.BallZVoice?.speaking ? .78:1);out.connect(soundCtx.destination);
+  out.gain.value=(kind==='impact'?.55+.35*level:['strike','spare','gutter','bumper'].includes(kind)?.62:.18)*(window.BallZVoice?.speaking ? .78:1);out.connect(soundCtx.destination);
   const pitch=['impact','roll','gutter'].includes(kind) ? .96+Math.random()*.08:1;
   const release=node=>{activeAudio.add(node);node.onended=()=>{activeAudio.delete(node);try{node.disconnect()}catch{}}};
   function voice(freq,start,duration,amp,shape='sine',drop=1){const o=soundCtx.createOscillator(),g=soundCtx.createGain();o.type=shape;o.frequency.setValueAtTime(freq*pitch,start);if(drop!==1)o.frequency.exponentialRampToValueAtTime(freq*pitch*drop,start+duration);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),start+.008);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(g);g.connect(out);release(o);o.start(start);o.stop(start+duration+.014);o.addEventListener?.('ended',()=>g.disconnect(),{once:true});}
@@ -52,18 +58,18 @@ function tone(kind,strength=1){
    for(let i=0;i<n;i++){const u=i/n;v=.48*v+Math.random()*1.04-.52;const env=kind==='crowd'?Math.sin(Math.PI*u)*(.5+.5*Math.abs(Math.sin(i*.0015))):Math.exp(-u*width);data[i]=v*env;}
    const b=soundCtx.createBufferSource(),f=soundCtx.createBiquadFilter(),g=soundCtx.createGain();b.buffer=buffer;f.type=kind==='crowd'?'lowpass':'bandpass';f.frequency.value=center*pitch;f.Q.value=kind==='crowd'?.7:.68;g.gain.value=amp;b.connect(f);f.connect(g);g.connect(out);release(b);b.start(t);b.addEventListener?.('ended',()=>{f.disconnect();g.disconnect()},{once:true});
   }
-  if(kind==='impact'){
-   // Short, energy-scaled wooden clacks plus a heavier low-mid contact body.
-   noise(.11+.12*level,8,1200+level*850,.53*level,'wood');
-   voice(94+level*32,t,.12+.10*level,.30*level,'triangle',.62);
-   voice(440+Math.random()*100,t+.014,.095,.12*level,'triangle',.76);
+  const kit=window.BallZSoundKit,family={impact:'pins',gutter:'gutter',strike:'strike',spare:'spare',bumper:'bump'}[kind];
+  if(kit&&family){
+   // A real contact picks the next pin sound; more pins add body underneath.
+   kit.play(soundCtx,out,null,kit.next(family),kind==='impact'?.55+.75*level:1,pitch,t,node=>{activeAudio.add(node);node.addEventListener?.('ended',()=>activeAudio.delete(node),{once:true})});
+   if(kind==='impact')noise(.09+.10*level,8,900+level*700,.30*level,'wood');
   }else if(kind==='roll'){
    noise(.32,4,190,.14,'wood');voice(83,t,.28,.13,'sine',.9);
-  }else if(kind==='strike'||kind==='spare'){
-   const notes=kind==='strike'?[392,523,659,784,1047]:[440,587,740];
-   notes.forEach((f,i)=>voice(f,t+i*.087,kind==='strike'?.46:.30,.14,'sine'));
-   if(kind==='strike')noise(1.28,3,1050,.27,'crowd');
-  }else if(kind==='gutter'){voice(155,t,.2,.11,'sine',.68);noise(.15,6,245,.18,'wood');}
+  }else if(kind==='lock'){voice(523,t,.10,.16,'triangle');voice(784,t+.07,.16,.16,'triangle');
+  }else if(kind==='nice'){[523,659,880].forEach((f,i)=>voice(f,t+i*.07,.24,.13,'triangle'));
+  }else if(kind==='bumpers-up'){[262,392,523].forEach((f,i)=>voice(f,t+i*.075,.18,.16,'triangle',1.25));
+  }else if(kind==='bumpers-down'){[523,392,262].forEach((f,i)=>voice(f,t+i*.075,.18,.16,'triangle',.8));
+  }
   else{voice(480,t,.09,.10);voice(660,t+.045,.09,.08);}
   setTimeout(()=>{try{out.disconnect()}catch{}},kind==='strike'?1650:650);
  }catch{}
@@ -73,87 +79,110 @@ window.BallZMasterSound?.subscribe(m=>{if(m)silence()});
 const bowlEvents=(()=>{try{return JSON.parse(localStorage.getItem('ballz-bowling-motion-events-v1'))||[]}catch{return []}})();
 function bowlLog(event,cause,detail={}){bowlEvents.push({at:new Date().toISOString(),state,event,cause,...detail});if(bowlEvents.length>40)bowlEvents.splice(0,bowlEvents.length-40);try{localStorage.setItem('ballz-bowling-motion-events-v1',JSON.stringify(bowlEvents))}catch{}}
 function init(){if(lane)return true;try{lane=new window.BallZBowlingPhysics.Lane();scene=new window.BallZBowlingScene(canvas);controls=new window.BallZBowlingControls({
- onAim:a=>{if(state==='aim'){aim=clamp(a,-.04,.04);$('bowlAimInput').value=String(Math.round(aim*1000));}},
- onPower:p=>{if(state==='aim'){power=clamp(p,0,100);updateMeter();}},
+ onAim:a=>{if(state==='aim')aim=clamp(a,-AIM,AIM);},
+ onPosition:x=>{if(state==='aim')position=clamp(x,-.4,.4);},
+ onStage:s=>{if(state==='aim')setAimStage(s);},
+ onLock:()=>{if(state==='aim')tone('lock');},
+ onShake:()=>{if(state==='aim')toggleBumpers();},
+ onCurve:line=>{if(state!=='rolling')return;const now=line.result;hook=now.hook;straightness=now.straight;lane.steer?.(hook);liveLine=now;},
+ onStraight:showStraight,
  onLaunch:shot=>{if(state==='aim'&&ready&&physical())launch(shot);},
  onStatus:s=>{if(['aim','rolling','result'].includes(state)&&physical())physicalPrompt(s);},
  onPauseHint:waiting=>{if(['aim','rolling','result'].includes(state))$('bowlMenuBtn').textContent=waiting?'Ⅱ Tap blue again':'Ⅱ Pause · Tap blue twice';},
  onDiagnostic:e=>{if(visible&&physical())bowlLog(e.event,e.cause,e)},
- onMenu:()=>{if(!visible)return;if(['paused','setup','summary','handoff'].includes(state))action('menu');else if(state==='aim'||state==='rolling'||state==='result')pauseGame('','double-blue');},
+ onMenu:()=>{if(!visible)return;if(state==='setup'&&overlay.hidden){toggleBumpers();return}if(['paused','setup','summary','handoff'].includes(state))action('menu');else if(state==='aim'||state==='rolling'||state==='result')pauseGame('','double-blue');},
  onAction:action
  });return true;}catch(e){console.error('Bowling initialization',e);$('bowlQuestion').textContent='Bowling could not load';$('bowlSub').textContent='Return home and try again.';return false;}}
 function setTheme(id){config.theme=themes[id]?id:'club';stage.dataset.theme=config.theme;scene?.setTheme(config.theme);$('bowlAlley').textContent=themes[config.theme].name;}
-function setState(s){if(s!=='aim')window.BallZLiveCoach?.hide($('bowlCommand'));state=s;stage.dataset.mode=s;stage.dataset.input=physical()?'ball':'demo';$('bowlMenuBtn').textContent=physical()?'Ⅱ Pause · Tap blue twice':'Ⅱ Pause · Esc';setup.hidden=s!=='setup';hud.hidden=s==='setup';}
+function setState(s){if(s!=='aim'){window.BallZLiveCoach?.hide($('bowlCommand'));bowlLesson?.step(null)}state=s;stage.dataset.mode=s;stage.dataset.input=physical()?'ball':'demo';$('bowlMenuBtn').textContent=physical()?'Ⅱ Pause · Tap blue twice':'Ⅱ Pause · Esc';setup.hidden=s!=='setup';hud.hidden=s==='setup';}
 function renderSetupKey(){
  $('bowlSetupHint').innerHTML=ready?
-  '<span data-key-color="blue"><b>Tap blue</b> Left</span><span data-key-color="red"><b>Tap red</b> Right</span><span data-key-color="green"><b>Tap green</b> Choose</span><span><b>Toss</b> Back</span>':
+  '<span data-key-color="blue"><b>Tap blue</b> Left</span><span data-key-color="red"><b>Tap red</b> Right</span><span data-key-color="green"><b>Tap green</b> Choose</span><span>Shake · Bumpers</span><span>Toss · Back</span>':
   '<span><b>Arrow keys</b> Browse</span><span><b>Enter</b> Choose</span><span><b>Esc</b> Back</span>';
  window.BallZMenuKey?.decorate($('bowlSetupHint'));
 }
 function setPrompt(title,detail,pose=''){const icon=$('bowlPose');icon.hidden=!pose;icon.dataset.pose=pose;if($('bowlPrompt').textContent!==title)$('bowlPrompt').textContent=title;if($('bowlDetail').textContent!==detail)$('bowlDetail').textContent=detail;}
 // One readable next action; pose art is decorative and never the only cue.
-function deliveryCoach(gesture,words){
- const host=$('bowlCommand'),coach=window.BallZLiveCoach;
- if(state!=='aim'||!physical()||!ready||!gesture){coach?.hide(host);return}
+// Move card: big on a grey lane the first time each move is asked for
+// (setup moves only; the lane stays in colour while aiming), then a chip.
+let bowlLesson=null;
+function bowlCard(){if(!bowlLesson&&window.BallZMoveCard?.lesson)bowlLesson=window.BallZMoveCard.lesson({host:stage,grey:canvas});return bowlLesson}
+function deliveryCoach(gesture,words,voiceKey){
+ const host=$('bowlCommand'),coach=window.BallZLiveCoach,card=bowlCard();
+ if(state!=='aim'||!physical()||!ready||!gesture){coach?.hide(host);card?.step(null);host.dataset.bzMoveCard='false';return}
  const round=match;
- coach?.show(host,gesture,{channel:'bowling',session:round,words,valid:()=>visible&&ready&&physical()&&state==='aim'&&match===round});
+ coach?.show(host,gesture,{channel:'bowling',session:round,words,voiceKey:voiceKey||undefined,valid:()=>visible&&ready&&physical()&&state==='aim'&&match===round});
+ card?.step(gesture,{verb:$('bowlPrompt').textContent,line:$('bowlDetail').textContent,gesture,tone:'go',grey:['floor','blue','hold','pickup'].includes(gesture)});
+ host.dataset.bzMoveCard=String(!!card);
 }
 function physicalPrompt(message){
  const cues=[
-  [/Green down|Place Ball2|Set Ball2 down/, 'Set ball down','Red on your right. Hold still.','side'],
-  [/Blue side up/,'Hold blue up','Keep the ball still.','blue'],
-  [/Tilt to aim/,'Aim & roll','Tilt to aim. Roll gently forward.',''],
-  [/slightly longer/,'Roll a little farther','Keep it gentle.',''],
-  [/Roll detected/,'Watch the lane','Your roll is detected.',''],
-  [/Let Ball2 come to rest/,'Let the ball stop','Watch your shot.',''],
-  [/Pick up Ball2/,'Pick up the ball','Hold blue up if needed.','blue'],
-  [/Toss registered/,'Toss registered!','Watch your shot.',''],
-  [/Nice roll|Hold Ball2 still\.$/,'Hold still','Watch your shot.',''],
-  [/Twist to aim/,'Twist to aim','Tap green to lock.','blue'],
-  [/Twist for power/,'Twist for power','Tap green to bowl.','blue'],
-  [/Toss upward/,'Toss gently','Toss upward in a small arc.',''],
-  [/Gentle upward toss/,'Tossing…','Watch your shot.',''],
-  [/ready to toss|toss upward/,'Toss gently','Toss upward in a small arc.',''],
-  [/Signal paused/,'Hold still','Waiting for ball signal.','']
+  [/Hold blue up/,'Blue on top','Hold it in your hands.','blue','blue',''],
+  [/Slide left or right/,'Move','Twist to slide. Tap green to lock.','blue','twist','Tap green.'],
+  [/Swing the arrow/,'Aim','Twist to aim. Tap green to lock.','blue','twist','Tap green.'],
+  [/Set the green line down/,'Roll straight!','Green line down, red on your right.','side','roll','Roll the ball.'],
+  [/Roll straight/,'Roll straight!','Keep it on the green line.','side','roll','Roll the ball.'],
+  [/Roll a little farther/,'Roll a little farther','Give it one smooth push.','side','roll','One more try.'],
+  [/^Rolling/,'Rolling!','Stay on the green line.','','',''],
+  [/come to rest/,lineTitle(),'Let the ball stop.','','',''],
+  [/Pick up Ball2/,lineTitle(),'Pick up your ball.','','pickup',''],
+  [/Hold Ball2 still|Watch your shot|green groove/,lineTitle(),'Watch your shot.','','',''],
+  [/Signal paused/,'Hold still','Waiting for ball signal.','','hold','Keep Ball2 steady in your hands.']
  ];
  const cue=cues.find(([pattern])=>pattern.test(message));
  if(cue)setPrompt(cue[1],cue[2],cue[3]);else setPrompt(message,'');
- const lesson=[
-  [/Green down|Place Ball2|Set Ball2 down/,'floor',''],
-  [/Blue side up/,'blue','Keep Ball2 steady in your hands.'],
-  [/Tilt to aim|slightly longer/,'steer','Roll the ball.'],
-  [/Twist to aim/,'twist','Tap green.'],
-  [/Twist for power/,'power','Tap green.'],
-  [/Toss upward gently/,'toss-plain','Toss.'],
-  [/Signal paused/,'hold','Keep Ball2 steady in your hands.'],
-  [/Pick up Ball2/,'pickup','']
- ].find(([pattern])=>pattern.test(message));
- deliveryCoach(lesson?.[1],lesson?.[2]);
-
- // The meter is useful only once the delivery or power input is active.
- $('bowlMotionMeter').hidden=state!=='aim'||!(/Tilt to aim|slightly longer|Roll detected|Twist for power|Toss upward|Gentle upward toss/.test(message));
+ deliveryCoach(cue?.[4],cue?.[5],/Swing the arrow/.test(message)?'twist-aim':/farther/.test(message)?'roll-again':'');
+}
+// One word for how the real roll went, in the same place every time.
+function lineTitle(){
+ if(!lineResult)return 'Watch the lane';
+ const d=lineResult.degrees;
+ return Math.abs(d)<=6?'Super straight!':Math.abs(d)<=14?'Nice and straight!':d<0?'Curved left!':'Curved right!';
+}
+// Overhead view of the ball's own path beside the green line it should follow.
+function drawLine(result){
+ const box=$('bowlLine');box.hidden=!result;if(!result)return;
+ const path=result.path,end=path[path.length-1]||[0,0],reach=Math.max(2.2,...path.map(([,f])=>f)),wide=Math.max(1,...path.map(([x])=>Math.abs(x))),k=Math.min(128/reach,52/wide);
+ const at=([x,f])=>[(60+x*k).toFixed(1),(140-Math.max(0,f)*k).toFixed(1)],points=path.map(at),last=at(end);
+ $('bowlLinePath').setAttribute('d','M'+points.map(p=>p.join(' ')).join('L'));
+ $('bowlLineBall').setAttribute('cx',last[0]);$('bowlLineBall').setAttribute('cy',last[1]);
+ box.dataset.straight=result.straight>.72?'good':result.straight>.35?'ok':'curved';
+}
+function showStraight(result){
+ if(!visible||!['rolling','result'].includes(state))return;
+ lineResult=result;liveLine=null;straightness=result.straight;
+ if(state==='rolling'){hook=result.hook;lane.steer?.(hook);}
+ drawLine(result);setPrompt(lineTitle(),'Watch your shot.');
+ bowlLog('straightness','roll',{degrees:Math.round(result.degrees*10)/10,hook:Math.round(result.hook*100)/100});
+}
+function setAimStage(next){
+ aimStage=next;stage.dataset.aim=next;
+ const order=['move','aim','roll'],at=order.indexOf(next);
+ for(const item of $('bowlSteps').children){const i=order.indexOf(item.dataset.step);item.dataset.state=i<at?'done':i===at?'now':'next';if(i===at)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');}
+}
+let toastTimer=0;
+function toast(text,kind=''){const el=$('bowlToast');el.textContent=text;el.dataset.kind=kind;el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true},1500);}
+function showBumpers(){
+ for(const id of ['bowlBumpers','bowlSetupBumpers']){const b=$(id);b.dataset.on=String(config.bumpers);b.setAttribute('aria-pressed',String(config.bumpers));b.textContent=config.bumpers?'Bumpers on':'Bumpers off';}
+}
+function toggleBumpers(){
+ if(!(state==='aim'||state==='setup'&&overlay.hidden))return;
+ config.bumpers=!config.bumpers;write(PREF,{...config,mode:'sport'});showBumpers();
+ tone(config.bumpers?'bumpers-up':'bumpers-down');
+ toast(config.bumpers?'Bumpers up!':'Bumpers down!',config.bumpers?'up':'down');
+ if(state==='aim'){const old=read(STORE,null);if(old?.config)write(STORE,{...old,config:{...config}});}
 }
 function showDeliveryPrompt(){
- $('bowlCommand').hidden=!physical();$('bowlMotionMeter').hidden=true;$('bowlDemoControls').hidden=true;
+ $('bowlCommand').hidden=!physical();$('bowlDemoControls').hidden=true;
  if(physical())physicalPrompt(controls?.message||'Watch your shot');
-}
-// A gentler response around each pocket in physical quick play. There is
-// no snap, no hidden correction at release and no assistance on spare shots.
-function shotAngle(raw){
- if(!physical()||config.frames!==3||lane?.pins.filter(p=>p.standing).length!==10)return raw;
- const a=Math.abs(raw),sign=Math.sign(raw);
- if(a<=.002)return sign*a*1.35;
- if(a<=.006)return sign*(.0027+(a-.002)*.40);
- if(a<=.012)return sign*(.0043+(a-.006)*(.0077/.006));
- return raw;
 }
 function bestKey(){return 'ballz-bowling-best-'+config.frames+'-'+config.mode;}
 function personalBest(){return Number(read(bestKey(),0))||0;}
 function buttons(){const list=[...(overlay.hidden?(state==='setup'?setup:state==='handoff'?$('bowlOverlayBody'):root):$('bowlOverlayBody')).querySelectorAll('button[data-bowl-choice]')];if(state==='setup'&&overlay.hidden&&ready)list.push($('bowlSetupHelp'));return list.filter(b=>!b.disabled&&!b.hidden&&b.getClientRects().length);}
 function highlight(){const list=buttons();focus=clamp(focus,0,Math.max(0,list.length-1));for(const b of root.querySelectorAll('.bowl-focused'))if(b!==list[focus]){b.classList.remove('bowl-focused');b.setAttribute('aria-current','false')}list.forEach((b,i)=>{b.classList.toggle('bowl-focused',i===focus);b.setAttribute('aria-current',i===focus?'true':'false')});}
 function chooseButton(container,{title,desc='',theme='',icon='',primary=false,click}){const b=document.createElement('button');b.type='button';b.className='bowl-choice'+(theme?' bowl-theme-choice':'')+(primary?' bowl-primary-choice':'');b.dataset.bowlChoice='';if(container.classList.contains('bowl-dialog-actions')){const mark=({Resume:'▶',Continue:'▶',Restart:'↻','Restart round':'↻','New round':'↻','Keep playing':'▶','Start over':'↻','Bowl again':'↻','Play again':'↻',Home:'⌂','Choose alley':'▦','Scorecard':'▤'})[title];if(mark)b.dataset.kidAction=mark}if(theme)b.dataset.theme=theme;const strong=document.createElement('strong');strong.textContent=title;const sm=document.createElement('span');sm.textContent=desc;if(icon){const i=document.createElement('i');i.textContent=icon;b.append(i);if(/^(Solo|\d+ players)$/.test(title))b.dataset.kidPlayers=String(icon)}b.append(strong);if(desc)b.append(sm);b.onclick=()=>{if(window.BallZConsoleTone)window.BallZConsoleTone('confirm');else tone('select');click()};container.append(b);return b}
-function showSetup(s='alley'){if(!init())return;resumePending=false;clearBanner();overlay.hidden=true;setState('setup');step=s;choices.dataset.step=s;focus=0;choices.replaceChildren();$('bowlResumeArea').replaceChildren();const q=$('bowlQuestion'),sub=$('bowlSub');let preferred=s==='mode'&&config.mode==='demo'?1:0;
- $('bowlBack').textContent=s==='alley'?'Home':'Back';renderSetupKey();
+function showSetup(s='alley'){if(!init())return;resumePending=false;clearBanner();overlay.hidden=true;setState('setup');step=s;choices.dataset.step=s;focus=0;choices.replaceChildren();$('bowlResumeArea').replaceChildren();const q=$('bowlQuestion'),sub=$('bowlSub');let preferred=0;
+ showBumpers();$('bowlBack').textContent=s==='alley'?'Home':'Back';renderSetupKey();
  $('bowlConnect').hidden=ready||!navigator.bluetooth||window.BallZDevDemo===false;$('bowlSetupHelp').hidden=!ready&&window.BallZDevDemo===false;const add=(title,desc,click,options={})=>chooseButton(choices,{title,desc,click,...options});
  if(!ready&&window.BallZDevDemo===false){q.textContent='Connect your ball';sub.textContent=navigator.bluetooth?'Connect to start bowling.':'Open BallZ in desktop Chrome to connect your ball.';if(navigator.bluetooth)add('Connect your ball','',()=>$('connect')?.click(),{primary:true});highlight();return;}
  if(s==='alley'){
@@ -163,14 +192,11 @@ function showSetup(s='alley'){if(!init())return;resumePending=false;clearBanner(
  if(savedRoundValid(saved)&&(window.BallZDevDemo!==false||saved.config.mode!=='demo')){preferred=Object.keys(themes).length;const b=chooseButton($('bowlResumeArea'),{title:'Continue',desc:savedRoundDescription(saved),click:restore,primary:true});b.dataset.bowlChoice='';}
  }else if(s==='players'){q.textContent='Players';sub.textContent='';for(let n=1;n<=4;n++){if(config.players===n)preferred=n-1;add(n===1?'Solo':`${n} players`,'',()=>{config.players=n;showSetup('frames')},{icon:String(n)});}}
  else if(s==='frames'){q.textContent='Choose your game';sub.textContent='';if(config.frames===10)preferred=1;add('Quick game','3 frames',()=>{config.frames=3;nextSetup()},{icon:'3'});add('Full game','10 frames',()=>{config.frames=10;nextSetup()},{icon:'10'});}
- else if(s==='mode'){q.textContent='How much room do you have?';sub.textContent='';const options=[['twist','compact','Seated','Twist the ball in your hands'],['roll','compact','Small space','Short, gentle floor rolls'],['roll','open','Open space','A little more room to roll'],['toss','compact','Gentle toss','Small underhand toss']];options.forEach(([m,x,t,d],i)=>{if(config.mode===m&&config.space===x)preferred=i;const card=add(t,d,()=>{config.mode=m;config.space=x;newMatch()});card.dataset.bzConfirm=savedRoundValid(read(STORE,null))?'once':'twice';
- const host=document.createElement('span');host.className='bowl-mode-graphic';host.setAttribute('aria-hidden','true');card.prepend(host);
- window.BallZLiveCoach?.show(host,m,{session:card,valid:()=>card.isConnected&&state==='setup'&&step==='mode'&&ready&&overlay.hidden});});}
  focus=preferred;highlight();if(ready)controls.navigation();
 }
-function nextSetup(){if(ready)showSetup('mode');else if(window.BallZDevDemo===false)showSetup('alley');else{config.mode='demo';newMatch()}}
-function backSetup(){if(!overlay.hidden){closeOverlay();return}const prev={alley:null,players:'alley',frames:'players',mode:'frames'}[step];if(prev)showSetup(prev);else goHome()}
-function configOk(c){return c&&Object.hasOwn(themes,c.theme)&&[1,2,3,4].includes(c.players)&&[3,10].includes(c.frames)&&['demo','roll','toss','twist'].includes(c.mode)&&['compact','open'].includes(c.space)}
+function nextSetup(){if(ready){config.mode='sport';newMatch()}else if(window.BallZDevDemo===false)showSetup('alley');else{config.mode='demo';newMatch()}}
+function backSetup(){if(!overlay.hidden){closeOverlay();return}const prev={alley:null,players:'alley',frames:'players'}[step];if(prev)showSetup(prev);else goHome()}
+function configOk(c){return c&&Object.hasOwn(themes,c.theme)&&[1,2,3,4].includes(c.players)&&[3,10].includes(c.frames)&&['demo','sport','roll','toss','twist'].includes(c.mode)}
 function persist(){if(!match)return;write(STORE,match.finished?null:{config:{...config},history:[...history]});}
 function savedRoundValid(v){return !!(configOk(v?.config)&&Array.isArray(v.history)&&v.history.every(n=>Number.isInteger(n)&&n>=0&&n<=10));}
 function savedRoundDescription(v){
@@ -189,7 +215,7 @@ function restore(){
     {title:'Connect ball',click:()=>{if(navigator.bluetooth)$('connect')?.click();else{resumePending=false;showOverlay('Ball2 required','Open BallZ on a Bluetooth-enabled device to continue this round.',[{title:'Back',click:()=>showSetup(),primary:true}]);}},primary:true},
     {title:'Back',click:()=>{resumePending=false;showSetup();}}]);return
  }
- resumePending=false;config={...saved.config};setTheme(config.theme);
+ resumePending=false;config={...modern(saved.config),bumpers:config.bumpers};setTheme(config.theme);
  try{
   match=new window.BallZBowlingPhysics.Match(config.players,config.frames);history=[...saved.history];streaks=Array(config.players).fill(0);
   for(const n of history){const pi=match.playerIndex,out=match.record(n);streaks[pi]=out.strike?streaks[pi]+1:0;}
@@ -199,7 +225,7 @@ function restore(){
   // rejects corrupted masks, not a legitimate split. Zero-history saves rack all ten.
   const standing=Array.isArray(storedMask)&&storedMask.length===10&&storedMask.every(v=>typeof v==='boolean')&&storedMask.filter(Boolean).length===match.currentMax
    ?storedMask:Array.from({length:10},(_,i)=>i<match.currentMax);
-  lane.rack(standing);controls.configure(config.mode==='demo'?'roll':config.mode,{space:config.space});overlay.hidden=true;beginShot(false);
+  lane.rack(standing);controls.configure('sport');overlay.hidden=true;beginShot(false);
  }catch(e){console.warn('Bowling saved round',e);write(STORE,null);showSetup()}
 }
 function saveDeck(mask){if(!match||match.finished)return;write(STORE,{config:{...config},history:[...history],standing:mask});}
@@ -212,13 +238,13 @@ function newMatch(force=false){
   ]);return
  }
  resumePending=false;write(PREF,config);setTheme(config.theme);match=new window.BallZBowlingPhysics.Match(config.players,config.frames);
- history=[];streaks=Array(config.players).fill(0);lane.rack();controls.configure(config.mode==='demo'?'roll':config.mode,{space:config.space});overlay.hidden=true;clearBanner();persist();beginShot(false)
+ history=[];streaks=Array(config.players).fill(0);lane.rack();controls.configure('sport');overlay.hidden=true;clearBanner();persist();beginShot(false)
 }
-function beginShot(rack=true){if(!visible||!match||match.finished)return;if(rack)lane.rack();overlay.hidden=true;clearBanner();setState('aim');shotStartPins=lane.pins.filter(p=>p.standing).length;shotDown=0;dragAim=false;aim=0;position=0;power=66;$('bowlAimInput').value=0;$('bowlPowerInput').value=66;$('bowlDemoControls').hidden=physical();$('bowlMotionMeter').hidden=true;$('bowlCommand').hidden=false;updateMeter();updateHUD();
- if(physical()){if(!ready){pausedFrom='aim';pauseGame('Ball disconnected','connection');return}setPrompt('Get the ball ready','Hold it still.');deliveryCoach('hold','Keep Ball2 steady in your hands.');controls.startShot(aim);}
- else{controls.stop();setPrompt('Aim your shot','Tap the lane or adjust direction, then bowl.');}
+function beginShot(rack=true){if(!visible||!match||match.finished)return;if(rack)lane.rack();overlay.hidden=true;clearBanner();setState('aim');shotStartPins=lane.pins.filter(p=>p.standing).length;shotDown=0;dragAim=false;aim=0;position=0;hook=0;straightness=null;lineResult=null;bumperHit=null;party=null;for(const id of ['bowlMoveInput','bowlAimInput','bowlCurveInput'])$(id).value=0;liveLine=null;drawLine(null);setAimStage('move');showBumpers();$('bowlDemoControls').hidden=physical();$('bowlCommand').hidden=false;updateHUD();
+ if(physical()){if(!ready){pausedFrom='aim';pauseGame('Ball disconnected','connection');return}setPrompt('Blue on top','Hold it in your hands.');deliveryCoach('blue','');controls.startShot(aim);}
+ else{controls.stop();demoPrompt();}
 }
-function updateMeter(){$('bowlMeterFill').style.width=power+'%';$('bowlPowerVal').textContent=Math.round(power)+'%';}
+function demoPrompt(){const [title,detail]={move:['Move','Arrow keys slide. Enter locks.'],aim:['Aim','Arrow keys aim. Enter locks.'],roll:['Roll','Set a curve if you like, then Enter.']}[aimStage];setPrompt(title,detail);}
 function currentPlayer(){return match?.players[match.playerIndex]}
 function frameText(rolls=[]){return rolls.map((n,i)=>{const sameRack=i===1&&rolls[0]!==10||i===2&&rolls[0]===10&&rolls[1]!==10;return sameRack&&rolls[i-1]+n===10?'/':n===10?'X':n===0?'–':String(n)}).join('  ');}
 function updateHUD(turn=null){if(!match)return;const pi=turn?.playerIndex??match.playerIndex,fi=turn?.frameIndex??match.frameIndex,ri=turn?.rollIndex??match.rollIndex;const p=match.players[pi];$('bowlTurn').textContent=config.players===1?'Your game':p?.name||'Player '+(pi+1);$('bowlFrame').textContent=Math.min(config.frames,fi+1)+' / '+config.frames;$('bowlBall').textContent='Ball '+(ri+1);$('bowlTotal').textContent=p?.total??0;const best=$('bowlBest'),record=personalBest();best.hidden=config.players!==1||record<=0;best.textContent='Best '+record;
@@ -233,7 +259,15 @@ function renderPins(){
  if(state==='rolling'||state==='result'){shotDown=clamp(shotStartPins-count,0,shotStartPins);const text=shotDown>0?shotDown+' down':count+' standing';if($('bowlPinfall').textContent!==text)$('bowlPinfall').textContent=text;}
  else{$('bowlPinfall').textContent=count+' standing';}
 }
-function launch(shot={}){if(state!=='aim'||!visible||!match||match.finished)return;const p=clamp(Number(shot.power??power)||0,0,100);const angle=shotAngle(clamp(Number(shot.angle??aim)||0,-.04,.04));const hook=clamp(Number(shot.hook)||0,-1,1);try{if(!lane.launch({x:position,angle,power:p,hook}))return;shotStartPins=match.currentMax;shotDown=0;setState('rolling');renderPins();showDeliveryPrompt();tone('roll');frameTime=0;last=performance.now();next=null;}catch(e){console.warn(e);setPrompt('Try again','Reset the ball and bowl again.')}}
+function launch(shot={}){
+ if(state!=='aim'||!visible||!match||match.finished)return;
+ hook=clamp(Number(shot.hook??hook)||0,-1,1);aim=clamp(Number(shot.angle??aim)||0,-AIM,AIM);position=clamp(Number(shot.position??position)||0,-.4,.4);
+ try{
+  if(!lane.launch({x:position,angle:aim,power:POWER,hook,bumpers:config.bumpers}))return;
+  shotStartPins=match.currentMax;shotDown=0;straightness=shot.straight??1-Math.min(1,Math.abs(hook)*1.4);lineResult=null;bumperHit=null;party=null;
+  setState('rolling');renderPins();showDeliveryPrompt();if(shot.path)drawLine(shot);tone('roll');frameTime=0;last=performance.now();next=null;
+ }catch(e){console.warn(e);setPrompt('Try again','Reset the ball and bowl again.')}
+}
 let impactAt=0;
 function finishedShot(){
  if(state!=='rolling'||!lane.result)return;
@@ -241,11 +275,12 @@ function finishedShot(){
  const out=match.record(pins);history.push(pins);streaks[oldPlayer]=out.strike?(streaks[oldPlayer]||0)+1:0;
  next={...out,oldPlayer,mask:out.rerack?Array(10).fill(true):lane.result.standing.slice()};if(match.finished){write(STORE,null)}else{saveDeck(next.mask)}
  setState('result');updateHUD(oldTurn);const turkey=out.strike&&streaks[oldPlayer]===3;
- wait=performance.now()+(out.strike?1650:out.spare?1180:600);
+ const kind=out.strike?'strike':out.spare?'spare':pins>=7?'nice':'';party=kind?{kind,at:performance.now()}:null;
+ // Leave time to read the straightness line, then keep the round moving.
+ wait=performance.now()+(out.strike?2100:out.spare?1600:pins?1250:1000);
  if(out.strike||out.spare){showBanner(out.strike?'strike':'spare',turkey?'TURKEY!':out.strike?'STRIKE!':'SPARE!',turkey?'Three strikes in a row':out.strike?'All ten down':'Cleaned up the rack');tone(out.strike?'strike':'spare');if(physical())window.BallZVoice?.speak(out.strike?'Well played.':'Nice shot.',{channel:'bowling',priority:2,volume:.65,valid:()=>visible&&!document.hidden});}
- else if(lane.result.gutter){showBanner('result','Gutter ball','');}
- // Live pinfall is already visible in the pin map. Ordinary deliveries don't
- // need a second full-screen result card or a long wait.
+ else if(lane.result.gutter){showBanner('result','Gutter ball!',config.bumpers?'':'Shake to put bumpers up');}
+ else{showBanner('result',pins===0?'Just missed!':pins>=9?'Wow! '+pins+' pins!':pins>=7?'Great! '+pins+' pins!':pins+(pins===1?' pin!':' pins!'),lane.result.bumped&&pins>=7?'Off the bumper!':'');if(pins>=7){tone('nice');if(physical())window.BallZVoice?.speak('Nice shot.',{channel:'bowling',priority:2,volume:.6,valid:()=>visible&&!document.hidden});}}
 }
 function showBanner(type,title,detail,small=''){const b=$('bowlBanner');b.hidden=false;b.dataset.kind=type;$('bowlBannerTitle').textContent=title;$('bowlBannerDetail').textContent=detail;$('bowlBannerSmall').textContent=small;}
 function clearBanner(){$('bowlBanner').hidden=true}
@@ -256,13 +291,13 @@ function openHelp(){
  showOverlay('Ball2 controls',ready?'Choose with the green groove.':'Play with mouse or keyboard.',[{title:'Got it',click:closeOverlay,primary:true}]);
  const lesson=document.createElement('div');lesson.className='bz-sport-lesson bowl-lesson';
  const steps=ready?[
-  ['twist','Seated twist','Blue up. Twist to aim & set power. Tap green to lock and bowl.','<b>↶</b><i class="bz-sport-ball blue"></i><b>↷</b>'],
-  ['roll','Floor roll','Clear a flat floor. Never roll toward fragile objects.','<i class="bz-sport-ball"></i><b>→</b><i class="bz-sport-lane"></i>'],
-  ['toss','Gentle toss','Toss gently upward.','<i class="bz-sport-ball"></i><b>↕</b>']
+  ['twist','1. Move','Blue up. Twist to slide left or right. Tap green.','<b>↶</b><i class="bz-sport-ball blue"></i><b>↷</b>'],
+  ['twist','2. Aim','Twist to swing the arrow. Tap green.','<b>↶</b><i class="bz-sport-ball blue"></i><b>↷</b>'],
+  ['roll','3. Roll','Green line down, red on your right. Roll it straight! Use a clear floor, or roll it in your hands.','<i class="bz-sport-ball"></i><b>→</b><i class="bz-sport-lane"></i>']
  ]:[
-  ['aim','Aim','Click the lane or use the direction slider.','<b class="bz-sport-keycap">←</b><b class="bz-sport-keycap">→</b>'],
-  ['power','Power','Move the power slider.','<i class="bz-sport-meter"></i>'],
-  ['bowl','Bowl!','Click Bowl or press Enter.','<b class="bz-sport-keycap">Enter</b>']
+  ['aim','Move & aim','Arrow keys move, Enter locks. Then aim the same way.','<b class="bz-sport-keycap">←</b><b class="bz-sport-keycap">→</b>'],
+  ['power','Curve','Set the curve slider, or leave it straight.','<i class="bz-sport-meter"></i>'],
+  ['bowl','Bowl!','Press Enter once more.','<b class="bz-sport-keycap">Enter</b>']
  ];
  for(const [kind,title,detail,art] of steps){
   const row=document.createElement('div'),visual=document.createElement('div'),strong=document.createElement('strong'),copy=document.createElement('span');row.dataset.guide=kind;visual.className='bz-sport-visual';visual.setAttribute('aria-hidden','true');visual.innerHTML=art;strong.textContent=title;copy.textContent=detail;row.append(visual,strong,copy);lesson.append(row);
@@ -293,33 +328,42 @@ function action(a,source='ball'){if(!visible)return;if(!overlay.hidden||state===
  if(a==='back'||a==='menu'){if(directMenu?.cancel('bowling'))return;if(state==='paused'){const title=$('bowlOverlayBody').querySelector('h2')?.textContent;if(title==='Start over?'||title==='Scorecard')pauseGame();else resumeGame();}else if(state==='setup')backSetup();else if(state==='handoff')pauseGame();else goHome();return}
  if(directMenu?.dispatch('bowling',a,source))return;
  const list=buttons();if(a==='left'||a==='right'){directMenu?.cancelSelection?.('bowling');const old=focus;focus=clamp(focus+(a==='right'?1:-1),0,Math.max(0,list.length-1));highlight();if(old!==focus)window.BallZConsoleTone?.(a);}else if(a==='select'){const b=list[focus];if(b)directMenu?.select?.(b,undefined,'bowling')??b.click();}return;}
- if(a==='back'){pauseGame();return}if(state==='aim'&&!physical()){if(a==='left'||a==='right')moveAim(a==='right'?.003:-.003);else if(a==='select')launch();}
+ if(a==='back'){pauseGame();return}if(state==='aim'&&!physical()){if(a==='left'||a==='right')nudge(a==='right'?1:-1);else if(a==='select')lockDemo();}
 }
-function moveAim(d){aim=clamp(aim+d,-.04,.04);$('bowlAimInput').value=Math.round(aim*1000);if(physical())controls.setAim?.(aim)}
+function nudge(d){
+ if(aimStage==='move'){position=clamp(position+d*.04,-.4,.4);$('bowlMoveInput').value=Math.round(position*100);}
+ else if(aimStage==='aim'){aim=clamp(aim+d*.003,-AIM,AIM);$('bowlAimInput').value=Math.round(aim*1000);}
+ else{hook=clamp(hook+d*.1,-1,1);$('bowlCurveInput').value=Math.round(hook*100);}
+}
+function lockDemo(){if(aimStage==='roll'){launch();return}tone('lock');setAimStage(aimStage==='move'?'aim':'roll');demoPrompt();}
+const calmQuery=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const calm=()=>!!calmQuery?.matches||!!document.getElementById('bzConsole')?.classList.contains('bz-reduce');
 function tick(t){if(!visible){loop=0;return}loop=requestAnimationFrame(tick);const dt=last?Math.min(.25,(t-last)/1000):.016;last=t;
  if(state==='rolling'){
+  if(liveLine){drawLine(liveLine);liveLine=null;}
   const pace=lane.ball.z<14&&!lane.gutter?clamp(5.2/Math.max(1,lane.ball.vz),1,1.65):1;
   lane.step(Math.min(.25,dt*pace));frameTime+=dt;let strongest=0,contacts=0,pinfall=false;
-  for(const e of lane.drainEvents()){if(e.type==='impact'){strongest=Math.max(strongest,e.strength||.2);contacts++;}if(e.type==='pinfall')pinfall=true;if(e.type==='gutter')tone('gutter');}
+  for(const e of lane.drainEvents()){if(e.type==='impact'){strongest=Math.max(strongest,e.strength||.2);contacts++;}if(e.type==='pinfall')pinfall=true;if(e.type==='gutter')tone('gutter');if(e.type==='bumper'){tone('bumper',e.strength);bumperHit={side:e.side,z:e.z,at:t};}}
   if(strongest>0&&t-impactAt>32){tone('impact',Math.min(1,strongest+Math.min(3,contacts-1)*.06));impactAt=t;}
   if(pinfall||shotDown!==shotStartPins-lane.pins.filter(p=>p.standing).length)renderPins();
   if(lane.done)finishedShot();
  }
  if(state==='result'&&t>wait)advance();
  if(physical()&&state==='aim'&&ready){const fault=controls.health?.(t);if(fault)pauseGame('Ball signal paused',fault);}
- try{if(state!=='setup')scene.render({ball:lane.ball,pins:lane.pins,aim:state==='aim'?shotAngle(aim):aim,position,phase:state,dt,cameraTime:frameTime})}catch(e){if(!stage.dataset.renderError){stage.dataset.renderError='true';console.error('Bowling scene',e);}}
+ try{if(state!=='setup')scene.render({ball:lane.ball,pins:lane.pins,aim,position,phase:state,dt,cameraTime:frameTime,stage:aimStage,bumpers:config.bumpers,straight:straightness,bumperHit:bumperHit&&{side:bumperHit.side,z:bumperHit.z,age:(t-bumperHit.at)/1000},celebrate:party&&{kind:party.kind,age:Math.max(0,(t-party.at)/1000)},reduced:calm()})}catch(e){if(!stage.dataset.renderError){stage.dataset.renderError='true';console.error('Bowling scene',e);}}
 }
 function enter(previous,current){if(current==='bowling'){if(!init())return;visible=true;ready=window.BallZConnectionUX?.snapshot()?.ready??(typeof phase!=='undefined'&&phase==='ready');last=0;setTheme(config.theme);if(previous!==current){showSetup();}if(!loop)loop=requestAnimationFrame(tick);}
  else if(previous==='bowling'){visible=false;resumePending=false;controls?.stop();silence();if(loop)cancelAnimationFrame(loop);loop=0;overlay.hidden=true;clearBanner();}}
-function phaseChange(p){ready=p==='ready';if(!visible||!controls)return;if(!ready&&physical()&&match){if(['rolling','result'].includes(state)){controls.connectionInterrupted?.();bowlLog('deferred','connection');return;}if(['aim','handoff'].includes(state)){pauseGame('Ball disconnected','connection');return;}}if(state==='setup'){$('bowlConnect').hidden=ready||!navigator.bluetooth;if(ready&&resumePending){restore();return}if(window.BallZDevDemo===false){showSetup(step);return}if(ready){controls.navigation();renderSetupKey();}else{controls.stop();renderSetupKey();}}else if(state==='paused'&&physical()){const title=$('bowlOverlayBody').querySelector('h2')?.textContent;if(title!=='Start over?'&&title!=='Scorecard')pauseGame(ready?'':'Ball disconnected');if(ready)controls.navigation();}}
+function phaseChange(p){ready=p==='ready';if(!visible||!controls)return;if(!ready&&physical()&&match){if(['rolling','result'].includes(state)){controls.connectionInterrupted?.();bowlLog('deferred','connection');return;}if(['aim','handoff'].includes(state)){pauseGame('Ball disconnected','connection');return;}}if(state==='setup'){$('bowlConnect').hidden=ready||!navigator.bluetooth;if(ready&&resumePending){restore();return}if(window.BallZDevDemo===false){showSetup(step);return}if(ready){controls.navigation();renderSetupKey();}else{controls.stop();renderSetupKey();}}else if(state==='paused'&&physical()){const title=$('bowlOverlayBody').querySelector('h2')?.textContent;if(title!=='Start over?'&&title!=='Scorecard')pauseGame(ready?'':'Ball disconnected');if(ready)controls.navigation();}else if(state==='summary'&&ready&&physical())controls.navigation();}
 function sample(a,g,q,dt){if(!visible||!ready||!controls||document.hidden)return;if(state==='setup'||physical())controls.sample(a,g,q,dt)}
-function startDemo(){if(window.BallZDevDemo===false)return;if(!visible||!init())return;if(savedRoundValid(read(STORE,null))){restore();return}config={...config,theme:'club',players:1,frames:3,mode:'demo',space:'compact'};newMatch()}
-$('bowlConnect').onclick=()=>{goHome();$('connect')?.click()};$('bowlBack').onclick=backSetup;$('bowlSetupHelp').onclick=openHelp;$('bowlMenuBtn').onclick=()=>pauseGame();$('bowlScoreBtn').onclick=()=>openScores();$('bowlLaunch').onclick=()=>launch();$('bowlAimInput').oninput=e=>{if(state==='aim'&&!physical())aim=Number(e.target.value)/1000;};$('bowlPowerInput').oninput=e=>{if(state==='aim'&&!physical()){power=Number(e.target.value);updateMeter()}};
-function pointAim(e){if(!visible||state!=='aim'||physical()||!overlay.hidden||!scene?.aimFromViewport)return;const rect=canvas.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return;const a=scene.aimFromViewport((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height,position);if(Number.isFinite(a)){aim=clamp(a,-.04,.04);$('bowlAimInput').value=Math.round(aim*1000);}}
+function startDemo(){if(window.BallZDevDemo===false)return;if(!visible||!init())return;if(savedRoundValid(read(STORE,null))){restore();return}config={...config,theme:'club',players:1,frames:3,mode:'demo'};newMatch()}
+$('bowlConnect').onclick=()=>{goHome();$('connect')?.click()};$('bowlBack').onclick=backSetup;$('bowlSetupHelp').onclick=openHelp;$('bowlMenuBtn').onclick=()=>pauseGame();$('bowlScoreBtn').onclick=()=>openScores();$('bowlLaunch').onclick=()=>launch();$('bowlMoveInput').oninput=e=>{if(state==='aim'&&!physical())position=Number(e.target.value)/100;};$('bowlAimInput').oninput=e=>{if(state==='aim'&&!physical())aim=Number(e.target.value)/1000;};$('bowlCurveInput').oninput=e=>{if(state==='aim'&&!physical())hook=Number(e.target.value)/100;};
+$('bowlBumpers').onclick=$('bowlSetupBumpers').onclick=()=>toggleBumpers();
+function pointAim(e){if(!visible||state!=='aim'||physical()||!overlay.hidden||!scene?.aimFromViewport)return;const rect=canvas.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return;const a=scene.aimFromViewport((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height,position);if(Number.isFinite(a)){if(aimStage==='move')setAimStage('aim');aim=clamp(a,-AIM,AIM);$('bowlAimInput').value=Math.round(aim*1000);}}
 canvas.addEventListener('pointerdown',e=>{if(state==='aim'&&!physical()&&overlay.hidden){dragAim=true;canvas.setPointerCapture?.(e.pointerId);pointAim(e);}});
 canvas.addEventListener('pointermove',e=>{if(dragAim)pointAim(e);});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{dragAim=false});
-window.addEventListener('keydown',e=>{if(!visible||e.repeat||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;if(e.key==='Escape'){e.preventDefault();if(!overlay.hidden&&(state==='setup'||state==='paused')){if(state==='paused')resumeGame();else closeOverlay()}else if(state==='setup')backSetup();else pauseGame();return}if(e.target?.tagName==='BUTTON'&&['Enter',' '].includes(e.key)&&state==='aim'&&overlay.hidden)return;if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){e.preventDefault();action(e.key==='ArrowLeft'?'left':e.key==='ArrowRight'?'right':'select','keyboard')}});
+window.addEventListener('keydown',e=>{if(!visible||e.repeat||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;if(e.key==='Escape'){e.preventDefault();if(!overlay.hidden&&(state==='setup'||state==='paused')){if(state==='paused')resumeGame();else closeOverlay()}else if(state==='setup')backSetup();else pauseGame();return}if(e.target?.tagName==='BUTTON'&&['Enter',' '].includes(e.key)&&state==='aim'&&overlay.hidden)return;if(e.key==='b'||e.key==='B'){toggleBumpers();return}if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){e.preventDefault();action(e.key==='ArrowLeft'?'left':e.key==='ArrowRight'?'right':'select','keyboard')}});
 document.addEventListener('visibilitychange',()=>{if(!visible)return;if(document.hidden){controls?.stop();silence();if(['aim','rolling','result','handoff'].includes(state))pauseGame('','tab-hidden')}else if(ready&&state==='setup')controls?.navigation()});
 window.BallZBowlingEntry={diagnostics:()=>({events:bowlEvents.slice(),controller:controls?.snapshot?.()}),page:enter,phase:phaseChange,sample,action,startDemo,openSetup:()=>showSetup(),get state(){return state},get active(){return visible},get setup(){return state==='setup'},resumeSaved:restore,discardSaved:()=>{write(STORE,null);match=null;saved=null;resumePending=false;},get hasSaved(){const s=read(STORE,null);return savedRoundValid(s)&&(window.BallZDevDemo!==false||s.config.mode!=='demo')}};
 })();

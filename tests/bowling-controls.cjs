@@ -182,3 +182,117 @@ console.log('Bowling: one pause gesture owner, visible first-tap feedback, no di
  x.feed(.20,[0,7,0]);assert.equal(x.launch.length,0,'missing roll data cannot invent a release');x.feed(.65);assert.equal(x.c.roll.state,'ready');
 }
 console.log('Bowling packet holds recover without a modal, preserve aim, reject incomplete rolls and report sustained loss.');
+
+// ---- Sport mode: move, lock, aim, lock, then roll. Only straightness counts.
+// A physically honest rolling ball: it travels at `drift` degrees from the
+// green line, optionally bending. The green line's red pole points right.
+{
+ const quat=(axis,angle)=>{const s=Math.sin(angle/2);return [Math.cos(angle/2),axis[0]*s,axis[1]*s,axis[2]*s];};
+ const inverse=(q,v)=>{const [w,x,y,z]=q,c=[w,-x,-y,-z];const p=mul(mul(c,[0,...v]),q);return p.slice(1);};
+ function floorRoll(x,{speed=6,drift=0,bend=0,seconds=.9,start=base}={}){
+  let q=start;
+  x.feed(seconds,t=>{
+   const h=(drift+bend*t)*Math.PI/180,dir=[Math.sin(h),0,-Math.cos(h)];
+   const spin=[dir[2]*speed,0,-dir[0]*speed]; // up × travel
+   q=mul(quat(spin.map(v=>v/speed),speed*dt),q);const n=Math.hypot(...q);q=q.map(v=>v/n);
+   return inverse(q,spin);
+  },()=>q);
+  return q;
+ }
+ function sport(){
+  const x=setup('sport');x.position=[];x.stage=[];x.straight=[];x.curve=[];x.shake=0;
+  Object.assign(x.c.callbacks,{onPosition:v=>x.position.push(v),onStage:s=>x.stage.push(s),onStraight:r=>x.straight.push(r),onCurve:l=>x.curve.push(l.result.hook),onShake:()=>x.shake++});
+  x.c.startShot();return x;
+ }
+ const twist=(x,turn)=>x.feed(.25,[0,-turn,0],blue);
+ function toRoll(){const x=sport();x.feed(.4,zero,blue);x.tap('green');x.feed(.4,zero,blue);x.tap('green');assert.equal(x.c.state,'roll');return x;}
+ {
+  const x=sport();assert.equal(x.c.stage,'move');x.feed(.4,zero,blue);
+  twist(x,3);assert(x.c.position>.1&&x.c.position<=.4,'twist slides right');assert.equal(x.c.aim,0,'moving never aims');
+  x.feed(.4,zero,blue);const locked=x.c.position;x.tap('green');assert.equal(x.c.stage,'aim');
+  x.feed(.4,zero,blue);twist(x,-2);assert(x.c.aim<-.005,'twist aims left');assert.equal(x.c.position,locked,'position stays locked');
+  x.feed(.4,zero,blue);const aim=x.c.aim;x.tap('green');assert.equal(x.c.state,'roll');assert.equal(x.launch.length,0,'locking never bowls');
+  x.feed(.3,zero,base);assert.equal(x.c.line.state,'ready');floorRoll(x);
+  assert.equal(x.launch.length,1);assert.equal(x.launch[0].angle,aim);assert.equal(x.launch[0].position,locked);
+  assert.deepEqual(x.stage,['move','aim','roll']);
+ }
+ {const x=sport();x.feed(.4,zero,blue);x.tap('green');x.feed(.4,zero,blue);x.tap('red');assert.equal(x.c.stage,'move','red goes back to move');}
+ const rolled=options=>{const x=toRoll();x.feed(.35,zero,base);floorRoll(x,options);x.feed(.3,zero,()=>base);assert.equal(x.launch.length,1,JSON.stringify(options)+' always bowls exactly once');assert.equal(x.straight.length,1);return x;};
+ const straight=rolled();assert(Math.abs(straight.straight[0].degrees)<1);assert(Math.abs(straight.straight[0].hook)<.02);assert.equal(straight.straight[0].straight,1);
+ const small=rolled({drift:4}).straight[0];assert(small.hook>0&&small.hook<=.05,'a small wobble still counts as straight');
+ const left=rolled({drift:-22}).straight[0],right=rolled({drift:22}).straight[0];
+ assert(left.hook<-.2&&right.hook>.2,'left drift curves left, right drift curves right');assert(Math.abs(left.hook+right.hook)<.02);
+ assert(rolled({drift:35}).straight[0].hook>right.hook);rolled({drift:60});rolled({drift:-60});
+ assert(rolled({bend:60}).straight[0].hook>.1,'a roll that starts straight and bends still curves');
+ // Speed is irrelevant: gentle and firm rolls give the same shot.
+ const gentle=rolled({speed:2.2,drift:12,seconds:1.3}),firm=rolled({speed:16,drift:12,seconds:.6});
+ assert.equal(gentle.launch[0].power,firm.launch[0].power);assert(Math.abs(gentle.straight[0].hook-firm.straight[0].hook)<.03);
+ // Green line can face any way on the floor, and either pole may be on the right.
+ const turned=pose(1.1);{const x=toRoll();x.feed(.35,zero,turned);assert.equal(x.c.line.state,'ready');const h=1.1*180/Math.PI;floorRoll(x,{drift:h-22,start:turned});x.feed(.3,zero,turned);assert(x.straight[0].hook<-.2,'drift is measured from the green line, not the room');}
+ {const x=toRoll(),reversed=pose(Math.PI);x.feed(.35,zero,reversed);floorRoll(x,{drift:-22,start:reversed});x.feed(.3,zero,reversed);assert.equal(x.launch.length,1);assert(x.straight[0].hook<-.2,'blue on the right still curves the true way');}
+ // A small backswing, a nudge, lifting off or lost packets never bowl.
+ {const x=toRoll();x.feed(.35,zero,base);floorRoll(x,{speed:-3,seconds:.2});assert.equal(x.launch.length,0);}
+ {const x=toRoll();x.feed(.35,zero,base);floorRoll(x,{speed:3,seconds:.08});x.feed(.3,zero,base);assert.equal(x.launch.length,0);assert(x.status.includes('Roll a little farther'));floorRoll(x);assert.equal(x.launch.length,1);}
+ {const x=toRoll();x.feed(.35,zero,base);x.feed(.3,zero,blue);x.feed(.1,[0,8,0],blue);assert.equal(x.launch.length,0);}
+ {const x=toRoll();x.feed(.35,zero,base);floorRoll(x,{seconds:.03});x.jump(400);x.feed(.05,[0,8,0],base);assert.equal(x.launch.length,0);x.feed(.5,zero,base);floorRoll(x);assert.equal(x.launch.length,1);}
+ // Lowering the ball by hand while the wrist pitches forward is not a roll.
+ {
+  const x=toRoll();x.feed(.35,zero,base);let q=base;const T=1,H=.6,w=Math.PI/2;
+  x.feed(T,()=>inverse(q,[-w,0,0]),()=>{q=mul(quat([-1,0,0],w*dt),q);return q;},t=>inverse(q,[0,9.81-H*2*Math.PI/(T*T)*Math.sin(2*Math.PI*t/T),0]));
+  assert.equal(x.launch.length,0,'carrying to the floor never bowls');
+ }
+ // Any placement works: sideways or right after setting it down.
+ for(const drift of [80,-90,130]){const x=toRoll();x.feed(.35,zero,base);floorRoll(x,{drift});assert.equal(x.launch.length,1,'sideways placement still bowls');}
+ {const x=toRoll();x.feed(.12,zero,base);floorRoll(x);assert.equal(x.launch.length,1,'a quick roll counts');}
+ // Rolling back off a wall does not spoil a good shot.
+ {const x=toRoll();x.feed(.35,zero,base);const q=floorRoll(x,{drift:5,seconds:.5});floorRoll(x,{drift:185,seconds:.5,start:q});assert(Math.abs(x.straight[0].degrees)<8);}
+ // Next turn starts from any resting place, simply by holding blue up.
+ {const x=rolled();x.c.startShot();assert.equal(x.c.state,'dial');x.feed(.6,zero,base);assert(!x.c.motion.enabled,'a ball on the floor cannot steer');x.feed(.4,zero,blue);assert(x.c.motion.enabled);assert.equal(x.launch.length,1);}
+ // Menus stay closed until the rolled ball is really picked up.
+ {const x=rolled();x.c.navigation();x.feed(.3,zero,base);x.feed(.007,zero,base,[28,9.8,0]);x.feed(.5,zero,base);assert.equal(x.actions.length,0);}
+ // Shake toggles bumpers in Move and Aim, without locking, sliding or bowling.
+ const shakeIt=x=>{x.feed(.3,zero,blue);x.feed(.7,zero,blue,t=>[Math.sin(t*TAUS)*16,9.81,0]);x.feed(.6,zero,blue);};const TAUS=Math.PI*2*5;
+ {const x=sport();shakeIt(x);assert.equal(x.shake,1);assert.equal(x.c.stage,'move');assert(Math.abs(x.c.position)<.02);x.feed(.4,zero,blue);x.tap('green');assert.equal(x.c.stage,'aim');assert.equal(x.shake,1,'a tap is not a shake');shakeIt(x);assert.equal(x.shake,2);assert.equal(x.c.stage,'aim');assert.equal(x.launch.length,0);}
+ // Double blue still pauses at every step.
+ for(const make of [sport,()=>{const x=sport();x.feed(.4,zero,blue);x.tap('green');return x;}]){const x=make();x.feed(.8,zero,blue);shortBlue(x,blue,grav(blue));shortBlue(x,blue,grav(blue));x.feed(.5,zero,blue);assert.deepEqual(x.actions,['menu']);}
+ {const x=toRoll();x.feed(.5,zero,base);shortBlue(x,base,grav(base),2.2);shortBlue(x,base,grav(base),2.2);assert.deepEqual(x.actions,['menu']);assert.equal(x.launch.length,0);}
+ // Messy real-life rolls: straight from the hands with no pause, sensor noise,
+ // hard floor bumps, bad packets and Bluetooth gaps. Two full spins always bowl.
+ {
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,noise=k=>(rnd()+rnd()+rnd()-1.5)*k;
+  function messy({speed,drift,gap,bumps,wobble,spins}){
+   const x=toRoll();let q=blue,elapsed=0;
+   // Tip from blue-up to green-down while lowering, never resting.
+   const down=.5+rnd()*.5,w=Math.PI/2/down;let k=0;
+   x.feed(down,()=>[noise(.3),noise(.3),w],()=>{k+=dt;q=rot(2,Math.min(Math.PI/2,w*k));return q;},()=>grav(q).map(v=>v+noise(2)));
+   const setDown=x.launch.length;
+   if(gap)x.jump(gap);
+   const h0=drift*Math.PI/180;let bump=0;
+   x.feed(spins*2*Math.PI/speed+.02,t=>{
+    elapsed+=dt;const h=h0+wobble*Math.sin(t*7),dir=[Math.sin(h),0,-Math.cos(h)],s=[dir[2]*speed,0,-dir[0]*speed];
+    q=mul(quat(s.map(v=>v/speed),speed*dt),q);const n=Math.hypot(...q);q=q.map(v=>v/n);
+    return inverse(q,s).map(v=>v+noise(.4));
+   },()=>q,()=>{if(bumps&&rnd()<.004)bump=6;const up=grav(q);return bump-->0?up.map(v=>v*(2+rnd()*4)):rnd()<.002?[NaN,0,0]:up.map(v=>v+noise(5));});
+   return {x,setDown};
+  }
+  let early=0;
+  for(let i=0;i<120;i++){
+   const {x,setDown}=messy({speed:2.5+rnd()*20,drift:noise(80),gap:i%3?0:200+rnd()*600,bumps:i%2,wobble:rnd()*.4,spins:2.05});
+   early+=setDown;assert.equal(x.launch.length,1,'messy roll '+i+' bowls exactly once');
+  }
+  assert.equal(early,0,'setting the ball down never bowls');
+  for(let i=0;i<40;i++)assert.equal(messy({speed:3+rnd()*8,drift:noise(40),gap:0,bumps:0,wobble:.1,spins:.75}).x.launch.length,1,'a short roll straight from the hands counts');
+  // Rolling before the aim is locked still counts; twisting to aim never does.
+  for(const taps of [0,1])for(const speed of [7,-7]){
+   const x=sport();x.feed(.4,zero,blue);if(taps){x.tap('green');x.feed(.3,zero,blue);}
+   floorRoll(x,{speed,drift:10,seconds:2.4});x.feed(.3,zero,base);assert.equal(x.launch.length,1);assert(Math.abs(x.straight[0].degrees)<20);assert.equal(x.c.stage,'roll');
+  }
+  {const x=sport();x.feed(.4,zero,blue);for(let i=0;i<8;i++)twist(x,i%2?14:-14);assert.equal(x.launch.length,0);}
+  // Any two spins, even tumbling on the wrong axis.
+  for(const axis of [[1,0,0],[0,0,1],[.6,.8,0],[.58,.58,.58]]){const x=toRoll();let q=blue;x.feed(2*2*Math.PI/8+.02,axis.map(v=>v*8),()=>(q=mul(q,quat(axis,8*dt))));assert.equal(x.launch.length,1);}
+ }
+ // curveFor is smooth, symmetric and never reverses.
+ for(let d=0;d<60;d+=.5){assert(Controls.curveFor(d+.5)>=Controls.curveFor(d));assert(Math.abs(Controls.curveFor(d)+Controls.curveFor(-d))<1e-12);}
+ console.log('Bowling rolls: 120 messy rolls with no pause, bumps and signal gaps all bowl once; two spins always count, even before locking.');
+ console.log('Bowling sport: move/aim/roll locking, true-path straightness, left/right curves, speed independence, no rejected crooked rolls, shake bumpers and pause passed (synthetic).');
+}
