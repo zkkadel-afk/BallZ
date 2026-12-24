@@ -34,7 +34,8 @@
    stages.permissionChecked=now();
    if(!Array.isArray(devices))return {state:'error',devices:[]};
    // The normal engine makes any multi-ball choice, including a nearby scan.
-   const candidates=[...new Map(devices.filter(d=>d?.id&&(d.id===saved||d.name?.startsWith('Ball2'))).map(d=>[d.id,d])).values()];
+   const played=id=>{try{return win.localStorage.getItem('ballz-aligned-v1:'+id)==='1'}catch{return false}};
+   const candidates=[...new Map(devices.filter(d=>d?.id&&(d.id===saved||d.name?.startsWith('Ball2')||played(d.id))).map(d=>[d.id,d])).values()];
    const d=candidates.length===1&&candidates[0].id===saved?candidates[0]:null;
    if(!stopped&&d?.gatt&&typeof d.gatt.connect==='function'){
     const openedHere=!d.gatt.connected;stages.gattStart=now();

@@ -60,7 +60,7 @@
    card.dataset.state=s.phase;const btn=card.querySelector('button');
    const inTrivia=!!card.closest('#trivia');
    text(card.querySelector('[data-guest-title]'),inTrivia?'Player 2':s.ready?'Ball 2 ready!':'Ball 2');
-   const deviceName=card.querySelector('[data-guest-device]');text(deviceName,s.id?s.name:'');deviceName.hidden=!s.id;
+   const deviceName=card.querySelector('[data-guest-device]');text(deviceName,s.id?(typeof ballLabel==='function'?ballLabel(s):s.name):'');deviceName.hidden=!s.id;
    text(card.querySelector('[data-guest-detail]'),!p.supported?'Use Chrome with Bluetooth.':!p.ready&&!s.connected&&!s.busy?'Next: connect a different ball.':s.ready?'Ready!':s.detail);
    text(btn,s.busy?'Cancel':s.connected&&s.phase!=='stale'?'Disconnect':s.id?'Try again':'Connect ball 2');
    btn.hidden=!s.supported||s.ready;btn.disabled=!s.busy&&!s.connected&&!p.ready;

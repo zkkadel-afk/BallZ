@@ -353,7 +353,7 @@
  }
  // Multiple already-authorized balls: choose in BallZ without another
  // native pairing flow. A new device still uses Chrome's own chooser.
- function chooseKnown(balls,onPick,onNew){
+ function chooseKnown(balls,onPick,onNew,onRename){
   if(!mounted||!Array.isArray(balls)||balls.length<2)return false;
   const doc=mountedWindow.document;
   let existing=doc.getElementById('bzKnownBallPicker');if(existing?.open)return true;
@@ -362,11 +362,31 @@
   if(typeof dialog.showModal!=='function')return false;
   dialog.id='bzKnownBallPicker';dialog.className='bz-known-ball-picker';dialog.setAttribute('aria-labelledby','bzBallPickerTitle');
   const title=doc.createElement('h2');title.id='bzBallPickerTitle';title.textContent='Choose your ball';
-  const desc=doc.createElement('p');desc.textContent='Select a previously connected Ball2.';
+  const desc=doc.createElement('p');desc.textContent='Which ball are you playing with?';
   const list=doc.createElement('div');list.className='bz-known-ball-list';
   const dismiss=()=>{dialog.close();dialog.remove();};
   const button=(label,action,cls='')=>{const el=doc.createElement('button');el.type='button';el.className=cls;el.textContent=label;el.addEventListener('click',action);return el};
-  for(const ball of balls)list.append(button(ball.name,()=>{dismiss();onPick(ball.id)},'bz-known-ball-choice'));
+  for(const ball of balls){
+   const choice=button(ball.name,()=>{dismiss();onPick(ball.id)},'bz-known-ball-choice');
+   const label=()=>{choice.textContent=ball.name;if(ball.last){const tag=doc.createElement('small');tag.textContent='Last used';choice.append(tag);}};label();
+   if(!onRename){list.append(choice);continue;}
+   const row=doc.createElement('div');row.className='bz-known-ball-row';
+   const rename=button('',()=>edit(),'bz-known-ball-rename');
+   const caption=()=>{rename.textContent=ball.nickname?'Rename':'Name';rename.setAttribute('aria-label',(ball.nickname?'Rename ':'Name ')+ball.name);};caption();
+   row.append(choice,rename);list.append(row);
+   function edit(){
+    const form=doc.createElement('form'),input=doc.createElement('input'),save=doc.createElement('button');
+    form.className='bz-known-ball-edit';
+    input.type='text';input.maxLength=24;input.autocomplete='off';input.value=ball.nickname||'';input.placeholder='Name this ball';input.setAttribute('aria-label','Name for '+ball.name);
+    save.type='submit';save.textContent='Save';
+    const finish=()=>{form.replaceWith(row);rename.focus();};
+    form.append(input,save,button('Cancel',finish));
+    form.addEventListener('submit',event=>{event.preventDefault();Object.assign(ball,onRename(ball.id,input.value));label();caption();finish();});
+    // Typing must not reach game shortcuts; Escape leaves the editor only.
+    form.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();finish();}});
+    row.replaceWith(form);input.focus();input.select();
+   }
+  }
   const actions=doc.createElement('div');actions.className='bz-known-ball-actions';
   actions.append(button('Not now',dismiss),button('Connect a new ball',()=>{dismiss();onNew()}));
   dialog.append(title,desc,list,actions);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
