@@ -1,0 +1,70 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Warm, excited, genuine celebration for a child who just finished a song in a music game. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "title": "Natural grounded adult male live sports commentator, warmly announcing the name of a song to a child, like a friendly radio host. Say only the song title, clearly, at normal pace, with a complete natural finish.",
+    "word": "Natural grounded adult male live sports commentator. Say the single word clearly and brightly at normal speed, with a complete natural finish. No other words."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 413,
+      "cue": "Shake to play again!",
+      "spoken_text": "Shake to play again!",
+      "asset": "ryan-413-shake-to-play-again-take3b.mp3",
+      "category": "coach",
+      "existing": false,
+      "seconds": 1.94,
+      "mean_dbfs": -23.4,
+      "peak_dbfs": -5.4,
+      "tempo": 1.0,
+      "gain_db": 2.8,
+      "sha256": "df7e1846d69e5e1f930e96ed844995b699737031cd25b30adc84b1a356948944"
+    },
+    {
+      "index": 427,
+      "cue": "Jingle Bells",
+      "spoken_text": "Jingle Bells",
+      "asset": "ryan-427-jingle-bells-take3b.mp3",
+      "category": "title",
+      "existing": false,
+      "seconds": 3.16,
+      "mean_dbfs": -23.9,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": -0.6,
+      "sha256": "f0325af30c5c516adb0bfd1bb9ac45999bca623eb112bdab6d23d1b0e8aa3f46"
+    },
+    {
+      "index": 432,
+      "cue": "In the Hall of the Mountain King",
+      "spoken_text": "In the Hall of the Mountain King",
+      "asset": "ryan-432-in-the-hall-of-the-mountain-king-take3b.mp3",
+      "category": "title",
+      "existing": false,
+      "seconds": 2.74,
+      "mean_dbfs": -24.4,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": -3.4,
+      "sha256": "10cf13dfd485eec1ba6cd12c6965419e4112309746a053f10e7ced089d2e1bb9"
+    },
+    {
+      "index": 437,
+      "cue": "Hot Cross Buns",
+      "spoken_text": "Hot Cross Buns",
+      "asset": "ryan-437-hot-cross-buns-take3b.mp3",
+      "category": "title",
+      "existing": false,
+      "seconds": 2.02,
+      "mean_dbfs": -22.7,
+      "peak_dbfs": -5.4,
+      "tempo": 1.0,
+      "gain_db": 1.8,
+      "sha256": "91fbfd7f16a9872e95ad7b66520dbb954d0cb6489d242035b45e09df13245e16"
+    }
+  ]
+}
