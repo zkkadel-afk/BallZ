@@ -52,7 +52,7 @@ LINES = [
 SHARD = int(os.environ.get("SHARD","0")); SHARDS = int(os.environ.get("SHARDS","1"))
 MINE = [l for i,l in enumerate(LINES) if i % SHARDS == SHARD]
 # Retakes: every shard renders the same few lines with its own seed, so each line gets several independent takes.
-RETAKE = [(440,"yankee-doodle","Yankee Doodle","title"),(441,"deck-the-halls","Deck the Halls","title"),(442,"joy-to-the-world","Joy to the World","title"),(443,"silent-night","Silent Night","title"),(444,"auld-lang-syne","Auld Lang Syne","title"),(445,"brahms-lullaby","Brahms' Lullaby","title"),(446,"mozarts-little-night-music","Mozart's Little Night Music","title"),(447,"turkish-march","Turkish March","title"),(448,"minuet-in-g","Minuet in G","title"),(449,"pop-goes-the-weasel","Pop Goes the Weasel","title"),(450,"this-old-man","This Old Man","title"),(451,"greensleeves","Greensleeves","title"),(452,"here-comes-the-bride","Here Comes the Bride","title")]
+RETAKE = [(453,"match-the-color","Tap the color that matches each note.","coach"),(454,"same-color-on-the-line","Same color, right on the line!","coach")]
 if RETAKE:
     MINE = [(i,s+"-take"+str(SHARD)+"b",t,k) for (i,s,t,k) in RETAKE]
 DIRECTION = {"coach":COACH,"cheer":CHEER,"title":TITLE,"word":WORD}
@@ -102,5 +102,5 @@ for start in range(0,len(MINE),4):
             if not RETAKE: raise
             print("Skipped a take:",e,flush=True)
     print(f"Rendered {len(records)}/{len(MINE)} (batch {time.monotonic()-t0:.1f}s)",flush=True)
-    (OUT/f"manifest-{'retake4-' if RETAKE else ''}{SHARD}.json").write_text(json.dumps({"model":MODEL,"revision":REVISION,"speaker":"Ryan","direction":DIRECTION,"qa":"Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.","clips":records},indent=2)+"\n")
+    (OUT/f"manifest-{'retake5-' if RETAKE else ''}{SHARD}.json").write_text(json.dumps({"model":MODEL,"revision":REVISION,"speaker":"Ryan","direction":DIRECTION,"qa":"Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.","clips":records},indent=2)+"\n")
 assert len(records)==len(MINE) or (RETAKE and records)
