@@ -116,4 +116,22 @@ for(const c of manifest.clips){
  assert.equal(crypto.createHash('sha256').update(b).digest('hex'),c.sha256,'clip matches manifest '+c.id);
 }
 assert(game.includes("voiceBase+a.id+'.mp3'")&&/stopAnswerVoice\(\)/.test(game),'answer voice loads per answer and stops on a new shake');
+
+// 10. Ball2 colour taps change the style. A tap is a jolt that lifts the shake meter,
+// so the menu reader must not be switched off by the meter, only by a real shake.
+{
+ const {ButtonNavigation}=require(path.join(dist,'console-controls/motion-menu-core.js'));
+ const {MotionInput}=require(path.join(dist,'release/worldtour-1/internet-engine.js'));
+ const {ImpactDetector,ShakeDetector}=require(path.join(dist,'release/worldtour-1/motion-events.js'));
+ const G=9.81,dt=1/800,nav=new ButtonNavigation(new MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true}),meter=new C.ShakeCharge(),seen=[];let peak=0;
+ nav.start();
+ const push=(a,n)=>{for(let i=0;i<n;i++){meter.step(C.ballIntensity(a,[0,0,0]),dt,Math.hypot(...a)/G);peak=Math.max(peak,meter.level);nav.push(a,[0,0,0],dt,[0,0,1]);const {action}=nav.frame();if(action)seen.push(action);}};
+ push([0,0,G],400);push([0,4*G,G],6);push([0,0,G],600);push([0,-4*G,G],6);push([0,0,G],600);
+ assert.deepEqual(seen,['right','left'],'red is next style, blue is previous');
+ assert(peak>.08,'a tap lifts the shake meter, so the meter cannot gate the taps');
+ const gate=game.slice(game.indexOf('function navSample'),game.indexOf('function navAction'));
+ assert(!/charge\.level/.test(gate)&&/shakeCommitted/.test(gate),'only a committed shake silences the colour taps');
+ assert(/\(action==='left'\)cycleDeck\(-1\)/.test(game)&&/\(action==='right'\)cycleDeck\(1\)/.test(game));
+ assert(game.includes('Tap red or blue to change style')&&game.includes('eb-deck-keys'),'the screen says red and blue change the style');
+}
 console.log('8 Ballz: '+C.ALL.length+' answers in 4 styles, Ball2/phone/mouse shake charge, toss and bump rejection, rarity odds, saves, answer die, lazy route, menu card and 100 voiced answers verified.');
