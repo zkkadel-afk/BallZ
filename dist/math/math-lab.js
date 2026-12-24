@@ -116,9 +116,8 @@
  };
  function paintFocus(){
   const list=focusables();list.forEach((el,i)=>el.classList.toggle('ml-focus',i===focus));
-  const f=list[focus];if(f&&f.scrollIntoView&&screen==='end')f.scrollIntoView({block:'nearest',behavior:'smooth'});
  }
- function moveFocus(d){const list=focusables();if(!list.length)return;focus=(focus+d+list.length)%list.length;paintFocus();sfx.tick(d>0);}
+ function moveFocus(d){const list=focusables();if(!list.length)return;focus=(focus+d+list.length)%list.length;paintFocus();sfx.tick(d>0);if(screen==='end')list[focus]?.scrollIntoView?.({block:'nearest',behavior:'smooth'});}
  function legend(kind){
   // kind: 'pick' (red/blue move, green choose), 'dial' (+/-), 'side' (left/right)
   const lr=kind==='dial'?['−','+']:['←','→'];
@@ -388,7 +387,7 @@
   const rows=round.results.map(r=>'<div class="ml-row" data-ok="'+r.ok+'"><span class="n">'+r.n+'.</span><span class="q">'+esc(r.q)+'</span><span class="a">'+(r.ok&&r.tries===1?esc(r.answer):(r.given!==r.answer?'<s>'+esc(r.given)+'</s>':'')+'<em>'+esc(r.answer)+'</em>')+'</span><span class="m">'+(r.ok?'✓':'✗')+'</span></div>').join('');
   setScreen('end',`<div class="ml-cele" data-band="${c.band}" data-tier="${c.tier}">${balloons}${rank}${heroSVG(c.band,c.tier)}<h2 class="ml-cele-title">${esc(c.title)}</h2>
     <div class="ml-cele-score">${round.correct}<small>/ ${round.total} right</small></div>${c.band==='big'?stats:starsHTML+stats}</div>
-   <div class="ml-sheet" role="table" aria-label="Scorecard"><h3>${esc(C.GAMES.find(g=>g.id===game).name)} · Age ${C.ageLabel(age)}<span>${round.correct}/${round.total}</span></h3><div class="ml-rows">${rows}</div><p class="ml-note">Red pen shows the right answer. Green ticks are right.</p></div>
+   <div class="ml-sheet" role="table" aria-label="Scorecard"><h3>${esc(C.GAMES.find(g=>g.id===game).name)} · Age ${C.ageLabel(age)}<span>${round.correct}/${round.total}</span></h3><div class="ml-rows">${rows}</div><p class="ml-note">Crossed out: first answer. Green: the right answer.</p></div>
    <div class="ml-end-btns"><button type="button" class="ml-btn ml-go" data-ml="again">↻ Play again</button><button type="button" class="ml-btn" data-ml="games">Pick a game</button><button type="button" class="ml-btn" data-ml="home">‹ Home</button></div>`);
   paintFocus();sfx.fanfare(c.tier);
   confettiBurst(c.tier==='perfect'?260:c.tier==='great'?200:150,true);
