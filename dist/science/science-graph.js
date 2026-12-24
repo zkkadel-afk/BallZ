@@ -1,0 +1,73 @@
+/* Science Lab graph renderer: crisp canvas line graphs with labelled axes and
+   units, shared by the live screen, the lab report and the saved picture. */
+(function(root,factory){
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.BallZScienceGraph=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ 'use strict';
+ const THEMES={
+  dark:{bg:'transparent',grid:'#ffffff14',axis:'#ffffff3d',text:'#a9b8b0',title:'#eef5ef',shade:'#b9fa6619',shadeLine:'#b9fa6655',marker:'#ffffff70'},
+  light:{bg:'#ffffff',grid:'#0b1a1514',axis:'#0b1a1540',text:'#4c5b55',title:'#0f1c18',shade:'#2f9e4420',shadeLine:'#2f9e4466',marker:'#0b1a1570'}
+ };
+ function nice(min,max,count=5){
+  if(!Number.isFinite(min)||!Number.isFinite(max)){min=0;max=1;}
+  if(min===max){const pad=Math.abs(min)*.2||1;min-=pad;max+=pad;}
+  const raw=(max-min)/count,mag=10**Math.floor(Math.log10(raw)),f=raw/mag;
+  const step=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag;
+  return {min:Math.floor(min/step)*step,max:Math.ceil(max/step)*step,step};
+ }
+ function fmt(v,step){
+  const d=step>=1?0:step>=.1?1:step>=.01?2:3;
+  const s=v.toFixed(d);return Number(s)===0?(0).toFixed(d):s;
+ }
+ // series: [{t:[], v:[], color, label}], all sharing one time axis (seconds).
+ function draw(ctx,box,{series=[],theme='dark',unit='',xLabel='time (s)',range=null,xOffset=0,include=[],shade=[],markers=[],empty='Waiting for motion…',font='system-ui, sans-serif'}={}){
+  const th=THEMES[theme]||THEMES.dark,{x:X,y:Y,w:W,h:H}=box;
+  ctx.save();
+  if(th.bg!=='transparent'){ctx.fillStyle=th.bg;ctx.fillRect(X,Y,W,H);}
+  const pad={l:54,r:14,t:22,b:30},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+  let tmin=Infinity,tmax=-Infinity,vmin=Infinity,vmax=-Infinity;
+  for(const s of series)for(let i=0;i<s.t.length;i++){const t=s.t[i],v=s.v[i];if(!Number.isFinite(v))continue;if(t<tmin)tmin=t;if(t>tmax)tmax=t;if(v<vmin)vmin=v;if(v>vmax)vmax=v;}
+  if(range){tmin=range[0];tmax=range[1];}
+  const hasData=vmin<=vmax&&tmax>tmin;
+  for(const v of include){vmin=Math.min(vmin,v);vmax=Math.max(vmax,v);}
+  const ys=nice(vmin,vmax,4),xs=nice(tmin+xOffset,tmax+xOffset,6);
+  const px=t=>X+pad.l+((t+xOffset-(tmin+xOffset))/((tmax-tmin)||1))*pw;
+  const py=v=>Y+pad.t+(1-(v-ys.min)/((ys.max-ys.min)||1))*ph;
+  ctx.font='600 11px '+font;ctx.textBaseline='middle';
+  // Grid and value labels
+  ctx.strokeStyle=th.grid;ctx.lineWidth=1;ctx.fillStyle=th.text;ctx.textAlign='right';
+  for(let v=ys.min;v<=ys.max+ys.step/2;v+=ys.step){const y=Math.round(py(v))+.5;ctx.beginPath();ctx.moveTo(X+pad.l,y);ctx.lineTo(X+W-pad.r,y);ctx.stroke();ctx.fillText(fmt(v,ys.step),X+pad.l-8,y);}
+  ctx.textAlign='center';ctx.textBaseline='top';
+  if(hasData||range)for(let t=xs.min;t<=xs.max+xs.step/2;t+=xs.step){const tt=t-xOffset;if(tt<tmin-1e-9||tt>tmax+1e-9)continue;const x=Math.round(px(tt))+.5;ctx.beginPath();ctx.moveTo(x,Y+pad.t);ctx.lineTo(x,Y+pad.t+ph);ctx.stroke();ctx.fillText(fmt(t,xs.step),x,Y+pad.t+ph+7);}
+  // Axis titles: unit above the value axis, time under the time axis.
+  ctx.fillStyle=th.title;ctx.font='700 11px '+font;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(unit,X+6,Y+13);
+  ctx.textAlign='right';ctx.fillStyle=th.text;ctx.font='600 10.5px '+font;ctx.fillText(xLabel,X+W-pad.r,Y+H-3);
+  ctx.save();ctx.beginPath();ctx.rect(X+pad.l,Y+pad.t-2,pw,ph+4);ctx.clip();
+  // Shaded sections, such as the free fall.
+  for(const [a,b] of shade){const x0=px(a),x1=px(b);ctx.fillStyle=th.shade;ctx.fillRect(x0,Y+pad.t,x1-x0,ph);ctx.strokeStyle=th.shadeLine;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x0,Y+pad.t);ctx.lineTo(x0,Y+pad.t+ph);ctx.moveTo(x1,Y+pad.t);ctx.lineTo(x1,Y+pad.t+ph);ctx.stroke();ctx.setLineDash([]);}
+  for(const m of markers){const x=px(m.t);ctx.strokeStyle=m.color||th.marker;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,Y+pad.t);ctx.lineTo(x,Y+pad.t+ph);ctx.stroke();ctx.setLineDash([]);if(m.label){ctx.fillStyle=m.color||th.text;ctx.font='700 10px '+font;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(m.label,x+4,Y+pad.t+3);}}
+  // Lines
+  ctx.lineJoin='round';ctx.lineCap='round';
+  for(const s of series){
+   if(!s.t.length)continue;
+   ctx.strokeStyle=s.color;ctx.lineWidth=s.width||2.2;ctx.beginPath();let pen=false;
+   for(let i=0;i<s.t.length;i++){const v=s.v[i];if(!Number.isFinite(v)){pen=false;continue;}const x=px(s.t[i]),y=py(v);if(pen)ctx.lineTo(x,y);else{ctx.moveTo(x,y);pen=true;}}
+   ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle=th.axis;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X+pad.l+.5,Y+pad.t);ctx.lineTo(X+pad.l+.5,Y+pad.t+ph+.5);ctx.lineTo(X+W-pad.r,Y+pad.t+ph+.5);ctx.stroke();
+  if(!hasData&&empty){ctx.fillStyle=th.text;ctx.font='650 13px '+font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(empty,X+pad.l+pw/2,Y+pad.t+ph/2);}
+  ctx.restore();
+ }
+ // Fit a canvas to its CSS size at device resolution, then draw.
+ function render(canvas,options){
+  const dpr=Math.min(2,(typeof devicePixelRatio==='number'&&devicePixelRatio)||1);
+  const w=Math.max(120,canvas.clientWidth||600),h=Math.max(90,canvas.clientHeight||220);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  draw(ctx,{x:0,y:0,w,h},options);
+ }
+ return {draw,render,nice,fmt,THEMES};
+});
