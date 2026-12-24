@@ -194,7 +194,7 @@
   }
   // The prominent moment is nonmodal and out of document flow. The existing
   // calibration UI and original connect/disconnect buttons remain authoritative.
-  const moment=get('bzConnectionMoment'),momentTitle=get('bzMomentTitle'),momentDetail=get('bzMomentDetail'),momentAction=get('bzMomentAction');
+  const moment=get('bzConnectionMoment'),momentTitle=get('bzMomentTitle'),momentDetail=get('bzMomentDetail'),momentAction=get('bzMomentAction'),momentOther=get('bzMomentOther');
   const calProgress=get('calProgress'),alignmentBar=get('bzAlignmentProgress');
   let startup=!!doc.documentElement?.dataset?.bzBootConnecting;
   let startupAt=win.BallZBootConnectionAt??win.performance?.now?.()??0,hintTimer=null;
@@ -212,6 +212,8 @@
   }
   function presentMoment(item,autoHide=0){
    if(!moment||!momentTitle||!momentDetail||!momentAction)return;
+   // Follow the engine: offered whenever a saved ball can be replaced.
+   if(momentOther)momentOther.hidden=!['search','retry'].includes(item.kind)||get('changeBall')?.hidden!==false;
    const key=JSON.stringify(item);
    if(key===momentKey&&!moment.hidden)return;
    if(momentTimer!==null){win.clearTimeout(momentTimer);momentTimer=null;}
@@ -256,6 +258,7 @@
    else if(momentKind==='search')connect.click();
    if(momentKind==='retry')connect.click();
   });
+  momentOther?.addEventListener('click',()=>{endStartup();dismissMoment();get('changeBall')?.click();});
   const diagnostics=get('bzMomentDiagnostics');
   diagnostics?.addEventListener('click',async()=>{
    try{

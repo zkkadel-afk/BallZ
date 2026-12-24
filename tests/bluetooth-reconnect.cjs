@@ -569,5 +569,31 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   assert.ok(t.run('q.every(Number.isFinite) && Math.abs(Math.hypot(...q)-1)<1e-6'));
   assert.ok(t.run('Math.abs(invRotate([0,1,0])[1]-1)<1e-6'));
  }
+ // The saved ball is asleep and its native connect is pending. Picking up a
+ // different ball must work immediately, not silently wait for a retry gap.
+ {
+  const old=ball('old'),fresh=ball('fresh');let late,cancelled=0;
+  old.gatt.connect=()=>new Promise(r=>{late=r});old.gatt.disconnect=function(){cancelled++;this.connected=false};
+  const t=setup({id:'old',allowed:[old],selected:fresh});
+  const channels=t.run('[C,D,E]').map(uuid=>({uuid,removeEventListener(){},addEventListener(){},async startNotifications(){},async writeValueWithResponse(){}}));
+  fresh.gatt.connect=async()=>{fresh.gatt.connected=true;return fresh.gatt};
+  fresh.gatt.getPrimaryService=async()=>({getCharacteristics:async()=>channels});
+  const pending=t.run('restoreDevice()');for(let i=0;i<30;i++)await Promise.resolve();
+  assert.equal(t.run('busy'),true);assert.equal(t.run('phase'),'reconnecting');
+  assert.equal(t.nodes.get('changeBall').hidden,false,'switching stays available during a reconnect');
+  await t.run('chooseDevice()');assert.equal(t.permissions.length,0,'an ordinary Connect click still cannot interrupt');
+  const switching=t.run('chooseDevice(true)');assert.equal(t.permissions.length,1,'chooser opens inside the click');
+  assert.equal(t.nodes.get('changeBall').hidden,true);
+  await t.run('chooseDevice(true)');assert.equal(t.permissions.length,1,'never open two choosers');
+  for(let i=0;i<60;i++)await Promise.resolve();await pending;
+  assert(cancelled>=1);assert.equal(t.run('device.id'),'fresh');assert.equal(t.data.get('ballz-device'),'fresh');
+  old.gatt.connected=true;late(old.gatt);for(let i=0;i<30;i++)await Promise.resolve();
+  assert.equal(old.gatt.connected,false,'a late link to the old ball is released');
+  assert.equal(t.run('device.id'),'fresh');assert.equal(t.run('linkEstablished'),true);
+  t.ctx.reply={target:{uuid:t.run('C'),value:new DataView(Uint8Array.from([3,6,1]).buffer)}};
+  t.run('packet(reply)');assert.equal(t.run('packets'),0,'a command reply is not motion');
+  t.run('connectionTimedOut()');assert.equal(t.run('connectionDiagnostics().lastFailure.commandReplies[0].bytes'),'03 06 01');
+  await switching;
+ }
  console.log('Bluetooth reconnect: saved-device matching, no unexpected chooser, cancel, switch, revoked permission, bounded retries, stalled native GATT calls, stream timeout, targeted advertisement discovery, automatic timed recovery without movement, cancel recovery, startup bytes and per-ball calibration all passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

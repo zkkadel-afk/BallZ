@@ -3,7 +3,7 @@ window.BallZBluetoothEngineStarted=true;
 const S='e4755024-39d9-40ce-b56b-9f1edb6eb6a0',C='c0ef558a-2058-fabf-a140-8d5acde50b39',D='daad3d52-237c-90a7-b54b-8854a134d801',E='1d1f4039-23f5-33b2-c24e-704351f20585';
 const steps=[[C,'03060003400000000004000000'],[C,'03020003400000000001000000'],[C,'03010005400000000000000000'],[C,'03030000400000000000000000'],[C,'030d0003400000000000000000'],[E,'08000000000000'],[E,'07000000000000'],[C,'030300044000000000ffffffff']];
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let device,chars={},busy=false,armed=false,decoder=null,packets=0,preStartPackets=0,motionNotifications=[],logs=[],heads=[],prefix=[],started=false,lastCount=0,lastAt=0;
+let device,chars={},busy=false,armed=false,decoder=null,packets=0,preStartPackets=0,motionNotifications=[],commandReplies=[],logs=[],heads=[],prefix=[],started=false,lastCount=0,lastAt=0;
 let gyro=[0,0,0],accel=[0,0,0],rawAccel=[0,0,0],activeUnitCorrection=null,bias=[0,0,0],turns=0,q=[1,0,0,0],cal=null,calDone=false;
 let stationary=null,autoPending=true,tiltMode=false,alignmentSamples=800,alignmentReadMs=2500,alignmentDeviceId=null;
 const alignmentReadGate=window.BallZInstructionGate?.create({readMs:2500});
@@ -126,7 +126,11 @@ function sample(g,a){
   if(calDone&&an>8.5&&an<11.1&&sp<3&&!impactDetector.impact){let gravity=invRotate([0,1,0]),err=cross(unit(accel),gravity);corrected=corrected.map((v,i)=>v+2*err[i]);}
   let [w,x,y,z]=q,[gx,gy,gz]=corrected,t=dt*.5;q=[w+(-x*gx-y*gy-z*gz)*t,x+(w*gx+y*gz-z*gy)*t,y+(w*gy+z*gx-x*gz)*t,z+(w*gz+x*gy-y*gx)*t];q=unit(q);if(calDone){if(typeof onMotion==="function")onMotion(sp,dt);if(typeof testSample==="function")testSample(g,a);}}
 }
-function packet(ev){if(ev.target.uuid!==D||!device?.gatt.connected)return;const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);packets++;
+function packet(ev){if(!device?.gatt.connected)return;const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+  // Command-channel replies are diagnostic only: a ball can acknowledge a
+  // write and still answer that it refused it. Never decode them as motion.
+  if(ev.target.uuid===C){if(commandReplies.length<24)commandReplies.push({atMs:connectionTrace?Math.round(performance.now()-connectionTrace.startedAt):null,acknowledged:startupAcknowledged,length:b.length,bytes:hex(b.subarray(0,32))});return;}
+  if(ev.target.uuid!==D)return;packets++;
   if(!armed)preStartPackets++;
   if(motionNotifications.length<16)motionNotifications.push({beforeStart:!armed,atMs:connectionTrace?Math.round(performance.now()-connectionTrace.startedAt):null,acknowledged:startupAcknowledged,length:b.length,bytes:hex(b.subarray(0,128))});
   if(!armed)return;
@@ -139,7 +143,7 @@ function packet(ev){if(ev.target.uuid!==D||!device?.gatt.connected)return;const 
 }
 let rangeRecovery=false,fastGattUsed=false,fastGattTimer=null;
 let phase='disconnected',wanted=false,retryTimer=null,retryCount=0,epoch=0,timeout=null,settlePending=null,pickerNeeded=false,wakeWatch=null,wakeCandidate=null,wakeRetryUsed=false,wakePoll=null,wakeBackoff=0,stopDiscovery=null,chooseAmongBalls=false,knownBallChoices=[],resumeAfterPageShow=false;
-let rememberedDevice=null,restoring=false,manualPause=false,autoConnecting=false,lastRestore=-Infinity,permissionLookup=null,nativePermissionLookup=null,nativePermissionWake=null,reauthorizeId=null;
+let chooserOpen=false,rememberedDevice=null,restoring=false,manualPause=false,autoConnecting=false,lastRestore=-Infinity,permissionLookup=null,nativePermissionLookup=null,nativePermissionWake=null,reauthorizeId=null;
 let permissionRetryTimer=null,permissionRetryPending=false,permissionRetryBackoff=0;
 const BALL_ID_KEY='ballz-device',BALL_NAME_KEY='ballz-device-name';
 function rememberedBall(){
@@ -244,7 +248,9 @@ function syncRememberedUI(){
   const text=chooseAmongBalls?'Choose ball':'Connect ball';
   for(const id of ['connect','golfConnect','priceTVConnect','heroConnect']){const node=$(id);if(node)node.textContent=text;}
  }
- const other=$('changeBall');if(other)other.hidden=!(idle&&rememberedDevice&&navigator.bluetooth);
+ // Background retries for an absent ball must not take away the way out.
+ const switchable=idle||['connecting','reconnecting'].includes(phase)&&!chooserOpen;
+ const other=$('changeBall');if(other)other.hidden=!(switchable&&rememberedDevice&&navigator.bluetooth);
  const cancel=$('disconnect');if(cancel)cancel.textContent=['connecting','reconnecting'].includes(phase)?'Cancel':'Disconnect';
 }
 function setPhase(p,detail){
@@ -330,7 +336,7 @@ function recoverLink(reason){
  scheduleReconnect(wasLive);
 }
 function resetConnection(){
- abandonLink();decoder=null;liveSampleAt=null;lastAt=0;liveSampleCount=0;streamGraceUntil=0;prefix=[];heads=[];motionNotifications=[];preStartPackets=0;packets=lastCount=0;turns=0;q=[1,0,0,0];bias=[0,0,0];rawAccel=[0,0,0];activeUnitCorrection=null;calDone=false;cal=null;autoPending=true;stationary=null;alignmentStats=null;tiltMode=false;sampleNo=0;impactDetector.reset();clearTaps();
+ abandonLink();decoder=null;liveSampleAt=null;lastAt=0;liveSampleCount=0;streamGraceUntil=0;prefix=[];heads=[];motionNotifications=[];commandReplies=[];preStartPackets=0;packets=lastCount=0;turns=0;q=[1,0,0,0];bias=[0,0,0];rawAccel=[0,0,0];activeUnitCorrection=null;calDone=false;cal=null;autoPending=true;stationary=null;alignmentStats=null;tiltMode=false;sampleNo=0;impactDetector.reset();clearTaps();
 }
 function recenter(tilt=false){if(!started||!device?.gatt.connected)return;activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(device.id):null;autoPending=true;calDone=false;stationary=null;alignmentStats=null;tiltMode=tilt;quietRecoveryPose=false;alignmentSamples=800;alignmentReadMs=knownAlignedBall(device.id)?0:alignmentReadMs;impactDetector.reset();setPhase('calibrating',tilt?'Hold the ball still for one second':'Blue side up!');}
 // Keep retrying the exact authorized, remembered Ball2 while the arcade
@@ -466,20 +472,20 @@ function recordConnectionResult(result){
  }catch{}
 }
 function connectionReport(){
- return {build:'hand-tolerance-v8-motion-capture-1',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
+ return {build:'hand-tolerance-v8-motion-capture-2',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
   health:{phase,link:!!device?.gatt.connected,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),recoveries:streamRecoveries,lastRecoveryReason}};
 }
 let streamRecoveryTimer=null,startupAcknowledged=0,lastConnectionFailure=null,lastNotificationCapture=null;
 function cancelStreamRecovery(){clearTimeout(streamRecoveryTimer);streamRecoveryTimer=null;}
 function connectionDiagnostics(){
- return {build:'hand-tolerance-v8-motion-capture-1',timing:connectionTiming(),lastFailure:lastConnectionFailure,lastNotificationCapture,preStartPackets,notifications:motionNotifications.map(n=>({...n})),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
+ return {build:'hand-tolerance-v8-motion-capture-2',timing:connectionTiming(),lastFailure:lastConnectionFailure,lastNotificationCapture,preStartPackets,notifications:motionNotifications.map(n=>({...n})),commandReplies:commandReplies.map(n=>({...n})),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
 }
 function finishConnectionWatchdog(){
  cancelStreamRecovery();clearFastGattTimer();clearTimeout(timeout);timeout=null;
  if(settlePending){const settle=settlePending;settlePending=null;settle();}
 }
 function connectionTimedOut(fastGatt=false){
- if(!fastGatt){const stages=connectionTrace?.attempts.at(-1)?.stages||{};lastConnectionFailure={stage:stages.gattConnected===undefined?'bluetooth':stages.notificationsReady===undefined?'setup':started?'samples':startupAcknowledged<8?'setup':packets>preStartPackets?'header':'stream',acknowledged:startupAcknowledged,packets,preStartPackets,headers:heads.slice(),notifications:motionNotifications.map(n=>({...n}))};if(packets)lastNotificationCapture=lastConnectionFailure;}
+ if(!fastGatt){const stages=connectionTrace?.attempts.at(-1)?.stages||{};lastConnectionFailure={stage:stages.gattConnected===undefined?'bluetooth':stages.notificationsReady===undefined?'setup':started?'samples':startupAcknowledged<8?'setup':packets>preStartPackets?'header':'stream',acknowledged:startupAcknowledged,packets,preStartPackets,headers:heads.slice(),notifications:motionNotifications.map(n=>({...n})),commandReplies:commandReplies.map(n=>({...n}))};if(packets||commandReplies.length)lastNotificationCapture=lastConnectionFailure;}
  connectionMark(fastGatt?'gattFastTimeout':'timeout');recordConnectionResult(fastGatt?'gatt-fast-timeout':'timeout');++epoch;wanted=false;busy=false;autoConnecting=false;manualPause=true;pickerNeeded=!permittedRetry(rememberedDevice);
  clearTimeout(retryTimer);retryTimer=null;finishConnectionWatchdog();
  abandonLink();
@@ -627,13 +633,15 @@ async function openDevice(d){
 }
 
 async function chooseDevice(forceChooser=false){
- if(busy)return;
+ // An explicit switch interrupts a pending reconnect to the previous ball.
+ // Only an already open browser chooser is left alone.
+ if(chooserOpen||busy&&forceChooser!==true)return;
  if(!navigator.bluetooth){setPhase('error','Open BallZ in desktop Chrome with Bluetooth enabled');return;}
  if(forceChooser!==true&&chooseAmongBalls&&showKnownBallChoices())return;
  const other=forceChooser===true||pickerNeeded;
  if(other)window.BallZBluetoothPreflight?.cancel?.();
  if(stopDiscovery)stopDiscovery();
- if(device?.gatt.connected||wanted)disconnectBall();
+ if(device?.gatt.connected||wanted||busy)disconnectBall();
  stopWakeWatch();stopPermissionRetry();lastConnectionFailure=lastNotificationCapture=null;wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;manualPause=false;autoConnecting=false;retryCount=0;
  // A BluetoothDevice handle still authorized in this tab can reconnect without the chooser.
  startConnectionTrace(other?'chooser':'connect');
@@ -657,8 +665,8 @@ async function chooseDevice(forceChooser=false){
   // requestDevice needs actual browser user activation. Never open the
   // native picker from background restore, an elapsed click, or ball motion.
   if(navigator.userActivation?.isActive===false){wanted=false;manualPause=true;pickerNeeded=true;setPhase('disconnected','Tap Connect again to choose your ball in Bluetooth');return;}
-  connectionMark('chooserStart');setPhase('connecting','Choose your Ball2 in the Bluetooth dialog');
-  const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Ball2'},{services:[S]}],optionalServices:[S]});
+  connectionMark('chooserStart');chooserOpen=true;setPhase('connecting','Choose your Ball2 in the Bluetooth dialog');
+  let d;try{d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Ball2'},{services:[S]}],optionalServices:[S]});}finally{chooserOpen=false;}
   if(!wanted||requestEpoch!==epoch)return;
   connectionMark('chooserSelected');reauthorizeId=null;pickerNeeded=false;chooseAmongBalls=false;knownBallChoices=[];rememberBall(d);await openDevice(d);
  }catch(e){
@@ -725,7 +733,7 @@ function disconnectBall(){
  lastConnectionFailure=lastNotificationCapture=null;
  connectionMark('cancelled');recordConnectionResult('cancelled');window.BallZBluetoothPreflight?.cancel?.();if(stopDiscovery)stopDiscovery();chooseAmongBalls=false;knownBallChoices=[];stopWakeWatch();stopPermissionRetry();wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;
  if(phase==='connecting'||phase==='reconnecting')pickerNeeded=!!reauthorizeId;
- manualPause=true;autoConnecting=false;wanted=false;++epoch;
+ chooserOpen=false;manualPause=true;autoConnecting=false;wanted=false;++epoch;
  finishConnectionWatchdog();clearTimeout(retryTimer);retryTimer=null;abandonLink();busy=false;
  try{device?.gatt.disconnect()}catch{}
  setPhase('disconnected',rememberedBall().id?'Ball remembered · ready to connect':'Connect once, play anything');

@@ -233,6 +233,8 @@ body.bz-console-home[data-bz-menu-owner=ball]:not([data-bz-remote-glow=true])::a
 
 #bzMomentDiagnostics{margin-top:10px;min-height:32px;padding:3px 8px;color:#c0d0cb;background:transparent;border:0;text-decoration:underline;font-size:13px;cursor:pointer;}
 #bzConnectionMoment[data-kind=success] #bzMomentDiagnostics{display:none}
+#bzMomentOther{margin-top:8px;min-height:44px;padding:4px 0;color:#b9fa45;background:transparent;border:0;text-decoration:underline;font:inherit;font-size:15px;cursor:pointer}
+#bzMomentOther[hidden]{display:none}
 
 /* Grip screen: one action, live pose, real progress. No floating card. */
 #calibration:not([hidden]),

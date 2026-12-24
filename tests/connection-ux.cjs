@@ -316,7 +316,7 @@ const nativeDetail = el('Ball remembered');
 const connect = el('Connect ball');
 connect.closest = () => bar;
 const nodes = { connect, connectionStatus: nativeStatus, connectionDetail: nativeDetail,
- bzConnectionMoment:el(),bzMomentTitle:el(),bzMomentDetail:el(),bzMomentAction:el(),calProgress:el('Waiting for motion data…'),bzAlignmentProgress:el(),disconnect:el() };
+ bzConnectionMoment:el(),bzMomentTitle:el(),bzMomentDetail:el(),bzMomentAction:el(),bzMomentOther:el(),changeBall:el(),calProgress:el('Waiting for motion data…'),bzAlignmentProgress:el(),disconnect:el() };
 nodes.bzConnectionMoment.hidden=true;
 const waveStyle=new Map();nodes.bzPowerWave={style:{setProperty:(k,v)=>waveStyle.set(k,v)}};
 let cancelClicks=0,reconnectClicks=0;nodes.disconnect.click=()=>cancelClicks++;connect.click=()=>reconnectClicks++;
@@ -354,7 +354,10 @@ bar.dataset.state='reconnecting';nativeDetail.textContent='Reconnecting to your 
 observers.forEach(fn=>fn());
 assert.equal(nodes.bzConnectionMoment.hidden,false);assert.equal(nodes.bzMomentTitle.textContent,'Connecting your ball');
 assert.equal(body.dataset.bzBallPower,'connecting');
+assert.equal(nodes.bzMomentOther.hidden,false,'a different ball is offered while searching');
 nodes.bzMomentAction.click();assert.equal(cancelClicks,1);
+bar.dataset.state='reconnecting';nativeDetail.textContent='Connecting to your saved ball…';observers.forEach(fn=>fn());
+let switches=0;nodes.changeBall.addEventListener('click',()=>switches++);nodes.bzMomentOther.click();assert.equal(switches,1);assert.equal(nodes.bzConnectionMoment.hidden,true);
 bar.dataset.state = 'calibrating';
 observers.forEach(fn => fn());
 assert.equal(ux.snapshot().action, null);

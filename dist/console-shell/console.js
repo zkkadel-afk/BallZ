@@ -378,8 +378,10 @@
         align.hidden=!ready;align.disabled=!ready||$('recenter').disabled;
         ownership.hidden=!ready;const active=launcher.dataset.controlMode==='ball';ownership.querySelector('strong').textContent=active?'Pause ball controls':'Resume ball controls';ownership.querySelector('span').textContent=active?'Use mouse or keyboard.':'Use your ball to browse.';
         practice.querySelector('span').textContent=ready?'Try the controls.':'See the controls.';
-        if(!state.supported||(!ready&&!idle))confirmation.hidden=true;
-        switchBall.hidden=!state.supported||!confirmation.hidden||(!ready&&!(idle&&$('changeBall')&&!$('changeBall').hidden));
+        // A background retry must not close the question or hide the way out.
+        const canSwitch=ready||!!$('changeBall')&&!$('changeBall').hidden;
+        if(!state.supported||!canSwitch)confirmation.hidden=true;
+        switchBall.hidden=!state.supported||!confirmation.hidden||!canSwitch;
         question.textContent=ready?'Switch to another ball? Your current ball will disconnect.':'Connect a different ball?';
       }
       pair.addEventListener('click',()=>{if(pair.hidden||pair.disabled)return;const target=[$('connect'),$('disconnect')].find(e=>e&&!e.hidden&&!e.disabled);if(!target)return;target.click();update();});
