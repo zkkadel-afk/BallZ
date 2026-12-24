@@ -394,19 +394,15 @@ body[data-bz-ball-power=live] #bzConsole .bz-controller-hook{display:none}
 #bzConsole .bz-music-credit-list p{margin:6px 0}
 #bzConsole .bz-music-credit-list a{color:var(--bz-console-lime,#c8ff62)}
 
-/* More Games is a console destination, not another game or website link. */
-#bzConsole .bz-more-art,#bzConsole .bz-scene[data-art="more-games"]{background:#273446;overflow:hidden}
-#bzConsole :is(.bz-more-art,.bz-scene[data-art="more-games"])::before,
-#bzConsole :is(.bz-more-art,.bz-scene[data-art="more-games"])::after{content:"";position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
-#bzConsole .bz-more-art::before{background-image:url("art/thumb/trivia.webp");background-position:35% 50%;clip-path:polygon(0 0,66% 0,44% 100%,0 100%)}
-#bzConsole .bz-more-art::after{background-image:url("art/thumb/price-this.webp");background-position:72% 50%;clip-path:polygon(67% 0,100% 0,100% 100%,45% 100%)}
-#bzConsole .bz-scene[data-art="more-games"]::before{background-image:url("art/trivia.webp");background-position:35% 50%;clip-path:polygon(0 0,66% 0,45% 100%,0 100%)}
-#bzConsole .bz-scene[data-art="more-games"]::after{background-image:url("art/price-this.webp");background-position:78% 50%;clip-path:polygon(66.5% 0,100% 0,100% 100%,45.5% 100%)}
+/* More Games is a console destination, not another game or website link.
+   Its cover is a rendered stage: the ball on a glowing pedestal with the games inside it floating around it. */
+#bzConsole .bz-more-art{background:#140d22 url("art/thumb/more-games.webp") 90% 50%/cover no-repeat}
+#bzConsole .bz-tile-new{position:absolute;right:clamp(7px,.8vw,13px);bottom:clamp(7px,.8vw,13px);z-index:1;padding:clamp(3px,.35vw,6px) clamp(7px,.75vw,12px);border-radius:999px;background:var(--bz-lime,#c8ff62);color:#0d1406;font-size:clamp(11px,.95vw,16px);font-weight:900;letter-spacing:.06em;line-height:1;text-transform:uppercase;box-shadow:0 3px 10px #0007;pointer-events:none}
+#bzConsole .bz-scene[data-art="more-games"]{background:#140d22 url("art/more-games.webp") 66% 50%/cover no-repeat!important}
 #bzConsole .bz-panel[data-panel=library]{width:min(720px,94vw)}
 #bzConsole .bz-panel[data-panel=library] .bz-library-ready{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:650px){
- #bzConsole .bz-scene[data-art="more-games"]::before{background-image:url("art/mobile/trivia.webp")}
- #bzConsole .bz-scene[data-art="more-games"]::after{background-image:url("art/mobile/price-this.webp")}
+ #bzConsole .bz-scene[data-art="more-games"]{background-image:url("art/mobile/more-games.webp")!important}
 }
 
 /* Six shelf tiles (Labs added): names stay whole on one line. */
