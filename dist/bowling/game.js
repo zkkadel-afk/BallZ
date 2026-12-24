@@ -44,7 +44,7 @@ function tone(kind,strength=1){
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;soundCtx ||=new C();
   if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{});
   const t=soundCtx.currentTime,level=clamp(strength,.1,1),out=soundCtx.createGain();
-  out.gain.value=(kind==='impact'?.21+.12*level:kind==='strike'?.29:.18)*(window.BallZVoice?.speaking ? .78:1);out.connect(soundCtx.destination);
+  out.gain.value=(kind==='impact'?.55+.35*level:kind==='roll'||kind==='select'?.18:.62)*(window.BallZVoice?.speaking ? .78:1);out.connect(soundCtx.destination);
   const pitch=['impact','roll','gutter'].includes(kind) ? .96+Math.random()*.08:1;
   const release=node=>{activeAudio.add(node);node.onended=()=>{activeAudio.delete(node);try{node.disconnect()}catch{}}};
   function voice(freq,start,duration,amp,shape='sine',drop=1){const o=soundCtx.createOscillator(),g=soundCtx.createGain();o.type=shape;o.frequency.setValueAtTime(freq*pitch,start);if(drop!==1)o.frequency.exponentialRampToValueAtTime(freq*pitch*drop,start+duration);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),start+.008);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(g);g.connect(out);release(o);o.start(start);o.stop(start+duration+.014);o.addEventListener?.('ended',()=>g.disconnect(),{once:true});}
@@ -52,18 +52,14 @@ function tone(kind,strength=1){
    for(let i=0;i<n;i++){const u=i/n;v=.48*v+Math.random()*1.04-.52;const env=kind==='crowd'?Math.sin(Math.PI*u)*(.5+.5*Math.abs(Math.sin(i*.0015))):Math.exp(-u*width);data[i]=v*env;}
    const b=soundCtx.createBufferSource(),f=soundCtx.createBiquadFilter(),g=soundCtx.createGain();b.buffer=buffer;f.type=kind==='crowd'?'lowpass':'bandpass';f.frequency.value=center*pitch;f.Q.value=kind==='crowd'?.7:.68;g.gain.value=amp;b.connect(f);f.connect(g);g.connect(out);release(b);b.start(t);b.addEventListener?.('ended',()=>{f.disconnect();g.disconnect()},{once:true});
   }
-  if(kind==='impact'){
-   // Short, energy-scaled wooden clacks plus a heavier low-mid contact body.
-   noise(.11+.12*level,8,1200+level*850,.53*level,'wood');
-   voice(94+level*32,t,.12+.10*level,.30*level,'triangle',.62);
-   voice(440+Math.random()*100,t+.014,.095,.12*level,'triangle',.76);
+  const kit=window.BallZSoundKit,family={impact:'pins',gutter:'gutter',strike:'strike',spare:'spare'}[kind];
+  if(kit&&family){
+   // A real contact picks the next pin sound; more pins add body underneath.
+   kit.play(soundCtx,out,null,kit.next(family),kind==='impact'?.55+.75*level:1,pitch,t,node=>{activeAudio.add(node);node.addEventListener?.('ended',()=>activeAudio.delete(node),{once:true})});
+   if(kind==='impact')noise(.09+.10*level,8,900+level*700,.30*level,'wood');
   }else if(kind==='roll'){
    noise(.32,4,190,.14,'wood');voice(83,t,.28,.13,'sine',.9);
-  }else if(kind==='strike'||kind==='spare'){
-   const notes=kind==='strike'?[392,523,659,784,1047]:[440,587,740];
-   notes.forEach((f,i)=>voice(f,t+i*.087,kind==='strike'?.46:.30,.14,'sine'));
-   if(kind==='strike')noise(1.28,3,1050,.27,'crowd');
-  }else if(kind==='gutter'){voice(155,t,.2,.11,'sine',.68);noise(.15,6,245,.18,'wood');}
+  }
   else{voice(480,t,.09,.10);voice(660,t+.045,.09,.08);}
   setTimeout(()=>{try{out.disconnect()}catch{}},kind==='strike'?1650:650);
  }catch{}

@@ -21,7 +21,7 @@ class Audio {
  const arrivals=['golf','price','color','spin','twin'].map(id=>JSON.stringify(CUES['enter-'+id]));assert.equal(new Set(arrivals).size,5);assert(arrivals.every(Boolean));
  assert(CUES.left[0][2]<CUES.left[0][1]&&CUES.right[0][2]>CUES.right[0][1]);
  assert(CUES['trivia-correct'].length>=6&&CUES['trivia-wrong'].length>=2);assert.deepEqual(CUES.mistake,CUES['trivia-wrong']);assert.deepEqual(CUES.success.map(n=>n[1]),[523.25,659.25,783.99]);
- const beforeCelebration=c.oscs.length;assert(m.play('trivia-correct'),'winning cue is not suppressed by recent menu tone');assert.equal(c.oscs.length-beforeCelebration,CUES['trivia-correct'].length);
+ const beforeCelebration=c.oscs.length;assert(m.play('trivia-correct'),'winning cue is not suppressed by recent menu tone');assert(require('../dist/console-shell/menu-sound.js').TAKES['trivia-correct'].some(take=>take.length===c.oscs.length-beforeCelebration));
  assert(CUES.confirm.length>1&&CUES.back[0][2]<CUES.back[0][1]&&CUES.wake.length>1);
  // The signature must cut through a preceding ordinary menu click, yet
  // remain quiet and bounded. It uses exactly the existing ready event.
