@@ -9,8 +9,8 @@ const dist=path.join(__dirname,'..','dist'),read=f=>fs.readFileSync(path.join(di
 const html=read('index.html');
 assert.equal(html,read('putt-club.html'),'compatibility page mirror');
 
-const lazyGames=['racing','bowling','basketball','court-games','trivia','candy-olympics','science'];
-const lazyDir=/^(racing|bowling|basketball|court-games|trivia|candy-olympics|science)\//;
+const lazyGames=['racing','bowling','basketball','court-games','trivia','candy-olympics','science','eight-ballz'];
+const lazyDir=/^(racing|bowling|basketball|court-games|trivia|candy-olympics|science|eight-ballz)\//;
 const templates=[...html.matchAll(/<template data-bz-game="([^"]+)">([\s\S]*?)<\/template>/g)].map(m=>({games:m[1].split(/\s+/),body:m[2]}));
 const eager=html.replace(/<template\b[\s\S]*?<\/template>/g,'');
 const refs=text=>[
@@ -171,13 +171,21 @@ async function browser(){
  assert(await evalPage("!!window.BallZLazyGames&&typeof showPage==='function'"));
 
  // Every game still opens, from a deep link and from the Home shelf.
- const checks={racing:"!!window.BallZRacing&&document.querySelector('#racing').children.length>0",bowling:"!!window.BallZBowlingEntry",basketball:"!!window.BallZBasketball&&document.querySelector('#basketball').children.length>0",'court-games':"!!window.BallZCourtGames&&document.querySelector('#court-games').children.length>0",trivia:"!!window.BallZTrivia&&!!window.BallZMultiplayer",'candy-olympics':"!!window.BallZCandyOlympics&&document.querySelector('#candy-olympics').children.length>0",science:"!!window.BallZScienceLab&&document.querySelector('#science').children.length>0"};
+ const checks={racing:"!!window.BallZRacing&&document.querySelector('#racing').children.length>0",bowling:"!!window.BallZBowlingEntry",basketball:"!!window.BallZBasketball&&document.querySelector('#basketball').children.length>0",'court-games':"!!window.BallZCourtGames&&document.querySelector('#court-games').children.length>0",trivia:"!!window.BallZTrivia&&!!window.BallZMultiplayer",'candy-olympics':"!!window.BallZCandyOlympics&&document.querySelector('#candy-olympics').children.length>0",science:"!!window.BallZScienceLab&&document.querySelector('#science').children.length>0",'eight-ballz':"!!window.BallZEightBallz&&!!document.querySelector('#eight-ballz .eb-canvas')"};
  for(const [route,ready] of Object.entries(checks)){
   await visit(base+'?devDemo=1#'+route,1500);
   await until("document.documentElement.dataset.ballzRoute==="+JSON.stringify(route)+"&&!document.documentElement.hasAttribute('data-ballz-boot')&&!document.getElementById("+JSON.stringify(route)+").hidden&&("+ready+")",route+' deep link opens');
   assert.deepEqual(errors,[],route+' opened without script errors');
   console.log('Deep link #'+route+' opened');
  }
+ // 8 Ballz draws, shakes with the on-screen button and shows an answer in a real browser.
+ await visit(base+'?devDemo=1#eight-ballz',1500);
+ await until("!!window.BallZEightBallz&&!document.getElementById('eight-ballz').hidden",'8 Ballz opens');
+ await evalPage("(()=>{const b=document.querySelector('#eight-ballz .eb-shake');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));setTimeout(()=>b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})),300);return true})()");
+ await until("!!window.BallZEightBallz._debug.answer&&!document.querySelector('#eight-ballz .eb-caption').hidden",'8 Ballz answers a shake');
+ assert(await evalPage("(()=>{const c=document.querySelector('#eight-ballz .eb-canvas'),x=c.getContext('2d').getImageData(c.width/2,c.height*.44,1,1).data;return c.width>0&&x[3]>0})()"),'8 Ballz drew the ball');
+ assert.deepEqual(errors,[],'8 Ballz ran without script errors');
+ console.log('8 Ballz answered a shake: '+await evalPage("window.BallZEightBallz._debug.answer.text"));
  await visit(base+'?devDemo=1',1500);
  await evalPage("document.querySelector('#bzShelf [data-game=racing]').click()");
  await until("window.BallZLazyGames.isLoaded('racing')",'highlighting Racing warms it');
