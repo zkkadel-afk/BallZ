@@ -20,6 +20,9 @@
  // Light from the upper left, in front of the ball. Screen y points down.
  const L=(()=>{const v=[-.48,-.62,.62],n=Math.hypot(...v);return v.map(x=>x/n);})();
  const Hh=(()=>{const v=[L[0],L[1],L[2]+1],n=Math.hypot(...v);return v.map(x=>x/n);})();
+ // The answer waits in the dark (hush), then floats up slowly (rise).
+ const TIMING=Object.freeze({hush:.55,rise:2.1});
+ const easeOutCubic=t=>{t=clamp(t,0,1);return 1-Math.pow(1-t,3);};
  const WIN=.6,COS_WINDOW=Math.cos(WIN),COS_BEZEL=Math.cos(WIN+.075),GROOVE=.118,SEAM_W=.016;
 
  function rotation(rx,ry,rz){
@@ -75,7 +78,7 @@
   const stars=Array.from({length:170},()=>({x:rnd(),y:rnd(),r:.4+rnd()*1.5,p:rnd()*TAU,s:.6+rnd()*2.4,d:.2+rnd()*.8}));
   const bubbles=[],particles=[];
   const die={rx:.9,ry:-.6,rz:.3,vx:1.1,vy:1.7,vz:.6};
-  let lastT=null,burstSeen=null,shock=[],bubbleDebt=0;
+  let lastT=null,burstSeen=null,shock=[],bubbleDebt=0,churn=0;
 
   function ensureShell(size){
    size=Math.max(64,Math.min(640,Math.round(size)));
@@ -112,11 +115,8 @@
       else if(ax<GROOVE+SEAM_W){cr=SEAM[0];cg=SEAM[1];cb=SEAM[2];}
       else{
        if(bx<0){cr=BLUE[0];cg=BLUE[1];cb=BLUE[2];}else{cr=RED[0];cg=RED[1];cb=RED[2];}
-       // panel seams and a soft puff toward each panel's centre
-       let d1=-2,d2=-2;
-       for(let k=0;k<96;k+=3){const d=bx*PANELS[k]+by*PANELS[k+1]+bz*PANELS[k+2];if(d>d1){d2=d1;d1=d;}else if(d>d2)d2=d;}
-       const gap=d1-d2,seam=clamp(1-(gap-.003)/.008,0,1),puff=.9+.1*clamp(gap/.12,0,1),k2=puff*(1-.55*seam);
-       cr*=k2;cg*=k2;cb*=k2;shin=34;
+       // smooth, glossy halves like a real 8 ball (no soccer-style panels)
+       shin=60;spec1=.75;spec2=1.3;
       }
      }
      const ndl=nx*L[0]+ny*L[1]+nz*L[2];
@@ -236,19 +236,22 @@
    const t=s.t||0,level=s.level||0,rev=s.revealT??-1,answer=s.answer;
    // tumble while shaking, settle face-on when the answer rises
    const settling=answer&&rev>=0;
+   const H=TIMING.hush,RS=TIMING.rise,up=settling?clamp((rev-H)/RS,0,1):0,calm=settling&&rev>H+RS;
    if(settling){
-    const k=1-Math.exp(-dt*(rev<.3?1.5:5.5));
+    // in the dark it slows its tumble; while rising it drifts round to face you
+    const k=1-Math.exp(-dt*(rev<H?.7:1.2+up*2.6));
     const norm=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI;};
     die.rx=norm(die.rx);die.ry=norm(die.ry);die.rz=norm(die.rz);
-    const bob=rev>1.2?Math.sin(t*1.6)*.05:0;
-    die.rx+=(bob-die.rx)*k;die.ry+=(Math.sin(t*1.1)*.04*(rev>1.2?1:0)-die.ry)*k;die.rz+=(0-die.rz)*k;
+    const sway=(1-up)*.35,bob=calm?Math.sin(t*1.6)*.05:Math.sin(t*1.3)*sway;
+    die.rx+=(bob-die.rx)*k;die.ry+=(Math.sin(t*1.1)*(calm?.04:sway)-die.ry)*k;die.rz+=(Math.sin(t*.9)*sway*.6-die.rz)*k;
    }else{
-    const sp=.25+level*9;
+    const sp=.25+level*7+(s.charge||0)*6;
     die.rx+=die.vx*sp*dt;die.ry+=die.vy*sp*dt;die.rz+=die.vz*sp*dt*.6;
    }
-   const rise=settling?easeOutBack(clamp((rev-.22)/.9,0,1)):0;
-   const depth=settling?rise:.08+level*.12;
-   const sc=rw*mix(.42,1.27,depth),yOff=rw*mix(.18,0,depth)+(settling&&rev>1.2?Math.sin(t*1.6)*rw*.015:0);
+   const rise=settling?easeOutCubic(up):0;
+   // the harder the shake has charged, the deeper the die has sunk into the dark
+   const depth=settling?rise:Math.max(0,.1+level*.08-(s.charge||0)*.1);
+   const sc=rw*mix(.36,1.27,depth),yOff=rw*mix(.3,0,depth)+(calm?Math.sin(t*1.6)*rw*.015:Math.sin(t*1.3)*rw*.02*(1-up));
    const m=rotation(die.rx,die.ry,die.rz);
    const V=DIE.verts.map(v=>{const p=apply(m,v);const f=1/(1-p[2]*.18);return [p[0]*sc*f,p[1]*sc*f+yOff,p[2]];});
    const list=DIE.faces.map((f,i)=>{
@@ -258,7 +261,13 @@
     return {i,f,a,b,c,z:(a[2]+b[2]+c[2])/3,nz:n[2],cross};
    }).filter(x=>x.cross<0||x.nz>0).sort((p,q)=>p.z-q.z);
    const legendary=answer?.rarity==='legendary',mood=MOOD[answer?.mood]||BLUE;
-   const bright=mix(.25,1,depth);
+   const bright=settling?mix(.08,1,Math.pow(rise,1.4)):mix(.25,1,depth)*(1-(s.charge||0)*.6);
+   // a ghostly glow swells behind the die as it comes up
+   if(settling&&up>0){
+    const gc=legendary?GOLD:mood,gr=sc*1.1;
+    const hg=ctx.createRadialGradient(0,yOff,0,0,yOff,gr);hg.addColorStop(0,rgba(gc,.38*up*(calm?.7+.3*Math.sin(t*2):1)));hg.addColorStop(1,rgba(gc,0));
+    ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,yOff,gr,0,TAU);ctx.fill();
+   }
    for(const F of list){
     if(F.nz<=0)continue;
     const lit=.35+.65*F.nz;
@@ -273,7 +282,7 @@
     ctx.strokeStyle=main?rgba(legendary?[1,.95,.7]:mood,.55+.45*rise):rgba([.55,.68,1],.28*bright);
     ctx.lineWidth=main?Math.max(1.5,sc*.035):Math.max(.8,sc*.012);ctx.lineJoin='round';ctx.stroke();
     if(main&&F.nz>.55){
-     const vis=clamp((F.nz-.55)/.3,0,1)*clamp((rev-.35)/.4,0,1);
+     const vis=clamp((F.nz-.55)/.3,0,1)*clamp((rev-H-RS*.62)/(RS*.38),0,1);
      if(vis>0)faceText(ctx,F,answer,vis,legendary,mood);
     }
    }
@@ -304,13 +313,24 @@
    const lg=ctx.createRadialGradient(sl.x*rw*.2,sl.y*rw*.2-rw*.1,0,0,0,rw);
    lg.addColorStop(0,rgba(lerpColor([.12,.2,.72],glow,.25),1));lg.addColorStop(.6,'#0a1248');lg.addColorStop(1,'#02030c');
    ctx.fillStyle=lg;ctx.fillRect(-rw,-rw,rw*2,rw*2);
-   // swirling murk
+   // swirling murk: it churns faster and harder the longer you shake
+   const charge=s.charge||0;
+   churn+=dt*(.35+level*3.5+charge*7);
    ctx.globalCompositeOperation='lighter';
    for(let k=0;k<6;k++){
-    const a=t*(.35+level*5)*(k%2?1:-1)+k*1.05,rr=rw*(.28+.07*k);
+    const a=churn*(k%2?1:-1)*(1+k*.08)+k*1.05,rr=rw*(.28+.07*k)*(1-charge*.25);
     const x=Math.cos(a)*rr+sl.x*rw*.35,y=Math.sin(a)*rr*.8+sl.y*rw*.35;
-    const bg=ctx.createRadialGradient(x,y,0,x,y,rw*.55);bg.addColorStop(0,rgba(lerpColor([.3,.45,1],glow,.4),.13+level*.12));bg.addColorStop(1,'rgba(0,0,0,0)');
+    const bg=ctx.createRadialGradient(x,y,0,x,y,rw*.55);bg.addColorStop(0,rgba(lerpColor([.3,.45,1],glow,.4),.13+level*.1+charge*.14));bg.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=bg;ctx.fillRect(-rw,-rw,rw*2,rw*2);
+   }
+   // a whirlpool forms as the charge builds
+   if(charge>.05){
+    ctx.lineCap='round';
+    for(let arm=0;arm<3;arm++){
+     ctx.beginPath();
+     for(let i=0;i<=40;i++){const f=i/40,a=churn*1.6+arm*TAU/3+f*4.2,r=rw*(.08+f*.85);const x=Math.cos(a)*r+sl.x*rw*.2,y=Math.sin(a)*r*.85+sl.y*rw*.2;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+     ctx.strokeStyle=rgba(lerpColor([.5,.65,1],glow,.5),charge*.4);ctx.lineWidth=rw*(.025+charge*.045);ctx.stroke();
+    }
    }
    ctx.globalCompositeOperation='source-over';
    // idle emblem: the white 8 disc floating in the liquid
@@ -334,9 +354,10 @@
     ctx.beginPath();ctx.arc(x,y,b.r*rw,0,TAU);ctx.stroke();
     ctx.fillStyle=rgba([1,1,1],.5*b.a);ctx.beginPath();ctx.arc(x-b.r*rw*.35,y-b.r*rw*.35,b.r*rw*.28,0,TAU);ctx.fill();
    }
-   // fog veil over the deep die, cleared as the answer rises
-   const rev=s.revealT??-1,clear=s.answer&&rev>=0?ease(clamp((rev-.15)/.8,0,1)):0;
-   if(!s.answer||clear<1){ctx.fillStyle=rgba([.02,.03,.12],.55*(1-clear)*(s.answer?1:.35+level*.4));ctx.fillRect(-rw,-rw,rw*2,rw*2);}
+   // the dark: it deepens as you charge, holds for a breath, then the die comes up through it
+   const rev=s.revealT??-1,clear=s.answer&&rev>=0?ease(clamp((rev-TIMING.hush*.6)/(TIMING.rise*.95),0,1)):0;
+   const dark=s.answer?(rev>=0?.92*(1-clear):0):(.25+level*.12+charge*.3);
+   if(dark>0){const dg=ctx.createRadialGradient(0,0,rw*.1,0,0,rw);dg.addColorStop(0,rgba([.01,.015,.06],Math.min(.95,dark*.85)));dg.addColorStop(1,rgba([0,0,.02],Math.min(.98,dark)));ctx.fillStyle=dg;ctx.fillRect(-rw,-rw,rw*2,rw*2);}
    // depth vignette at the glass edge
    const vg=ctx.createRadialGradient(0,0,rw*.62,0,0,rw);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,8,.88)');
    ctx.fillStyle=vg;ctx.fillRect(-rw,-rw,rw*2,rw*2);
@@ -354,7 +375,8 @@
 
   function updateBubbles(dt,s){
    const level=s.level||0;
-   bubbleDebt+=dt*(1.6+level*55+(s.revealT>=0&&s.revealT<.6?30:0));
+   const rv=s.revealT??-1;
+   bubbleDebt+=dt*(1.6+level*40+(s.charge||0)*70+(rv>=TIMING.hush&&rv<TIMING.hush+TIMING.rise?14:0));
    while(bubbleDebt>1&&bubbles.length<140){bubbleDebt--;bubbles.push({x:(rnd()*2-1)*.8,y:.95,r:.01+rnd()*.03,v:.18+rnd()*.5,k:.4+rnd(),a:1,w:rnd()*TAU});}
    bubbleDebt=Math.min(bubbleDebt,3);
    for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=b.v*dt*(1+level*2.5);b.x+=Math.sin((s.t||0)*3+b.w)*dt*.12*(1+level*3);if(b.y<-.3)b.a-=dt*2.5;if(b.y<-1.05||b.a<=0)bubbles.splice(i,1);}
@@ -431,5 +453,5 @@
   }
   return {draw,get particles(){return particles.length;}};
  }
- return {create,rotation,DIE,hex};
+ return {create,rotation,DIE,hex,TIMING};
 });

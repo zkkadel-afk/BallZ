@@ -9,6 +9,8 @@
  if(!root||!Core||!Render||root.dataset.ready==='true')return;
  root.dataset.ready='true';
  const {DECKS,DECK_ORDER,MOODS,clamp}=Core;
+ // The die waits in the dark (hush), floats up (rise), then the answer lands.
+ const TIMING=Render.TIMING||{hush:.55,rise:2.1},LAND=TIMING.hush+TIMING.rise;
  const now=()=>performance.now()/1000;
 
  root.innerHTML=`<div class="eb-stage" data-phase="idle" data-input="mouse">
@@ -54,7 +56,7 @@
  let shakeCommitted=false,lastShakeEnd=-9,lastFizzleVoice=-9,emblem=1,ringAlpha=.55,revealGlow=0,groovePop=0;
  // motion presentation
  const tilt={x:0,y:0,z:0},tiltV={x:0,y:0,z:0},offset={x:0,y:0},offsetV={x:0,y:0},slosh={x:0,y:0},sloshT={x:0,y:0};
- let squash=0,grav=null,impulse={x:0,y:0,z:0},ballLevelAt=-9,motionAt=-9;
+ let shakeJit={x:0,y:0},lastBuzz=-9,squash=0,grav=null,impulse={x:0,y:0,z:0},ballLevelAt=-9,motionAt=-9;
  // pointer
  let drag=null,pointerLevel=0,autoUntil=0,autoHeld=false,geometry={cx:0,cy:0,R:100},motionPermission=null,phoneAt=-9;
 
@@ -72,6 +74,10 @@
    const src=c.createBufferSource();src.buffer=buf;src.loop=true;
    audio.bp=c.createBiquadFilter();audio.bp.type='bandpass';audio.bp.frequency.value=500;audio.bp.Q.value=1.2;
    audio.slosh=c.createGain();audio.slosh.gain.value=0;src.connect(audio.bp).connect(audio.slosh).connect(audio.master);src.start();
+   // deep rumble that grows with the charge
+   const rsrc=c.createBufferSource();rsrc.buffer=buf;rsrc.loop=true;const rlp=c.createBiquadFilter();rlp.type='lowpass';rlp.frequency.value=140;
+   audio.rumble=c.createGain();audio.rumble.gain.value=0;rsrc.connect(rlp).connect(audio.rumble).connect(audio.master);rsrc.start();
+   audio.sub=c.createOscillator();audio.sub.type='sine';audio.sub.frequency.value=42;const sg=c.createGain();sg.gain.value=.6;audio.sub.connect(sg).connect(audio.rumble);audio.sub.start();
    audio.hum=c.createGain();audio.hum.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;audio.hum.connect(lp).connect(audio.master);
    audio.o1=c.createOscillator();audio.o1.type='triangle';audio.o1.frequency.value=110;audio.o1.connect(audio.hum);audio.o1.start();
    audio.o2=c.createOscillator();audio.o2.type='sine';audio.o2.frequency.value=165;audio.o2.detune.value=7;audio.o2.connect(audio.hum);audio.o2.start();
@@ -90,7 +96,11 @@
   audio.slosh.gain.setTargetAtTime(level*.34,t,.04);
   audio.bp.frequency.setTargetAtTime(320+level*1300+Math.sin(t*9)*120*level,t,.05);
   audio.hum.gain.setTargetAtTime(shaking?.035+chargeLevel*.07:0,t,.08);
-  audio.pad.gain.setTargetAtTime(.045+level*.03,t,.6);
+  audio.rumble.gain.setTargetAtTime(shaking?Math.pow(chargeLevel,1.5)*.55:0,t,shaking?.08:.25);
+  audio.sub.frequency.setTargetAtTime(38+chargeLevel*22,t,.1);
+  // the room goes quiet while the die rises out of the dark
+  const rising=phase==='rising'&&revealAt>=0&&now()-revealAt<LAND;
+  audio.pad.gain.setTargetAtTime(rising?.012:.045+level*.03,t,rising?.15:.6);
   audio.o1.frequency.setTargetAtTime(98+chargeLevel*230,t,.08);audio.o2.frequency.setTargetAtTime(147+chargeLevel*345,t,.08);
  }
  function tone(freq,at,dur,{type='sine',gain=.18,slide=0}={}){
@@ -110,8 +120,18 @@
  const CHORDS={yes:[72,76,79,84],maybe:[69,74,76,81],no:[67,63,60],dare:[72,79,76,84,88]};
  function revealSound(a){
   const c=ensureAudio();if(!c)return;const t=c.currentTime;
-  whoosh(t,.55,200,2200,.2);
-  const notes=CHORDS[a.mood]||CHORDS.yes,step=a.mood==='no'?.13:.085,base=t+.5;
+  if(!muted()){
+   // a hush, then an eerie theremin glide and a slow swell as the die floats up
+   const up=t+TIMING.hush,R=TIMING.rise;
+   tone(55,t,LAND,{type:'sine',gain:.12});
+   whoosh(up,R,180,1400,.1);
+   const o=c.createOscillator(),g=c.createGain(),v=c.createOscillator(),vg=c.createGain();
+   o.type='sine';o.frequency.setValueAtTime(196,up);o.frequency.exponentialRampToValueAtTime(587,up+R);
+   v.frequency.value=5.5;vg.gain.value=9;v.connect(vg).connect(o.frequency);
+   g.gain.setValueAtTime(0,up);g.gain.linearRampToValueAtTime(.07,up+R*.5);g.gain.exponentialRampToValueAtTime(.001,up+R+.25);
+   o.connect(g).connect(audio.master);o.start(up);v.start(up);o.stop(up+R+.3);v.stop(up+R+.3);
+  }
+  const notes=CHORDS[a.mood]||CHORDS.yes,step=a.mood==='no'?.13:.085,base=t+LAND;
   notes.forEach((n,i)=>{tone(NOTE(n),base+i*step,a.mood==='no'?.5:.9,{type:'triangle',gain:.13});tone(NOTE(n+12),base+i*step,.6,{gain:.05});});
   if(a.mood==='no')tone(NOTE(48),base+.3,.6,{type:'sine',gain:.16,slide:.7});
   if(a.rarity!=='common'){
@@ -268,11 +288,11 @@
   recent.push(a.id);if(recent.length>12)recent.shift();
   newFind=!found.has(a.id);found.add(a.id);asked++;save();paintFound();
   answer=a;phase='rising';revealAt=now();lastShakeEnd=revealAt;stage.dataset.phase='rising';
-  burstPending=revealAt+.55;captionAt=revealAt+.95;
+  burstPending=revealAt+LAND;captionAt=revealAt+LAND+.3;
   revealSound(a);
-  if(a.rarity==='legendary')setTimeout(()=>active&&flashBanner('Legendary answer!','legendary'),550);
-  else if(a.rarity==='rare')setTimeout(()=>active&&flashBanner('Rare answer!','rare'),550);
-  if(a.mood==='dare')setTimeout(()=>speak('New challenge'),900);
+  if(a.rarity==='legendary')setTimeout(()=>active&&flashBanner('Legendary answer!','legendary'),LAND*1000);
+  else if(a.rarity==='rare')setTimeout(()=>active&&flashBanner('Rare answer!','rare'),LAND*1000);
+  if(a.mood==='dare')setTimeout(()=>speak('New challenge'),LAND*1000+350);
   const p=Core.progress([...found]).decks[deck];
   if(newFind&&p.found===p.total)setTimeout(()=>{if(!active)return;speak('You did it',3);flashBanner('You found every '+DECKS[deck].name+' answer!','legendary');},2400);
  }
@@ -342,15 +362,20 @@
   if(!auto){offsetV.x+=((tx-offset.x)*90-offsetV.x*12)*dt;offsetV.y+=((ty-offset.y)*90-offsetV.y*12)*dt;offset.x+=offsetV.x*dt;offset.y+=offsetV.y*dt;}
   slosh.x+=(sloshT.x-slosh.x)*Math.min(1,dt*6);slosh.y+=(sloshT.y-slosh.y)*Math.min(1,dt*6);sloshT.x*=Math.exp(-dt*3);sloshT.y*=Math.exp(-dt*3);
   squash*=Math.exp(-dt*9);if(charge.level>.3)squash=Math.max(squash,Math.sin(t*30)*.012*charge.level);
+  // rumble: the longer the shake, the harder the ball trembles
+  const rum=phase==='shaking'&&shakeCommitted?Math.pow(charge.charge,1.4)*(.4+.6*Math.min(1,charge.level*2)):0;
+  if(rum>.01){const j=geometry.R*.035*rum;shakeJit.x=(Math.random()*2-1)*j;shakeJit.y=(Math.random()*2-1)*j;tilt.z+=(Math.random()*2-1)*.03*rum;
+   if(t-lastBuzz>.13&&!ballReady){lastBuzz=t;try{navigator.vibrate?.(Math.round(8+rum*30));}catch{}}}
+  else{shakeJit.x*=.5;shakeJit.y*=.5;}
   // state presentation
   commitShake();
   const shaking=phase==='shaking'&&shakeCommitted;
   emblem+=((answer||shaking?0:1)-emblem)*Math.min(1,dt*4);
   ringAlpha+=((shaking||charge.charge>.01?1:.5)-ringAlpha)*Math.min(1,dt*5);
   const rev=revealAt>=0?t-revealAt:-1;
-  if(phase==='rising'&&rev>1.4){phase='answer';stage.dataset.phase='answer';}
-  revealGlow=answer&&rev>=0?clamp((rev-.45)/.5,0,1)*(.55+.45*Math.exp(-(rev-.9)*1.2)):revealGlow*Math.exp(-dt*3);
-  groovePop=answer&&rev>.5&&rev<1.3?Math.sin((rev-.5)/.8*Math.PI)*.8:0;
+  if(phase==='rising'&&rev>LAND+.4){phase='answer';stage.dataset.phase='answer';}
+  revealGlow=answer&&rev>=0?clamp((rev-LAND+.2)/.5,0,1)*(.55+.45*Math.exp(-(rev-LAND-.3)*1.2)):revealGlow*Math.exp(-dt*3);
+  groovePop=answer&&rev>LAND-.05&&rev<LAND+.75?Math.sin((rev-LAND+.05)/.8*Math.PI)*.8:0;
   let burst=burstId;if(burstPending&&t>=burstPending){burstPending=0;burst=++burstId;squash=.05;}
   if(captionAt&&t>=captionAt){captionAt=0;showCaption();}
   if(shaking&&Math.random()<dt*14)bubbleSound(charge.level);
@@ -359,7 +384,7 @@
   const {w,h,scale}=resize();
   ctx.setTransform(scale,0,0,scale,0,0);
   const portrait=h>w*1.15,wide=w>h*1.15;
-  const g=renderer.draw(ctx,{t:t-t0,w,h,scale,cx:.5,cy:portrait?.37:.44,ballScale:portrait?1.15:wide?.93:.85,charge:charge.charge,level:charge.level,tilt,offset,squash,slosh,glow:DECKS[deck].color,
+  const g=renderer.draw(ctx,{t:t-t0,w,h,scale,cx:.5,cy:portrait?.37:.44,ballScale:portrait?1.15:wide?.93:.85,charge:charge.charge,level:charge.level,tilt,offset:{x:offset.x+shakeJit.x,y:offset.y+shakeJit.y},squash,slosh,glow:DECKS[deck].color,
    answer,revealT:rev,revealGlow,legendary:answer?.rarity==='legendary',burstId:burst,ringAlpha,emblem:!answer&&emblem>.02,emblemAlpha:emblem,groovePop});
   geometry=g;
   stage.style.setProperty('--ball-bottom',Math.round(g.cy+g.R*1.3)+'px');
