@@ -1,14 +1,12 @@
-/* 2-Ball route stubs (2-Ball Bowling and Glow Rally). Each game loads on
-   demand with its own files; this registers its route with the shared BallZ
-   lifecycle so showPage() knows it, and forwards each lifecycle call once the
-   game is ready. One small file keeps the first load to a single request. */
+/* 2-Ball route stubs (Bowling, Racing, Glow Rally). Each game loads on demand with its
+   own files; this registers the routes with the shared BallZ lifecycle so
+   showPage() knows them, and forwards each lifecycle call once the game is
+   ready. One small file keeps the first load to a single request. */
 (function(){
  'use strict';
  const P=window.BallZPlatform;if(!P)return;
- const routes={'bowling-duo':'BallZBowlingDuo','glow-rally':'BallZGlowRally'};
- for(const [id,name] of Object.entries(routes)){
-  if(P.has(id))continue;
-  const game=()=>window[name];
+ function stub(id,game){
+  if(P.has(id))return;
   let ready=false;
   P.register(id,{
    enter:previous=>{game()?.phase?.(ready);game()?.enter?.(previous);},
@@ -19,4 +17,7 @@
    resumeLabel:()=>null
   });
  }
+ stub('bowling-duo',()=>window.BallZBowlingDuo);
+ stub('racing-duo',()=>window.BallZRacingDuo);
+ stub('glow-rally',()=>window.BallZGlowRally);
 })();

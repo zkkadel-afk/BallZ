@@ -6,7 +6,7 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach=api.create();
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
  'use strict';
- const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success','drive-left','drive-right','drive-forward','drive-back','drive-hold','shoot','shoot-three']);
+ const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success','drive-left','drive-right','drive-forward','drive-back','drive-hold','shoot','shoot-three','drop','bounce']);
  const TAU=Math.PI*2;
  // Move cards: one Ball2, one target and one motion cue on a bright card,
  // matching the opening lesson. No hands are drawn anywhere.
@@ -114,20 +114,29 @@
   else if(gesture==='roll'||gesture==='steer'){
    lane=true;const aiming=gesture==='steer'&&cycle<.5,q=aiming?0:gesture==='steer'?(cycle-.5)*2:p;
    y=106-58*q;r=28-14*q;a=aiming?Math.sin(cycle*TAU*2)*.38:q*TAU;
+  }else if(gesture==='drop'||gesture==='bounce'){
+   // Hold still up high, let go, then land on a cushion (drop) or bounce on the floor.
+   const rest=gesture==='drop'?88:94,hold=cycle<.34;floorY=gesture==='bounce'?124:0;
+   if(hold)y=44;else{const k=(cycle-.34)/.66;
+    if(gesture==='drop'){const f=Math.min(1,k/.32);y=44+(rest-44)*f*f;}
+    else{const f=Math.min(1,k/.3);if(k<.3)y=44+(rest-44)*f*f;else{const q=(k-.3)/.7,seg=q<.55?[0,.55,26]:q<.85?[.55,.85,11]:[.85,1,4],t=(q-seg[0])/(seg[1]-seg[0]);y=rest-seg[2]*Math.sin(t*Math.PI);}}}
   }else if(gesture==='toss'||gesture==='toss-plain'){
    const k=Math.max(0,Math.min(1,(cycle-.12)/.76));y=98-56*Math.sin(k*Math.PI);a=gesture==='toss-plain'?0:-k*TAU;
   }
   if(lane){line(c,[[46,142],[92,30]],'#b3c9c7',3);line(c,[[194,142],[148,30]],'#b3c9c7',3)}
   if(floorY)floorLine(c,floorY);
+  if(gesture==='drop'){c.save();c.fillStyle='#f1d7a8';c.strokeStyle='#c9a46a';c.lineWidth=3;c.beginPath();c.roundRect(64,116,112,20,10);c.fill();c.stroke();c.restore()}
   // contact shadow: a narrow shadow shows lift and release
-  const ground=floorY||lane?(lane?y+r*.95:floorY+2):126,lift=floorY?Math.max(0,(floorY-r-y)/60):Math.max(0,(98-y)/60);
+  const ground=gesture==='drop'?117:floorY||lane?(lane?y+r*.95:floorY+2):126,lift=gesture==='drop'?Math.max(0,(88-y)/60):floorY?Math.max(0,(floorY-r-y)/60):Math.max(0,(98-y)/60);
   shadow(c,x,ground,r*(1-.35*Math.min(1,lift)),.2-.08*Math.min(1,lift));
+  if((gesture==='drop'||gesture==='bounce')&&(reduced||cycle<.34)){c.save();c.globalAlpha=.6;c.strokeStyle=colors.go;c.lineWidth=3;c.beginPath();c.arc(x,y,r+9,0,TAU);c.stroke();c.restore()}
   if(gesture==='hold'){c.save();c.globalAlpha=reduced?.7:.35+.35*p;c.strokeStyle=colors.go;c.lineWidth=3;c.beginPath();c.arc(x,y,r+9+(reduced?0:p*3),0,TAU);c.stroke();c.restore()}
   if(gesture==='pass'||gesture.startsWith('cross-')){c.save();for(let i=1;i<4;i++){const gx=x-(gesture==='cross-left'?-1:1)*i*9;c.globalAlpha=.1/i;ball(c,gx,y,a,false,r)}c.restore()}
   ball(c,x,y,a,blueUp,r,alpha);
   if(gesture==='shake'){arrow(c,52,72,-1,0,colors.shake);arrow(c,188,72,1,0,colors.shake);for(const s of [-1,1])line(c,[[120+s*44,58],[120+s*50,58]],colors.shake,3),line(c,[[120+s*46,86],[120+s*52,86]],colors.shake,3)}
   else if(gesture==='dribble'){arrow(c,192,98,0,1,colors.go,reduced||cycle<.5?1:.25);arrow(c,192,46,0,-1,colors.go,reduced||cycle>=.5?1:.25)}
   else if(['up','raise','pickup'].includes(gesture))arrow(c,190,48,0,-1,colors.go);
+  else if(gesture==='drop'||gesture==='bounce')arrow(c,190,reduced||cycle<.34?56:80,0,1,colors.go,reduced||cycle<.6?1:.35);
   else if(gesture==='floor'||gesture==='red-floor')arrow(c,190,96,0,1,colors.go);
   else if(gesture==='tilt'){arrow(c,50,94,-1,0,colors.go);arrow(c,190,94,1,0,colors.go)}
   else if(gesture==='left'||gesture==='right'){const s=gesture==='left'?1:-1,col=s>0?colors.left:colors.right;curved(c,x,y,r+12,s>0?-Math.PI*.82:-Math.PI*.18,s>0?-Math.PI*.15:-Math.PI*.85,s<0,col)}

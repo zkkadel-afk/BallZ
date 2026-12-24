@@ -1,0 +1,502 @@
+[
+ {
+  "id": "classic-0",
+  "text": "Yes!",
+  "spooky": false
+ },
+ {
+  "id": "classic-1",
+  "text": "Totally yes",
+  "spooky": false
+ },
+ {
+  "id": "classic-2",
+  "text": "You bet!",
+  "spooky": false
+ },
+ {
+  "id": "classic-3",
+  "text": "Count on it",
+  "spooky": false
+ },
+ {
+  "id": "classic-4",
+  "text": "Looks good to me",
+  "spooky": false
+ },
+ {
+  "id": "classic-5",
+  "text": "Big YES",
+  "spooky": false
+ },
+ {
+  "id": "classic-6",
+  "text": "For sure",
+  "spooky": false
+ },
+ {
+  "id": "classic-7",
+  "text": "Yes, yes, yes!",
+  "spooky": false
+ },
+ {
+  "id": "classic-8",
+  "text": "Hmm... maybe",
+  "spooky": false
+ },
+ {
+  "id": "classic-9",
+  "text": "Ask me later",
+  "spooky": false
+ },
+ {
+  "id": "classic-10",
+  "text": "Too foggy to see",
+  "spooky": false
+ },
+ {
+  "id": "classic-11",
+  "text": "Shake me again",
+  "spooky": false
+ },
+ {
+  "id": "classic-12",
+  "text": "Think hard, then ask",
+  "spooky": false
+ },
+ {
+  "id": "classic-13",
+  "text": "Can't tell yet",
+  "spooky": false
+ },
+ {
+  "id": "classic-14",
+  "text": "Nope!",
+  "spooky": false
+ },
+ {
+  "id": "classic-15",
+  "text": "Not today",
+  "spooky": false
+ },
+ {
+  "id": "classic-16",
+  "text": "I wouldn't bet on it",
+  "spooky": false
+ },
+ {
+  "id": "classic-17",
+  "text": "My answer is no",
+  "spooky": false
+ },
+ {
+  "id": "classic-18",
+  "text": "Super doubtful",
+  "spooky": false
+ },
+ {
+  "id": "classic-19",
+  "text": "The signs say YES",
+  "spooky": false
+ },
+ {
+  "id": "classic-20",
+  "text": "Ask your heart",
+  "spooky": false
+ },
+ {
+  "id": "classic-21",
+  "text": "No way, José",
+  "spooky": false
+ },
+ {
+  "id": "classic-22",
+  "text": "The universe shouts YES!",
+  "spooky": false
+ },
+ {
+  "id": "classic-23",
+  "text": "Written in the stars: YES",
+  "spooky": false
+ },
+ {
+  "id": "classic-24",
+  "text": "Absolutely!",
+  "spooky": false
+ },
+ {
+  "id": "classic-25",
+  "text": "The answer is yes",
+  "spooky": false
+ },
+ {
+  "id": "classic-26",
+  "text": "Try again tomorrow",
+  "spooky": false
+ },
+ {
+  "id": "classic-27",
+  "text": "Nope, not this time",
+  "spooky": false
+ },
+ {
+  "id": "silly-0",
+  "text": "Yes, but wear a hat",
+  "spooky": false
+ },
+ {
+  "id": "silly-1",
+  "text": "Ask the nearest pickle",
+  "spooky": false
+ },
+ {
+  "id": "silly-2",
+  "text": "My cat says no",
+  "spooky": false
+ },
+ {
+  "id": "silly-3",
+  "text": "Yes! Do a happy dance",
+  "spooky": false
+ },
+ {
+  "id": "silly-4",
+  "text": "Only if you sing it",
+  "spooky": false
+ },
+ {
+  "id": "silly-5",
+  "text": "Maybe, after a snack",
+  "spooky": false
+ },
+ {
+  "id": "silly-6",
+  "text": "The noodles say yes",
+  "spooky": false
+ },
+ {
+  "id": "silly-7",
+  "text": "Nope, too sleepy",
+  "spooky": false
+ },
+ {
+  "id": "silly-8",
+  "text": "Ask a dinosaur",
+  "spooky": false
+ },
+ {
+  "id": "silly-9",
+  "text": "Yes, in socks",
+  "spooky": false
+ },
+ {
+  "id": "silly-10",
+  "text": "Smells like a yes",
+  "spooky": false
+ },
+ {
+  "id": "silly-11",
+  "text": "Bananas say no",
+  "spooky": false
+ },
+ {
+  "id": "silly-12",
+  "text": "Only on Tuesdays",
+  "spooky": false
+ },
+ {
+  "id": "silly-13",
+  "text": "Absolutely... not!",
+  "spooky": false
+ },
+ {
+  "id": "silly-14",
+  "text": "Wiggle and ask again",
+  "spooky": false
+ },
+ {
+  "id": "silly-15",
+  "text": "Yes, said the moose",
+  "spooky": false
+ },
+ {
+  "id": "silly-16",
+  "text": "A unicorn said YES!",
+  "spooky": false
+ },
+ {
+  "id": "silly-17",
+  "text": "The goldfish forgot",
+  "spooky": false
+ },
+ {
+  "id": "silly-18",
+  "text": "Penguins vote no",
+  "spooky": false
+ },
+ {
+  "id": "silly-19",
+  "text": "RAINBOW SPRINKLES YES!",
+  "spooky": false
+ },
+ {
+  "id": "silly-20",
+  "text": "The dragon says YES!",
+  "spooky": false
+ },
+ {
+  "id": "silly-21",
+  "text": "Only if a duck agrees",
+  "spooky": false
+ },
+ {
+  "id": "silly-22",
+  "text": "Yes, and do a cartwheel",
+  "spooky": false
+ },
+ {
+  "id": "silly-23",
+  "text": "Nah, the toaster says no",
+  "spooky": false
+ },
+ {
+  "id": "silly-24",
+  "text": "Yes! Pizza for everyone",
+  "spooky": false
+ },
+ {
+  "id": "spooky-0",
+  "text": "The spirits say... yes!",
+  "spooky": true
+ },
+ {
+  "id": "spooky-1",
+  "text": "Boo-tiful! Yes!",
+  "spooky": true
+ },
+ {
+  "id": "spooky-2",
+  "text": "The ghosts all nod yes",
+  "spooky": true
+ },
+ {
+  "id": "spooky-3",
+  "text": "Yes, said the friendly ghost",
+  "spooky": true
+ },
+ {
+  "id": "spooky-4",
+  "text": "The bats agree",
+  "spooky": true
+ },
+ {
+  "id": "spooky-5",
+  "text": "Yes! Spooktacular",
+  "spooky": true
+ },
+ {
+  "id": "spooky-6",
+  "text": "Pumpkins glow: yes!",
+  "spooky": true
+ },
+ {
+  "id": "spooky-7",
+  "text": "The fog is too thick...",
+  "spooky": true
+ },
+ {
+  "id": "spooky-8",
+  "text": "Ask again at midnight",
+  "spooky": true
+ },
+ {
+  "id": "spooky-9",
+  "text": "The cauldron bubbles... maybe",
+  "spooky": true
+ },
+ {
+  "id": "spooky-10",
+  "text": "The owl says: who knows?",
+  "spooky": true
+ },
+ {
+  "id": "spooky-11",
+  "text": "A shadow whispers maybe",
+  "spooky": true
+ },
+ {
+  "id": "spooky-12",
+  "text": "Don't look back... Also, no.",
+  "spooky": true
+ },
+ {
+  "id": "spooky-13",
+  "text": "The skeleton says nope",
+  "spooky": true
+ },
+ {
+  "id": "spooky-14",
+  "text": "No, said the haunted hat",
+  "spooky": true
+ },
+ {
+  "id": "spooky-15",
+  "text": "Not even a ghost of a chance",
+  "spooky": true
+ },
+ {
+  "id": "spooky-16",
+  "text": "The witch says no way",
+  "spooky": true
+ },
+ {
+  "id": "spooky-17",
+  "text": "The cobwebs say no",
+  "spooky": true
+ },
+ {
+  "id": "spooky-18",
+  "text": "A vampire winks: yes",
+  "spooky": true
+ },
+ {
+  "id": "spooky-19",
+  "text": "The crystal is cloudy",
+  "spooky": true
+ },
+ {
+  "id": "spooky-20",
+  "text": "Zombies groan no",
+  "spooky": true
+ },
+ {
+  "id": "spooky-21",
+  "text": "EVERY GHOST CHEERS YES!",
+  "spooky": true
+ },
+ {
+  "id": "spooky-22",
+  "text": "The moon itself says YES",
+  "spooky": true
+ },
+ {
+  "id": "dare-0",
+  "text": "Do a robot dance!",
+  "spooky": false
+ },
+ {
+  "id": "dare-1",
+  "text": "Hop 5 times",
+  "spooky": false
+ },
+ {
+  "id": "dare-2",
+  "text": "Roar like a lion",
+  "spooky": false
+ },
+ {
+  "id": "dare-3",
+  "text": "Spin around twice",
+  "spooky": false
+ },
+ {
+  "id": "dare-4",
+  "text": "Make a silly face",
+  "spooky": false
+ },
+ {
+  "id": "dare-5",
+  "text": "Freeze like a statue",
+  "spooky": false
+ },
+ {
+  "id": "dare-6",
+  "text": "High five someone",
+  "spooky": false
+ },
+ {
+  "id": "dare-7",
+  "text": "Talk like a pirate",
+  "spooky": false
+ },
+ {
+  "id": "dare-8",
+  "text": "Touch your toes",
+  "spooky": false
+ },
+ {
+  "id": "dare-9",
+  "text": "Hum your favorite song",
+  "spooky": false
+ },
+ {
+  "id": "dare-10",
+  "text": "Pass the ball left",
+  "spooky": false
+ },
+ {
+  "id": "dare-11",
+  "text": "Tell a joke",
+  "spooky": false
+ },
+ {
+  "id": "dare-12",
+  "text": "Flap like a chicken",
+  "spooky": false
+ },
+ {
+  "id": "dare-13",
+  "text": "Walk like a crab",
+  "spooky": false
+ },
+ {
+  "id": "dare-14",
+  "text": "Do your best laugh",
+  "spooky": false
+ },
+ {
+  "id": "dare-15",
+  "text": "Everyone wave hello!",
+  "spooky": false
+ },
+ {
+  "id": "dare-16",
+  "text": "Moonwalk 3 steps",
+  "spooky": false
+ },
+ {
+  "id": "dare-17",
+  "text": "Invent a new dance",
+  "spooky": false
+ },
+ {
+  "id": "dare-18",
+  "text": "DANCE PARTY! Everyone!",
+  "spooky": false
+ },
+ {
+  "id": "dare-19",
+  "text": "You're the boss: pick a dare",
+  "spooky": false
+ },
+ {
+  "id": "dare-20",
+  "text": "Sing like an opera star",
+  "spooky": false
+ },
+ {
+  "id": "dare-21",
+  "text": "Do 3 jumping jacks",
+  "spooky": false
+ },
+ {
+  "id": "dare-22",
+  "text": "Be a sleepy sloth",
+  "spooky": false
+ },
+ {
+  "id": "dare-23",
+  "text": "Dance like a jellyfish",
+  "spooky": false
+ }
+]
