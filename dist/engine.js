@@ -159,10 +159,20 @@ function rememberBallName(id,name){
  const names=ballNames();if(names[id]===name)return;
  names[id]=name.slice(0,40);try{localStorage.setItem(BALL_NAMES_KEY,JSON.stringify(names))}catch{}
 }
+const ballProfileKey=id=>'ballz-player-stats-v1:ball:'+encodeURIComponent(id);
+function ballNickname(id){
+ try{const name=JSON.parse(localStorage.getItem(ballProfileKey(id))||'null')?.nickname;return typeof name==='string'?name.trim():''}catch{return ''}
+}
+// Nicknames live in the existing per-ball profile. Its store caches records,
+// so use it when loaded; early startup has no cache to fall out of step with.
+function renameBall(d,name){
+ name=String(name??'').replace(/\s+/g,' ').trim().slice(0,24);
+ if(window.BallZMyBall?.rename)window.BallZMyBall.rename(d.id,name);
+ else try{const key=ballProfileKey(d.id);localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)||'{}'),nickname:name}))}catch{}
+ return {name:ballLabel(d),nickname:ballNickname(d.id)};
+}
 function ballLabel(d){
- let nickname='';
- try{nickname=JSON.parse(localStorage.getItem('ballz-player-stats-v1:ball:'+encodeURIComponent(d.id))||'null')?.nickname}catch{}
- if(typeof nickname==='string'&&nickname.trim())return nickname.trim();
+ const nickname=ballNickname(d.id);if(nickname)return nickname;
  if(/^Ball ?2/.test(d.name||''))return d.name;
  const known=ballNames()[d.id];if(typeof known==='string'&&known)return known;
  const address=/([0-9a-f]{2}):([0-9a-f]{2})\)?$/i.exec(d.name||'');
@@ -252,7 +262,7 @@ function scanNearbyBalls(candidates){
 }
 function showKnownBallChoices(){
  const last=rememberedBall().id;
- return !!window.BallZConnectionUX?.chooseKnown?.(knownBallChoices.map(d=>({id:d.id,name:ballLabel(d),last:d.id===last})).sort((a,b)=>b.last-a.last),chooseAuthorizedBall,()=>chooseDevice(true));
+ return !!window.BallZConnectionUX?.chooseKnown?.(knownBallChoices.map(d=>({id:d.id,name:ballLabel(d),nickname:ballNickname(d.id),last:d.id===last})).sort((a,b)=>b.last-a.last),chooseAuthorizedBall,()=>chooseDevice(true),(id,name)=>renameBall(knownBallChoices.find(d=>d.id===id)||{id},name));
 }
 function chooseAuthorizedBall(id){
  if(!chooseAmongBalls||busy||wanted)return;

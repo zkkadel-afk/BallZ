@@ -398,6 +398,7 @@
  // No new motion, calibration, or Bluetooth path is introduced.
  window.BallZMyBall={
   nickname:()=>profileStore?.read(playerProfile()).nickname||'',
+  rename:(id,name)=>{profileStore?.setNickname(BallZGameGuides.profileKey(id),name);document.dispatchEvent(new CustomEvent('ballz:profile-changed'));},
   practice:()=>{if(environment().ready&&!environment().remote){startPractice();}else{shellPanel.close();openGuide(null);}}
  };
  // Mouse and keyboard remain useful alongside the ball. Only the explicit
