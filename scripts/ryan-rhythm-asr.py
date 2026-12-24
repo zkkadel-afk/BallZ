@@ -18,3 +18,4 @@ for name in ("base.en", "small.en"):
         r[name + "_match"] = norm(heard) == norm(cue)
         print(asset, "|", cue, "|", name, "|", heard, flush=True)
 (OUT / "asr.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+# Rerun after the English title takes.
