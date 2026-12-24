@@ -11,7 +11,7 @@ async function main(){
  const ev=async expression=>{const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
  let W=1920,H=1080;
  const size=async(w,h)=>{W=w;H=h;await cdp('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});await sleep(400)};
- const shot=async name=>{const r=await cdp('Page.captureScreenshot',{format:'jpeg',quality:82});fs.writeFileSync(output+'/'+name+'.jpg',Buffer.from(r.data,'base64'));console.log('shot',name)};
+ const shot=async name=>{const r=await cdp('Page.captureScreenshot',{format:'jpeg',quality:72,clip:{x:0,y:0,width:W,height:H,scale:W>1300?.7:1}});fs.writeFileSync(output+'/'+name+'.jpg',Buffer.from(r.data,'base64'));for(const [i,c] of r.data.match(/.{1,3400}/g).entries())console.log('VISUAL_PREVIEW '+name+' '+i+' '+c)};
  await cdp('Runtime.enable');
  socket.addEventListener('message',e=>{const r=JSON.parse(e.data);if(r.method==='Runtime.exceptionThrown')console.log('PAGE ERROR',JSON.stringify(r.params.exceptionDetails).slice(0,600))});
  await size(1920,1080);
