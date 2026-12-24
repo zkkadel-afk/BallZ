@@ -370,3 +370,20 @@ Rendered on a temporary GitHub Actions branch with the approved renderer (stock 
 - Smash Shop champion!
 - Bigger smash!
 - Almost rang the bell!
+
+## Glow Rally (Ryan, same pinned model and speaker)
+
+- Welcome to Glow Rally!
+- Hold your ball like a steering wheel.
+- Tilt the ball forward, away from you, to go up.
+- Tilt the ball backward, toward you, to go down.
+- Point for player one!
+- Point for player two!
+- Faster!
+- Super speed!
+- What a rally!
+- Player one wins!
+- Player two wins!
+- Big paddle!
+
+Original stock Ryan, independently synthesized complete lines from the same pinned model, in the friendly coach direction for children. Glow Rally speaks only these recordings and the existing countdown: the welcome, the steering-wheel grip and the two tilt moves (no colours in move words), each point, the speed-ups, a long rally, the bigger paddle and the winner.
