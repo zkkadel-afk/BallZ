@@ -7,7 +7,7 @@
   "approved_style": "Live-game commentator; natural grounded and brisk delivery with genuinely responsive energy.",
   "private_or_restricted_audio_used": false,
   "existing_cue_count": 41,
-  "reusable_phrase_count": 167,
+  "reusable_phrase_count": 173,
   "preprocessing": "Individual synthesized audio; trimmed quiet margins, modest pitch-preserving tempo when needed, static gain, short fades, mono 24 kHz MP3.",
   "target_mean_dbfs": -21.0,
   "target_peak_dbfs": -4.5,
@@ -4838,6 +4838,150 @@
     },
     {
       "index": 247,
+      "cue": "Hold Ball2 in both hands. Toss to skip.",
+      "spoken_text": "Hold Ball2 in both hands. Toss to skip.",
+      "asset": "ryan-104-racing-both-hands.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 3.62,
+      "mean_dbfs": -24.4,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 6.2,
+      "sha256": "2b48ded1da11e3e0d29afaa33f0ebb090bcde73c85e0d153390f3a26ad925fc2",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "d950153",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 248,
+      "cue": "Lean forward to go faster.",
+      "spoken_text": "Lean forward to go faster.",
+      "asset": "ryan-105-racing-lean-forward.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.18,
+      "mean_dbfs": -23.6,
+      "peak_dbfs": -5.1,
+      "tempo": 1.0,
+      "gain_db": 0.4,
+      "sha256": "ddaa5de8d7ef0c7731db882102637dc9441bd35909e34de2099c52ec88539a50",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "d950153",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 249,
+      "cue": "Lean backward to slow down.",
+      "spoken_text": "Lean backward to slow down.",
+      "asset": "ryan-106-racing-lean-backward.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.98,
+      "mean_dbfs": -22.2,
+      "peak_dbfs": -5.8,
+      "tempo": 1.0,
+      "gain_db": -1.4,
+      "sha256": "99bcfcdef144797be78981d85626537305ab65317d7f84d62017d4e128e8e798",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "d950153",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 250,
+      "cue": "Ask a question, then shake.",
+      "spoken_text": "Ask a question, then shake.",
+      "asset": "ryan-107-eight-ballz-ask-then-shake.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.255,
+      "mean_dbfs": -25.7,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": -1.0,
+      "sha256": "ec97bab5852fb7238c1fb07888b7f364941d5d78dc73381932a4bb1c305ab531",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "d950153",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 251,
+      "cue": "Spin your ball like a top.",
+      "spoken_text": "Spin your ball like a top.",
+      "asset": "ryan-108-world-spin-like-a-top.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.1,
+      "mean_dbfs": -22.6,
+      "peak_dbfs": -5.4,
+      "tempo": 1.0,
+      "gain_db": -1.8,
+      "sha256": "941e534d411694473f41d97bea8a82e65cd77afa3c69f8db6f3bca7ceeb00e3f",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "d950153",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 252,
+      "cue": "Twist the ball to look around.",
+      "spoken_text": "Twist the ball to look around.",
+      "asset": "ryan-109-world-twist-to-look.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.02,
+      "mean_dbfs": -22.7,
+      "peak_dbfs": -5.7,
+      "tempo": 1.0,
+      "gain_db": -1.9,
+      "sha256": "10837144133aa9929bf9e2490f30b0fdcd08b8a9df998e8643eec4d02dcdcd41",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "d950153",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 253,
       "cue": "Welcome to Ball Pet!",
       "spoken_text": "Welcome to Ball Pet!",
       "asset": "ryan-440-pet-welcome-to-ball-pet.mp3",
@@ -4861,7 +5005,7 @@
       }
     },
     {
-      "index": 248,
+      "index": 254,
       "cue": "Pick your pet!",
       "spoken_text": "Pick your pet!",
       "asset": "ryan-441-pet-pick-your-pet.mp3",
@@ -4885,7 +5029,7 @@
       }
     },
     {
-      "index": 249,
+      "index": 255,
       "cue": "Jelly Blob!",
       "spoken_text": "Jelly Blob!",
       "asset": "ryan-442-pet-jelly-blob.mp3",
@@ -4909,7 +5053,7 @@
       }
     },
     {
-      "index": 250,
+      "index": 256,
       "cue": "Baby Dragon!",
       "spoken_text": "Baby Dragon!",
       "asset": "ryan-443-pet-baby-dragon.mp3",
@@ -4933,7 +5077,7 @@
       }
     },
     {
-      "index": 251,
+      "index": 257,
       "cue": "Sleepy Hamster!",
       "spoken_text": "Sleepy Hamster!",
       "asset": "ryan-444-pet-sleepy-hamster.mp3",
@@ -4957,7 +5101,7 @@
       }
     },
     {
-      "index": 252,
+      "index": 258,
       "cue": "Little Robot!",
       "spoken_text": "Little Robot!",
       "asset": "ryan-445-pet-little-robot.mp3",
@@ -4981,7 +5125,7 @@
       }
     },
     {
-      "index": 253,
+      "index": 259,
       "cue": "Space Puppy!",
       "spoken_text": "Space Puppy!",
       "asset": "ryan-446-pet-space-puppy.mp3",
@@ -5005,7 +5149,7 @@
       }
     },
     {
-      "index": 254,
+      "index": 260,
       "cue": "Your pet lives inside your ball!",
       "spoken_text": "Your pet lives inside your ball!",
       "asset": "ryan-447-pet-your-pet-lives-inside-your-ball.mp3",
@@ -5029,7 +5173,7 @@
       }
     },
     {
-      "index": 255,
+      "index": 261,
       "cue": "Tilt your ball to roll it around.",
       "spoken_text": "Tilt your ball to roll it around.",
       "asset": "ryan-448-pet-tilt-your-ball-to-roll-it-around.mp3",
@@ -5053,7 +5197,7 @@
       }
     },
     {
-      "index": 256,
+      "index": 262,
       "cue": "Give it a shake!",
       "spoken_text": "Give it a shake!",
       "asset": "ryan-449-pet-give-it-a-shake.mp3",
@@ -5077,7 +5221,7 @@
       }
     },
     {
-      "index": 257,
+      "index": 263,
       "cue": "Toss it up!",
       "spoken_text": "Toss it up!",
       "asset": "ryan-450-pet-toss-it-up.mp3",
@@ -5101,7 +5245,7 @@
       }
     },
     {
-      "index": 258,
+      "index": 264,
       "cue": "Rock it gently, like a baby.",
       "spoken_text": "Rock it gently, like a baby.",
       "asset": "ryan-451-pet-rock-it-gently-like-a-baby.mp3",
@@ -5125,7 +5269,7 @@
       }
     },
     {
-      "index": 259,
+      "index": 265,
       "cue": "Hold still for a nap.",
       "spoken_text": "Hold still for a nap.",
       "asset": "ryan-452-pet-hold-still-for-a-nap.mp3",
@@ -5149,7 +5293,7 @@
       }
     },
     {
-      "index": 260,
+      "index": 266,
       "cue": "Uh oh! Somebody's dizzy!",
       "spoken_text": "Uh oh! Somebody's dizzy!",
       "asset": "ryan-453-pet-uh-oh-somebody-s-dizzy.mp3",
@@ -5173,7 +5317,7 @@
       }
     },
     {
-      "index": 261,
+      "index": 267,
       "cue": "Shh. It's sleeping.",
       "spoken_text": "Shh. It's sleeping.",
       "asset": "ryan-454-pet-shh-it-s-sleeping.mp3",
@@ -5197,7 +5341,7 @@
       }
     },
     {
-      "index": 262,
+      "index": 268,
       "cue": "You found every move!",
       "spoken_text": "You found every move!",
       "asset": "ryan-455-pet-you-found-every-move.mp3",
@@ -5221,7 +5365,7 @@
       }
     },
     {
-      "index": 263,
+      "index": 269,
       "cue": "Your pet loves you!",
       "spoken_text": "Your pet loves you!",
       "asset": "ryan-456-pet-your-pet-loves-you.mp3",
@@ -5245,7 +5389,7 @@
       }
     },
     {
-      "index": 264,
+      "index": 270,
       "cue": "Pick a new pet!",
       "spoken_text": "Pick a new pet!",
       "asset": "ryan-457-pet-pick-a-new-pet.mp3",

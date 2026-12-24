@@ -40,10 +40,10 @@ const vm=require('node:vm'),path=require('node:path'),crypto=require('node:crypt
 const ctx={window:{}};vm.runInNewContext(fs.readFileSync('dist/console-shell/voice-pack.js','utf8'),ctx);
 const manifest=ctx.window.BallZVoicePack;
 const report=JSON.parse(fs.readFileSync('docs/BALLZ-VOICE-RECORDINGS.json','utf8'));
-assert.equal(Object.keys(manifest).length,244-RETIRED.length);assert.equal(report.clips.length,244);
-assert.equal(report.clips.filter(c=>c.existing).length,41);assert.equal(report.clips.filter(c=>!c.existing).length,203);
+assert.equal(Object.keys(manifest).length,250-RETIRED.length);assert.equal(report.clips.length,250);
+assert.equal(report.clips.filter(c=>c.existing).length,41);assert.equal(report.clips.filter(c=>!c.existing).length,209);
 const docCues=fs.readFileSync('docs/BALLZ-VOICE-PACK.md','utf8').split('\n').filter(x=>x.startsWith('- ')).map(x=>x.slice(2));
-assert.equal(docCues.length,244);
+assert.equal(docCues.length,250);
 for(const cue of docCues){
  const src=manifest[normalize(cue)];
  if(RETIRED.includes(normalize(cue))){assert.equal(src,undefined,cue);continue;}
@@ -145,6 +145,6 @@ console.log('Active family voice allowlist, retired/blocked phrases, approved re
  console.log('Selective court host: quiet ordinary play, perfect-only praise, exceptional streak, single clock cue, records, win and smooth mixer verified.');
 }
 
-for(const cue of ["Hold Ball2 like a steering wheel, red facing you. Toss to skip.","Tilt the ball forward, away from you, to speed up.","Tilt the ball backward, toward you, to slow down.","Hold your ball still. During the race, tap blue twice to pause."]){
+for(const cue of ["Hold Ball2 in both hands. Toss to skip.","Lean forward to go faster.","Lean backward to slow down."]){
  const clip=report.clips.find(c=>c.cue===cue);assert(clip&&manifest[normalize(cue)]);assert.equal(clip.synthesis.speaker,'Ryan');assert.equal(clip.synthesis.model_revision,report.model_revision);assert.equal(clip.synthesis.complete_utterance,true);assert.equal(clip.synthesis.silent_tail_seconds,.5);assert.equal(clip.tempo,1);
 }
