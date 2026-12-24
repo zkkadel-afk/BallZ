@@ -396,9 +396,9 @@ body[data-bz-ball-power=live] #bzConsole .bz-controller-hook{display:none}
 
 /* More Games is a console destination, not another game or website link.
    Its cover is a rendered stage: the ball on a glowing pedestal with the games inside it floating around it. */
-#bzConsole .bz-more-art{background:#140d22 url("art/thumb/more-games.webp") 56% 50%/cover no-repeat}
+#bzConsole .bz-more-art{background:#140d22 url("art/thumb/more-games.webp") 90% 50%/cover no-repeat}
 #bzConsole .bz-tile-new{position:absolute;right:clamp(7px,.8vw,13px);bottom:clamp(7px,.8vw,13px);z-index:1;padding:clamp(3px,.35vw,6px) clamp(7px,.75vw,12px);border-radius:999px;background:var(--bz-lime,#c8ff62);color:#0d1406;font-size:clamp(11px,.95vw,16px);font-weight:900;letter-spacing:.06em;line-height:1;text-transform:uppercase;box-shadow:0 3px 10px #0007;pointer-events:none}
-#bzConsole .bz-scene[data-art="more-games"]{background:#140d22 url("art/more-games.webp") 58% 50%/cover no-repeat!important}
+#bzConsole .bz-scene[data-art="more-games"]{background:#140d22 url("art/more-games.webp") 66% 50%/cover no-repeat!important}
 #bzConsole .bz-panel[data-panel=library]{width:min(720px,94vw)}
 #bzConsole .bz-panel[data-panel=library] .bz-library-ready{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:650px){
