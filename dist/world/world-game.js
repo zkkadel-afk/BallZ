@@ -22,7 +22,7 @@
 
  const spinner=new M.Spinner({lat:20,lng:-40}),looker=new M.Looker();
  let active=false,ready=window.BallZWorldEntry?.ready||false,state='spin',place=null,recent=[],map=null,mapFailed=false,raf=0,last=0,dragging=false,flight=0,flightTimer=0,easeUntil=0,shownAt=0,clockTimer=0,nav=null,navRetryAt=0,promptMode='',
-  roamZoom=null,userZoom=false,lastLandmark=null,pinAt=null,foundTimer=0,lastSaid={key:'',at:-Infinity},taught={},terrainOn=false;
+  roamZoom=null,userZoom=false,lastLandmark=null,pinAt=null,foundTimer=0,lastSaid={key:'',at:-Infinity},hints={},terrainOn=false;
 
  // ---------- Map ----------
  const STYLE={
@@ -107,7 +107,7 @@
   const gz=globeZoom(),before=roamZoom??gz,next=M.nextZoom(before,dir,gz);
   if(next===before){sound('back');return;}
   sound('move');setRoamZoom(next);hideFound();
-  if(dir>0&&ready&&!taught.shake&&next-gz>=5){taught.shake=true;say('Shake to fly back to space!',1);}
+  if(dir>0&&ready&&!hints.shake&&next-gz>=5){hints.shake=true;say('Shake to fly back to space!',1);}
  }
  // Kid-scale pitch: flat from space, tilted for 3D hills and cities up close.
  const roamPitch=z=>clamp((z-globeZoom()-7)*8,0,50);
@@ -144,7 +144,7 @@
   if(ui.found){ui.found.hidden=false;ui.found.classList.remove('world-rise-top');void ui.found.offsetWidth;ui.found.classList.add('world-rise-top');clearTimeout(foundTimer);foundTimer=setTimeout(hideFound,5200);}
   root.dataset.worldFound=r.kind;
   if(fresh){lastSaid={key,at:now()};say('You found '+r.say+'!',3);}
-  if(ready&&!taught.zoom&&!zoomed()){taught.zoom=true;say('Tap red to zoom in. Tap blue to zoom out.',1);}
+  if(ready&&!hints.zoom&&!zoomed()){hints.zoom=true;say('Tap red to zoom in. Tap blue to zoom out.',1);}
  }
  function land(event){
   const gz=globeZoom(),z=map?map.getZoom():roamZoom??gz,atSpace=z-gz<1.5;
@@ -260,6 +260,23 @@
   else if(state==='earth'){if(a==='right')zoomBy(1);else if(a==='left')zoomBy(-1);else if(a==='back'||a==='menu')toSpace();}
  }
 
+ // ---------- Move card ----------
+ // With Ball2: a big Spin card over a grey globe until the first spin, then a
+ // small chip on later spins. Earth view teaches Look around once.
+ let lesson=null,lookLearned=false;const lessonTaught=new Set();
+ function cards(){if(!lesson&&window.BallZMoveCard?.lesson)lesson=window.BallZMoveCard.lesson({host:root,grey:ui.map,idleMs:12000});return lesson}
+ function sayOnce(key,words){if(lessonTaught.has(key))return;lessonTaught.add(key);try{window.BallZVoice?.speak?.(words,{channel:'world',priority:2,replace:true,maxAge:2600,valid:()=>active});}catch{}}
+ function paintMoveCard(){
+  const l=cards();if(!l)return;
+  if(!active||!ready){l.hide();return}
+  if(state==='spin'&&!spinner.spinning&&!dragging){if(l.step('spin',{verb:'Spin',line:'Twist it like a top',chipLine:'',gesture:'twist-only',tone:'spin'})==='big')sayOnce('spin','Spin your ball like a top.');}
+  else if(state==='earth'&&!lookLearned){
+   if(looker.inputAge<.2&&Math.abs(looker.input)>.6){lookLearned=true;l.step(null);return}
+   if(l.step('look',{verb:'Look around',line:'Twist the ball',gesture:'twist-only',tone:'spin'})==='big')sayOnce('look','Twist the ball to look around.');
+  }
+  else l.step(null);
+ }
+
  // ---------- Frame loop ----------
  function frame(t){
   raf=active&&!document.hidden?requestAnimationFrame(frame):0;
@@ -280,7 +297,7 @@
    root.classList.toggle('world-fast',s>380);
    if(state==='spin'){
     const mode=spinner.spinning?(s>260?'fast':'slow'):zoomed()?'roam':'idle';
-    if(mode==='slow'&&promptMode!=='slow'&&!zoomed()&&now()-(taught.stopAt||-1e9)>30000){taught.stopAt=now();say('Where will it stop?',1);}
+    if(mode==='slow'&&promptMode!=='slow'&&!zoomed()&&now()-(hints.stopAt||-1e9)>30000){hints.stopAt=now();say('Where will it stop?',1);}
     prompt(mode);
    }
   }else root.classList.remove('world-fast');
@@ -288,6 +305,7 @@
   if(state==='returning'&&spinner.takeTwist())spinAgain();
   if(state==='earth'&&map&&now()>easeUntil&&!map.isMoving()){const d=looker.step(dt);if(Math.abs(d)>.0005)map.jumpTo({bearing:map.getBearing()+d});}
   if(['spin','place','earth'].includes(state))readNav();
+  paintMoveCard();
  }
  function startLoop(){if(!raf&&active&&!document.hidden){last=0;raf=requestAnimationFrame(frame);}}
  function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
@@ -331,16 +349,15 @@
  // ---------- Route hooks (called through console-controls/world-route.js) ----------
  window.BallZWorld={
   enter(previous,isReady){
-   active=true;ready=!!isReady;root.dataset.worldBall=ready?'ready':'off';taught={};
+   active=true;ready=!!isReady;root.dataset.worldBall=ready?'ready':'off';hints={};
    const fresh=!map;makeMap();
    if(map){map.resize();if(fresh)map.once('load',()=>map.resize());}
    if(!['place','earth'].includes(state))enterSpin(null);else if(state==='place'||state==='earth')startNav();
    paintBall();startLoop();clearInterval(clockTimer);clockTimer=setInterval(paintClock,15000);
-   if(state==='spin'&&ready&&!zoomed())say('Spin your ball!',1);
   },
-  leave(){active=false;stopLoop();stopNav();clearInterval(clockTimer);hideFound();try{window.BallZVoice?.stop?.('world');}catch{}if(['landing','diving','returning'].includes(state)){cancelFlight();if(state==='diving'&&place){setState('place');}else enterSpin(state==='returning'?place:null);}},
+  leave(){active=false;lesson?.hide();stopLoop();stopNav();clearInterval(clockTimer);hideFound();try{window.BallZVoice?.stop?.('world');}catch{}if(['landing','diving','returning'].includes(state)){cancelFlight();if(state==='diving'&&place){setState('place');}else enterSpin(state==='returning'?place:null);}},
   suspend(){stopNav();spinner.reset();looker.reset();},
-  phase(isReady){const was=ready;ready=!!isReady;if(!active)return;paintBall();if(ready&&!was&&['spin','place','earth'].includes(state))startNav();if(!ready)stopNav();},
+  phase(isReady){const was=ready;ready=!!isReady;if(!active)return;paintBall();if(!ready)lesson?.hide();if(ready&&!was&&['spin','place','earth'].includes(state))startNav();if(!ready)stopNav();},
   sample(a,g,dt,q){
    if(!active||!ready)return;
    const up=M.upFromQuat(q);if(!up)return;

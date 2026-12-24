@@ -706,3 +706,10 @@
 /* Pause, help and results show the track being raced, not always Coral Coast. */
 #racing #raceStage[data-course=alpine] .race-overlay:is([data-kind=results],[data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]){background:radial-gradient(ellipse at 50% 48%,#091828ee 0%,#091828d9 41%,#0817258c 80%),url('assets/course-alpine.webp') center/cover no-repeat}
 #racing #raceStage[data-course=metro] .race-overlay:is([data-kind=results],[data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]){background:radial-gradient(ellipse at 50% 48%,#0a0a2aee 0%,#0b0b2cd9 41%,#0b0b2c8c 80%),url('assets/course-metro.webp') center/cover no-repeat}
+/* Hands-free move art in "How to drive": five cards in a row. */
+#racing #raceOverlay[data-kind=help] .race-help-steps.race-move-help{width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,16px);align-items:start}
+#racing #raceOverlay[data-kind=help] .race-move-help>div{padding:6px 0;gap:4px;min-width:0}
+#racing #raceOverlay[data-kind=help] .race-move-demo{width:100%;aspect-ratio:8/5}
+#racing #raceOverlay[data-kind=help] .race-move-demo canvas{display:block;width:100%;height:auto}
+@media(max-width:720px){#racing #raceOverlay[data-kind=help] .race-help-steps.race-move-help{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#racing #raceOverlay canvas.race-match-art{aspect-ratio:8/5;border-radius:14px;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f7fbfb 50%,#dce9ea 100%)}
