@@ -105,7 +105,7 @@
       if(!decoder){
        for(let i=0;i<b.length;i++){
         prefix.push(b[i]);if(prefix.length>5)prefix.shift();
-        if(prefix.join(',')==='229,3,0,0,0'){
+        if(prefix.length===5&&prefix[1]===3&&!prefix[2]&&!prefix[3]&&!prefix[4]){
          decoder=new Decoder(sample);clearTimers();stage='alignment';
          deadlineTimer=timer(()=>{if(active()&&phase==='calibrating')fail('Ball 2 sent motion, but alignment did not finish. Rest it on a table, then try again.');},30000);
          set('calibrating','Rest ball 2 on a table. Almost ready!');decoder.feed(Uint8Array.from([...prefix,...b.subarray(i+1)]));return;

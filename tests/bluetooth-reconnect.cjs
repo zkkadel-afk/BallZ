@@ -609,5 +609,27 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   t.timers.get(second).fn();await pending;
   assert.equal(t.run('phase'),'disconnected');assert.equal(t.run('connectionDiagnostics().lastFailure.stage'),'setup');
  }
+ // Header byte 0 is a per-ball clock trim. Every ball must start the stream
+ // and decode identically; only the version identifies the format.
+ for(const file of ['../dist/decoder.js','../dist/release/worldtour-1/decoder.js']){
+  const Decoder=require(file);
+  const decode=(first,version=3)=>{
+   const h=new Uint8Array(63);h.set([first,version,0,0,0,0x44,0x44,0x44,0,0x44,0x44,0x44,0,0x44,0x44,0x44,7]);
+   const out=[],d=new Decoder((g,a)=>out.push([[...g],[...a]]));d.feed(h);
+   d.feed(Uint8Array.from({length:200},(_,i)=>(i*73+19)&255));return out;
+  };
+  const original=decode(0xe5);assert(original.length>0);
+  for(const first of [0xdc,0x00,0x03,0x7f,0xff])assert.deepEqual(decode(first),original,file);
+  assert.throws(()=>decode(0xe5,2),/Unexpected sensor header/);
+ }
+ for(const first of [0xdc,0xe5,0x03]){
+  const d=ball('clock-'+first);d.gatt.connected=true;const t=setup({id:d.id,allowed:[d]});
+  t.ctx.Ball2Decoder=class{feed(b){t.ctx.fed=[...b]}};t.ctx.d=d;
+  const send=bytes=>{t.ctx.ev={target:{uuid:t.run('D'),value:new DataView(Uint8Array.from(bytes).buffer)}};t.run('packet(ev)')};
+  t.run('device=d;wanted=true;armed=true');
+  send([9,4,0,0,0]);assert.equal(t.run('started'),false,'another version is not a header');
+  send([first,3,0]);assert.equal(t.run('started'),false);send([0,0,68]);
+  assert.equal(t.run('started'),true);assert.deepEqual(t.ctx.fed,[first,3,0,0,0,68]);
+ }
  console.log('Bluetooth reconnect: saved-device matching, no unexpected chooser, cancel, switch, revoked permission, bounded retries, stalled native GATT calls, stream timeout, targeted advertisement discovery, automatic timed recovery without movement, cancel recovery, startup bytes and per-ball calibration all passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

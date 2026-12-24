@@ -7,7 +7,8 @@ class Ball2Decoder {
       while(this.header.length<63 && offset<data.length) this.header.push(data[offset++]);
       if(this.header.length<63)return;
       const h=Uint8Array.from(this.header), v=new DataView(h.buffer);
-      if(h[0]!==0xe5 || v.getUint32(1,true)!==3) throw Error('Unexpected sensor header '+Array.from(h.slice(0,8),x=>x.toString(16).padStart(2,'0')).join(' '));
+      // Byte 0 is each ball's own clock trim, not a format marker.
+      if(v.getUint32(1,true)!==3) throw Error('Unexpected sensor header '+Array.from(h.slice(0,8),x=>x.toString(16).padStart(2,'0')).join(' '));
       this.cfg=[5,6,7,9,10,11,13,14,15].map(i=>h[i]);
       this.intervals=[h[8],h[12],h[16]];
       if(this.cfg.some(x=>(x&15)>12 || (x>>>4)<1)|| this.intervals.some(x=>x!==255&&x>15)||this.intervals.every(x=>x===255))throw Error('Unsupported compression parameters');
