@@ -53,6 +53,10 @@ for k,w in enumerate(["Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninet
 
 SHARD = int(os.environ.get("SHARD","0")); SHARDS = int(os.environ.get("SHARDS","1"))
 MINE = [l for i,l in enumerate(LINES) if i % SHARDS == SHARD]
+# Retakes: every shard renders the same few lines with its own seed, so each line gets several independent takes.
+RETAKE = [142,145,150,161]
+if RETAKE:
+    MINE = [(i,s+"-take"+str(SHARD),t,k) for (i,s,t,k) in LINES if i in RETAKE]
 DIRECTION = {"coach":COACH,"cheer":CHEER,"number":NUMBER}
 OUT = pathlib.Path("ryan-math-generated"); OUT.mkdir(exist_ok=True)
 
@@ -85,7 +89,7 @@ def encode(index, slug, text, kind, wav, sr):
         raise ValueError(f"Audio verification failed: {text}, {dur:.2f}s, mean {mean:.1f}, peak {peak:.1f}")
     return {"index":index,"cue":text,"spoken_text":text,"asset":asset,"category":kind,"existing":False,"seconds":round(dur,3),"mean_dbfs":round(mean,1),"peak_dbfs":round(peak,1),"tempo":1.0,"gain_db":round(gain,1),"sha256":hashlib.sha256(dest.read_bytes()).hexdigest()}
 
-torch.set_num_threads(4); torch.set_num_interop_threads(1); torch.manual_seed(20261224)
+torch.set_num_threads(4); torch.set_num_interop_threads(1); torch.manual_seed(20261224+SHARD*7919+(1 if RETAKE else 0))
 model = Qwen3TTSModel.from_pretrained(snapshot_download(MODEL,revision=REVISION),device_map="cpu",dtype=torch.bfloat16,attn_implementation="sdpa")
 assert "ryan" in [s.lower() for s in model.get_supported_speakers()]
 print(f"Ryan model loaded, shard {SHARD}/{SHARDS}: {len(MINE)} lines",flush=True)
@@ -97,5 +101,5 @@ for start in range(0,len(MINE),4):
     for (index,slug,text,kind),wav in zip(batch,wavs,strict=True):
         records.append(encode(index,slug,text,kind,wav,sr))
     print(f"Rendered {len(records)}/{len(MINE)} (batch {time.monotonic()-t0:.1f}s)",flush=True)
-    (OUT/f"manifest-{SHARD}.json").write_text(json.dumps({"model":MODEL,"revision":REVISION,"speaker":"Ryan","direction":DIRECTION,"qa":"Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.","clips":records},indent=2)+"\n")
+    (OUT/f"manifest-{'retake-' if RETAKE else ''}{SHARD}.json").write_text(json.dumps({"model":MODEL,"revision":REVISION,"speaker":"Ryan","direction":DIRECTION,"qa":"Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.","clips":records},indent=2)+"\n")
 assert len(records)==len(MINE)
