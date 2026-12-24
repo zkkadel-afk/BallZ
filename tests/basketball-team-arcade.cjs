@@ -12,7 +12,7 @@ for(const dt of [.00125,.01,.02]){
  p.reset();push(p,{},.25,dt);push(p,{forward:.3,spd:10,g:[10,0,0]},.09,dt);assert(!push(p,{forward:-.25},.08,dt),'hand rotation is not a pass');
  const a=new M.SpinShot({minTurns:.12});push(a,{},.20,dt);push(a,{mag:1.55,vertical:1.55},.055,dt);
  const speed=2*Math.PI/.24;push(a,{mag:.12,vertical:.12,spd:speed,g:[speed,0,0]},.24,dt);
- assert(!push(a,{mag:1.5,vertical:1.5},.04,dt),'catch evidence is provisional');assert.equal(push(a,{},.18,dt),'shot');assert(Math.abs(a.turns-1)<.09);
+ assert.equal(push(a,{mag:1.5,vertical:1.5},.04,dt),'shot','sustained flight exit scores at once');assert(!push(a,{},.18,dt),'one shot per flight');assert(Math.abs(a.turns-1)<.09);
  a.reset();push(a,{},.25,dt);push(a,{spd:speed,g:[speed,0,0]},.30,dt);assert.notEqual(a.phase,'released','held spin cannot shoot');
 }
 const match=new M.Match({junior:true,motionPlay:true,liveCourt:true,teamPlay:true,skillShots:true});

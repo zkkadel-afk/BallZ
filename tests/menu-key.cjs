@@ -19,7 +19,7 @@ for(const [entry,out] of [
 ])assert.deepEqual(parse(entry),out);
 assert.equal(parse('Small toss · 1 spin any direction'),null,'gameplay cues stay unchanged');
 assert.match(face('red','Previous'),/Tap red/);
-assert.match(face('toss','Back'),/Toss &amp; catch/);
+assert.match(face('toss','Back'),/<b>Back<\/b><small>Toss<\/small>/);
 assert.doesNotMatch(face('both','Back'),/tiny/i);
 assert.match(face('red','Previous'),/bz-gesture-ball/);
 assert.match(face('key','Choose','Enter'),/Enter/);

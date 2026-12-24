@@ -15,7 +15,7 @@ for(const magnitude of [3,15,40,100]){
  const input=new MotionInput({Impact,Shake}),nav=new M.ButtonNavigation(input,Shake),events=[];
  nav.start();const push=(a,g)=>{nav.push(a,g,dt,up);const e=nav.frame().action;if(e)events.push(e)};
  feed(push,.4);feed(push,.008,[0,-G*magnitude,G],[100,0,0]);feed(push,.5);
- assert.deepEqual(events,['right'],'one blue navigation step independent of force');
+ assert.deepEqual(events,['left'],'one blue navigation step independent of force');
  const pause=new M.BluePauseGesture(Impact),actions=[],p=(a,g)=>{if(pause.push(a,g,dt)?.pause)actions.push('pause')};
  feed(p,.25);for(let i=0;i<2;i++){feed(p,.008,[0,-G*magnitude,G],[100,0,0]);feed(p,.14)}
  assert.deepEqual(actions,['pause'],'double-blue at any magnitude');
@@ -33,7 +33,7 @@ const shot=new C.SpinShot(),sample=(mag,vertical,spd)=>shot.push({mag,vertical,s
 for(let i=0;i<23;i++)sample(1,1,0);for(let i=0;i<4;i++)sample(1.55,1.55,0);
 for(let i=0;i<30;i++)sample(.1,.1,200);
 assert(Math.abs(shot.turns-60/TAU)<1e-8,'rotation above former cap and above three turns is fully counted');
-for(let i=0;i<4;i++)sample(1.55,1.55,0);let event;for(let i=0;i<20;i++)event=sample(1,1,0)||event;assert.equal(event,'shot');
+let event;for(let i=0;i<4;i++)event=sample(1.55,1.55,0)||event;for(let i=0;i<20;i++)event=sample(1,1,0)||event;assert.equal(event,'shot');
 console.log('Force-independent color tap, navigation, pause and aim; no spin-only/catch taps; uncapped qualified airborne travel.');
 const Roll=require('../dist/golf-roll.js'),roll=new Roll();
 const rollSample=(a,g)=>roll.push(a,g,dt);

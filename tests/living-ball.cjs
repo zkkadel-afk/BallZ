@@ -21,6 +21,6 @@ ui.arrive('golf');assert(!body.dataset.bzArrival);reduced=false;ui.arrive('golf'
 const menu=fs.readFileSync('dist/console-controls/menu-controls.js','utf8'),shell=fs.readFileSync('dist/console-shell/console.js','utf8');
 assert(menu.includes("window.BallZLivingBall?.sample(q)")&&menu.includes("if(onMenu()&&environment().ready)"));
 assert(menu.includes(".bz-library-future summary")&&menu.includes("item.matches('summary')"));
-assert(shell.includes("future.className='bz-library-future'")&&shell.includes("window.BallZLivingBall?.arrive(current.id);go(current.id)"));
+assert(shell.includes("window.BallZLivingBall?.arrive(entry.id);go(entry.id)"));
 for(const file of ['index.html','putt-club.html']){const h=fs.readFileSync('dist/'+file,'utf8');asset(h,'living-ball.css');before(h,'living-ball.js','menu-controls.js');}
 console.log('Living Ball: native axis, centered colors, shortest-path smoothing, bounded frame rendering, stale freeze, readiness/reduced-motion gate, palette and menu-only bridge passed.');

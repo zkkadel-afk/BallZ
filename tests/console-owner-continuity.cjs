@@ -14,18 +14,18 @@ function feed(sec,acc=base){for(let i=0;i<Math.round(sec/dt);i++){now+=dt*1e3;s.
 function shake(){feed(.85,t=>[4*G*Math.sin(10*Math.PI*t),0,G]);feed(.65);}
 function tap(sign){feed(.008,[0,sign*4*G,G]);feed(.62);}
 feed(.4);shake();assert.equal(s.mode,'ball','one shake activates');assert.deepEqual(actions,[]);
-tap(-1);assert.equal(actions.at(-1),'right');shake();assert.equal(actions.at(-1),'menu');
+tap(-1);assert.equal(actions.at(-1),'left');shake();assert.equal(actions.at(-1),'menu');
 for(const route of ['golf','price','color','spin','twin']){
  const state={visible:true,lobby:true,golfState:'lobby',twinMenu:true};assert.equal(menuRoute(route,state),route);
  // Menu-to-menu: no deactivation, even when rendering blocks for 1.7 s.
  s.environment(env,now);s.resetPipeline(now);const before=actions.length;
  now+=1700;assert.equal(draw().state,'waiting');assert.equal(s.mode,'ball');assert.equal(actions.length,before);
  now+=4000;assert.equal(draw().state,'waiting');assert.equal(s.mode,'ball');feed(.45);
- tap(1);assert.equal(actions.at(-1),'left',route+' resumes after fresh settled motion without a second wake');
+ tap(1);assert.equal(actions.at(-1),'right',route+' resumes after fresh settled motion without a second wake');
  shake();assert.equal(actions.at(-1),'menu');
  // Actual gameplay: no menu actions and no ring; ownership resumes on return.
  s.environment({...env,home:false},now);const n=actions.length;
- feed(.4);shake();assert.equal(actions.length,n);assert.equal(s.mode,'ball');s.environment(env,now);feed(.4);tap(-1);assert.equal(actions.at(-1),'right');
+ feed(.4);shake();assert.equal(actions.length,n);assert.equal(s.mode,'ball');s.environment(env,now);feed(.4);tap(-1);assert.equal(actions.at(-1),'left');
 }
 s.environment({...env,ready:false},now);assert.equal(s.mode,'mouse','true disconnect deactivates');
 s.environment(env,now);feed(.4);shake();assert.equal(s.mode,'ball');feed(.5);feed(.02,[NaN,0,G]);assert.equal(s.mode,'mouse','invalid motion still fails closed');

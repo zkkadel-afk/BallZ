@@ -25,9 +25,9 @@ assert.equal(menuRoute('golf',{visible:true,lobby:false,golfState:'aim'}),'');
 const m=fs.readFileSync('dist/console-controls/menu-controls.js','utf8');
 assert(m.includes('if(practice.open){practiceAction(action);return;}'));
 // The first deliberate gesture is recognized before an advance is allowed;
-// green can only confirm during success feedback. The actual timing, shake,
+// input during success feedback is ignored; a short timer advances. The actual timing, shake,
 // skip and hidden-tab behaviors are exercised in connect-intro-ball-skip.cjs.
-assert.match(m,/if\(practiceAdvancing\)\s*\{\s*if\(action==='select'\)\s*advancePractice\(\);\s*return;\s*\}/);
+assert(m.includes('if(practiceAdvancing)return;')&&m.includes('practiceAdvanceTimer=setTimeout('));
 assert(m.includes('practiceRead?.reset()')&&m.includes('practice.dataset.move=move[0]')&&m.includes('practice.showModal()'));
 assert(!m.includes('if(guideDevice&&onMenu()&&ball()'),'no mandatory activation/practice shake');
 assert(m.includes('data-move')===false||m.includes('practice.dataset.move'));
