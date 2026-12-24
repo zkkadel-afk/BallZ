@@ -78,7 +78,7 @@
   const stars=Array.from({length:170},()=>({x:rnd(),y:rnd(),r:.4+rnd()*1.5,p:rnd()*TAU,s:.6+rnd()*2.4,d:.2+rnd()*.8}));
   const bubbles=[],particles=[];
   const die={rx:.9,ry:-.6,rz:.3,vx:1.1,vy:1.7,vz:.6};
-  let lastT=null,burstSeen=null,shock=[],bubbleDebt=0,churn=0;
+  let lastT=null,burstSeen=null,shock=[],bubbleDebt=0,churn=0,mist=0;
 
   function ensureShell(size){
    size=Math.max(64,Math.min(640,Math.round(size)));
@@ -138,23 +138,17 @@
 
   function background(ctx,W,H,s,cx,cy,R){
    const t=s.t||0,deck=s.glow||BLUE,mood=s.moodColor;
-   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05071a');g.addColorStop(.55,'#0a0d2b');g.addColorStop(1,'#03040c');
-   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-   // nebulae
-   const neb=[[.22,.3,deck,.9],[.8,.25,MOOD.dare,.55],[.7,.82,mood||deck,.7],[.15,.85,RED,.45]];
-   neb.forEach(([x,y,c,k],i)=>{
-    const px=W*(x+.03*Math.sin(t*.07+i*2)),py=H*(y+.03*Math.cos(t*.05+i)),rr=Math.max(W,H)*(.42+.05*Math.sin(t*.1+i));
-    const ng=ctx.createRadialGradient(px,py,0,px,py,rr);ng.addColorStop(0,rgba(c,.16*k));ng.addColorStop(.5,rgba(c,.05*k));ng.addColorStop(1,rgba(c,0));
-    ctx.fillStyle=ng;ctx.fillRect(0,0,W,H);
-   });
-   // stars with tilt parallax
-   const tx=(s.tilt?.y||0)*40,ty=(s.tilt?.x||0)*-40,warp=(s.level||0);
-   for(const st of stars){
-    const x=((st.x*W+tx*st.d)%W+W)%W,y=((st.y*H+ty*st.d)%H+H)%H;
-    const a=.35+.65*(.5+.5*Math.sin(t*st.s+st.p));
-    const dx=x-cx,dy=y-cy,dl=Math.hypot(dx,dy)||1,len=warp*st.d*26;
-    ctx.strokeStyle=rgba([.85,.9,1],a*(.6+warp*.4));ctx.lineWidth=st.r;
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx/dl*len+.01,y+dy/dl*len+.01);ctx.stroke();
+   mist+=(s.dt||0)*(.15+(s.charge||0)*2.6+(s.level||0)*2);
+   const Scenes=globalThis.BallZEightBallzScenes;
+   if(Scenes){
+    // home is the fortune teller's stage; an answer opens into its world
+    const sc={t,cx,cy,R,charge:s.charge||0,level:s.level||0,mist},mix=clamp(s.sceneMix||0,0,1);
+    if(mix<1||!s.world)Scenes.draw(ctx,'stage',W,H,sc);
+    if(s.world&&mix>0){ctx.save();ctx.globalAlpha=mix;Scenes.draw(ctx,s.world,W,H,sc);ctx.restore();}
+    if(s.darkness>0){ctx.fillStyle=rgba([0,0,.02],s.darkness);ctx.fillRect(0,0,W,H);}
+   }else{
+    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05071a');g.addColorStop(.55,'#0a0d2b');g.addColorStop(1,'#03040c');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
    }
    // glow behind the ball
    const level=s.level||0,charge=s.charge||0,rev=s.revealGlow||0;
@@ -417,7 +411,7 @@
    const R=Math.min(W*.27,H*.3)*(s.ballScale||1);
    const cx=W*(s.cx??.5)+(s.offset?.x||0),cy=H*(s.cy??.47)+(s.offset?.y||0);
    const glow=typeof s.glow==='string'?hex(s.glow):s.glow||BLUE;
-   const st={...s,glow,moodColor:s.answer?MOOD[s.answer.mood]:null};
+   const st={...s,dt,glow,moodColor:s.answer?MOOD[s.answer.mood]:null};
    background(ctx,W,H,st,cx,cy,R);
    if(s.burstId&&s.burstId!==burstSeen){burstSeen=s.burstId;burst(cx,cy,R,st);}
    chargeRing(ctx,cx,cy,R,st);

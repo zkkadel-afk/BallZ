@@ -47,9 +47,11 @@
 
  // Saved progress: style, discovered answers, questions asked.
  const store=window.BallZPlatform?.createStore?.('eight-ballz',{validate:Core.validSave});
- const saved=store?.read?.();
- let deck=saved?.deck||'classic',found=new Set(saved?.found||[]),asked=saved?.asked||0;
- const save=()=>{try{store?.write({deck,found:[...found],asked});}catch{}};
+ const saved=Core.cleanSave?Core.cleanSave(store?.read?.()):store?.read?.();
+ let deck=saved?.deck||'classic',found=new Set(saved?.found||[]),asked=saved?.asked||0,worldsFound=new Set(saved?.worlds||[]);
+ const save=()=>{try{store?.write({deck,found:[...found],asked,worlds:[...worldsFound]});}catch{}};
+ // backdrop: the fortune teller's stage, or the world the last answer opened
+ let world=null,nextWorld=null,sceneMix=0,sceneTarget=0,darkness=0,worldUntil=0;
 
  let active=false,ballReady=false,raf=0,lastFrame=0,t0=now();
  let phase='idle',answer=null,revealAt=-1,burstId=0,burstPending=0,captionAt=0,newFind=false,recent=[];
@@ -189,12 +191,14 @@
  function focusMenu(i){const list=menuItems();if(!list.length)return;menuFocus=(i+list.length)%list.length;list.forEach((b,k)=>b.classList.toggle('eb-focus',k===menuFocus));list[menuFocus].focus({preventScroll:true});}
  function paintBook(){
   const p=Core.progress([...found]);
-  $('.eb-book-total').textContent=p.found+' of '+p.total+' answers found · '+p.legendary+' of '+p.legendaryTotal+' legendary';
+  const ws=Object.entries(Core.WORLDS||{});
+  $('.eb-book-total').textContent=p.found+' of '+p.total+' answers found · '+p.legendary+' of '+p.legendaryTotal+' legendary · '+[...worldsFound].filter(w=>Core.WORLDS?.[w]).length+' of '+ws.length+' worlds';
+  const worldList=ws.map(([id,w])=>worldsFound.has(id)?`<li data-rarity="${w.superRare?'legendary':'common'}">${escapeHtml(w.name)}${w.superRare?' (super rare)':''}</li>`:`<li class="eb-locked" data-rarity="${w.superRare?'legendary':'common'}">${w.superRare?'Super rare ?':'?'}</li>`).join('');
   $('.eb-book-decks').innerHTML=DECK_ORDER.map(id=>{
    const d=DECKS[id],pd=p.decks[id];
    const chips=d.answers.map(a=>found.has(a.id)?`<li data-mood="${a.mood}" data-rarity="${a.rarity}">${escapeHtml(a.text)}</li>`:`<li class="eb-locked" data-rarity="${a.rarity}">?</li>`).join('');
    return `<section style="--deck:${d.color}"><h3>${d.name} <small>${pd.found}/${pd.total}</small></h3><ul>${chips}</ul></section>`;
-  }).join('');
+  }).join('')+(ws.length?`<section style="--deck:#ffd54a"><h3>Worlds</h3><ul>${worldList}</ul></section>`:'');
  }
  const escapeHtml=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function goHome(){closeOverlays();if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';}
@@ -276,6 +280,7 @@
  function commitShake(){
   if(shakeCommitted||phase!=='shaking'||charge.toss||charge.active<.3)return;
   shakeCommitted=true;answer=null;revealAt=-1;burstPending=0;captionAt=0;hideCaption();closeOverlays();startSound();
+  sceneTarget=0;
  }
  function fizzle(){
   phase=answer?'answer':'idle';stage.dataset.phase=phase;lastShakeEnd=now();
@@ -290,6 +295,12 @@
   answer=a;phase='rising';revealAt=now();lastShakeEnd=revealAt;stage.dataset.phase='rising';
   burstPending=revealAt+LAND;captionAt=revealAt+LAND+.3;
   revealSound(a);
+  // the room goes dark, then the answer's world appears around the ball
+  nextWorld=Core.pickWorld?Core.pickWorld(a,power):null;worldUntil=revealAt+LAND+14;
+  const W=nextWorld&&Core.WORLDS?.[nextWorld];
+  if(W){const fresh=!worldsFound.has(nextWorld);worldsFound.add(nextWorld);save();
+   if(W.superRare)setTimeout(()=>active&&flashBanner('Super rare world: '+W.name+'!','legendary'),(LAND+(a.rarity==='common'?0:1.8))*1000);
+   else if(fresh&&a.rarity==='common')setTimeout(()=>active&&flashBanner('New world: '+W.name,'rare'),LAND*1000);}
   if(a.rarity==='legendary')setTimeout(()=>active&&flashBanner('Legendary answer!','legendary'),LAND*1000);
   else if(a.rarity==='rare')setTimeout(()=>active&&flashBanner('Rare answer!','rare'),LAND*1000);
   if(a.mood==='dare')setTimeout(()=>speak('New challenge'),LAND*1000+350);
@@ -376,6 +387,14 @@
   if(phase==='rising'&&rev>LAND+.4){phase='answer';stage.dataset.phase='answer';}
   revealGlow=answer&&rev>=0?clamp((rev-LAND+.2)/.5,0,1)*(.55+.45*Math.exp(-(rev-LAND-.3)*1.2)):revealGlow*Math.exp(-dt*3);
   groovePop=answer&&rev>LAND-.05&&rev<LAND+.75?Math.sin((rev-LAND+.05)/.8*Math.PI)*.8:0;
+  // backdrop: dark during the hush, the answer's world during the rise, back to the stage later
+  if(revealAt>=0&&rev>=0&&rev<LAND+1){
+   const H=TIMING.hush;
+   if(rev<H){darkness=Math.max(darkness,Math.min(1,rev/H*1.1));}
+   else{if(nextWorld){world=nextWorld;nextWorld=null;sceneMix=sceneTarget=1;}darkness=Math.max(0,1-(rev-H)/(TIMING.rise*.7));}
+  }else darkness=Math.max(0,darkness-dt*2);
+  if(world&&worldUntil&&t>worldUntil&&phase!=='shaking'){sceneTarget=0;worldUntil=0;}
+  sceneMix+=(sceneTarget-sceneMix)*Math.min(1,dt*2.2);if(sceneMix<.002&&sceneTarget===0){sceneMix=0;if(phase!=='rising')world=null;}
   let burst=burstId;if(burstPending&&t>=burstPending){burstPending=0;burst=++burstId;squash=.05;}
   if(captionAt&&t>=captionAt){captionAt=0;showCaption();}
   if(shaking&&Math.random()<dt*14)bubbleSound(charge.level);
@@ -385,7 +404,7 @@
   ctx.setTransform(scale,0,0,scale,0,0);
   const portrait=h>w*1.15,wide=w>h*1.15;
   const g=renderer.draw(ctx,{t:t-t0,w,h,scale,cx:.5,cy:portrait?.37:.44,ballScale:portrait?1.15:wide?.93:.85,charge:charge.charge,level:charge.level,tilt,offset:{x:offset.x+shakeJit.x,y:offset.y+shakeJit.y},squash,slosh,glow:DECKS[deck].color,
-   answer,revealT:rev,revealGlow,legendary:answer?.rarity==='legendary',burstId:burst,ringAlpha,emblem:!answer&&emblem>.02,emblemAlpha:emblem,groovePop});
+   world,sceneMix,darkness,answer,revealT:rev,revealGlow,legendary:answer?.rarity==='legendary',burstId:burst,ringAlpha,emblem:!answer&&emblem>.02,emblemAlpha:emblem,groovePop});
   geometry=g;
   stage.style.setProperty('--ball-bottom',Math.round(g.cy+g.R*1.3)+'px');
   raf=requestAnimationFrame(frame);
