@@ -305,11 +305,12 @@
    const b=Math.ceil(beatNow)+k;if(b<0||b>arr.length)continue;
    const tt=map.at(b),ahead=tt-st;if(ahead<-.2||ahead>game.chart.travel)continue;
    const z=clamp(ahead/game.chart.travel,0,1),p=1/(1+3*z),kk=(p-.25)/.75,y=horizonY+(hitY-horizonY)*kk,w=top+(half-top)*kk;
-   const bar=((b-arr.lead)%game.song.beats+game.song.beats)%game.song.beats===0;
+   const pos=((b-arr.lead)%game.song.beats+game.song.beats)%game.song.beats,bar=pos===0;
+   if(game.song.beats===6&&pos%3)continue; // 6/8 songs pulse in dotted quarters
    ctx.strokeStyle=bar?'#ffffff55':'#ffffff1f';ctx.lineWidth=bar?3:1.5;ctx.beginPath();ctx.moveTo(cx-w,y);ctx.lineTo(cx+w,y);ctx.stroke();
   }
   // Hit line pulses on every beat.
-  const phase=((beatNow%1)+1)%1,pulse=st>=0?Math.max(0,1-phase*3):0;
+  const unit=game.song.beats===6?3:1,phase=(((beatNow/unit)%1)+1)%1,pulse=st>=0?Math.max(0,1-phase*3):0;
   ctx.shadowColor='#fff';ctx.shadowBlur=18+pulse*20;ctx.strokeStyle=`rgba(255,255,255,${.55+pulse*.45})`;ctx.lineWidth=6+pulse*4;
   ctx.beginPath();ctx.moveTo(cx-half,hitY);ctx.lineTo(cx+half,hitY);ctx.stroke();ctx.shadowBlur=0;
   ctx.restore();
