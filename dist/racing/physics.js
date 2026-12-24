@@ -65,6 +65,8 @@
   const COLORS=['#fa8b51','#67c9fa','#b8a1ff'];
   const NAMES=['Comet','Echo','Bolt'];
   const MAX_REVERSE=12;
+  // Steering-only races cruise at the mode's level speed; pads and stars add boost.
+  const STEER_ONLY_THROTTLE=0;
   // Bumps sit well below cruising speed in every mode, so a driver has to lean
   // back for them. Limits scale with the mode's cruising speed.
   const BUMP_SAFE_RATIO=.68,BUMP_CRASH_RATIO=.82;
@@ -124,7 +126,10 @@
       this.flagship=this.track.revision===FLAGSHIP_REV;this.kart=(saved?saved.kart===true:config.kart===true)&&!config.legacyCoast;this.coastChallenge=this.flagship&&this.kart&&(!saved||saved.coastChallenge===true);this.draft=0;this.flow=0;this.draftCooldown=0;this.flowLocked=false;this.hop=0;this.burstTime=0;this.passCooldown=0;this.heading=0;this.grip=1;this.slip=0;this.gear=1;this.cornerHits=0;this.cornerScores={};this.finishedCorners=new Set();this.reverseIntent=false;
       // Every Ball2 race (solo, cups and multiplayer) has bumps and sharp
       // turns to slow down for. Keyboard races keep automatic speed.
-      this.brakeChallenges=saved?saved.brakeChallenges===true:config.physical===true;
+      // Steering-only Ball2 races: the kart holds a steady speed, so a child
+      // only steers. No bumps, no sharp-turn slides, no lean brake or reverse.
+      this.steerOnly=saved?saved.steerOnly===true:config.steerOnly===true;
+      this.brakeChallenges=!this.steerOnly&&(saved?saved.brakeChallenges===true:config.physical===true);
       const brakeAt={coast:[[455,19],[845,18],[1360,17]],alpine:[[290,19],[500,18],[760,17],[990,17]],metro:[[290,19],[480,18],[720,18],[940,17],[1150,17]]}[track.id];
       const limits=bumpLimits(mode);
       this.brakes=this.brakeChallenges&&!config.legacyCoast&&brakeAt?brakeAt.map(([distance,rivalLimit])=>({distance,label:"SPEED BUMP AHEAD",kind:"speed-bump",limit:limits.limit,crashLimit:limits.crashLimit,rivalLimit})):[];
@@ -149,6 +154,7 @@
     _step(dt,rawSteer,throttle){
       if(this.done)return;
       const prev=this.progress,t0=this.time,curve=this.track.curve(prev+24),strength=this.mode.steerRate,manual=Number.isFinite(throttle);
+      if(manual&&this.steerOnly)throttle=STEER_ONLY_THROTTLE;
       const beforePlace=this.kart?this.position:0;
       this.reverseIntent=manual&&throttle<-.5;
       // A soft centre and a slower maximum lane rate reduce wrist sensitivity
@@ -358,7 +364,7 @@
         brakes:this.brakes.filter(b=>b.distance>=this.progress-18),zones:[...this.brakes,...this.turns].filter(z=>z.distance>=this.progress-4).map(z=>({distance:z.distance,kind:z.kind,dir:z.dir||0})),yaw:this.yaw,sliding:!!this.turnSlide,time:this.time,boost:this.boost,kart:this.kart,hop:Math.max(this.hop,this.brakePenalty/1.2*.85),heading:this.heading,slip:this.slip,gear:this.gear,corners:this.cornerHits,section:this.section?.name||'',stars:this.stars,visited:[...this.visited],offroad:this.offroad,status:this.done?'Finish!':''};
     }
     result(){return {time:this.time,position:this.position,stars:this.stars,pads:this.padHits,corners:this.cornerHits}}
-    save(){return {yaw:this.yaw,turnsPassed:[...this.turnsPassed],turnSlide:this.turnSlide?.start??null,turnLost:this.turnLost?.start??null,turnClean:this.turnClean?.start??null,brakePenalty:this.brakePenalty,brakeChallenges:this.brakeChallenges,brakePassed:[...this.brakePassed],kart:this.kart,coastChallenge:this.coastChallenge,draft:this.draft,flow:this.flow,draftCooldown:this.draftCooldown,flowLocked:this.flowLocked,hop:this.hop,burstTime:this.burstTime,passCooldown:this.passCooldown,revision:this.track.revision||1,heading:this.heading,grip:this.grip,slip:this.slip,gear:this.gear,cornerHits:this.cornerHits,cornerScores:this.cornerScores,finishedCorners:[...this.finishedCorners],progress:this.progress,speed:this.speed,steer:this.steer,lane:this.lane,lateral:this.lateral,time:this.time,boostTime:this.boostTime,stars:this.stars,padHits:this.padHits,done:this.done,trace:this.trace,visited:[...this.visited],rivals:this.rivals.map(r=>({...r}))}}
+    save(){return {yaw:this.yaw,turnsPassed:[...this.turnsPassed],turnSlide:this.turnSlide?.start??null,turnLost:this.turnLost?.start??null,turnClean:this.turnClean?.start??null,brakePenalty:this.brakePenalty,brakeChallenges:this.brakeChallenges,steerOnly:this.steerOnly,brakePassed:[...this.brakePassed],kart:this.kart,coastChallenge:this.coastChallenge,draft:this.draft,flow:this.flow,draftCooldown:this.draftCooldown,flowLocked:this.flowLocked,hop:this.hop,burstTime:this.burstTime,passCooldown:this.passCooldown,revision:this.track.revision||1,heading:this.heading,grip:this.grip,slip:this.slip,gear:this.gear,cornerHits:this.cornerHits,cornerScores:this.cornerScores,finishedCorners:[...this.finishedCorners],progress:this.progress,speed:this.speed,steer:this.steer,lane:this.lane,lateral:this.lateral,time:this.time,boostTime:this.boostTime,stars:this.stars,padHits:this.padHits,done:this.done,trace:this.trace,visited:[...this.visited],rivals:this.rivals.map(r=>({...r}))}}
     restore(s){
       if(!s||typeof s!=='object'||!Number.isFinite(s.progress)||!Number.isFinite(s.time))return false;
       this.progress=safe(s.progress,0,this.track.length,0);this.brakePenalty=safe(s.brakePenalty,0,1.2,0);this.brakePassed=new Set(this.brakes.filter(b=>b.distance<=this.progress||s.brakePassed?.includes?.(b.distance)).map(b=>b.distance));this.speed=safe(s.speed,-MAX_REVERSE,55,9);this.steer=safe(s.steer,-1,1,0);

@@ -1,0 +1,42 @@
+/* 2-Ball Arcade: two shootout cabinets side by side, one per ball. */
+#arcade-duo.arcade-duo{position:fixed;inset:0;z-index:30;background:#05101a;color:#fff;overflow:hidden}
+#arcade-duo .aduo-split{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0b1724}
+#arcade-duo .aduo-half{position:relative;overflow:hidden;z-index:1}
+#arcade-duo .aduo-half canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#arcade-duo .aduo-half[data-player="1"]{--p:#e6eced}
+#arcade-duo .aduo-half[data-player="2"]{--p:#ffd23f}
+#arcade-duo .aduo-hud{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:12px;padding:6px 14px;border-radius:16px;background:#06111ccc;border:3px solid var(--p);z-index:2}
+#arcade-duo .aduo-tag{font-weight:950;font-size:clamp(18px,2.2vw,30px);color:var(--p)}
+#arcade-duo .aduo-score{font-size:clamp(34px,4.6vw,66px);font-weight:950;line-height:1;font-variant-numeric:tabular-nums}
+#arcade-duo .aduo-clock{position:absolute;top:12px;right:12px;min-width:64px;text-align:center;padding:6px 12px;border-radius:14px;background:#06111ccc;border:2px solid #ffffff40;font-size:clamp(26px,3.2vw,46px);font-weight:950;font-variant-numeric:tabular-nums;z-index:2}
+#arcade-duo .aduo-half[data-urgent=true] .aduo-clock{color:#ff8a8a;border-color:#ff6b6b}
+#arcade-duo .aduo-half[data-fire=true] .aduo-hud{box-shadow:0 0 24px #ff8a3c;border-color:#ff8a3c}
+#arcade-duo .aduo-toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:6px 18px;border-radius:999px;background:#08223acc;border:2px solid #7cf3ff;font-weight:950;font-size:clamp(20px,2.6vw,38px);z-index:2;white-space:nowrap}
+#arcade-duo .aduo-overlay{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;padding:4vh 4vw;text-align:center;background:radial-gradient(ellipse at 50% 45%,#0b2236e6,#050d16f2)}
+#arcade-duo .aduo-overlay[hidden]{display:none}
+#arcade-duo .aduo-overlay[data-kind=count]{background:none;pointer-events:none}
+#arcade-duo .aduo-overlay[data-kind=count] h2{font-size:clamp(90px,18vh,200px);text-shadow:0 8px 40px #000c}
+#arcade-duo .aduo-overlay h2{margin:0;font-size:clamp(30px,5vw,64px);font-weight:950}
+#arcade-duo .aduo-overlay p{margin:0;font-size:clamp(16px,2vw,26px);color:#d7ecf7}
+#arcade-duo .aduo-seats{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#arcade-duo .aduo-seat{padding:10px 18px;border-radius:14px;background:#0c2032;border:2px solid #ffffff30;font-weight:850;font-size:clamp(15px,1.7vw,22px)}
+#arcade-duo .aduo-seat[data-player="1"]{border-color:#e6eced}
+#arcade-duo .aduo-seat[data-player="2"]{border-color:#ffd23f}
+#arcade-duo .aduo-result{display:grid;gap:4px;min-width:200px}
+#arcade-duo .aduo-result strong{font-size:clamp(44px,6vw,84px);line-height:1}
+#arcade-duo .aduo-result[data-win=true]{background:#3a3120;box-shadow:0 0 28px #ffcb4555}
+#arcade-duo .aduo-actions{display:flex;gap:12px}
+#arcade-duo .aduo-actions button{padding:12px 24px;border-radius:14px;border:2px solid #ffffff40;background:#13283b;color:#fff;font-weight:900;font-size:clamp(16px,1.8vw,24px);cursor:pointer}
+#arcade-duo .aduo-actions button[data-primary]{background:linear-gradient(145deg,#d4ff8d,#a9ec4c);color:#142509;border-color:#d3ff80}
+/* Lobby lesson: one Shoot card inside the menu, between the words and the seats. */
+#arcade-duo .aduo-lesson{position:relative;display:flex;justify-content:center}
+#arcade-duo .aduo-lesson:empty{display:none}
+#arcade-duo .aduo-lesson .bz-move-card{position:relative;inset:auto;right:auto;top:auto;bottom:auto;height:auto;width:clamp(380px,50vw,640px);transform-origin:50% 50%;
+ display:grid;grid-template-columns:minmax(0,1fr) 34%;grid-template-rows:auto auto auto;align-items:center;justify-items:start;gap:2px 14px;padding:12px 18px;border-radius:22px}
+#arcade-duo .aduo-lesson .bz-move-card .bz-mc-verb{grid-column:1;grid-row:1;align-self:end;text-align:left;font-size:clamp(26px,3.2vw,48px)}
+#arcade-duo .aduo-lesson .bz-move-card .bz-mc-line{grid-column:1;grid-row:2;align-self:start;text-align:left;font-size:clamp(13px,1.4vw,20px)}
+#arcade-duo .aduo-lesson .bz-move-card .bz-mc-art{grid-column:2;grid-row:1/3;max-height:clamp(70px,13vh,130px);width:100%!important}
+#arcade-duo .aduo-lesson .bz-move-card .bz-mc-note{display:none}
+#arcade-duo .aduo-lesson .bz-move-card .bz-mc-rule{grid-column:1/-1;grid-row:3;margin-top:6px}
+/* Chips sit at the bottom of each half, sized for half a screen. */
+#arcade-duo .aduo-half .bz-move-card[data-size=chip]{max-width:80%}

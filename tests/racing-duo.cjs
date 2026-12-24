@@ -36,7 +36,8 @@ assert(fs.readFileSync('dist/console-shell/game-loader.js','utf8').includes("'ra
  a.rivals=a.rivals.slice(0,2);b.rivals=[];
  assert.equal(a.brakes.length,b.brakes.length);assert(a.brakes.length>0&&a.turns.length===b.turns.length&&a.turns.length>0);
  for(let i=0;i<600;i++){a.step(1/60,0,1);b.step(1/60,0,i%120<60?-.2:1)}
- assert(a.rivals.every(r=>r.progress>100),'rivals move once');assert.equal(b.rivals.length,0);
+ assert(a.rivals.every(r=>r.progress>100),'rivals move once');
+ assert(/steerOnly:true/.test(require('fs').readFileSync('dist/racing/duo.js','utf8')),'2-ball races are steering only too');assert.equal(b.rivals.length,0);
  assert(a.progress!==b.progress,'each player drives their own kart');
 }
 console.log('2-Ball Racing: route stub, page wiring, lobby listing, shared standings and two races on one field passed.');

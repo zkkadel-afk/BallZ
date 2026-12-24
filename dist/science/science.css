@@ -58,6 +58,7 @@
 #science .sci-read-num{display:flex;align-items:baseline;gap:10px;line-height:.95;}
 #science .sci-read-num strong{font-size:clamp(68px,9.5vw,136px);font-weight:950;letter-spacing:-.045em;font-variant-numeric:tabular-nums;}
 #science .sci-read-num small{font-size:clamp(24px,3vw,44px);font-weight:900;color:var(--lime);}
+#science .sci-read-num strong.is-empty{color:#ffffff33;}
 #science[data-sci-phase=result] .sci-read-num strong{color:var(--lime);}
 #science[data-sci-phase=result] .sci-read-num small{color:#fff;}
 #science .sci-status{margin:2px 0 4px;font-size:19px;font-weight:750;color:#ffffffd0;}
