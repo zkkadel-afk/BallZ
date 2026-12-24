@@ -466,6 +466,9 @@ function resumeBluetooth(){
 // discovery). One deadline covers connection, notifications, startup writes,
 // retries and receipt of the first motion packet. Never wait on that promise
 // to release the UI, and invalidate its epoch before disconnecting.
+// A ball heard advertising is awake, and its link can take ten seconds or
+// more to open. Give that attempt longer and never cut it short.
+const AWAKE_LINK_DEADLINE_MS=15000;
 const CONNECTION_DEADLINE_MS=10000,STREAM_RECOVERY_MS=3500,WARM_STREAM_RECOVERY_MS=2200;
 const COLD_STARTUP_GAP_MS=100,WARM_STARTUP_GAP_MS=40;
 let connectionTrace=null,arcadeBootAt=null;
@@ -568,18 +571,19 @@ async function openDevice(d){
  // Never reuse orientation or gyro bias across connections. The warm path
  // still observes fresh, continuous stationary samples. Only a live recovery is quick.
  configureAlignment(d.id,warm,!!connectionTrace.alignedRecovery);if(typeof studioUseDevice==="function")studioUseDevice(d.id);activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(d.id):null;setPhase(autoConnecting?'reconnecting':'connecting',connectionTrace?.mode==='automatic-retry'?'Listening for your saved ball nearby · reconnecting automatically':autoConnecting?'Connecting to your saved ball…':'Opening Bluetooth connection…');
+ const heardAwake=connectionTrace.mode==='nearby';
  // Reuse the same deadline across retry attempts.
  if(timeout===null){
   const trace=connectionTrace.preflight,early=trace?.timing?.()?.gattStart;
   const spent=Number.isFinite(early)?Math.max(0,performance.now()-trace.startedAt-early):0;
-  linkDeadlineExtended=false;deadlineStartedAt=performance.now()-spent;timeout=setTimeout(connectionTimedOut,Math.max(1,CONNECTION_DEADLINE_MS-spent));
+  linkDeadlineExtended=false;deadlineStartedAt=performance.now()-spent;timeout=setTimeout(connectionTimedOut,Math.max(1,(heardAwake?AWAKE_LINK_DEADLINE_MS:CONNECTION_DEADLINE_MS)-spent));
  }
  let settle;const cancelled=new Promise(resolve=>{settle=resolve;settlePending=resolve;});
  const active=()=>run===epoch&&wanted&&device===d;
  // A single fast cancellation after a reported range error, only while
  // native GATT itself remains unopened. Once linked, keep the original
  // full deadline for discovery, subscriptions, commands and valid motion.
- if(warm&&rangeRecovery&&!fastGattUsed&&permittedRetry(d)){
+ if(warm&&rangeRecovery&&!heardAwake&&!fastGattUsed&&permittedRetry(d)){
   clearFastGattTimer();
   fastGattTimer=setTimeout(()=>{
    fastGattTimer=null;

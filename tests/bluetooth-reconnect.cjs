@@ -155,7 +155,7 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   other.watchAdvertisements=()=>{throw Error('must never watch another ball')};
   t=setup({id:d.id,allowed:[other,d],selected:d});
   const pending=t.run('restoreDevice()');for(let i=0;i<25;i++)await Promise.resolve();
-  const expire=()=>{const entry=[...t.timers.entries()].find(([,x])=>x.ms===10000);assert.ok(entry);t.timers.delete(entry[0]);entry[1].fn()};
+  const expire=()=>{const entry=[...t.timers.entries()].find(([,x])=>[10000,15000].includes(x.ms));assert.ok(entry);t.timers.delete(entry[0]);entry[1].fn()};
   expire();await pending;for(let i=0;i<10;i++)await Promise.resolve();
   assert.equal(t.run('phase'),'disconnected');assert.match(t.nodes.get('connectionDetail').textContent,/Listening for your saved ball/);
   assert.equal(watchStarts,1);assert.equal(attempts,1);assert.equal(t.permissions.length,0);
@@ -208,6 +208,21 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   old(d.gatt);for(let i=0;i<20;i++)await Promise.resolve();
   assert.equal(t.run('wanted'),true);assert.equal(disconnects,1);assert.equal(t.permissions.length,0);
   t.run('disconnectBall()');
+ }
+ // Physical trace: the saved ball is out of range, then wakes and is heard.
+ // Its slow link must be left alone, not cancelled three seconds in.
+ {
+  const d=ball('wakes-slowly');let calls=0,disconnects=0,late,heard;
+  d.gatt.connect=()=>{calls++;if(calls===1)return Promise.reject(Object.assign(Error('Bluetooth Device is no longer in range.'),{name:'NetworkError'}));return new Promise(r=>{late=r})};
+  d.gatt.disconnect=function(){disconnects++;this.connected=false};
+  d.gatt.getPrimaryService=()=>new Promise(()=>{});
+  d.watchAdvertisements=async()=>{};d.addEventListener=(e,fn)=>{if(e==='advertisementreceived')heard=fn};d.removeEventListener=()=>{};
+  t=setup({id:d.id,allowed:[d]});await t.run('restoreDevice()');
+  heard({device:d});for(let i=0;i<30;i++)await Promise.resolve();
+  assert.equal(calls,2);assert.equal(t.run('connectionTrace.mode'),'nearby');
+  assert.equal(t.run('fastGattTimer'),null,'an awake ball is never cut short');assert.equal(t.timers.get(t.run('timeout')).ms,15000);
+  d.gatt.connected=true;late(d.gatt);for(let i=0;i<30;i++)await Promise.resolve();
+  assert.equal(t.run('linkEstablished'),true);assert.equal(disconnects,0);t.run('disconnectBall()');
  }
  // Once GATT opens, the shorter recovery timer must not truncate the
  // service/notification/stream initialization deadline.
