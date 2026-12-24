@@ -9,8 +9,8 @@ const dist=path.join(__dirname,'..','dist'),read=f=>fs.readFileSync(path.join(di
 const html=read('index.html');
 assert.equal(html,read('putt-club.html'),'compatibility page mirror');
 
-const lazyGames=['racing','bowling','basketball','court-games','trivia','candy-olympics','science','world','eight-ballz','math','music','pet'];
-const lazyDir=/^(racing|bowling|basketball|court-games|trivia|candy-olympics|science|world|eight-ballz|math|music|pet)\//;
+const lazyGames=['racing','bowling','basketball','court-games','trivia','candy-olympics','science','world','eight-ballz','math','music','big-catch','pet'];
+const lazyDir=/^(racing|bowling|basketball|court-games|trivia|candy-olympics|science|world|eight-ballz|math|music|big-catch|pet)\//;
 const templates=[...html.matchAll(/<template data-bz-game="([^"]+)">([\s\S]*?)<\/template>/g)].map(m=>({games:m[1].split(/\s+/),body:m[2]}));
 const eager=html.replace(/<template\b[\s\S]*?<\/template>/g,'');
 const refs=text=>[
@@ -171,7 +171,7 @@ async function browser(){
  assert(await evalPage("!!window.BallZLazyGames&&typeof showPage==='function'"));
 
  // Every game still opens, from a deep link and from the Home shelf.
- const checks={racing:"!!window.BallZRacing&&document.querySelector('#racing').children.length>0",bowling:"!!window.BallZBowlingEntry",basketball:"!!window.BallZBasketball&&document.querySelector('#basketball').children.length>0",'court-games':"!!window.BallZCourtGames&&document.querySelector('#court-games').children.length>0",trivia:"!!window.BallZTrivia&&!!window.BallZMultiplayer",'candy-olympics':"!!window.BallZCandyOlympics&&document.querySelector('#candy-olympics').children.length>0",science:"!!window.BallZScienceLab&&document.querySelector('#science').children.length>0",world:"!!window.BallZWorld&&!!window.maplibregl",'eight-ballz':"!!window.BallZEightBallz&&!!document.querySelector('#eight-ballz .eb-canvas')",pet:"!!window.BallZPet&&!!document.querySelector('#pet .bp-canvas')",music:"!!window.BallZMusicLab&&document.querySelector('#music').children.length>0"};
+ const checks={racing:"!!window.BallZRacing&&document.querySelector('#racing').children.length>0",bowling:"!!window.BallZBowlingEntry",basketball:"!!window.BallZBasketball&&document.querySelector('#basketball').children.length>0",'court-games':"!!window.BallZCourtGames&&document.querySelector('#court-games').children.length>0",trivia:"!!window.BallZTrivia&&!!window.BallZMultiplayer",'candy-olympics':"!!window.BallZCandyOlympics&&document.querySelector('#candy-olympics').children.length>0",science:"!!window.BallZScienceLab&&document.querySelector('#science').children.length>0",world:"!!window.BallZWorld&&!!window.maplibregl",'eight-ballz':"!!window.BallZEightBallz&&!!document.querySelector('#eight-ballz .eb-canvas')",pet:"!!window.BallZPet&&!!document.querySelector('#pet .bp-canvas')",'big-catch':"!!window.BallZBigCatch&&!!document.querySelector('#big-catch .bc-canvas')",music:"!!window.BallZMusicLab&&document.querySelector('#music').children.length>0"};
  for(const [route,ready] of Object.entries(checks)){
   await visit(base+'?devDemo=1#'+route,1500);
   await until("document.documentElement.dataset.ballzRoute==="+JSON.stringify(route)+"&&!document.documentElement.hasAttribute('data-ballz-boot')&&!document.getElementById("+JSON.stringify(route)+").hidden&&("+ready+")",route+' deep link opens');
@@ -201,6 +201,23 @@ async function browser(){
  assert(await evalPage("window.BallZMusicLab._debug.songTime()>0"),'the song clock runs');
  assert.deepEqual(errors,[],'Music Lab ran without script errors');
  console.log('Music Lab played '+await evalPage("window.BallZMusicLab._debug.game.song.title")+', '+await evalPage("JSON.stringify(window.BallZMusicLab._debug.game.judge.counts)"));
+ // Big Catch: cast, hook and reel a fish with the on-screen button in a real browser.
+ await visit(base+'?devDemo=1#big-catch',1500);
+ await until("!!window.BallZBigCatch&&!document.getElementById('big-catch').hidden",'Big Catch opens');
+ const pressCatch=(type)=>evalPage("(()=>{document.querySelector('#big-catch .bc-action').dispatchEvent(new PointerEvent('"+type+"',{bubbles:true,pointerId:1}));return true})()");
+ await pressCatch('pointerdown');await pressCatch('pointerup');
+ await until("window.BallZBigCatch._debug.phase==='waiting'",'Big Catch casts');
+ await evalPage("(window.BallZBigCatch._debug.waitUntil=0,true)");
+ await until("window.BallZBigCatch._debug.phase==='bite'",'a fish bites');
+ await pressCatch('pointerdown');await pressCatch('pointerup');
+ await until("window.BallZBigCatch._debug.phase==='fight'",'the fish is hooked');
+ await pressCatch('pointerdown');
+ await until("window.BallZBigCatch._debug.phase==='caught'",'holding the button reels the fish in');
+ await pressCatch('pointerup');
+ await until("window.BallZBigCatch._debug.catches.length===1",'the fish lands in the cooler');
+ assert(await evalPage("(()=>{const c=document.querySelector('#big-catch .bc-canvas'),x=c.getContext('2d').getImageData(c.width/2,c.height*.2,1,1).data;return c.width>0&&x[3]>0})()"),'Big Catch drew the scene');
+ assert.deepEqual(errors,[],'Big Catch ran without script errors');
+ console.log('Big Catch landed a '+await evalPage("window.BallZBigCatch._debug.catches[0].fish.name"));
  await visit(base+'?devDemo=1',1500);
  await evalPage("document.querySelector('#bzShelf [data-game=racing]').click()");
  await until("window.BallZLazyGames.isLoaded('racing')",'highlighting Racing warms it');

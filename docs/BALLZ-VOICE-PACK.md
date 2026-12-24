@@ -277,6 +277,27 @@ Original stock Ryan, independently synthesized complete lines from the same pinn
 - The Entertainer
 - Hot Cross Buns
 
+### Big Catch fishing cues
+
+- Welcome to Big Catch! Let's go fishing!
+- Flick the ball to cast!
+- A bite! Shake to hook it!
+- Fish on! Spin the ball to reel it in!
+- Spin, spin, spin!
+- What a catch!
+- Into the cooler!
+- It got away. Cast again!
+- It swam off. Wait for the next bite.
+- Big fish! Hold on tight!
+- The legends are awake!
+- Super rare catch!
+- New fish!
+- Coral Reef
+- Moonlight Lagoon
+- Sunny Lake!
+
+Original stock Ryan, independently synthesized complete lines (pinned revision, GitHub Actions CPU render) for the Big Catch fishing game. Levels, duration, SHA-256 and a speech-activity envelope were checked; no listening or speech-recognition check has been done yet.
+
 ## Ball Pet (Ryan, same pinned model and speaker)
 
 - Welcome to Ball Pet!

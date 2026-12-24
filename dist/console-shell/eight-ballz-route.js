@@ -1,4 +1,5 @@
-/* 8 Ballz and Ball Pet route stubs (one file keeps the first load small). The game itself loads on demand; this registers the
+/* 8 Ballz and Big Catch route stubs (one small eager file for both keeps the
+   first load within its request budget). The game itself loads on demand; this registers the
    route with the shared BallZ lifecycle so showPage() knows it and waits for
    the game's files, then forwards each lifecycle call once they are ready. */
 (function(){
@@ -16,13 +17,13 @@
   resumeLabel:()=>null
  });
 })();
-// Ball Pet
+/* Big Catch: the same lazy route stub for the fishing game. */
 (function(){
  'use strict';
- const P=window.BallZPlatform;if(!P||P.has('pet'))return;
- const game=()=>window.BallZPet;
+ const P=window.BallZPlatform;if(!P||P.has('big-catch'))return;
+ const game=()=>window.BallZBigCatch;
  let ready=false;
- P.register('pet',{
+ P.register('big-catch',{
   enter:previous=>{game()?.phase?.(ready);game()?.enter?.(previous);},
   leave:next=>game()?.leave?.(next),
   phase:value=>{ready=!!value;game()?.phase?.(ready);},
