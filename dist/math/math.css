@@ -135,13 +135,13 @@
 #math .ml-frac hr{width:120%;border:0;border-top:6px solid #fff;margin:0;border-radius:3px}
 #math .ml-frac .ml-die{width:clamp(60px,8vw,96px)}
 @keyframes ml-roll{0%{transform:translateY(-60px) rotate(-200deg) scale(.6)}60%{transform:translateY(8px) rotate(20deg) scale(1.08)}100%{transform:none}}
-#math .ml-meter{width:min(360px,70%);height:16px;border-radius:999px;background:#ffffff1c;overflow:hidden;border:2px solid #ffffff30}
+#math .ml-meter{flex-basis:100%;max-width:360px;height:16px;border-radius:999px;background:#ffffff1c;overflow:hidden;border:2px solid #ffffff30}
 #math .ml-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ml-gold),#ff8a3d);transition:width .08s}
 /* clock and pizza */
 #math .ml-clock,#math .ml-pizza{width:clamp(150px,24vh,230px);height:clamp(150px,24vh,230px)}
 #math .ml-pizzas{display:flex;gap:clamp(20px,6vw,80px)}
 /* answer area */
-#math .ml-answer{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,24px);min-height:clamp(96px,15vh,150px)}
+#math .ml-answer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(10px,2vw,24px);min-height:clamp(96px,15vh,150px)}
 #math .ml-dial{display:flex;align-items:center;gap:clamp(12px,2.6vw,30px)}
 #math .ml-dial-num{min-width:clamp(120px,16vw,200px);height:clamp(96px,14vh,150px);padding:0 22px;border-radius:30px;display:grid;place-items:center;background:#fff;color:var(--ml-ink);font-size:clamp(56px,8vw,104px);font-weight:950;letter-spacing:-.05em;box-shadow:0 8px 0 #0005,0 0 0 6px #ffffff40}
 #math .ml-dial-num[data-pop=true]{animation:ml-tick .2s}

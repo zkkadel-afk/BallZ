@@ -243,9 +243,10 @@
    top=prompt;mid=lineHTML(p);
   }else if(game==='dice'){
    const d=p.dice;
-   if(p.fractions)mid='<div class="ml-dice">'+[0,1].map(k=>'<div class="ml-frac">'+dieHTML(d[2*k],phase==='move'?'data-wait="true"':'data-roll="'+fresh+'"')+'<hr>'+dieHTML(d[2*k+1],phase==='move'?'data-wait="true"':'data-roll="'+fresh+'"')+'</div>').join('<span class="ml-die-op">or</span>')+'</div>';
+   const face=n=>phase==='move'?((Math.random()*6|0)+1):n,dieAttr=phase==='move'?'data-wait="true"':'data-roll="'+fresh+'"';
+   if(p.fractions)mid='<div class="ml-dice">'+[0,1].map(k=>'<div class="ml-frac">'+dieHTML(face(d[2*k]),dieAttr)+'<hr>'+dieHTML(face(d[2*k+1]),dieAttr)+'</div>').join('<span class="ml-die-op">or</span>')+'</div>';
    else mid='<div class="ml-dice">'+d.map(n=>dieHTML(phase==='move'?((Math.random()*6|0)+1):n,phase==='move'?'data-wait="true"':'data-roll="'+fresh+'"')).join('')+'</div>';
-   if(phase==='move'){ans='<div class="ml-move" data-move="spin"><span class="ml-ball"></span>Spin!</div><div class="ml-meter"><i></i></div>';}
+   if(phase==='move'){ans='<div class="ml-move" data-move="spin"><span class="ml-ball"></span>Spin!</div><div class="ml-meter ml-ball-only"><i></i></div>';}
    else top=(p.prompt&&age!==4?'<div class="ml-prompt">'+p.prompt+'</div>':age===4?'<div class="ml-prompt" style="font-size:clamp(36px,6vw,70px)">How many?</div>':'')+sub;
   }else{
    top=prompt+sub;
