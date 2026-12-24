@@ -182,7 +182,7 @@
     else if(entry.legacyArt){const graphic=entry.legacyArt.cloneNode(true);graphic.setAttribute('aria-hidden','true');button.append(graphic);}
     else button.classList.add('bz-tile-fallback');
     const h=document.createElement('span');h.className='bz-tile-name';h.textContent=entry.title;button.append(h);
-    if(entry.coming){const status=document.createElement('span');status.className='bz-tile-tag';status.textContent='Coming soon';button.append(status);}
+    if(entry.coming||library==='multiplayer'){const status=document.createElement('span');status.className='bz-tile-tag';status.textContent=entry.coming?'Coming soon':'2 players';button.append(status);}
     button.setAttribute('aria-label',entry.title+(entry.coming?', coming soon':''));}
     if(library==='multiplayer'&&entry.coming){button.disabled=true;return button;}
     if(button.dataset.hydrated==='true')return button;button.dataset.hydrated='true';
@@ -268,7 +268,7 @@
   }
   function launch({skipQuickDemo=false,entry=current,decision=null,multiplayer=false}={}){
     if(entry.library){openPanel('library',shelf.querySelector('[data-game="more-games"]')||play);return;}
-    if(retiredIds.has(entry.id)||entry.coming||!$(entry.id))return;
+    if(retiredIds.has(entry.id)||entry.coming||!$(entry.id==='trivia-duel'?'trivia':entry.id))return;
     if(!multiplayer&&window.BallZDevDemo===false&&!connectionUI().ready){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
     if(!decision&&entryHasSaved(entry.id)){chooseSavedGame(entry,{skipQuickDemo,multiplayer});return;}
     if(decision==='new')entryAction(entry.id,'new');
@@ -311,6 +311,7 @@
     }else if(name==='library'){
       const ready=document.createElement('div');ready.className='bz-library-grid bz-library-ready';libraryEntries.forEach(e=>ready.append(tile(e,true)));panelBody.append(ready);
     }else if(name==='multiplayer'){
+      const guide=document.createElement('p');guide.className='bz-two-ball-guide';guide.textContent='Choose Trivia. Connect your second ball on the next screen.';panelBody.append(guide);
       const games=document.createElement('div');games.className='bz-library-grid bz-multiplayer-grid';[...multiEntries,...multiPlanned].forEach(e=>games.append(tile(e,'multiplayer')));panelBody.append(games);
       // Additional pairing is an opt-in control, never part of the single-ball
       // setup. Hide the entire control until the primary ball is usable.
