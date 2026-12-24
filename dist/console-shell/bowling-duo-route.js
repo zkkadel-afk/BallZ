@@ -21,3 +21,19 @@
  stub('racing-duo',()=>window.BallZRacingDuo);
  stub('glow-rally',()=>window.BallZGlowRally);
 })();
+// Ball Pet
+(function(){
+ 'use strict';
+ const P=window.BallZPlatform;if(!P||P.has('pet'))return;
+ const game=()=>window.BallZPet;
+ let ready=false;
+ P.register('pet',{
+  enter:previous=>{game()?.phase?.(ready);game()?.enter?.(previous);},
+  leave:next=>game()?.leave?.(next),
+  phase:value=>{ready=!!value;game()?.phase?.(ready);},
+  sample:(a,g,dt,q)=>game()?.sample?.(a,g,dt,q),
+  suspend:why=>game()?.suspend?.(why),
+  checkpoint:why=>game()?.checkpoint?.(why),
+  resumeLabel:()=>null
+ });
+})();
