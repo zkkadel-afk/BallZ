@@ -458,3 +458,37 @@ body.bz-console-home>.bar .connection.bz-connection-ux .bz-pair-copy{max-width:3
 #bzConsole #bzPanel[data-panel=resume] .bz-menu-action:is(:focus-visible,.bz-motion-focus,.bz-only-focus) :is(strong,span){color:#192d10!important}
 #bzConsole #bzPanel[data-panel=resume] .bz-menu-action::after{display:none}
 @media(max-width:420px){:root #bzConsole #bzPanel[data-panel=resume] #bzPanelBody{gap:8px;padding-inline:3px}#bzConsole #bzPanel[data-panel=resume] .bz-menu-action{padding:12px 7px;min-height:132px}}
+
+/* 2-Ball lobby: the same home, plus a clear label and both balls in the header. */
+#bzConsole .bz-duo-label{display:inline-block;margin:0 0 12px;padding:7px 16px;border-radius:999px;background:#c5fa59;color:#12240a;font-size:clamp(15px,1.5vw,22px);font-weight:900;line-height:1.2}
+#bzConsole .bz-duo-label[hidden],.bz-duo-badge[hidden]{display:none!important}
+body:not(.bz-console-home)>.bar .bz-duo-badge{display:none}
+body.bz-console-home>.bar .connection[data-bz-duo=true]>:not(.bz-duo-badge){display:none!important}
+body.bz-console-home>.bar .bz-duo-badge{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0}
+.bz-duo-seat{--seat:#c5fa59;display:flex;align-items:center;gap:13px;min-width:0;padding:7px 10px 7px 9px;border-radius:13px;background:#ffffff12}
+.bz-duo-seat[data-seat="2"]{--seat:#67d9ff}
+.bz-duo-seat[data-ready=false]{--seat:#ffd18b}
+.bz-duo-seat>i{position:relative;display:block;width:43px;height:43px;flex:0 0 43px;border-radius:50%;outline:3px solid var(--seat)!important;outline-offset:2px}
+.bz-duo-orb{background:radial-gradient(circle at 29% 19%,#fff8,transparent 36%),linear-gradient(90deg,#4279e9 0 44%,#b9fa45 45% 55%,#ed6071 56%);box-shadow:inset -5px -6px 9px #0007}
+.bz-duo-seat>i::before{content:'1';position:absolute;z-index:1;right:-8px;bottom:-6px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--seat);color:#0e2430;font:900 14px/1 sans-serif}
+.bz-duo-seat[data-seat="2"]>i::before{content:'2'}
+.bz-duo-seat>div{min-width:0}
+.bz-duo-seat[data-remote=true]{background:color-mix(in srgb,var(--seat) 20%,transparent);box-shadow:inset 0 0 0 2px var(--seat)}
+.bz-duo-badge button{cursor:pointer;font-weight:850;color:#f5f9f7;border:1px solid #ffffff38;background:#26343a;white-space:nowrap}
+.bz-duo-badge button[hidden]{display:none}
+.bz-duo-badge .bz-duo-give{min-height:40px;padding:8px 12px;border-radius:10px;font-size:14px}
+.bz-duo-seat>div{flex:1}
+.bz-duo-badge .bz-duo-off{flex:0 0 32px;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;font-size:20px;line-height:1}
+.bz-duo-badge button:is(:hover,:focus-visible){background:#f5f9f7;color:#12240a}
+.bz-duo-seat strong{display:block;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(15px,1.3vw,20px);font-weight:900;line-height:1.2;color:#f5f9f7}
+.bz-duo-seat small{display:block;font-size:13px;font-weight:750;line-height:1.3;color:var(--seat)}
+@media(max-width:900px){
+ .bz-duo-seat{padding:4px 8px 4px 5px;gap:11px}
+ .bz-duo-seat>i{width:30px;height:30px;flex-basis:30px}
+ .bz-duo-seat strong{max-width:84px;font-size:13px}
+ .bz-duo-seat small{font-size:11px}
+ .bz-duo-badge .bz-duo-give{font-size:11px;padding:6px 7px}
+}
+/* One or two 2-Ball games keep the ordinary shelf's tile size, centred. */
+#bzConsole[data-bz-lobby=duo] .bz-shelf{display:flex;justify-content:center}
+#bzConsole[data-bz-lobby=duo] .bz-shelf .bz-tile{flex:0 1 calc((100% - 64px)/5);width:auto;min-width:min(200px,60vw)}

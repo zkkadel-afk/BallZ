@@ -29,8 +29,17 @@
   selectMode(saved.mode);match=restored;pausedWhy='Your game is saved. Reconnect to continue.';renderedQuestion=-1;revealedRound=-1;lastRender='';resetInputs();
   $('triviaLobby').hidden=true;$('triviaFinish').hidden=true;$('triviaPlay').hidden=false;$('triviaMenu').hidden=false;renderPause();render(true);return true;
  }
- const link=BallZMultiLink.create({bluetooth:navigator.bluetooth,primary,Decoder:Ball2Decoder,calibration:BallZCalibration,
-  onChange:()=>refreshConnections(true),onSample:(a,g,dt,up)=>sample(1,a,g,dt,up)});
+ const link=BallZMultiLink.create({bluetooth:navigator.bluetooth,primary,Decoder:Ball2Decoder,calibration:BallZCalibration,activated:()=>!!navigator.userActivation?.isActive,
+  onChange:()=>refreshConnections(true),onSample:(a,g,dt,up)=>{if(remoteSeat()===1)window.BallZMenuGuest?.(a,g,dt,up);sample(1,a,g,dt,up);}});
+ // Either player can hold the remote: the one ball that works the menus.
+ // Player numbers, answers and scores never move with it.
+ let remote=0;
+ function remoteSeat(){return remote===1&&link.snapshot().ready?1:0;}
+ function setRemote(seat){
+  const next=seat===1?1:0;if(next===1&&!bothReady())return false;
+  if(remote===next)return true;
+  remote=next;players[next].start();window.BallZMenuGuest?.reset();refreshConnections(true);return true;
+ }
  function ids(){return [primary().id,link.snapshot().id];}
  function bothReady(){const p=primary(),s=link.snapshot();return p.ready&&s.ready&&p.id!==s.id;}
  function activeIds(){return multiplayer?ids():[primary().id];}
@@ -84,7 +93,8 @@
   if(route&&match&&match.phase!=='finished'&&(!requiredReady()||!samePlayers()))pause(!samePlayers()&&requiredReady()?'A different ball is connected.':multiplayer?'A ball needs to reconnect.':'Your ball needs to reconnect.');
   if(route&&match?.pausedAt!==null&&match)renderPause();
  }
- window.BallZMultiplayer={snapshot:()=>({primary:primary(),secondary:link.snapshot(),ready:bothReady()}),mountGuest:guestCard,releaseForPrimary:id=>link.releaseForPrimary(id),disconnectGuest:()=>link.disconnect()};
+ window.BallZMultiplayer={snapshot:()=>({primary:primary(),secondary:link.snapshot(),ready:bothReady()}),mountGuest:guestCard,releaseForPrimary:id=>link.releaseForPrimary(id),disconnectGuest:()=>link.disconnect(),remoteSeat,setRemote,
+  disconnectPrimary:()=>{const d=link.handoff();return typeof adoptBall==='function'&&adoptBall(d);},diagnostics:()=>link.diagnostics()};
  function selectMode(next){if(!['kids','adults'].includes(next))return;mode=next;for(const b of root.querySelectorAll('[data-trivia-mode]'))b.setAttribute('aria-pressed',String(b.dataset.triviaMode===mode));sound('move');}
  function visibleButtons(){
   const panel=match?.pausedAt!==null&&match?$('triviaPause'):match?.phase==='finished'?$('triviaFinish'):$('triviaLobby');
@@ -118,12 +128,12 @@
  }
  function resetInputs(){for(const n of players)n.start();focus=0;}
  function sample(i,a,g,dt,up){
-  if(!route||document.hidden||i===1&&(!multiplayer||!match))return;
+  if(!route||document.hidden||i===1&&!multiplayer)return;
   if(i===0&&!primary().ready)return;
   if(i===1&&!link.snapshot().ready)return;
   const n=players[i];const playing=!!match&&match.phase!=='finished'&&match.pausedAt===null;if(!!n.gameplayPause!==playing){n.setGameplayPause(playing);n.start();}if(!n.active)n.start();n.push(a,g,dt,up);const {action}=n.frame();if(!action)return;
   if(action==='fault'){n.start();if(match?.phase==='question'&&match.pausedAt===null)pause(multiplayer?'Hold both balls still, then continue.':'Hold your ball still, then continue.');return;}
-  if(!match||match.phase==='finished'||match.pausedAt!==null){if(i===0)menuAction(action);return;}
+  if(!match||match.phase==='finished'||match.pausedAt!==null){if(i===remoteSeat())menuAction(action);return;}
   if(!requiredReady()||!samePlayers()){pause(multiplayer?'Reconnect both original balls.':'Reconnect your original ball.');return;}
   if(action==='menu'){pause('Game paused.');sound('back');return;}
   const answer=BallZTriviaGame.answerForAction(action);

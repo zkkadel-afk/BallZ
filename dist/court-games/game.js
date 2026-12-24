@@ -53,6 +53,7 @@ function tone(k){window.BallZConsoleTone?.(k)}
 // Small envelopes and a single master gain obey the existing site mute.
 // Duck the court gently under the host, not the motion/score logic.
 function courtMix(){if(!arenaGain)return;const target=visible&&active()&&!document.hidden&&!window.BallZMasterSound?.muted ? .55*(window.BallZVoice?.speaking ? .78:1):0;const gain=arenaGain.gain,now=arenaAudio.currentTime;gain.cancelScheduledValues?.(now);if(!target){if(gain.setValueAtTime)gain.setValueAtTime(0,now);else gain.value=0;}else if(gain.setTargetAtTime)gain.setTargetAtTime(target,now,.08);else gain.value=target;}
+const HoopSounds=window.BallZHoopSounds,nextRim=HoopSounds?.bag(HoopSounds.RIM),nextBoard=HoopSounds?.bag(HoopSounds.BOARD),nextSwish=HoopSounds?.bag(HoopSounds.SWISH),nextWood=HoopSounds?.bag(HoopSounds.WOOD);
 function courtSound(kind,streak=1,power=1){
  if(!visible||document.hidden||window.BallZMasterSound?.muted)return;
  try{
@@ -66,16 +67,13 @@ function courtSound(kind,streak=1,power=1){
   if(kind==='ignite'){noise(420,.7,.75,.30);noise(1500,.5,.55,.16,.06);[440,554,659,880].forEach((f,i)=>note(f,f,.26,.07,.05+i*.065))}
   if(kind==='showtime'){note(330,62,.40,.20);noise(260,.6,.4,.16);[523,659,784,1047].forEach((f,i)=>note(f,f,.34,.065,.42+i*.085));noise(2400,.5,.5,.07,.42)}
   if(kind==='record'){[523,659,784,1047,1319].forEach((f,i)=>note(f,f,i===4?.6:.2,.075,i*.10));noise(950,.5,.84,.17,.05);noise(1700,.5,.8,.09,.3)}
-  if(kind==='bounce'||kind==='rivalBounce'){const v=kind==='bounce'?1:.55;note(145,63,.15,.25*v);noise(760,1.1,.08,.13*v)}
   if(kind==='squeak'){noise(2600,4,.11,.12);note(1050,560,.07,.022)}
-  if(kind==='rim'){note(690,530,.10,.12*power);note(1130,1010,.16,.035*power);noise(1800,2.8,.12,.15*power)}
-  if(kind==='board'){note(240,95,.13,.13*power);noise(950,1.3,.12,.09*power)}
-  if(kind==='lane'){note(165,78,.10,.17*power);noise(620,1,.06,.09*power)}
+  const nextHit=HoopSounds&&{rim:nextRim,board:nextBoard,lane:nextWood,bounce:nextWood,rivalBounce:nextWood,rivalSwish:nextSwish,swish:nextSwish,three:nextSwish,perfect:nextSwish}[kind];
+  if(nextHit)HoopSounds.play(a,arenaGain,arenaNoise,nextHit(),kind==='rivalBounce'?.5:kind==='rivalSwish'?.8:power,.97+Math.random()*.06,t);
   if(kind==='buzzer'){note(390,290,.24,.11)}
   if(kind==='release')noise(1250,.8,.15,.075);
-  if(kind==='rivalSwish')noise(2100,.6,.26,.20);
-  if(kind==='swish'||kind==='three'){noise(2100,.6,.24,.22);noise(720,.45,.70,.13,.05);note(587*climb,587*climb,.17,.06,.08);note(880*climb,880*climb,.28,.058,.16);if(mode==='full'){noise(1150,.75,.75,.17,.045);note(1175,1175,.25,.044,.24);if(kind==='three'){note(1397,1397,.27,.055,.31);noise(900,.75,.78,.19,.13)}}}
-  if(kind==='perfect'){if(mode==='full')noise(950,.72,.78,.20,.04);noise(2100,.64,.24,.22);noise(910,.5,.34,.08,.025);note(659*climb,659*climb,.12,.06,.03);note(880*climb,880*climb,.16,.058,.10);note(1175*climb,1175*climb,.23,.05,.18);if(streak>=2)note(streak>=3?1760:1397,streak>=3?1760:1397,.23,.04,.25)}
+  if(kind==='swish'||kind==='three'){noise(720,.45,.70,.07,.05);note(587*climb,587*climb,.17,.06,.08);note(880*climb,880*climb,.28,.058,.16);if(mode==='full'){noise(1150,.75,.75,.17,.045);note(1175,1175,.25,.044,.24);if(kind==='three'){note(1397,1397,.27,.055,.31);noise(900,.75,.78,.19,.13)}}}
+  if(kind==='perfect'){if(mode==='full')noise(950,.72,.78,.20,.04);noise(910,.5,.34,.05,.025);note(659*climb,659*climb,.12,.06,.03);note(880*climb,880*climb,.16,.058,.10);note(1175*climb,1175*climb,.23,.05,.18);if(streak>=2)note(streak>=3?1760:1397,streak>=3?1760:1397,.23,.04,.25)}
   if(kind==='stop'||kind==='block'||kind==='steal'){note(250,170,.11,.12);note(660,880,.25,.056,.07);noise(730,.70,.45,.075,.06);if(kind==='block')noise(1200,4,.12,.14);if(kind==='steal')note(1175,1175,.20,.047,.20)}
  }catch{}
 }
