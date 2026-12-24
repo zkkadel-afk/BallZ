@@ -310,7 +310,7 @@
    </div>
   </header>
   <nav class="sci-bench" aria-label="Experiments">${ORDER.map(id=>{const s=STATIONS[id];return `<button type="button" class="sci-tool" data-sci-go="${id}" aria-pressed="false"><span class="sci-tool-icon" aria-hidden="true">${s.emoji}</span><span class="sci-tool-name">${esc(s.name)}</span></button>`;}).join('')}</nav>
-  <main class="sci-bench-main">
+  <div class="sci-bench-main">
    <section class="sci-panel sci-readout" aria-live="polite">
     <div class="sci-read-head"><span class="sci-read-label" data-sci-read-label></span><span class="sci-tag" data-sci-read-tag hidden></span><span class="sci-pretend" data-sci-pretend hidden>Pretend data</span><span class="sci-myguess" data-sci-myguess hidden></span></div>
     <div class="sci-read-num"><strong data-sci-read-value>–</strong><small data-sci-read-unit></small></div>
@@ -334,7 +334,7 @@
     <div class="sci-panel sci-guess" data-sci-guess hidden></div>
     <details class="sci-setup" data-sci-setup><summary>⚙ Set up</summary><div data-sci-settings></div></details>
    </section>
-  </main>
+  </div>
   <div class="sci-notebook" data-sci-notebook hidden role="dialog" aria-modal="true" aria-label="Lab notebook">
    <div class="sci-notebook-card">
     <header class="sci-nb-head"><h2>📓 Lab notebook</h2><button type="button" class="sci-btn" data-sci-notebook-close>Close</button></header>
@@ -659,7 +659,7 @@
   if(force||now-tilesAt>140){tilesAt=now;
    const r=resultRead(),read=r?{label:r.hero.label,value:r.hero.value,unit:r.hero.unit}:liveRead();
    const lv=$('[data-sci-read-label]'),vv=$('[data-sci-read-value]'),uv=$('[data-sci-read-unit]'),se=$('[data-sci-status]');
-   if(lv.textContent!==read.label)lv.textContent=read.label;if(vv.textContent!==read.value)vv.textContent=read.value;if(uv.textContent!==read.unit)uv.textContent=read.unit;
+   if(lv.textContent!==read.label)lv.textContent=read.label;if(vv.textContent!==read.value){vv.textContent=read.value;vv.classList.toggle('is-empty',read.value==='–');}if(uv.textContent!==read.unit)uv.textContent=read.unit;
    const txt=statusText();if(se.textContent!==txt)se.textContent=txt;
    $('[data-sci-finish]').hidden=screen!=='swing'||!handlers.swing.swinging;
    $('[data-sci-quake-start]').hidden=screen!=='quake'||handlers.quake.running||!!sample||sourceState()==='none';
