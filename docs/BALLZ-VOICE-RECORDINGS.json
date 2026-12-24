@@ -4454,6 +4454,390 @@
     },
     {
       "index": 231,
+      "cue": "Welcome to Big Catch! Let's go fishing!",
+      "spoken_text": "Welcome to Big Catch! Let's go fishing!",
+      "asset": "ryan-500-fish-welcome-to-big-catch.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 3.54,
+      "mean_dbfs": -24.8,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": 4.6,
+      "sha256": "b14fb8e543a6e64ca4e0d5ee6c7735da3cf6dffcd5b3bd2c0993243d5b2bbec7",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 232,
+      "cue": "Flick the ball to cast!",
+      "spoken_text": "Flick the ball to cast!",
+      "asset": "ryan-501-fish-flick-the-ball-to-cast.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 1.94,
+      "mean_dbfs": -22.7,
+      "peak_dbfs": -7.4,
+      "tempo": 1,
+      "gain_db": -1.9,
+      "sha256": "090ab5bca1e823a1ecf444e98c681c7824ad01bb0b4bd67c9380f29716162296",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 233,
+      "cue": "A bite! Shake to hook it!",
+      "spoken_text": "A bite! Shake to hook it!",
+      "asset": "ryan-502-fish-a-bite-shake-to-hook-it.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 2.34,
+      "mean_dbfs": -23.6,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": 4.2,
+      "sha256": "db220d1e976eee1d5424061ddd542f2c39bb33e5862fec7d64003e28bb25fc83",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 234,
+      "cue": "Fish on! Spin the ball to reel it in!",
+      "spoken_text": "Fish on! Spin the ball to reel it in!",
+      "asset": "ryan-503-fish-fish-on-spin-the-ball-to-reel-it-in.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 2.9,
+      "mean_dbfs": -22.3,
+      "peak_dbfs": -5.8,
+      "tempo": 1,
+      "gain_db": 0.7,
+      "sha256": "c2ebb31c4c3ca28f9f41ba84ec864e076d8e666c2c29752630b139f2d90239a5",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 235,
+      "cue": "Spin, spin, spin!",
+      "spoken_text": "Spin, spin, spin!",
+      "asset": "ryan-504-fish-spin-spin-spin.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 2.5,
+      "mean_dbfs": -22.4,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": 1.6,
+      "sha256": "ccb9dc9cb8db2de6d0974d2c9438b437e960c9f6497ed53ba9e0708dea8500bd",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 236,
+      "cue": "What a catch!",
+      "spoken_text": "What a catch!",
+      "asset": "ryan-505-fish-what-a-catch.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 1.46,
+      "mean_dbfs": -24.3,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": 3.6,
+      "sha256": "2c891b26a8408a243b1dea824f7afafa8b7eff73d86f1868eaebf8e5494c18ba",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 237,
+      "cue": "Into the cooler!",
+      "spoken_text": "Into the cooler!",
+      "asset": "ryan-506-fish-into-the-cooler.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 1.538,
+      "mean_dbfs": -23.2,
+      "peak_dbfs": -8.2,
+      "tempo": 1,
+      "gain_db": 2.6,
+      "sha256": "b3d80ff78ed03406454be68d29b96a5c550910b93af2dcb6538ec40a5d49d4d5",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 238,
+      "cue": "It got away. Cast again!",
+      "spoken_text": "It got away. Cast again!",
+      "asset": "ryan-507-fish-it-got-away-cast-again.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 4.02,
+      "mean_dbfs": -22.7,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": 1.2,
+      "sha256": "379586b7b5535f2d5746984cd8747e416d74a31bdce3a9e453f6039a8c333e2d",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 239,
+      "cue": "It swam off. Wait for the next bite.",
+      "spoken_text": "It swam off. Wait for the next bite.",
+      "asset": "ryan-508-fish-it-swam-off-wait-for-the-next-bite.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 3.14,
+      "mean_dbfs": -23.1,
+      "peak_dbfs": -5.2,
+      "tempo": 1,
+      "gain_db": -0.6,
+      "sha256": "0ea6b4db50b1802bf74abf475e80bb711ad32273253387bb2f46fe8b7592d09a",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 240,
+      "cue": "Big fish! Hold on tight!",
+      "spoken_text": "Big fish! Hold on tight!",
+      "asset": "ryan-509-fish-big-fish-hold-on-tight.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 2.579,
+      "mean_dbfs": -22.4,
+      "peak_dbfs": -5.4,
+      "tempo": 1,
+      "gain_db": 1.1,
+      "sha256": "3adbfa766551d1a38f6293d5b7f038b8a2318ed7f1784bd3dd6d45ca9b194e5d",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 241,
+      "cue": "The legends are awake!",
+      "spoken_text": "The legends are awake!",
+      "asset": "ryan-510-fish-the-legends-are-awake.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 2.177,
+      "mean_dbfs": -23.7,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": -1.0,
+      "sha256": "80d5cb07bc35166457576c0b3862d57e2000948da36cc98d0b8998c2ef82930a",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 242,
+      "cue": "Super rare catch!",
+      "spoken_text": "Super rare catch!",
+      "asset": "ryan-511-fish-super-rare-catch.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 2.1,
+      "mean_dbfs": -23.9,
+      "peak_dbfs": -5.2,
+      "tempo": 1,
+      "gain_db": 3.7,
+      "sha256": "3763d93cf92f4a4c1d72ec4050ff9126a938177045030f1a049c6f23f43f445e",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 243,
+      "cue": "New fish!",
+      "spoken_text": "New fish!",
+      "asset": "ryan-512-fish-new-fish.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 2.04,
+      "mean_dbfs": -24.4,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": 5.9,
+      "sha256": "4633e71722d350af62a0e33efcc94dc7b85317c45ae55526eabf84a19bccc08f",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 244,
+      "cue": "Coral Reef",
+      "spoken_text": "Coral Reef",
+      "asset": "ryan-514-fish-coral-reef.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 1.8,
+      "mean_dbfs": -25.0,
+      "peak_dbfs": -10.6,
+      "tempo": 1,
+      "gain_db": 2.1,
+      "sha256": "6da9754cccc21498801bd8766068d3e85de1654d404959f5101f740a21ac7017",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 245,
+      "cue": "Moonlight Lagoon",
+      "spoken_text": "Moonlight Lagoon",
+      "asset": "ryan-515-fish-moonlight-lagoon.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 2.36,
+      "mean_dbfs": -23.8,
+      "peak_dbfs": -6.3,
+      "tempo": 1,
+      "gain_db": 0.3,
+      "sha256": "85828a5872485fbf5f875633d83dd73539050e384711221771eba793b0df4a4b",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 246,
+      "cue": "Sunny Lake!",
+      "spoken_text": "Sunny Lake!",
+      "asset": "ryan-513-fish-sunny-lake-take3b.mp3",
+      "category": "big-catch",
+      "existing": false,
+      "seconds": 2.04,
+      "mean_dbfs": -24.7,
+      "peak_dbfs": -5.3,
+      "tempo": 1,
+      "gain_db": -0.1,
+      "sha256": "37e11b7033da2ee118f756e85c176ab224cab6d92dfc6a809410750b1f227b2a",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "8d1a4a7",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 247,
       "cue": "Welcome to the Smash Shop!",
       "spoken_text": "Welcome to the Smash Shop!",
       "asset": "ryan-300-smash-welcome.mp3",
@@ -4477,7 +4861,7 @@
       }
     },
     {
-      "index": 232,
+      "index": 248,
       "cue": "How many smashers?",
       "spoken_text": "How many smashers?",
       "asset": "ryan-301-smash-how-many-smashers.mp3",
@@ -4501,7 +4885,7 @@
       }
     },
     {
-      "index": 233,
+      "index": 249,
       "cue": "Pick a job!",
       "spoken_text": "Pick a job!",
       "asset": "ryan-302-smash-pick-a-job.mp3",
@@ -4525,7 +4909,7 @@
       }
     },
     {
-      "index": 234,
+      "index": 250,
       "cue": "Smash it!",
       "spoken_text": "Smash it!",
       "asset": "ryan-303-smash-smash-it.mp3",
@@ -4549,7 +4933,7 @@
       }
     },
     {
-      "index": 235,
+      "index": 251,
       "cue": "Smash when the hammer is right over the nail!",
       "spoken_text": "Smash when the hammer is right over the nail!",
       "asset": "ryan-304-smash-nail-intro.mp3",
@@ -4573,7 +4957,7 @@
       }
     },
     {
-      "index": 236,
+      "index": 252,
       "cue": "Smash when the axe lines up with the log!",
       "spoken_text": "Smash when the axe lines up with the log!",
       "asset": "ryan-305-smash-wood-intro.mp3",
@@ -4597,7 +4981,7 @@
       }
     },
     {
-      "index": 237,
+      "index": 253,
       "cue": "Smash the moles. Don't hit the bunny!",
       "spoken_text": "Smash the moles. Don't hit the bunny!",
       "asset": "ryan-306-smash-moles-intro.mp3",
@@ -4621,7 +5005,7 @@
       }
     },
     {
-      "index": 238,
+      "index": 254,
       "cue": "Smash as hard as you can and ring the bell!",
       "spoken_text": "Smash as hard as you can and ring the bell!",
       "asset": "ryan-307-smash-bell-intro.mp3",
@@ -4645,7 +5029,7 @@
       }
     },
     {
-      "index": 239,
+      "index": 255,
       "cue": "Smash the sword while it's glowing hot!",
       "spoken_text": "Smash the sword while it's glowing hot!",
       "asset": "ryan-308-smash-smith-intro.mp3",
@@ -4669,7 +5053,7 @@
       }
     },
     {
-      "index": 240,
+      "index": 256,
       "cue": "Smash when the crack is on top!",
       "spoken_text": "Smash when the crack is on top!",
       "asset": "ryan-309-smash-coconut-intro.mp3",
@@ -4693,7 +5077,7 @@
       }
     },
     {
-      "index": 241,
+      "index": 257,
       "cue": "Smash the plates right in the middle!",
       "spoken_text": "Smash the plates right in the middle!",
       "asset": "ryan-310-smash-plates-intro.mp3",
@@ -4717,7 +5101,7 @@
       }
     },
     {
-      "index": 242,
+      "index": 258,
       "cue": "Bullseye!",
       "spoken_text": "Bullseye!",
       "asset": "ryan-311-smash-bullseye.mp3",
@@ -4741,7 +5125,7 @@
       }
     },
     {
-      "index": 243,
+      "index": 259,
       "cue": "Great hit!",
       "spoken_text": "Great hit!",
       "asset": "ryan-312-smash-great-hit.mp3",
@@ -4765,7 +5149,7 @@
       }
     },
     {
-      "index": 244,
+      "index": 260,
       "cue": "Good hit!",
       "spoken_text": "Good hit!",
       "asset": "ryan-313-smash-good-hit.mp3",
@@ -4789,7 +5173,7 @@
       }
     },
     {
-      "index": 245,
+      "index": 261,
       "cue": "Missed it!",
       "spoken_text": "Missed it!",
       "asset": "ryan-314-smash-missed-it.mp3",
@@ -4813,7 +5197,7 @@
       }
     },
     {
-      "index": 246,
+      "index": 262,
       "cue": "Monster smash!",
       "spoken_text": "Monster smash!",
       "asset": "ryan-315-smash-monster-smash.mp3",
@@ -4837,7 +5221,7 @@
       }
     },
     {
-      "index": 247,
+      "index": 263,
       "cue": "Ding ding ding!",
       "spoken_text": "Ding ding ding!",
       "asset": "ryan-316-smash-ding-ding-ding.mp3",
@@ -4861,7 +5245,7 @@
       }
     },
     {
-      "index": 248,
+      "index": 264,
       "cue": "Ouch! Watch the thumb!",
       "spoken_text": "Ouch! Watch the thumb!",
       "asset": "ryan-317-smash-watch-the-thumb.mp3",
@@ -4885,7 +5269,7 @@
       }
     },
     {
-      "index": 249,
+      "index": 265,
       "cue": "Hey, not the bunny!",
       "spoken_text": "Hey, not the bunny!",
       "asset": "ryan-318-smash-not-the-bunny.mp3",
@@ -4909,7 +5293,7 @@
       }
     },
     {
-      "index": 250,
+      "index": 266,
       "cue": "Too cold! Wait for the glow.",
       "spoken_text": "Too cold! Wait for the glow.",
       "asset": "ryan-319-smash-too-cold.mp3",
@@ -4933,7 +5317,7 @@
       }
     },
     {
-      "index": 251,
+      "index": 267,
       "cue": "Clean split!",
       "spoken_text": "Clean split!",
       "asset": "ryan-320-smash-clean-split.mp3",
@@ -4957,7 +5341,7 @@
       }
     },
     {
-      "index": 252,
+      "index": 268,
       "cue": "Stuck! Swing bigger!",
       "spoken_text": "Stuck! Swing bigger!",
       "asset": "ryan-321-smash-stuck-swing-bigger.mp3",
@@ -4981,7 +5365,7 @@
       }
     },
     {
-      "index": 253,
+      "index": 269,
       "cue": "Cracked it open!",
       "spoken_text": "Cracked it open!",
       "asset": "ryan-322-smash-cracked-it-open.mp3",
@@ -5005,7 +5389,7 @@
       }
     },
     {
-      "index": 254,
+      "index": 270,
       "cue": "Pass the ball to the next smasher!",
       "spoken_text": "Pass the ball to the next smasher!",
       "asset": "ryan-323-smash-pass-the-ball.mp3",
@@ -5029,7 +5413,7 @@
       }
     },
     {
-      "index": 255,
+      "index": 271,
       "cue": "Next job!",
       "spoken_text": "Next job!",
       "asset": "ryan-324-smash-next-job.mp3",
@@ -5053,7 +5437,7 @@
       }
     },
     {
-      "index": 256,
+      "index": 272,
       "cue": "Last job of the day!",
       "spoken_text": "Last job of the day!",
       "asset": "ryan-325-smash-last-job.mp3",
@@ -5077,7 +5461,7 @@
       }
     },
     {
-      "index": 257,
+      "index": 273,
       "cue": "Shift over! Here's the board.",
       "spoken_text": "Shift over! Here's the board.",
       "asset": "ryan-326-smash-shift-over.mp3",
@@ -5101,7 +5485,7 @@
       }
     },
     {
-      "index": 258,
+      "index": 274,
       "cue": "Smash Shop champion!",
       "spoken_text": "Smash Shop champion!",
       "asset": "ryan-327-smash-champion.mp3",
@@ -5125,7 +5509,7 @@
       }
     },
     {
-      "index": 259,
+      "index": 275,
       "cue": "Bigger smash!",
       "spoken_text": "Bigger smash!",
       "asset": "ryan-328-smash-bigger-smash.mp3",
@@ -5149,7 +5533,7 @@
       }
     },
     {
-      "index": 260,
+      "index": 276,
       "cue": "Almost rang the bell!",
       "spoken_text": "Almost rang the bell!",
       "asset": "ryan-329-smash-almost-rang-the-bell.mp3",

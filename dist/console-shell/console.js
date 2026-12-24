@@ -13,7 +13,7 @@
   function save(){try{localStorage.setItem(storageKey, JSON.stringify(prefs));}catch{}}
   const flagshipIds=['golf','racing','court-games','bowling'];
   const retiredIds=new Set(['color','spin']);
-  const moreGames={id:'more-games',title:'More Games',desc:'Play Smash Shop, Candy Cane Olympics, Trivia, 8 Ballz, Price This! and Spin the World',kind:'',library:true,hub:'games'};
+  const moreGames={id:'more-games',title:'More Games',desc:'Play Big Catch, Smash Shop, Candy Cane Olympics, Trivia, 8 Ballz, Price This! and Spin the World',kind:'',library:true,hub:'games'};
   // Labs: the learning wing. One tile on the shelf opens Science Lab, Math Lab and what comes next.
   const labsHub={id:'labs',title:'Labs',desc:'Science Lab, Math Lab and Music Lab. Learn by playing with your ball.',kind:'',library:true,hub:'labs'};
   const labIds=['science','math','music'];
