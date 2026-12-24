@@ -206,7 +206,7 @@
 @keyframes sci-pop{0%{opacity:0;transform:translate(-50%,-18px) scale(.9)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 
 /* Science fair project */
-#science .sci-fair-title{width:100%;border:0;border-bottom:2px dashed transparent;font:inherit;color:inherit;background:transparent;padding:0;}
+#science .sci-fair-title{display:block;resize:none;overflow:hidden;min-height:0;line-height:1.12;width:100%;border:0;border-bottom:2px dashed transparent;font:inherit;color:inherit;background:transparent;padding:0;}
 #science .sci-fair-title:hover,#science .sci-fair-title:focus{border-bottom-color:#c9d6cf;outline:none;}
 #science .sci-fair-kind select{border:1px solid #c9d6cf;border-radius:8px;padding:4px 6px;font:inherit;background:#fff;color:#0f1c18;}
 #science .sci-fair-steps{list-style:none;counter-reset:fair;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:22px;}
