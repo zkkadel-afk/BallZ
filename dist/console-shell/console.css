@@ -399,7 +399,7 @@ body[data-bz-ball-power=live] #bzConsole .bz-controller-hook{display:none}
 #bzConsole .bz-more-art{overflow:hidden;background:radial-gradient(ellipse 80% 70% at 62% 92%,#5a74c9 0,#2c3d74 42%,#141c33 78%)}
 #bzConsole .bz-more-art::before{content:"";position:absolute;inset:auto 0 0;height:48%;background:radial-gradient(ellipse 55% 60% at 62% 100%,#fff7c94d,#fff7c900 70%)}
 #bzConsole .bz-more-art .bz-fan{position:absolute;left:60%;bottom:-12%;width:38%;aspect-ratio:.78;margin-left:-19%;border:clamp(2px,.25vw,4px) solid #fff;border-radius:clamp(7px,.8vw,13px);background:#1d2540 center/cover no-repeat;box-shadow:0 clamp(5px,.6vw,10px) clamp(10px,1.2vw,20px) #0009;transform-origin:50% 170%;transition:transform 320ms cubic-bezier(.2,.7,.25,1)}
-#bzConsole .bz-more-art .bz-fan-left{background-image:url("art/thumb/candy-olympics.webp");background-position:52% 38%;transform:rotate(-19deg)}
+#bzConsole .bz-more-art .bz-fan-left{background-image:url("art/thumb/candy-olympics.webp");background-size:auto 150%;background-position:48% 46%;transform:rotate(-19deg)}
 #bzConsole .bz-more-art .bz-fan-mid{background-image:url("art/thumb/eight-ballz.webp");background-position:52% 50%;transform:translateY(-4%) scale(1.06);z-index:1}
 #bzConsole .bz-more-art .bz-fan-right{background-image:url("art/thumb/earthball.webp");background-position:80% 40%;transform:rotate(19deg)}
 #bzConsole .bz-tile.bz-active .bz-more-art .bz-fan-left{transform:rotate(-23deg)}
