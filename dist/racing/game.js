@@ -58,7 +58,8 @@ let sceneKey='',previewTime=0,hudState='',audioAt=0,coachGate='',coachNear=false
 let ghost=null,recordEligible=true,lastGear=1,finalCue=false,racePaint=PAINTS[0].color;
 
 let motionHold=null,skipRecoveryFrame=false;
-let gripTaught=false,lessonPending=false;
+let lessonPending=false,lessonSpeech=null;
+const gripWords="Hold Ball2 like a steering wheel, red facing you. Toss to skip.";
 const bumpWarnings=new WeakMap();
 let active=false,ready=false,state='setup',step='track',choiceIndex=0,previewCourse=config.course,scene=null,controls=null,sim=null,driver=0,results=[],steer=0,throttle=0,keyboard=new Set(),touch=0,loop=0,last=0,previewAt=0,countdown=0,displayCount=0,resumeRace=false,pauseReason='',confirmExit='',freshRecord=false,toastUntil=0,lastDraw=0,screenStatus='',lastSave=0,liveAxis=null,ballPaintAt=0,renderError=false,alignReadyAt=0,practice=null;
 root.innerHTML=`
@@ -119,7 +120,7 @@ const stage=$('raceStage'), lobby=$('racingLobby'), hud=$('raceHUD'), overlay=$(
 function setText(id,txt){const n=$(id);if(n&&n.textContent!==String(txt))n.textContent=String(txt)}
 function menuBall(s=state){return ready&&(s==='practice'?!!practice?.physical:['setup','paused','results'].includes(s)||config.physical)}
 function setState(s){
-  if(state!==s){sceneKey='';hudState='';if(s==='setup')previewAt=0;}
+  if(state!==s){lessonSpeech=null;sceneKey='';hudState='';if(s==='setup')previewAt=0;}
   state=s;stage.dataset.state=s;if(s!=='race')window.BallZLiveCoach?.hide($('raceCoach'));
   const driving=config.physical&&['countdown','race'].includes(s);
   controls?.setDriving?.(driving);controls?.setLessonSkip?.(s==='practice'&&!!practice?.physical||s==='align'&&config.physical&&lessonPending);
@@ -389,9 +390,32 @@ function help(){
  }
  panel.before(info);button(panel,'Practice driving','',startPractice,{primary:true});button(panel,'Back to setup','',()=>{hideDialog();focusChoice(choiceIndex)});focusChoice(0);
 }
+// Use the recorded Ryan host, and keep the matching visual on screen until
+// its spoken instruction finishes. Muted/unavailable audio must never trap play.
+function lessonVoice(words,valid){
+ const voice=window.BallZVoice;
+ if(!voice||window.BallZMasterSound?.muted||doc.hidden)return;
+ voice.discard?.('racing');
+ lessonSpeech={words,valid,until:performance.now()+12000,accepted:false};
+ lessonVoiceReady();
+}
+function lessonVoiceReady(){
+ const cue=lessonSpeech,voice=window.BallZVoice;
+ if(!cue)return true;
+ if(!voice||window.BallZMasterSound?.muted||doc.hidden||!cue.valid()||performance.now()>=cue.until){voice?.discard?.('racing');lessonSpeech=null;return true;}
+ if(!cue.accepted){
+  // Do not let the previous line be interrupted or replace it with another voice.
+  if(voice.speaking)return false;
+  cue.accepted=!!voice.speak(cue.words,{channel:'racing',priority:3,replace:true,volume:.66,maxAge:5000,valid:cue.valid});
+  if(!cue.accepted){lessonSpeech=null;return true;}
+ }
+ if(voice.speaking)return false;
+ lessonSpeech=null;return true;
+}
+function stopLessonVoice(){lessonSpeech=null;window.BallZVoice?.stop('racing');}
 const practiceMoves={
  left:['Turn left','drive-left','Turn left.'],right:['Turn right','drive-right','Turn right.'],
- faster:['Tilt forward','drive-forward'],brake:['Tilt backward','drive-back'],center:['Hold still','drive-hold','Hold your ball level.']
+ faster:['Tilt forward','drive-forward',"Tilt the ball forward, away from you, to speed up."],brake:['Tilt backward','drive-back',"Tilt the ball backward, toward you, to slow down."],center:['Hold still','drive-hold',"Hold your ball still. During the race, tap blue twice to pause."]
 };
 function practiceMove(p){return (p.physical?['left','right','faster','brake','center']:['left','right','center'])[p.step]}
 function practicePrompt(){
@@ -410,18 +434,18 @@ function practicePrompt(){
  else window.BallZLiveCoach?.show(art,gesture,{session:shown,valid:()=>active&&state==='practice'&&practice===shown&&!art.hidden});
  const dots=$('racePracticeSteps');if(dots){for(const [i,dot] of [...dots.children].entries())dot.dataset.status=i<step?'done':i===step?'now':'next'}
  if(physical&&(shown.settled||move==='center')){
-  window.BallZVoice?.discard?.('racing');
-  if(words&&!shown.spoken.has(step)&&speak(words,false,()=>practice===shown&&(shown.settled||move==='center')&&shown.step===step))shown.spoken.add(step);
+  if(words&&!shown.spoken.has(step)){shown.spoken.add(step);lessonVoice(words,()=>active&&state==='practice'&&practice===shown&&shown.step===step);}
  }
 }
 function skipPractice(){
  if(!practice)return;
+ stopLessonVoice();
  if(!practice.race){showSetup('track');return;}
  lessonPending=false;practice=null;align(false);
 }
 function previousPractice(){
  if(!practice||practice.step===0){if(practice?.race){practice=null;setState('align');pause('Ready when you are.',false,'alignment-cancel')}else showSetup('track');return;}
- practice.step--;practice.held=0;practice.centerAcquiring=false;practice.centerReady=false;practicePrompt();
+ stopLessonVoice();practice.step--;practice.spoken.delete(practice.step);practice.held=0;practice.centerAcquiring=false;practice.centerReady=false;practicePrompt();
 }
 function startPractice({race=false}={}){
  if(!sceneInit())return;
@@ -443,14 +467,14 @@ function startPractice({race=false}={}){
  const back=doc.createElement('button');back.type='button';back.className='race-quiet';back.textContent=practice.physical?'Back · Tap blue twice':'Back · Esc';back.onclick=previousPractice;panel.append(back);
  {const skip=doc.createElement('button');skip.id='racePracticeSkip';skip.type='button';skip.className='race-quiet';skip.textContent=practice.physical?'Toss · Skip':'Skip · Enter';skip.onclick=skipPractice;panel.append(skip)}
  practicePrompt();
- if(practice.physical&&!race){controls?.setReady(ready);controls?.activate('steer');controls?.recenter?.();speak('Keep Ball2 steady in your hands.',false,()=>!!practice&&!practice.settled)}
+ if(practice.physical&&!race){controls?.setReady(ready);controls?.activate('steer');controls?.recenter?.();lessonVoice(gripWords,()=>active&&state==='practice'&&!!practice&&!practice.settled)}
  else if(!practice.physical)stopControls();
 }
 function practiceFrame(dt){
  const p=practice;if(!p)return;
  if(!p.physical)steer=keyboardSteer();
  p.lane=clamp(p.lane+(steer*1.5-p.lane*.9)*dt,-.88,.88);
- const move=practiceMove(p),read=(!p.physical||!practiceRead||practiceRead.ready());
+ const move=practiceMove(p),read=(!p.physical||!practiceRead||practiceRead.ready()),voiceReady=lessonVoiceReady();
  let match=false;
  if(p.physical&&move==='center'){
   // Acquire a fresh quiet horizontal grip using the existing controller;
@@ -462,9 +486,11 @@ function practiceFrame(dt){
   const readyNow=p.settled&&(!p.physical||controls?.snapshot?.().state==='ready');
   match=readyNow&&read&&(move==='left'?steer<-.25:move==='right'?steer>.25:move==='faster'?throttle>.30:move==='brake'?throttle<-.15:Math.abs(steer)<.10);
  }
- p.held=match?p.held+dt:0;
+ // A successful motion can finish before the sentence; retain credit so
+ // a child need not hold a turn or tilt for the whole spoken explanation.
+ p.held=p.physical&&move!=='center'&&p.held>=.45?.45:match?p.held+dt:0;
  $('racePracticeProgress').style.width=Math.min(100,p.physical&&move==='center'?70+p.held/.45*30:p.held/.45*100)+'%';
- if(p.held>=.45){
+ if(p.held>=.45&&voiceReady){
   cue('star');p.held=0;p.step++;p.centerAcquiring=false;p.centerReady=false;
   if(p.step>=(p.physical?5:3)){
    if(p.race){lessonPending=false;practice=null;beginCountdown(3);return}
@@ -494,7 +520,7 @@ const gripRead=window.BallZInstructionGate?.create({readMs:2500}),practiceRead=w
 let gripReading=false;
 function skipAlignmentLesson(fromToss=false){
  if(state!=='align'||!lessonPending)return;
- lessonPending=false;controls?.setLessonSkip?.(false);
+ stopLessonVoice();lessonPending=false;controls?.setLessonSkip?.(false);
  if(fromToss){align(false);return;}
  const skip=$('raceAlignSkip');if(skip)skip.hidden=true;
  if(gripReading)stopControls();
@@ -510,7 +536,7 @@ function align(resume){
  if(lessonPending){const skip=doc.createElement('button');skip.id='raceAlignSkip';skip.type='button';skip.className='race-quiet';skip.textContent='Toss · Skip lesson';skip.onclick=()=>skipAlignmentLesson();panel.append(skip);}
 
  setText('raceInstruction','Tilt to steer');setText('raceHint','Tilt to steer · Forward faster · Back slows down · Tilt farther back to reverse');
- if(!resume&&ready&&!gripTaught&&speak('Keep Ball2 steady in your hands.'))gripTaught=true;
+ if(lessonPending&&ready)lessonVoice(gripWords,()=>active&&state==='align'&&lessonPending);
  if(!ready){pause('Ball2 disconnected.',true,'connection');return}
  // An explicit Continue is a new grip, not a test of the exact pose
  // from before the pause. Keep the saved race, but acquire a fresh wheel
@@ -892,10 +918,11 @@ function frame(t){
   return;
  }
  if(skipRecoveryFrame){skipRecoveryFrame=false;last=t;return;}
+ if(state==='align')lessonVoiceReady();
  if(state==='align'&&gripReading&&gripRead.ready()){
   gripReading=false;steerMode();controls?.recenter?.();
  }
- if(state==='align'&&alignReadyAt&&t-alignReadyAt>900&&controls?.snapshot?.().state==='ready'){
+ if(state==='align'&&alignReadyAt&&t-alignReadyAt>900&&controls?.snapshot?.().state==='ready'&&lessonVoiceReady()){
   alignReadyAt=0;if(sim?.time===0&&lessonPending){resumeRace=false;startPractice({race:true})}else beginCountdown(resumeRace?2:3);
  }
  if(state==='practice')practiceFrame(dt);
