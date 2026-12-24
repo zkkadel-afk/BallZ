@@ -105,6 +105,7 @@ root.innerHTML=`
    <div class="race-speed"><div class="race-speed-dial" aria-hidden="true"><i id="raceSpeedNeedle"></i></div><strong id="raceSpeed">0</strong><span>km/h</span><span id="raceGear" hidden></span><i id="raceBoostTrack"><i id="raceBoost"></i></i><small id="raceBoostLabel">AUTO THROTTLE</small><div id="racePower" class="race-power" hidden><span id="racePowerLabel"></span><i><i id="racePowerFill"></i></i></div></div>
    <div class="race-corner-score" id="raceCornerScore" hidden><span>CLEAN CORNERS</span><strong id="raceCornerHits">0 / 6</strong></div><div class="race-star-score"><span aria-hidden="true">✦</span><strong id="raceStars">0</strong><small id="raceStarMax">/ 5</small></div>
   </div>
+  <div class="race-wheel" id="raceWheelWrap" aria-hidden="true"><svg id="raceWheel" viewBox="-100 -100 200 200"><circle r="84" fill="none" stroke="#141c25" stroke-width="26"></circle><circle r="84" fill="none" stroke="#3d4b5b" stroke-width="12"></circle><circle r="84" fill="none" stroke="#5d6f82" stroke-width="3" stroke-dasharray="6 10"></circle><rect x="-80" y="-10" width="160" height="20" rx="10" fill="#26313d"></rect><rect x="-10" y="0" width="20" height="80" rx="10" fill="#26313d"></rect><circle r="30" fill="#0f171f" stroke="#55677a" stroke-width="5"></circle><path d="M0-17A17 17 0 0 0 0 17Z" fill="#ff5a4f"></path><path d="M0-17A17 17 0 0 1 0 17Z" fill="#4f8dff"></path><circle r="17" fill="none" stroke="#3ddc84" stroke-width="3"></circle><rect x="-8" y="-104" width="16" height="26" rx="4" fill="#ffd650"></rect></svg></div>
   <div class="race-touch race-demo" id="raceTouch"><button aria-label="Steer left" type="button" data-steer="-1">‹</button><button aria-label="Steer right" type="button" data-steer="1">›</button></div>
   <div class="race-toast" role="status" id="raceToast" hidden></div>
  </section>
@@ -671,8 +672,17 @@ function paintField(){
  marker('raceMarkerYou',sim.progress);
  for(const rival of sim.rivals)marker('raceMarker'+rival.id,rival.progress);
 }
+// The on-screen wheel turns with the real Ball2 angle (keyboard: the steer input).
+function paintWheel(){
+ const roll=config.physical?controls?.snapshot?.().roll:null;
+ const deg=Number.isFinite(roll)?clamp(roll*180/Math.PI,-150,150):steer*90;
+ const wheel=$('raceWheel');if(wheel?.style)styleValue(wheel,'transform','rotate('+deg.toFixed(1)+'deg)');
+}
+const hazardCues=new WeakMap();
+function hazardCue(round){let c=hazardCues.get(round);if(!c){c={at:-1e9,praise:0};hazardCues.set(round,c)}return c}
 function paintHud(){
  if(!sim)return;
+ paintWheel();
  const place=sim.position,rank=$('raceRank');if(rank.dataset.place!==String(place)){rank.dataset.place=String(place);rank.innerHTML=place+'<sup>'+ordinal(place)+'</sup>'}
  setText('raceClock',Physics.formatTime(sim.time));
  const coast=!!sim.flagship,cornerGoal=coast&&Number.isInteger(config.cup)?CUP_HEATS[config.cup]?.corners||0:0;
@@ -696,22 +706,25 @@ function paintHud(){
  $('racePower').hidden=coast||!hasCharge;
  if(!$('racePower').hidden){setText('racePowerLabel',sim.draft>=sim.flow?'Boost charging':'Boost charging');styleValue($('racePowerFill'),'width',percent(charge*100))}
  styleValue($('raceSteerIndicator'),'left',percent(50+steer*44));
- const hazard=state==='race'?sim.nextBrake:null;
- const bumpAhead=hazard&&hazard.distance-sim.progress<=Physics.bumpWarningDistance(sim.speed);
- const bumpStatus=bumpAhead?Physics.bumpSpeedStatus(sim.speed):'none';
+ const hazard=state==='race'?sim.nextHazard||sim.nextBrake:null;
+ const bumpAhead=hazard&&hazard.distance-sim.progress<=(Physics.hazardWarningDistance||Physics.bumpWarningDistance)(sim.speed,hazard);
+ const bumpStatus=bumpAhead?Physics.bumpSpeedStatus(sim.speed,hazard):'none';
  const dial=$('raceSpeedNeedle').parentElement;
  dataValue(dial,'bump',bumpStatus);dataValue(dial.parentElement,'bump',bumpStatus);
  if(bumpAhead){dial.style.setProperty?.('--race-safe-arc',Math.round(260*hazard.limit*3.6/200)+'deg');dial.style.setProperty?.('--race-crash-arc',Math.round(260*hazard.crashLimit*3.6/200)+'deg');}
  if(state==='race'){
   if(bumpAhead){
-   const coach=$('raceCoach'),safe=bumpStatus==='safe';dataValue(coach,'direction','brake');dataValue(coach,'urgency','active');dataValue(coach,'bump',bumpStatus);
-   setText('raceCoachDistance','SPEED BUMP AHEAD');setText('raceCoachPrompt',safe?'GOOD SPEED!':'SLOW DOWN!');
+   const coach=$('raceCoach'),safe=bumpStatus==='safe',turn=hazard.kind==='turn';dataValue(coach,'direction','brake');dataValue(coach,'urgency','active');dataValue(coach,'bump',bumpStatus);dataValue(coach,'hazard',hazard.kind);
+   setText('raceCoachDistance',turn?'BIG TURN AHEAD':'SPEED BUMP AHEAD');setText('raceCoachPrompt',safe?'GOOD SPEED!':'LEAN BACK!');
    window.BallZLiveCoach?.hide(coach);raceLesson?.hide();
-   // One original Ryan safety cue for each bump, never per sensor packet.
+   // One Ryan cue per bump or sharp turn, never per sensor packet. Ryan only
+   // says moves (lean backward/forward, turn left/right), never a colour.
+   // Turn cues stay quiet right after another warning so he never nags.
    const round=sim;let warned=bumpWarnings.get(round);if(!warned){warned=new Set();bumpWarnings.set(round,warned)}
-   if(!safe&&!warned.has(hazard.distance)){
-    const valid=()=>active&&!doc.hidden&&state==='race'&&sim===round&&round.nextBrake===hazard&&hazard.distance-round.progress>12;
-    if(window.BallZVoice?.speak('Slow down! Speed bump ahead!',{channel:'racing',priority:3,replace:true,volume:.66,maxAge:1600,valid}))warned.add(hazard.distance);
+   const key=hazard.kind+':'+hazard.distance,recent=hazardCue(round),now=performance.now();
+   if(!safe&&!warned.has(key)&&(!turn||now-recent.at>3500)){
+    const valid=()=>active&&!doc.hidden&&state==='race'&&sim===round&&(round.nextHazard||round.nextBrake)===hazard&&hazard.distance-round.progress>12;
+    if(window.BallZVoice?.speak(turn?'Lean backward! Big turn ahead!':'Lean backward! Bump ahead!',{channel:'racing',priority:3,replace:true,volume:.66,maxAge:1600,valid})){warned.add(key);recent.at=now}
    }
    return;
   }
@@ -748,6 +761,11 @@ function paintHud(){
   }
  }
 }
+// After a good slow-down, Ryan cheers the speed-up twice per race to teach the rhythm.
+function praiseLean(){
+ const round=sim,c=hazardCue(round);if(c.praise>=2)return;
+ if(window.BallZVoice?.speak('Nice! Now lean forward!',{channel:'racing',priority:2,volume:.66,maxAge:1200,valid:()=>active&&!doc.hidden&&state==='race'&&sim===round}))c.praise++;
+}
 function toast(message,kind='reward',duration=1250){
  const n=$('raceToast');n.textContent=message;n.dataset.kind=kind;n.dataset.boostStyle=sim?.flagship&&(kind==='boost'||kind==='corner'||message.startsWith('STAR BOOST'))?boostStyle:'';n.hidden=false;toastUntil=performance.now()+duration;
 }
@@ -755,6 +773,7 @@ function eventFeedback(){
  const events=sim.drain();
  for(const e of events){
   if(sim.flagship&&['star','boost','glide','fastlane','draft','flow','corner'].includes(e.type))boostStyle=e.type;
+  if(sim.flagship&&e.type==='turn-good')boostStyle='corner';
   if(e.type==='star'){toast('STAR BOOST! · '+sim.stars+'/'+sim.track.gates.length,'reward',1000);cue('star')}
   else if(e.type==='boost'){toast('BOOST!','boost');cue('boost')}
   else if(e.type==='glide'){toast('GLIDE BOOST!','boost',1150);cue('boost')}
@@ -765,6 +784,9 @@ function eventFeedback(){
   else if(e.type==='brake-good'){toast('NICE BRAKING!','corner',1150);cue('corner')}
   else if(e.type==='brake-soft'){toast('Little bounce!','corner',900);cue('bump')}
   else if(e.type==='brake-hit'){toast('BOING! Too fast!','bump-hit',1200);cue('bump')}
+  else if(e.type==='turn-slide'){toast('WHOA! Too fast to turn!','bump-hit',1200);cue('bump')}
+  else if(e.type==='turn-good'){toast('GRIP BOOST!','corner',1150);cue('corner')}
+  if((e.type==='brake-good'||e.type==='turn-good')&&config.physical)praiseLean();
   else if(e.type==='corner'){toast('CLEAN CORNER!','corner',850);cue('corner')}
   else if(e.type==='miss'){toast('Missed star · keep racing','miss',850)}
   else if(e.type==='edge'){toast('Turn back to the road','edge',1100);cue('edge')}
@@ -941,7 +963,7 @@ function frame(t){
  }
  if(state==='race'&&sim&&!sim.done){
   if(!config.physical)steer=keyboardSteer();
-  sim.step(dt,steer,config.physical?throttle:undefined);eventFeedback();
+  sim.step(dt,steer,config.physical?throttle:undefined);eventFeedback();paintWheel();
   if(sim.flagship&&state==='race'){
    if(!finalCue&&sim.remaining<=230){finalCue=true;cue('final');if($('raceToast').hidden)toast('FINAL STRETCH!','final',1350)}
    // The live coach, star/boost effects and gear audio handle all mid-race feedback.

@@ -48,9 +48,9 @@ function setup(mode='steer',initial=0){
  const t=setup();
  t.feed(.10);assert.equal(t.c.state,'settling');assert.equal(t.armed.length,0);
  t.feed(.14);assert.equal(t.c.state,'ready');assert.equal(t.armed.length,1);
- t.feed(.35,10*deg);assert(t.c.steer>.30&&t.c.steer<.50,'small right tilt gives strong steering');
- t.feed(.35,-10*deg);assert(t.c.steer<-.30&&t.c.steer>-.50,'small left tilt gives strong steering');
- t.feed(.8,70*deg);assert(t.c.steer>.97,'full steering remains bounded');
+ t.feed(.35,41*deg);assert(t.c.steer>.30&&t.c.steer<.50,'a medium right turn gives medium steering');
+ t.feed(.35,-41*deg);assert(t.c.steer<-.30&&t.c.steer>-.50,'a medium left turn gives medium steering');
+ t.feed(.8,85*deg);assert(t.c.steer>.97,'full steering remains bounded');
  t.feed(.8);assert(Math.abs(t.c.steer)<.01);
  assert(t.steers.every(v=>Number.isFinite(v)&&Math.abs(v)<=1));
  assert.deepEqual(t.actions,[],'steering is not menu navigation');assert.equal(t.armed.length,1);
@@ -62,7 +62,7 @@ function setup(mode='steer',initial=0){
  // through ordinary turns, repeated mode calls, and a paused menu.
  const t=setup('steer',[0,12*deg]);
  t.feed(.26);const neutral=t.c.neutral;assert(near(neutral,12*deg));
- t.feed(.5,[27*deg,12*deg]);assert(t.c.steer>.25);
+ t.feed(.5,[33*deg,12*deg]);assert(t.c.steer>.25);
  t.c.activate('steer');assert(near(t.c.neutral,neutral));
  t.c.activate('nav');t.feed(.25,40*deg);assert(near(t.c.neutral,neutral));
  t.c.activate('steer');t.feed(.3,40*deg);assert.equal(t.c.state,'settling');
@@ -98,7 +98,7 @@ function setup(mode='steer',initial=0){
  assert(!t.actions.slice(4).length,'leaving racing stops the input route');
 }
 {
- const t=setup();t.feed(.25);t.feed(.45,30*deg);assert(t.c.steer>.8);
+ const t=setup();t.feed(.25);t.feed(.45,70*deg);assert(t.c.steer>.8);
  assert.equal(t.jump(TUNING.staleMs+1).state,'waiting');
  assert.equal(t.c.steer,0);assert.deepEqual(t.faults,['stale']);
  t.jump(5000);assert.deepEqual(t.faults,['stale'],'stale frames notify once');
@@ -114,12 +114,12 @@ function setup(mode='steer',initial=0){
  for(const [reason,stimulus] of [
   ['invalid',t=>t.invalid()],['flight',t=>t.feed(.16,0,[0,0,0])]
  ]){
-  const t=setup();t.feed(.25);t.feed(.35,20*deg);assert(t.c.steer>.4);
+  const t=setup();t.feed(.25);t.feed(.35,48*deg);assert(t.c.steer>.4);
   stimulus(t);assert.equal(t.c.steer,0,reason+' clears steering');assert.deepEqual(t.faults,[reason],reason);
   assert.deepEqual(t.actions,[],reason+' cannot choose a menu item');
  }
  // Strong, intentional supported steering is not a fault at any speed.
- const quick=setup();quick.feed(.25);quick.feed(.35,25*deg,null,[0,0,35]);
+ const quick=setup();quick.feed(.25);quick.feed(.35,80*deg,null,[0,0,35]);
  assert(quick.c.steer>.9);assert.deepEqual(quick.faults,[]);assert.deepEqual(quick.actions,[]);
  // A brief unreliable sample decays steering without declaring disconnect.
  const t=setup();t.feed(.25);t.feed(.45,25*deg);const before=t.c.steer;
@@ -148,7 +148,7 @@ function setup(mode='steer',initial=0){
  t.feed(.3,[42*deg,18*deg]);assert.equal(t.c.state,'ready','steady repositioned grip can resume');
  assert(near(t.c.neutral,18*deg));
  t.feed(.5,[42*deg,18*deg]);assert(Math.abs(t.c.steer)<.01&&Math.abs(t.c.throttle)<.01,'new grip does not generate unintended steering or throttle');
- t.feed(.5,[52*deg,18*deg]);assert(t.c.steer>.3,'steering works from the new grip');
+ t.feed(.5,[83*deg,18*deg]);assert(t.c.steer>.3,'steering works from the new grip');
  assert.equal(t.armed.length,2,'one fresh ready event after explicit resume');
 }
 console.log('Racing controls: calibrated left/right wheel polarity, gentle neutral and bounded response, pause/resume without recenter, no input overlap, color menu taps, double-blue pause during play and shake in setup, stale/invalid/drop safeguards and route teardown passed (synthetic).');
@@ -164,8 +164,8 @@ console.log('Racing controls: calibrated left/right wheel polarity, gentle neutr
  const t=setup();t.feed(.3);
  t.feed(.8,[0,45*deg]);assert(t.c.throttle>.99);assert(Math.abs(t.c.steer)<.01);
  t.feed(.8,[0,-10*deg]);assert(t.c.throttle<-.53&&t.c.throttle>-.60);assert(Math.abs(t.c.steer)<.01);
- t.feed(.8,[22*deg,45*deg]);assert(t.c.steer>.99);assert(t.c.throttle>.99);
- t.feed(2,[10*deg,45*deg]);assert(t.c.steer>.3&&t.c.steer<.5);assert(t.c.throttle>.99,'hold the same tilt, no rotating');
+ t.feed(.8,[75*deg,45*deg]);assert(t.c.steer>.99);assert(Math.abs(t.c.roll-75*deg)<2*deg,'on-screen wheel follows the real ball angle');assert(t.c.throttle>.99);
+ t.feed(2,[40*deg,45*deg]);assert(t.c.steer>.3&&t.c.steer<.5);assert(t.c.throttle>.99,'hold the same tilt, no rotating');
  t.feed(.8);assert(Math.abs(t.c.steer)<.01&&Math.abs(t.c.throttle)<.01);
 }
 assert.equal(throttleFor(45*deg,0),1);
@@ -173,7 +173,7 @@ assert.equal(throttleFor(90*deg,0),1);
 assert(throttleFor(-10*deg,0)<-.5,'back ten degrees commands actual reverse');
 assert(throttleFor(-5*deg,0)>-.5,'small backward tilt brakes');
 assert.equal(throttleFor(-24*deg,0),-1);
-assert.equal(steeringFor(22*deg,0),1);
+assert.equal(steeringFor(75*deg,0),1);assert(steeringFor(8*deg,0)<.06,'small wrist turns are gentle');assert(steeringFor(22*deg,0)<.25,'22 degrees is no longer full lock');assert(steeringFor(60*deg,0)>.6,'big turns are sharp');
 console.log('Red-facing absolute steering, 45-degree acceleration and 10-degree reverse thresholds passed.');
 
 {
@@ -189,12 +189,12 @@ console.log('Red-facing absolute steering, 45-degree acceleration and 10-degree 
 // unchanged steering, pause gesture, practice, align and disconnect behavior.
 {
  const t=setup();t.feed(.3);t.c.setDriving(true);
- t.feed(.4,25*deg);const neutral=t.c.neutral,before=t.c.steer;
+ t.feed(.4,70*deg);const neutral=t.c.neutral,before=t.c.steer;
  t.invalid();assert.equal(t.c.state,'ready');assert.equal(t.c.steer,before);assert.equal(t.c.snapshot().health.rejectedSamples,1);
  t.feed(.15,25*deg);assert.deepEqual(t.recoveries,[]);assert.deepEqual(t.faults,[]);
  t.jump(RECOVERY.holdMs+20);assert(t.c.snapshot().health.recovering);assert.equal(t.c.steer,0);assert.equal(t.recoveries[0].cause,'stale');
  t.burst(160,25*deg);assert(t.c.snapshot().health.recovering,'queued packets in one callback cannot end hold');
- t.feed(.20,25*deg);assert(!t.c.snapshot().health.recovering);assert(t.c.steer>.7,'off-center steering auto-recovers');
+ t.feed(.20,70*deg);assert(!t.c.snapshot().health.recovering);assert(t.c.steer>.7,'off-center steering auto-recovers');
  assert.equal(t.c.neutral,neutral);assert.equal(t.armed.length,1,'no manual or new neutral acquisition');
  assert.deepEqual(t.recoveries.map(x=>x.active),[true,false]);assert.deepEqual(t.faults,[]);
  t.doubleBlue(25*deg);assert.deepEqual(t.actions,['menu'],'real double-blue unchanged after recovery');
