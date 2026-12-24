@@ -94,10 +94,16 @@
   const actions=overlay.querySelector('.aduo-actions');actions.replaceChildren();
   button(actions,'Play',start,true);button(actions,'Back',goHome);
   for(let i=0;i<2;i++)card(i,null);
-  lesson({verb:'Shoot',line:'With one spin',gesture:'shoot',size:'big',tone:'shot'});
+  lesson({verb:'1 clean spin!',line:'Shoot it up. Too many, or not a full spin, is a miss!',gesture:'shoot',size:'big',tone:'shot',rule:ONE_SPIN});
  }
  // One big Shoot card in the lobby menu, so it never covers the words or buttons.
  var lessonCard=null;
+ // Half a spin, one spin, two spins: only the middle one scores (same pictures as Arcade).
+ const spinArt=(turns,ok,label)=>{
+  const loop=(r,sweep)=>{const a=-Math.PI/2+sweep*Math.PI*2,x=(24+Math.cos(a)*r).toFixed(1),y=(24+Math.sin(a)*r).toFixed(1);return '<path d="M24 '+(24-r)+'A'+r+' '+r+' 0 '+(sweep>.5?1:0)+' 1 '+x+' '+y+'"/><circle cx="'+x+'" cy="'+y+'" r="3.6"/>'};
+  return '<span data-ok="'+ok+'"><svg viewBox="0 0 48 48" aria-hidden="true">'+(turns<1?loop(17,.5):turns===1?loop(17,.93):loop(20,.93)+loop(10,.93))+'</svg><b>'+label+'</b><i>'+(ok?'✓ In':'✕ Miss')+'</i></span>';
+ };
+ const ONE_SPIN=spinArt(.5,false,'Half')+spinArt(1,true,'1 spin')+spinArt(2,false,'2 spins');
  function lesson(opts){
   const host=overlay?.querySelector('.aduo-lesson');if(!host)return;
   if(!lessonCard&&root.BallZMoveCard)lessonCard=root.BallZMoveCard.create({document:doc,host});
@@ -113,8 +119,8 @@
  function start(){
   lesson(null);newRounds();state='count';countdown=3.2;overlay.hidden=false;overlay.dataset.kind='count';page.dataset.state=state;
   overlay.querySelector('.aduo-seats').replaceChildren();overlay.querySelector('.aduo-actions').replaceChildren();text(overlay.querySelector('p'),'');
-  for(let i=0;i<2;i++)card(i,{verb:'Shoot',line:'1 spin',gesture:'shoot',size:'chip',tone:'shot'});
-  say('Shoot it up with one spin.','teach',3);
+  for(let i=0;i<2;i++)card(i,{verb:'Shoot',line:'1 clean spin',gesture:'shoot',size:'chip',tone:'shot'});
+  say('One clean spin! Too many spins, or not a full spin, is a miss.','teach',3);
  }
  function go(){
   state='play';overlay.hidden=true;page.dataset.state=state;
@@ -141,7 +147,6 @@
   const actions=overlay.querySelector('.aduo-actions');actions.replaceChildren();
   button(actions,'Play again',start,true);button(actions,'Back',paintLobby);
   for(let i=0;i<2;i++)card(i,null);
-  say(w<0?'Great shooting':'Great shooting','result');
  }
  function goHome(){if(typeof root.showPage==='function')root.showPage('home');else root.location.hash='#home'}
  // ---------- Input ----------
@@ -196,7 +201,7 @@
   if(r.moment!==moment&&r.moment?.kind==='fire')toast(i,'ON FIRE!');
   for(const shot of events){
    if(shot.make){toast(i,shot.points>1?'+'+shot.points+'!':'NICE!');sound('swish',1,i?.5:-.5)}
-   else{const tip=shot.turns>win.max?'Too many spins':shot.turns<win.min?'Not enough spin':'';if(tip)toast(i,tip)}
+   else{const tip=shot.turns>win.max?'Miss! Too many spins':shot.turns<win.min?'Miss! Not a full spin':'';if(tip)toast(i,tip)}
   }
   for(const hit of r.contacts)if(hit.power>.13)sound(hit.kind==='floor'?'wood':hit.kind==='wall'?'board':hit.kind,Math.min(1,.25+hit.power),i?.5:-.5);
   text(h.score,String(r.score));text(h.clock,String(Math.ceil(r.remaining)));

@@ -9,7 +9,7 @@
  else root.BallZWorldMotion=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
- const DEG=180/Math.PI;
+ const DEG=180/Math.PI,RAD=Math.PI/180;
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  const wrap=lng=>((lng+180)%360+360)%360-180;
  const finite=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
@@ -44,12 +44,23 @@
   twistSpeed:4.5,    // rad/s that counts as a deliberate twist
   twistAngle:1.1,    // radians of fast twist needed (about 63°)
   idleDrift:3,       // deg/s of gentle turning while waiting
-  idleAfter:2.5      // seconds before the idle drift starts
+  idleAfter:2.5,     // seconds before the idle drift starts
+  absoluteScale:.35, // zoomed out further than this, tilt picks the latitude directly
+  glideRate:70,      // zoomed in: degrees/s of north-south glide at full tilt (times the zoom scale)
+  glideDeadzone:.25, // tilt (red-pole height) ignored as a natural grip
+  glideHold:1.2,     // seconds a tilt keeps gliding after the last tilting motion
+  tiltShare:.6       // a motion counts as tilting (not twisting) below this share of twist
  };
 
  class Spinner{
-  constructor(options={}){this.config={...SPIN_DEFAULTS,...options};this.lng=wrap(options.lng??-30);this.lat=options.lat??20;this.reset();}
-  reset(){this.v=0;this.peak=0;this.armed=false;this.travel=0;this.idle=0;this.input=0;this.inputAge=Infinity;this.latTarget=this.lat;this.twist=0;this.twistReady=false;}
+  constructor(options={}){this.config={...SPIN_DEFAULTS,...options};this.lng=wrap(options.lng??-30);this.lat=options.lat??20;this.scale=1;this.reset();}
+  reset(){this.v=0;this.peak=0;this.armed=false;this.travel=0;this.idle=0;this.input=0;this.inputAge=Infinity;this.latTarget=this.lat;this.twist=0;this.twistReady=false;this.tilt=0;this.tiltAge=Infinity;this.pushAge=Infinity;}
+  // How far the globe moves for the same spin. 1 = whole globe (space view);
+  // the game halves it for every zoom level, so up close a spin is a street.
+  setScale(scale){this.scale=Number.isFinite(scale)?clamp(scale,1e-7,1):1;}
+  get zoomedIn(){return this.scale<this.config.absoluteScale;}
+  // Longitude degrees shrink toward the poles; up close, keep a spin the same length on the ground.
+  stretch(){return 1+(1/Math.max(.2,Math.cos(this.lat*RAD))-1)*(1-this.scale);}
   // Feed every ball sample. Keeps the strongest push since the last frame so
   // a short, sharp twist between two frames is never lost.
   push(g,up,dt){
@@ -57,7 +68,14 @@
    const c=this.config,yaw=yawRate(g,up),speed=Math.hypot(...g);
    if(this.inputAge>0||Math.abs(yaw)>Math.abs(this.input))this.input=yaw;
    this.inputAge=0;
-   if(speed>c.moving)this.latTarget=clamp(Math.asin(redPoleUp(up))*DEG*c.latScale,-62,62);
+   this.tilt=redPoleUp(up);
+   // A sustained twist (not the jolt of a tap) marks the hands as busy spinning.
+   if(Math.abs(yaw)>1.5){this.twistRun=(this.twistRun||0)+dt;if(this.twistRun>.06)this.pushAge=0;}else this.twistRun=0;
+   if(speed>c.moving){
+    if(!this.zoomedIn)this.latTarget=clamp(Math.asin(this.tilt)*DEG*c.latScale,-62,62);
+    // Tilting keeps a short glide going; a twist (spinning like a top) stops it.
+    if(Math.abs(yaw)<c.tiltShare*speed)this.tiltAge=0;else this.tiltAge=Infinity;
+   }
    // A deliberate twist: fast rotation around the vertical for long enough.
    if(Math.abs(yaw)>=c.twistSpeed)this.twist+=Math.abs(yaw)*dt;else this.twist=Math.max(0,this.twist-dt*4);
    if(this.twist>=c.twistAngle){this.twist=0;this.twistReady=true;}
@@ -73,7 +91,7 @@
    const c=this.config,events=[];
    if(!Number.isFinite(dt)||dt<=0)return events;
    dt=Math.min(dt,.1);
-   this.inputAge+=dt;
+   this.inputAge+=dt;this.tiltAge+=dt;this.pushAge+=dt;
    const yaw=this.inputAge<.12?this.input:0;if(this.inputAge>0)this.input=0;
    const target=Math.abs(yaw)>c.deadzone?clamp(-yaw*DEG*c.gain,-c.maxSpeed,c.maxSpeed):0;
    const pushing=target!==0&&(Math.sign(target)!==Math.sign(this.v)||Math.abs(target)>Math.abs(this.v));
@@ -83,22 +101,30 @@
    if(speed>=c.flingSpeed&&!this.armed){this.armed=true;this.travel=0;events.push({type:'spin'});}
    if(this.armed)this.peak=Math.max(this.peak,speed);
    if(speed===0&&!pushing)this.idle+=dt;
-   const drift=!this.armed&&this.idle>c.idleAfter?c.idleDrift*Math.min(1,(this.idle-c.idleAfter)/2):0;
-   this.lng=wrap(this.lng+(this.v+drift)*dt);
-   this.lat+=(this.latTarget-this.lat)*(1-Math.exp(-dt/c.latFollow));
+   const drift=!this.armed&&!this.zoomedIn&&this.idle>c.idleAfter?c.idleDrift*Math.min(1,(this.idle-c.idleAfter)/2):0;
+   this.lng=wrap(this.lng+(this.v+drift)*dt*this.scale*this.stretch());
+   if(!this.zoomedIn)this.lat+=(this.latTarget-this.lat)*(1-Math.exp(-dt/c.latFollow));
+   else{
+    // Zoomed in: tilting glides north (red up) or south (blue up), smaller the closer you are.
+    const t=Math.abs(this.tilt);
+    if(this.tiltAge<c.glideHold&&t>c.glideDeadzone)this.lat=clamp(this.lat+Math.sign(this.tilt)*(t-c.glideDeadzone)/(1-c.glideDeadzone)*c.glideRate*this.scale*dt,-85,85);
+    this.latTarget=clamp(this.lat,-62,62);
+   }
    if(this.armed&&speed<c.tickBelow){this.travel+=speed*dt;while(this.travel>=c.tickEvery){this.travel-=c.tickEvery;events.push({type:'tick'});}}
    if(this.armed&&speed<c.landSpeed&&!pushing){
     // Land where the glide would have stopped.
-    const lng=wrap(this.lng+this.v*c.settle),lat=this.lat,peak=this.peak;
+    const lng=wrap(this.lng+this.v*c.settle*this.scale*this.stretch()),lat=this.lat,peak=this.peak;
     this.armed=false;this.peak=0;this.v=0;this.idle=0;
     events.push({type:'land',lat,lng,peak});
    }
    return events;
   }
   get speed(){return Math.abs(this.v);}
+  // Seconds since the hand last twisted the ball (gates taps and shakes while spinning).
+  get handQuietFor(){return this.pushAge;}
   get spinning(){return this.armed;}
   // Start again from a place, keeping the twist that started it.
-  resume(lat,lng){this.lat=clamp(lat,-80,80);this.latTarget=clamp(lat,-62,62);this.lng=wrap(lng);this.v=0;this.peak=0;this.armed=false;this.travel=0;this.idle=0;this.twist=0;this.twistReady=false;}
+  resume(lat,lng){this.lat=clamp(lat,-85,85);this.latTarget=clamp(lat,-62,62);this.lng=wrap(lng);this.v=0;this.peak=0;this.armed=false;this.travel=0;this.idle=0;this.twist=0;this.twistReady=false;this.tiltAge=Infinity;}
  }
 
  // Zoomed-in Earth view: twist the ball to turn and look around. When the
@@ -132,6 +158,18 @@
   const f=n=>Number(n).toFixed(5).replace(/0+$/,'').replace(/\.$/,'');
   return 'https://earth.google.com/web/@'+f(place.lat)+','+f(place.lng)+',0a,'+range+'d,35y,'+Math.round(bearing)+'h,'+Math.round(pitch)+'t,0r';
  }
+ // Spin scale for a map zoom: 1 at the space view, half for every level closer.
+ function spinScale(zoom,base){return Number.isFinite(zoom)&&Number.isFinite(base)?Math.pow(2,-Math.max(0,zoom-base)):1;}
+ // Degrees of longitude across the screen at the equator for a map zoom.
+ function viewSpan(zoom,width){return 360*Math.max(200,width||800)/(512*Math.pow(2,zoom));}
+ // A famous place counts as "landed on" within a few percent of the view,
+ // at most 4° from space and about 150 m up close.
+ function landmarkRadius(zoom,width){return clamp(viewSpan(zoom,width)*.06,.0015,4);}
+ // Zoom steps for the ball: tap red = closer, tap blue = farther.
+ const ZOOM={step:2,max:17.5};
+ function nextZoom(zoom,dir,base){return clamp((Number.isFinite(zoom)?zoom:base)+Math.sign(dir)*ZOOM.step,base,ZOOM.max);}
+ // Kid words for how close you are.
+ function zoomLevel(zoom,base){const d=zoom-base;return d<1.5?'space':d<5?'country':d<9.5?'city':'street';}
  // Map zoom that makes the whole globe fill about 70% of the shorter side.
  function globeZoom(width,height){
   const m=Math.max(200,Math.min(width||800,height||600));
@@ -152,5 +190,5 @@
   if(c>=95&&c<=99)return ['⛈️','Thunderstorm'];
   return ['🌍','Weather'];
  }
- return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords};
+ return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel};
 });

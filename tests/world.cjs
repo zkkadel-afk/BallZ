@@ -106,6 +106,73 @@ assert.equal(M.googleEarthUrl({lat:48.8584,lng:2.2945,view:{zoom:16,pitch:65,bea
 assert(M.globeZoom(1920,1080)>M.globeZoom(400,700));
 assert.deepStrictEqual(M.weatherWords(0,false),['🌙','Clear night']);assert.equal(M.weatherWords(63)[1],'Rainy');assert.equal(M.weatherWords(1234)[1],'Weather');
 
+// Zoom anywhere: one spin turns the whole world from space, a street up close.
+{const gz=M.globeZoom(1280,720);
+ assert.equal(M.spinScale(gz,gz),1);assert.equal(M.spinScale(gz-1,gz),1);assert(near(M.spinScale(gz+3,gz),1/8));
+ assert(near(M.viewSpan(10,1024),360/1024*2,1e-9));
+ assert.equal(M.landmarkRadius(gz,1280),4,'from space famous places reach 4 degrees');
+ assert(M.landmarkRadius(17,1280)<.01,'up close a famous place must be right there');
+ assert.equal(M.nextZoom(gz,1,gz),gz+2);assert.equal(M.nextZoom(gz,-1,gz),gz,'never farther than space');assert.equal(M.nextZoom(17,1,gz),M.ZOOM.max);
+ assert.deepStrictEqual([gz,gz+3,gz+7,gz+12].map(z=>M.zoomLevel(z,gz)),['space','country','city','street']);
+ // Same hard twist, three zooms: the distance shrinks with the zoom.
+ const travel=scale=>{const s=new M.Spinner({lng:0,lat:0});s.setScale(scale);let d=0,prev=s.lng;const track=()=>{d+=Math.abs(M.wrap(s.lng-prev));prev=s.lng;};
+  for(let t=0;t<.3;t+=FRAME){for(let k=0;k<13;k++)s.push([0,t<.25?12:0,0],upright,dt);s.step(FRAME);track();}
+  for(let t=0;t<10;t+=FRAME){const ev=s.step(FRAME);track();if(ev.some(e=>e.type==='land'))break;}return {d,s};};
+ const space=travel(1),country=travel(1/10),street=travel(Math.pow(2,-16));
+ assert(space.d>300,'space: one spin turns the whole world: '+space.d);
+ assert(country.d<space.d/5&&country.d>space.d/20,'zoomed a little: about ten spins to go round: '+country.d);
+ assert(street.d<.02,'all the way in: a spin is a street, not a country: '+street.d);
+ assert(street.s.zoomedIn&&!space.s.zoomedIn);
+ // Up close, a spin keeps its ground length near the poles (longitude stretches).
+ {const a=new M.Spinner({lng:0,lat:0}),b=new M.Spinner({lng:0,lat:60});for(const s of [a,b]){s.setScale(1e-3);s.fling(1,1);}
+  const da=Math.abs(coast(a,10).find(e=>e.type==='land').lng),db=Math.abs(coast(b,10).find(e=>e.type==='land').lng);assert(db>da*1.2,'longitude stretches at 60N');}
+ // Zoomed in, tilting glides north/south slowly; twisting a pole-up ball (a top) does not.
+ {const s=new M.Spinner({lng:0,lat:10});s.setScale(1/16);
+  run(s,1,[.8,0,0],[0,-1,0]);assert(s.lat>10.5&&s.lat<20,'red up glides north a little: '+s.lat);
+  const lat=s.lat;run(s,1,[0,9,0],[0,-1,0]);assert(near(s.lat,lat,.6),'spinning like a top does not glide: '+s.lat);
+  run(s,1,[.8,0,0],[0,1,0]);assert(s.lat<lat,'blue up glides south');
+  coast(s,1.5);const resting=s.lat;coast(s,3);assert.equal(s.lat,resting,'a still ball stops gliding');}
+ // A zoomed-in globe never drifts by itself.
+ {const s=new M.Spinner({lng:5,lat:0});s.setScale(.01);coast(s,8);assert.equal(s.lng,5);}
+ {const s=new M.Spinner();s.setScale(NaN);assert.equal(s.scale,1);s.setScale(5);assert.equal(s.scale,1);}
+}
+
+// Where am I? Any spot on Earth names a country, a sea or an ocean, with no network.
+require(path.join(root,'dist/world/world-geo-data.js'));
+const G=require(path.join(root,'dist/world/world-geo.js'));
+{const at=(lat,lng)=>G.locate(lat,lng);
+ const cases=[[48.86,2.29,'France'],[35.68,139.7,'Japan'],[-15,-50,'Brazil'],[40.758,-73.9855,'United States'],[21.3,-157.82,'United States'],[51.5,-.12,'United Kingdom'],[-33.86,151.2,'Australia'],[-1.29,36.82,'Kenya'],
+  [0,-150,'Pacific Ocean'],[30,-40,'Atlantic Ocean'],[-20,80,'Indian Ocean'],[85,0,'Arctic Ocean'],[-65,0,'Southern Ocean'],[-80,0,'Antarctica'],[15,-75,'Caribbean Sea'],[35,18,'Mediterranean Sea'],[39,135,'Pacific Ocean'],[25,-90,'Atlantic Ocean'],[27,51,'Indian Ocean'],[47.7,-87.5,'United States']];
+ for(const [lat,lng,name] of cases)assert.equal(at(lat,lng)?.name,name,lat+','+lng);
+ assert.equal(at(48.86,2.29).cc,'FR');assert.equal(at(48.86,2.29).label,'Europe');assert.equal(at(0,-150).label,'Ocean');assert.equal(at(0,-150).say,'the Pacific Ocean');
+ assert.equal(at(48.86,362.29).name,'France','longitude wraps');assert.equal(at(NaN,0),null);
+ let t=Date.now();for(let lat=-80;lat<=80;lat+=8)for(let lng=-180;lng<180;lng+=8)assert(at(lat,lng)?.name,'every spot has a name');assert(Date.now()-t<3000,'fast enough for a landing');
+ assert.equal(G.display('the United States'),'United States');}
+assert.equal(W.spoken(W.places.find(p=>p.id==='eiffel')),'the Eiffel Tower');assert.equal(W.spoken(W.places.find(p=>p.id==='fuji')),'Mount Fuji');
+
+// Ryan: every landing has one recorded line, played through the shared narrator.
+const V=require(path.join(root,'dist/console-shell/ballz-voice.js'));
+{const {lines}=require(path.join(root,'scripts/world-voice-lines.cjs'));const all=lines();
+ assert.equal(new Set(all.map(l=>l.asset)).size,all.length,'unique clip names');
+ for(const r of G.all())assert(all.some(l=>l.text==='You found '+r.say+'!'),'a line for '+r.say);
+ for(const p of W.places)assert(all.some(l=>l.text==='You found '+W.spoken(p)+'!'),'a line for '+p.id);
+ const ctx={window:{}};require('vm').runInNewContext(fs.readFileSync(path.join(root,'dist/world/world-voice.js'),'utf8'),ctx);
+ const pack=ctx.window.BallZVoiceAddons.world,report=JSON.parse(fs.readFileSync(path.join(root,'docs/WORLD-VOICE-RECORDINGS.json'),'utf8'));
+ const crypto=require('crypto');
+ for(const l of all){
+  const src=pack[V.normalize(l.text)];
+  if(!src){assert(report.missing.includes(l.text),'unrecorded line is reported: '+l.text);continue;}
+  const data=fs.readFileSync(path.join(root,'dist',src)),c=report.clips.find(x=>x.cue===l.text);
+  assert(c&&data.length>2048&&c.peak_dbfs<=-3.8&&c.seconds>.9&&c.seconds<9,l.text);
+  assert.equal(crypto.createHash('sha256').update(data).digest('hex'),c.sha256,l.text);
+ }
+ assert(Object.keys(pack).length>=all.length*.9,'nearly every line is recorded');
+ assert.equal(report.revision,'0c0e3051f131929182e2c023b9537f8b1c68adfe');assert.equal(report.speaker,'Ryan');
+ // Add-on packs merge with the main pack; the main pack wins a tie.
+ const win={BallZVoicePack:{'tap green':'main.mp3'},BallZVoiceAddons:{world:{'you found japan':'w.mp3','tap green':'other.mp3'}}};
+ assert.deepStrictEqual(V.withAddons(win),{'you found japan':'w.mp3','tap green':'main.mp3'});
+ assert.equal(V.withAddons({BallZVoicePack:{a:'b'}}).a,'b');}
+
 // Page wiring: route, lazy bundle, launcher card, attribution sources, no keys.
 const html=fs.readFileSync(path.join(root,'dist/index.html'),'utf8');
 assert.equal(html,fs.readFileSync(path.join(root,'dist/putt-club.html'),'utf8'));
@@ -113,13 +180,17 @@ assert(html.includes('<section id="world" class="page" hidden'),'world page');
 assert(html.includes('data-page="world" data-art="earthball"'),'launcher card uses EarthBall art');
 assert(!html.includes('data-bz-roadmap="earthball"'),'no coming-soon duplicate');
 const tpl=html.match(/<template data-bz-game="world">(.*?)<\/template>/s)[1];
-for(const f of ['world/vendor/maplibre-gl.js','world/vendor/maplibre-gl.css','world/places.js','world/world-motion.js','world/world-game.js','world/world.css']){assert(tpl.includes(f),'lazy '+f);assert(fs.existsSync(path.join(root,'dist',f)),'file '+f);}
+for(const f of ['world/vendor/maplibre-gl.js','world/vendor/maplibre-gl.css','world/places.js','world/world-geo-data.js','world/world-geo.js','world/world-voice.js','world/world-motion.js','world/world-game.js','world/world.css']){assert(tpl.includes(f),'lazy '+f);assert(fs.existsSync(path.join(root,'dist',f)),'file '+f);}
 const entryAt=html.indexOf('console-controls/world-route.js'),appAt=html.indexOf('release/worldtour-1/app.js'),platformAt=html.indexOf('console-controls/platform.js');
 assert(entryAt>platformAt&&entryAt<appAt,'route registers after the platform and before the first route');
 assert(/valid=\[[^\]]*'world'[^\]]*\]/.test(html),'boot screen knows the route');
 const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
 assert(!/[?&](key|apikey|access_token|token)=/i.test(game),'no API keys in the client');
 assert(!/navigator\.bluetooth|requestDevice/.test(game),'no second Bluetooth connection');
+for(const id of ['worldRail','worldZoomIn','worldZoomOut','worldSpace','worldFound','worldFoundName'])assert(html.includes('id="'+id+'"'),'element '+id);
+assert(tpl.indexOf('world-geo-data.js')<tpl.indexOf('world-geo.js')&&tpl.indexOf('world-geo.js')<tpl.indexOf('world-game.js'),'geo loads before the game');
+assert(/'menu'/.test(game)&&/toSpace/.test(game),'shake flies back to space');
+assert(!/fetch\([^)]*nominatim|reverse/i.test(game),'no online reverse geocoder');
 assert(fs.existsSync(path.join(root,'dist/world/vendor/MAPLIBRE-LICENSE.txt')));
 assert(!fs.readFileSync(path.join(root,'dist/world/vendor/maplibre-gl.js'),'utf8').includes('sourceMappingURL'),'no missing source map requests');
 
@@ -129,4 +200,4 @@ const calls=[];global.BallZWorld={phase:r=>calls.push(['phase',r]),enter:(p,r)=>
 require(path.join(root,'dist/console-controls/world-route.js'));
 const a=registered.world;assert(a,'registered');a.phase(true);a.enter('home');a.sample([0,0,0],[0,0,0],.01,[1,0,0,0]);a.suspend('hidden');a.leave('home');
 assert.deepStrictEqual(calls.map(c=>c[0]),['phase','enter','sample','suspend','leave']);assert.deepStrictEqual(calls[1],['enter','home',true]);
-console.log('Spin the World: fling, glide, clicks, single landing, browse vs spin, deadzone, reverse, latitude tilt, twist, demo fling, look-around, '+W.places.length+' places, wiring and route adapter passed.');
+console.log('Spin the World: fling, glide, clicks, single landing, browse vs spin, deadzone, reverse, latitude tilt, twist, demo fling, look-around, zoom-scaled spins, zoomed glide, where-am-I lookup, Ryan lines, '+W.places.length+' places, wiring and route adapter passed.');

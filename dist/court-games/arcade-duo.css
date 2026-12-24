@@ -31,7 +31,7 @@
 /* Lobby lesson: one Shoot card inside the menu, between the words and the seats. */
 #arcade-duo .aduo-lesson{position:relative;display:flex;justify-content:center}
 #arcade-duo .aduo-lesson:empty{display:none}
-#arcade-duo .aduo-lesson .bz-move-card{position:relative;inset:auto;right:auto;top:auto;bottom:auto;width:clamp(240px,27vw,400px);height:clamp(190px,32vh,320px);transform-origin:50% 50%}
+#arcade-duo .aduo-lesson .bz-move-card{position:relative;inset:auto;right:auto;top:auto;bottom:auto;width:clamp(300px,36vw,520px);height:clamp(250px,42vh,400px);transform-origin:50% 50%}
 #arcade-duo .aduo-lesson .bz-move-card .bz-mc-verb{font-size:clamp(28px,3.6vw,54px)}
 #arcade-duo .aduo-lesson .bz-move-card .bz-mc-line{font-size:clamp(14px,1.5vw,22px)}
 /* Chips sit at the bottom of each half, sized for half a screen. */
