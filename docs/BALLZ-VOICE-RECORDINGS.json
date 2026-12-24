@@ -7,7 +7,7 @@
   "approved_style": "Live-game commentator; natural grounded and brisk delivery with genuinely responsive energy.",
   "private_or_restricted_audio_used": false,
   "existing_cue_count": 41,
-  "reusable_phrase_count": 55,
+  "reusable_phrase_count": 59,
   "preprocessing": "Individual synthesized audio; trimmed quiet margins, modest pitch-preserving tempo when needed, static gain, short fades, mono 24 kHz MP3.",
   "target_mean_dbfs": -21.0,
   "target_peak_dbfs": -4.5,
@@ -1714,6 +1714,102 @@
         "complete_utterance": true,
         "render_commit": "9132e5f",
         "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 97,
+      "cue": "Nice! Keep shooting.",
+      "spoken_text": "Nice! Keep shooting.",
+      "asset": "ryan-100-arcade-keep-shooting.mp3",
+      "category": "praise",
+      "existing": false,
+      "seconds": 2.68,
+      "mean_dbfs": -23.5,
+      "peak_dbfs": -5.5,
+      "tempo": 1,
+      "gain_db": 2.4,
+      "sha256": "e3b5fce55b47e0ec124d589cd10f7912b7b12f16a00c144a9936f7ebe17ada3f",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "1c94a18",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 98,
+      "cue": "Shoot it up with one spin.",
+      "spoken_text": "Shoot it up with one spin.",
+      "asset": "ryan-101-arcade-shoot-one-spin.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.1,
+      "mean_dbfs": -22.6,
+      "peak_dbfs": -6.2,
+      "tempo": 1,
+      "gain_db": 2.6,
+      "sha256": "70b73d6a09c8a1a1b959acf4db3b61ea1ba6ee8a66960ff621c50de2cae25380",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "bcf952e",
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 99,
+      "cue": "Too many spins.",
+      "spoken_text": "Too many spins.",
+      "asset": "ryan-102-arcade-too-many-spins.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.96,
+      "mean_dbfs": -24.7,
+      "peak_dbfs": -5.2,
+      "tempo": 1,
+      "gain_db": 6.0,
+      "sha256": "1a8b264fdb2b0429decbf8175ece108da536fa846b7522297ca7249e54293696",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "bcf952e",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 100,
+      "cue": "Not enough spin.",
+      "spoken_text": "Not enough spin.",
+      "asset": "ryan-103-arcade-not-enough-spin.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.04,
+      "mean_dbfs": -24.4,
+      "peak_dbfs": -5.5,
+      "tempo": 1,
+      "gain_db": 1.8,
+      "sha256": "dfb742832e7591aaa9fb4d3a87d14a5e79bedeec256ee7ae62d654859dcdc7eb",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "df21791",
+        "silent_tail_seconds": 1.0
       }
     }
   ]

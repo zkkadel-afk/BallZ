@@ -82,5 +82,9 @@ window.BallZVoicePack=Object.freeze({
  "hold ball2 like a steering wheel, red facing you. toss to skip": "console-shell/voice/ryan-93-racing-grip-skip.mp3",
  "tilt the ball forward, away from you, to speed up": "console-shell/voice/ryan-94-racing-accelerate.mp3",
  "tilt the ball backward, toward you, to slow down": "console-shell/voice/ryan-95-racing-brake.mp3",
- "hold your ball still. during the race, tap blue twice to pause": "console-shell/voice/ryan-96-racing-hold-pause.mp3"
+ "hold your ball still. during the race, tap blue twice to pause": "console-shell/voice/ryan-96-racing-hold-pause.mp3",
+ "nice! keep shooting": "console-shell/voice/ryan-100-arcade-keep-shooting.mp3",
+ "shoot it up with one spin": "console-shell/voice/ryan-101-arcade-shoot-one-spin.mp3",
+ "too many spins": "console-shell/voice/ryan-102-arcade-too-many-spins.mp3",
+ "not enough spin": "console-shell/voice/ryan-103-arcade-not-enough-spin.mp3"
 });

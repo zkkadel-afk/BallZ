@@ -1,0 +1,28 @@
+/* Move card: the opening lesson's bright card inside a game. Big while a
+   move is new, a small chip once it is learned. No pointer targets. */
+.bz-move-card{
+ position:absolute;z-index:4;right:clamp(10px,2.4vw,34px);top:clamp(72px,13%,150px);bottom:clamp(64px,10%,120px);width:clamp(230px,30vw,460px);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1vh,12px);padding:clamp(12px,2vw,28px);
+ border-radius:28px;color:#152e31;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f7fbfb 50%,#dce9ea 100%);
+ box-shadow:0 18px 50px #0009,0 0 0 4px #ffffff30;pointer-events:none;transform-origin:85% 90%;
+ transition:transform .42s cubic-bezier(.2,1.2,.3,1),opacity .3s,width .4s,top .4s,bottom .4s,border-radius .4s,padding .4s
+}
+.bz-move-card[hidden]{display:none!important}
+.bz-move-card .bz-mc-verb{font-size:clamp(30px,5vw,78px);line-height:1;font-weight:950;letter-spacing:-.055em;text-align:center;color:var(--bz-mc-tone,#152e31)}
+.bz-move-card[data-tone=go]{--bz-mc-tone:#258234}.bz-move-card[data-tone=left]{--bz-mc-tone:#bb233a}.bz-move-card[data-tone=right]{--bz-mc-tone:#185cd4}
+.bz-move-card[data-tone=shot]{--bz-mc-tone:#c2561a}
+.bz-move-card .bz-mc-art{position:static!important;inset:auto!important;display:block;width:100%!important;height:auto!important;max-height:48%;aspect-ratio:8/5;object-fit:contain;flex:0 1 auto}
+.bz-move-card .bz-mc-line{font-weight:850;font-size:clamp(15px,2vw,30px);line-height:1.1;color:#395d5f;text-align:center}
+.bz-move-card .bz-mc-note{min-height:1.1em;font-weight:950;font-size:clamp(17px,2.4vw,36px);line-height:1.1;color:#276e38;text-align:center}
+.bz-move-card .bz-mc-note[data-kind=tip]{color:#9a4a12}
+.bz-move-card[data-bump=true]{animation:bz-mc-bump .5s ease}
+@keyframes bz-mc-bump{0%,100%{transform:none}30%{transform:scale(1.04) rotate(-1deg)}60%{transform:scale(.99) rotate(.8deg)}}
+.bz-move-card[data-size=chip]{top:auto;bottom:clamp(10px,2.4vw,34px);width:auto;max-width:60%;flex-direction:row;gap:.55em;padding:.4em 1.1em .4em .5em;border-radius:999px;background:#fff}
+.bz-move-card[data-size=chip] .bz-mc-art{width:clamp(56px,6vw,92px)!important;max-height:none}
+.bz-move-card[data-size=chip] .bz-mc-verb{font-size:clamp(16px,2vw,28px);letter-spacing:-.03em}
+.bz-move-card[data-size=chip] .bz-mc-line{font-size:clamp(13px,1.5vw,20px)}
+.bz-move-card[data-size=chip] .bz-mc-note:empty{display:none}
+.bz-move-card[data-size=chip] .bz-mc-note{font-size:clamp(13px,1.5vw,20px)}
+@media(max-width:720px){.bz-move-card{width:min(46%,260px);top:64px;bottom:64px;border-radius:20px}}
+@media(max-height:500px) and (orientation:landscape){.bz-move-card{top:56px;bottom:52px;width:min(38%,280px)}}
+@media(prefers-reduced-motion:reduce){.bz-move-card,.bz-move-card[data-bump=true]{animation:none;transition:none}}

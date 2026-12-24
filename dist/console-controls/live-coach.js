@@ -6,39 +6,71 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach=api.create();
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
  'use strict';
- const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success','drive-left','drive-right','drive-forward','drive-back','drive-hold']);
+ const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success','drive-left','drive-right','drive-forward','drive-back','drive-hold','shoot','shoot-three']);
  const TAU=Math.PI*2;
- const colors={red:'#eb5369',blue:'#3975ee',green:'#bafb45',skin:'#e8b98d',edge:'#a46c49',sleeve:'#426f96',arrow:'#d9ff93',shake:'#ffd166',toss:'#d6aaff'};
+ // Move cards: one Ball2, one target and one motion cue on a bright card,
+ // matching the opening lesson. No hands are drawn anywhere.
+ const colors={red:'#eb5369',blue:'#3975ee',green:'#bafb45',ink:'#152e31',go:'#258234',left:'#bb233a',right:'#185cd4',shake:'#c27c0e',toss:'#7c4dcc',rim:'#e2611e',soft:'#15373533'};
  function line(c,pts,color,width=4){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
  function disk(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=fill;c.fill()}
- function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke()}}
- function arrow(c,x,y,dx,dy,color=colors.arrow,alpha=1){c.save();c.globalAlpha=alpha;c.translate(x,y);c.rotate(Math.atan2(dy,dx));line(c,[[-15,0],[12,0]],'#081421',8);line(c,[[-15,0],[12,0]],color,4.5);line(c,[[3,-9],[14,0],[3,9]],'#081421',8);line(c,[[3,-9],[14,0],[3,9]],color,4.5);c.restore()}
- function spin(c,x,y,phase,color=colors.arrow){const a=-2.8+phase*.7,r=42,b=a+Math.PI*1.1;c.save();c.strokeStyle='#091725';c.lineWidth=7;c.beginPath();c.arc(x,y,r,a,b);c.stroke();c.strokeStyle=color;c.lineWidth=3.5;c.beginPath();c.arc(x,y,r,a,b);c.stroke();c.restore();arrow(c,x+Math.cos(b)*r,y+Math.sin(b)*r,-Math.sin(b),Math.cos(b),color)}
- // Distinct wrists, palms and fingers cradle the actual illustrated ball.
- function hand(c,x,y,side,angle=0){
-  c.save();c.translate(x,y);c.rotate(angle);c.scale(side,1);
-  rr(c,-48,14,31,26,7,colors.sleeve,'#29485f');
-  rr(c,-30,-4,29,32,11,colors.skin,colors.edge);
-  for(let i=0;i<3;i++)rr(c,-14,-10+i*8,24,10,5,colors.skin,colors.edge);
-  rr(c,-23,-18,12,24,6,colors.skin,colors.edge);
-  c.restore();
- }
- function ball(c,x,y,angle=0,blueUp=false,r=30){
-  c.save();c.translate(x,y);c.rotate(angle+(blueUp?Math.PI/2:0));c.beginPath();c.arc(0,0,r,0,TAU);c.clip();
+ // A chunky arrow with a white halo so it reads on the light card.
+ function arrow(c,x,y,dx,dy,color=colors.go,alpha=1){c.save();c.globalAlpha=alpha;c.translate(x,y);c.rotate(Math.atan2(dy,dx));
+  for(const [col,w] of [['#ffffff',9],[color,5]]){line(c,[[-14,0],[10,0]],col,w);line(c,[[2,-8],[12,0],[2,8]],col,w)}c.restore()}
+ function curved(c,x,y,r,a,b,ccw,color){c.save();for(const [col,w] of [['#ffffff',9],[color,5]]){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.arc(x,y,r,a,b,ccw);c.stroke()}c.restore();
+  const tx=-Math.sin(b)*(ccw?-1:1),ty=Math.cos(b)*(ccw?-1:1);arrow(c,x+Math.cos(b)*r-tx*6,y+Math.sin(b)*r-ty*6,tx,ty,color)}
+ function shadow(c,x,y,w,alpha=.2){c.save();c.fillStyle='rgba(21,55,53,'+alpha+')';c.beginPath();c.ellipse(x,y,Math.max(4,w),Math.max(2,w*.16),0,0,TAU);c.fill();c.restore()}
+ function floorLine(c,y=122){line(c,[[34,y],[206,y]],'#9fb8b6',4)}
+ // Tap target: white ring with an accent outline and a soft ripple.
+ function ring(c,x,y,p,color,reduced){const k=reduced?.3:p;c.save();
+  c.globalAlpha=reduced?.6:1-k;c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.arc(x,y,11+k*13,0,TAU);c.stroke();c.globalAlpha=1;
+  c.fillStyle='#ffffff55';c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(x,y,10,0,TAU);c.fill();c.stroke();
+  c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();c.arc(x,y,13,0,TAU);c.stroke();c.restore()}
+ function ball(c,x,y,angle=0,blueUp=false,r=30,alpha=1){
+  c.save();c.globalAlpha*=alpha;c.translate(x,y);c.rotate(angle+(blueUp?Math.PI/2:0));c.beginPath();c.arc(0,0,r,0,TAU);c.save();c.clip();
   c.fillStyle=colors.blue;c.fillRect(-r,-r,r,r*2);c.fillStyle=colors.red;c.fillRect(0,-r,r,r*2);
-  c.fillStyle=colors.green;c.fillRect(-r*.12,-r,r*.24,r*2);
-  const shade=c.createRadialGradient(-r*.36,-r*.48,1,0,0,r*1.18);shade.addColorStop(0,'#ffffff63');shade.addColorStop(.48,'#ffffff00');shade.addColorStop(1,'#07132999');c.fillStyle=shade;c.fillRect(-r,-r,r*2,r*2);
-  c.restore();c.strokeStyle='#e3edfb9e';c.lineWidth=1.4;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
+  c.fillStyle=colors.green;c.fillRect(-r*.125,-r,r*.25,r*2);
+  const shade=c.createRadialGradient(-r*.42,-r*.55,1,-r*.1,-r*.1,r*1.25);shade.addColorStop(0,'#ffffff8c');shade.addColorStop(.35,'#ffffff10');shade.addColorStop(.75,'#0816290d');shade.addColorStop(1,'#08162980');
+  c.fillStyle=shade;c.fillRect(-r,-r,r*2,r*2);c.restore();
+  c.strokeStyle='#162237';c.lineWidth=Math.max(1.2,r*.06);c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.restore();
  }
- // Racing uses the approved three-dimensional BallZ sphere rather than
- // human illustrations. Roll is head-on; pitch is an explicit side view.
+ function check(c,x,y,r=18){disk(c,x,y,r+3,'#ffffff');disk(c,x,y,r,'#c8ff51');line(c,[[x-r*.5,y],[x-r*.1,y+r*.42],[x+r*.55,y-r*.42]],'#153618',4)}
+ function label(c,text,x,y,color=colors.ink,size=13){c.save();c.font='900 '+size+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#ffffff';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);c.restore()}
+ // Basketball shot, seen from behind the shooter as in the games: gather,
+ // then the ball rises on a high arc with backspin and drops through the rim.
+ function shot(c,cycle,turns,reduced){
+  const hx=120,hy=36;
+  c.save();c.fillStyle='#ffffffb0';c.strokeStyle='#9fb8b6';c.lineWidth=2.5;c.beginPath();c.roundRect(hx-27,hy-30,54,34,4);c.fill();c.stroke();
+  c.strokeStyle='#c4d4d3';c.strokeRect(hx-10,hy-17,20,14);c.restore();
+  const through=!reduced&&cycle>.6&&cycle<.8,sway=through?Math.sin((cycle-.6)*60)*(1-(cycle-.6)*5)*3:0;
+  c.save();c.strokeStyle='#b8c8c7';c.lineWidth=1.4;for(let i=0;i<=6;i++){const a=i/6;line(c,[[hx-16+32*a,hy],[hx-10+20*a+sway,hy+17]],'#b8c8c7',1.4)}c.restore();
+  c.save();c.strokeStyle=colors.rim;c.lineWidth=3.5;c.beginPath();c.ellipse(hx,hy,17,4.5,0,Math.PI,TAU);c.stroke();c.restore();
+  // Release from the shooter's hands below and to the right, peak above
+  // the rim, then drop in. The guide and the ball share one curve.
+  const P0=[150,112],P1=[98,-34],P2=[hx,hy-3],bez=k=>[(1-k)**2*P0[0]+2*(1-k)*k*P1[0]+k*k*P2[0],(1-k)**2*P0[1]+2*(1-k)*k*P1[1]+k*k*P2[1]];
+  let [x,y]=P0,r=24,a=0,alpha=1,front=false,k=0;
+  const k0=.12,k1=.62;
+  if(reduced){k=.5;[x,y]=bez(k);r=15;a=-.6;}
+  else if(cycle<k0){y=P0[1]+Math.sin(cycle/k0*Math.PI)*6;}
+  else if(cycle<k1){k=(cycle-k0)/(k1-k0);const e=k<.5?2*k*k:1-(-2*k+2)**2/2;k=.15*k+.85*e;[x,y]=bez(k);r=24-15*k;a=-turns*TAU*k;}
+  else if(cycle<.8){const q=(cycle-k1)/.18;x=hx;y=hy-3+q*26;r=9;a=-turns*TAU;front=q<.75;}
+  else{alpha=(cycle-.8)/.2;}
+  c.save();c.setLineDash([2,9]);c.lineCap='round';c.strokeStyle=colors.soft;c.lineWidth=3;c.beginPath();c.moveTo(...P0);c.quadraticCurveTo(...P1,...P2);c.stroke();c.restore();
+  // motion streaks behind a ball in flight
+  if(!reduced&&cycle>=k0&&cycle<k1){c.save();for(let i=1;i<=3;i++){const [sx,sy]=bez(Math.max(0,k-i*.05));c.globalAlpha=.18/i;ball(c,sx,sy,a,false,r+i)}c.restore()}
+  if(reduced||cycle<k0+.03||cycle>=.8)shadow(c,P0[0],136,22,.18*alpha);
+  ball(c,x,y,a,false,r,alpha);
+  if(front){c.save();c.strokeStyle=colors.rim;c.lineWidth=3.5;c.beginPath();c.ellipse(hx,hy,17,4.5,0,0,Math.PI);c.stroke();c.restore();}
+  if(!reduced&&(cycle>=.8||cycle<k0))curved(c,P0[0],P0[1],35,-.2*Math.PI,-.8*Math.PI,true,colors.go);
+  if(reduced||cycle>.62&&cycle<.95)label(c,turns===3?'3 spins':'1 spin',hx+64,hy+6,colors.go,14);
+ }
+ // Racing uses the approved three-dimensional BallZ sphere. Roll is head-on;
+ // pitch is an explicit side view.
  function drive(c,gesture,p){
   const pitch=gesture==='drive-forward'||gesture==='drive-back';
   const sign=gesture==='drive-left'||gesture==='drive-forward'?-1:gesture==='drive-right'||gesture==='drive-back'?1:0;
-  const angle=sign*(.06+.69*p),x=120,y=78,r=53;
+  const angle=sign*(.06+.69*p),x=120,y=74,r=50;
   const a=pitch?[-Math.cos(angle),Math.sin(angle),0]:[Math.sqrt(.75)*Math.cos(angle),-Math.sqrt(.75)*Math.sin(angle),-.5];
-  c.save();
-  c.beginPath();c.ellipse(x,y+r+6,r*.73,5,0,0,TAU);c.fillStyle='#06101b85';c.fill();
+  shadow(c,x,y+r+8,r*.75,.22);
   let rendered=false;try{rendered=!!root.BallZLivingBall?.draw?.(c,x,y,r,a)}catch{}
   if(!rendered){
    if(pitch)ball(c,x,y,angle,false,r);
@@ -48,72 +80,69 @@
     c.fillStyle=colors.blue;c.beginPath();c.ellipse(0,0,r,r,0,-Math.PI/2,Math.PI/2);c.ellipse(0,0,r*.63,r,0,Math.PI/2,-Math.PI/2,true);c.fill();
     c.strokeStyle=colors.green;c.lineWidth=5;c.beginPath();c.ellipse(0,0,r*.63,r,0,-Math.PI/2,Math.PI/2);c.stroke();
     const shade=c.createRadialGradient(-r*.36,-r*.48,1,0,0,r*1.18);shade.addColorStop(0,'#ffffff63');shade.addColorStop(.48,'#ffffff00');shade.addColorStop(1,'#07132999');c.fillStyle=shade;c.fillRect(-r,-r,r*2,r*2);c.restore();
+    c.strokeStyle='#162237';c.lineWidth=2.5;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
    }
   }
-  c.restore();
   if(sign){
-   const start=sign<0?-Math.PI*.18:-Math.PI*.82,end=sign<0?-Math.PI*.85:-Math.PI*.15,arcRadius=64;
-   c.save();c.strokeStyle='#081421';c.lineWidth=8;c.beginPath();c.arc(x,y,arcRadius,start,end,sign<0);c.stroke();c.strokeStyle=colors.arrow;c.lineWidth=4;c.beginPath();c.arc(x,y,arcRadius,start,end,sign<0);c.stroke();c.restore();
-   arrow(c,x+Math.cos(end)*arcRadius,y+Math.sin(end)*arcRadius,-Math.sin(end)*sign,Math.cos(end)*sign);
+   const start=sign<0?-Math.PI*.18:-Math.PI*.82,end=sign<0?-Math.PI*.85:-Math.PI*.15,col=pitch?colors.go:sign<0?colors.left:colors.right;
+   curved(c,x,y,r+13,start,end,sign<0,col);
   }
-  if(pitch){
-   c.save();c.font='900 10px system-ui';c.fillStyle='#e1edf8';c.textAlign='center';
-   c.fillText('FRONT',35,84);c.fillText('YOU',204,84);c.restore();
-   line(c,[[55,79],[64,79]],'#dbe5f1',2);line(c,[[176,79],[184,79]],'#dbe5f1',2);
-  }
+  if(pitch){label(c,'FRONT',32,80,colors.ink,11);label(c,'YOU',208,80,colors.ink,11)}
  }
- // Fixed logical canvas coordinates make the same demonstration readable on
- // TV and phone. Reduced motion retains the static pose plus explicit arrows.
+ // Fixed logical canvas coordinates make the same card readable on TV and
+ // phone. Reduced motion keeps a clear static pose plus the arrows.
  function draw(c,gesture,time=0,reduced=false,success=false){
   if(!gestures.has(gesture))return;
   c.clearRect(0,0,240,150);
   const cycle=reduced?.25:((time%2200)+2200)%2200/2200,p=(1-Math.cos(cycle*TAU))/2;
   if(gesture.startsWith('drive-')){drive(c,gesture,p);return}
-  let x=120,y=74,a=0,radius=30,blueUp=false,holding=true,floor=false,roll=false,toss=false,tap=false,turn=false;
-  if(gesture==='shake'){x=120+Math.sin(cycle*TAU*3)*20;a=Math.sin(cycle*TAU*3)*.14;}
-  else if(gesture==='dribble'||gesture==='up'){y=gesture==='up'?91-34*p:53+44*p}
-  else if(gesture==='raise'||gesture==='pickup')y=92-39*p;
-  else if(gesture==='left'||gesture==='right'){a=(gesture==='left'?1:-1)*(.12+p*.48);turn=true}
-  else if(gesture==='pass'){x=78+84*p;}
-  else if(gesture==='cross-left'||gesture==='cross-right')x=120+(gesture.endsWith('left')?-1:1)*33*p;
-  else if(gesture==='tap-red'||gesture==='tap-side-blue')tap=true;
-  else if(gesture==='blue'||gesture==='twist'||gesture==='twist-only'||gesture==='power'||gesture==='tap-blue'||gesture==='tap-green'||gesture==='tap-green-up'){blueUp=true;a=gesture==='twist'||gesture==='twist-only'||gesture==='power'?Math.sin(cycle*TAU)*.12:0;tap=gesture.startsWith('tap')||gesture==='twist'||gesture==='power';if(gesture==='tap-green')blueUp=false;}
-  else if(gesture==='red-floor'){floor=true;y=61+28*p;a=Math.PI/2;}
-  else if(gesture==='tilt'){floor=true;y=87;a=Math.sin(cycle*TAU)*.42;turn=true;}
-  else if(gesture==='floor'||gesture==='roll'||gesture==='steer'){
-   floor=true;roll=gesture==='roll'||gesture==='steer';const aiming=gesture==='steer'&&cycle<.5,q=aiming?0:gesture==='steer'?(cycle-.5)*2:p;
-   holding=gesture==='floor'||aiming||q<.16;y=gesture==='floor'?61+28*p:97-43*q;radius=roll?30-10*q:30;a=gesture==='floor'?0:aiming?Math.sin(cycle*TAU*2)*.38:q*TAU;
-  }else if(gesture==='toss'||gesture==='toss-plain'||gesture==='toss-three'){
-   toss=true;y=99-51*p;a=Math.max(0,Math.min(1,(cycle-.12)/.76))*TAU*(gesture==='toss-three'?3:gesture==='toss-plain'?0:1);holding=cycle<.12||cycle>.88;
+  if(gesture==='shoot'||gesture==='shoot-three'||gesture==='toss-three'){const slow=reduced?.25:((time%2600)+2600)%2600/2600;shot(c,slow,gesture==='shoot'?1:3,reduced);if(success)check(c,206,118);return}
+  let x=120,y=72,a=0,r=30,blueUp=false,floorY=0,lane=false,alpha=1;
+  if(gesture==='hold'){y=72+Math.sin(cycle*TAU)*1.5;}
+  else if(gesture==='shake'){x=120+Math.sin(cycle*TAU*3)*22;a=Math.sin(cycle*TAU*3)*.16;}
+  else if(gesture==='dribble'){floorY=124;y=50+(124-30-50)*p;}
+  else if(gesture==='up'||gesture==='raise'||gesture==='pickup'){y=98-44*p;}
+  else if(gesture==='left'||gesture==='right'){a=(gesture==='left'?1:-1)*(.12+p*.48);}
+  else if(gesture==='pass'){x=70+100*p;}
+  else if(gesture==='cross-left'||gesture==='cross-right')x=120+(gesture.endsWith('left')?-1:1)*38*p;
+  else if(gesture==='blue'){a=-Math.PI/2*(1-p);blueUp=true;}
+  else if(gesture==='twist'||gesture==='twist-only'||gesture==='power'){blueUp=true;a=Math.sin(cycle*TAU)*.35;}
+  else if(gesture==='tap-blue'||gesture==='tap-green-up')blueUp=true;
+  else if(gesture==='red-floor'){floorY=124;y=60+34*p;a=-Math.PI/2;} // red side up, set on the floor
+  else if(gesture==='floor'){floorY=124;y=60+34*p;}
+  else if(gesture==='tilt'){floorY=124;y=94;a=Math.sin(cycle*TAU)*.42;}
+  else if(gesture==='roll'||gesture==='steer'){
+   lane=true;const aiming=gesture==='steer'&&cycle<.5,q=aiming?0:gesture==='steer'?(cycle-.5)*2:p;
+   y=106-58*q;r=28-14*q;a=aiming?Math.sin(cycle*TAU*2)*.38:q*TAU;
+  }else if(gesture==='toss'||gesture==='toss-plain'){
+   const k=Math.max(0,Math.min(1,(cycle-.12)/.76));y=98-56*Math.sin(k*Math.PI);a=gesture==='toss-plain'?0:-k*TAU;
   }
-  if(roll){line(c,[[40,140],[84,29]],'#b3d5ae',3);line(c,[[200,140],[156,29]],'#b3d5ae',3);line(c,[[40,140],[200,140]],'#b3d5ae',3)}else if(floor)line(c,[[30,119],[210,119]],'#b3d5ae',5);
-  // A narrow shadow makes the release or height change apparent.
-  c.fillStyle='#07111b4f';c.beginPath();c.ellipse(x,roll?y+radius:128,roll?radius:36-p*10,5,0,0,TAU);c.fill();
-  if(gesture==='pass'){hand(c,40,91,1,-.1);hand(c,200,91,-1,.1);}
-  else if(holding){c.save();c.translate(x,y);c.rotate(turn?a*.7:0);hand(c,-29,9,1,-.12);hand(c,29,9,-1,.12);c.restore()}
-  else if(toss){hand(c,91,107,1,.12);hand(c,149,107,-1,-.12)}
-  else if(roll){hand(c,91,107,1,.12);hand(c,149,107,-1,-.12)}
-  ball(c,x,y,a,blueUp,radius);
-  if(gesture==='shake'){arrow(c,47,74,-1,0,colors.shake);arrow(c,193,74,1,0,colors.shake)}
-  else if(gesture==='dribble'){arrow(c,190,104,0,1,colors.arrow,reduced||cycle<.5?1:.25);arrow(c,190,44,0,-1,colors.arrow,reduced||cycle>=.5?1:.25)}
-  else if(['up','raise','pickup','floor'].includes(gesture))arrow(c,190,gesture==='floor'?100:46,0,gesture==='floor'?1:-1);
-  else if(gesture==='tilt'){arrow(c,48,75,-1,0);arrow(c,192,75,1,0)}
-  else if(gesture==='red-floor'){arrow(c,190,100,0,1)}
-  else if(turn){const s=gesture==='left'?1:-1;arrow(c,120+s*71,90,0,1,s>0?'#ff8b9b':'#8fcaff')}
-  else if(gesture==='pass')arrow(c,120,28,1,0);
-  else if(gesture.startsWith('cross-'))arrow(c,gesture.endsWith('left')?43:197,73,gesture.endsWith('left')?-1:1,0);
-  else if(roll){if(gesture==='steer'&&(reduced||cycle<.5)){arrow(c,52,36,-1,0);arrow(c,188,36,1,0)}else arrow(c,190,57,0,-1)}
-  else if(toss){arrow(c,192,47,0,-1,colors.toss);if(gesture!=='toss-plain')spin(c,x,y,cycle,colors.toss)}
+  if(lane){line(c,[[46,142],[92,30]],'#b3c9c7',3);line(c,[[194,142],[148,30]],'#b3c9c7',3)}
+  if(floorY)floorLine(c,floorY);
+  // contact shadow: a narrow shadow shows lift and release
+  const ground=floorY||lane?(lane?y+r*.95:floorY+2):126,lift=floorY?Math.max(0,(floorY-r-y)/60):Math.max(0,(98-y)/60);
+  shadow(c,x,ground,r*(1-.35*Math.min(1,lift)),.2-.08*Math.min(1,lift));
+  if(gesture==='hold'){c.save();c.globalAlpha=reduced?.7:.35+.35*p;c.strokeStyle=colors.go;c.lineWidth=3;c.beginPath();c.arc(x,y,r+9+(reduced?0:p*3),0,TAU);c.stroke();c.restore()}
+  if(gesture==='pass'||gesture.startsWith('cross-')){c.save();for(let i=1;i<4;i++){const gx=x-(gesture==='cross-left'?-1:1)*i*9;c.globalAlpha=.1/i;ball(c,gx,y,a,false,r)}c.restore()}
+  ball(c,x,y,a,blueUp,r,alpha);
+  if(gesture==='shake'){arrow(c,52,72,-1,0,colors.shake);arrow(c,188,72,1,0,colors.shake);for(const s of [-1,1])line(c,[[120+s*44,58],[120+s*50,58]],colors.shake,3),line(c,[[120+s*46,86],[120+s*52,86]],colors.shake,3)}
+  else if(gesture==='dribble'){arrow(c,192,98,0,1,colors.go,reduced||cycle<.5?1:.25);arrow(c,192,46,0,-1,colors.go,reduced||cycle>=.5?1:.25)}
+  else if(['up','raise','pickup'].includes(gesture))arrow(c,190,48,0,-1,colors.go);
+  else if(gesture==='floor'||gesture==='red-floor')arrow(c,190,96,0,1,colors.go);
+  else if(gesture==='tilt'){arrow(c,50,94,-1,0,colors.go);arrow(c,190,94,1,0,colors.go)}
+  else if(gesture==='left'||gesture==='right'){const s=gesture==='left'?1:-1,col=s>0?colors.left:colors.right;curved(c,x,y,r+12,s>0?-Math.PI*.82:-Math.PI*.18,s>0?-Math.PI*.15:-Math.PI*.85,s<0,col)}
+  else if(gesture==='pass')arrow(c,120,26,1,0,colors.go);
+  else if(gesture.startsWith('cross-'))arrow(c,gesture.endsWith('left')?40:200,72,gesture.endsWith('left')?-1:1,0,colors.go);
+  else if(gesture==='blue')arrow(c,120,24,0,-1,colors.right);
+  else if(gesture==='roll'||gesture==='steer'){if(gesture==='steer'&&(reduced||cycle<.5)){arrow(c,56,40,-1,0,colors.go);arrow(c,184,40,1,0,colors.go)}else arrow(c,192,56,0,-1,colors.go)}
+  else if(gesture==='toss'||gesture==='toss-plain'){arrow(c,192,48,0,-1,colors.toss);if(gesture==='toss')curved(c,x,y,r+11,-.2*Math.PI,-.8*Math.PI,true,colors.toss)}
   else if(gesture==='twist'||gesture==='twist-only'||gesture==='power'){
-   c.beginPath();c.ellipse(x,y,50,15,0,.08,Math.PI-.08);c.strokeStyle='#071421';c.lineWidth=7;c.stroke();c.strokeStyle=colors.arrow;c.lineWidth=3.5;c.stroke();
-   arrow(c,73,79,-1,-.5);
+   c.save();for(const [col,w] of [['#ffffff',9],[colors.go,5]]){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.ellipse(x,y+4,r+20,12,0,.15,Math.PI-.15);c.stroke()}c.restore();
+   const te=Math.PI-.15,ax=x+(r+20)*Math.cos(te),ay=y+4+12*Math.sin(te);arrow(c,ax,ay,-(r+20)*Math.sin(te),12*Math.cos(te),colors.go);
   }
-  if(tap&&(!['twist','power'].includes(gesture)||reduced||cycle>.68)){
-   const target=gesture==='tap-blue'?[120,42]:gesture==='tap-red'?[137,58]:gesture==='tap-side-blue'?[103,58]:[120,74],tapColor=gesture==='tap-red'?colors.red:['tap-blue','tap-side-blue'].includes(gesture)?'#79bdff':colors.green;
-   c.save();c.globalAlpha=reduced?1:.75+.25*p;disk(c,...target,9,tapColor);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(...target,12+p*5,0,TAU);c.stroke();c.restore();
-   arrow(c,target[0]-31,target[1]-20,.8,.6,tapColor);rr(c,target[0]-5,target[1]-30+p*12,10,23,5,colors.skin,colors.edge);
-  }
-  if(success||gesture==='success'){disk(c,192,35,18,'#bdf552');line(c,[[182,35],[190,43],[202,27]],'#163b24',4)}
+  const tap={'tap-blue':[x,y-r*.55,colors.right],'tap-red':[x+r*.55,y,colors.left],'tap-side-blue':[x-r*.55,y,colors.right],'tap-green':[x,y,colors.go],'tap-green-up':[x,y,colors.go],twist:[x,y,colors.go],power:[x,y,colors.go]}[gesture];
+  if(tap&&(!['twist','power'].includes(gesture)||reduced||cycle>.68))ring(c,tap[0],tap[1],cycle*1.5%1,tap[2],reduced);
+  if(success||gesture==='success')check(c,200,36);
  }
  function create(env=root){
   const states=new WeakMap(),active=new Set();let frame=0;

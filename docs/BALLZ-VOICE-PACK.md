@@ -141,3 +141,12 @@ A single complete utterance from the same pinned stock Ryan speaker, used once p
 - Hold your ball still. During the race, tap blue twice to pause.
 
 Original stock Ryan, independently synthesized complete lines. The existing turn-left and turn-right recordings are reused. The lesson waits for speech; tossing skips immediately.
+
+### Arcade Basketball shot card
+
+- Nice! Keep shooting.
+- Shoot it up with one spin.
+- Too many spins.
+- Not enough spin.
+
+Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The first line is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
