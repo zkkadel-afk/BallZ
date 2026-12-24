@@ -248,7 +248,12 @@
   unsub?.();unsub=null;races=[null,null];
  }
  doc.addEventListener('keydown',onKey);doc.addEventListener('keyup',onKey);
- doc.addEventListener('ballz:multiplayer',refreshReady);
+ doc.addEventListener('ballz:multiplayer',()=>{
+  refreshReady();
+  // Connecting ball 2 on the solo Racing track picker opens 2-Ball Racing.
+  const s=multi();
+  if(!active&&s?.ready&&doc.documentElement.dataset.ballzRoute==='racing'&&root.BallZRacing?.setup&&typeof root.showPage==='function')root.showPage('racing-duo');
+ });
  doc.addEventListener('visibilitychange',()=>{if(active&&doc.hidden)pause('Paused while away.')});
  // The always-loaded route stub (console-shell/racing-duo-route.js) forwards here.
  function phase(v){primaryReady=!!v;refreshReady()}

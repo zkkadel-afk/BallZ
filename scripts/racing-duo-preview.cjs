@@ -22,6 +22,12 @@ async function main(){
  await shot('duo-race');
  console.log('state',await ev('window.BallZRacingDuo&&window.BallZRacingDuo.state'));
  console.log('races',await ev('JSON.stringify((window.BallZRacingDuo.races()||[]).map(r=>r&&[Math.round(r.progress),Math.round(r.speed),r.lane.toFixed(2)]))'));
+ await ev('(()=>{const r=window.BallZRacingDuo.races();r.forEach((x,i)=>{x.progress=x.track.length-(i?30:10);});return true})()');
+ await sleep(2500);await shot('duo-results');
+ console.log('state2',await ev('window.BallZRacingDuo.state'));
+ await cdp('Page.navigate',{url:'http://127.0.0.1:8765/index.html?devDemo=1#racing-duo'});await sleep(4000);
+ await key('keyDown','ArrowRight');await key('keyUp','ArrowRight');await key('keyDown','ArrowRight');await key('keyUp','ArrowRight');await sleep(300);
+ await key('keyDown','Enter');await key('keyUp','Enter');await sleep(4500);await key('keyDown','w','KeyW');await sleep(2500);await shot('duo-metro');
  console.log('logs',logs.join('\n'));
  socket.close();
 }
