@@ -1,7 +1,9 @@
-/* Music Lab: Rhythm Rescue. Notes fly down the highway; hit the ball when
-   a note reaches the line to rescue the song. Tip Ball2 like a steering
+/* Music Lab: Rhythm Rescue. Notes fly down three colored lanes; tap the
+   matching part of the ball (blue side, green stripe, red side) when a
+   note reaches the line to rescue the song. Tip Ball2 like a steering
    wheel to spin the jukebox, shake to choose. Mouse, finger and keyboard
-   work too. Only a hit on time is scored: extra hits never cost anything.
+   work too. Only the right color on time is scored: a wrong or extra hit
+   never costs anything.
    Songs and timing live in rhythm-songs.js and rhythm-core.js, the synth
    band in rhythm-audio.js; this file is screens, input and drawing. */
 (function(){
@@ -33,6 +35,14 @@
  };
  const svg=k=>'<svg viewBox="0 0 100 100" aria-hidden="true">'+(ICON[k]||ICON.star)+'</svg>';
  const STAR_SVG='<svg viewBox="0 0 100 100"><path d="M50 6l12.6 27.4 29.9 3.3-22.3 20.2 6.3 29.5L50 71.5 23.5 86.4l6.3-29.5L7.5 36.7l29.9-3.3z" fill="#ffd24a" stroke="#8a5a00" stroke-width="5" stroke-linejoin="round"/></svg>';
+ // The three moves, left to right, the same taps as every BallZ menu.
+ const PADS=[
+  {color:'blue',keys:'← or A',say:'Blue: tap the blue side of the ball'},
+  {color:'green',keys:'↓ or Space',say:'Green: tap the green stripe'},
+  {color:'red',keys:'→ or D',say:'Red: tap the red side of the ball'}
+ ];
+ const LANE={blue:-1,green:0,red:1},HUE={blue:'#3fa9ff',green:'#3dfc84',red:'#ff4d5e'};
+ const KEYS={ArrowLeft:'blue',a:'blue',j:'blue',ArrowDown:'green',ArrowUp:'green',s:'green',k:'green',' ':'green',Enter:'green',ArrowRight:'red',d:'red',l:'red'};
  const LEVEL_LOOK={easy:{color:'#7bd64a',pips:1,speed:'1.6s',gap:'.8s',note:'Slow and steady'},medium:{color:'#3fa9ff',pips:2,speed:'1.1s',gap:'.45s',note:'More notes'},hard:{color:'#ff5a6e',pips:3,speed:'.7s',gap:'.2s',note:'Fast and full'}};
 
  root.innerHTML=`<div class="rr-stage" data-screen="pick">
@@ -58,8 +68,8 @@
    <div class="rr-progress" aria-hidden="true"><i></i></div>
    <div class="rr-combo"><small>Combo</small><span class="rr-combo-n">0</span></div>
    <div class="rr-count" hidden></div>
-   <div class="rr-tip"><span class="rr-move" data-move="hit"><i><span class="rr-ball"></span></i>Hit the ball when a note reaches the line</span></div>
-   <button type="button" class="rr-btn rr-pause" data-rr="pause" aria-label="Pause">Pause</button>
+   <div class="rr-gold" aria-hidden="true"><span class="rr-move" data-move="shake"><i><span class="rr-ball rr-ball-gold"></span></i>Gold trail? Shake!</span></div>
+   <div class="rr-pads" role="group" aria-label="Your three moves">${PADS.map(p=>`<button type="button" class="rr-pad" data-pad="${p.color}" aria-label="${p.say}"><span class="rr-pad-ball" aria-hidden="true"><i class="rr-part-red"></i><i class="rr-part-green"></i><i class="rr-part-blue"></i><i class="rr-tapper"></i></span><b>Tap ${p.color}</b><kbd>${p.keys}</kbd></button>`).join('')}</div>
   </section>
   <section class="rr-screen rr-done" aria-label="Song rescued" hidden>
    <div class="rr-results">
@@ -75,17 +85,13 @@
    <span class="rr-move" data-move="shake" data-guide="shake"><i><span class="rr-ball"></span></i>Shake to choose</span>
    <button type="button" class="rr-btn rr-choose" data-rr="choose">Choose</button>
   </div>
-  <div class="rr-overlay rr-pause-menu" hidden role="dialog" aria-label="Paused"><div class="rr-card">
-   <h2>Paused</h2>
-   <button type="button" class="rr-btn" data-rr="resume">Keep playing</button>
-   <button type="button" class="rr-btn" data-rr="restart">Start over</button>
-   <button type="button" class="rr-btn" data-rr="songs">New song</button>
-   <button type="button" class="rr-btn" data-rr="home">Back to Home</button>
-  </div></div>
+  <button type="button" class="rr-btn rr-pause" data-rr="pause" aria-label="Pause" hidden>Ⅱ Pause <small>Esc</small></button>
  </div>`;
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
  const stage=$('.rr-stage'),canvas=$('.rr-canvas'),ctx=canvas.getContext('2d'),wheel=$('.rr-wheel');
  const audio=AudioKit.create();
+ // The site's pause menu, the same one Putt Club and Racing use.
+ const pauseMenu=window.BallZPauseMenu?.create({owner:'music',host:stage,ready:()=>now()-ballAt<1.5,onBack:()=>resume()});
 
  // ---------- saved best stars ----------
  const store=window.BallZPlatform?.createStore?.('music',{validate:Core.validSave});
@@ -97,10 +103,10 @@
 
  // ---------- state ----------
  let active=false,raf=0,lastFrame=0,screen='pick',focus=Math.max(0,SONGS.findIndex(s=>s.id===lastSong)),levelFocus=LEVEL_ORDER.indexOf(lastLevel);
- let preview=null,previewTimer=0,game=null,paused=false,toldHowTo=false,toldGold=false,lastAccuracy=1,acceptAt=0;
+ let preview=null,previewTimer=0,game=null,paused=false,toldHowTo=false,toldGold=false,lastAccuracy=1,acceptAt=0,coachColors=false;
  const shake=new Core.ShakeMeter({need:.5}),tilt=new Core.SteerTilt(),hits=new Core.BallHits(typeof ImpactDetector!=='undefined'?ImpactDetector:null),lag=new Core.LagTracker();
  let pointerShake=0,pointerHeld=false,lastPointer=null,keyHeld=false,ballAt=-9;
- const fx={bursts:[],pops:[],ballSquash:0,glow:0,lights:0};
+ const fx={bursts:[],pops:[],ballSquash:0,glow:0,lights:0,pad:{blue:0,green:0,red:0},want:{blue:0,green:0,red:0}};
 
  function speak(words,priority=2){try{window.BallZVoice?.speak?.(words,{channel:'music',priority,replace:true,maxAge:3000,valid:()=>active});}catch{}}
 
@@ -157,7 +163,7 @@
  function show(next){
   screen=next;stage.dataset.screen=next;
   $('.rr-pick').hidden=next!=='pick';$('.rr-level-screen').hidden=next!=='level';$('.rr-hud').hidden=next!=='play';$('.rr-done').hidden=next!=='done';
-  $('.rr-guide').hidden=next==='play';
+  $('.rr-guide').hidden=next==='play';$('.rr-pause').hidden=next!=='play';
   const chooseBtn=$('.rr-guide .rr-choose');chooseBtn.hidden=next==='done';
   $('[data-guide=tilt]').hidden=next==='done';
   $('[data-guide=shake]').innerHTML='<i><span class="rr-ball"></span></i>'+(next==='done'?'Shake to play again':'Shake to choose');
@@ -180,30 +186,43 @@
   const song=SONGS[focus],level=LEVEL_ORDER[levelFocus],chart=Core.buildChart(Songs,song,level);
   const judge=new Core.Judge(chart),L=LEVELS[level];
   const range=chart.notes.reduce((r,n)=>[Math.min(r[0],n.midi),Math.max(r[1],n.midi)],[127,0]);
-  game={song,level,chart,judge,player:null,range,started:false,finished:false,countBeats:song.beats===3?3:song.beats===2?4:4,lastBeat:-1,startedAt:now(),rescued:0,pausedAt:0};
+  game={song,level,chart,judge,player:null,range,started:false,finished:false,countBeats:song.beats===3?3:song.beats===2?4:4,lastBeat:-1,startedAt:now(),rescued:0,pausedAt:0,wrongRun:0,toldWrong:false,told:{}};
   hits.reset();shake.reset();fx.bursts=[];fx.pops=[];fx.lights=0;
   show('play');updateHud();$('.rr-progress i').style.width='0%';
-  const tip=$('.rr-tip');tip.classList.remove('rr-gone');
+  // Easy has no green notes, so its green pad steps back.
+  for(const b of $$('.rr-pad'))b.dataset.used=String(chart.notes.some(n=>n.color===b.dataset.pad));
+  $('.rr-gold').hidden=!chart.notes.some(n=>n.gold);
   const go=()=>{if(!game||game.song!==song)return;
    game.player=audio.player(song,{tempo:L.tempo,chart,mode:'chart',countIn:game.countBeats,volume:1});
    game.started=true;
-   setTimeout(()=>tip.classList.add('rr-gone'),6000);
   };
-  if(!toldHowTo){toldHowTo=true;speak('Hit the ball when a note reaches the line!',3);setTimeout(go,2300);}
-  else{if(lastAccuracy<.5)speak('Listen for the beat.',2);go();}
+  // The first song of a visit: Ryan says how, then names each color as
+  // its first note rolls in.
+  if(!toldHowTo){toldHowTo=true;coachColors=true;speak('Tap the color that matches each note.',3);setTimeout(go,2600);}
+  else{coachColors=false;if(lastAccuracy<.5)speak('Listen for the beat.',2);go();}
  }
  function endSong(keep){
   if(!game)return;game.player?.stop(keep?.6:.15);if(!keep)game=null;
  }
  function songTime(perf){return game?.player?game.player.songTime(perf):-9;}
- // A hit from any input. `age` is how long ago the hit really happened.
- function onHit(source,age=0,force=1){
+ // A hit from any input. `age` is how long ago the hit really happened;
+ // color is the move: 'blue', 'green' or 'red'.
+ function onHit(source,age=0,force=1,color='green'){
   if(!active)return;
   if(screen!=='play'||!game?.player||paused){return;}
-  fx.ballSquash=1;
+  if(!HUE[color])color='green';
+  fx.ballSquash=1;fx.pad[color]=1;padFlash(color,'rr-hit');
   const perf=performance.now(),t=songTime(perf)-age-lag.get(source);
-  const r=game.judge.hit(t);
+  const r=game.judge.hit(t,color);
   if(!r){audio.tap(force);return;} // no note here: a soft tap, never a penalty
+  if(r.wrong){
+   // The wrong color near a note: no points lost, the note stays live, and
+   // its own lane lights up to show which move it wants.
+   audio.tap(force*.6);fx.want[r.want]=1;padFlash(r.want,'rr-want');
+   if(++game.wrongRun>=3&&!game.toldWrong){game.toldWrong=true;speak('Same color, right on the line!',2);}
+   return;
+  }
+  game.wrongRun=0;
   lag.learn(source,r.delta);
   game.player.rescue(r.note,r.grade);game.rescued++;
   const pos=notePos(r.note,0);
@@ -236,12 +255,17 @@
  }
 
  // ---------- pause ----------
- function openPause(){
+ function openPause(detail){
   if(screen!=='play'||!game||paused)return;
-  paused=true;game.pausedAt=songTime();game.player?.stop(.1);game.player=null;$('.rr-pause-menu').hidden=false;
-  setTimeout(()=>$('.rr-pause-menu [data-rr=resume]')?.focus(),30);
+  paused=true;game.pausedAt=songTime();game.player?.stop(.1);game.player=null;hits.reset();
+  pauseMenu?.show({title:'Paused',detail:typeof detail==='string'?detail:game.song.title+' · '+LEVELS[game.level].name,actions:[
+   {id:'resume',label:'Keep playing',sub:'Back into the song',primary:true,run:resume},
+   {id:'restart',label:'Start over',sub:'This song from the top',run:()=>{closePause();startSong();}},
+   {id:'songs',label:'New song',sub:'Back to the jukebox',run:backToSongs},
+   {id:'home',label:'Home',sub:'Leave Music Lab',run:goHome}
+  ]});
  }
- function closePause(){paused=false;$('.rr-pause-menu').hidden=true;}
+ function closePause(){paused=false;pauseMenu?.hide();}
  function resume(){
   if(!game||!paused)return;closePause();
   const L=LEVELS[game.level],from=Math.max(0,game.pausedAt-1.2);
@@ -265,11 +289,12 @@
   const g=geometry(),travel=game?.chart.travel||2,z=clamp(ahead/travel,-.25,1.05);
   const p=1/(1+3*Math.max(0,z)),k=(p-.25)/.75;
   const y=z<0?g.hitY-z*(H-g.hitY)*2.2:g.horizonY+(g.hitY-g.horizonY)*k;
-  const [lo,hi]=game?.range||[60,72],span=Math.max(5,hi-lo),off=((note.midi-lo)/span-.5)*1.2;
-  return {x:g.cx+off*g.half*Math.max(.25,p)*.82,y,scale:Math.max(.25,p),z};
+  // Each color has its own lane: blue left, green middle, red right.
+  const top=g.half*.25,w=z<0?g.half:top+(g.half-top)*k;
+  return {x:g.cx+(LANE[note.color]||0)*w*2/3,y,scale:Math.max(.25,p),z};
  }
  function burst(x,y,grade,note){
-  const color=note.gold?'#ffd24a':PITCH_COLORS[note.midi%12],count=grade==='perfect'?26:grade==='great'?18:12;
+  const color=HUE[note.color]||'#ffd24a',count=grade==='perfect'?26:grade==='great'?18:12;
   for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,v=120+Math.random()*(grade==='perfect'?420:260);fx.bursts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:1,color,size:3+Math.random()*5});}
   if(fx.bursts.length>400)fx.bursts.splice(0,fx.bursts.length-400);
   fx.glow=Math.min(1,fx.glow+(grade==='perfect'?.8:.5));
@@ -296,6 +321,14 @@
   ctx.save();
   const road=ctx.createLinearGradient(0,horizonY,0,hitY);road.addColorStop(0,'#1d1342');road.addColorStop(1,'#2c1a5e');
   ctx.fillStyle=road;ctx.beginPath();ctx.moveTo(cx-top,horizonY);ctx.lineTo(cx+top,horizonY);ctx.lineTo(cx+half,hitY);ctx.lineTo(cx+half*1.25,H);ctx.lineTo(cx-half*1.25,H);ctx.lineTo(cx-half,hitY);ctx.closePath();ctx.fill();
+  // Three lanes, tinted in their color, brighter as they near the line.
+  for(const c of ['blue','green','red']){
+   const used=game.chart.notes.some(n=>n.color===c);if(!used)continue;
+   const l=LANE[c],a0=(l*2-1)/3,a1=(l*2+1)/3,lg=ctx.createLinearGradient(0,horizonY,0,hitY);
+   lg.addColorStop(0,HUE[c]+'00');lg.addColorStop(1,HUE[c]+(fx.pad[c]>.05?'55':'26'));
+   ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(cx+top*a0,horizonY);ctx.lineTo(cx+top*a1,horizonY);ctx.lineTo(cx+half*a1,hitY);ctx.lineTo(cx+half*a0,hitY);ctx.closePath();ctx.fill();
+  }
+  ctx.strokeStyle='#ffffff1c';ctx.lineWidth=2;ctx.beginPath();for(const a of [-1/3,1/3]){ctx.moveTo(cx+top*a,horizonY);ctx.lineTo(cx+half*a,hitY);}ctx.stroke();
   // Edge rails glow in the song's color
   const col=game.song.color;ctx.strokeStyle=col;ctx.lineWidth=4;ctx.shadowColor=col;ctx.shadowBlur=16;
   ctx.beginPath();ctx.moveTo(cx-top,horizonY);ctx.lineTo(cx-half,hitY);ctx.moveTo(cx+top,horizonY);ctx.lineTo(cx+half,hitY);ctx.stroke();ctx.shadowBlur=0;
@@ -313,6 +346,14 @@
   const unit=game.song.beats===6?3:1,phase=(((beatNow/unit)%1)+1)%1,pulse=st>=0?Math.max(0,1-phase*3):0;
   ctx.shadowColor='#fff';ctx.shadowBlur=18+pulse*20;ctx.strokeStyle=`rgba(255,255,255,${.55+pulse*.45})`;ctx.lineWidth=6+pulse*4;
   ctx.beginPath();ctx.moveTo(cx-half,hitY);ctx.lineTo(cx+half,hitY);ctx.stroke();ctx.shadowBlur=0;
+  // A target ring per lane on the line: the note lands in it.
+  for(const c of ['blue','green','red']){
+   if(!game.chart.notes.some(n=>n.color===c))continue;
+   const x=cx+LANE[c]*half*2/3,r=Math.max(22,half*.13)*(1+fx.pad[c]*.18),want=fx.want[c];
+   ctx.shadowColor=HUE[c];ctx.shadowBlur=14+fx.pad[c]*30+want*30;ctx.strokeStyle=HUE[c];ctx.lineWidth=5+want*4;
+   ctx.fillStyle=HUE[c]+(fx.pad[c]>.05?'66':'22');ctx.beginPath();ctx.arc(x,hitY,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+  ctx.shadowBlur=0;
   ctx.restore();
  }
  function beatAt(st){
@@ -335,28 +376,27 @@
     if(done&&ahead<0)continue;
    }
    if(ahead<-.25&&!missed)continue;
-   const color=missed?'#5a527a':n.gold?'#ffd24a':PITCH_COLORS[n.midi%12];
+   const color=missed?'#5a527a':HUE[n.color]||'#ffd24a';
    ctx.save();ctx.globalAlpha=missed?.55:1;
    ctx.shadowColor=color;ctx.shadowBlur=missed?0:20*pos.scale+6;
    const gr=ctx.createRadialGradient(pos.x-rad*.35,pos.y-rad*.4,rad*.1,pos.x,pos.y,rad);gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,color);gr.addColorStop(1,shade(color));
    ctx.fillStyle=gr;
-   if(n.gold){starPath(pos.x,pos.y,rad*1.2,rad*.55);ctx.fill();}
-   else{ctx.beginPath();ctx.arc(pos.x,pos.y,rad,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffffffaa';ctx.lineWidth=Math.max(1.5,3*pos.scale);ctx.stroke();}
+   if(n.gold){starPath(pos.x,pos.y,rad*1.25,rad*.6);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=missed?'#8a82a8':'#ffd24a';ctx.lineWidth=Math.max(2,5*pos.scale);ctx.stroke();}
+   else{ctx.beginPath();ctx.arc(pos.x,pos.y,rad,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffffffcc';ctx.lineWidth=Math.max(1.5,3.5*pos.scale);ctx.stroke();}
+   // The move, drawn on the note: which part of the ball to tap.
+   if(!missed&&rad>9)partMark(pos.x,pos.y,rad*.5,n.color);
    ctx.restore();
   }
  }
+ // A tiny ball on each note, with only the part to tap lit up.
+ function partMark(x,y,r,color){
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();
+  ctx.fillStyle='#ffffff40';ctx.fillRect(x-r,y-r,r*2,r*2);ctx.fillStyle='#fff';
+  if(color==='red')ctx.fillRect(x-r,y-r,r*2,r*.9);else if(color==='blue')ctx.fillRect(x-r,y+r*.1,r*2,r*.9);else ctx.fillRect(x-r,y-r*.26,r*2,r*.52);
+  ctx.restore();ctx.strokeStyle='#ffffffdd';ctx.lineWidth=Math.max(1,r*.16);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+ }
  function shade(hex){const n=parseInt(hex.slice(1),16),r=(n>>16)*.45,g=((n>>8)&255)*.45,b=(n&255)*.45;return `rgb(${r|0},${g|0},${b|0})`;}
  function starPath(x,y,R,r){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.closePath();}
- function drawBall(st){
-  // Ball2 sits on the line and squashes on every hit.
-  const g=geometry(),r=Math.min(48,H*.06),sq=fx.ballSquash,x=g.cx,y=g.hitY+r*1.25;
-  ctx.save();ctx.translate(x,y);ctx.scale(1+sq*.22,1-sq*.22);
-  ctx.shadowColor='#bafb45';ctx.shadowBlur=10+fx.glow*30;
-  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();
-  ctx.fillStyle='#ff4d5e';ctx.fillRect(-r,-r,r*2,r*.92);ctx.fillStyle='#3fa9ff';ctx.fillRect(-r,r*.08,r*2,r);ctx.fillStyle='#3dfc84';ctx.fillRect(-r,-r*.1,r*2,r*.2);
-  const hl=ctx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);hl.addColorStop(0,'#ffffff88');hl.addColorStop(.5,'#ffffff00');hl.addColorStop(1,'#00000055');ctx.fillStyle=hl;ctx.fillRect(-r,-r,r*2,r*2);
-  ctx.restore();
- }
  function drawFx(dt){
   for(const p of fx.bursts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;p.life-=dt*1.4;}
   fx.bursts=fx.bursts.filter(p=>p.life>0);
@@ -367,6 +407,7 @@
    ctx.fillStyle=p.grade==='perfect'?'#ffe27a':p.grade==='great'?'#7cf6ff':'#b6ff7a';ctx.strokeText(p.text,0,0);ctx.fillText(p.text,0,0);ctx.restore();}
   fx.pops=fx.pops.filter(p=>t-p.at<.9);
   fx.ballSquash*=Math.exp(-dt*14);fx.glow*=Math.exp(-dt*3);
+  for(const c in fx.pad){fx.pad[c]*=Math.exp(-dt*9);fx.want[c]*=Math.exp(-dt*3.5);}
  }
  function drawIdle(t){
   // Behind the jukebox and results: a quiet spinning stage in the song's color.
@@ -406,10 +447,26 @@
    }
    const total=game.chart.length;$('.rr-progress i').style.width=clamp(st/total*100,0,100)+'%';
    const energy=game.chart.notes.length?game.rescued/game.chart.notes.length:0;
-   drawBackdrop(t,energy);drawHighway(t,st);drawNotes(st);drawBall(st);drawFx(dt);countDown(st);
+   drawBackdrop(t,energy);drawHighway(t,st);drawNotes(st);drawFx(dt);countDown(st);placePads();
+   if(coachColors&&game.player&&!paused)coachNext(st);
    updateHud();
   }else{drawIdle(t);drawFx(dt);}
   raf=requestAnimationFrame(frame);
+ }
+ // The pads sit under the line, one under each lane.
+ let padKey='';
+ function placePads(){
+  const g=geometry(),key=[W,H].join(':');if(key===padKey)return;padKey=key;
+  const pads=$('.rr-pads');pads.style.setProperty('--lane',(g.half*2/3).toFixed(1)+'px');
+  const h=pads.offsetHeight||130;pads.style.top=Math.max(g.hitY+8,Math.min(g.hitY+Math.max(22,g.half*.13)+10,H-h-10)).toFixed(1)+'px';
+ }
+ function padFlash(color,cls){const b=$(`.rr-pad[data-pad=${color}]`);if(!b)return;b.classList.remove(cls);void b.offsetWidth;b.classList.add(cls);}
+ // First song of a visit: as each color's first note rolls in, Ryan names it.
+ function coachNext(st){
+  for(const n of game.chart.notes){
+   if(n.t-st>game.chart.travel*.75)break;if(n.t<st||game.told[n.color])continue;
+   game.told[n.color]=true;speak('Tap '+n.color,2);fx.want[n.color]=1;padFlash(n.color,'rr-want');break;
+  }
  }
  function paintCharge(){
   const p=shake.progress();for(const b of $$('.rr-choose'))b.style.setProperty('--charge',p.toFixed(3));
@@ -426,10 +483,13 @@
   if(a==='home')goHome();else if(a==='prev')step(-1);else if(a==='next')step(1);else if(a==='choose'){acceptAt=0;choose();}
   else if(a==='songs')backToSongs();else if(a==='again'){acceptAt=0;choose();}else if(a==='pause')openPause();else if(a==='resume')resume();else if(a==='restart'){closePause();startSong();}
  });
+ // Mouse or finger: tap a pad, or tap a lane on the highway.
+ function laneAt(x){const g=geometry(),r=stage.getBoundingClientRect(),dx=x-r.left-g.cx;return dx<-g.half/3?'blue':dx>g.half/3?'red':'green';}
  canvas.addEventListener('pointerdown',e=>{
   audio.ensure();pointerHeld=true;lastPointer={x:e.clientX,y:e.clientY};
-  if(screen==='play')onHit('pointer',0,1);
+  if(screen==='play')onHit('pointer',0,1,laneAt(e.clientX));
  });
+ for(const b of $$('.rr-pad'))b.addEventListener('pointerdown',e=>{e.preventDefault();audio.ensure();pointerHeld=true;lastPointer={x:e.clientX,y:e.clientY};onHit('pointer',0,1,b.dataset.pad);});
  window.addEventListener('pointermove',e=>{if(!active||!pointerHeld||!lastPointer)return;const d=Math.hypot(e.clientX-lastPointer.x,e.clientY-lastPointer.y);lastPointer={x:e.clientX,y:e.clientY};pointerShake=Math.min(1,pointerShake+d/260);});
  window.addEventListener('pointerup',()=>{pointerHeld=false;lastPointer=null;});
  // Swipe the jukebox with a finger or the mouse wheel.
@@ -441,11 +501,12 @@
  document.addEventListener('keydown',e=>{
   if(!active||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key;
-  if(!$('.rr-pause-menu').hidden){if(k==='Escape'){e.preventDefault();resume();}return;}
+  if(paused&&pauseMenu?.open){pauseMenu.keydown(e);return;}
   if(screen==='play'){
    if(k==='Escape'){e.preventDefault();openPause();return;}
    if(e.repeat){keyHeld=true;return;}
-   if(k===' '||k==='Enter'||/^[a-z0-9]$/i.test(k)||k.startsWith('Arrow')){e.preventDefault();keyHeld=true;audio.ensure();onHit('key',0,1);}
+   const color=KEYS[k]||KEYS[k.toLowerCase?.()];
+   if(color){e.preventDefault();keyHeld=true;audio.ensure();onHit('key',0,1,color);}
    return;
   }
   if(k==='Escape'){e.preventDefault();if(screen==='level'||screen==='done')backToSongs();else goHome();return;}
@@ -461,8 +522,12 @@
  function ballSample(a,g,dt){
   ballAt=now();
   if(screen==='play'){
-   if(paused)return;
-   const hit=hits.push(a,g);if(hit)onHit('ball',hit.age,hit.force);
+   if(paused){
+    // Paused: the ball picks the menu's colored buttons, like every game.
+    const tap=hits.push(a,g);if(tap&&pauseMenu)pauseMenu.action(tap.color==='blue'?'left':tap.color==='red'?'right':'select','ball');
+    return;
+   }
+   const hit=hits.push(a,g);if(hit)onHit('ball',hit.age,hit.force,hit.color);
    shake.push(a,dt);
    return;
   }
@@ -481,7 +546,7 @@
    startLoop();
   },
   leave(){active=false;clearTimeout(previewTimer);stopPreview();if(game&&!game.finished){endSong(false);}closePause();if(screen==='play')show('pick');if(raf)cancelAnimationFrame(raf);raf=0;save();},
-  suspend(){if(screen==='play')openPause();stopPreview();pointerHeld=false;keyHeld=false;},
+  suspend(why){if(screen==='play')openPause(why==='hidden'?'Paused while you were away.':undefined);stopPreview();pointerHeld=false;keyHeld=false;},
   phase(){},
   checkpoint(){save();},
   sample(a,g,dt){if(!active||!Array.isArray(a)||!Array.isArray(g))return;ballSample(a,g,dt||1/800);},

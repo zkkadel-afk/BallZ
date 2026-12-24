@@ -33,7 +33,36 @@
   const longEnough=n=>n.dur>=Math.max(1.0,map.secondsPerBeat(n.beat)*1.9);
   if(L.id!=='easy'){let lastGold=-Infinity;for(const n of notes)if(longEnough(n)&&n.t-lastGold>4){n.gold=true;lastGold=n.t;}}
   if(notes.length){const end=notes[notes.length-1];end.gold=true;end.dur=Math.max(end.dur,1.2);}
+  colorNotes(notes,L.id);
   return {song:song.id,level:L.id,notes,length:map.total,map,windows:L.windows,travel:L.travel,tempo:L.tempo};
+ }
+
+ // Every note asks for one move on Ball2, the same three taps as every
+ // BallZ menu: blue side (left lane), green stripe (middle lane) and red
+ // side (right lane). Low notes go left and high notes go right, like a
+ // piano. Easy uses only blue and red, and its notes are at least a beat
+ // apart, so there is always time to switch.
+ const COLORS=Object.freeze(['blue','green','red']);
+ function colorNotes(notes,level){
+  if(!notes.length)return notes;
+  const u=[...new Set(notes.map(n=>n.midi))].sort((a,b)=>a-b),N=notes.length;
+  // Pitch cuts that share the notes out as evenly as the tune allows.
+  const below=c=>notes.filter(n=>n.midi<c).length;
+  if(level==='easy'){
+   let cut=Infinity,bestErr=Infinity;
+   for(let i=1;i<u.length;i++){const e=Math.abs(below(u[i])-N/2);if(e<bestErr){bestErr=e;cut=u[i];}}
+   // Easy notes are at least a beat apart, so a switch always has time.
+   for(const n of notes)n.color=n.midi>=cut?'red':'blue';
+  }else{
+   let lo=Infinity,hi=Infinity,bestErr=Infinity;
+   for(let i=1;i<u.length;i++)for(let j=i+1;j<u.length;j++){
+    const x=below(u[i]),y=below(u[j]),e=Math.abs(x-N/3)+Math.abs(y-x-N/3)+Math.abs(N-y-N/3);
+    if(e<bestErr){bestErr=e;lo=u[i];hi=u[j];}
+   }
+   if(u.length===2){lo=u[1];hi=Infinity;}
+   for(const n of notes)n.color=u.length<2?'green':n.midi<lo?'blue':n.midi>=hi?'red':'green';
+  }
+  return notes;
  }
 
  // Timing judge. Only the right move at the right time is scored: a hit
@@ -41,18 +70,27 @@
  class Judge{
   constructor(chart){this.chart=chart;this.reset();}
   reset(){
-   this.results=new Map();this.score=0;this.combo=0;this.bestCombo=0;this.counts={perfect:0,great:0,good:0,miss:0};this.bonus=0;this.cursor=0;this.extra=0;
+   this.results=new Map();this.score=0;this.combo=0;this.bestCombo=0;this.counts={perfect:0,great:0,good:0,miss:0};this.bonus=0;this.cursor=0;this.extra=0;this.wrong=0;
   }
   multiplier(){return this.combo>=30?4:this.combo>=20?3:this.combo>=10?2:1;}
   grade(delta){const w=this.chart.windows,d=Math.abs(delta);return d<=w.perfect?'perfect':d<=w.great?'great':d<=w.good?'good':null;}
-  // t is song time in seconds, already corrected for input lag.
-  hit(t){
-   const notes=this.chart.notes,w=this.chart.windows.good;let best=null;
+  // t is song time in seconds, already corrected for input lag. color is
+  // the move: 'red', 'blue' or 'green'. Only the note's own color scores;
+  // any other move is simply ignored, so it costs nothing and the note can
+  // still be played with the right color.
+  hit(t,color){
+   const notes=this.chart.notes,w=this.chart.windows.good;let best=null,near=null;
    for(let i=this.cursor;i<notes.length;i++){
     const n=notes[i];if(n.t-w>t)break;if(this.results.has(n.id))continue;
-    const d=t-n.t;if(Math.abs(d)<=w&&(!best||Math.abs(d)<Math.abs(best.delta)))best={note:n,delta:d};
+    const d=t-n.t;if(Math.abs(d)>w)continue;
+    if(!near||Math.abs(d)<Math.abs(near.delta))near={note:n,delta:d};
+    if(color!=null&&n.color&&n.color!==color)continue;
+    if(!best||Math.abs(d)<Math.abs(best.delta))best={note:n,delta:d};
    }
-   if(!best){this.extra++;return null;}
+   if(!best){
+    if(near){this.wrong++;return {wrong:true,note:near.note,want:near.note.color,color};}
+    this.extra++;return null;
+   }
    const grade=this.grade(best.delta);
    this.combo++;this.bestCombo=Math.max(this.bestCombo,this.combo);this.counts[grade]++;
    const points=POINTS[grade]*this.multiplier();this.score+=points;
@@ -157,7 +195,7 @@
   }
  }
 
- // Ball2 hits for the song: any side, any strength. Uses the shared
+ // Ball2 hits for the song: the side that was hit, any strength. Uses the shared
  // ImpactDetector so a big slap counts once, exactly as in every game.
  class BallHits{
   constructor(Impact){this.Impact=Impact;this.reset();}
@@ -166,7 +204,7 @@
   push(a,g){
    if(!this.detector)return null;this.n++;
    const hit=this.detector.push(a,g);if(!hit)return null;
-   return {age:Math.max(0,(this.n-hit.sample)/800),color:hit.color,force:hit.force};
+   return {age:Math.max(0,(this.n-hit.sample)/800),color:hit.color==='groove'?'green':hit.color,force:hit.force};
   }
  }
 
@@ -176,5 +214,5 @@
   return Object.values(v.best).every(x=>Number.isInteger(x)&&x>=0&&x<=3);
  }
  function bestKey(song,level){return song+':'+level;}
- return {LEVELS,LEVEL_ORDER,POINTS,buildChart,Judge,LagTracker,ShakeMeter,SteerTilt,BallHits,validSave,bestKey,clamp};
+ return {LEVELS,LEVEL_ORDER,POINTS,COLORS,colorNotes,buildChart,Judge,LagTracker,ShakeMeter,SteerTilt,BallHits,validSave,bestKey,clamp};
 });

@@ -27,13 +27,6 @@
    <div class="eb-decks" role="radiogroup" aria-label="Answer style">${DECK_ORDER.map(id=>`<button type="button" class="eb-deck" role="radio" data-deck="${id}" style="--deck:${DECKS[id].color}"><b>${DECKS[id].name}</b><small>${DECKS[id].tagline}</small></button>`).join('')}</div>
    <button type="button" class="eb-btn eb-shake" data-eb="shake"><span class="eb-shake-icon" aria-hidden="true"></span>Shake for me</button>
   </div>
-  <div class="eb-overlay eb-pause" hidden role="dialog" aria-label="8 Ballz menu"><div class="eb-card">
-   <h2>8 Ballz</h2>
-   <button type="button" class="eb-btn eb-menu-item" data-eb="resume">Keep playing</button>
-   <button type="button" class="eb-btn eb-menu-item" data-eb="book">Answer book</button>
-   <button type="button" class="eb-btn eb-menu-item" data-eb="home">Back to Home</button>
-   <p class="eb-card-hint">Tap red or blue to move. Tap green to choose.</p>
-  </div></div>
   <div class="eb-overlay eb-book" hidden role="dialog" aria-label="Answer book"><div class="eb-card eb-book-card">
    <h2>Answer book</h2><p class="eb-book-total"></p>
    <div class="eb-book-decks"></div>
@@ -193,13 +186,26 @@
   cap.classList.remove('eb-in');void cap.offsetWidth;cap.classList.add('eb-in');
  }
  function hideCaption(){$('.eb-caption').hidden=true;}
+ // The pause menu is the site's own, the same one Putt Club and Racing use.
+ let pauseMenu=null;
  function openOverlay(name){
+  if(name==='pause'){
+   for(const el of root.querySelectorAll('.eb-overlay'))el.hidden=true;
+   pauseMenu??=window.BallZPauseMenu?.create({owner:'eight-ballz',host:root.querySelector('.eb-stage')||root,ready:()=>ballReady&&now()-motionAt<1.5,onBack:()=>{closeOverlays();blip(false);}});
+   pauseMenu?.show({title:'Paused',detail:'Ask another question whenever you like.',actions:[
+    {id:'resume',label:'Keep playing',sub:'Back to the ball',primary:true,run:()=>{closeOverlays();blip(false);}},
+    {id:'book',label:'Answer book',sub:'Every answer you have found',run:()=>openOverlay('book')},
+    {id:'home',label:'Home',sub:'Leave 8 Ballz',run:goHome}
+   ]});
+   return;
+  }
+  pauseMenu?.hide();
   for(const el of root.querySelectorAll('.eb-overlay'))el.hidden=!el.classList.contains('eb-'+name);
   if(name==='book')paintBook();
   menuFocus=0;focusMenu(0);blip(true);
  }
- function closeOverlays(){for(const el of root.querySelectorAll('.eb-overlay'))el.hidden=true;}
- const overlayOpen=()=>[...root.querySelectorAll('.eb-overlay')].find(el=>!el.hidden)||null;
+ function closeOverlays(){pauseMenu?.hide();for(const el of root.querySelectorAll('.eb-overlay'))el.hidden=true;}
+ const overlayOpen=()=>(pauseMenu?.open?pauseMenu.el:null)||[...root.querySelectorAll('.eb-overlay')].find(el=>!el.hidden)||null;
  let menuFocus=0;
  function menuItems(){const o=overlayOpen();return o?[...o.querySelectorAll('.eb-menu-item')]:[];}
  function focusMenu(i){const list=menuItems();if(!list.length)return;menuFocus=(i+list.length)%list.length;list.forEach((b,k)=>b.classList.toggle('eb-focus',k===menuFocus));list[menuFocus].focus({preventScroll:true});}
@@ -252,6 +258,7 @@
  window.addEventListener('keydown',e=>{
   if(!active||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
   const o=overlayOpen();
+  if(pauseMenu?.open){pauseMenu.keydown(e);return;}
   if(e.key==='Escape'){e.preventDefault();if(o)closeOverlays();else goHome();return;}
   if(o)return;
   if(e.target?.closest?.('button,input,textarea,select')&&(e.key===' '||e.key==='Enter'))return;
@@ -364,6 +371,7 @@
   navAction(action);
  }
  function navAction(action){
+  if(pauseMenu?.open){pauseMenu.action(action,'ball');return;}
   const o=overlayOpen();
   if(o){
    if(action==='left'||action==='right'){blip(action==='right');focusMenu(menuFocus+(action==='right'?1:-1));}

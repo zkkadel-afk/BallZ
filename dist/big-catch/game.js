@@ -32,13 +32,6 @@
    <span class="bc-size"></span>
   </div>
   <div class="bc-bottom"><button type="button" class="bc-btn bc-action" data-bc="action"><span class="bc-action-icon" aria-hidden="true"></span><span class="bc-action-label">Cast</span></button></div>
-  <div class="bc-overlay bc-pause" hidden role="dialog" aria-label="Big Catch menu"><div class="bc-card-menu">
-   <h2>Big Catch</h2>
-   <button type="button" class="bc-btn bc-menu-item" data-bc="resume">Keep fishing</button>
-   <button type="button" class="bc-btn bc-menu-item" data-bc="book">Fish book</button>
-   <button type="button" class="bc-btn bc-menu-item" data-bc="home">Back to Home</button>
-   <p class="bc-menu-hint">Tap red or blue to move. Tap green to choose.</p>
-  </div></div>
   <div class="bc-overlay bc-book" hidden role="dialog" aria-label="Fish book"><div class="bc-card-menu bc-book-card">
    <h2>Today's fish</h2><p class="bc-book-total"></p>
    <div class="bc-book-spots"></div>
@@ -172,12 +165,25 @@
   bobber=null;shadow=null;nibbles=[];castAnim=null;castPending=null;flick.reset();if(phase!=='ready')setPhase('ready');
  }
  function cycleSpot(dir){const i=Core.SPOT_IDS.indexOf(spot);setSpot(Core.SPOT_IDS[(i+dir+3)%3]);}
+ // The pause menu is the site's own, the same one Putt Club and Racing use.
+ let pauseMenu=null;
  function openOverlay(name){
+  if(name==='pause'){
+   for(const el of root.querySelectorAll('.bc-overlay'))el.hidden=true;holdReel=keyReel=false;
+   pauseMenu??=window.BallZPauseMenu?.create({owner:'big-catch',host:root.querySelector('.bc-stage')||root,ready:()=>ballReady,onBack:()=>{closeOverlays();sfx.blip(false);}});
+   pauseMenu?.show({title:'Paused',detail:'The fish will wait for you.',actions:[
+    {id:'resume',label:'Keep fishing',sub:'Back to the water',primary:true,run:()=>{closeOverlays();sfx.blip(false);}},
+    {id:'book',label:'Fish book',sub:'Every fish you have caught',run:()=>openOverlay('book')},
+    {id:'home',label:'Home',sub:'Leave Big Catch',run:goHome}
+   ]});
+   return;
+  }
+  pauseMenu?.hide();
   for(const el of root.querySelectorAll('.bc-overlay'))el.hidden=!el.classList.contains('bc-'+name);
   if(name==='book')paintBook();menuFocus=0;focusMenu(0);sfx.blip(true);holdReel=keyReel=false;
  }
- function closeOverlays(){for(const el of root.querySelectorAll('.bc-overlay'))el.hidden=true;}
- const overlayOpen=()=>[...root.querySelectorAll('.bc-overlay')].find(el=>!el.hidden)||null;
+ function closeOverlays(){pauseMenu?.hide();for(const el of root.querySelectorAll('.bc-overlay'))el.hidden=true;}
+ const overlayOpen=()=>(pauseMenu?.open?pauseMenu.el:null)||[...root.querySelectorAll('.bc-overlay')].find(el=>!el.hidden)||null;
  let menuFocus=0;
  function menuItems(){const o=overlayOpen();return o?[...o.querySelectorAll('.bc-menu-item')]:[];}
  function focusMenu(i){const list=menuItems();if(!list.length)return;menuFocus=(i+list.length)%list.length;list.forEach((b,k)=>b.classList.toggle('bc-focus',k===menuFocus));list[menuFocus].focus({preventScroll:true});}
@@ -337,6 +343,7 @@
  window.addEventListener('keydown',e=>{
   if(!active||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
   const o=overlayOpen();
+  if(pauseMenu?.open){pauseMenu.keydown(e);return;}
   if(e.key==='Escape'){e.preventDefault();if(o)closeOverlays();else openOverlay('pause');return;}
   if(o)return;
   if(e.target?.closest?.('button,input,textarea,select')&&e.target!==actionBtn&&(e.key===' '||e.key==='Enter'))return;
@@ -398,6 +405,7 @@
   navAction(action);
  }
  function navAction(action){
+  if(pauseMenu?.open){pauseMenu.action(action,'ball');return;}
   const o=overlayOpen();
   if(o){
    if(action==='left'||action==='right'){sfx.blip(action==='right');focusMenu(menuFocus+(action==='right'?1:-1));}

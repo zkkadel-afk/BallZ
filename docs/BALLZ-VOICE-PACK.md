@@ -370,3 +370,21 @@ Rendered on a temporary GitHub Actions branch with the approved renderer (stock 
 - Smash Shop champion!
 - Bigger smash!
 - Almost rang the bell!
+
+### Rhythm Rescue: 13 more song titles and the color-move tips
+
+- Yankee Doodle
+- Deck the Halls
+- Joy to the World
+- Silent Night
+- Auld Lang Syne
+- Brahms' Lullaby
+- Mozart's Little Night Music
+- Turkish March
+- Minuet in G
+- Pop Goes the Weasel
+- This Old Man
+- Greensleeves
+- Here Comes the Bride
+- Tap the color that matches each note.
+- Same color, right on the line!
