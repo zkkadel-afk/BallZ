@@ -43,7 +43,10 @@ function camera(c,g,r,still){
  // Last ball in the air after the buzzer: push in on the rim.
  // Eases from the buzzer itself, and never for a ball that already landed.
  const final=!r.accepting&&r.shots.at(-1),since=r.elapsed-(r.endedAt??r.elapsed);
- if(final&&since>final.age-.68)zoom+=.17*ease(since/.55)*(final.age<.68?1:1-ease((final.age-.68)/.8));
+ const past=final?final.age-final.flight.score:0;
+ if(final&&since>past)zoom+=.17*ease(since/.55)*(past<0?1:1-ease(past/.8));
+ // Hard metal and glass hits travel through the cabinet.
+ for(const s of r.shots)for(const hit of s.flight.hits){const q=s.age-hit.t;if(q<0||q>.2||hit.kind==='floor'||hit.power<.3)continue;const k=(1-q/.2)*hit.power;zoom+=.008*k;dy+=Math.sin(q*70)*4*k}
  if(zoom===1)return;
  // Zoom about the rim and keep every edge covered while shaking.
  dy=clamp(dy,-(zoom-1)*(g.h-g.rim[1]),(zoom-1)*g.rim[1]);

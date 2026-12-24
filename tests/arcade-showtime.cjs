@@ -1,7 +1,7 @@
 /* Showtime scoring, moments and rendering. Synthetic rounds, not a physical Ball2 test. */
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const M=require('../dist/court-games/model.js'),A=require('../dist/court-games/arcade-scene.js'),S=require('../dist/court-games/arcade-show.js');
-const wait=(r,s)=>{while(s>1e-9){const d=Math.min(s,1/60);r.tick(d);s-=d}},shot=(r,t=1)=>{assert(r.shoot(t));wait(r,.7);return r.last};
+const wait=(r,s)=>{while(s>1e-9){const d=Math.min(s,1/60);r.tick(d);s-=d}},shot=(r,t=1)=>{assert(r.shoot(t));const s=r.shots.at(-1);while(!s.resolved)r.tick(1/60);return r.last};
 { // Basket 1, perfect 2, fire doubles from the sixth in a row, a miss ends it.
  const r=new M.ArcadeRound();assert.equal(shot(r,.8).points,1);for(let i=0;i<4;i++)assert.equal(shot(r).points,2);
  assert(r.onFire);assert.equal(r.moment.kind,'fire');assert.equal(shot(r,.8).points,2);assert.equal(shot(r).points,4);assert.equal(r.score,15);
