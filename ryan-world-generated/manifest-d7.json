@@ -1,0 +1,55 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "found": "Natural grounded adult male live sports commentator. Warm, excited, genuine wonder for a child who just spun a globe and discovered a real place on Earth. Say the place name clearly and correctly, in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 306,
+      "cue": "You found the Ross Sea!",
+      "spoken_text": "You found the Ross Sea!",
+      "asset": "ryan-world-306-the-ross-sea-take2.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 2.1,
+      "mean_dbfs": -22.6,
+      "peak_dbfs": -6.1,
+      "tempo": 1.0,
+      "gain_db": 1.4,
+      "sha256": "e2a2fe3006c58732bd074b95688d28c307678f041d0a4e5bfb9480a88a404e93"
+    },
+    {
+      "index": 306,
+      "cue": "You found the Ross Sea!",
+      "spoken_text": "You found the Ross Sea!",
+      "asset": "ryan-world-306-the-ross-sea-take3.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 2.58,
+      "mean_dbfs": -23.6,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 0.4,
+      "sha256": "a1b881d8724df50a1c4701bb8bf117579fc71c4cfea5f5f0641d57f208f2a5e2"
+    },
+    {
+      "index": 306,
+      "cue": "You found the Ross Sea!",
+      "spoken_text": "You found the Ross Sea!",
+      "asset": "ryan-world-306-the-ross-sea-take4.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 2.18,
+      "mean_dbfs": -22.8,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": -1.0,
+      "sha256": "81d67e740d5ccc87a25a1c11bafa60dfc761900c9f2903e388b50b96a698f5ef"
+    }
+  ],
+  "failed": []
+}

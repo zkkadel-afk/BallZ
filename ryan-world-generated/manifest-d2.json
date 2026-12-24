@@ -1,0 +1,55 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "found": "Natural grounded adult male live sports commentator. Warm, excited, genuine wonder for a child who just spun a globe and discovered a real place on Earth. Say the place name clearly and correctly, in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 99,
+      "cue": "You found Curaçao!",
+      "spoken_text": "You found Curacao!",
+      "asset": "ryan-world-099-curacao-take2.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 2.1,
+      "mean_dbfs": -22.6,
+      "peak_dbfs": -6.9,
+      "tempo": 1.0,
+      "gain_db": 3.2,
+      "sha256": "c0529c34dff6031d05fe373a3c6bdf0a9a897bef49faa1ee32a0da620d027e64"
+    },
+    {
+      "index": 99,
+      "cue": "You found Curaçao!",
+      "spoken_text": "You found Curacao!",
+      "asset": "ryan-world-099-curacao-take3.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 2.18,
+      "mean_dbfs": -22.8,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 0.3,
+      "sha256": "68ecc487535b470101a4d398a41add6bffea514c1ec278c0ad46e9d0ba2023c8"
+    },
+    {
+      "index": 99,
+      "cue": "You found Curaçao!",
+      "spoken_text": "You found Curacao!",
+      "asset": "ryan-world-099-curacao-take4.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 2.26,
+      "mean_dbfs": -22.5,
+      "peak_dbfs": -7.7,
+      "tempo": 1.0,
+      "gain_db": -1.1,
+      "sha256": "6cccd87152e5fca192239603ea42efc6d463dd6d0978e7a6b06ffc087005cd40"
+    }
+  ],
+  "failed": []
+}

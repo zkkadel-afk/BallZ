@@ -1,0 +1,55 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "found": "Natural grounded adult male live sports commentator. Warm, excited, genuine wonder for a child who just spun a globe and discovered a real place on Earth. Say the place name clearly and correctly, in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 269,
+      "cue": "You found the Falkland Islands!",
+      "spoken_text": "You found the Falkland Islands!",
+      "asset": "ryan-world-269-the-falkland-islands-take2.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 2.5,
+      "mean_dbfs": -22.4,
+      "peak_dbfs": -5.7,
+      "tempo": 1.0,
+      "gain_db": 2.1,
+      "sha256": "15799be549f6656dc0f467025b51a97246cc8a81628ce4e38ab61576c6f1d600"
+    },
+    {
+      "index": 269,
+      "cue": "You found the Falkland Islands!",
+      "spoken_text": "You found the Falkland Islands!",
+      "asset": "ryan-world-269-the-falkland-islands-take3.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 3.06,
+      "mean_dbfs": -22.2,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 1.9,
+      "sha256": "1dc5dd7c83d53faa7e7169337cc5c76ab72915b82e86f8f6b5cf7eba0a652ef7"
+    },
+    {
+      "index": 269,
+      "cue": "You found the Falkland Islands!",
+      "spoken_text": "You found the Falkland Islands!",
+      "asset": "ryan-world-269-the-falkland-islands-take4.mp3",
+      "category": "found",
+      "existing": false,
+      "seconds": 2.58,
+      "mean_dbfs": -24.6,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": -0.9,
+      "sha256": "54993d09901c7278d5f27a78c37c4355a86df822c6db784509394543ed5b23e6"
+    }
+  ],
+  "failed": []
+}
