@@ -15,8 +15,8 @@
   const retiredIds=new Set(['color','spin']);
   const moreGames={id:'more-games',title:'More Games',desc:'Play Smash Shop, Candy Cane Olympics, Trivia, 8 Ballz, Price This! and Spin the World',kind:'',library:true,hub:'games'};
   // Labs: the learning wing. One tile on the shelf opens Science Lab, Math Lab and what comes next.
-  const labsHub={id:'labs',title:'Labs',desc:'Science Lab and Math Lab. Learn by playing with your ball.',kind:'',library:true,hub:'labs'};
-  const labIds=['science','math'];
+  const labsHub={id:'labs',title:'Labs',desc:'Science Lab, Math Lab and Music Lab. Learn by playing with your ball.',kind:'',library:true,hub:'labs'};
+  const labIds=['science','math','music'];
   function featuredGames(entries){
     return [...flagshipIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean),labsHub,moreGames];
   }
@@ -47,7 +47,7 @@
   // not flagship duplicates, experiments, retired games or roadmap items.
   const bowling=soloEntries.find(e=>e.id==='bowling');if(bowling)bowling.title='Bowling';
   const extras=soloEntries.filter(e=>!flagshipIds.includes(e.id)&&e.id!=='twin'&&!labIds.includes(e.id));
-  const labEntries=[...labIds.map(id=>soloEntries.find(e=>e.id===id)).filter(Boolean),{id:'upcoming-music-lab',title:'Music Lab',desc:'Make music with your ball.',image:'ball-beats',kind:'Coming soon',coming:true}];
+  const labEntries=labIds.map(id=>soloEntries.find(e=>e.id===id)).filter(Boolean);
   const libraryEntries=[...['smash-shop','candy-olympics','trivia','price'].map(id=>extras.find(e=>e.id===id)).filter(Boolean),...extras.filter(e=>!['smash-shop','candy-olympics','trivia','price'].includes(e.id))];
   const featured=featuredGames(soloEntries),all=[...soloEntries,labsHub,moreGames];
   // The 2-Ball lobby is this same home screen with only 2-Ball games on it.
@@ -316,8 +316,8 @@
     if(typeof duo!=='undefined'&&duo&&!multiplayer)return;
     if(entry.library){openPanel('library',shelf.querySelector('[data-game="'+entry.id+'"]')||play,entry.hub);return;}
     if(retiredIds.has(entry.id)||entry.coming||!$(entry.id==='trivia-duel'?'trivia':entry.id))return;
-    // Science Lab has sample data and Math Lab has touch controls, so both open without a ball.
-    if(!multiplayer&&window.BallZDevDemo===false&&!connectionUI().ready&&entry.id!=='science'&&entry.id!=='math'){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
+    // Science Lab has sample data; Math Lab and Music Lab have touch and keyboard controls. All three open without a ball.
+    if(!multiplayer&&window.BallZDevDemo===false&&!connectionUI().ready&&entry.id!=='science'&&entry.id!=='math'&&entry.id!=='music'){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
     // Games other than Putt Club load on demand; their saved state is known once loaded.
     const lazy=window.BallZLazyGames;
     if(lazy?.needs(entry.id)){if(!launchWaiting){launchWaiting=true;lazy.prepare(entry.id).then(()=>{launchWaiting=false;launch({skipQuickDemo,entry,decision,multiplayer});},error=>{launchWaiting=false;console.warn(error?.message||error);});}return;}

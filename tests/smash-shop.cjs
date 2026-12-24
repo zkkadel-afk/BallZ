@@ -132,8 +132,8 @@ assert.equal(Render.heatColor(0),'#3d3b3a');
 
 // 8. Route: a small eager stub registers with the shared lifecycle; the game loads on demand.
 const calls=[];let adapter=null;
-const win={BallZPlatform:{has:()=>false,register:(id,a)=>{assert.equal(id,'smash-shop');adapter=a;}}};
-vm.runInNewContext(read('console-shell/smash-shop-route.js'),{window:win});
+const win={BallZPlatform:{has:()=>false,register:(id,a)=>{if(id==='smash-shop')adapter=a;}}};
+vm.runInNewContext(read('console-shell/eight-ballz-route.js'),{window:win});
 assert(adapter&&adapter.resumeLabel()===null);
 adapter.phase(true);adapter.enter('home');adapter.sample([0,9.81,0],[0,0,0],dt,[1,0,0,0]);
 win.BallZSmashShop={enter:p=>calls.push('enter:'+p),phase:r=>calls.push('phase:'+r),sample:()=>calls.push('sample'),leave:n=>calls.push('leave:'+n)};
@@ -145,7 +145,7 @@ const html=read('index.html');assert.equal(html,read('putt-club.html'));
 assert(html.includes('data-page="smash-shop"')&&html.includes('<h3>Smash Shop</h3>'),'More Games card');
 assert(html.includes('<section id="smash-shop" class="page" aria-label="Smash Shop" hidden></section>'));
 assert(html.includes("'smash-shop'")&&html.includes("'smash-shop':'Smash Shop'"),'deep link #smash-shop is a known route');
-assert(html.indexOf('src="console-shell/smash-shop-route.js?')>0&&html.indexOf('src="console-shell/smash-shop-route.js?')<html.indexOf('src="release/worldtour-1/app.js?'));
+assert(html.indexOf('src="console-shell/eight-ballz-route.js?')>0&&html.indexOf('src="console-shell/eight-ballz-route.js?')<html.indexOf('src="release/worldtour-1/app.js?'),'route stub registered before the router opens a deep link');
 const tpl=html.match(/<template data-bz-game="smash-shop">([\s\S]*?)<\/template>/);assert(tpl);
 const order=['smash-shop/style.css','smash-shop/core.js','smash-shop/render.js','smash-shop/game.js'];
 for(const f of order){assert(tpl[1].includes(f+'?'),f);assert(fs.existsSync(path.join(dist,f)));}
