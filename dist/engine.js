@@ -147,12 +147,33 @@ let phase='disconnected',wanted=false,retryTimer=null,retryCount=0,epoch=0,timeo
 let chooserOpen=false,rememberedDevice=null,restoring=false,manualPause=false,autoConnecting=false,lastRestore=-Infinity,permissionLookup=null,nativePermissionLookup=null,nativePermissionWake=null,reauthorizeId=null;
 let permissionRetryTimer=null,permissionRetryPending=false,permissionRetryBackoff=0;
 const BALL_ID_KEY='ballz-device',BALL_NAME_KEY='ballz-device-name';
+// Chrome can report an authorized ball as "Unknown or Unsupported Device
+// (address)". Keep the real name per ball whenever Chrome or a nearby
+// advertisement supplies it, and never show players the raw address.
+const BALL_NAMES_KEY='ballz-ball-names-v1';
+function ballNames(){
+ try{const names=JSON.parse(localStorage.getItem(BALL_NAMES_KEY)||'{}');return names&&typeof names==='object'&&!Array.isArray(names)?names:{}}catch{return {}}
+}
+function rememberBallName(id,name){
+ if(!id||typeof name!=='string'||!/^Ball ?2/.test(name))return;
+ const names=ballNames();if(names[id]===name)return;
+ names[id]=name.slice(0,40);try{localStorage.setItem(BALL_NAMES_KEY,JSON.stringify(names))}catch{}
+}
+function ballLabel(d){
+ let nickname='';
+ try{nickname=JSON.parse(localStorage.getItem('ballz-player-stats-v1:ball:'+encodeURIComponent(d.id))||'null')?.nickname}catch{}
+ if(typeof nickname==='string'&&nickname.trim())return nickname.trim();
+ if(/^Ball ?2/.test(d.name||''))return d.name;
+ const known=ballNames()[d.id];if(typeof known==='string'&&known)return known;
+ const address=/([0-9a-f]{2}):([0-9a-f]{2})\)?$/i.exec(d.name||'');
+ return address?'Ball2 · '+(address[1]+address[2]).toUpperCase():'Ball2';
+}
 function rememberedBall(){
  try{return {id:localStorage.getItem(BALL_ID_KEY),name:localStorage.getItem(BALL_NAME_KEY)}}catch{return {id:null,name:null}}
 }
 function rememberBall(d){
  if(!d?.id)return;
- rememberedDevice=d;
+ rememberedDevice=d;rememberBallName(d.id,d.name);
  try{localStorage.setItem(BALL_ID_KEY,d.id);if(d.name)localStorage.setItem(BALL_NAME_KEY,d.name);else localStorage.removeItem(BALL_NAME_KEY)}catch{}
 }
 // Browser-granted handles (not localStorage IDs) authorize a silent reconnect.
@@ -196,8 +217,9 @@ function permittedBalls(bt){
 }
 function ballCandidates(devices,saved){
  // Only previously authorized Ball2s (including the exact original saved
- // device, which may not advertise its name consistently).
- return [...new Map(devices.filter(x=>x?.id&&(x.id===saved.id||x.name?.startsWith('Ball2'))).map(x=>[x.id,x])).values()];
+ // device, which may not advertise its name consistently, and any ball that
+ // has already been played here, since Chrome may not report its name).
+ return [...new Map(devices.filter(x=>x?.id&&(x.id===saved.id||x.name?.startsWith('Ball2')||knownAlignedBall(x.id))).map(x=>[x.id,x])).values()];
 }
 function matchingBall(devices,saved){
  const candidates=ballCandidates(devices,saved);
@@ -221,7 +243,7 @@ function scanNearbyBalls(candidates){
    if(done)break;
    const controller=new AbortController(),heard=e=>{
     if(done||(e.device||e.target)?.id!==d.id)return;
-    observed.add(d.id);if(observed.size>1)finish();
+    rememberBallName(d.id,e.name);observed.add(d.id);if(observed.size>1)finish();
    };
    watches.push({d,controller,heard});
    try{d.addEventListener('advertisementreceived',heard);Promise.resolve(d.watchAdvertisements({signal:controller.signal})).then(()=>active.add(d.id),()=>{});}catch{}
@@ -229,7 +251,8 @@ function scanNearbyBalls(candidates){
  });
 }
 function showKnownBallChoices(){
- return !!window.BallZConnectionUX?.chooseKnown?.(knownBallChoices.map(d=>({id:d.id,name:d.name||'Ball2'})),chooseAuthorizedBall,()=>chooseDevice(true));
+ const last=rememberedBall().id;
+ return !!window.BallZConnectionUX?.chooseKnown?.(knownBallChoices.map(d=>({id:d.id,name:ballLabel(d),last:d.id===last})).sort((a,b)=>b.last-a.last),chooseAuthorizedBall,()=>chooseDevice(true));
 }
 function chooseAuthorizedBall(id){
  if(!chooseAmongBalls||busy||wanted)return;
@@ -386,7 +409,7 @@ function startWakeWatch(d,quick=false,afterFastTimeout=false){
  if(wakeRetryUsed||wakeWatch||typeof d.watchAdvertisements!=='function'||typeof AbortController!=='function')return;
  const controller=new AbortController(),watch={device:d,controller,heard:null};
  watch.heard=event=>{
-  const source=event.device||event.target;
+  const source=event.device||event.target;if(source?.id===d.id)rememberBallName(d.id,event.name);
   if(wakeWatch===watch&&source?.id===d.id)passiveReconnect(d,'advertisement');
  };
  wakeWatch=watch;
