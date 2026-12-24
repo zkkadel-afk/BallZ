@@ -1,0 +1,42 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Warm, excited, genuine celebration for a child who just finished a song in a music game. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "title": "Natural grounded adult male live sports commentator, warmly announcing the name of a song to a child, like a friendly radio host. Say only the song title, clearly, at normal pace, with a complete natural finish.",
+    "word": "Natural grounded adult male live sports commentator. Say the single word clearly and brightly at normal speed, with a complete natural finish. No other words."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 438,
+      "cue": "Are You Sleeping?",
+      "spoken_text": "Are You Sleeping?",
+      "asset": "ryan-438-are-you-sleeping-take0b.mp3",
+      "category": "title",
+      "existing": false,
+      "seconds": 3.778,
+      "mean_dbfs": -25.5,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 1.0,
+      "sha256": "16def4ecd395a9c54d306a3a0b365a37a64e55779650badbc1e6b4c8ccf137c3"
+    },
+    {
+      "index": 430,
+      "cue": "Fur Elise",
+      "spoken_text": "Fur Elise",
+      "asset": "ryan-430-fur-elise-take0b.mp3",
+      "category": "title",
+      "existing": false,
+      "seconds": 2.36,
+      "mean_dbfs": -23.8,
+      "peak_dbfs": -7.0,
+      "tempo": 1.0,
+      "gain_db": 0.6,
+      "sha256": "bbe3d5d6a31b9576d0f7e821de97c4bfbb051a2bd454acc6bbbf3832253fdd65"
+    }
+  ]
+}
