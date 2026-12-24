@@ -18,6 +18,7 @@ async function main(){
   await sleep(2500);
   console.log('STATE',label,await ev(`JSON.stringify({active:document.querySelector('#bzShelf .bz-active')?.dataset.game,fans:document.querySelectorAll('#bzShelf .bz-fan').length,badge:!!document.querySelector('#bzShelf .bz-tile-new')})`));
   await shot(label+'-putt-picked',w,h,scale);
+  await ev(`(document.querySelector('#bzShelf .bz-tile').focus(),true)`);
   for(let i=0;i<5;i++)await key('ArrowRight');
   await sleep(900);
   console.log('STATE',label,await ev(`JSON.stringify({active:document.querySelector('#bzShelf .bz-active')?.dataset.game,scene:document.getElementById('bzConsole')?.dataset.scene})`));
