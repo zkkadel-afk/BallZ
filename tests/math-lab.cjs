@@ -137,15 +137,15 @@ assert.equal(html,read('putt-club.html'),'both entry pages match');
 assert(html.includes('<section id="math" class="page" aria-label="Math Lab" hidden></section>'));
 assert(/<template data-bz-game="math"><link rel="stylesheet" href="math\/math\.css\?v=\d+"><script src="math\/math-core\.js\?v=\d+" defer><\/script><script src="math\/math-lab\.js\?v=\d+" defer><\/script><\/template>/.test(html));
 assert(html.includes('console-shell/math-lab-route.js'));
-assert(html.includes("'math','science']")&&html.includes("math:'Math Lab'"));
+assert(html.includes("'math','science'")&&html.includes("math:'Math Lab'"));
 assert(/data-page="math" data-art="math-lab"/.test(html),'Math Lab card for the console');
 const shelf=html.match(/<div class="bz-shelf"[\s\S]*?<\/div>/)[0];
 const order=[...shelf.matchAll(/data-game="([^"]+)"/g)].map(m=>m[1]);
 assert.deepEqual(order,['golf','racing','court-games','bowling','labs','more-games'],'Labs sits right before More Games');
 for(const f of ['console-shell/art/math-lab.webp','console-shell/art/mobile/math-lab.webp','console-shell/art/thumb/math-lab.webp'])assert(fs.statSync(path.join(dist,f)).size>4000,f);
 const con=read('console-shell/console.js');
-assert(con.includes("id:'labs',title:'Labs'")&&con.includes("labIds=['science','math']"));
-assert(con.includes("title:'Music Lab'")&&/Music Lab[^}]*coming:true/.test(con),'Music Lab is coming soon');
+assert(con.includes("id:'labs',title:'Labs'")&&con.includes("labIds=['science','math'"));
+assert(con.includes("labIds=['science','math','music']")&&!/Music Lab[^}]*coming:true/.test(con),'Music Lab is playable in Labs');
 assert(!/desc:'Play[^']*Science Lab/.test(con),'More Games no longer lists Science Lab');
 assert(read('console-shell/game-loader.js').includes("math:'Math Lab'"));
 // route stub forwards lifecycle calls once the lab loads

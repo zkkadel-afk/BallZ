@@ -62,18 +62,18 @@ const has=(list,x)=>list.includes(x);
  assert(Math.hypot(...R.p)<=R.inner+1e-6&&R.p[2]<=C.ROOM.glass,'pet stays inside');}
 // 13. Route, lazy files, menu card, Ryan.
 {const html=read('index.html');assert.equal(html,read('putt-club.html'));
- assert(html.includes("'eight-ballz','pet','math','science'")&&html.includes("pet:'Ball Pet'"),'deep link #pet is a known route');
+ assert(/valid=\[[^\]]*'pet'/.test(html)&&html.includes("pet:'Ball Pet'"),'deep link #pet is a known route');
  assert(/data-page="pet" data-art="ball-pet"/.test(html)&&html.includes('<h3>Ball Pet</h3>'),'Ball Pet card for the console');
  assert(html.includes('<section id="pet" class="page" aria-label="Ball Pet" hidden></section>'));
  const tpl=html.match(/<template data-bz-game="pet">([\s\S]*?)<\/template>/)[1];
  for(const f of ['pet/pet.css','candy-olympics/vendor/three-candy.js','pet/pet-core.js','pet/pet-scene.js','pet/pet-game.js'])assert(tpl.includes(f+'?v='),f);
  assert(tpl.indexOf('three-candy.js')<tpl.indexOf('pet-scene.js')&&tpl.indexOf('pet-core.js')<tpl.indexOf('pet-game.js'));
- assert(html.indexOf('console-shell/pet-route.js')>0);
+ assert(html.indexOf('console-shell/eight-ballz-route.js?')>0,'Ball Pet route stub loads with 8 Ballz');
  for(const f of ['console-shell/art/ball-pet.webp','console-shell/art/mobile/ball-pet.webp','console-shell/art/thumb/ball-pet.webp'])assert(fs.statSync(path.join(dist,f)).size>4000,f);
  assert(read('console-shell/game-loader.js').includes("pet:'Ball Pet'"));
  const shell=read('console-shell/console.js');assert(shell.includes("['pet','candy-olympics','trivia','price']")&&shell.includes('Play Ball Pet,'),'More Games shows Ball Pet first');
- let adapter;const win={BallZPlatform:{has:()=>false,register:(id,a)=>{assert.equal(id,'pet');adapter=a;}}};
- vm.runInNewContext(read('console-shell/pet-route.js'),{window:win});assert(adapter&&typeof adapter.sample==='function'&&adapter.resumeLabel()===null);
+ let adapter;const win={BallZPlatform:{has:()=>false,register:(id,a)=>{if(id==='pet')adapter=a;}}};
+ vm.runInNewContext(read('console-shell/eight-ballz-route.js'),{window:win});assert(adapter&&typeof adapter.sample==='function'&&adapter.resumeLabel()===null);
  const ctx={window:{}};vm.runInNewContext(read('console-shell/voice-pack.js'),ctx);const pack=ctx.window.BallZVoicePack;
  const game=read('pet/pet-game.js');
  const said=[...game.matchAll(/say\((['"])([^'"]+)\1/g)].map(m=>m[2]);
