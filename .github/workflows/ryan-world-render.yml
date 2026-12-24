@@ -8,6 +8,7 @@ on:
       - 'scripts/ryan-world-lines.json'
       - 'scripts/ryan-world-lines-b.json'
       - 'scripts/ryan-world-lines-c.json'
+      - 'scripts/ryan-world-lines-d.json'
 permissions:
   contents: write
 jobs:
@@ -17,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,10 +35,10 @@ jobs:
       - name: Render and validate independently synthesized recordings
         env:
           SHARD: ${{ matrix.shard }}
-          SHARDS: '10'
+          SHARDS: '8'
           BATCH: '1'
-          LINES_FILE: scripts/ryan-world-lines-c.json
-          TAG: c
+          LINES_FILE: scripts/ryan-world-lines-d.json
+          TAG: d
           OMP_NUM_THREADS: '4'
           MKL_NUM_THREADS: '4'
           HF_HUB_DISABLE_TELEMETRY: '1'

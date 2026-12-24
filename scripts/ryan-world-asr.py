@@ -8,7 +8,8 @@ def norm(t):
     t = "".join(ch for ch in t if not unicodedata.combining(ch))
     return re.sub(r"[^a-z0-9 ]", "", t).split()
 cues = {}
-for m in sorted(OUT.glob("manifest-*.json")):
+import os
+for m in sorted(OUT.glob(os.environ.get("ONLY","manifest-*.json"))):
     for c in json.loads(m.read_text())["clips"]:
         cues[c["asset"]] = c["spoken_text"]
 report = {}

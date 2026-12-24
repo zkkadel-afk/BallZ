@@ -4,6 +4,7 @@ on:
     branches: [ai/claude/ryan-world-render-20261224]
     paths:
       - '.github/workflows/ryan-world-asr.yml'
+      - 'ryan-world-generated/manifest-d*.json'
       - 'scripts/ryan-world-asr.py'
 permissions:
   contents: write
@@ -24,6 +25,6 @@ jobs:
           git config user.name "BallZ asset renderer"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ryan-world-generated/asr.json
-          git pull --rebase origin ai/claude/ryan-world-render-20261224 || true
           git commit -m "Speech recognition check of Spin the World lines"
+          git pull --rebase origin ai/claude/ryan-world-render-20261224
           git push origin HEAD:refs/heads/ai/claude/ryan-world-render-20261224
