@@ -81,4 +81,11 @@ const has=(list,x)=>list.includes(x);
  for(const m of ['tilt your ball to roll it around','give it a shake','toss it up','rock it gently, like a baby','hold still for a nap'])said.push(m);
  for(const w of said)assert(pack[w],'Ryan line recorded: '+w);
  for(const w of said)assert(!/\b(red|blue|green)\b/.test(w),'Ryan uses move words, not colours: '+w);}
+
+// Ball2: a green tap opens the menu while playing. Calm is judged from before the
+// tap, not from the tap's own spike, which used to switch the reader off.
+{const g=fs.readFileSync(path.join(__dirname,'..','dist','pet/pet-game.js'),'utf8'),f=g.slice(g.indexOf('function ballTaps'),g.indexOf('// ---------- the frame loop'));
+ assert(/calmHist/.test(f)&&!/tapNav\.stop\(\)/.test(f),'the tap reader keeps running in play');
+ assert(/action!=='select'\|\|!calmBefore/.test(f),'only a green tap made while calm opens the menu in play');
+ assert(g.includes('Tap green for menu'),'the play screen says how to open the menu');}
 console.log('Ball Pet: tilt, shake, toss, drop, rock and hold-still moves; room physics and glass; flip; five pets with their own reactions; dizzy, naps and love; discovery; no saving or naming; route, lazy files, menu card and Ryan lines verified.');

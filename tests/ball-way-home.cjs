@@ -23,10 +23,10 @@ assert.match(music,/else if\(action==='back'\)\{shake\.reset\(\);tilt\.reset\(\)
 assert.match(music,/pauseButtons\(\)\[pauseFocus\]\?\.click\(\)/);
 assert.match(music,/data-guide="toss"/);
 
-// Science Lab: the move a station does not measure goes back to the map, then Home.
+// Science Lab: the move a station does not measure goes Home (Explore keeps its button).
 const sci=read('science/science-lab.js');
 assert.match(sci,/function ballExit\(a,g,dt\)/);
-assert.match(sci,/if\(screen==='map'\|\|phase==='guess'\)return \['menu','back'\];/);
+assert.match(sci,/if\(screen==='explore'\)return \[\];/);
 assert.match(sci,/return screen==='shake'\?\['back'\]:\['menu'\];/);
 assert.match(sci,/if\(ballExit\(a,g,dt\|\|1\/C\.HZ\)\)return;/);
 

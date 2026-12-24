@@ -10,16 +10,17 @@ const {lines}=require('./world-voice-lines.cjs');
 const want=lines(),manifests=fs.readdirSync(src).filter(f=>/^manifest-[a-z]?\d+\.json$/.test(f)).map(f=>JSON.parse(fs.readFileSync(path.join(src,f),'utf8')));
 const byAsset=new Map();for(const m of manifests)for(const c of m.clips)byAsset.set(c.asset,c);
 const outDir=path.join(root,'dist/console-shell/voice/world');fs.rmSync(outDir,{recursive:true,force:true});fs.mkdirSync(outDir,{recursive:true});
+const takes=JSON.parse(fs.readFileSync(path.join(__dirname,'world-voice-takes.json'),'utf8')).takes||{};
 const hold=new Set(JSON.parse(fs.readFileSync(path.join(__dirname,'world-voice-hold.json'),'utf8')).cues);
 const pack={},clips=[],missing=[];
 for(const line of want){
- const c=byAsset.get(line.asset),file=path.join(src,line.asset);
+ const take=takes[line.asset]||line.asset,c=byAsset.get(take),file=path.join(src,take);
  if(!c||!fs.existsSync(file)||hold.has(line.text)){missing.push(line.text);continue;}
  const data=fs.readFileSync(file);
- if(crypto.createHash('sha256').update(data).digest('hex')!==c.sha256)throw Error('SHA-256 mismatch: '+line.asset);
+ if(crypto.createHash('sha256').update(data).digest('hex')!==c.sha256)throw Error('SHA-256 mismatch: '+take);
  fs.writeFileSync(path.join(outDir,line.asset),data);
  pack[normalize(line.text)]='console-shell/voice/world/'+line.asset;
- clips.push({...c,cue:line.text,kind:line.kind});
+ clips.push({...c,asset:line.asset,take,cue:line.text,kind:line.kind});
 }
 const m=manifests[0]||{};
 fs.writeFileSync(path.join(root,'docs/WORLD-VOICE-RECORDINGS.json'),JSON.stringify({model:m.model,revision:m.revision,speaker:m.speaker,direction:m.direction,qa:m.qa,clips,missing},null,1)+'\n');

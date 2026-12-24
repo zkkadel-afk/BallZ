@@ -1,0 +1,12 @@
+{
+ "why": "Retakes chosen because both offline Whisper models heard the exact words.",
+ "takes": {
+  "ryan-world-039-table-mountain.mp3": "ryan-world-039-table-mountain-take2.mp3",
+  "ryan-world-091-chad.mp3": "ryan-world-091-chad-take3.mp3",
+  "ryan-world-099-curacao.mp3": "ryan-world-099-curacao-take4.mp3",
+  "ryan-world-147-kazakhstan.mp3": "ryan-world-147-kazakhstan-take2.mp3",
+  "ryan-world-249-uganda.mp3": "ryan-world-249-uganda-take2.mp3",
+  "ryan-world-269-the-falkland-islands.mp3": "ryan-world-269-the-falkland-islands-take3.mp3",
+  "ryan-world-273-the-maldives.mp3": "ryan-world-273-the-maldives-take2.mp3"
+ }
+}
