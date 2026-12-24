@@ -409,7 +409,22 @@ body[data-bz-ball-power=live] #bzConsole .bz-controller-hook{display:none}
  #bzConsole .bz-scene[data-art="more-games"]::after{background-image:url("art/mobile/price-this.webp")}
 }
 
-#bzConsole[data-scene="more-games"] .bz-play-mark{width:21px;height:21px;border:0;background:linear-gradient(currentColor,currentColor) 0 0/9px 9px,linear-gradient(currentColor,currentColor) 100% 0/9px 9px,linear-gradient(currentColor,currentColor) 0 100%/9px 9px,linear-gradient(currentColor,currentColor) 100% 100%/9px 9px;background-repeat:no-repeat}
+/* Six shelf tiles (Labs added): names stay whole on one line. */
+@media(min-width:801px){#bzConsole .bz-shelf .bz-tile-name{font-size:clamp(20px,2.2vw,36px)}}
+/* Labs: the learning wing. Science Lab on the left, Math Lab on the right. */
+#bzConsole .bz-labs-art,#bzConsole .bz-scene[data-art="labs"]{background:#2a1466;overflow:hidden}
+#bzConsole :is(.bz-labs-art,.bz-scene[data-art="labs"])::before,
+#bzConsole :is(.bz-labs-art,.bz-scene[data-art="labs"])::after{content:"";position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
+#bzConsole .bz-labs-art::before{background-image:url("art/thumb/motion-canvas.webp");background-position:40% 50%;clip-path:polygon(0 0,66% 0,44% 100%,0 100%)}
+#bzConsole .bz-labs-art::after{background-image:url("art/thumb/math-lab.webp");background-size:150% auto;background-position:-8% 50%;clip-path:polygon(67% 0,100% 0,100% 100%,45% 100%)}
+#bzConsole .bz-scene[data-art="labs"]::before{background-image:url("art/motion-canvas.webp");background-position:35% 50%;clip-path:polygon(0 0,66% 0,45% 100%,0 100%)}
+#bzConsole .bz-scene[data-art="labs"]::after{background-image:url("art/math-lab.webp");background-position:70% 50%;clip-path:polygon(66.5% 0,100% 0,100% 100%,45.5% 100%)}
+@media(max-width:650px){
+ #bzConsole .bz-scene[data-art="labs"]::before{background-image:url("art/mobile/motion-canvas.webp")}
+ #bzConsole .bz-scene[data-art="labs"]::after{background-image:url("art/mobile/math-lab.webp")}
+}
+#bzConsole #bzPanel[data-hub=labs] .bz-tile:disabled{opacity:.7;cursor:default}
+#bzConsole:is([data-scene="more-games"],[data-scene="labs"]) .bz-play-mark{width:21px;height:21px;border:0;background:linear-gradient(currentColor,currentColor) 0 0/9px 9px,linear-gradient(currentColor,currentColor) 100% 0/9px 9px,linear-gradient(currentColor,currentColor) 0 100%/9px 9px,linear-gradient(currentColor,currentColor) 100% 100%/9px 9px;background-repeat:no-repeat}
 
 /* Match the featured shelf's single cursor without recoloring the artwork. */
 #bzConsole #bzPanel[data-panel=library] .bz-close{width:auto;min-width:88px;height:48px;padding:0 17px;border-radius:12px;font-size:18px;font-weight:800}
