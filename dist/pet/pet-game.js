@@ -52,13 +52,6 @@
    <p class="bp-hint bp-play-only bp-mouse-only"></p>
    <div class="bp-moves bp-play-only" role="group" aria-label="Things to try">${MOVES.map(m=>`<button type="button" class="bp-move" data-move="${m}" data-state="later" aria-label="${MOVE_INFO[m].word}"><svg viewBox="0 0 48 48" aria-hidden="true">${MOVE_INFO[m].svg}</svg><b>${MOVE_INFO[m].word}</b></button>`).join('')}</div>
   </div>
-  <div class="bp-overlay" data-bp-menu hidden role="dialog" aria-label="Ball Pet menu"><div class="bp-card">
-   <h2>Paused</h2>
-   <button type="button" class="bp-btn bp-go bp-menu" data-bp="resume">▶ Keep playing</button>
-   <button type="button" class="bp-btn bp-menu" data-bp="pets">Pick a new pet</button>
-   <button type="button" class="bp-btn bp-menu" data-bp="home">‹ Home</button>
-   <p class="bp-card-hint bp-ball-only">Tap red or blue to move. Tap green to choose.</p>
-  </div></div>
   <div class="bp-overlay" data-bp-sorry hidden role="dialog" aria-label="Ball Pet can't start"><div class="bp-card bp-sorry">
    <h2>Ball Pet needs 3D</h2><p>This browser can't draw the pet's room. Try Chrome on a computer.</p>
    <button type="button" class="bp-btn bp-menu" data-bp="home">‹ Home</button>
@@ -221,12 +214,23 @@
  function hideBubble(){bubble.classList.remove('bp-show');}
 
  // ---------- menu and focus ----------
- const menuOpen=()=>!$('[data-bp-menu]').hidden;
- function openMenu(){if(menuOpen())return;$('[data-bp-menu]').hidden=false;menuFocus=0;paintFocus();sfx.tick(true);}
- function closeMenu(){$('[data-bp-menu]').hidden=true;paintFocus();}
+ // The site's pause menu, the same one Putt Club and Racing use.
+ let pauseMenu=null;
+ const menuOpen=()=>!!pauseMenu?.open;
+ function openMenu(){
+  if(menuOpen())return;
+  pauseMenu??=window.BallZPauseMenu?.create({owner:'pet',host:app,ready:()=>ballReady,onBack:()=>closeMenu()});
+  pauseMenu?.show({title:'Paused',detail:'Your pet will wait right here.',actions:[
+   {id:'resume',label:'Keep playing',sub:'Back to your pet',primary:true,run:()=>act('resume')},
+   {id:'pets',label:'Pick a new pet',sub:'Meet the other pets',run:()=>act('pets')},
+   {id:'home',label:'Home',sub:'Leave Ball Pet',run:()=>act('home')}
+  ]});
+  paintFocus();sfx.tick(true);
+ }
+ function closeMenu(){pauseMenu?.hide();paintFocus();}
  function paintFocus(){
   $$('.bp-focus').forEach(el=>el.classList.remove('bp-focus'));
-  if(menuOpen()){$$('[data-bp-menu] .bp-menu')[menuFocus]?.classList.add('bp-focus');return;}
+  if(menuOpen())return;
   if(screen==='pick'&&ballReady)$$('.bp-petcard')[focus]?.classList.add('bp-focus');
  }
  function goHome(){closeMenu();if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';}
@@ -246,13 +250,7 @@
  // red = right, blue = left, green = choose, the BallZ way
  function nav(action){
   ac();
-  if(menuOpen()){
-   const list=$$('[data-bp-menu] .bp-menu');
-   if(action==='left'||action==='right'){menuFocus=(menuFocus+(action==='right'?1:-1)+list.length)%list.length;paintFocus();sfx.tick(action==='right');}
-   else if(action==='select')list[menuFocus]?.click();
-   else if(action==='back')closeMenu();
-   return;
-  }
+  if(menuOpen()){pauseMenu.action(action,'ball');return;}
   if(screen==='pick'){
    if(action==='left'||action==='right'){focus=(focus+(action==='right'?1:-1)+PET_ORDER.length)%PET_ORDER.length;setPet(PET_ORDER[focus]);paintFocus();sfx.tick(action==='right');}
    else if(action==='select')startPlay();
@@ -264,6 +262,7 @@
  document.addEventListener('keydown',ev=>{
   if(!active||ev.defaultPrevented||ev.target?.matches?.('input,textarea'))return;
   const k=ev.key;let used=true;
+  if(menuOpen()){if(pauseMenu.keydown(ev))ev.stopPropagation();return;}
   if(k==='Escape'){menuOpen()?closeMenu():screen==='play'?openMenu():goHome();}
   else if(menuOpen()||screen==='pick'){
    if(k==='ArrowRight'||k==='ArrowDown')nav('right');

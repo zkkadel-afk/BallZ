@@ -78,12 +78,6 @@
   </footer>
   <div class="ss-meter" hidden aria-hidden="true"><div class="ss-meter-fill"></div><b class="ss-meter-label"></b></div>
   <p class="ss-nav-hint" hidden></p>
-  <div class="ss-overlay ss-pause" hidden role="dialog" aria-label="Smash Shop menu"><div class="ss-pause-card">
-   <h2>Smash Shop</h2>
-   <button type="button" class="ss-btn ss-menu-item" data-ss="resume">Keep playing</button>
-   <button type="button" class="ss-btn ss-menu-item" data-ss="quit-shift">End this shift</button>
-   <button type="button" class="ss-btn ss-menu-item" data-ss="home">Back to Home</button>
-  </div></div>
  </div>`;
  const $=sel=>root.querySelector(sel);
  const stage=$('.ss-stage'),canvas=$('.ss-canvas'),ctx=canvas.getContext('2d');
@@ -401,6 +395,7 @@
  window.addEventListener('keydown',e=>{
   if(!active||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
   const o=overlayOpen();
+  if(o){pauseMenu.keydown(e);return;}
   if(e.key==='Escape'){e.preventDefault();if(o)resume();else if(['play','count','ready','intro','result','board'].includes(screen))openPause();else if(screen==='front')goHome();else goBack();return;}
   if(o){if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();focusMenu(menuFocus+1);}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();focusMenu(menuFocus-1);}else if(e.key==='Enter'||e.key===' '){e.preventDefault();menuItems()[menuFocus]?.click();}return;}
   if(e.key===' '||e.key==='Enter'){
@@ -425,7 +420,7 @@
   if(act==='home')goHome();
   else if(act==='pause')openPause();
   else if(act==='resume')resume();
-  else if(act==='quit-shift'){closeOverlays();paused=false;clearTimers();players.length>1||results.length?showFinal():goFront();}
+  else if(act==='quit-shift')quitShift();
   else if(act==='clock-in')clockIn();
   else if(act==='fewer')setCount(playerCount-1);
   else if(act==='more')setCount(playerCount+1);
@@ -440,15 +435,27 @@
  function goBack(){if(screen==='jobs'){paintPlayers();show('players');}else if(screen==='players')goFront();else if(screen==='final')goFront();}
 
  // ---------- pause ----------
- const overlayOpen=()=>[...root.querySelectorAll('.ss-overlay')].find(el=>!el.hidden)||null;
- function openPause(){if(overlayOpen())return;paused=true;windup=null;$('.ss-pause').hidden=false;menuFocus=0;focusMenu(0);sfx('blip',false);paintNavHint();}
+ // The site's pause menu, the same one Putt Club and Racing use.
+ let pauseMenu=null;
+ const overlayOpen=()=>pauseMenu?.open?pauseMenu.el:null;
+ function quitShift(){closeOverlays();paused=false;clearTimers();players.length>1||results.length?showFinal():goFront();}
+ function openPause(){
+  if(overlayOpen())return;paused=true;windup=null;
+  pauseMenu??=window.BallZPauseMenu?.create({owner:'smash-shop',host:stage,ready:()=>ballReady,onBack:()=>resume()});
+  pauseMenu?.show({title:'Paused',detail:'The shop is closed for a moment.',actions:[
+   {id:'resume',label:'Keep playing',sub:'Back to smashing',primary:true,run:()=>resume()},
+   {id:'quit',label:'End this shift',sub:'See the scores so far',run:quitShift},
+   {id:'home',label:'Home',sub:'Leave Smash Shop',run:goHome}
+  ]});
+  sfx('blip',false);paintNavHint();
+ }
  function resume(){closeOverlays();paused=false;lastFrame=0;sfx('blip',true);paintNavHint();
   // timers that waited while paused move the flow on now
   if(screen==='intro')later(()=>{if(screen==='intro')toReady();},1500);
   if(screen==='result'||screen==='board')later(()=>{if(screen==='result'||screen==='board')next();},2500);
   if(screen==='count'){show('ready');}
  }
- function closeOverlays(){for(const el of root.querySelectorAll('.ss-overlay'))el.hidden=true;}
+ function closeOverlays(){pauseMenu?.hide();}
 
  // ---------- Ball2 ----------
  // Menus use the shared BallZ tap reader (red, blue, green, toss), so taps
@@ -467,6 +474,7 @@
   navAction(action);
  }
  function navAction(action){
+  if(pauseMenu?.open){pauseMenu.action(action,'ball');return;}
   const o=overlayOpen();
   if(o||screen==='final'){
    if(action==='left'||action==='right'){sfx('blip',action==='right');focusMenu(menuFocus+(action==='right'?1:-1));}

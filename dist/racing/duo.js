@@ -104,16 +104,32 @@
  function startRace(){state='race';overlay.hidden=true;page.dataset.state=state;root.BallZVoice?.speak?.('Game on',{channel:'racing',priority:3,replace:true,volume:.66,maxAge:1500})}
  function pause(why){
   if(state!=='race'&&state!=='countdown')return;
-  reason=why||'Paused';state='paused';page.dataset.state=state;mode('nav');showOverlay('paused');
+  reason=why||'Paused';state='paused';page.dataset.state=state;mode('nav');
+  if(openPauseMenu())return;
+  showOverlay('paused');
   text(overlay.querySelector('h2'),'Paused');text(overlay.querySelector('p'),reason);overlay.querySelector('.race-duo-tracks').hidden=true;overlay.querySelector('.race-duo-seats').replaceChildren();
   const actions=overlay.querySelector('.race-duo-actions');actions.replaceChildren();
   button(actions,'Keep racing',resume,true);button(actions,'Quit race',()=>{state='lobby';mode('nav');paintLobby()});
  }
+ // The site's pause menu, the same one Putt Club and Racing use.
+ let pauseMenu=null;
+ function openPauseMenu(){
+  pauseMenu??=root.BallZPauseMenu?.create({owner:'racing-duo',host:page,ready:()=>ready[0]||ready[1],onBack:()=>resume()});
+  if(!pauseMenu)return false;
+  overlay.hidden=true;
+  pauseMenu.show({title:'Paused',detail:reason==='Paused'?'Both cars wait for you.':reason,actions:[
+   {id:'resume',label:'Keep racing',sub:'Line up and go again',primary:true,run:resume},
+   {id:'quit',label:'Quit race',sub:'Pick another track',run:()=>{pauseMenu.hide();state='lobby';mode('nav');paintLobby();}},
+   {id:'home',label:'Home',sub:'Leave 2-Ball Racing',run:()=>{pauseMenu.hide();goHome();}}
+  ]});
+  return true;
+ }
  function resume(){
   if(state!=='paused')return;
   if(!keyboardOnly()&&(!ready[0]||!ready[1]))return;
+  pauseMenu?.hide();
   state='align';aligned=[false,false];mode('steer');for(const c of ctl)c?.recenter?.();paintLobby();
-  const actions=overlay.querySelector('.race-duo-actions');actions.replaceChildren();button(actions,'Back',()=>{state='paused';pause(reason)});
+  const actions=overlay.querySelector('.race-duo-actions');actions.replaceChildren();button(actions,'Back',()=>{state='paused';if(!openPauseMenu())pause(reason)});
   overlay.querySelector('.race-duo-tracks').hidden=true;resumeAfterAlign=true;
   if(keyboardOnly()){resumeAfterAlign=false;state='race';overlay.hidden=true;page.dataset.state='race'}
  }
@@ -139,6 +155,7 @@
  // ---------- Input ----------
  function action(a,from){
   if(!active)return;
+  if(pauseMenu?.open){if(a!=='menu')pauseMenu.action(a,'ball');return}
   if(a==='menu'){if(state==='race'||state==='countdown')pause(LABEL[from]+' paused the race.');return}
   if(state==='race'||state==='countdown'||state==='align')return;
   const primaryBtn=overlay.querySelector('.race-duo-actions [data-primary]');
@@ -160,6 +177,7 @@
   const down=e.type==='keydown';
   if(down)keys.add(e.key);else keys.delete(e.key);
   if(!down||e.repeat)return;
+  if(pauseMenu?.open){pauseMenu.keydown(e);return}
   if(e.key==='Escape'){e.preventDefault();if(state==='race'||state==='countdown')pause('Paused');else action('back',0);return}
   if(state==='race'||state==='countdown')return;
   if(e.key==='Enter'||e.key===' '){e.preventDefault();action('select',0)}
@@ -243,7 +261,7 @@
   cancelAnimationFrame(raf);raf=root.requestAnimationFrame(loop);
  }
  function leave(){
-  if(!active)return;active=false;cancelAnimationFrame(raf);raf=0;keys.clear();
+  if(!active)return;active=false;pauseMenu?.hide();cancelAnimationFrame(raf);raf=0;keys.clear();
   for(const c of ctl)c?.activate('off');
   unsub?.();unsub=null;races=[null,null];
  }
