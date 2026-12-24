@@ -18,22 +18,15 @@
   <header class="eb-top">
    <button type="button" class="eb-btn eb-home" data-eb="home"><span aria-hidden="true">‹</span> Home</button>
    <h1 class="eb-brand"><span class="eb-brand-8">8</span> Ballz</h1>
-   <button type="button" class="eb-btn eb-found" data-eb="book" aria-label="Answer book"><span class="eb-found-count">0</span><small>found</small></button>
+   <button type="button" class="eb-btn eb-found" data-eb="book" aria-label="Answer book"><span class="eb-found-count">${Core.ALL.length}</span><small>answers</small></button>
   </header>
   <div class="eb-banner" aria-hidden="true"></div>
-  <div class="eb-caption" aria-live="polite" hidden><span class="eb-mood"></span><strong class="eb-answer"></strong><span class="eb-new" hidden>New!</span></div>
+  <div class="eb-caption" aria-live="polite" hidden><span class="eb-mood"></span><strong class="eb-answer"></strong></div>
   <div class="eb-bottom">
    <p class="eb-hint"><b class="eb-hint-main">Ask a question. Then shake!</b><span class="eb-hint-sub"></span></p>
    <div class="eb-decks" role="radiogroup" aria-label="Answer style">${DECK_ORDER.map(id=>`<button type="button" class="eb-deck" role="radio" data-deck="${id}" style="--deck:${DECKS[id].color}"><b>${DECKS[id].name}</b><small>${DECKS[id].tagline}</small></button>`).join('')}<p class="eb-deck-keys" aria-hidden="true"><i class="eb-dot eb-dot-blue"></i><i class="eb-dot eb-dot-red"></i>Tap to change style</p></div>
    <button type="button" class="eb-btn eb-shake" data-eb="shake"><span class="eb-shake-icon" aria-hidden="true"></span>Shake for me</button>
   </div>
-  <div class="eb-overlay eb-pause" hidden role="dialog" aria-label="8 Ballz menu"><div class="eb-card">
-   <h2>8 Ballz</h2>
-   <button type="button" class="eb-btn eb-menu-item" data-eb="resume">Keep playing</button>
-   <button type="button" class="eb-btn eb-menu-item" data-eb="book">Answer book</button>
-   <button type="button" class="eb-btn eb-menu-item" data-eb="home">Back to Home</button>
-   <p class="eb-card-hint">Tap red or blue to move. Tap green to choose.</p>
-  </div></div>
   <div class="eb-overlay eb-book" hidden role="dialog" aria-label="Answer book"><div class="eb-card eb-book-card">
    <h2>Answer book</h2><p class="eb-book-total"></p>
    <div class="eb-book-decks"></div>
@@ -46,16 +39,16 @@
  const renderer=Render.create();
  const charge=new Core.ShakeCharge();
 
- // Saved progress: style, discovered answers, questions asked.
+ // Saved settings: the chosen style and how many questions were asked.
  const store=window.BallZPlatform?.createStore?.('eight-ballz',{validate:Core.validSave});
  const saved=Core.cleanSave?Core.cleanSave(store?.read?.()):store?.read?.();
- let deck=saved?.deck||'classic',found=new Set(saved?.found||[]),asked=saved?.asked||0,worldsFound=new Set(saved?.worlds||[]);
- const save=()=>{try{store?.write({deck,found:[...found],asked,worlds:[...worldsFound]});}catch{}};
+ let deck=saved?.deck||'classic',asked=saved?.asked||0;
+ const save=()=>{try{store?.write({deck,asked});}catch{}};
  // backdrop: the fortune teller's stage, or the world the last answer opened
  let world=null,nextWorld=null,sceneMix=0,sceneTarget=0,darkness=0,worldUntil=0;
 
  let active=false,ballReady=false,raf=0,lastFrame=0,t0=now();
- let phase='idle',answer=null,revealAt=-1,burstId=0,burstPending=0,captionAt=0,newFind=false,recent=[];
+ let phase='idle',answer=null,revealAt=-1,burstId=0,burstPending=0,captionAt=0,recent=[];
  let shakeCommitted=false,lastShakeEnd=-9,lastFizzleVoice=-9,emblem=1,ringAlpha=.55,revealGlow=0,groovePop=0;
  // motion presentation
  const tilt={x:0,y:0,z:0},tiltV={x:0,y:0,z:0},offset={x:0,y:0},offsetV={x:0,y:0},slosh={x:0,y:0},sloshT={x:0,y:0};
@@ -137,11 +130,6 @@
   const notes=CHORDS[a.mood]||CHORDS.yes,step=a.mood==='no'?.13:.085,base=t+LAND;
   notes.forEach((n,i)=>{tone(NOTE(n),base+i*step,a.mood==='no'?.5:.9,{type:'triangle',gain:.13});tone(NOTE(n+12),base+i*step,.6,{gain:.05});});
   if(a.mood==='no')tone(NOTE(48),base+.3,.6,{type:'sine',gain:.16,slide:.7});
-  if(a.rarity!=='common'){
-   const sparkle=a.rarity==='legendary'?18:8;
-   for(let i=0;i<sparkle;i++)tone(NOTE(84+Math.floor(Math.random()*16)),base+.25+i*.055,.35,{gain:.05});
-  }
-  if(a.rarity==='legendary'){tone(NOTE(36),base,1.6,{type:'sine',gain:.3,slide:.5});[60,64,67,72].forEach(n=>tone(NOTE(n),base+.45,1.8,{type:'sawtooth',gain:.035}));}
  }
  function blip(up=true){const c=ensureAudio();if(!c)return;const t=c.currentTime;tone(up?740:587,t,.12,{type:'triangle',gain:.12});tone(up?1109:880,t+.05,.12,{gain:.07});}
  function fizzleSound(){const c=ensureAudio();if(!c)return;const t=c.currentTime;tone(330,t,.25,{type:'triangle',gain:.1,slide:.6});}
@@ -168,7 +156,6 @@
   for(const b of root.querySelectorAll('.eb-deck')){const on=b.dataset.deck===deck;b.setAttribute('aria-checked',String(on));b.classList.toggle('eb-on',on);}
   stage.style.setProperty('--deck',DECKS[deck].color);
  }
- function paintFound(){const p=Core.progress([...found]);$('.eb-found-count').textContent=p.found+'/'+p.total;}
  function paintHint(){
   const sub=$('.eb-hint-sub');
   const text=ballReady?'Tap red or blue to change style · Tap green for menu':(phoneAt>now()-3?'Shake your phone, or grab the ball':'Grab the ball and shake it, or press Shake for me');
@@ -184,35 +171,48 @@
  let bannerTimer=0;
  function flashBanner(text,kind=''){
   const el=$('.eb-banner');el.textContent=text;el.dataset.kind=kind;el.classList.remove('eb-show');void el.offsetWidth;el.classList.add('eb-show');
-  clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>el.classList.remove('eb-show'),kind==='legendary'?2600:1500);
+  clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>el.classList.remove('eb-show'),kind==='super'?2600:1500);
  }
  function showCaption(){
   const cap=$('.eb-caption');if(!answer){cap.hidden=true;return;}
-  cap.hidden=false;cap.dataset.mood=answer.mood;cap.dataset.rarity=answer.rarity;
+  cap.hidden=false;cap.dataset.mood=answer.mood;
   $('.eb-mood').textContent=MOODS[answer.mood].label;
-  $('.eb-answer').textContent=answer.text;$('.eb-new').hidden=!newFind;
+  $('.eb-answer').textContent=answer.text;
   cap.classList.remove('eb-in');void cap.offsetWidth;cap.classList.add('eb-in');
  }
  function hideCaption(){$('.eb-caption').hidden=true;}
+ // The pause menu is the site's own, the same one Putt Club and Racing use.
+ let pauseMenu=null;
  function openOverlay(name){
+  if(name==='pause'){
+   for(const el of root.querySelectorAll('.eb-overlay'))el.hidden=true;
+   pauseMenu??=window.BallZPauseMenu?.create({owner:'eight-ballz',host:root.querySelector('.eb-stage')||root,ready:()=>ballReady&&now()-motionAt<1.5,onBack:()=>{closeOverlays();blip(false);}});
+   pauseMenu?.show({title:'Paused',detail:'Ask another question whenever you like.',actions:[
+    {id:'resume',label:'Keep playing',sub:'Back to the ball',primary:true,run:()=>{closeOverlays();blip(false);}},
+    {id:'book',label:'Answer book',sub:'Every answer you have found',run:()=>openOverlay('book')},
+    {id:'home',label:'Home',sub:'Leave 8 Ballz',run:goHome}
+   ]});
+   return;
+  }
+  pauseMenu?.hide();
   for(const el of root.querySelectorAll('.eb-overlay'))el.hidden=!el.classList.contains('eb-'+name);
   if(name==='book')paintBook();
   menuFocus=0;focusMenu(0);blip(true);
  }
- function closeOverlays(){for(const el of root.querySelectorAll('.eb-overlay'))el.hidden=true;}
- const overlayOpen=()=>[...root.querySelectorAll('.eb-overlay')].find(el=>!el.hidden)||null;
+ function closeOverlays(){pauseMenu?.hide();for(const el of root.querySelectorAll('.eb-overlay'))el.hidden=true;}
+ const overlayOpen=()=>(pauseMenu?.open?pauseMenu.el:null)||[...root.querySelectorAll('.eb-overlay')].find(el=>!el.hidden)||null;
  let menuFocus=0;
  function menuItems(){const o=overlayOpen();return o?[...o.querySelectorAll('.eb-menu-item')]:[];}
  function focusMenu(i){const list=menuItems();if(!list.length)return;menuFocus=(i+list.length)%list.length;list.forEach((b,k)=>b.classList.toggle('eb-focus',k===menuFocus));list[menuFocus].focus({preventScroll:true});}
+ // Answer book: every answer in every style, and the six worlds. Nothing to unlock.
  function paintBook(){
-  const p=Core.progress([...found]);
   const ws=Object.entries(Core.WORLDS||{});
-  $('.eb-book-total').textContent=p.found+' of '+p.total+' answers found · '+p.legendary+' of '+p.legendaryTotal+' legendary · '+[...worldsFound].filter(w=>Core.WORLDS?.[w]).length+' of '+ws.length+' worlds';
-  const worldList=ws.map(([id,w])=>worldsFound.has(id)?`<li data-rarity="${w.superRare?'legendary':'common'}">${escapeHtml(w.name)}${w.superRare?' (super rare)':''}</li>`:`<li class="eb-locked" data-rarity="${w.superRare?'legendary':'common'}">${w.superRare?'Super rare ?':'?'}</li>`).join('');
+  $('.eb-book-total').textContent=Core.ALL.length+' answers in '+DECK_ORDER.length+' styles · '+ws.length+' worlds';
+  const worldList=ws.map(([,w])=>`<li data-world="${w.superRare?'super-rare':'style'}">${escapeHtml(w.name)}${w.superRare?' (super rare)':''}</li>`).join('');
   $('.eb-book-decks').innerHTML=DECK_ORDER.map(id=>{
-   const d=DECKS[id],pd=p.decks[id];
-   const chips=d.answers.map(a=>found.has(a.id)?`<li data-mood="${a.mood}" data-rarity="${a.rarity}">${escapeHtml(a.text)}</li>`:`<li class="eb-locked" data-rarity="${a.rarity}">?</li>`).join('');
-   return `<section style="--deck:${d.color}"><h3>${d.name} <small>${pd.found}/${pd.total}</small></h3><ul>${chips}</ul></section>`;
+   const d=DECKS[id];
+   const chips=d.answers.map(a=>`<li data-mood="${a.mood}">${escapeHtml(a.text)}</li>`).join('');
+   return `<section style="--deck:${d.color}"><h3>${d.name} <small>${d.answers.length}</small></h3><ul>${chips}</ul></section>`;
   }).join('')+(ws.length?`<section style="--deck:#ffd54a"><h3>Worlds</h3><ul>${worldList}</ul></section>`:'');
  }
  const escapeHtml=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -253,6 +253,7 @@
  window.addEventListener('keydown',e=>{
   if(!active||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
   const o=overlayOpen();
+  if(pauseMenu?.open){pauseMenu.keydown(e);return;}
   if(e.key==='Escape'){e.preventDefault();if(o)closeOverlays();else goHome();return;}
   if(o)return;
   if(e.target?.closest?.('button,input,textarea,select')&&(e.key===' '||e.key==='Enter'))return;
@@ -319,22 +320,16 @@
  function reveal(power){
   const a=Core.pick(deck,power,{recent});
   recent.push(a.id);if(recent.length>12)recent.shift();
-  newFind=!found.has(a.id);found.add(a.id);asked++;save();paintFound();
+  asked++;save();
   learnedShake=true;answer=a;phase='rising';revealAt=now();lastShakeEnd=revealAt;stage.dataset.phase='rising';
   burstPending=revealAt+LAND;captionAt=revealAt+LAND+.3;
   revealSound(a);
   // the room goes dark, then the answer's world appears around the ball
   nextWorld=Core.pickWorld?Core.pickWorld(a,power):null;worldUntil=revealAt+LAND+14;
   const W=nextWorld&&Core.WORLDS?.[nextWorld];
-  if(W){const fresh=!worldsFound.has(nextWorld);worldsFound.add(nextWorld);save();
-   if(W.superRare)setTimeout(()=>active&&flashBanner('Super rare world: '+W.name+'!','legendary'),(LAND+(a.rarity==='common'?0:1.8))*1000);
-   else if(fresh&&a.rarity==='common')setTimeout(()=>active&&flashBanner('New world: '+W.name,'rare'),LAND*1000);}
-  if(a.rarity==='legendary')setTimeout(()=>active&&flashBanner('Legendary answer!','legendary'),LAND*1000);
-  else if(a.rarity==='rare')setTimeout(()=>active&&flashBanner('Rare answer!','rare'),LAND*1000);
+  if(W?.superRare)setTimeout(()=>active&&answer===a&&flashBanner('Super rare world: '+W.name+'!','super'),LAND*1000);
   loadAnswerVoice(a);
   setTimeout(()=>{if(answer!==a)return;if(!playAnswerVoice(a)&&a.mood==='dare')speak('New challenge');},LAND*1000+250);
-  const p=Core.progress([...found]).decks[deck];
-  if(newFind&&p.found===p.total)setTimeout(()=>{if(!active)return;speak('You did it',3);flashBanner('You found every '+DECKS[deck].name+' answer!','legendary');},2400);
  }
 
  // Shared motion path for Ball2 and phone motion.
@@ -367,6 +362,7 @@
   navAction(action);
  }
  function navAction(action){
+  if(pauseMenu?.open){pauseMenu.action(action,'ball');return;}
   const o=overlayOpen();
   if(o){
    // The answer book scrolls with red (down) and blue (up); its only button is Close.
@@ -437,7 +433,7 @@
   ctx.setTransform(scale,0,0,scale,0,0);
   const portrait=h>w*1.15,wide=w>h*1.15;
   const g=renderer.draw(ctx,{t:t-t0,w,h,scale,cx:.5,cy:portrait?.37:.44,ballScale:portrait?1.15:wide?.93:.85,charge:charge.charge,level:charge.level,tilt,offset:{x:offset.x+shakeJit.x,y:offset.y+shakeJit.y},squash,slosh,glow:DECKS[deck].color,
-   world,sceneMix,darkness,answer,revealT:rev,revealGlow,legendary:answer?.rarity==='legendary',burstId:burst,ringAlpha,emblem:!answer&&emblem>.02,emblemAlpha:emblem,groovePop});
+   world,sceneMix,darkness,answer,revealT:rev,revealGlow,burstId:burst,ringAlpha,emblem:!answer&&emblem>.02,emblemAlpha:emblem,groovePop});
   geometry=g;
   stage.style.setProperty('--ball-bottom',Math.round(g.cy+g.R*1.3)+'px');
   raf=requestAnimationFrame(frame);
@@ -446,7 +442,7 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;audioFrame(0,0,false);}else startLoop();});
  window.addEventListener('resize',()=>{if(active&&!raf)startLoop();});
 
- paintDecks();paintFound();paintHint();
+ paintDecks();paintHint();
  window.BallZEightBallz={
   enter(){
    active=true;learnedShake=!!answer;closeOverlays();charge.reset();phase=answer?'answer':'idle';stage.dataset.phase=phase;
@@ -466,6 +462,6 @@
    navSample(a,g,dt,up);
   },
   // for tests and previews
-  _debug:{charge,get phase(){return phase;},get answer(){return answer;},reveal,setDeck,cycleDeck,openOverlay,closeOverlays,navAction,get deck(){return deck;},found}
+  _debug:{charge,get phase(){return phase;},get answer(){return answer;},reveal,setDeck,cycleDeck,openOverlay,closeOverlays,navAction,get deck(){return deck;}}
  };
 })();
