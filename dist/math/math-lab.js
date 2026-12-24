@@ -42,15 +42,12 @@
   <main class="ml-main"></main>
   <canvas class="ml-confetti" aria-hidden="true"></canvas>
   <div class="ml-coach" aria-hidden="true"></div>
-  <div class="ml-overlay" data-ml-pause hidden role="dialog" aria-label="Math Lab menu"><div class="ml-card">
-   <h2>Paused</h2>
-   <button type="button" class="ml-btn ml-go ml-menu" data-ml="resume">▶ Keep playing</button>
-   <button type="button" class="ml-btn ml-menu" data-ml="games">Pick a game</button>
-   <button type="button" class="ml-btn ml-menu" data-ml="home">‹ Home</button>
-  </div></div>
  </div>`;
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
  const app=$('.ml-app'),main=$('.ml-main'),coachHost=$('.ml-coach'),confetti=$('.ml-confetti');
+ // The site's pause menu, the same one Putt Club and Racing use.
+ const pauseMenu=window.BallZPauseMenu?.create({owner:'math',host:app,ready:()=>ballReady,onBack:()=>closePause()});
+ const pauseOpen=()=>!!pauseMenu?.open;
 
  // ---------- state (this visit only) ----------
  let active=false,ballReady=false,screen='age',age=null,game=null,round=null,problem=null,phase='idle',value=0,focus=0,lock=false,stars=0;
@@ -114,7 +111,7 @@
   focus=0;paintAgeChip();coach(null);
  }
  const focusables=()=>{
-  if(!$('[data-ml-pause]').hidden)return $$('[data-ml-pause] .ml-menu');
+  if(pauseOpen())return [];
   if(screen==='age')return $$('.ml-age');
   if(screen==='games')return $$('.ml-game');
   if(screen==='end')return $$('.ml-end-btns .ml-btn');
@@ -433,8 +430,15 @@
 
  // ---------- input: buttons, keys, Ball2 ----------
  function goHome(){closePause();if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';}
- function openPause(){const o=$('[data-ml-pause]');if(!o.hidden)return;o.hidden=false;focus=0;paintFocus();sfx.choose();}
- function closePause(){const o=$('[data-ml-pause]');if(o.hidden)return;o.hidden=true;focus=screen==='play'&&problem?.mode==='choice'?(problem.layout==='side'?-1:0):0;paintFocus();}
+ function openPause(){
+  if(pauseOpen()||!pauseMenu)return;sfx.choose();
+  pauseMenu.show({title:'Paused',detail:'Take a breather. Your stars are safe.',actions:[
+   {id:'resume',label:'Keep playing',sub:'Back to the puzzle',primary:true,run:()=>closePause()},
+   {id:'games',label:'Pick a game',sub:'Choose another Math Lab game',run:()=>{closePause();showGames();}},
+   {id:'home',label:'Home',sub:'Leave Math Lab',run:()=>goHome()}
+  ]});
+ }
+ function closePause(){if(!pauseOpen())return;pauseMenu.hide();focus=screen==='play'&&problem?.mode==='choice'?(problem.layout==='side'?-1:0):0;paintFocus();}
  function act(name){
   ac();
   if(name==='home')return goHome();
@@ -458,13 +462,7 @@
  // red = right/up, blue = left/down, green = choose, the BallZ way
  function nav(action){
   ac();
-  const pauseOpen=!$('[data-ml-pause]').hidden;
-  if(pauseOpen){
-   if(action==='left'||action==='right')moveFocus(action==='right'?1:-1);
-   else if(action==='select')focusables()[focus]?.click();
-   else if(action==='back'||action==='menu')closePause();
-   return;
-  }
+  if(pauseOpen()){pauseMenu.action(action,'ball');return;}
   if(screen==='play'){
    if(action==='menu'||action==='back'){openPause();return;}
    if(phase!=='answer')return;
@@ -481,7 +479,8 @@
  document.addEventListener('keydown',ev=>{
   if(!active||ev.defaultPrevented||ev.target?.matches?.('input,textarea'))return;
   const k=ev.key;let used=true;
-  if(k==='Escape'){$('[data-ml-pause]').hidden?(screen==='play'?openPause():goHome()):closePause();}
+  if(pauseOpen()){if(pauseMenu.keydown(ev))ev.stopPropagation();return;}
+  if(k==='Escape'){!pauseOpen()?(screen==='play'?openPause():goHome()):closePause();}
   else if(k==='ArrowRight'||k==='ArrowUp')nav('right');
   else if(k==='ArrowLeft'||k==='ArrowDown')nav('left');
   else if(k==='Enter'){if(document.activeElement?.closest?.('#math button')&&screen!=='play')used=false;else nav('select');}
@@ -500,7 +499,7 @@
  let navOn=false,quietAt=0,escOn=false;
  function ballSample(a,g,dt,up){
   const t=now();
-  if(screen==='play'&&phase==='move'&&$('[data-ml-pause]').hidden){
+  if(screen==='play'&&phase==='move'&&!pauseOpen()){
    if(navOn){navOn=false;tapNav?.stop();}
    quietAt=t;
    // The move is the game, but the other big gesture still opens the menu.

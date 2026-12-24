@@ -69,7 +69,7 @@ const Sound=(()=>{
 /* State */
 const store=window.BallZPlatform?.createStore?.('candy-olympics',{validate:v=>!!M.Olympics.fromJSON(v)})||null;
 let visible=false,ready=false,state='setup',game=null,scene=null,sceneFailed=false,turn=null,pendingPlayers=10,menuConfirm=0,raf=0,lastNow=0,stateAt=0,timers=[];
-let menuInput=null,pauseGesture=null,pausedFrom=null,keySteer=0,cardActions={};
+let pauseMenu=null,menuInput=null,pauseGesture=null,pausedFrom=null,keySteer=0,cardActions={};
 const later=(fn,ms)=>{const id=setTimeout(()=>{timers=timers.filter(x=>x!==id);fn()},ms);timers.push(id);return id};
 const clearLater=()=>{for(const id of timers)clearTimeout(id);timers=[]};
 function save(){if(game)store?.write(game.toJSON())}
@@ -94,7 +94,7 @@ function startPause(){pauseGesture=window.BallZMenuMotion?.BluePauseGesture&&Imp
 /* Screens ---------------------------------------------------------------- */
 function hideAll(){
  for(const id of ['ccoHub','ccoCounter','ccoTosses','ccoPattern','ccoRing','ccoCount','ccoCard','ccoCue'])$(id).hidden=true;
- $('ccoRight').innerHTML='';cardActions={};
+ $('ccoRight').innerHTML='';cardActions={};pauseMenu?.hide();
 }
 function setState(s){state=s;stateAt=performance.now();menuConfirm=0;startMenuInput()}
 function tag(kicker,title){$('ccoKicker').textContent=kicker;$('ccoTitle').textContent=title}
@@ -289,10 +289,20 @@ function pause(reason=''){
  if(state!=='play'&&state!=='countdown')return;
  clearLater();pausedFrom={event:turn?.event?.id};turn=null;sc('stopSleigh');
  setState('pause');hideAll();
- card(`<small class="cco-kicker">Paused</small><h2 class="cco-disp">Time out!</h2><p>${esc(reason||'This turn will start again from the beginning.')}</p>`,
-  {blue:['Try the turn again',showPass],red:['Medal table',showHub]});
- cue('Tap <span class="bl">blue</span> to try again','Tap red for the medal table');
+ // The site's pause menu, the same one Putt Club and Racing use.
+ pauseMenu??=window.BallZPauseMenu?.create({owner:'candy-olympics',host:document.getElementById('candy-olympics')||document.body,ready:()=>ready,onBack:()=>closePause(showPass)});
+ if(!pauseMenu){
+  card(`<small class="cco-kicker">Paused</small><h2 class="cco-disp">Time out!</h2><p>${esc(reason||'This turn will start again from the beginning.')}</p>`,
+   {blue:['Try the turn again',showPass],red:['Medal table',showHub]});
+  cue('Tap <span class="bl">blue</span> to try again','Tap red for the medal table');return;
+ }
+ pauseMenu.show({title:'Time out!',detail:reason||'This turn will start again from the beginning.',actions:[
+  {id:'again',label:'Try the turn again',sub:'Same player, same event',primary:true,run:()=>closePause(showPass)},
+  {id:'medals',label:'Medal table',sub:'See the scores so far',run:()=>closePause(showHub)},
+  {id:'home',label:'Home',sub:'Your game is saved',run:()=>closePause(goHome)}
+ ]});
 }
+function closePause(next){pauseMenu?.hide();Sound.ui();next?.();}
 function goHome(){if(typeof showPage==='function')showPage('home')}
 
 /* Input -------------------------------------------------------------------- */
@@ -328,12 +338,18 @@ function sample(a,g,dt,q){
  if(['countdown','play'].includes(state))return;
  if(!menuInput)return;
  menuInput.push(a,g,dt);
+ if(pauseMenu?.open){
+  // Paused: each color picks its button, like every BallZ pause menu.
+  for(const e of menuInput.drain().events){if(e.type==='tap')pauseMenu.action(e.color==='blue'?'left':e.color==='red'?'right':'select','ball');if(e.type==='flight'||e.type==='signalLost')startMenuInput()}
+  return;
+ }
  for(const e of menuInput.drain().events){if(e.type==='tap'&&(e.color==='red'||e.color==='blue'))act(e.color);if(e.type==='shake'){shakeOut();startMenuInput();break}if(e.type==='flight'||e.type==='signalLost')startMenuInput()}
 }
 const keys=new Set();
 function onKey(ev){
  if(!visible||ev.altKey||ev.ctrlKey||ev.metaKey)return;
  const k=ev.key,down=ev.type==='keydown';
+ if(pauseMenu?.open){if(down)pauseMenu.keydown(ev);return}
  if(['ArrowLeft','ArrowRight'].includes(k)){if(down)keys.add(k);else keys.delete(k);keySteer=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0);ev.preventDefault();return}
  if(!down||ev.repeat)return;
  if(k==='Escape'){if(state==='play'||state==='countdown')pause();else if(state==='hub')showMenu();ev.preventDefault();return}

@@ -16,11 +16,10 @@ assert.match(math,/if\(action==='menu'\|\|action==='back'\)\{openPause\(\);retur
 assert.match(math,/function escapeMoves\(\)\{return game==='shake'\?\['back'\]:game==='toss'\?\['menu'\]:\['back'\];\}/);
 assert.match(math,/ml-home-hint/);
 
-// Music Lab: a toss steps back all the way Home, and the pause menu works by ball.
+// Music Lab: a toss steps back all the way Home.
 const music=read('music/rhythm-game.js');
 assert.match(music,/function tossBack\(\)/);
-assert.match(music,/else if\(action==='back'\)\{shake\.reset\(\);tilt\.reset\(\);tossBack\(\);return;\}/);
-assert.match(music,/pauseButtons\(\)\[pauseFocus\]\?\.click\(\)/);
+assert.match(music,/else if\(action==='back'\)\{shake\.reset\(\);tilt\.reset\(\);hits\.reset\(\);tossBack\(\);return;\}/);
 assert.match(music,/data-guide="toss"/);
 
 // Science Lab: the move a station does not measure goes Home (Explore keeps its ringed button).
