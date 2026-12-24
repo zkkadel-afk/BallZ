@@ -59,7 +59,7 @@
   };
   const MODES={
     easy:{id:'easy',name:'Joyride',desc:'Forgiving turns · race for stars',target:28.8,ai:[31.1,32,32.8],curveDrift:.20,roadMin:.75,steerRate:1.55,assist:.32},
-    turbo:{id:'turbo',name:'Turbo race',desc:'Faster field · tighter steering',target:35.5,ai:[37.5,38.5,39.5],curveDrift:.58,roadMin:.58,steerRate:1.72,assist:.22}
+    turbo:{id:'turbo',name:'Turbo',desc:'Faster field · tighter steering',target:35.5,ai:[37.5,38.5,39.5],curveDrift:.58,roadMin:.58,steerRate:1.72,assist:.22}
   };
   const COLORS=['#fa8b51','#67c9fa','#b8a1ff'];
   const NAMES=['Comet','Echo','Bolt'];
