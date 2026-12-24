@@ -40,10 +40,10 @@ const vm=require('node:vm'),path=require('node:path'),crypto=require('node:crypt
 const ctx={window:{}};vm.runInNewContext(fs.readFileSync('dist/console-shell/voice-pack.js','utf8'),ctx);
 const manifest=ctx.window.BallZVoicePack;
 const report=JSON.parse(fs.readFileSync('docs/BALLZ-VOICE-RECORDINGS.json','utf8'));
-assert.equal(Object.keys(manifest).length,295-RETIRED.length);assert.equal(report.clips.length,295);
-assert.equal(report.clips.filter(c=>c.existing).length,41);assert.equal(report.clips.filter(c=>!c.existing).length,254);
+assert.equal(Object.keys(manifest).length,311-RETIRED.length);assert.equal(report.clips.length,311);
+assert.equal(report.clips.filter(c=>c.existing).length,41);assert.equal(report.clips.filter(c=>!c.existing).length,270);
 const docCues=fs.readFileSync('docs/BALLZ-VOICE-PACK.md','utf8').split('\n').filter(x=>x.startsWith('- ')).map(x=>x.slice(2));
-assert.equal(docCues.length,295);
+assert.equal(docCues.length,311);
 for(const cue of docCues){
  const src=manifest[normalize(cue)];
  if(RETIRED.includes(normalize(cue))){assert.equal(src,undefined,cue);continue;}

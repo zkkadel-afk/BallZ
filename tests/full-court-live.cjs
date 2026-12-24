@@ -194,7 +194,7 @@ function runtime({narration=false,devDemo=true,realPause=false}={}){
  h.key(' ');h.sample(.16);assert.equal(h.picture().score,0,'keyboard does not override physical release');
  h.sample(.25,1,[12,0,0]);assert.equal(h.root.dataset.fcPhase,'shoot','held spins do not launch');
  h.sample(.20);h.sample(.04,1.55);h.sample(.30,.12,[20*Math.PI,0,0]);h.sample(.04,1.55);h.sample(.18);assert.equal(h.picture().score,0,'even a complete toss cannot shoot before aim lock');
- assert(h.aim(.5).green);assert.equal(h.picture().score,0,'blue tap cannot score');assert(h.get('cgAim').hidden);assert.match(h.get('cgDetail').textContent,/2.5–3.5 spins counts/);h.sample(.20);h.sample(.04,1.55);const q1=[Math.SQRT1_2,Math.SQRT1_2,0,0];
+ assert(h.aim(.5).green);assert.equal(h.picture().score,0,'blue tap cannot score');assert(h.get('cgAim').hidden);assert.match(h.get('cgDetail').textContent,/Too many or too few is a miss/);h.sample(.20);h.sample(.04,1.55);const q1=[Math.SQRT1_2,Math.SQRT1_2,0,0];
  h.sample(.10,.12,[20*Math.PI,0,0],q1);h.sample(.10,.12,[0,-20*Math.PI,0],q1);h.sample(.10,.12,[0,0,20*Math.PI],q1);
  assert.equal(h.root.dataset.fcPhase,'shoot','three turns in flight alone cannot register a shot');assert.equal(h.picture().score,0);
  assert.equal(h.picture().shotStage,'flight');assert(h.get('cgKey').textContent.includes('3 spins'));assert(!h.get('cgProgress').hidden,'live spin progress visible');
@@ -295,7 +295,7 @@ console.log('Actual Full Court runtime: motion samples animate the ball before c
 {
  const h=runtime();h.api.setReady(true);h.api.enter();h.get('cgArcade').click();assert.equal(h.api.state,'play','connected Arcade Basketball starts on court from the mode picker');h.sample(1);
  assert.equal(h.get('cgRound').textContent,'30s');assert.equal(h.picture().attempts,0);
- assert(h.get('cgLobby').hidden,'the extra Play screen is not shown');assert.equal(h.root.dataset.arcadeTeach,'true','court waits in grey for the first shot');assert.equal(h.moveCard.shown.verb,'Shoot');assert.equal(h.moveCard.shown.gesture,'shoot');assert.equal(h.moveCard.shown.size,'big');assert.equal(h.coaching.gesture,null,'one card, not two');
+ assert(h.get('cgLobby').hidden,'the extra Play screen is not shown');assert.equal(h.root.dataset.arcadeTeach,'true','court waits in grey for the first shot');assert.equal(h.moveCard.shown.verb,'1 clean spin!');assert.match(h.moveCard.shown.line,/not a full spin, is a miss/);assert.equal(h.moveCard.shown.gesture,'shoot');assert.equal(h.moveCard.shown.size,'big');assert.equal(h.coaching.gesture,null,'one card, not two');
  assert(!h.get('cgKey').textContent.includes('Catch'));
  h.sample(.30,1,[26,0,0]);assert.equal(h.picture().attempts,0,'held spin cannot start the clock');
  h.sample(.25);h.sample(.05,1.55);h.sample(.08,.12,[2*Math.PI/.24,0,0]);h.sample(.08,.12,[0,-2*Math.PI/.24,0]);h.sample(.08,.12,[0,0,2*Math.PI/.24]);assert(h.get('cgSpinRead').hidden,'no numerical spin overlay during shooting');h.sample(.04,1.55);
