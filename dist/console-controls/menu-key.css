@@ -25,8 +25,8 @@ body .bz-menu-cell[data-gesture=select] small{color:#ceff87!important}
 body .bz-menu-cell .bz-gesture-art{width:40px!important;height:40px!important;flex:0 0 40px!important;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;transform:none!important;position:relative;display:block!important;margin:0!important;isolation:isolate}
 body .bz-menu-cell .bz-gesture-ball{width:29px!important;height:29px!important;left:5px!important;top:5px!important;border-radius:50%!important;border:0!important;outline:0!important;box-shadow:inset -3px -4px 6px #08121b66,0 2px 5px #0006!important;position:absolute!important}
 body .bz-menu-cell .bz-gesture-mark{display:block!important;position:absolute!important;outline:0!important;box-shadow:none!important;background:transparent!important}
-body .bz-menu-cell:is([data-gesture=left],[data-gesture=right],[data-gesture=select]) .bz-gesture-mark{inset:auto!important;top:15px!important;left:21px!important;width:10px!important;height:10px!important;border:2px solid #fff!important;border-radius:50%!important;transform:none!important;box-shadow:0 0 0 3px #ffffff30!important}
-body .bz-menu-cell[data-gesture=right] .bz-gesture-mark{left:9px!important}
+body .bz-menu-cell:is([data-gesture=left],[data-gesture=right],[data-gesture=select]) .bz-gesture-mark{inset:auto!important;top:15px!important;left:9px!important;width:10px!important;height:10px!important;border:2px solid #fff!important;border-radius:50%!important;transform:none!important;box-shadow:0 0 0 3px #ffffff30!important}
+body .bz-menu-cell[data-gesture=right] .bz-gesture-mark{left:21px!important}
 body .bz-menu-cell[data-gesture=select] .bz-gesture-mark{left:15px!important;top:15px!important}
 body .bz-menu-cell:is([data-gesture=left],[data-gesture=right],[data-gesture=select]) .bz-gesture-mark::after{display:none!important}
 body .bz-menu-cell[data-gesture=menu] .bz-gesture-mark{inset:3px 0!important;width:auto!important;height:auto!important;border:1.5px dashed #d0ff93!important;border-top:0!important;border-bottom:0!important;transform:rotate(12deg)}

@@ -21,7 +21,7 @@
   if(/^(replay|play again|race again|retry|restart|start over)/.test(n))return '↻';
   if(/^(resume|continue|keep |play|ready|next|got it|practice)/.test(n))return '▶';
   if(/^(home|arcade|back to (?:home|arcade|games))/.test(n))return '⌂';
-  if(/^(choose|change|game setup|more|options)/.test(n))return '▦';
+  if(/^(choose|change|challenges|game setup|more|options)/.test(n))return '▦';
   if(/^(go back|back|cancel)/.test(n))return '←';
   if(/^(connect|reconnect)/.test(n))return '⟲';
   if(/^(end|quit|stop)/.test(n))return '■';

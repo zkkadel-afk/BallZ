@@ -3,7 +3,7 @@
    speech uses the existing local Ryan phrase bank and master audio policy. */
 (function(root,factory){
  const api=factory(root);
- if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach=api.create();
+ if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach={...api.create(),draw:api.draw};
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
  'use strict';
  const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success','drive-left','drive-right','drive-forward','drive-back','drive-hold','shoot','shoot-three']);

@@ -15,6 +15,7 @@
   if(/^Shake or (?:tiny )?toss/i.test(s))return ['both',/close/i.test(s)?'Close':'Back'];
   if(/^Shake\s+to close\s*·\s*(?:tiny )?toss/i.test(s))return ['shake+toss',''];
   if(/^Shake\s*(?:·|to)\s*/i.test(s))return ['shake',s.replace(/^Shake\s*(?:·|to)\s*/i,'')];
+  if(/^toss back$/i.test(s))return ['toss','Back'];
   if(/^(?:tiny )?toss(?:\s*(?:&|and|\+)\s*catch)?\s*(?:·|to)\s*/i.test(s))return ['toss',s.replace(/^(?:tiny )?toss(?:\s*(?:&|and|\+)\s*catch)?\s*(?:·|to)\s*/i,'')];
   const demo=s.match(/^(← →(?: \/ ↑ ↓)?|Arrow keys|Click|Enter|Esc)\s*(?:·\s*)?(.+)$/i);
   if(demo)return ['key',/^←|^Arrow/i.test(demo[1])?'Browse':/^Enter$/i.test(demo[1])?'Choose':demo[2].trim(),demo[1]];

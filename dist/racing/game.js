@@ -116,6 +116,8 @@ root.innerHTML=`
  </div>
  <div class="race-countdown" role="status" id="raceCountdown" hidden><div class="race-start-lights" id="raceStartLights" data-count="3" aria-hidden="true" hidden><i></i><i></i><i></i></div><span id="raceCountText">3</span><small id="raceCountHint">Ready?</small><div id="raceIntroRivals" class="race-intro-rivals" hidden><div class="marker-comet"></div><div class="marker-echo"></div><div class="marker-bolt"></div></div></div>
 </div>`;
+// This bundle loads on demand, after the shared legends were first painted.
+window.BallZMenuKey?.decorate($('racingLobby')?.querySelector('.race-lobby-key'));
 const stage=$('raceStage'), lobby=$('racingLobby'), hud=$('raceHUD'), overlay=$('raceOverlay'), choices=$('raceChoices'), dialog=$('raceDialogInner'), canvas=$('raceCanvas');
 function setText(id,txt){const n=$(id);if(n&&n.textContent!==String(txt))n.textContent=String(txt)}
 function menuBall(s=state){return ready&&(s==='practice'?!!practice?.physical:['setup','paused','results'].includes(s)||config.physical)}
