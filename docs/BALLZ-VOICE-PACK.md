@@ -148,8 +148,14 @@ Original stock Ryan, independently synthesized complete lines. The existing turn
 - Shoot it up with one spin.
 - Too many spins.
 - Not enough spin.
+- One clean spin! Too many spins, or not a full spin, is a miss.
+- One clean spin.
+- Miss! Too many spins.
+- Miss! Not a full spin.
 
-Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The first line is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
+The four “one clean spin” and “miss” lines are the ones the game speaks now; the older spin lines stay as recordings.
+
+Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The rule is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
 
 ### Racing without colours
 

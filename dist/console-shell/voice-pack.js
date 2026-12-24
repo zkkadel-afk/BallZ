@@ -278,5 +278,9 @@ window.BallZVoicePack=Object.freeze({
  "what a rally": "console-shell/voice/ryan-568-rally-what-a-rally.mp3",
  "player one wins": "console-shell/voice/ryan-569-rally-player-one-wins.mp3",
  "player two wins": "console-shell/voice/ryan-570-rally-player-two-wins.mp3",
- "big paddle": "console-shell/voice/ryan-571-rally-big-paddle.mp3"
+ "big paddle": "console-shell/voice/ryan-571-rally-big-paddle.mp3",
+ "one clean spin! too many spins, or not a full spin, is a miss": "console-shell/voice/ryan-580-arcade-one-clean-spin-rule.mp3",
+ "one clean spin": "console-shell/voice/ryan-581-arcade-one-clean-spin.mp3",
+ "miss! too many spins": "console-shell/voice/ryan-582-arcade-miss-too-many-spins.mp3",
+ "miss! not a full spin": "console-shell/voice/ryan-583-arcade-miss-not-a-full-spin.mp3"
 });
