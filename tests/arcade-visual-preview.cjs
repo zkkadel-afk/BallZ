@@ -178,6 +178,8 @@ async function main(){
  await evalPage("window.BallZScienceLab.select('drop');window.BallZScienceLab.adapter.sample([0,9.81,0],[0,0,0],.00125)");
  await until("document.querySelector('#science .bz-move-card:not([hidden])')",'Science Lab move card');await sleep(300);
  const sciInk=await cardInk('#science');console.log('Science Lab card ink '+JSON.stringify(sciInk));assert(sciInk.n>2000&&sciInk.verb==='Drop','Science Lab Drop card paints its ball');
+ const sciFit=await evalPage("(()=>{const f=document.querySelector('#science .sci-stage-card').getBoundingClientRect(),c=document.querySelector('#science .bz-move-card').getBoundingClientRect(),v=document.querySelector('#science .bz-mc-verb').getBoundingClientRect(),l=document.querySelector('#science .bz-mc-line').getBoundingClientRect();return {f:f.toJSON(),c:c.toJSON(),inside:[v,l].every(r=>r.height>0&&r.top>=f.top-1&&r.bottom<=f.bottom+1&&r.left>=f.left-1&&r.right<=f.right+1)}})()");
+ console.log('Science Lab card fit '+JSON.stringify(sciFit));assert(sciFit.inside,'Science Lab card words fit inside the stage picture');
  await shot('science-card',1280,720,.6);
  await cdp('Page.navigate',{url:'http://127.0.0.1:8765/?devDemo=1&test=visual-world#world'});
  await until("window.BallZWorld&&!document.getElementById('world').hidden",'Spin the World');
