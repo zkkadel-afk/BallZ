@@ -193,7 +193,7 @@
    live.accel.push(gs,dt);
    bucket.push(gs);
    if(++count>=every){count=0;let best=bucket[0];for(const x of bucket)if(Math.abs(x-1)>Math.abs(best-1))best=x;bucket=[];
-    if(session){if(session.points.length<REC_HZ*12)session.points.push(best);}else{pre.push(best);if(pre.length>.4*REC_HZ)pre.shift();}}
+    if(session){if(session.points.length<REC_HZ*12)session.points.push(best);}else{pre.push(best);if(pre.length>1.6*REC_HZ)pre.shift();}}
    if(isLow){if(low===0)lowStart=clock-dt;low++;return;}
    if(low){
     const dur=low/hz,start=lowStart;low=0;
@@ -210,7 +210,9 @@
     const h=G*f.airtime*f.airtime/8,kept=prev>0?h/prev:0,e=prevT===null?f.airtime/(2*s.fall):f.airtime/prevT;
     const out={n:i+1,start:f.start,airtime:f.airtime,height:h,kept,e,energyLost:1-kept,impactG:s.peaks[i]};prev=h;prevT=f.airtime;return out;
    });
-   const dt=1/REC_HZ,time=s.points.map((_,i)=>round((i-s.preLength)*dt,4));
+   // Recording starts at the first landing, with the fall kept in the buffer
+   // before it, so time 0 (the let-go) sits one fall time before that landing.
+   const dt=1/REC_HZ,time=s.points.map((_,i)=>round(s.fall+(i-s.preLength)*dt,4));
    // Height path worked out from the timing: the fall, then a parabola per bounce.
    const height=time.map(t=>{
     if(t<0)return h0;if(t<=s.fall)return Math.max(0,h0-.5*G*t*t);
