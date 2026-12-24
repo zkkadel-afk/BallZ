@@ -302,7 +302,7 @@
  // ---------- Markup ----------
  section.innerHTML=`<div class="sci-shell">
   <header class="sci-top">
-   <button type="button" class="sci-btn" data-sci-home><span aria-hidden="true">‹</span> Home</button>
+   <button type="button" class="sci-btn" data-sci-home><span aria-hidden="true">‹</span> Home<small class="sci-ball-hint" data-sci-ball-hint hidden aria-hidden="true"></small></button>
    <h1 class="sci-brand">Science <b>Lab</b></h1>
    <div class="sci-top-right">
     <button type="button" class="sci-chip sci-source" data-sci-source-btn><i aria-hidden="true"></i><span data-sci-source>No ball</span></button>
@@ -310,7 +310,7 @@
    </div>
   </header>
   <nav class="sci-bench" aria-label="Experiments">${ORDER.map(id=>{const s=STATIONS[id];return `<button type="button" class="sci-tool" data-sci-go="${id}" aria-pressed="false"><span class="sci-tool-icon" aria-hidden="true">${s.emoji}</span><span class="sci-tool-name">${esc(s.name)}</span></button>`;}).join('')}</nav>
-  <main class="sci-bench-main">
+  <div class="sci-bench-main">
    <section class="sci-panel sci-readout" aria-live="polite">
     <div class="sci-read-head"><span class="sci-read-label" data-sci-read-label></span><span class="sci-tag" data-sci-read-tag hidden></span><span class="sci-pretend" data-sci-pretend hidden>Pretend data</span><span class="sci-myguess" data-sci-myguess hidden></span></div>
     <div class="sci-read-num"><strong data-sci-read-value>–</strong><small data-sci-read-unit></small></div>
@@ -334,7 +334,7 @@
     <div class="sci-panel sci-guess" data-sci-guess hidden></div>
     <details class="sci-setup" data-sci-setup><summary>⚙ Set up</summary><div data-sci-settings></div></details>
    </section>
-  </main>
+  </div>
   <div class="sci-notebook" data-sci-notebook hidden role="dialog" aria-modal="true" aria-label="Lab notebook">
    <div class="sci-notebook-card">
     <header class="sci-nb-head"><h2>📓 Lab notebook</h2><button type="button" class="sci-btn" data-sci-notebook-close>Close</button></header>
@@ -631,7 +631,7 @@
 
  // ---------- Render ----------
  let dirty=true,structure=true,tilesAt=0,sideKey='';
- function renderAll(){structure=true;dirty=true;paint(true);if(typeof ballNav!=='undefined')paintNavFocus();}
+ function renderAll(){structure=true;dirty=true;paint(true);if(typeof ballNav!=='undefined')paintNavFocus();paintBallHint();}
  function renderStructure(){
   structure=false;
   const s=st(),explore=screen==='explore';
@@ -659,7 +659,7 @@
   if(force||now-tilesAt>140){tilesAt=now;
    const r=resultRead(),read=r?{label:r.hero.label,value:r.hero.value,unit:r.hero.unit}:liveRead();
    const lv=$('[data-sci-read-label]'),vv=$('[data-sci-read-value]'),uv=$('[data-sci-read-unit]'),se=$('[data-sci-status]');
-   if(lv.textContent!==read.label)lv.textContent=read.label;if(vv.textContent!==read.value)vv.textContent=read.value;if(uv.textContent!==read.unit)uv.textContent=read.unit;
+   if(lv.textContent!==read.label)lv.textContent=read.label;if(vv.textContent!==read.value)vv.textContent=read.value;vv.classList.toggle('is-empty',read.value==='–');if(uv.textContent!==read.unit)uv.textContent=read.unit;
    const txt=statusText();if(se.textContent!==txt)se.textContent=txt;
    $('[data-sci-finish]').hidden=screen!=='swing'||!handlers.swing.swinging;
    $('[data-sci-quake-start]').hidden=screen!=='quake'||handlers.quake.running||!!sample||sourceState()==='none';
@@ -935,6 +935,19 @@
   if(action==='left'||action==='right'){navFocus+=action==='right'?1:-1;chime('tick');paintNavFocus();}
   else if(action==='select'){const b=list[navFocus];if(b)b.click();paintNavFocus();setTimeout(paintNavFocus,0);}
  }
+ // The way Home by gesture: the big move this experiment does not measure,
+ // shake (toss at the Shake station). Explore records every motion, so it
+ // keeps the ringed Home button only.
+ function exitMoves(){
+  if(screen==='explore')return [];
+  return screen==='shake'?['back']:['menu'];
+ }
+ function paintBallHint(){
+  const h=$('[data-sci-ball-hint]');if(!h)return;
+  const moves=exitMoves(),ball=performance.now()-lastBallAt<4000;
+  const t=!moves.length?'':moves[0]==='back'?'Toss':'Shake';
+  h.hidden=!ball||!t;if(h.textContent!==t)h.textContent=t;
+ }
  function ballButtons(a,g,dt){
   if(!ballNav||!active||section.hidden)return;
   navClock+=dt;
@@ -951,6 +964,7 @@
   ballNav.push(a,g,dt,up);
   const {action}=ballNav.frame();if(!action)return;
   if(action==='fault'){ballNav.start();return;}
+  if(!reportOpen()&&!notebookOpen&&!guessOpen&&exitMoves().includes(action)){ballNav.start();if(typeof showPage==='function')showPage('home');return;}
   if(action==='menu'||!(navCalm[0]?.[1]))return;
   navAction(action);
  }
@@ -960,7 +974,8 @@
   suspend(){if(recording&&!sample)stopRecording();},
   phase(){dirty=true;},
   sample(a,g,dt){
-   lastBallAt=performance.now();
+   const fresh=performance.now()-lastBallAt>4000;
+   lastBallAt=performance.now();if(fresh)paintBallHint();
    if(sample)return; // practice data owns the screen until it stops
    feed(a,g,dt||1/C.HZ);dirty=true;
    ballButtons(a,g,dt||1/C.HZ);

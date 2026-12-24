@@ -282,5 +282,20 @@ window.BallZVoicePack=Object.freeze({
  "one clean spin! too many spins, or not a full spin, is a miss": "console-shell/voice/ryan-580-arcade-one-clean-spin-rule.mp3",
  "one clean spin": "console-shell/voice/ryan-581-arcade-one-clean-spin.mp3",
  "miss! too many spins": "console-shell/voice/ryan-582-arcade-miss-too-many-spins.mp3",
- "miss! not a full spin": "console-shell/voice/ryan-583-arcade-miss-not-a-full-spin.mp3"
+ "miss! not a full spin": "console-shell/voice/ryan-583-arcade-miss-not-a-full-spin.mp3",
+ "yankee doodle": "console-shell/voice/ryan-440-rhythm-yankee-doodle.mp3",
+ "deck the halls": "console-shell/voice/ryan-441-rhythm-deck-the-halls.mp3",
+ "joy to the world": "console-shell/voice/ryan-442-rhythm-joy-to-the-world.mp3",
+ "silent night": "console-shell/voice/ryan-443-rhythm-silent-night.mp3",
+ "auld lang syne": "console-shell/voice/ryan-444-rhythm-auld-lang-syne.mp3",
+ "brahms' lullaby": "console-shell/voice/ryan-445-rhythm-brahms-lullaby.mp3",
+ "mozart's little night music": "console-shell/voice/ryan-446-rhythm-mozarts-little-night-music.mp3",
+ "turkish march": "console-shell/voice/ryan-447-rhythm-turkish-march.mp3",
+ "minuet in g": "console-shell/voice/ryan-448-rhythm-minuet-in-g.mp3",
+ "pop goes the weasel": "console-shell/voice/ryan-449-rhythm-pop-goes-the-weasel.mp3",
+ "this old man": "console-shell/voice/ryan-450-rhythm-this-old-man.mp3",
+ "greensleeves": "console-shell/voice/ryan-451-rhythm-greensleeves.mp3",
+ "here comes the bride": "console-shell/voice/ryan-452-rhythm-here-comes-the-bride.mp3",
+ "tap the color that matches each note": "console-shell/voice/ryan-453-rhythm-match-the-color.mp3",
+ "same color, right on the line": "console-shell/voice/ryan-454-rhythm-same-color-on-the-line.mp3"
 });

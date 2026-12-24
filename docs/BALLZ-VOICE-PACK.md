@@ -393,3 +393,21 @@ Rendered on a temporary GitHub Actions branch with the approved renderer (stock 
 - Big paddle!
 
 Original stock Ryan, independently synthesized complete lines from the same pinned model, in the friendly coach direction for children. Glow Rally speaks only these recordings and the existing countdown: the welcome, the steering-wheel grip and the two tilt moves (no colours in move words), each point, the speed-ups, a long rally, the bigger paddle and the winner.
+
+### Rhythm Rescue: 13 more song titles and the color-move tips
+
+- Yankee Doodle
+- Deck the Halls
+- Joy to the World
+- Silent Night
+- Auld Lang Syne
+- Brahms' Lullaby
+- Mozart's Little Night Music
+- Turkish March
+- Minuet in G
+- Pop Goes the Weasel
+- This Old Man
+- Greensleeves
+- Here Comes the Bride
+- Tap the color that matches each note.
+- Same color, right on the line!
