@@ -13,7 +13,8 @@
 <script src="../dist/math/math-core.js"></script>
 <script src="../dist/math/math-lab.js"></script>
 <script>
-// Preview helper: #end-AGE-RIGHT jumps to a finished round, e.g. #end-5-3 or #end-12-10.
+(function(){const m=location.hash.match(/^#play-(\d+)-(\w+)$/);if(!m)return;const L=window.BallZMathLab._debug;L.setAge(+m[1]);L.startGame(m[2]);})();
+// Preview helpers: #play-AGE-GAME opens a game; #end-AGE-RIGHT jumps to a finished round, e.g. #end-5-3 or #end-12-10.
 (function(){const m=location.hash.match(/^#end-(\d+)-(\d+)(?:-(\w+))?$/);if(!m)return;const L=window.BallZMathLab._debug;
  L.setAge(+m[1]);L.startGame(m[3]||'quiz');const r=L.round;let k=0;
  while(!r.done){const p=r.problem||r.next();const right=p.mode==='choice'?p.answer:p.answer;const wrong=p.mode==='choice'?(p.answer+1)%p.choices.length:p.answer+1;
