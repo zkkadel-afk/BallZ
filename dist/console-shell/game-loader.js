@@ -10,8 +10,8 @@
  else root.BallZLazyGames=api.mount(root,document);
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
- const aliases={'trivia-duel':'trivia','bowling-duo':'bowling','racing-duo':'racing'};
- const names={racing:'Racing',bowling:'Bowling Club','bowling-duo':'2-Ball Bowling','racing-duo':'2-Ball Racing',basketball:'Basketball','court-games':'Basketball',trivia:'Trivia','candy-olympics':'Candy Cane Olympics',science:'Science Lab',math:'Math Lab',music:'Music Lab',world:'Spin the World','eight-ballz':'8 Ballz'};
+ const aliases={'trivia-duel':'trivia','bowling-duo':'bowling','racing-duo':'racing','arcade-duo':'court-games'};
+ const names={racing:'Racing',bowling:'Bowling Club','bowling-duo':'2-Ball Bowling','racing-duo':'2-Ball Racing','arcade-duo':'2-Ball Arcade',basketball:'Basketball','court-games':'Basketball',trivia:'Trivia','candy-olympics':'Candy Cane Olympics',science:'Science Lab',math:'Math Lab',music:'Music Lab',world:'Spin the World','eight-ballz':'8 Ballz'};
  const groupFor=id=>aliases[id]||id||'';
  const groupsOf=template=>String(template.getAttribute('data-bz-game')||'').split(/\s+/).filter(Boolean);
  // How long a route may wait silently before the existing "Opening…" screen shows.
