@@ -3,7 +3,7 @@
    speech uses the existing local Ryan phrase bank and master audio policy. */
 (function(root,factory){
  const api=factory(root);
- if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach={...api.create(),draw:api.draw};
+ if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach=api.create();
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
  'use strict';
  const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success','drive-left','drive-right','drive-forward','drive-back','drive-hold','shoot','shoot-three']);
@@ -53,7 +53,7 @@
   else if(cycle<k0){y=P0[1]+Math.sin(cycle/k0*Math.PI)*6;}
   else if(cycle<k1){k=(cycle-k0)/(k1-k0);const e=k<.5?2*k*k:1-(-2*k+2)**2/2;k=.15*k+.85*e;[x,y]=bez(k);r=24-15*k;a=-turns*TAU*k;}
   else if(cycle<.8){const q=(cycle-k1)/.18;x=hx;y=hy-3+q*26;r=9;a=-turns*TAU;front=q<.75;}
-  else{alpha=(cycle-.8)/.2;}
+  else{alpha=Math.min(1,(cycle-.8)/.04);}
   c.save();c.setLineDash([2,9]);c.lineCap='round';c.strokeStyle=colors.soft;c.lineWidth=3;c.beginPath();c.moveTo(...P0);c.quadraticCurveTo(...P1,...P2);c.stroke();c.restore();
   // motion streaks behind a ball in flight
   if(!reduced&&cycle>=k0&&cycle<k1){c.save();for(let i=1;i<=3;i++){const [sx,sy]=bez(Math.max(0,k-i*.05));c.globalAlpha=.18/i;ball(c,sx,sy,a,false,r+i)}c.restore()}
@@ -174,7 +174,8 @@
     env.BallZVoice?.speak?.(opts.words,{channel:opts.channel,priority:opts.priority||2,replace:true,volume:.62,maxAge:2500,valid:()=>shown(s)&&s.session===session&&s.gesture===gesture&&!s.canvas.hidden});
    }
   }
-  return {show,hide}
+  // draw is shared so other cards (the move card) paint the same art.
+  return {show,hide,draw,gestures}
  }
  return {create,draw,gestures};
 });

@@ -342,9 +342,13 @@ function golfCoach(){
  if(golfCourse.surface)return 'Follow the curve rather than aiming through the rail';
  return '';
 }
+// Move card: big on a grey course the first time each move is asked for;
+// twisting or setting power brings the colour back. Then a small chip.
+let golfLesson=null,golfLessonStart=null;
+function golfCard(){if(!golfLesson&&globalThis.BallZMoveCard?.lesson)golfLesson=globalThis.BallZMoveCard.lesson({host:$('golfPlay'),grey:$('golfViewport')});return golfLesson}
 function golfTopCoach(){
  const el=$('golfCoachTop');
- if(!golfCourse||!golfPhysical||golfMenuMode&&golfMenuMode!=='overview'||['lobby','finished'].includes(golfState)){el.hidden=true;globalThis.BallZLiveCoach?.hide(el);return;}
+ if(!golfCourse||!golfPhysical||golfMenuMode&&golfMenuMode!=='overview'||['lobby','finished'].includes(golfState)){el.hidden=true;globalThis.BallZLiveCoach?.hide(el);golfLesson?.hide();return;}
  let move='watch',title='Watch your shot',detail='',action='',band='',power=false;
  if(golfPause){
   move=golfConnected?'blue':'watch';title=golfConnected?'Hold Ball2 still':'Reconnect Ball2';action=golfConnected?'Tap blue to resume':'';
@@ -380,6 +384,15 @@ function golfTopCoach(){
  const coach=globalThis.BallZLiveCoach;
  const lesson={blue:'blue',floor:'floor',steer:'steer',roll:'roll',twist:'twist',power:'power',pickup:'pickup',toss:'toss-plain',green:'tap-green'}[move];
  const waiting=/detected|registered|Tossing/i.test(title);
+ const card=golfCard();
+ if(golfPause||golfMenuMode||!golfConnected)card?.hide();
+ else if(!lesson||waiting||el.hidden)card?.step(null);
+ else{
+  if(card&&card.current!==lesson)golfLessonStart={aim:golfAim,power:golfPower};
+  const moving=lesson==='twist'?Math.abs(golfAim-(golfLessonStart?.aim??golfAim))>.03:lesson==='power'?Math.abs(golfPower-(golfLessonStart?.power??golfPower))>3:false;
+  card?.step(lesson,{verb:title,line:action||detail,chipLine:'',gesture:lesson,tone:'go',moving,grey:!['steer','roll','green'].includes(lesson)});
+ }
+ el.dataset.bzMoveCard=String(!!card&&!el.hidden&&!!lesson&&!waiting&&!golfPause&&!golfMenuMode&&golfConnected);
  if(!lesson||waiting||el.hidden||golfPause||golfMenuMode||!golfConnected)coach?.hide(el);
  else{
   const round=golfResults,words=({blue:'Keep Ball2 steady in your hands.',steer:'Roll the ball.',roll:'Roll the ball.',twist:'Tap green.',power:'Tap green.',toss:'Toss.',green:'You did it.'})[move];
