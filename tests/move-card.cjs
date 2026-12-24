@@ -55,9 +55,9 @@ assert(fs.readFileSync('dist/racing/game.js','utf8').includes("verb:gesture==='l
 // Basketball always says shoot or shot, never toss, in what the player reads or hears.
 const game=fs.readFileSync('dist/court-games/game.js','utf8');
 for(const words of ['Gentle toss','Toss · 1 spin','Toss + spin','Toss in progress','Toss gently','One smooth spin'])assert(!game.includes(words),words);
-for(const words of ['Shoot · 1 spin','Shoot + spin!','Too many spins','Not enough spin'])assert(game.includes(words),words);
+for(const words of ['Shoot · 1 clean spin','1 clean spin!','Too many, or not a full spin, is a miss!','Miss! Too many spins','Miss! Not a full spin','3 clean spins!'])assert(game.includes(words),words);
 const pack=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync('dist/console-shell/voice-pack.js','utf8'),c);return c.window.BallZVoicePack})();
-for(const words of ['Shoot it up with one spin.','Too many spins.','Not enough spin.','Nice! Keep shooting.'])assert(pack[words.toLowerCase().replace(/[.!?]+$/,'')],'recorded Ryan cue '+words);
+for(const words of ['One clean spin! Too many spins, or not a full spin, is a miss.','One clean spin.','Miss! Too many spins.','Miss! Not a full spin.','Nice! Keep shooting.'])assert(pack[words.toLowerCase().replace(/[.!?]+$/,'')],'recorded Ryan cue '+words);
 for(const f of ['index.html','putt-club.html']){const h=fs.readFileSync('dist/'+f,'utf8'),at=x=>h.indexOf(x);
  assert(at('console-controls/live-coach.js')<at('console-controls/move-card.js')&&at('console-controls/move-card.js')<at('court-games/game.js'));assert(at('console-controls/move-card.css')>0)}
 // 8 Ballz, Spin the World and Science Lab teach their moves on the same card.

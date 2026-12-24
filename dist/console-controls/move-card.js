@@ -13,7 +13,8 @@
   const canvas=doc.createElement('canvas');canvas.className='bz-mc-art';canvas.width=480;canvas.height=300;canvas.setAttribute('aria-hidden','true');
   const line=doc.createElement('span');line.className='bz-mc-line';
   const note=doc.createElement('span');note.className='bz-mc-note';note.setAttribute('role','status');
-  el.append(verb,canvas,line,note);host?.append(el);
+  const rule=doc.createElement('div');rule.className='bz-mc-rule';rule.hidden=true;
+  el.append(verb,canvas,line,note,rule);host?.append(el);
   const ctx=canvas.getContext?.('2d');ctx?.scale?.(2,2);
   // Use the shared drawing whether given the live coach instance or module.
   const art=()=>(coach&&typeof coach.draw==='function'?coach:root.BallZLiveCoach)?.draw;
@@ -25,11 +26,13 @@
   function paint(t){frame=0;if(el.hidden||!ctx||!gesture)return;art()?.(ctx,gesture,el.dataset.size==='chip'?still[gesture]||0:t,reduced(),successUntil>now());if(el.dataset.size!=='chip'&&!reduced())frame=env.requestAnimationFrame?.(paint)||0}
   function kick(){if(!frame)frame=env.requestAnimationFrame?.(paint)||0;else paint(now())}
   function show(next={}){
-   const changed=next.verb!==state.verb||next.line!==state.line||next.gesture!==state.gesture||next.size!==state.size||next.tone!==state.tone||el.hidden;
+   const changed=next.verb!==state.verb||next.line!==state.line||next.gesture!==state.gesture||next.size!==state.size||next.tone!==state.tone||next.rule!==state.rule||el.hidden;
    if(!changed)return;
    state={...next};gesture=next.gesture||'';
    el.hidden=false;el.dataset.size=next.size==='chip'?'chip':'big';el.dataset.tone=next.tone||'';el.dataset.gesture=gesture;
    verb.textContent=next.verb||'';line.textContent=next.line||'';
+   // Optional picture row of what counts and what misses, for non-readers.
+   rule.hidden=!next.rule||next.size==='chip';rule.innerHTML=rule.hidden?'':next.rule;
    if(next.note!==undefined)hint(next.note,next.noteKind);
    paint(now());kick();
   }
