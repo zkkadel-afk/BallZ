@@ -161,13 +161,14 @@ assert(['core','graph','stage'].every(f=>html.indexOf('science/science-'+f+'.js'
 const lab=read('science/science-lab.js');
 assert(lab.includes("BallZPlatform?.register('science'")&&lab.includes('sample(a,g,dt)'),'lab takes ball samples through the shared platform');
 for(const id of ['drop','bounce','toss','spin','swing','shake','catch','quake','explore'])assert(new RegExp('\\n  '+id+':\\{name:').test(lab),id+' mission is listed');
+assert(!/missions:|totalStars|Pick a mission|dotSVG/.test(lab)&&lab.includes('class="sci-bench"')&&lab.includes('data-sci-notebook'),'one lab bench with a notebook: no missions, stars or mascot');
 assert(!/launchSpeed|landingSpeed|peakSpeed|vspeed|['"]tilt['"]|['"]heading['"]|Heading change/.test(lab),'the lab shows no speeds or directions worked out by drifting sums');
 {const voice=read('console-shell/voice-pack.js'),block=lab.slice(lab.indexOf('const LINES={'),lab.indexOf('};',lab.indexOf('const LINES={'))),
   lines=[...[...block.matchAll(/[a-z]+:(?:'([^']+)'|"([^"]+)")/g)].map(m=>m[1]||m[2]),...[...lab.matchAll(/\bvoice:'([^']+)'/g)].map(m=>m[1])];
  // Every spoken line is a LINES entry or a mission's voice line, so each needs its own Ryan clip.
  assert(lab.split('speak(').slice(1).every(c=>/^(?:words,|line,|LINES\.|STATIONS\[id\]\.voice|st\(\)\.voice|phase===|bubbleLine\(\))/.test(c)),'the lab only speaks its recorded lines');
  const pack=new Function('window',voice+';return window.BallZVoicePack')({}),norm=x=>x.toLowerCase().replace(/\s+/g,' ').replace(/[.!?]+$/,'').trim();
- assert(lines.length>=20,'narration lines found');for(const l of lines)assert(pack[norm(l)],'Ryan has a recording for “'+l+'”');}
+ assert(lines.length>=18,'narration lines found');for(const l of lines)assert(pack[norm(l)],'Ryan has a recording for “'+l+'”');}
 assert(lab.includes('const esc=')&&/\$\{esc\(t\.label/.test(lab),'run names are escaped before they reach the page');
 assert(!/navigator\.bluetooth|setPhase|recenter\(/.test(lab),'lab never touches Bluetooth or calibration');
 console.log('Science Lab: drop, bounce, toss, spin, swing, shake, soft catch, quake hunt and sensor explorer match physics; Ryan narration, stats, stage and menu hookup in place.');
