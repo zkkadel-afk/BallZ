@@ -137,7 +137,7 @@ assert.equal(html,read('putt-club.html'),'both entry pages match');
 assert(html.includes('<section id="math" class="page" aria-label="Math Lab" hidden></section>'));
 assert(/<template data-bz-game="math"><link rel="stylesheet" href="math\/math\.css\?v=\d+"><script src="math\/math-core\.js\?v=\d+" defer><\/script><script src="math\/math-lab\.js\?v=\d+" defer><\/script><\/template>/.test(html));
 assert(html.includes('console-shell/math-lab-route.js'));
-assert(html.includes("'science','math']")&&html.includes("math:'Math Lab'"));
+assert(html.includes("'math','science']")&&html.includes("math:'Math Lab'"));
 assert(/data-page="math" data-art="math-lab"/.test(html),'Math Lab card for the console');
 const shelf=html.match(/<div class="bz-shelf"[\s\S]*?<\/div>/)[0];
 const order=[...shelf.matchAll(/data-game="([^"]+)"/g)].map(m=>m[1]);
