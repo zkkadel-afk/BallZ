@@ -13,7 +13,7 @@
   function save(){try{localStorage.setItem(storageKey, JSON.stringify(prefs));}catch{}}
   const flagshipIds=['golf','racing','court-games','bowling'];
   const retiredIds=new Set(['color','spin']);
-  const moreGames={id:'more-games',title:'More Games',desc:'Play Candy Cane Olympics, Trivia, Price This!, Science Lab and Spin the World',kind:'',library:true};
+  const moreGames={id:'more-games',title:'More Games',desc:'Play Candy Cane Olympics, Trivia, 8 Ballz, Price This!, Science Lab and Spin the World',kind:'',library:true};
   function featuredGames(entries){
     return [...flagshipIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean),moreGames];
   }
