@@ -29,7 +29,7 @@ const promptSource=bowl.slice(bowl.indexOf('function physicalPrompt(message){'),
 let cue,lesson;
 const ctx={state:'aim',lineResult:null,setPrompt:(...args)=>cue=args,deliveryCoach:(...args)=>lesson=args};
 vm.runInNewContext(promptSource,ctx);
-for(const [msg,title,gesture] of [['Hold blue up to move','Hold blue up','blue'],['Slide left or right · tap green','Move','twist'],['Swing the arrow · tap green','Aim','twist'],['Set the green line down · red on your right','Green line down','floor'],['Roll straight','Roll straight!','roll'],['Roll a little farther','Roll a little farther','roll'],['Pick up Ball2 · blue side up if needed.','Watch the lane','pickup']]){
+for(const [msg,title,gesture] of [['Hold blue up to move','Blue on top','blue'],['Slide left or right · tap green','Move','twist'],['Swing the arrow · tap green','Aim','twist'],['Set the green line down · red on your right','Roll straight!','roll'],['Roll straight','Roll straight!','roll'],['Roll a little farther','Roll a little farther','roll'],['Pick up Ball2 · blue side up if needed.','Watch the lane','pickup']]){
  ctx.physicalPrompt(msg);assert.equal(cue[0],title);assert.equal(lesson[0],gesture,msg);
 }
 ctx.state='rolling';ctx.physicalPrompt('Rolling');assert.equal(lesson[0],'','the demonstration ends on a detected roll');assert.equal(cue[0],'Rolling!');
