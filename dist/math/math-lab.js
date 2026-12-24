@@ -129,7 +129,7 @@
  // ---------- screens ----------
  function showAge(){
   clearTimers();round=null;problem=null;phase='idle';
-  setScreen('age',`<p class="ml-say"><span class="ml-speaker" aria-hidden="true">🔊</span>How old are you?</p>
+  setScreen('age',`<span class="ml-ball ml-hero-ball" aria-hidden="true"></span><p class="ml-say"><span class="ml-speaker" aria-hidden="true">🔊</span>How old are you?</p>
    <div class="ml-ages" role="group" aria-label="Your age">${C.AGES.map((a,i)=>`<button type="button" class="ml-age" data-age="${a}" style="--c:${AGE_COLORS[i]}" aria-label="${a>=12?'12 or older':a+' years old'}">${a>=12?'12<small>+</small>':a}</button>`).join('')}</div>
    ${legend('pick')}`);
   if(age!==null)focus=C.AGES.indexOf(age);
