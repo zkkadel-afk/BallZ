@@ -52,6 +52,6 @@ async function main(){
  const big=await evalPage(D+".scene.portraits(['jelly','dragon','hamster','robot','puppy'],560)");
  for(const [id,url] of Object.entries(big)){const b64=url.split(',')[1];for(const [i,chunk] of b64.match(/.{1,3400}/g).entries())console.log('VISUAL_PREVIEW 41-portrait-'+id+' '+i+' '+chunk);}
  console.log(logs.join('\n'));
- process.exit(0);
+ socket.close();
 }
 main().catch(e=>{console.error(e);process.exit(1)});

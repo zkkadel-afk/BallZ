@@ -176,7 +176,7 @@
  }
 
  // ---------- room physics ----------
- const ROOM=Object.freeze({radius:1,glass:.12,feel:9.5/G,maxFeel:4.2});
+ const ROOM=Object.freeze({radius:1,glass:.02,feel:9.5/G,maxFeel:4.2,jolt:3.6});
  const PETS=Object.freeze({
   jelly:{id:'jelly',name:'Jelly Blob',cue:'jelly blob',radius:.25,bounce:.72,grip:2.2,drag:.35,roll:'roll',napAfter:7,dizzyBonks:5,heavy:.85,color:'#5fe3cf',tag:'Super bouncy'},
   dragon:{id:'dragon',name:'Baby Dragon',cue:'baby dragon',radius:.25,bounce:.42,grip:3.2,drag:.5,roll:'roll',napAfter:7,dizzyBonks:4,heavy:1,color:'#9a6bff',tag:'Sneezes sparks'},
@@ -189,11 +189,16 @@
  class Room{
   constructor(pet=PETS.jelly){this.setPet(pet);this.reset();}
   setPet(pet){this.pet=pet||PETS.jelly;this.inner=ROOM.radius-this.pet.radius;}
-  reset(){this.p=[0,-this.inner,-.06];this.v=[0,0,0];this.contact=0;this.speed=0;this.events=[];this.wallTime=0;this.normal=[0,-1,0];}
+  reset(){this.p=[0,-this.inner*.95,-.25];this.v=[0,0,0];this.slow=null;this.contact=0;this.speed=0;this.events=[];this.wallTime=0;this.normal=[0,-1,0];}
   // felt: what the pet feels in world space (m/s²), omega: wall spin (rad/s, world).
   step(felt,omega,dt){
    const pet=this.pet,events=[];
-   let A=scale(felt,ROOM.feel);const am=len(A),cap=ROOM.maxFeel*G*ROOM.feel;if(am>cap)A=scale(A,cap/am);
+   // Cartoon physics: quick jolts (shakes, bumps) push the pet much harder
+   // than they would in real life, so a small shake sends it bouncing.
+   if(!this.slow)this.slow=[...felt];
+   const k=1-Math.exp(-dt/.22);this.slow=add(this.slow,scale(sub(felt,this.slow),k));
+   const jolt=sub(felt,this.slow);
+   let A=scale(add(this.slow,scale(jolt,ROOM.jolt)),ROOM.feel);const am=len(A),cap=ROOM.maxFeel*G*ROOM.feel;if(am>cap)A=scale(A,cap/am);
    const n=Math.max(1,Math.ceil(dt/(1/240))),h=dt/n;
    for(let s=0;s<n;s++){
     this.v=add(this.v,scale(A,h/pet.heavy*1.0+0*h));
@@ -235,7 +240,7 @@
  const HOLD={ouch:.55,dizzy:3.2,giggle:1.2,yawn:1.5,love:2.6,wake:1.1,sneeze:1.1,glitch:1.4};
  class Brain{
   constructor(pet=PETS.jelly){this.pet=pet;this.reset();}
-  reset(){this.state='idle';this.since=0;this.clock=0;this.bumps=[];this.heartsAt=-9;this.swings=0;this.sleepy=0;this.sneezeReady=true;this.lastShake=-9;this.out=[];}
+  reset(){this.state='idle';this.since=0;this.clock=0;this.bumps=[];this.grace=0;this.heartsAt=-9;this.swings=0;this.sleepy=0;this.sneezeReady=true;this.lastShake=-9;this.out=[];}
   set(state){if(state===this.state)return false;this.state=state;this.since=0;this.out.push({type:'state',state});return true;}
   say(type,data={}){this.out.push({type,...data});}
   get asleep(){return this.state==='asleep';}
@@ -244,8 +249,11 @@
    const pet=this.pet,dt=i.dt||0;this.clock+=dt;this.since+=dt;
    const s=this.state;
    const busy=['dizzy','yawn','love','wake','sneeze','glitch'].includes(s)&&this.since<HOLD[s];
+   // events first, so a toss or float protects its own landing
+   if((i.events||[]).some(e=>e.type==='float'||e.type==='toss'||e.type==='land'))this.grace=this.clock+.9;
+   if(i.airborne)this.grace=this.clock+.9;
    for(const b of i.bumps||[]){
-    const hard=b.speed>1.25;
+    const hard=b.speed>1.25&&this.clock>this.grace;
     this.bumps.push({t:this.clock,hard});
     this.say('bump',{speed:b.speed,glass:b.glass,normal:b.normal});
     if(this.asleep){
@@ -254,7 +262,7 @@
      if(b.speed>1.4){this.set('wake');continue;}
      continue;
     }
-    if(s!=='dizzy'&&b.speed>.9&&!busy)this.set('ouch');
+    if(s!=='dizzy'&&b.speed>.9&&!busy&&this.clock>this.grace)this.set('ouch');
    }
    this.bumps=this.bumps.filter(b=>this.clock-b.t<2.6);
    const hardBumps=this.bumps.filter(b=>b.hard).length;
@@ -285,8 +293,8 @@
     else this.set('idle');
    }
    if(this.state==='idle'||this.state==='wow'){
-    this.set(i.speed>1.4&&!i.contactRest?'wow':'idle');
-    if(this.state==='wow'&&i.speed<.9)this.set('idle');
+    if(this.state==='idle'&&i.speed>1.6)this.set('wow');
+    else if(this.state==='wow'&&i.speed<.7&&this.since>.35)this.set('idle');
     const napAfter=pet.napAfter;
     if(i.stillTime>=napAfter)this.set('yawn');
     if(i.rocking&&this.swings>=6){this.set('yawn');}

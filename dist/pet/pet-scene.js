@@ -9,7 +9,7 @@ const T=root.CandyThree;
 if(!T){root.BallZPetScene={supported:false};return;}
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 const rand=(a,b)=>a+Math.random()*(b-a);
-const GLASS=.12;
+const GLASS=root.BallZPetCore?.ROOM?.glass??.02;
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 
 // ---------- textures ----------
@@ -279,8 +279,8 @@ function buildPuppy(){
  g.add(mesh(sphere(.085),fur,{y:-.065,z:.205,sx:1.15,sy:.8,sz:.85}));
  g.add(mesh(sphere(.03,24),M.phys('#1b1430',{roughness:.15,clearcoat:1}),{y:-.035,z:.286,sx:1.2}));
  parts.ears=[];for(const s of [-1,1]){
-  const hinge=new T.Group();hinge.position.set(s*.165,.15,.0);
-  const ear=mesh(sphere(.1,32),lilac,{y:-.1,sx:.5,sy:1.15,sz:.28,rz:s*.15});hinge.add(ear);hinge.rotation.z=s*.25;g.add(hinge);parts.ears.push({hinge,s});
+  const hinge=new T.Group();hinge.position.set(s*.19,.13,.05);
+  const ear=mesh(sphere(.12,32),lilac,{y:-.11,sx:.55,sy:1.2,sz:.32,rz:s*.12});hinge.add(ear);hinge.rotation.z=s*.25;g.add(hinge);parts.ears.push({hinge,s});
   g.add(mesh(sphere(.055,20),fur,{x:s*.115,y:-.21,z:.07,sy:.55}));
  }
  // little space antennae with glowing star tips
