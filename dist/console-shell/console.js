@@ -13,9 +13,12 @@
   function save(){try{localStorage.setItem(storageKey, JSON.stringify(prefs));}catch{}}
   const flagshipIds=['golf','racing','court-games','bowling'];
   const retiredIds=new Set(['color','spin']);
-  const moreGames={id:'more-games',title:'More Games',desc:'Play Candy Cane Olympics, Trivia, 8 Ballz, Price This!, Science Lab and Spin the World',kind:'',library:true};
+  const moreGames={id:'more-games',title:'More Games',desc:'Play Candy Cane Olympics, Trivia, 8 Ballz, Price This! and Spin the World',kind:'',library:true,hub:'games'};
+  // Labs: the learning wing. One tile on the shelf opens Science Lab, Math Lab and what comes next.
+  const labsHub={id:'labs',title:'Labs',desc:'Science Lab and Math Lab. Learn by playing with your ball.',kind:'',library:true,hub:'labs'};
+  const labIds=['science','math'];
   function featuredGames(entries){
-    return [...flagshipIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean),moreGames];
+    return [...flagshipIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean),labsHub,moreGames];
   }
   const catalogKey=title=>title.toLowerCase().replace(/[^a-z0-9]/g,'');
   const entries = [
@@ -43,9 +46,10 @@
   // The featured shelf is fixed. The library contains playable extras only,
   // not flagship duplicates, experiments, retired games or roadmap items.
   const bowling=soloEntries.find(e=>e.id==='bowling');if(bowling)bowling.title='Bowling';
-  const extras=soloEntries.filter(e=>!flagshipIds.includes(e.id)&&e.id!=='twin');
+  const extras=soloEntries.filter(e=>!flagshipIds.includes(e.id)&&e.id!=='twin'&&!labIds.includes(e.id));
+  const labEntries=[...labIds.map(id=>soloEntries.find(e=>e.id===id)).filter(Boolean),{id:'upcoming-music-lab',title:'Music Lab',desc:'Make music with your ball.',image:'ball-beats',kind:'Coming soon',coming:true}];
   const libraryEntries=[...['candy-olympics','trivia','price'].map(id=>extras.find(e=>e.id===id)).filter(Boolean),...extras.filter(e=>!['candy-olympics','trivia','price'].includes(e.id))];
-  const featured=featuredGames(soloEntries),all=[...soloEntries,moreGames];
+  const featured=featuredGames(soloEntries),all=[...soloEntries,labsHub,moreGames];
   // The 2-Ball lobby is this same home screen with only 2-Ball games on it.
   const duoEntries=multiEntries.map(e=>({...e,id:e.multiPage||e.id,kind:'2 players',duo:true}));
 
@@ -169,7 +173,7 @@
     return entry.id==='price'&&!state.ready&&!state.restoring&&['disconnected','error'].includes(state.phase)&&!!window.BallZQuickPriceDemo?.available();
   }
   function playLabel(state=connectionUI()){
-    if(current.library)return 'Open library';
+    if(current.library)return current.hub==='labs'?'Open Labs':'Open library';
     if(window.BallZDevDemo===false)return state.ready?'Play':'Connect your ball';
     if(entryHasSaved(current.id))return 'Play';
     if(current.id==='court-games')return state.ready&&state.owner==='ball'&&launcher.dataset.bzHomeFocus!=='dock'?'Tap green to choose':'Choose mode';
@@ -211,25 +215,25 @@
     if(sceneId===entry.id)return;sceneId=entry.id;
     const next=scenes[sceneIndex=1-sceneIndex],prev=scenes[1-sceneIndex];
     next.style.backgroundImage=entry.image?'url("'+art(entry.image)+'")':'none';launcher.dataset.scene=entry.id;
-    next.dataset.fallback=entry.image||entry.library?'false':'true';next.dataset.art=entry.library?'more-games':entry.image||'';
+    next.dataset.fallback=entry.image||entry.library?'false':'true';next.dataset.art=entry.library?entry.id:entry.image||'';
     next.classList.add('bz-visible');prev.classList.remove('bz-visible');
   }
   function tile(entry,library=false,existing=null){
     const button=existing||document.createElement('button');
     if(!existing){button.type='button';button.className='bz-tile';button.dataset.game=entry.id;button.dataset.remoteSafe='true';
-    if(entry.library){const graphic=document.createElement('span');graphic.className='roadmap-art bz-more-art';graphic.setAttribute('aria-hidden','true');button.append(graphic);}
+    if(entry.library){const graphic=document.createElement('span');graphic.className='roadmap-art '+(entry.hub==='labs'?'bz-labs-art':'bz-more-art');graphic.setAttribute('aria-hidden','true');button.append(graphic);}
     else if(entry.image){const img=document.createElement('img');img.src=art(entry.image,true);img.alt='';img.draggable=false;img.addEventListener('error',()=>img.remove(),{once:true});img.loading='lazy';img.decoding='async';img.fetchPriority='low';button.append(img);}
     else if(entry.legacyArt){const graphic=entry.legacyArt.cloneNode(true);graphic.setAttribute('aria-hidden','true');button.append(graphic);}
     else button.classList.add('bz-tile-fallback');
     const h=document.createElement('span');h.className='bz-tile-name';h.textContent=entry.title;button.append(h);
     if(entry.coming||library==='multiplayer'){const status=document.createElement('span');status.className='bz-tile-tag';status.textContent=entry.coming?'Coming soon':'2 players';button.append(status);}
     button.setAttribute('aria-label',entry.title+(entry.coming?', coming soon':''));}
-    if(library==='multiplayer'&&entry.coming){button.disabled=true;return button;}
+    if((library==='multiplayer'||library==='labs')&&entry.coming){button.disabled=true;return button;}
     if(button.dataset.hydrated==='true')return button;button.dataset.hydrated='true';
     button.addEventListener('click',()=>{
       if(library==='multiplayer'){if(!entry.coming)launch({entry:{...entry,id:entry.multiPage||entry.id},skipQuickDemo:true,multiplayer:true});return;}
       if(library){launch({entry,skipQuickDemo:true});return;}
-      if(entry.library){select(entry,true);openPanel('library',button);return;}
+      if(entry.library){select(entry,true);openPanel('library',button,entry.hub);return;}
       if(current.id===entry.id && !entry.coming){launch();return;}
       select(entry,true);
     });
@@ -310,10 +314,10 @@
   function launch({skipQuickDemo=false,entry=current,decision=null,multiplayer=false}={}){
     multiplayer=multiplayer||!!entry.duo;
     if(typeof duo!=='undefined'&&duo&&!multiplayer)return;
-    if(entry.library){openPanel('library',shelf.querySelector('[data-game="more-games"]')||play);return;}
+    if(entry.library){openPanel('library',shelf.querySelector('[data-game="'+entry.id+'"]')||play,entry.hub);return;}
     if(retiredIds.has(entry.id)||entry.coming||!$(entry.id==='trivia-duel'?'trivia':entry.id))return;
-    // Science Lab has sample data, so it opens without a ball.
-    if(!multiplayer&&window.BallZDevDemo===false&&!connectionUI().ready&&entry.id!=='science'){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
+    // Science Lab has sample data and Math Lab has touch controls, so both open without a ball.
+    if(!multiplayer&&window.BallZDevDemo===false&&!connectionUI().ready&&!labIds.includes(entry.id)){const state=connectionUI();if(state.supported&&['Connect ball','Choose ball'].includes(state.action)){if(panel.open)panel.close();$('connect')?.click();}return;}
     // Games other than Putt Club load on demand; their saved state is known once loaded.
     const lazy=window.BallZLazyGames;
     if(lazy?.needs(entry.id)){if(!launchWaiting){launchWaiting=true;lazy.prepare(entry.id).then(()=>{launchWaiting=false;launch({skipQuickDemo,entry,decision,multiplayer});},error=>{launchWaiting=false;console.warn(error?.message||error);});}return;}
@@ -364,9 +368,10 @@
     const title=document.createElement('strong'),copy=document.createElement('span');title.textContent=label;copy.textContent=description;button.append(title,copy);button.addEventListener('click',action);return button;
   }
   function route(id){if(!$(id))return;window.BallZQuickPreview?.stop();panel.close();tone('confirm');go(id);}
-  function openPanel(name,origin){
+  function openPanel(name,origin,hub='games'){
     window.BallZQuickPreview?.stop();tone('open');if(!panel.open)pendingFocus=origin||document.activeElement;panel.dataset.panel=name;
-    $('bzPanelTitle').textContent=name==='console'?'Menu':name==='library'?'More Games':name==='controller'?'My Ball':name==='multiplayer'?'2-Ball games':'Console settings';
+    if(name==='library')panel.dataset.hub=hub;else delete panel.dataset.hub;
+    $('bzPanelTitle').textContent=name==='console'?'Menu':name==='library'?(hub==='labs'?'Labs':'More Games'):name==='controller'?'My Ball':name==='multiplayer'?'2-Ball games':'Console settings';
     const close=panel.querySelector('.bz-close');
     close.textContent='Back';
     close.setAttribute('aria-label',['library','console'].includes(name)?'Back to Home':'Back');
@@ -381,7 +386,7 @@
       if(duo){const leave=menuButton('Disconnect '+duoNames()[1],'Back to the 1-ball lobby.',()=>disconnectSeat(1));leave.dataset.consoleIcon='players';panelBody.append(leave);}
       for(const [index,icon] of ['ball','settings','players'].entries())panelBody.children[index].dataset.consoleIcon=icon;
     }else if(name==='library'){
-      const ready=document.createElement('div');ready.className='bz-library-grid bz-library-ready';libraryEntries.forEach(e=>ready.append(tile(e,true)));panelBody.append(ready);
+      const ready=document.createElement('div');ready.className='bz-library-grid bz-library-ready';(hub==='labs'?labEntries:libraryEntries).forEach(e=>ready.append(tile(e,hub==='labs'?'labs':true)));panelBody.append(ready);
     }else if(name==='multiplayer'){
       const guide=document.createElement('p');guide.className='bz-two-ball-guide';guide.textContent='Connect ball 2 to open the 2-Ball lobby.';panelBody.append(guide);
       const games=document.createElement('div');games.className='bz-library-grid bz-multiplayer-grid';[...multiEntries,...multiPlanned].forEach(e=>games.append(tile(e,'multiplayer')));
