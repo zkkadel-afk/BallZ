@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const root=path.join(__dirname,'..'),src=process.argv[2];
 const {normalize}=require(path.join(root,'dist/console-shell/ballz-voice.js'));
 const {lines}=require('./world-voice-lines.cjs');
-const want=lines(),manifests=fs.readdirSync(src).filter(f=>/^manifest-\d+\.json$/.test(f)).map(f=>JSON.parse(fs.readFileSync(path.join(src,f),'utf8')));
+const want=lines(),manifests=fs.readdirSync(src).filter(f=>/^manifest-[a-z]?\d+\.json$/.test(f)).map(f=>JSON.parse(fs.readFileSync(path.join(src,f),'utf8')));
 const byAsset=new Map();for(const m of manifests)for(const c of m.clips)byAsset.set(c.asset,c);
 const outDir=path.join(root,'dist/console-shell/voice/world');fs.mkdirSync(outDir,{recursive:true});
 const pack={},clips=[],missing=[];

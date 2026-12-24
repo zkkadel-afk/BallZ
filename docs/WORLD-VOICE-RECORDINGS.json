@@ -99,6 +99,21 @@
    "kind": "coach"
   },
   {
+   "index": 7,
+   "cue": "You found the Eiffel Tower!",
+   "spoken_text": "You found the Eiffel Tower!",
+   "asset": "ryan-world-007-the-eiffel-tower.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.5,
+   "mean_dbfs": -22.4,
+   "peak_dbfs": -6.8,
+   "tempo": 1,
+   "gain_db": 1.8,
+   "sha256": "7ca29110a739b00f540fd926caad83de3bb1eadedcec33f5b78ff4e5404d29c1",
+   "kind": "found"
+  },
+  {
    "index": 8,
    "cue": "You found the Great Pyramid of Giza!",
    "spoken_text": "You found the Great Pyramid of Giza!",
@@ -126,6 +141,21 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "36b028d956b52c0b9926de877f91e71758c74f1445fbdce44d4073390f8131ac",
+   "kind": "found"
+  },
+  {
+   "index": 10,
+   "cue": "You found the Great Wall of China!",
+   "spoken_text": "You found the Great Wall of China!",
+   "asset": "ryan-world-010-the-great-wall-of-china.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.9,
+   "mean_dbfs": -23.3,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": -0.5,
+   "sha256": "1f431c1c75c84034004d04f1e80c8ab456ea3441336f8d850904530de93d46f6",
    "kind": "found"
   },
   {
@@ -171,6 +201,21 @@
    "tempo": 1,
    "gain_db": 0.5,
    "sha256": "63390d93933d6de1963798ee64f053340a240299b5b089a915c0bcf0a199c853",
+   "kind": "found"
+  },
+  {
+   "index": 14,
+   "cue": "You found the Taj Mahal!",
+   "spoken_text": "You found the Taj Mahal!",
+   "asset": "ryan-world-014-the-taj-mahal.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.42,
+   "mean_dbfs": -22.4,
+   "peak_dbfs": -6.4,
+   "tempo": 1,
+   "gain_db": -3.8,
+   "sha256": "428305f8407923e9fea90c6ec63469d2833255fea6a41ee0e1d830b0dce62cf1",
    "kind": "found"
   },
   {
@@ -279,6 +324,21 @@
    "kind": "found"
   },
   {
+   "index": 23,
+   "cue": "You found the Colosseum!",
+   "spoken_text": "You found the Colosseum!",
+   "asset": "ryan-world-023-the-colosseum.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.58,
+   "mean_dbfs": -22.4,
+   "peak_dbfs": -5.6,
+   "tempo": 1,
+   "gain_db": 3.7,
+   "sha256": "0f1d860e12f092a6cd9d0c2b285667b311359e635ce8076d5f6ada3134579ac0",
+   "kind": "found"
+  },
+  {
    "index": 24,
    "cue": "You found Big Ben!",
    "spoken_text": "You found Big Ben!",
@@ -306,6 +366,21 @@
    "tempo": 1,
    "gain_db": 0.1,
    "sha256": "19a8d2506b8d25352772912302de70d6018dae3855f4bdfc7f8c7679044aed58",
+   "kind": "found"
+  },
+  {
+   "index": 26,
+   "cue": "You found Kīlauea Volcano!",
+   "spoken_text": "You found Kilauea Volcano!",
+   "asset": "ryan-world-026-kilauea-volcano.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.42,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -7.1,
+   "tempo": 1,
+   "gain_db": 3.8,
+   "sha256": "1ce24d3ccaf340ca9373b47896eb2a965107d5efccca3ead979ff8cbd40e2d04",
    "kind": "found"
   },
   {
@@ -351,6 +426,36 @@
    "tempo": 1,
    "gain_db": 1.7,
    "sha256": "e6c1419ab751025c5f969fe02d9db5d3653860f9bafe2b8d5be7a3982737f4d0",
+   "kind": "found"
+  },
+  {
+   "index": 30,
+   "cue": "You found Venice!",
+   "spoken_text": "You found Venice!",
+   "asset": "ryan-world-030-venice.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.78,
+   "mean_dbfs": -22.9,
+   "peak_dbfs": -5.6,
+   "tempo": 1,
+   "gain_db": 2.1,
+   "sha256": "cb9c871a6921ccad62d3935d4ecc83d195bd51a58cdd0c85cf3043f36eb47750",
+   "kind": "found"
+  },
+  {
+   "index": 31,
+   "cue": "You found the Burj Khalifa!",
+   "spoken_text": "You found the Burj Khalifa!",
+   "asset": "ryan-world-031-the-burj-khalifa.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.26,
+   "mean_dbfs": -24.2,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 2.1,
+   "sha256": "9f22fa3f07a68a3f450c8c4e9d6b6de1318e9fddb8b429e12146c26a02a3b7c2",
    "kind": "found"
   },
   {
@@ -459,6 +564,21 @@
    "kind": "found"
   },
   {
+   "index": 39,
+   "cue": "You found Table Mountain!",
+   "spoken_text": "You found Table Mountain!",
+   "asset": "ryan-world-039-table-mountain.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.5,
+   "mean_dbfs": -22.4,
+   "peak_dbfs": -6.8,
+   "tempo": 1,
+   "gain_db": 2.5,
+   "sha256": "7e7cd8e7407836e36174225a87c4d3624f79bdcaa727ce5911857c2c8e66eb8d",
+   "kind": "found"
+  },
+  {
    "index": 40,
    "cue": "You found Chichén Itzá!",
    "spoken_text": "You found Chichen Itza!",
@@ -486,6 +606,21 @@
    "tempo": 1,
    "gain_db": 3.4,
    "sha256": "1310eb3025ede71ffb4b85288252aeccbbf1e00b6f03c4f7908e4e254c0a5590",
+   "kind": "found"
+  },
+  {
+   "index": 42,
+   "cue": "You found Mount Rushmore!",
+   "spoken_text": "You found Mount Rushmore!",
+   "asset": "ryan-world-042-mount-rushmore.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 3.3,
+   "mean_dbfs": -22.2,
+   "peak_dbfs": -7.7,
+   "tempo": 1,
+   "gain_db": 1.8,
+   "sha256": "0934aa9012ed3ef195f39b66d8bb0e163f19c23b648801d2b0a66ba7dc8dc992",
    "kind": "found"
   },
   {
@@ -531,6 +666,21 @@
    "tempo": 1,
    "gain_db": -0.1,
    "sha256": "5e79f5c3497a6dd2e80b13164ad55c201e89052121d30c9c152fc6aa8ac28951",
+   "kind": "found"
+  },
+  {
+   "index": 46,
+   "cue": "You found Milford Sound!",
+   "spoken_text": "You found Milford Sound!",
+   "asset": "ryan-world-046-milford-sound.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.34,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -6.2,
+   "tempo": 1,
+   "gain_db": 2,
+   "sha256": "6986396978d5f69a80985dacd39d925265c3a60039af45596809c17a9bbb5c62",
    "kind": "found"
   },
   {
@@ -639,6 +789,21 @@
    "kind": "found"
   },
   {
+   "index": 55,
+   "cue": "You found Hạ Long Bay!",
+   "spoken_text": "You found Ha Long Bay!",
+   "asset": "ryan-world-055-ha-long-bay.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.98,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 0.3,
+   "sha256": "5172876c998dec2417e1b8efe0ea4901ae43c724e5b3ceb0e2414ab061c91100",
+   "kind": "found"
+  },
+  {
    "index": 56,
    "cue": "You found Afghanistan!",
    "spoken_text": "You found Afghanistan!",
@@ -666,6 +831,21 @@
    "tempo": 1,
    "gain_db": -0.6,
    "sha256": "ff473697d8c66b868376a20002c14c95af5cbf867a55867f562fd64054059b3e",
+   "kind": "found"
+  },
+  {
+   "index": 58,
+   "cue": "You found Algeria!",
+   "spoken_text": "You found Algeria!",
+   "asset": "ryan-world-058-algeria.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.34,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -7.4,
+   "tempo": 1,
+   "gain_db": 2.2,
+   "sha256": "8fe3bc654712967620c33cf66e51a4badbb80d71813d97c2337f3c9d4e53350f",
    "kind": "found"
   },
   {
@@ -711,6 +891,36 @@
    "tempo": 1,
    "gain_db": 1.3,
    "sha256": "7d286527b011240fdc244c721cf30a6c0463f7c7cdd797f5c27e2484dc2aa7f7",
+   "kind": "found"
+  },
+  {
+   "index": 62,
+   "cue": "You found Anguilla!",
+   "spoken_text": "You found Anguilla!",
+   "asset": "ryan-world-062-anguilla.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.94,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -5.9,
+   "tempo": 1,
+   "gain_db": 2.1,
+   "sha256": "efd75da7dc7a2aa61072e8ce55cd5c66ebfb83f22fd8cd9a330cf9ae8fa2fc7f",
+   "kind": "found"
+  },
+  {
+   "index": 63,
+   "cue": "You found Antigua and Barbuda!",
+   "spoken_text": "You found Antigua and Barbuda!",
+   "asset": "ryan-world-063-antigua-and-barbuda.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.82,
+   "mean_dbfs": -23.3,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 2.6,
+   "sha256": "9c9ff2b18d77bf6cdacb4465b5a1e047225194d8ccc62fc08d312bdafd303e0c",
    "kind": "found"
   },
   {
@@ -819,6 +1029,21 @@
    "kind": "found"
   },
   {
+   "index": 71,
+   "cue": "You found Bangladesh!",
+   "spoken_text": "You found Bangladesh!",
+   "asset": "ryan-world-071-bangladesh.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.1,
+   "mean_dbfs": -23.8,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 2.6,
+   "sha256": "52b65103b21bb9dc035689038a926d7759e844b0c27a50b9971b706f9a22291e",
+   "kind": "found"
+  },
+  {
    "index": 72,
    "cue": "You found Barbados!",
    "spoken_text": "You found Barbados!",
@@ -846,6 +1071,21 @@
    "tempo": 1,
    "gain_db": 0.3,
    "sha256": "e779af789e01d27806fb1ef55b39688b8c41fe3172cb234275686d8a671ce152",
+   "kind": "found"
+  },
+  {
+   "index": 74,
+   "cue": "You found Belgium!",
+   "spoken_text": "You found Belgium!",
+   "asset": "ryan-world-074-belgium.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.02,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -6.1,
+   "tempo": 1,
+   "gain_db": 2.9,
+   "sha256": "23e92268eb30538b250a2a926eaae599703ed760a5e59efc1790de419e50c9c5",
    "kind": "found"
   },
   {
@@ -891,6 +1131,21 @@
    "tempo": 1,
    "gain_db": 2.9,
    "sha256": "f8f44a12bdcaecf95dc2d40e10bef022af3c5232b435b2fbc17a5d6827b90cfe",
+   "kind": "found"
+  },
+  {
+   "index": 78,
+   "cue": "You found Bhutan!",
+   "spoken_text": "You found Bhutan!",
+   "asset": "ryan-world-078-bhutan.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.26,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -6.6,
+   "tempo": 1,
+   "gain_db": -1,
+   "sha256": "6ab0ca4889c18cf50d77eb87ff6e76e1f38d40d304a18bb34cce218e02fa59fa",
    "kind": "found"
   },
   {
@@ -999,6 +1254,21 @@
    "kind": "found"
   },
   {
+   "index": 87,
+   "cue": "You found Cabo Verde!",
+   "spoken_text": "You found Cabo Verde!",
+   "asset": "ryan-world-087-cabo-verde.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.18,
+   "mean_dbfs": -23.2,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 1.3,
+   "sha256": "afe42e3f17be724cb4347d5be24086b6eb83685415852fa5a1047b68f900b0e5",
+   "kind": "found"
+  },
+  {
    "index": 88,
    "cue": "You found Cambodia!",
    "spoken_text": "You found Cambodia!",
@@ -1026,6 +1296,21 @@
    "tempo": 1,
    "gain_db": 2.5,
    "sha256": "aed2fc966aeeba3a2e15b7688af1d676ae26f702b5769e2092fd826615cebd1b",
+   "kind": "found"
+  },
+  {
+   "index": 90,
+   "cue": "You found Canada!",
+   "spoken_text": "You found Canada!",
+   "asset": "ryan-world-090-canada.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.7,
+   "mean_dbfs": -25.1,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": -3.1,
+   "sha256": "3bfa3f9859b95cb324b24cce358cf1a2bb4dbf8a5b4eb6dab7c3cb670301d42f",
    "kind": "found"
   },
   {
@@ -1071,6 +1356,36 @@
    "tempo": 1,
    "gain_db": 0.5,
    "sha256": "d61be10e9319e45d810716c5fb7d24f0759a6f04ca207c2d18770b7368317651",
+   "kind": "found"
+  },
+  {
+   "index": 94,
+   "cue": "You found Colombia!",
+   "spoken_text": "You found Colombia!",
+   "asset": "ryan-world-094-colombia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.1,
+   "mean_dbfs": -23.4,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": -2.5,
+   "sha256": "f8c2102234844e1070ed8696d086c1fcb2daa7344391ba082944e60ebf7273d7",
+   "kind": "found"
+  },
+  {
+   "index": 95,
+   "cue": "You found Comoros!",
+   "spoken_text": "You found Comoros!",
+   "asset": "ryan-world-095-comoros.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.02,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -8.1,
+   "tempo": 1,
+   "gain_db": 0.7,
+   "sha256": "d3fbea0ba7e4169321ac43505375833e820309a4c6410a3f3ca251e5f7a1b81f",
    "kind": "found"
   },
   {
@@ -1179,6 +1494,21 @@
    "kind": "found"
   },
   {
+   "index": 103,
+   "cue": "You found Denmark!",
+   "spoken_text": "You found Denmark!",
+   "asset": "ryan-world-103-denmark.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.78,
+   "mean_dbfs": -25.3,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": -2.2,
+   "sha256": "d3643015c749cd2f35b77ae57a1816a9e9c3e98c9553def6e1896eb3e067f8e4",
+   "kind": "found"
+  },
+  {
    "index": 104,
    "cue": "You found Djibouti!",
    "spoken_text": "You found Djibouti!",
@@ -1206,6 +1536,21 @@
    "tempo": 1,
    "gain_db": 0.6,
    "sha256": "a6103768ad9588b1433020ccb1f335388191a8f06c475b4fff804021406fa186",
+   "kind": "found"
+  },
+  {
+   "index": 106,
+   "cue": "You found Ecuador!",
+   "spoken_text": "You found Ecuador!",
+   "asset": "ryan-world-106-ecuador.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.98,
+   "mean_dbfs": -23.2,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 0.7,
+   "sha256": "3b325ec5e8a9837ca6305ccc58cb3953e6b827915fc867690a9b943d23df834c",
    "kind": "found"
   },
   {
@@ -1251,6 +1596,21 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "7781bafbc211098f0e14a95761b942e46bb53d396d0d2fe3bf82c5d4a5807a25",
+   "kind": "found"
+  },
+  {
+   "index": 110,
+   "cue": "You found Eritrea!",
+   "spoken_text": "You found Eritrea!",
+   "asset": "ryan-world-110-eritrea.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.1,
+   "mean_dbfs": -22.6,
+   "peak_dbfs": -6.9,
+   "tempo": 1,
+   "gain_db": 2.8,
+   "sha256": "6fd339532c6aa999c2acdf89377b532438a3d245a422a41bfd315cc921fa8117",
    "kind": "found"
   },
   {
@@ -1359,6 +1719,21 @@
    "kind": "found"
   },
   {
+   "index": 119,
+   "cue": "You found Georgia!",
+   "spoken_text": "You found Georgia!",
+   "asset": "ryan-world-119-georgia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.94,
+   "mean_dbfs": -22.9,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 1,
+   "sha256": "34de598e7be1adcc15c39f716346e0315f12472e98ea87224cfba67903f88afa",
+   "kind": "found"
+  },
+  {
    "index": 120,
    "cue": "You found Germany!",
    "spoken_text": "You found Germany!",
@@ -1386,6 +1761,21 @@
    "tempo": 1,
    "gain_db": 1.1,
    "sha256": "deaeafa78e0d7b7c06208f4633c779a18faf10c626cf633b402718ca33ab0245",
+   "kind": "found"
+  },
+  {
+   "index": 122,
+   "cue": "You found Greece!",
+   "spoken_text": "You found Greece!",
+   "asset": "ryan-world-122-greece.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.26,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -8.1,
+   "tempo": 1,
+   "gain_db": -0.3,
+   "sha256": "0607e583fd165c39511dc466b60081cb402f037ca94f46f6a833c98d1efff7fc",
    "kind": "found"
   },
   {
@@ -1431,6 +1821,36 @@
    "tempo": 1,
    "gain_db": -2,
    "sha256": "258c926919b147a38dfa28f7cc29a387c4c10eeb251ed20dd38a3316c74a28a9",
+   "kind": "found"
+  },
+  {
+   "index": 126,
+   "cue": "You found Guatemala!",
+   "spoken_text": "You found Guatemala!",
+   "asset": "ryan-world-126-guatemala.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.26,
+   "mean_dbfs": -23,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 0,
+   "sha256": "484bd02428b0bf92a4d6b754a07eae19a8d85e7095f1d499928460504f8d4931",
+   "kind": "found"
+  },
+  {
+   "index": 127,
+   "cue": "You found Guernsey!",
+   "spoken_text": "You found Guernsey!",
+   "asset": "ryan-world-127-guernsey.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.94,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -5.9,
+   "tempo": 1,
+   "gain_db": 2.5,
+   "sha256": "3d4c3f8cafdf2c0636f1f45ef2ab94c3a41b896cd869ebc190086115896d0c62",
    "kind": "found"
   },
   {
@@ -1539,6 +1959,21 @@
    "kind": "found"
   },
   {
+   "index": 135,
+   "cue": "You found Iceland!",
+   "spoken_text": "You found Iceland!",
+   "asset": "ryan-world-135-iceland.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.78,
+   "mean_dbfs": -22.9,
+   "peak_dbfs": -6.6,
+   "tempo": 1,
+   "gain_db": 5.5,
+   "sha256": "3ea2da4cbdba2842f9eaabda6b85c9b38ea5809719ab2a596ebf7d375c8dcef6",
+   "kind": "found"
+  },
+  {
    "index": 136,
    "cue": "You found India!",
    "spoken_text": "You found India!",
@@ -1566,6 +2001,21 @@
    "tempo": 1,
    "gain_db": 4.2,
    "sha256": "303d8b07432fa43991719f4c057b06777157f94dc786ffd3bd8d1e7ac84fe3bf",
+   "kind": "found"
+  },
+  {
+   "index": 138,
+   "cue": "You found Iran!",
+   "spoken_text": "You found Iran!",
+   "asset": "ryan-world-138-iran.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.7,
+   "mean_dbfs": -23,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 3.2,
+   "sha256": "637197801e98662ea47a48c5ee63a4a9eecd7235a9f30a9bcb756791eb10f35e",
    "kind": "found"
   },
   {
@@ -1611,6 +2061,21 @@
    "tempo": 1,
    "gain_db": 5.9,
    "sha256": "3921d62fc0ff0065d658bef35e4ed52dcb3f256919e4c1694628ef07581770f0",
+   "kind": "found"
+  },
+  {
+   "index": 142,
+   "cue": "You found Italy!",
+   "spoken_text": "You found Italy!",
+   "asset": "ryan-world-142-italy.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.18,
+   "mean_dbfs": -22.6,
+   "peak_dbfs": -7.3,
+   "tempo": 1,
+   "gain_db": 0.7,
+   "sha256": "16d2968d701387fbbc0a87acab8f9d9ee7f1234b6c8643dacf063b861512f024",
    "kind": "found"
   },
   {
@@ -1719,6 +2184,21 @@
    "kind": "found"
   },
   {
+   "index": 151,
+   "cue": "You found Kuwait!",
+   "spoken_text": "You found Kuwait!",
+   "asset": "ryan-world-151-kuwait.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.7,
+   "mean_dbfs": -23,
+   "peak_dbfs": -8.4,
+   "tempo": 1,
+   "gain_db": 1,
+   "sha256": "7e0ea55b424287763fecc7a8ab1cf511ce08614a7d2700fded80ff806420a04c",
+   "kind": "found"
+  },
+  {
    "index": 152,
    "cue": "You found Kyrgyzstan!",
    "spoken_text": "You found Kyrgyzstan!",
@@ -1746,6 +2226,21 @@
    "tempo": 1,
    "gain_db": -0.6,
    "sha256": "673794ae602dfad856f8a3f38509598471d8b2256b06335c8e3cd633465b5436",
+   "kind": "found"
+  },
+  {
+   "index": 154,
+   "cue": "You found Latvia!",
+   "spoken_text": "You found Latvia!",
+   "asset": "ryan-world-154-latvia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.02,
+   "mean_dbfs": -23.7,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 1.7,
+   "sha256": "c4d7e1932e876d2a304fe8a6699c4bfb3f10888243fa22ddb2c42307531be2e4",
    "kind": "found"
   },
   {
@@ -1791,6 +2286,36 @@
    "tempo": 1,
    "gain_db": 0.9,
    "sha256": "463f965acaf5e9aaac354b11cc5a1c981c49c9483ad75d9f44931cec1920b7b8",
+   "kind": "found"
+  },
+  {
+   "index": 158,
+   "cue": "You found Libya!",
+   "spoken_text": "You found Libya!",
+   "asset": "ryan-world-158-libya.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.86,
+   "mean_dbfs": -22.8,
+   "peak_dbfs": -5.5,
+   "tempo": 1,
+   "gain_db": 6.7,
+   "sha256": "67759a9bc84a287a9e6270ef65b98a7b9092c14acc6fd575a5b439458a23c1cd",
+   "kind": "found"
+  },
+  {
+   "index": 159,
+   "cue": "You found Liechtenstein!",
+   "spoken_text": "You found Liechtenstein!",
+   "asset": "ryan-world-159-liechtenstein.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.34,
+   "mean_dbfs": -22.8,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 2.4,
+   "sha256": "4d21e9c8dccaab01390e216555066bc2c421ae4dc446d8f83bdfe1a98d674dca",
    "kind": "found"
   },
   {
@@ -1899,6 +2424,21 @@
    "kind": "found"
   },
   {
+   "index": 167,
+   "cue": "You found Malta!",
+   "spoken_text": "You found Malta!",
+   "asset": "ryan-world-167-malta.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.78,
+   "mean_dbfs": -22.9,
+   "peak_dbfs": -7.3,
+   "tempo": 1,
+   "gain_db": 1.7,
+   "sha256": "bf0262f4e7e9630ea76652095df5f06ad6cc0cf1a5403dd87124a7c4d3f5e4b9",
+   "kind": "found"
+  },
+  {
    "index": 168,
    "cue": "You found Mauritania!",
    "spoken_text": "You found Mauritania!",
@@ -1926,6 +2466,21 @@
    "tempo": 1,
    "gain_db": 2.2,
    "sha256": "b70bb2092e9e5c2cc0239a37b2dadf3b16268722bec5621a26eb99e761be64b2",
+   "kind": "found"
+  },
+  {
+   "index": 170,
+   "cue": "You found Mexico!",
+   "spoken_text": "You found Mexico!",
+   "asset": "ryan-world-170-mexico.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.94,
+   "mean_dbfs": -22.8,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": -2.2,
+   "sha256": "c9b5e5106b4e7fcf04e5bbaea53f35e53c369915451c9dcd34bb225b3ef58926",
    "kind": "found"
   },
   {
@@ -1971,6 +2526,21 @@
    "tempo": 1,
    "gain_db": 0.8,
    "sha256": "77be08b167ae895cee6a7d83868fcdc56cbc76a995811fd448a0ade286e55020",
+   "kind": "found"
+  },
+  {
+   "index": 174,
+   "cue": "You found Mongolia!",
+   "spoken_text": "You found Mongolia!",
+   "asset": "ryan-world-174-mongolia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.02,
+   "mean_dbfs": -23.9,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": -2,
+   "sha256": "0cb4c1fe2a17673af6ac4a1650f1cbd508c7ef277f6517ed0abfd6707927eb1c",
    "kind": "found"
   },
   {
@@ -2079,6 +2649,21 @@
    "kind": "found"
   },
   {
+   "index": 183,
+   "cue": "You found New Caledonia!",
+   "spoken_text": "You found New Caledonia!",
+   "asset": "ryan-world-183-new-caledonia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.42,
+   "mean_dbfs": -22.4,
+   "peak_dbfs": -5.6,
+   "tempo": 1,
+   "gain_db": 0.9,
+   "sha256": "e3e1b44f480b0bcb30232c353971931423223d017f82404a771c8b32913cbf63",
+   "kind": "found"
+  },
+  {
    "index": 184,
    "cue": "You found New Zealand!",
    "spoken_text": "You found New Zealand!",
@@ -2106,6 +2691,21 @@
    "tempo": 1,
    "gain_db": 0.4,
    "sha256": "8aa6244f4ddc680994e0e33e97562711fb178a308b27879175387070e4c035f8",
+   "kind": "found"
+  },
+  {
+   "index": 186,
+   "cue": "You found Niger!",
+   "spoken_text": "You found Niger!",
+   "asset": "ryan-world-186-niger.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.54,
+   "mean_dbfs": -23.2,
+   "peak_dbfs": -6.3,
+   "tempo": 1,
+   "gain_db": 2.7,
+   "sha256": "4656192aaeb2fab0d6c4d0d1d237125fedd4bd362e25cdff32542e60e5c92c0d",
    "kind": "found"
   },
   {
@@ -2151,6 +2751,36 @@
    "tempo": 1,
    "gain_db": 3.1,
    "sha256": "81fc3d6ec20b1610b11bd907386993b116332f52eeb4f2a9269305caeed1e102",
+   "kind": "found"
+  },
+  {
+   "index": 190,
+   "cue": "You found North Korea!",
+   "spoken_text": "You found North Korea!",
+   "asset": "ryan-world-190-north-korea.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.02,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -6.8,
+   "tempo": 1,
+   "gain_db": 2.1,
+   "sha256": "69b23707d2d4291c99be928b97ac1eaaf89fece8950eeb92368cc7dba5d1c2aa",
+   "kind": "found"
+  },
+  {
+   "index": 191,
+   "cue": "You found North Macedonia!",
+   "spoken_text": "You found North Macedonia!",
+   "asset": "ryan-world-191-north-macedonia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 6.02,
+   "mean_dbfs": -25.8,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": -0.3,
+   "sha256": "f983d1bc4f03991f12e5116ec3b347ffadc862b019cb04b4468615a107174be6",
    "kind": "found"
   },
   {
@@ -2259,6 +2889,21 @@
    "kind": "found"
   },
   {
+   "index": 199,
+   "cue": "You found Paraguay!",
+   "spoken_text": "You found Paraguay!",
+   "asset": "ryan-world-199-paraguay.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.34,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -6.7,
+   "tempo": 1,
+   "gain_db": 1.1,
+   "sha256": "92ac1da097bba0214a9e1520058ac309c4f8c92119358c28308b3ff7d84145e1",
+   "kind": "found"
+  },
+  {
    "index": 200,
    "cue": "You found Peru!",
    "spoken_text": "You found Peru!",
@@ -2286,6 +2931,21 @@
    "tempo": 1,
    "gain_db": -0.5,
    "sha256": "952c91631ad42c75743a1e93f3db5aac4ea54ccb4f8e72a210fc5ccf8e535a41",
+   "kind": "found"
+  },
+  {
+   "index": 202,
+   "cue": "You found Portugal!",
+   "spoken_text": "You found Portugal!",
+   "asset": "ryan-world-202-portugal.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.78,
+   "mean_dbfs": -22.9,
+   "peak_dbfs": -5.6,
+   "tempo": 1,
+   "gain_db": 1.6,
+   "sha256": "7c15d2bab83275c853b17f029e9ac209e6e46d7fe0e1864700fcb498a1a0d90a",
    "kind": "found"
   },
   {
@@ -2331,6 +2991,21 @@
    "tempo": 1,
    "gain_db": 2.1,
    "sha256": "7e5e34ab7856bdd2357ca4dd7a6ea330277fed4fdfe8be4a0f3577255bc69548",
+   "kind": "found"
+  },
+  {
+   "index": 206,
+   "cue": "You found Russia!",
+   "spoken_text": "You found Russia!",
+   "asset": "ryan-world-206-russia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.86,
+   "mean_dbfs": -24.1,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 2.1,
+   "sha256": "ffd51908a052d27fe7896e8f0d02d592880fc721b5529edeab9c9bb46b625971",
    "kind": "found"
   },
   {
@@ -2439,6 +3114,21 @@
    "kind": "found"
   },
   {
+   "index": 215,
+   "cue": "You found Samoa!",
+   "spoken_text": "You found Samoa!",
+   "asset": "ryan-world-215-samoa.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.86,
+   "mean_dbfs": -22.8,
+   "peak_dbfs": -7.9,
+   "tempo": 1,
+   "gain_db": 0.1,
+   "sha256": "d653d639a78112626fd563a544e99ec07e50d87de4a0500264dab0496c8c8501",
+   "kind": "found"
+  },
+  {
    "index": 216,
    "cue": "You found San Marino!",
    "spoken_text": "You found San Marino!",
@@ -2466,6 +3156,21 @@
    "tempo": 1,
    "gain_db": 0.6,
    "sha256": "c4cc799d8ff6869e1a403aef22ef6eb36dd711ffab3ed64cabcc43c8a2397676",
+   "kind": "found"
+  },
+  {
+   "index": 218,
+   "cue": "You found Senegal!",
+   "spoken_text": "You found Senegal!",
+   "asset": "ryan-world-218-senegal.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.94,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -6.5,
+   "tempo": 1,
+   "gain_db": -2.8,
+   "sha256": "d082065ade83b90ad913cb78a1eefff24e963e9e5d1a8fe0561bf131442f6d56",
    "kind": "found"
   },
   {
@@ -2511,6 +3216,36 @@
    "tempo": 1,
    "gain_db": 1.8,
    "sha256": "ce13e04a1fe7e126bfa4468d3f5558bfeb606424e1a71c196d4836339fba8e16",
+   "kind": "found"
+  },
+  {
+   "index": 222,
+   "cue": "You found Sint Maarten!",
+   "spoken_text": "You found Sint Maarten!",
+   "asset": "ryan-world-222-sint-maarten.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.26,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -7.7,
+   "tempo": 1,
+   "gain_db": -0.9,
+   "sha256": "981d04a6292e27c427d96a1b03731bde8c60a37b9ddb1e5788aaf09099ccc710",
+   "kind": "found"
+  },
+  {
+   "index": 223,
+   "cue": "You found Slovakia!",
+   "spoken_text": "You found Slovakia!",
+   "asset": "ryan-world-223-slovakia.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.26,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -6.9,
+   "tempo": 1,
+   "gain_db": 1.2,
+   "sha256": "1bb6693550dc7e00334ab8f42b328909dce720f25f50dd2a522b89026af4bcdf",
    "kind": "found"
   },
   {
@@ -2619,6 +3354,21 @@
    "kind": "found"
   },
   {
+   "index": 231,
+   "cue": "You found Sudan!",
+   "spoken_text": "You found Sudan!",
+   "asset": "ryan-world-231-sudan.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.26,
+   "mean_dbfs": -23,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": -0.3,
+   "sha256": "ae728872f17e3de4737bc3424e38c497b34d63b47366df9075944393543cba48",
+   "kind": "found"
+  },
+  {
    "index": 232,
    "cue": "You found Suriname!",
    "spoken_text": "You found Suriname!",
@@ -2646,6 +3396,21 @@
    "tempo": 1,
    "gain_db": 1.2,
    "sha256": "830755878d9a38cc198dbfbf9e949f491f089f74841ab07ceab0254647320bd8",
+   "kind": "found"
+  },
+  {
+   "index": 234,
+   "cue": "You found Switzerland!",
+   "spoken_text": "You found Switzerland!",
+   "asset": "ryan-world-234-switzerland.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.26,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 4.4,
+   "sha256": "16ebc187648294d7adfaea2d62ea16b728826abffc73ac95880f87980c37e697",
    "kind": "found"
   },
   {
@@ -2691,6 +3456,21 @@
    "tempo": 1,
    "gain_db": 1.4,
    "sha256": "e64c15130378895abe9242a2bb49f80b8f8b8d8db57ad109275b6eb30ee461c4",
+   "kind": "found"
+  },
+  {
+   "index": 238,
+   "cue": "You found Tajikistan!",
+   "spoken_text": "You found Tajikistan!",
+   "asset": "ryan-world-238-tajikistan.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.5,
+   "mean_dbfs": -22.4,
+   "peak_dbfs": -7.1,
+   "tempo": 1,
+   "gain_db": 1.4,
+   "sha256": "bccbab21e5524c6f84b18c99f7847a03a9c5fe2368c5d93f5735df62730d28cd",
    "kind": "found"
   },
   {
@@ -2799,6 +3579,21 @@
    "kind": "found"
   },
   {
+   "index": 247,
+   "cue": "You found Turkmenistan!",
+   "spoken_text": "You found Turkmenistan!",
+   "asset": "ryan-world-247-turkmenistan.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.26,
+   "mean_dbfs": -22.5,
+   "peak_dbfs": -7.1,
+   "tempo": 1,
+   "gain_db": 2.3,
+   "sha256": "b89e2881b201a6988e7fc8b9f04bad372352ffaf6c52f0f87e82d9f90989c583",
+   "kind": "found"
+  },
+  {
    "index": 248,
    "cue": "You found Tuvalu!",
    "spoken_text": "You found Tuvalu!",
@@ -2826,6 +3621,21 @@
    "tempo": 1,
    "gain_db": 2.5,
    "sha256": "0b4b333e780a4cd0d016d4fb7308cc362bf75eafccf548760c8981bfad63ce26",
+   "kind": "found"
+  },
+  {
+   "index": 250,
+   "cue": "You found Ukraine!",
+   "spoken_text": "You found Ukraine!",
+   "asset": "ryan-world-250-ukraine.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.1,
+   "mean_dbfs": -22.6,
+   "peak_dbfs": -6.4,
+   "tempo": 1,
+   "gain_db": 1.1,
+   "sha256": "2518decbb161a6c6b1cf67e474c7734886241b1be05c92ae684f9c8dae318718",
    "kind": "found"
   },
   {
@@ -2871,6 +3681,36 @@
    "tempo": 1,
    "gain_db": 2.6,
    "sha256": "9063c9726420cbb66f7336dd623fd1c95bf9109d2b6ed5157bc80251e3474262",
+   "kind": "found"
+  },
+  {
+   "index": 254,
+   "cue": "You found Vatican City!",
+   "spoken_text": "You found Vatican City!",
+   "asset": "ryan-world-254-vatican-city.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.42,
+   "mean_dbfs": -24,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 0.8,
+   "sha256": "01c08845a039ad221077a51dcb7062fc6906c6fc812d109cc0c5e12a44ad7031",
+   "kind": "found"
+  },
+  {
+   "index": 255,
+   "cue": "You found Venezuela!",
+   "spoken_text": "You found Venezuela!",
+   "asset": "ryan-world-255-venezuela.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.02,
+   "mean_dbfs": -25,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 0.4,
+   "sha256": "d4c5d50e87583ec7263024448161da098c20ec6ea516481fe5b9913e2a1ffde1",
    "kind": "found"
   },
   {
@@ -2979,6 +3819,21 @@
    "kind": "found"
   },
   {
+   "index": 263,
+   "cue": "You found the British Virgin Islands!",
+   "spoken_text": "You found the British Virgin Islands!",
+   "asset": "ryan-world-263-the-british-virgin-islands.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.9,
+   "mean_dbfs": -22.3,
+   "peak_dbfs": -5.8,
+   "tempo": 1,
+   "gain_db": 4.5,
+   "sha256": "70d18ce9b295b16310b6a1e343744c7863eec74ab249b30df525032a13d5160b",
+   "kind": "found"
+  },
+  {
    "index": 264,
    "cue": "You found the Cayman Islands!",
    "spoken_text": "You found the Cayman Islands!",
@@ -3006,6 +3861,21 @@
    "tempo": 1,
    "gain_db": -1.9,
    "sha256": "239963d954145014c7bd412ae11d42e40c196a9f08eba05bdd6a19a53d26aac3",
+   "kind": "found"
+  },
+  {
+   "index": 266,
+   "cue": "You found the Cook Islands!",
+   "spoken_text": "You found the Cook Islands!",
+   "asset": "ryan-world-266-the-cook-islands.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.66,
+   "mean_dbfs": -23.8,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 0.8,
+   "sha256": "108c2a192d073b1fc171c2c2c06f5fbe1db86cb9abf61799b7a3c6d31eef10d7",
    "kind": "found"
   },
   {
@@ -3051,6 +3921,21 @@
    "tempo": 1,
    "gain_db": 1.9,
    "sha256": "93f708a39cec1a85d70f065e0db8fda6647eb2a965e298378e3180b826d4851c",
+   "kind": "found"
+  },
+  {
+   "index": 270,
+   "cue": "You found the Faroe Islands!",
+   "spoken_text": "You found the Faroe Islands!",
+   "asset": "ryan-world-270-the-faroe-islands.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.82,
+   "mean_dbfs": -22.3,
+   "peak_dbfs": -6.1,
+   "tempo": 1,
+   "gain_db": 2.6,
+   "sha256": "9dcf96983c5c2cd4b8fd312dbad90109ff15f7badb3176f69f73f3350fc89e53",
    "kind": "found"
   },
   {
@@ -3159,6 +4044,21 @@
    "kind": "found"
   },
   {
+   "index": 279,
+   "cue": "You found the Republic of the Congo!",
+   "spoken_text": "You found the Republic of the Congo!",
+   "asset": "ryan-world-279-the-republic-of-the-congo.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.82,
+   "mean_dbfs": -22.3,
+   "peak_dbfs": -6.3,
+   "tempo": 1,
+   "gain_db": -0.8,
+   "sha256": "be14bab56c3d387d0a780b2a07f4108212e402317c13d0b9bb1dc7bdd69077d6",
+   "kind": "found"
+  },
+  {
    "index": 280,
    "cue": "You found the Seychelles!",
    "spoken_text": "You found the Seychelles!",
@@ -3186,6 +4086,21 @@
    "tempo": 1,
    "gain_db": 2.5,
    "sha256": "066ac12ddc36fc526c62253386876e9a496248eea23af71afe1cc41714c858a4",
+   "kind": "found"
+  },
+  {
+   "index": 282,
+   "cue": "You found the Turks and Caicos Islands!",
+   "spoken_text": "You found the Turks and Caicos Islands!",
+   "asset": "ryan-world-282-the-turks-and-caicos-islands.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.66,
+   "mean_dbfs": -25.7,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": -1.5,
+   "sha256": "1f7eb9c908bd86c549c2aaf4bad3a0ee80aa7da80e1c4011ec7e5cd65fc5e7da",
    "kind": "found"
   },
   {
@@ -3231,6 +4146,36 @@
    "tempo": 1,
    "gain_db": 4.2,
    "sha256": "59e8d7d71f102928f8497d353de42cc1be53bbddbc1c2061ff8f6206b023f881",
+   "kind": "found"
+  },
+  {
+   "index": 286,
+   "cue": "You found the United States!",
+   "spoken_text": "You found the United States!",
+   "asset": "ryan-world-286-the-united-states.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.66,
+   "mean_dbfs": -23.2,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 1.7,
+   "sha256": "9103e7a839e6ab2766ffe28d236cf9e88dd0e21967dcd0d2015b555fe895bd6f",
+   "kind": "found"
+  },
+  {
+   "index": 287,
+   "cue": "You found the Åland Islands!",
+   "spoken_text": "You found the Aland Islands!",
+   "asset": "ryan-world-287-the-aland-islands.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.74,
+   "mean_dbfs": -24.1,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 1.6,
+   "sha256": "df9ad6935c01e3b403f2d58e919c658753514910f06d15b5ad5016666091b294",
    "kind": "found"
   },
   {
@@ -3339,6 +4284,21 @@
    "kind": "found"
   },
   {
+   "index": 295,
+   "cue": "You found the Black Sea!",
+   "spoken_text": "You found the Black Sea!",
+   "asset": "ryan-world-295-the-black-sea.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.42,
+   "mean_dbfs": -23,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 0.8,
+   "sha256": "e0cdbefa09bce736da79acb7263b0e24a8a4ed50533d3d62695b7aaf89845283",
+   "kind": "found"
+  },
+  {
    "index": 296,
    "cue": "You found the Caribbean Sea!",
    "spoken_text": "You found the Caribbean Sea!",
@@ -3366,6 +4326,21 @@
    "tempo": 1,
    "gain_db": 5.7,
    "sha256": "fc03283d594e8544db61665a469fb71dfe61875bbcdb4c83d93e62dcce49fcc5",
+   "kind": "found"
+  },
+  {
+   "index": 298,
+   "cue": "You found the Coral Sea!",
+   "spoken_text": "You found the Coral Sea!",
+   "asset": "ryan-world-298-the-coral-sea.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 2.34,
+   "mean_dbfs": -22.8,
+   "peak_dbfs": -5.3,
+   "tempo": 1,
+   "gain_db": 1.9,
+   "sha256": "95b0b8f4e9a97790632dd7afff2c15b3522531dc7cf258c17aeb674711f700a9",
    "kind": "found"
   },
   {
@@ -3411,6 +4386,21 @@
    "tempo": 1,
    "gain_db": 1.8,
    "sha256": "bf1065435ed3ba3ead8b8e16f9d45863ea4307126e0fb72b4b0f45733d6aba90",
+   "kind": "found"
+  },
+  {
+   "index": 302,
+   "cue": "You found the Mediterranean Sea!",
+   "spoken_text": "You found the Mediterranean Sea!",
+   "asset": "ryan-world-302-the-mediterranean-sea.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 3.06,
+   "mean_dbfs": -23.3,
+   "peak_dbfs": -5.2,
+   "tempo": 1,
+   "gain_db": 3.7,
+   "sha256": "6a7a43832c22481f2734625c2c3296aff516844c67974cdb2025d62ed09b1f0b",
    "kind": "found"
   },
   {
@@ -3517,85 +4507,33 @@
    "gain_db": 1.5,
    "sha256": "ac28f354ec5cb810c3507c0c90e8b06592bc0188d2895608fc2ca3d170aae04a",
    "kind": "found"
+  },
+  {
+   "index": 311,
+   "cue": "You found the Weddell Sea!",
+   "spoken_text": "You found the Weddell Sea!",
+   "asset": "ryan-world-311-the-weddell-sea.mp3",
+   "category": "found",
+   "existing": false,
+   "seconds": 1.94,
+   "mean_dbfs": -22.7,
+   "peak_dbfs": -6.4,
+   "tempo": 1,
+   "gain_db": 0.3,
+   "sha256": "87c2498a1041e8f1dc14f2dd02faf2b005af0325b2c08113f961d369234f75ac",
+   "kind": "found"
   }
  ],
  "missing": [
-  "You found the Eiffel Tower!",
-  "You found the Great Wall of China!",
-  "You found the Taj Mahal!",
   "You found Christ the Redeemer!",
-  "You found the Colosseum!",
-  "You found Kīlauea Volcano!",
-  "You found Venice!",
-  "You found the Burj Khalifa!",
-  "You found Table Mountain!",
-  "You found Mount Rushmore!",
-  "You found Milford Sound!",
   "You found Bora Bora!",
-  "You found Hạ Long Bay!",
-  "You found Algeria!",
-  "You found Anguilla!",
-  "You found Antigua and Barbuda!",
-  "You found Bangladesh!",
-  "You found Belgium!",
-  "You found Bhutan!",
   "You found Bolivia!",
-  "You found Cabo Verde!",
-  "You found Canada!",
-  "You found Colombia!",
-  "You found Comoros!",
-  "You found Denmark!",
-  "You found Ecuador!",
-  "You found Eritrea!",
   "You found Estonia!",
-  "You found Georgia!",
-  "You found Greece!",
-  "You found Guatemala!",
-  "You found Guernsey!",
-  "You found Iceland!",
-  "You found Iran!",
-  "You found Italy!",
   "You found Jamaica!",
-  "You found Kuwait!",
-  "You found Latvia!",
-  "You found Libya!",
-  "You found Liechtenstein!",
-  "You found Malta!",
-  "You found Mexico!",
-  "You found Mongolia!",
   "You found Montenegro!",
-  "You found New Caledonia!",
-  "You found Niger!",
-  "You found North Korea!",
-  "You found North Macedonia!",
-  "You found Paraguay!",
-  "You found Portugal!",
-  "You found Russia!",
   "You found Rwanda!",
-  "You found Samoa!",
-  "You found Senegal!",
-  "You found Sint Maarten!",
-  "You found Slovakia!",
-  "You found Sudan!",
-  "You found Switzerland!",
-  "You found Tajikistan!",
   "You found Tanzania!",
-  "You found Turkmenistan!",
-  "You found Ukraine!",
-  "You found Vatican City!",
-  "You found Venezuela!",
-  "You found the British Virgin Islands!",
-  "You found the Cook Islands!",
-  "You found the Faroe Islands!",
   "You found the Gambia!",
-  "You found the Republic of the Congo!",
-  "You found the Turks and Caicos Islands!",
-  "You found the United States!",
-  "You found the Åland Islands!",
-  "You found the Black Sea!",
-  "You found the Coral Sea!",
-  "You found the Mediterranean Sea!",
-  "You found the Pacific Ocean!",
-  "You found the Weddell Sea!"
+  "You found the Pacific Ocean!"
  ]
 }
