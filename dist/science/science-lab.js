@@ -164,7 +164,7 @@
   if(window.BallZMasterSound?.muted||document.hidden)return;
   try{
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-   audio=audio||new AC();if(audio.state==='suspended')audio.resume();
+   audio=audio||new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});if(audio.state!=='running'&&!navigator.userActivation?.hasBeenActive)return;
    const notes={trial:[[784,0],[1175,.08]],badge:[[659,0],[880,.09],[1319,.18],[1760,.27]],tick:[[1400,0]],land:[[220,0]]}[kind]||[[880,0]];
    const t0=audio.currentTime;
    for(const [f,d] of notes){const o=audio.createOscillator(),g=audio.createGain();o.type=kind==='land'?'triangle':'sine';o.frequency.value=f;
