@@ -88,7 +88,6 @@
    <button type="button" class="sci-quiet sci-back" data-sci-home>‹ Home</button>
    <div class="sci-heading"><p class="sci-kicker">BallZ</p><h1>Science <span>Lab</span></h1></div>
    <div class="sci-source" role="status"><i aria-hidden="true"></i><span data-sci-source>No ball</span></div>
-   <button type="button" class="sci-quiet" data-sci-connect hidden>Connect ball</button>
   </header>
   <div class="sci-tabs" role="tablist" aria-label="Experiments">${Object.entries(EXPERIMENTS).map(([id,e])=>`<button type="button" role="tab" id="sci-tab-${id}" data-sci-tab="${id}" aria-controls="sci-panel"><b aria-hidden="true">${e.icon}</b>${e.name}</button>`).join('')}</div>
   <div class="sci-body" id="sci-panel" role="tabpanel">
@@ -129,8 +128,6 @@
   const s=sourceState();source=s;
   const pill=$('.sci-source');pill.dataset.state=s;
   $('[data-sci-source]').textContent={sample:'Sample data',ball:'Ball live',idle:'Ball connected',none:'No ball'}[s];
-  const connect=$('[data-sci-connect]'),action=window.BallZPlatform?.nativeAction?.(window.document.getElementById('connect')?.closest('.connection')?.dataset?.state||'disconnected');
-  connect.hidden=s!=='none'||!action;if(action)connect.textContent=action.label;
  }
 
  // ---------- Tiles ----------
@@ -211,7 +208,7 @@
    const c=canvases[i];if(!c)return;
    const last=s.series.reduce((m,x)=>Math.max(m,x.t.at(-1)??0),0),span=tab==='spin'?10:tab==='explore'?10:tab==='swing'?8:6;
    Graph.render(c,{series:s.series,unit:s.unit,include:s.include,shade:s.shade||[],markers:s.markers||[],
-    range:s.live?[Math.max(0,last-span),Math.max(span,last)]:null,xOffset:s.live?-Math.max(span,last):0,
+    range:s.live?[last-span,last]:null,xOffset:s.live?-last:0,
     xLabel:s.live?'seconds ago':'time (s)',empty:s.live?(sourceState()==='none'?'Connect your ball or try sample data':'Waiting for motion…'):'No trial yet'});
   });
  }
@@ -243,7 +240,7 @@
  function statusText(){
   if(flash&&performance.now()<flashUntil)return flash;
   const s=sourceState();
-  if(s==='none')return 'Connect your ball, or press Try sample data.';
+  if(s==='none')return captured[tab]?'Connect your ball to measure your own.':'Connect your ball, or press Try sample data.';
   if(tab==='drop'){const d=handlers.drop;return d.falling?'Falling!':d.still?'Ready. Let go when you like.':'Hold the ball still to get ready.';}
   if(tab==='spin')return handlers.spin.spinning?'Spinning… the trial ends when it stops.':'Ready. Give it a spin.';
   if(tab==='swing')return handlers.swing.swinging?'Swinging… press Finish swing when you are done.':'Ready. Start the swing.';
@@ -427,7 +424,6 @@
   const b=ev.target.closest('button,[data-sci-pick]');if(!b||!section.contains(b))return;
   const d=b.dataset;
   if('sciHome' in d){if(typeof showPage==='function')showPage('home');return;}
-  if('sciConnect' in d){window.BallZPlatform?.connect?.();return;}
   if(d.sciTab){selectTab(d.sciTab);return;}
   if(d.sciView){if(d.sciView==='trial'&&!captured[tab])return;view=d.sciView;renderAll();return;}
   if('sciSample' in d){sample?stopSample():startSample();return;}

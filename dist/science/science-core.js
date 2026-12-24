@@ -74,8 +74,10 @@
    const gs=mag(a)/G,isLow=gs<FREE_FALL_G;
    still=Math.abs(gs-1)<.12?still+1:0;
    if(isLow){low++;fallSpeed+=(G-mag(a))*dt;fallG.push(gs);}
-   const point={g:gs,v:isLow?fallSpeed:0,low:isLow};
-   live.accel.push(gs,dt);live.speed.push(isLow?fallSpeed:0,dt);
+   // After landing the speed graph drops to zero, even through small bounces.
+   const landed=!!rec&&rec.phase==='after',speed=isLow&&!landed?fallSpeed:0;
+   const point={g:gs,v:speed,low:isLow&&!landed};
+   live.accel.push(gs,dt);live.speed.push(speed,dt);
    if(rec){
     if(rec.phase==='fall'){
      if(isLow){rec.lowSamples=low;}
@@ -281,7 +283,7 @@
     if(t<hold+fall){return {a:[n(.12),.15+n(.12),n(.12)],g:[.6+n(.03),n(.03),.3+n(.03)]};}
     const s=t-hold-fall;
     // Soft cushion landing: a quick spike that settles back to 1 g.
-    const bump=s<.25?Math.exp(-s/.035)*Math.cos(s*55)*5.5*G:0;
+    const bump=s<.25?Math.exp(-s/.035)*(.55+.45*Math.cos(s*55))*5.5*G:0;
     return {a:[n(.2),G+bump+n(.25),n(.2)],g:[s<.25?n(1.2):n(.05),n(.05),n(.05)]};
    }},
    spin:{duration:9.5,at(t){
