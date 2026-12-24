@@ -174,7 +174,8 @@
     env.BallZVoice?.speak?.(opts.words,{channel:opts.channel,priority:opts.priority||2,replace:true,volume:.62,maxAge:2500,valid:()=>shown(s)&&s.session===session&&s.gesture===gesture&&!s.canvas.hidden});
    }
   }
-  return {show,hide}
+  // draw is shared so other cards (the move card) paint the same art.
+  return {show,hide,draw,gestures}
  }
  return {create,draw,gestures};
 });

@@ -46,3 +46,5 @@
 @media(max-aspect-ratio:4/5){.bz-move-card[data-place][data-size=big]{left:10px;right:10px}}
 /* One picture of the move at a time: the card replaces the small coach art. */
 [data-bz-move-card=true] .bz-live-motion{display:none!important}
+/* A miss tip replaces the line underneath the verb, never stacks with it. */
+.bz-move-card:has(.bz-mc-note[data-kind=tip]:not(:empty)) .bz-mc-line{display:none}

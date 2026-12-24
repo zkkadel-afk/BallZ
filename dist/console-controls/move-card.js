@@ -15,10 +15,12 @@
   const note=doc.createElement('span');note.className='bz-mc-note';note.setAttribute('role','status');
   el.append(verb,canvas,line,note);host?.append(el);
   const ctx=canvas.getContext?.('2d');ctx?.scale?.(2,2);
+  // Use the shared drawing whether given the live coach instance or module.
+  const art=()=>(coach&&typeof coach.draw==='function'?coach:root.BallZLiveCoach)?.draw;
   let gesture='',frame=0,successUntil=0,state={};
   const now=()=>env.performance?.now?.()??Date.now();
   const reduced=()=>!!env.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!!doc.querySelector?.('#bzConsole')?.classList.contains('bz-reduce');
-  function paint(t){frame=0;if(el.hidden||!ctx||!gesture)return;coach?.draw?.(ctx,gesture,el.dataset.size==='chip'?0:t,reduced(),successUntil>now());if(el.dataset.size!=='chip'&&!reduced())frame=env.requestAnimationFrame?.(paint)||0}
+  function paint(t){frame=0;if(el.hidden||!ctx||!gesture)return;art()?.(ctx,gesture,el.dataset.size==='chip'?0:t,reduced(),successUntil>now());if(el.dataset.size!=='chip'&&!reduced())frame=env.requestAnimationFrame?.(paint)||0}
   function kick(){if(!frame)frame=env.requestAnimationFrame?.(paint)||0;else paint(now())}
   function show(next={}){
    const changed=next.verb!==state.verb||next.line!==state.line||next.gesture!==state.gesture||next.size!==state.size||next.tone!==state.tone||el.hidden;

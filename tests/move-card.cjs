@@ -18,6 +18,15 @@ assert(!card.el.hidden);assert.equal(card.size,'big');assert.equal(card.el.child
 card.hint('Too many spins','tip');assert.equal(card.el.children[3].textContent,'Too many spins');
 card.show({verb:'Shoot',line:'1 spin',gesture:'shoot',size:'chip',tone:'shot'});assert.equal(card.size,'chip');
 card.hide();assert(card.el.hidden);assert.equal(card.size,'');
+// In the browser the page gets the live coach instance, not the module:
+// the card must still paint the ball from it (the empty-card bug).
+{const live=require('../dist/console-controls/live-coach.js').create({document:{createElement:el,querySelector:()=>null},performance:{now:()=>0},requestAnimationFrame:()=>1,cancelAnimationFrame(){},matchMedia:()=>({matches:false})});
+ assert.equal(typeof live.draw,'function','the page instance shares the drawing');
+ let painted=0;const counting=new Proxy({},{get(o,k){if(k.startsWith('create'))return()=>({addColorStop(){}});if(k in o)return o[k];return(...a)=>{if(k==='arc'||k==='fillRect')painted++}},set(o,k,v){o[k]=v;return true}});
+ const paintEl=()=>({...el(),getContext:()=>counting});const pdoc={createElement:paintEl,querySelector:()=>null};
+ const env={performance:{now:()=>0},requestAnimationFrame:()=>0,cancelAnimationFrame(){},matchMedia:()=>({matches:false})};
+ const viaInstance=create({document:pdoc,host:el(),coach:live,env});viaInstance.show({verb:'Shoot',gesture:'shoot',size:'big'});assert(painted>5,'card paints the ball from the page instance');
+ painted=0;global.BallZLiveCoach=live;const viaGlobal=create({document:pdoc,host:el(),coach:undefined,env});viaGlobal.show({verb:'Shoot',gesture:'shoot',size:'big'});assert(painted>5,'card paints the ball from the global coach');delete global.BallZLiveCoach;}
 // Learning flow: big on a grey game the first time, colour back on the move,
 // a chip once the game moves on, and the card grows back after a stall.
 {const lessonHost=el(),grey={dataset:{}};let clock=0;const {lesson}=require('../dist/console-controls/move-card.js');

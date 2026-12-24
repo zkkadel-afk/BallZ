@@ -61,6 +61,10 @@ async function main(){
  assert.equal(desktop.verb,'Shoot');assert.equal(desktop.coach,'','one card, not two');assert.match(desktop.grey,/grayscale/,'court waits in grey before the first shot');
  assert(desktop.art.width>=180,'TV-distance move card art at least 180 CSS pixels');assert(desktop.card.left>desktop.stage.width*.6,'move card leaves the hoop in the center clear');
  assert(desktop.card.right<=desktop.stage.right+1&&desktop.card.bottom<=desktop.stage.bottom+1,'card stays on stage');assert(desktop.score.bottom<desktop.stage.height*.19,'score leaves hoop clear');
+ // Real browser: the card's ball must actually be painted (not an empty card).
+ await sleep(300);
+ const ink=await evalPage(`(()=>{const c=document.querySelector('#cgPlay .bz-mc-art'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0,blue=0;for(let i=0;i<d.length;i+=4){if(d[i+3]>40)n++;if(d[i+2]>200&&d[i]<90&&d[i+3]>200)blue++}return {n,blue,w:c.width,h:c.height}})()`);
+ console.log('move card ink '+JSON.stringify(ink));assert(ink.n>2000,'the move card paints its ball and shot');assert(ink.blue>100,'the painted ball shows its blue half');
  await shot('desktop',1600,900,.8);
  await size(390,844);await sleep(150);
  const phone=await evalPage(`(()=>{const b=id=>document.getElementById(id).getBoundingClientRect().toJSON();return {canvas:b('cgCanvas'),coach:document.querySelector('#cgPlay .bz-move-card').getBoundingClientRect().toJSON(),score:b('cgScore'),stage:b('court-games')}})()`);
@@ -93,6 +97,9 @@ async function main(){
  await until("document.getElementById('bzWelcome')&&document.querySelector('#bzConsole .bz-control-legend[role=button]')?.getClientRects().length>0",'console control guide entry');
  await evalPage("document.querySelector('#bzConsole .bz-control-legend').click()");
  await until("document.querySelectorAll('#bzWelcome[open] .bz-live-motion').length===5",'five real hand illustrations');
+ await sleep(300);
+ const guideInk=await evalPage(`[...document.querySelectorAll('#bzWelcome .bz-live-motion')].map(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n})`);
+ console.log('guide card ink '+JSON.stringify(guideInk));assert(guideInk.every(n=>n>2000),'every guide card paints its ball');
  const gallery=await evalPage(`(()=>{const q=s=>[...document.querySelectorAll(s)],box=e=>e.getBoundingClientRect().toJSON();return {cards:q('#bzWelcome .bz-guide-step').map(box),art:q('#bzWelcome .bz-live-motion').map(box),dialog:box(document.getElementById('bzWelcome'))}})()`);
  console.log('Guide gallery '+JSON.stringify(gallery));assert.equal(gallery.cards.length,5);
  assert(gallery.art.every(b=>b.width>=120&&b.height>=80),'large, readable motion demonstrations');
