@@ -122,7 +122,7 @@
   "cue": "Shake to play again!",
   "base.en": "Sheek to play again!",
   "base.en_match": false,
-  "small.en": "Sheik to play again!",
+  "small.en": "Hehehehehe! Sheek to play again!",
   "small.en_match": false
  },
  "ryan-414-listen-for-the-beat.mp3": {
@@ -229,6 +229,34 @@
   "base.en_match": false,
   "small.en": "Ode to Joy!",
   "small.en_match": true
+ },
+ "ryan-430-fur-elise-take0b.mp3": {
+  "cue": "Fur Elise",
+  "base.en": "FUR-O-LEAST",
+  "base.en_match": false,
+  "small.en": "For a lease.",
+  "small.en_match": false
+ },
+ "ryan-430-fur-elise-take1b.mp3": {
+  "cue": "Fur Elise",
+  "base.en": "for a lease.",
+  "base.en_match": false,
+  "small.en": "For a lease.",
+  "small.en_match": false
+ },
+ "ryan-430-fur-elise-take2b.mp3": {
+  "cue": "Fur Elise",
+  "base.en": "for a lease.",
+  "base.en_match": false,
+  "small.en": "Fur Elise",
+  "small.en_match": true
+ },
+ "ryan-430-fur-elise-take3b.mp3": {
+  "cue": "Fur Elise",
+  "base.en": "for a lease.",
+  "base.en_match": false,
+  "small.en": "For release!",
+  "small.en_match": false
  },
  "ryan-430-fur-elise.mp3": {
   "cue": "Für Elise",
@@ -354,6 +382,34 @@
   "base.en": "Hot cross buns!",
   "base.en_match": true,
   "small.en": "Hot cross buns!",
+  "small.en_match": true
+ },
+ "ryan-438-are-you-sleeping-take0b.mp3": {
+  "cue": "Are You Sleeping?",
+  "base.en": "Heh heh, are you sleeping?",
+  "base.en_match": false,
+  "small.en": "Hehe, are you sleeping?",
+  "small.en_match": false
+ },
+ "ryan-438-are-you-sleeping-take1b.mp3": {
+  "cue": "Are You Sleeping?",
+  "base.en": "Are you sleeping?",
+  "base.en_match": true,
+  "small.en": "Are you sleeping?",
+  "small.en_match": true
+ },
+ "ryan-438-are-you-sleeping-take2b.mp3": {
+  "cue": "Are You Sleeping?",
+  "base.en": "Heh heh heh heh are you sleeping?",
+  "base.en_match": false,
+  "small.en": "Hahaha, are you sleeping?",
+  "small.en_match": false
+ },
+ "ryan-438-are-you-sleeping-take3b.mp3": {
+  "cue": "Are You Sleeping?",
+  "base.en": "Are you sleeping?",
+  "base.en_match": true,
+  "small.en": "Are you sleeping?",
   "small.en_match": true
  }
 }
