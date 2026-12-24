@@ -111,6 +111,29 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   t.stub();await t.run('chooseDevice()');assert.equal(t.permissions.length,0,'manual reconnect uses saved ball: '+stage);assert.equal(t.run('wakePoll'),null);
   assert.equal(t.run('pickerNeeded'),false,stage);assert.equal(t.run('connectionDiagnostics().lastFailure'),null,'deliberate reconnect clears the failure');
  }
+ for(const earlyOnly of [false,true]){
+  const d=ball('capture-'+earlyOnly);d.gatt.connected=true;t=setup({id:d.id,allowed:[d]});t.ctx.d=d;
+  t.ctx.early={target:{uuid:t.run('D'),value:new DataView(Uint8Array.from([229,3,0,0,0]).buffer)}};
+  t.ctx.later={target:{uuid:t.run('D'),value:new DataView(Uint8Array.from([12,34,56]).buffer)}};
+  t.run("device=d;rememberBall(d);startConnectionTrace('connect');connectionTrace.attempts.push({warm:false,stages:{}});connectionMark('gattConnected');connectionMark('notificationsReady');packet(early);startupAcknowledged=8;armed=true");
+  assert.equal(t.run('started'),false,'diagnostic capture must not decode a pre-start header');
+  if(!earlyOnly)t.run('packet(later)');
+  t.run('connectionTimedOut()');const failure=t.run('connectionDiagnostics().lastFailure');
+  assert.equal(failure.stage,earlyOnly?'stream':'header');assert.equal(failure.preStartPackets,1);assert.equal(failure.packets,earlyOnly?1:2);
+  assert.equal(failure.notifications[0].bytes,'e5 03 00 00 00');assert.equal(failure.notifications[0].beforeStart,true);assert.equal(typeof failure.notifications[0].atMs,'number');
+  if(!earlyOnly){assert.equal(failure.notifications[1].bytes,'0c 22 38');assert.equal(failure.notifications[1].beforeStart,false);assert.equal(failure.headers[0],'0c 22 38');}
+  t.run('resetConnection()');assert.equal(t.run('connectionDiagnostics().notifications.length'),0);assert.equal(t.run('preStartPackets'),0);
+  assert.equal(t.run('connectionDiagnostics().lastFailure.notifications[0].bytes'),'e5 03 00 00 00','retry preserves failed-session bytes');
+  t.run("startConnectionTrace('automatic-retry');connectionTrace.attempts.push({warm:true,stages:{}});connectionTimedOut()");
+  assert.equal(t.run('connectionDiagnostics().lastFailure.stage'),'bluetooth');assert.equal(t.run('connectionDiagnostics().lastNotificationCapture.notifications[0].bytes'),'e5 03 00 00 00','a later silent failure cannot erase captured notifications');
+  t.run('disconnectBall()');assert.equal(t.run('connectionDiagnostics().lastFailure'),null);assert.equal(t.run('connectionDiagnostics().lastNotificationCapture'),null);
+ }
+ {
+  const d=ball('bounded-capture');d.gatt.connected=true;t=setup();t.ctx.d=d;
+  const storage=new Uint8Array(304);storage.fill(90);t.ctx.notification={target:{uuid:t.run('D'),value:new DataView(storage.buffer,2,300)}};
+  t.run('device=d;for(let i=0;i<20;i++)packet(notification)');const report=t.run('connectionDiagnostics()');
+  assert.equal(report.notifications.length,16);assert.equal(report.notifications[0].length,300);assert.equal(report.notifications[0].bytes.split(' ').length,128);assert.equal(report.preStartPackets,20);
+ }
  // User cancellation also frees a stuck GATT request immediately.
  {
   const d=ball('cancel-pending');d.gatt.connect=()=>new Promise(()=>{});

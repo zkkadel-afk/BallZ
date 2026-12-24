@@ -3,7 +3,7 @@ window.BallZBluetoothEngineStarted=true;
 const S='e4755024-39d9-40ce-b56b-9f1edb6eb6a0',C='c0ef558a-2058-fabf-a140-8d5acde50b39',D='daad3d52-237c-90a7-b54b-8854a134d801',E='1d1f4039-23f5-33b2-c24e-704351f20585';
 const steps=[[C,'03060003400000000004000000'],[C,'03020003400000000001000000'],[C,'03010005400000000000000000'],[C,'03030000400000000000000000'],[C,'030d0003400000000000000000'],[E,'08000000000000'],[E,'07000000000000'],[C,'030300044000000000ffffffff']];
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let device,chars={},busy=false,armed=false,decoder=null,packets=0,logs=[],heads=[],prefix=[],started=false,lastCount=0,lastAt=0;
+let device,chars={},busy=false,armed=false,decoder=null,packets=0,preStartPackets=0,motionNotifications=[],logs=[],heads=[],prefix=[],started=false,lastCount=0,lastAt=0;
 let gyro=[0,0,0],accel=[0,0,0],rawAccel=[0,0,0],activeUnitCorrection=null,bias=[0,0,0],turns=0,q=[1,0,0,0],cal=null,calDone=false;
 let stationary=null,autoPending=true,tiltMode=false,alignmentSamples=800,alignmentReadMs=2500,alignmentDeviceId=null;
 const alignmentReadGate=window.BallZInstructionGate?.create({readMs:2500});
@@ -91,7 +91,7 @@ function autoAlign(v,a){
  if(stationary.n>=alignmentSamples){
    const avg=stationary.a.map(x=>x/stationary.n);
    if(!align(avg,!tiltMode)){stats.poseRejected++;stationary=null;return;}stats.elapsedMs=Math.max(0,Math.round(performance.now()-stats.startedAt));bias=stationary.sum.map(x=>x/stationary.n);impactDetector.reset(avg);
-   stationary=null;autoPending=false;calDone=true;lastConnectionFailure=null;rememberAlignedBall(device?.id);navigationMark('firstReadyMs');if(connectionTrace?.stages.ready===undefined){connectionMark('ready');recordConnectionResult('ready');}setPhase('ready',tiltMode?'Tilt aligned · heading approximate':'View matched · ready to play');
+   stationary=null;autoPending=false;calDone=true;lastConnectionFailure=lastNotificationCapture=null;rememberAlignedBall(device?.id);navigationMark('firstReadyMs');if(connectionTrace?.stages.ready===undefined){connectionMark('ready');recordConnectionResult('ready');}setPhase('ready',tiltMode?'Tilt aligned · heading approximate':'View matched · ready to play');
  }
 }
 function invRotate(v){let [w,x,y,z]=q;let p=[-x,-y,-z],t=times(cross(p,v),2);return v.map((a,i)=>a+w*t[i]+cross(p,t)[i]);}
@@ -126,7 +126,10 @@ function sample(g,a){
   if(calDone&&an>8.5&&an<11.1&&sp<3&&!impactDetector.impact){let gravity=invRotate([0,1,0]),err=cross(unit(accel),gravity);corrected=corrected.map((v,i)=>v+2*err[i]);}
   let [w,x,y,z]=q,[gx,gy,gz]=corrected,t=dt*.5;q=[w+(-x*gx-y*gy-z*gz)*t,x+(w*gx+y*gz-z*gy)*t,y+(w*gy+z*gx-x*gz)*t,z+(w*gz+x*gy-y*gx)*t];q=unit(q);if(calDone){if(typeof onMotion==="function")onMotion(sp,dt);if(typeof testSample==="function")testSample(g,a);}}
 }
-function packet(ev){if(ev.target.uuid!==D||!device?.gatt.connected)return;const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);packets++;if(!armed)return;
+function packet(ev){if(ev.target.uuid!==D||!device?.gatt.connected)return;const v=ev.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);packets++;
+  if(!armed)preStartPackets++;
+  if(motionNotifications.length<16)motionNotifications.push({beforeStart:!armed,atMs:connectionTrace?Math.round(performance.now()-connectionTrace.startedAt):null,acknowledged:startupAcknowledged,length:b.length,bytes:hex(b.subarray(0,128))});
+  if(!armed)return;
   if(heads.length===0)log('First motion notification received ('+b.length+' bytes)');
   if(heads.length<16)heads.push(hex(b));
   try{
@@ -327,7 +330,7 @@ function recoverLink(reason){
  scheduleReconnect(wasLive);
 }
 function resetConnection(){
- abandonLink();decoder=null;liveSampleAt=null;lastAt=0;liveSampleCount=0;streamGraceUntil=0;prefix=[];heads=[];packets=lastCount=0;turns=0;q=[1,0,0,0];bias=[0,0,0];rawAccel=[0,0,0];activeUnitCorrection=null;calDone=false;cal=null;autoPending=true;stationary=null;alignmentStats=null;tiltMode=false;sampleNo=0;impactDetector.reset();clearTaps();
+ abandonLink();decoder=null;liveSampleAt=null;lastAt=0;liveSampleCount=0;streamGraceUntil=0;prefix=[];heads=[];motionNotifications=[];preStartPackets=0;packets=lastCount=0;turns=0;q=[1,0,0,0];bias=[0,0,0];rawAccel=[0,0,0];activeUnitCorrection=null;calDone=false;cal=null;autoPending=true;stationary=null;alignmentStats=null;tiltMode=false;sampleNo=0;impactDetector.reset();clearTaps();
 }
 function recenter(tilt=false){if(!started||!device?.gatt.connected)return;activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(device.id):null;autoPending=true;calDone=false;stationary=null;alignmentStats=null;tiltMode=tilt;quietRecoveryPose=false;alignmentSamples=800;alignmentReadMs=knownAlignedBall(device.id)?0:alignmentReadMs;impactDetector.reset();setPhase('calibrating',tilt?'Hold the ball still for one second':'Blue side up!');}
 // Keep retrying the exact authorized, remembered Ball2 while the arcade
@@ -463,20 +466,20 @@ function recordConnectionResult(result){
  }catch{}
 }
 function connectionReport(){
- return {build:'hand-tolerance-v8',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
+ return {build:'hand-tolerance-v8-motion-capture-1',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
   health:{phase,link:!!device?.gatt.connected,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),recoveries:streamRecoveries,lastRecoveryReason}};
 }
-let streamRecoveryTimer=null,startupAcknowledged=0,lastConnectionFailure=null;
+let streamRecoveryTimer=null,startupAcknowledged=0,lastConnectionFailure=null,lastNotificationCapture=null;
 function cancelStreamRecovery(){clearTimeout(streamRecoveryTimer);streamRecoveryTimer=null;}
 function connectionDiagnostics(){
- return {build:'hand-tolerance-v8',timing:connectionTiming(),lastFailure:lastConnectionFailure,phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
+ return {build:'hand-tolerance-v8-motion-capture-1',timing:connectionTiming(),lastFailure:lastConnectionFailure,lastNotificationCapture,preStartPackets,notifications:motionNotifications.map(n=>({...n})),phase,detail:$('connectionDetail')?.textContent,ball:device?.name||rememberedBall().name,gattConnected:!!device?.gatt.connected,acknowledgedStartupCommands:startupAcknowledged,packets,started,armed,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),streamRecoveries,lastRecoveryReason,headers:heads.slice(),logs:logs.slice()};
 }
 function finishConnectionWatchdog(){
  cancelStreamRecovery();clearFastGattTimer();clearTimeout(timeout);timeout=null;
  if(settlePending){const settle=settlePending;settlePending=null;settle();}
 }
 function connectionTimedOut(fastGatt=false){
- if(!fastGatt){const stages=connectionTrace?.attempts.at(-1)?.stages||{};lastConnectionFailure={stage:stages.gattConnected===undefined?'bluetooth':stages.notificationsReady===undefined?'setup':started?'samples':startupAcknowledged<8?'setup':packets?'header':'stream',acknowledged:startupAcknowledged,packets};}
+ if(!fastGatt){const stages=connectionTrace?.attempts.at(-1)?.stages||{};lastConnectionFailure={stage:stages.gattConnected===undefined?'bluetooth':stages.notificationsReady===undefined?'setup':started?'samples':startupAcknowledged<8?'setup':packets>preStartPackets?'header':'stream',acknowledged:startupAcknowledged,packets,preStartPackets,headers:heads.slice(),notifications:motionNotifications.map(n=>({...n}))};if(packets)lastNotificationCapture=lastConnectionFailure;}
  connectionMark(fastGatt?'gattFastTimeout':'timeout');recordConnectionResult(fastGatt?'gatt-fast-timeout':'timeout');++epoch;wanted=false;busy=false;autoConnecting=false;manualPause=true;pickerNeeded=!permittedRetry(rememberedDevice);
  clearTimeout(retryTimer);retryTimer=null;finishConnectionWatchdog();
  abandonLink();
@@ -631,7 +634,7 @@ async function chooseDevice(forceChooser=false){
  if(other)window.BallZBluetoothPreflight?.cancel?.();
  if(stopDiscovery)stopDiscovery();
  if(device?.gatt.connected||wanted)disconnectBall();
- stopWakeWatch();stopPermissionRetry();lastConnectionFailure=null;wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;manualPause=false;autoConnecting=false;retryCount=0;
+ stopWakeWatch();stopPermissionRetry();lastConnectionFailure=lastNotificationCapture=null;wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;manualPause=false;autoConnecting=false;retryCount=0;
  // A BluetoothDevice handle still authorized in this tab can reconnect without the chooser.
  startConnectionTrace(other?'chooser':'connect');
  if(!other&&rememberedDevice?.gatt){
@@ -719,7 +722,7 @@ async function restoreDevice(){
  }finally{restoring=false;}
 }
 function disconnectBall(){
- lastConnectionFailure=null;
+ lastConnectionFailure=lastNotificationCapture=null;
  connectionMark('cancelled');recordConnectionResult('cancelled');window.BallZBluetoothPreflight?.cancel?.();if(stopDiscovery)stopDiscovery();chooseAmongBalls=false;knownBallChoices=[];stopWakeWatch();stopPermissionRetry();wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;
  if(phase==='connecting'||phase==='reconnecting')pickerNeeded=!!reauthorizeId;
  manualPause=true;autoConnecting=false;wanted=false;++epoch;
