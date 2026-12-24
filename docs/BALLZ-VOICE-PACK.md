@@ -209,3 +209,37 @@ Original stock Ryan, independently synthesized complete lines. Basketball always
 - Eighty.
 - Ninety.
 - One hundred.
+
+## Smash Shop (Ryan, same pinned model and speaker)
+Rendered on a temporary GitHub Actions branch with the approved renderer (stock Ryan, pinned revision). Decoded duration, levels and SHA-256 checked; takes with extra words or long babble were rejected by duration and pause checks. No subjective audition or speech recognition is claimed.
+
+- Welcome to the Smash Shop!
+- How many smashers?
+- Pick a job!
+- Smash it!
+- Smash when the hammer is right over the nail!
+- Smash when the axe lines up with the log!
+- Smash the moles. Don't hit the bunny!
+- Smash as hard as you can and ring the bell!
+- Smash the sword while it's glowing hot!
+- Smash when the crack is on top!
+- Smash the plates right in the middle!
+- Bullseye!
+- Great hit!
+- Good hit!
+- Missed it!
+- Monster smash!
+- Ding ding ding!
+- Ouch! Watch the thumb!
+- Hey, not the bunny!
+- Too cold! Wait for the glow.
+- Clean split!
+- Stuck! Swing bigger!
+- Cracked it open!
+- Pass the ball to the next smasher!
+- Next job!
+- Last job of the day!
+- Shift over! Here's the board.
+- Smash Shop champion!
+- Bigger smash!
+- Almost rang the bell!
