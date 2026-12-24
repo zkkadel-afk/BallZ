@@ -133,7 +133,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  assert(raw<=2.75e6,'first-load script and stylesheet bytes: '+raw);
  console.log('First load: '+count+' HTML/script/stylesheet requests, '+(raw/1e6).toFixed(2)+' MB raw ('+(br/1e3).toFixed(0)+' KB compressed); '+(lazyRaw/1e3).toFixed(0)+' KB of game code now waits until a game is chosen.');
 
- if(process.argv.includes('--browser'))await browser();
+ if(process.argv.includes('--browser')){await browser();process.exit(0);}
 })().catch(e=>{console.error(e);process.exit(1);});
 
 async function browser(){
@@ -161,7 +161,7 @@ async function browser(){
  const local=u=>u.startsWith(base);
  const summary=label=>{const list=[...requests.values()].filter(r=>local(r.url));const bytes=list.reduce((s,r)=>s+r.bytes,0);console.log('FIRST_LOAD '+label+' requests='+list.length+' bytes='+bytes+' ('+(bytes/1e6).toFixed(2)+' MB)');return list;};
  const measureOnly=process.argv.find(a=>a.startsWith('--measure='));
- if(measureOnly){await visit(base+'?firstload=1');summary(measureOnly.slice(10));return;}
+ if(measureOnly){await visit(base+'?firstload=1');summary(measureOnly.slice(10));socket.close();return;}
 
  await visit(base);
  const home=summary('home');
