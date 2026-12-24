@@ -271,7 +271,7 @@ function racer(g,x,y,s,color,theme,{main=false,steer=0,speed=0,boost=0,time=0,ax
  if((main||flagship)&&boost>.04){
   const hue=flagship&&main?BOOST_HUES[boostStyle]||'#58eaff':'#58eaff';
   for(const side of [-1,1]){
-   const ex=x+s*side*.62,ey=y-s*.045,L=s*(.31+boost*(flagship?1.36:.45));
+   const ex=x+s*side*.42,ey=y-s*.30,L=s*(.16+boost*(flagship?.5:.3));
    glow(g,ex,ey,flagship?L*.62:L,flagship&&main?hue:theme.accent,(flagship?.33:.40)*boost);
    poly(g,[[ex-s*.15,ey],[ex+s*.15,ey],[ex+s*.065,ey+L],[ex-s*.065,ey+L]],fade(hue,.18+.42*boost));
    poly(g,[[ex-s*.073,ey],[ex+s*.073,ey],[ex,ey+L*.72]],fade('#e3ffff',.8*boost));
