@@ -17,19 +17,14 @@ jobs:
           sleep 1
           mkdir -p shots
           shot(){ google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --hide-scrollbars --force-device-scale-factor=1 --window-size=$2 --virtual-time-budget=$3 --screenshot="shots/$1.png" "http://127.0.0.1:8765/index.html#$4" 2>/dev/null || echo "failed $1"; }
-          shot front 1600,900 3000 front
-          shot players 1600,900 3000 players
           shot jobs 1600,900 3000 jobs
-          shot intro-nail 1600,900 2500 intro-nail
-          for s in nail wood moles bell smith coconut plates; do shot play-$s-a 1600,900 6000 play-$s; shot play-$s-b 1600,900 11000 play-$s; done
-          shot result-bell 1600,900 16000 play-bell
+          for s in plates coconut nail; do shot play-$s-b 1600,900 11000 play-$s; done
           shot final 1600,900 3000 final
           shot board 1600,900 3000 board
           shot phone-play-wood 390,844 9000 play-wood
           shot phone-play-nail 390,844 7000 play-nail
-          shot phone-jobs 390,844 3000 jobs
-          shot art-wide 1600,900 2500 art
-          shot art-tall 800,710 2500 art
+          shot art-wide 1600,900 2500 hero
+          shot art-tall 800,710 2500 hero
           ls -la shots
       - name: Save to this branch only
         run: |

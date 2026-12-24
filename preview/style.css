@@ -128,5 +128,7 @@
  #smash-shop .ss-hint{font-size:15px;padding:6px 14px}
  #smash-shop .ss-meter{bottom:auto;top:76px;height:110px;width:22px}
  #smash-shop .ss-card{padding:18px 16px}
+ #smash-shop .ss-meter-label{top:auto;bottom:-26px}
+ #smash-shop .ss-player b{white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){#smash-shop *{animation-duration:.01s!important;transition:none!important}}

@@ -409,6 +409,42 @@
   hammer(c,w/2+s*.36,h*.74,s*.13,{tilt:.5,head:'#ffcf3a'});
  }
 
+ // ---------- lobby art: Ball2 is the hammer ----------
+ function ball2(c,x,y,r,tilt=0){
+  c.save();c.translate(x,y);c.rotate(tilt);c.beginPath();c.arc(0,0,r,0,TAU);c.clip();
+  c.fillStyle='#3975ee';c.fillRect(-r,-r,r,r*2);c.fillStyle='#eb5369';c.fillRect(0,-r,r,r*2);
+  c.fillStyle='#bafb45';c.fillRect(-r*.11,-r,r*.22,r*2);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-r*.02,-r,r*.04,r*2);
+  const g=c.createRadialGradient(-r*.35,-r*.4,r*.05,0,0,r*1.05);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.35,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.45)');
+  c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore();
+ }
+ function drawArt(c,w,h,t=0){
+  room(c,w,h,t,{lamp:1.3});
+  const u=Math.min(w,h),bx=w*.5,by=h*.66,bw=Math.min(w*.8,u*1.5),bh=u*.12;
+  // background props: the bell tower and a stack of plates
+  const tx=w/2-bw*.47;c.save();c.globalAlpha=.9;plank(c,tx-u*.025,h*.12,u*.05,by-h*.12,{tone:'#e44b4b',dark:'#8b1f2a',seed:4,round:u*.01});
+  const bg=c.createLinearGradient(tx-u*.05,0,tx+u*.05,0);bg.addColorStop(0,'#a8741a');bg.addColorStop(.45,'#ffe48a');bg.addColorStop(1,'#9a6612');c.fillStyle=bg;c.beginPath();c.moveTo(tx-u*.02,h*.06);c.quadraticCurveTo(tx-u*.05,h*.07,tx-u*.05,h*.12);c.lineTo(tx+u*.05,h*.12);c.quadraticCurveTo(tx+u*.05,h*.07,tx+u*.02,h*.06);c.fill();c.restore();
+  for(let i=0;i<3;i++){const a=-Math.PI*.9+i*.35;c.strokeStyle='rgba(255,228,110,.7)';c.lineWidth=3;c.beginPath();c.arc(tx,h*.1,u*(.07+i*.03),a,a+.5);c.stroke();}
+  const px=w/2+bw*.42;for(let i=0;i<5;i++)plate(c,px,by-u*.01-i*u*.022,u*.07,0,i===4);
+  // workbench
+  shadow(c,bx,by+bh*1.8,bw*.55,bh*.5,.5);
+  c.fillStyle='#3b2010';c.fillRect(bx-bw*.44,by+bh,bw*.05,h);c.fillRect(bx+bw*.39,by+bh,bw*.05,h);
+  plank(c,bx-bw/2,by,bw,bh,{tone:'#d79b5c',dark:'#9b6234',seed:3,round:bh*.15});
+  // nail just driven
+  metal(c,bx-u*.035,by-u*.012,u*.07,u*.016,{a:'#f3f6f9',b:'#8a96a2',r:3});
+  // impact burst
+  c.save();c.translate(bx,by-u*.02);
+  for(let i=0;i<14;i++){const a=Math.PI+i/13*Math.PI,r0=u*.12,r1=u*(.2+.06*(i%2));c.strokeStyle=i%2?'#ffe46b':'#ffffff';c.lineWidth=u*.012;c.lineCap='round';c.beginPath();c.moveTo(Math.cos(a)*r0,Math.sin(a)*r0*.7);c.lineTo(Math.cos(a)*r1,Math.sin(a)*r1*.7);c.stroke();}
+  c.restore();
+  // chips flying
+  for(let i=0;i<26;i++){const a=Math.PI+.2+hash(i)*(Math.PI-.4),d=u*(.14+hash(i+40)*.3),x=bx+Math.cos(a)*d,y=by-u*.03+Math.sin(a)*d*.75;c.save();c.translate(x,y);c.rotate(hash(i+9)*6);c.fillStyle=['#e7b07a','#c58a52','#fff0c8'][i%3];c.fillRect(-u*.012,-u*.005,u*.024,u*.01);c.restore();}
+  // the ball, squashed on impact, with speed lines above
+  const r=u*.15;
+  for(let i=0;i<5;i++){c.strokeStyle='rgba(255,243,214,'+(.5-i*.07)+')';c.lineWidth=u*.01;c.lineCap='round';const lx=bx+(i-2)*r*.38;c.beginPath();c.moveTo(lx,by-r*2.15-u*.18+Math.abs(i-2)*u*.03);c.lineTo(lx,by-r*2.05-u*.02);c.stroke();}
+  c.save();c.translate(bx,by-r*.86);c.scale(1.1,.86);ball2(c,0,0,r,-.15);c.restore();
+  // flying plate shards on the right
+  for(let i=0;i<10;i++){const x=px-u*.05+hash(i+70)*u*.2,y=by-u*.2-hash(i+80)*u*.2;c.save();c.translate(x,y);c.rotate(hash(i)*6);c.fillStyle=i%3?'#ffffff':'#2f6fd0';c.beginPath();c.moveTo(-u*.02,-u*.01);c.lineTo(u*.02,-u*.005);c.lineTo(0,u*.018);c.fill();c.restore();}
+ }
+
  // ---------- small job icons ----------
  function icon(c,kind,w,h,color='#ffb43c'){
   c.clearRect(0,0,w,h);const s=Math.min(w,h);
@@ -471,7 +507,8 @@
    if(id==='bell'){pop(r.event==='ding'?'DING DING DING!':Math.round(r.height*100)+'%',x0+W*.5,y0+H*.3,{color:r.event==='ding'?'#ffe14a':'#fff3d6',size:1.2});}
    else if(!['thumb','bunny','cold','stuck','bonk'].includes(e))pop(label,x,y-u*.22,{color:col,size:r.grade==='perfect'?1.25:1});
    if(r.points>0)pop('+'+r.points,x,y-u*.12,{color:'#ffffff',size:.7,life:.9});
-   if(monster&&r.grade!=='miss')pop('MONSTER SMASH!',x0+W*.5,y0+H*.2,{color:'#ff7a3a',size:1.1,life:1.3});
+   if(monster&&r.grade!=='miss'&&id!=='bell')pop('MONSTER SMASH!',x,Math.max(y0+u*.06,y-u*.34),{color:'#ff7a3a',size:1,life:1.3});
+   else if(monster&&id==='bell')pop('MONSTER SMASH!',x0+W*.5,y0+H*.2,{color:'#ff7a3a',size:1,life:1.3});
   }
   function bonusPop(F,text){pop(text,F.x0+F.W/2,F.y0+F.H*.3,{color:'#5fd6c8',size:1});}
   function update(dt){
@@ -521,5 +558,5 @@
   }
   return {draw,update,fx,bonusPop,field,burst,get shake(){return shake;},get particles(){return parts.length;}};
  }
- return {create,icon,heatColor,strikeCurve,BELL_MARKS};
+ return {create,icon,drawArt,ball2,heatColor,strikeCurve,BELL_MARKS};
 });
