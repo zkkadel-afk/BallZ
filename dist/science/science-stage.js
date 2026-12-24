@@ -98,7 +98,8 @@
   out.draw=draw;
 
   function drawVertical(ctx,w,h,kind,trial,elapsed,L){
-   const top=34,bottom=h-34,r=clamp(h*.055,9,18);
+   // Keep the floor above the Replay buttons that sit on the stage's bottom edge.
+  const top=34,bottom=h-62,r=clamp(h*.055,9,18);
    const dropH=trial?(trial.dropHeight??trial.height):0;
    const maxH=trial?Math.max(.2,kind==='throw'?trial.height:dropH||1)*1.12:(kind==='throw'?.8:1);
    const yOf=m=>bottom-r-(m/maxH)*(bottom-top-r);

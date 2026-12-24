@@ -79,6 +79,10 @@ for(const [height,e] of [[1,.75],[.5,.6],[1.5,.85]]){
  near(r.meanE,e,.01,'bounciness');near(r.meanKept,e*e,.015,'energy kept per bounce');
  r.bounces.forEach((x,i)=>{if(i)near(x.height/r.bounces[i-1].height,e*e,.03,'bounce '+(i+1)+' keeps e² of the height');});
  assert(r.trace.height.every(Number.isFinite)&&Math.max(...r.trace.height)<=height+.01,'height path stays under the drop height');
+ // The landing spike and the height path share one clock: time 0 is the let-go.
+ const tr=r.trace,spike=tr.time[tr.accel.findIndex((g,i)=>tr.time[i]>0&&g>3)];
+ near(spike,r.fallTime,.02,'first landing spike lines up with the end of the fall');
+ const at0=tr.time.findIndex(t=>t>=0);assert(at0>0&&tr.accel[at0+5]<.35,'the fall shows as free fall right after time 0');
 }
 {let fired=0;const b=C.createBounce({onResult:()=>fired++});for(let i=0;i<800;i++)b.push([0,9.81,0]);b.end();assert.equal(fired,0,'no fall, no bounce trial');}
 
