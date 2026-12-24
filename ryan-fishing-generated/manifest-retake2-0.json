@@ -1,0 +1,28 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "coach": "Natural grounded adult male live sports commentator on a sunny fishing trip. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "cheer": "Natural grounded adult male live sports commentator. Warm, excited, genuine celebration for a child who just caught a fish in a family fishing game. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "oops": "Natural grounded adult male live sports commentator. Playful, friendly, light-hearted and encouraging reaction when a fish swims away in a family fishing game, never mean. Speak the complete line in one natural continuous phrase at normal pace. Do not rush or clip the ending. Speak only the line.",
+    "title": "Natural grounded adult male live sports commentator, warmly announcing the name of a fishing spot to a child, like a friendly tour guide. Say only the place name, clearly, at normal pace, with a complete natural finish."
+  },
+  "qa": "Decoded duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 513,
+      "cue": "Sunny Lake!",
+      "spoken_text": "Sunny Lake!",
+      "asset": "ryan-513-fish-sunny-lake-take0b.mp3",
+      "category": "title",
+      "existing": false,
+      "seconds": 6.12,
+      "mean_dbfs": -27.1,
+      "peak_dbfs": -5.1,
+      "tempo": 1.0,
+      "gain_db": -2.4,
+      "sha256": "d42f61660f2c02f3fdab4956a18bd9e47ae855f79cdf8601b2859eae22f5faaa"
+    }
+  ]
+}
