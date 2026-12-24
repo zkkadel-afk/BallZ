@@ -17,8 +17,8 @@ jobs:
       - name: Install
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
-          pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch
-          pip install --quiet "kokoro>=0.9.4" soundfile numpy
+          pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
+          pip install --quiet "kokoro==0.9.4" soundfile "numpy<2.3"
       - name: Render
         run: python scripts/eight-ballz-voice-render.py
       - name: Commit clips to this render branch
