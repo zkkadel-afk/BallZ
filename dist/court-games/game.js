@@ -78,7 +78,7 @@ function courtSound(kind,streak=1,power=1){
  }catch{}
 }
 function keyHTML(ball,game=false){if(!game){if(!ball)return '<span>← → / ↑ ↓ Choose</span><span>Enter · Select</span><span>Esc · Back</span>';if(state==='setup')return '<span><i class="cg-green"></i>Tap green · Play</span><span>Toss · Back</span>';return '<span><i class="cg-blue"></i>Tap blue · Left</span><span><i class="cg-red"></i>Tap red · Right</span><span><i class="cg-green"></i>Tap green · Choose</span><span>Toss · Back</span>';}
- if(mode==='arcade')return ball?'<span>Shoot · 1 spin</span><span>Tap blue twice · Pause</span>':'Space · Shoot · Esc to pause';
+ if(mode==='arcade')return ball?'<span>Shoot · 1 clean spin</span><span>Tap blue twice · Pause</span>':'Space · Shoot · Esc to pause';
  if(!ball){const p=match?.phase;return (p==='drive'?'<span>Space · Dribble</span><span>Q / E · Pass</span>':p==='shoot'?'<span>Space · Shoot</span>':p==='defend'?'<span>← → Defend</span>':'<span>Watch the play</span>')+'<span>Esc · Pause</span>'}
  const phase=match?.phase;
  if(phase==='drive'&&coachDribbles<3)return '<span>Tap blue twice · Pause</span>';
@@ -102,7 +102,7 @@ function hub(){window.BallZVoice?.stop('court-games');state='hub';physical=false
  const a=option('cgArcade','Arcade Basketball','30-second shootout',()=>{arcadeChallenge='classic';familyFirst=null;arcadeTheme=Math.min(readArcade('ballz-arcade-theme',0),Math.min(2,Math.floor(readArcade('ballz-arcade-lifetime',0)/10)));if(ready){mode='arcade';start(true,false)}else setup('arcade')},false,cards);a.className='cg-card cg-school';courtCardArt(a,window.BallZArcadeCourt);if(ready)a.dataset.bzConfirm='twice';
  const b=option('cgFull','Full Court','3v3 basketball · (beta)',()=>{if(ready){mode='full';start(true,false)}else setup('full')},false,cards);b.className='cg-card cg-full';courtCardArt(b,window.BallZFullCourtCamera);if(ready)b.dataset.bzConfirm='twice';
  layout();prefer('cgArcade')}
-function setup(m){window.BallZVoice?.stop('court-games');mode=m;state='setup';physical=false;air=false;const dev=window.BallZDevDemo!==false;const title=ready?'':dev?'Try a demo':'Ball2 required';lobby.innerHTML=(title?'<h1>'+title+'</h1>':'')+'<p>'+(m==='arcade'?(ready||!dev?'Clear some space. Make a gentle one-spin toss.':'Press Space to shoot.')+' 30 seconds from the first shot.':(ready||!dev?'Hold Ball2 in your hands, red on your left and blue on your right. Dribble down and up to move toward the hoop.':'Space to dribble and shoot · Arrow keys to defend'))+'</p><div class="cg-options" id="cgOptions"></div>';const opts=$('cgOptions');
+function setup(m){window.BallZVoice?.stop('court-games');mode=m;state='setup';physical=false;air=false;const dev=window.BallZDevDemo!==false;const title=ready?'':dev?'Try a demo':'Ball2 required';lobby.innerHTML=(title?'<h1>'+title+'</h1>':'')+'<p>'+(m==='arcade'?(ready||!dev?'Clear some space. Shoot with one clean spin. Too many, or not a full spin, is a miss.':'Press Space to shoot.')+' 30 seconds from the first shot.':(ready||!dev?'Hold Ball2 in your hands, red on your left and blue on your right. Dribble down and up to move toward the hoop.':'Space to dribble and shoot · Arrow keys to defend'))+'</p><div class="cg-options" id="cgOptions"></div>';const opts=$('cgOptions');
  if(ready)option('cgBall','Play','',()=>start(true,false),true,opts);
  else if(dev)option('cgDemoStart','Play demo','No ball needed',()=>start(false,false),true,opts);
  else if(navigator.bluetooth)option('cgConnectStart','Connect your ball','',()=>$('connect')?.click(),true,opts);
@@ -119,7 +119,7 @@ function showAim(m){
  text('cgAimStatus',aimMeter.ready?'':'Hold still to start the meter');
 }
 // UI uses the same scoring window for both 2PT and 3PT shots.
-const fullWindow=M.SPIN_WINDOWS.full,spinRange=fullWindow.min+'–'+fullWindow.max+' spins';
+const fullWindow=M.SPIN_WINDOWS.full;
 const resultMoment=window.BallZFullCourtCamera?.resultMoment||((phase,kind)=>phase==='stop'?(kind==='steal'?.62:kind==='block'?.22:.30):.78);
 const onCourtResult=m=>feedback>=resultMoment(m.phase,m.result);
 const quietCourt=m=>['basket','miss','stop','opponent'].includes(m.phase);
@@ -160,9 +160,9 @@ function fullCue(m){
   return [m.fastBreak&&!m.dribbles?'Fast break!':'Dribble!',physical?'Down, then up — in your hands.':'Each dribble moves you forward.','dribble',false]
  }
  if(m.phase==='shoot'&&physical&&!m.aimLock)return ['Lock aim','Blue side up. Tap blue when the needle reaches green.','tap',false];
- if(m.phase==='shoot'&&physical&&['flight','catch'].includes(shotGate.phase))return ['Shot in the air','Counting your spins · '+spinRange+' counts.','toss',false];
- if(m.phase==='shoot'&&physical&&shotGate.phase==='settle')return ['Aim locked!',(m.aimLock?.green?'On target':m.aimLock?.quality==='early'?'Early':'Late')+' · Any grip. Shoot gently · '+spinRange+' counts.','toss',!!m.aimLock?.green];
- if(m.phase==='shoot')return [physical?'Shoot + spin!':'Shoot!',physical?'Any grip · Gentle shot · '+spinRange+' counts.':'Space to shoot from this spot.','toss',!physical||m.aimOnTarget];
+ if(m.phase==='shoot'&&physical&&['flight','catch'].includes(shotGate.phase))return ['Shot in the air','Counting your spins · 3 clean spins scores.','toss',false];
+ if(m.phase==='shoot'&&physical&&shotGate.phase==='settle')return ['Aim locked!',(m.aimLock?.green?'On target':m.aimLock?.quality==='early'?'Early':'Late')+' · 3 clean spins. Too many or too few is a miss!','toss',!!m.aimLock?.green];
+ if(m.phase==='shoot')return [physical?'3 clean spins!':'Shoot!',physical?'Shoot gently. Too many or too few is a miss!':'Space to shoot from this spot.','toss',!physical||m.aimOnTarget];
  if(m.rivalPass)return ['Follow the pass!','Move in front of the receiver.','wait',false];
  if(m.retreating)return ['Switching to defense','Watch the rivals advance.','wait',false];
  if(m.inDefenseLane&&m.guardWindow)return ['Raise to contest','Lift Ball2 in your hands, then stop.','raise',true];
@@ -187,6 +187,12 @@ function arcadeSay(words,key){
  const round=arcade;if(arcadeSaid.has(key))return;arcadeSaid.add(key);
  window.BallZVoice?.speak?.(words,{channel:'court-games',priority:2,replace:true,volume:.62,maxAge:2500,valid:()=>visible&&physical&&active()&&arcade===round});
 }
+// Half a spin, one spin, two spins: only the middle one scores.
+const spinArt=(turns,ok,label)=>{
+ const loop=(r,sweep)=>{const a=-Math.PI/2+sweep*Math.PI*2,x=(24+Math.cos(a)*r).toFixed(1),y=(24+Math.sin(a)*r).toFixed(1);return '<path d="M24 '+(24-r)+'A'+r+' '+r+' 0 '+(sweep>.5?1:0)+' 1 '+x+' '+y+'"/><circle cx="'+x+'" cy="'+y+'" r="3.6"/>'};
+ return '<span data-ok="'+ok+'"><svg viewBox="0 0 48 48" aria-hidden="true">'+(turns<1?loop(17,.5):turns===1?loop(17,.93):loop(20,.93)+loop(10,.93))+'</svg><b>'+label+'</b><i>'+(ok?'✓ In':'✕ Miss')+'</i></span>';
+};
+const ONE_SPIN=spinArt(.5,false,'Half')+spinArt(1,true,'1 spin')+spinArt(2,false,'2 spins');
 function arcadeCard(teach){
  const card=moveCard();if(!card)return;
  if(!physical||!arcade||!arcade.accepting||!visible){card.hide();return}
@@ -195,17 +201,17 @@ function arcadeCard(teach){
  const busy=arcade.shots.length||['flight','catch'].includes(shotGate.phase)||arcade.pendingRelease;
  if(busy)arcadeLastActivity=now;
  const last=arcade.last,fresh=last&&last.id!==arcadeCardShot;
- const tip=last&&!last.make?(last.turns>win.max?'Too many spins':last.turns<win.min?'Not enough spin':''):'';
+ const tip=last&&!last.make?(last.turns>win.max?'Miss! Too many spins':last.turns<win.min?'Miss! Not a full spin':''):'';
  const learned=arcade.makes>0,stuck=learned&&(arcade.misses>=2||now-arcadeLastActivity>5000),celebrating=arcade.makes===1&&last?.make&&arcade.resultAge<1.1;
  const size=learned&&!stuck&&!celebrating?'chip':'big';
- card.show(size==='chip'?{verb:'Shoot',line:'1 spin',gesture:'shoot',size,tone:'shot'}:{verb:'Shoot',line:'With one spin',gesture:'shoot',size,tone:'shot'});
- if(teach)arcadeSay('Shoot it up with one spin.','teach');
+ card.show(size==='chip'?{verb:'Shoot',line:'1 clean spin',gesture:'shoot',size,tone:'shot'}:{verb:'1 clean spin!',line:'Shoot it up. Too many, or not a full spin, is a miss!',gesture:'shoot',size,tone:'shot',rule:ONE_SPIN});
+ if(teach)arcadeSay('One clean spin! Too many spins, or not a full spin, is a miss.','teach');
  if(fresh){
   arcadeCardShot=last.id;
   if(last.make){card.hint(arcade.makes===1?'Nice!':'','go');if(arcade.makes===1){card.success();arcadeSay('Nice! Keep shooting.','first')}}
   else{card.hint(tip,'tip');if(tip&&size==='big'){card.bump();arcadeSay(tip+'.','tip-'+last.id)}}
  }else if(last&&arcade.resultAge>1.8&&!stuck)card.hint('');
- if(stuck&&!arcadeSaid.has('stuck-'+arcade.attempts)){card.bump();if(!tip)arcadeSay('Shoot it up with one spin.','stuck-'+arcade.attempts);else arcadeSaid.add('stuck-'+arcade.attempts)}
+ if(stuck&&!arcadeSaid.has('stuck-'+arcade.attempts)){card.bump();if(!tip)arcadeSay('One clean spin.','stuck-'+arcade.attempts);else arcadeSaid.add('stuck-'+arcade.attempts)}
 }
 let arcadeMoveCard=null;
 function moveCard(){if(!arcadeMoveCard&&window.BallZMoveCard)arcadeMoveCard=window.BallZMoveCard.create({document,host:$('cgPlay')});return arcadeMoveCard}

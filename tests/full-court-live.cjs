@@ -194,7 +194,7 @@ function runtime({narration=false,devDemo=true,realPause=false}={}){
  h.key(' ');h.sample(.16);assert.equal(h.picture().score,0,'keyboard does not override physical release');
  h.sample(.25,1,[12,0,0]);assert.equal(h.root.dataset.fcPhase,'shoot','held spins do not launch');
  h.sample(.20);h.sample(.04,1.55);h.sample(.30,.12,[20*Math.PI,0,0]);h.sample(.04,1.55);h.sample(.18);assert.equal(h.picture().score,0,'even a complete toss cannot shoot before aim lock');
- assert(h.aim(.5).green);assert.equal(h.picture().score,0,'blue tap cannot score');assert(h.get('cgAim').hidden);assert.match(h.get('cgDetail').textContent,/2.5–3.5 spins counts/);h.sample(.20);h.sample(.04,1.55);const q1=[Math.SQRT1_2,Math.SQRT1_2,0,0];
+ assert(h.aim(.5).green);assert.equal(h.picture().score,0,'blue tap cannot score');assert(h.get('cgAim').hidden);assert.match(h.get('cgDetail').textContent,/3 clean spins\. Too many or too few is a miss/);h.sample(.20);h.sample(.04,1.55);const q1=[Math.SQRT1_2,Math.SQRT1_2,0,0];
  h.sample(.10,.12,[20*Math.PI,0,0],q1);h.sample(.10,.12,[0,-20*Math.PI,0],q1);h.sample(.10,.12,[0,0,20*Math.PI],q1);
  assert.equal(h.root.dataset.fcPhase,'shoot','three turns in flight alone cannot register a shot');assert.equal(h.picture().score,0);
  assert.equal(h.picture().shotStage,'flight');assert(h.get('cgKey').textContent.includes('3 spins'));assert(!h.get('cgProgress').hidden,'live spin progress visible');
