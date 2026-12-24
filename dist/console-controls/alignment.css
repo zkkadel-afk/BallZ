@@ -156,3 +156,16 @@ body:not([data-bz-menu-owner=ball]) #golfMenu .bz-motion-focus::after{content:no
  :root #bowling .bowl-top-right .bowl-button{white-space:nowrap;justify-content:center;text-align:center}
  :root #bowling .bowl-top-right>.bowl-button:last-child{grid-column:1/-1}
 }
+/* Trivia Show: only the three actions share columns; stars, score, stats and
+   ribbon each take a full centered row. The lobby names the game once. */
+@media(min-width:701px){
+ :root #trivia #triviaFinish>:not(button){grid-column:1/-1;justify-self:stretch}
+ :root #trivia #triviaFinish>.trivia-ribbon{justify-self:center}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art h2{display:none}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-rules{justify-content:center;margin-top:8px}
+}
+#trivia .trivia-modes button[aria-pressed=true] span{color:#2c4312}
+@media(max-height:760px) and (min-width:701px){
+ :root body #trivia[data-mode=duel]:has(#triviaLobby:not([hidden])) .trivia-lobby-art{display:none}
+ :root #trivia #triviaFinish .trivia-stars i{width:40px}
+}
