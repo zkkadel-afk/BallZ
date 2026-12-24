@@ -362,11 +362,15 @@
   if(typeof dialog.showModal!=='function')return false;
   dialog.id='bzKnownBallPicker';dialog.className='bz-known-ball-picker';dialog.setAttribute('aria-labelledby','bzBallPickerTitle');
   const title=doc.createElement('h2');title.id='bzBallPickerTitle';title.textContent='Choose your ball';
-  const desc=doc.createElement('p');desc.textContent='Select a previously connected Ball2.';
+  const desc=doc.createElement('p');desc.textContent='Which ball are you playing with?';
   const list=doc.createElement('div');list.className='bz-known-ball-list';
   const dismiss=()=>{dialog.close();dialog.remove();};
   const button=(label,action,cls='')=>{const el=doc.createElement('button');el.type='button';el.className=cls;el.textContent=label;el.addEventListener('click',action);return el};
-  for(const ball of balls)list.append(button(ball.name,()=>{dismiss();onPick(ball.id)},'bz-known-ball-choice'));
+  for(const ball of balls){
+   const choice=button(ball.name,()=>{dismiss();onPick(ball.id)},'bz-known-ball-choice');
+   if(ball.last){const tag=doc.createElement('small');tag.textContent='Last used';choice.append(tag);}
+   list.append(choice);
+  }
   const actions=doc.createElement('div');actions.className='bz-known-ball-actions';
   actions.append(button('Not now',dismiss),button('Connect a new ball',()=>{dismiss();onNew()}));
   dialog.append(title,desc,list,actions);dialog.addEventListener('close',()=>dialog.remove(),{once:true});

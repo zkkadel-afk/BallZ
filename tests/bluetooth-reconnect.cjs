@@ -654,5 +654,20 @@ function ball(id){return {id,name:'Ball2 '+id,gatt:{connected:false,disconnect()
   assert.equal(t.run('started'),true);assert.equal(written.length,early?7:8);
   assert.deepEqual(t.ctx.fed,[220,3,0,0,0,68],'only the new stream is decoded');
  }
+ // Chrome may hide a ball's name. Never list its raw address, and keep it
+ // selectable after another ball becomes the last used one.
+ {
+  const odd=ball('odd'),named=ball('named');odd.name='Unknown or Unsupported Device (60:5F:E7:64:1B:B3)';named.name='Ball2-5F2';
+  const other=ball('mouse');other.name='Unknown or Unsupported Device (11:22:33:44:55:66)';
+  const t=setup({id:'named',allowed:[odd,named,other]});t.stub();t.data.set('ballz-aligned-v1:odd','1');
+  let shown;t.ctx.window.BallZConnectionUX={chooseKnown:list=>{shown=JSON.parse(JSON.stringify(list));return true}};
+  await t.run('restoreDevice()');
+  assert.deepEqual(shown,[{id:'named',name:'Ball2-5F2',last:true},{id:'odd',name:'Ball2 · 1BB3',last:false}]);
+  t.run("rememberBallName('odd','Ball2-39C');rememberBallName('odd','Unknown or Unsupported Device (x)')");
+  t.ctx.odd=odd;assert.equal(t.run('ballLabel(odd)'),'Ball2-39C');
+  t.data.set('ballz-player-stats-v1:ball:odd',JSON.stringify({nickname:'Red One'}));assert.equal(t.run('ballLabel(odd)'),'Red One');
+  t.data.set('ballz-player-stats-v1:ball:a%2Fb%3D%3D',JSON.stringify({nickname:'Encoded'}));assert.equal(t.run("ballLabel({id:'a/b=='})"),'Encoded','real browser IDs are base64');
+  t.data.set('ballz-ball-names-v1','broken');t.data.delete('ballz-player-stats-v1:ball:odd');assert.equal(t.run('ballLabel(odd)'),'Ball2 · 1BB3');
+ }
  console.log('Bluetooth reconnect: saved-device matching, no unexpected chooser, cancel, switch, revoked permission, bounded retries, stalled native GATT calls, stream timeout, targeted advertisement discovery, automatic timed recovery without movement, cancel recovery, startup bytes and per-ball calibration all passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});
