@@ -24,7 +24,7 @@ for(const aim of [.06,.94]){const r=nextShot(fresh(),3,aim);assert(!r.make&&!r.p
 for(const turns of [2.5,3.5])assert(nextShot(fresh(),turns,.64).make,'green aim accepts the whole legal spin window');
 const a=new M.ArcadeRound();
 for(const [t,streak] of [[1,1],[1.02,2],[.98,3],[.85,0],[1,1],[1.3,0],[1,1]]){
- const before=a.score;assert(a.shoot(t));a.tick(.69);assert.equal(a.last.perfectStreak,streak);assert.equal(a.score-before,a.last.make?1:0)
+ const before=a.score;assert(a.shoot(t));a.tick(.69);assert.equal(a.last.perfectStreak,streak);assert.equal(a.score-before,a.last.points)
 }
 const m=fresh();for(const [t,streak] of [[3,1],[2.9,2],[3.1,3],[2.6,0],[3,1],[3.6,0]]){
  assert.equal(nextShot(m,t).perfectStreak,streak);m.next();m.stop();m.next()

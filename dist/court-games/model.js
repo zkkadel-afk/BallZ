@@ -301,7 +301,7 @@ const spinGrade=(turns,window)=>inWindow(turns,window.perfectMin,window.perfectM
 // released in the final ten seconds.
 const ARCADE_FLIGHT=.68,ARCADE_RETURN=1.52,ARCADE_FIRE=5,ARCADE_SHOW=10;
 class ArcadeRound{
- constructor({challenge='classic',theme=0}={}){this.challenge=challenge;this.theme=theme;this.perfectStreak=0;this.streak=0;this.bestStreak=0;this.misses=0;this.remaining=30;this.started=false;this.pendingRelease=false;this.score=0;this.attempts=0;this.shots=[];this.last=null;this.resultAge=0;this.elapsed=0;this.makes=0;this.perfects=0;this.fireAt=ARCADE_FIRE;this.showAt=ARCADE_SHOW;this.ignitedAt=0;this.moment=null}
+ constructor({challenge='classic',theme=0}={}){this.challenge=challenge;this.theme=theme;this.perfectStreak=0;this.streak=0;this.bestStreak=0;this.misses=0;this.remaining=30;this.started=false;this.pendingRelease=false;this.score=0;this.attempts=0;this.shots=[];this.last=null;this.resultAge=0;this.elapsed=0;this.makes=0;this.perfects=0;this.fireAt=ARCADE_FIRE;this.showAt=ARCADE_SHOW;this.ignitedAt=0;this.endedAt=null;this.moment=null}
  get onFire(){return this.streak>=ARCADE_FIRE}
  get accepting(){return this.remaining>0}
  get done(){return !this.accepting&&!this.pendingRelease&&!this.shots.length}
@@ -321,7 +321,7 @@ class ArcadeRound{
  }
  tick(dt){
   if(!Number.isFinite(dt)||dt<=0)return [];
-  if(this.started){const before=this.remaining;this.remaining=Math.max(0,this.remaining-dt);this.elapsed+=dt;if(before>ARCADE_SHOW&&this.remaining<=ARCADE_SHOW)this.moment={kind:'show',at:this.elapsed}}
+  if(this.started){const before=this.remaining;this.remaining=Math.max(0,this.remaining-dt);this.elapsed+=dt;if(before>0&&this.remaining===0)this.endedAt=this.elapsed;if(before>ARCADE_SHOW&&this.remaining<=ARCADE_SHOW)this.moment={kind:'show',at:this.elapsed}}
   this.resultAge+=dt;const events=[];
   for(const shot of this.shots){shot.age+=dt;if(!shot.resolved&&shot.age>=ARCADE_FLIGHT){
    shot.resolved=true;

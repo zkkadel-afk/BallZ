@@ -87,7 +87,6 @@
 #court-games[data-mode=full][data-fc-gesture=left] .cg-prompt h2{color:#ff9eaa}
 #court-games[data-mode=full][data-fc-gesture=right] .cg-prompt h2{color:#8dc9ff}
 #court-games[data-mode=full][data-fc-gesture=toss] .cg-prompt h2,#court-games[data-mode=full][data-fc-gesture=tap] .cg-prompt h2,#court-games[data-mode=full][data-fc-gesture=success] .cg-prompt h2{color:#d2ff91}
-#court-games[data-mode=full] .cg-prompt.fc-retry h2{color:#f5efc7}
 #court-games .fc-awards{display:block;color:#e1ff9a;font-size:clamp(36px,6vw,65px);letter-spacing:.05em;text-align:center;margin:18px 0 0;text-shadow:0 4px 22px #90c73f66}
 @media(max-width:740px) and (orientation:portrait){
  #court-games[data-mode=full] .cg-play{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}

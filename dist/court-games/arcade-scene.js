@@ -90,7 +90,7 @@ function swishNet(c,g,age,power=1){
  // Whip the actual photographed net: the hem snaps up and flares, then
  // settles to the exact original pixels. Edges of the patch never move.
  if(age<0||age>.5)return;
- const k=1-age/.5,up=Math.sin(Math.min(1,age/.5)*Math.PI*3)*k*k*34*power,sway=Math.sin(age*27)*k*9*power,X0=748,X1=924,Y0=286,Y1=462,nx=22,ny=22,cw=(X1-X0)/nx,ch=(Y1-Y0)/ny;
+ const k=1-age/.5,up=Math.sin(Math.min(1,age/.5)*Math.PI*3)*k*k*34*power,sway=Math.sin(age*27)*k*9*power,X0=748,X1=924,Y0=286,Y1=462,nx=30,ny=10,cw=(X1-X0)/nx,ch=(Y1-Y0)/ny;
  c.save();c.beginPath();const [ax,ay]=g.map(X0,Y0),[bx,by]=g.map(X1,Y1);c.rect(ax,ay,bx-ax,by-ay);c.clip();
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
   const u=(i+.5)/nx*2-1,v=(j+.5)/ny,hold=Math.min(1,(1-Math.abs(u))*3.2)*Math.min(1,(1-v)*6),pull=hold*v*v;
@@ -213,7 +213,10 @@ function hoopFeedback(c,g,round,noMotion){
 class Scene{
  constructor(canvas){this.canvas=canvas;this.cache=null;this.media=root.matchMedia?.('(prefers-reduced-motion: reduce)');loadPhoto()}
  draw({round,gate,liveOffset=0,axis=[1,0,0]}){
-  const el=this.canvas,r=el.getBoundingClientRect(),w=r.width||el.clientWidth||el.width,h=r.height||el.clientHeight||el.height,dp=Math.min(2,root.devicePixelRatio||1);
+  const el=this.canvas,r=el.getBoundingClientRect(),w=r.width||el.clientWidth||el.width,h=r.height||el.clientHeight||el.height;
+  // Slow device: after a sustained stretch of late frames, draw fewer pixels.
+  const now=root.performance?.now?.()||0,gap=now-(this.at||now);this.at=now;if(gap>0&&gap<250){this.pace=(this.pace??16)*.96+gap*.04;if(this.pace>30)this.lite=true}
+  const dp=Math.min(this.lite?1:2,root.devicePixelRatio||1);
   if(w<4||h<4)return;if(el.width!==Math.round(w*dp)||el.height!==Math.round(h*dp)){el.width=Math.round(w*dp);el.height=Math.round(h*dp)}
   const c=el.getContext('2d');c.setTransform(dp,0,0,dp,0,0);const usePhoto=!!photo&&round.challenge!=='moving',g=usePhoto?photoGeom(w,h):geom(w,h),{at:p,scale:k}=g,key=w+':'+h+':'+dp+':'+usePhoto;
   if(this.cache?.key!==key){const off=root.document.createElement('canvas');off.width=el.width;off.height=el.height;const x=off.getContext('2d');x.setTransform(dp,0,0,dp,0,0);if(usePhoto)photoBackdrop(x,g);else cabinet(x,g);this.cache={key,off}}
@@ -232,7 +235,7 @@ class Scene{
   // The held ball comes off the rack: its middle slot empties until release.
   const held=round.accepting&&!round.shots.length&&gate?.phase!=='flight'&&gate?.phase!=='catch',gold=!!Show?.showing(round);
   for(let i=0;i<3;i++){if(held&&i===1)continue;const [x,y]=p((i-1)*94,477+(i===1?2:0)),rr=(g.photo?33:32)*k;groundShadow(c,x,y+rr*.76,rr);ball(c,x,y,rr,i*.77,gold)}
-  for(const s of round.shots){const q=shotPose(g,s,hoop);if(s.age>1.04)groundShadow(c,q.x,q.y+q.r*.7,q.r,.43);Show?.trail(c,s,age=>shotPose(g,{...s,age},hoop),Show.kindOf(s,round),noMotion);ball(c,q.x,q.y,q.r,q.angle,s.show);if(g.photo&&q.through)foregroundRim(c,g)}
+  for(const s of round.shots){const q=shotPose(g,s,hoop);if(s.age>1.04)groundShadow(c,q.x,q.y+q.r*.7,q.r,.43);Show?.trail(c,s,age=>shotPose(g,{...s,age},hoop),Show.kindOf(s,round),noMotion,round.shots.length>2);ball(c,q.x,q.y,q.r,q.angle,s.show);if(g.photo&&q.through)foregroundRim(c,g)}
   if(!g.photo)net(c,g,react,true,perfect);
   hoopFeedback(c,g,round,noMotion);
   // Existing live lift and axis are displayed, not used to score. Scale
@@ -241,7 +244,7 @@ class Scene{
    const [x,y0]=p(0,g.photo?438:438-clamp(liveOffset,-1,1)*36),y=g.photo?y0-clamp(liveOffset,-1,1)*45*k:y0,rr=41*k;
    groundShadow(c,x,g.photo?p(0,444)[1]+rr*.6:y+rr,rr,.45);ball(c,x,y,rr,Math.atan2(axis[1]||0,axis[0]||1),gold);
   }
-  Show?.front(c,g,round,noMotion);c.restore();
+  c.restore();Show?.front(c,g,round,noMotion);
  }
 }
 function paintCard(canvas){
