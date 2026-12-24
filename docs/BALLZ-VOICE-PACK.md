@@ -150,3 +150,62 @@ Original stock Ryan, independently synthesized complete lines. The existing turn
 - Not enough spin.
 
 Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The first line is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
+
+## Math Lab (Ryan, same pinned model and speaker)
+
+- Welcome to Math Lab!
+- How old are you?
+- Pick a game!
+- Watch me first.
+- Shake the ball and count!
+- Now shake some more!
+- Toss and catch to count!
+- Spin the ball to roll the dice!
+- Tap red to hop forward. Tap blue to hop back.
+- Tap green to lock it in.
+- Which one is bigger?
+- Which one is smaller?
+- How many?
+- What time is it?
+- Let's count together!
+- Correct!
+- You got it!
+- Awesome!
+- Great counting!
+- Super streak!
+- So close! Try again.
+- Good try! Here's the answer.
+- You finished! Great job!
+- Nice work! You're getting stronger!
+- Amazing! You're a math star!
+- Perfect score! You're a math superhero!
+- Round done. Nice effort.
+- Wow, you crushed it! Math legend!
+- Perfect round! Certified math genius!
+- Let's play another round!
+- Zero.
+- Four.
+- Five.
+- Six.
+- Seven.
+- Eight.
+- Nine.
+- Ten.
+- Eleven.
+- Twelve.
+- Thirteen.
+- Fourteen.
+- Fifteen.
+- Sixteen.
+- Seventeen.
+- Eighteen.
+- Nineteen.
+- Twenty.
+- Thirty.
+- Forty.
+- Fifty.
+- Sixty.
+- Seventy.
+- Eighty.
+- Ninety.
+- One hundred.
