@@ -474,37 +474,225 @@ function aimPoint(position,angle){
  const gutter=Math.abs(x)>limit;
  return {x:gutter?Math.sign(x)*.60:x,z:zReal*SZ,gutter,cross:gutter?Math.max(0,(Math.sign(x)*limit-position)/(tan||1e-6)):zReal};
 }
-function aimMesh(m,p,x,a,fullRack){
- const hit=aimPoint(x,a),tan=Math.tan(a),pocket=fullRack&&!hit.gutter&&Math.abs(Math.abs(hit.x)-.064)<.016;
- const color=hit.gutter?'#ffc878':pocket?'#caff65':mix(p.accent,'#ffffff',.55);
- // Small, stationary pocket guides in front of a full rack. The moving
- // marker still shows the real projected direction, not a guaranteed strike.
- if(fullRack)for(const side of [-1,1]){
-  const tx=side*.064,z=hit.z-.12;
-  m.ring(tx,z,.005,.050,.013,'#ffca70',.80);
-  m.disc(tx,.006,z,.022,.017,'#ffca70',4,.63);
+// Where the locked direction really goes, as [x, metres] points. With bumpers up it
+// folds off the inflated rails with the same contact line and rebound as physics.js.
+const RAIL_X=.4254,RAIL_BOUNCE=.72,AIM_Z=17.95;
+function aimPath(position,angle,bumpers=false){
+ const x0=clamp(Number(position)||0,-.52,.52),a=clamp(Number(angle)||0,-.5,.5),points=[[x0,0]],bounces=[];
+ if(!bumpers){
+  const hit=aimPoint(x0,a);
+  points.push(hit.gutter?[Math.sign(hit.x)*.5254,hit.cross]:[hit.x,AIM_Z]);
+  return {points,bounces,gutter:hit.gutter,x:hit.x};
  }
-
- for(let d=.29;d<hit.cross-.20;d+=d<5?.37:.65){
-  const len=d<5?.15:.20,xx=x+d*tan,zz=d*SZ,xx2=x+(d+len)*tan,zz2=(d+len)*SZ;
-  if(Math.abs(xx)>.52||Math.abs(xx2)>.53)break;
-  m.line(V(xx,.009,zz),V(xx2,.009,zz2),d<5?.020:.016,color,4,d<5?.75:.39);
+ let x=clamp(x0,-RAIL_X,RAIL_X),z=0,t=Math.tan(a);
+ for(let i=0;i<8;i++){
+  const side=Math.sign(t),reach=side?(side*RAIL_X-x)/t:Infinity;
+  if(z+reach>=AIM_Z){x+=t*(AIM_Z-z);break;}
+  x=side*RAIL_X;z+=reach;t*=-RAIL_BOUNCE;points.push([x,z]);bounces.push([x,z]);
  }
- // Ring exactly at the projected initial direction's pin-deck landing point.
- // Once a roll carries the centre past the lane edge, the indicator becomes amber.
- m.ring(hit.x,hit.z,.014,.079,.014,color,1);
- m.ring(hit.x,hit.z,.013,.126,.012,color,.30);
- m.disc(hit.x,.0145,hit.z,.024,.020,color,4,.98);
- // A slim upright chevron makes the distant floor marker legible at TV distance,
- // without obstructing the pins or inserting a second HUD.
- const hz=hit.z-.09,yy=.145;
- m.quad(V(hit.x-.085,yy+.065,hz),V(hit.x-.069,yy+.078,hz),V(hit.x+.008,yy-.003,hz),V(hit.x-.008,yy-.008,hz),color,4,V(0,0,-1),.82);
- m.quad(V(hit.x+.085,yy+.065,hz),V(hit.x+.069,yy+.078,hz),V(hit.x-.008,yy-.003,hz),V(hit.x+.008,yy-.008,hz),color,4,V(0,0,-1),.82);
- m.disc(x,.008,0,.159,.125,color,4,.18);
+ points.push([clamp(x,-RAIL_X,RAIL_X),AIM_Z]);
+ return {points,bounces,gutter:false,x:clamp(x,-RAIL_X,RAIL_X)};
 }
+function pathAt(path,z){
+ const p=path.points;let i=1;while(i<p.length-1&&p[i][1]<z)i++;
+ const a=p[i-1],b=p[i],k=b[1]-a[1]>1e-6?clamp((z-a[1])/(b[1]-a[1]),0,1):0;
+ return a[0]+(b[0]-a[0])*k;
+}
+const GREEN=rgb('#bafb45'),GREEN_HOT=rgb('#f3ffd0'),GREEN_INK=rgb('#175c2c'),AMBER=rgb('#ffb42e'),AMBER_HOT=rgb('#fff0c2'),AMBER_INK=rgb('#7a2f0c'),SUN=rgb('#ffd21f'),ORANGE=rgb('#ff5f1c'),WHITE=[1,1,1];
+const smooth=(n,a,b)=>{const t=clamp((n-a)/(b-a),0,1);return t*t*(3-2*t)};
+const STAGES={move:1,aim:1,roll:1};
+// Fixed-size vertex batch for animated effects: nothing is allocated per frame.
+class FX{
+ constructor(max){this.max=max;this.data=new Float32Array(max*11);this.n=0}
+ reset(){this.n=0}
+ v(x,y,z,c,a,m=4,nx=0,ny=1,nz=0,lift=0){
+  if(this.n>=this.max)return;const d=this.data;let i=this.n++*11;
+  d[i++]=x;d[i++]=y;d[i++]=z;d[i++]=nx;d[i++]=ny;d[i++]=nz;d[i++]=c[0]+(1-c[0])*lift;d[i++]=c[1]+(1-c[1])*lift;d[i++]=c[2]+(1-c[2])*lift;d[i++]=m;d[i]=a;
+ }
+ // Lane ribbon between two centre points. e is the edge opacity factor: 1 crisp, 0 soft glow.
+ band(ax,az,bx,bz,wa,wb,y,c,a,b,e=1){
+  const l=Math.hypot(bx-ax,bz-az)||1,nx=(bz-az)/l*.5,nz=-(bx-ax)/l*.5;
+  for(const s of e===1?FX.whole:FX.halves){
+   const p=s[0],q=s[1],ep=p===0?1:e,eq=q===0?1:e;
+   const x1=ax+nx*wa*p,z1=az+nz*wa*p,x2=ax+nx*wa*q,z2=az+nz*wa*q,x3=bx+nx*wb*q,z3=bz+nz*wb*q,x4=bx+nx*wb*p,z4=bz+nz*wb*p;
+   this.v(x1,y,z1,c,a*ep);this.v(x2,y,z2,c,a*eq);this.v(x3,y,z3,c,b*eq);this.v(x1,y,z1,c,a*ep);this.v(x3,y,z3,c,b*eq);this.v(x4,y,z4,c,b*ep);
+  }
+ }
+ disc(x,y,z,rx,rz,c,a,edge=0){for(let i=0;i<24;i++){const t=TAU*i/24,u=TAU*(i+1)/24;this.v(x,y,z,c,a);this.v(x+rx*Math.cos(t),y,z+rz*Math.sin(t),c,a*edge);this.v(x+rx*Math.cos(u),y,z+rz*Math.sin(u),c,a*edge);}}
+ ring(x,y,z,r,w,c,a,inner=1){for(let i=0;i<48;i++){const t=TAU*i/48,u=TAU*(i+1)/48,q=r-w,ct=Math.cos(t),st=Math.sin(t),cu=Math.cos(u),su=Math.sin(u);
+  this.v(x+r*ct,y,z+r*st,c,a);this.v(x+r*cu,y,z+r*su,c,a);this.v(x+q*cu,y,z+q*su,c,a*inner);this.v(x+r*ct,y,z+r*st,c,a);this.v(x+q*cu,y,z+q*su,c,a*inner);this.v(x+q*ct,y,z+q*st,c,a*inner);}}
+ // Upright shapes face down the lane towards the player.
+ hoop(x,y,z,r,w,c,a){for(let i=0;i<32;i++){const t=TAU*i/32,u=TAU*(i+1)/32,q=r-w,ct=Math.cos(t),st=Math.sin(t),cu=Math.cos(u),su=Math.sin(u);
+  this.v(x+r*ct,y+r*st,z,c,a);this.v(x+r*cu,y+r*su,z,c,a);this.v(x+q*cu,y+q*su,z,c,a);this.v(x+r*ct,y+r*st,z,c,a);this.v(x+q*cu,y+q*su,z,c,a);this.v(x+q*ct,y+q*st,z,c,a);}}
+ coin(x,y,z,r,c){for(let i=0;i<24;i++){const t=TAU*i/24,u=TAU*(i+1)/24;this.v(x,y,z,c,1);this.v(x+r*Math.cos(t),y+r*Math.sin(t),z,c,1);this.v(x+r*Math.cos(u),y+r*Math.sin(u),z,c,1);}}
+ plate(x,y,z,w,h,c,a){w/=2;h/=2;this.v(x-w,y-h,z,c,a);this.v(x-w,y+h,z,c,a);this.v(x+w,y+h,z,c,a);this.v(x-w,y-h,z,c,a);this.v(x+w,y+h,z,c,a);this.v(x+w,y-h,z,c,a);}
+ // Chunky > or < leaning back like a road sign, so it reads from a sofa.
+ chevron(x,y,z,dir,h,c,a,grow=0){
+  const w=h*.42,t=h*.62,U=(u,v)=>this.v(x+dir*u,y+v*.80,z+v*.60,c,a);
+  for(const s of FX.sides){const top=s*(h+grow),x1=-w-grow,x2=-w+t+grow*1.5,x3=w+t*.5+grow*1.9,x4=w-t*.5-grow*1.1;
+   U(x1,top);U(x2,top);U(x3,0);U(x1,top);U(x3,0);U(x4,0);}
+ }
+ tri(x1,z1,x2,z2,x3,z3,y,c,a){this.v(x1,y,z1,c,a);this.v(x2,y,z2,c,a);this.v(x3,y,z3,c,a)}
+ star(x,y,z,r,c,a){for(let i=0;i<4;i++){const t=TAU*i/4,ct=Math.cos(t),st=Math.sin(t),k=r*.16;
+  this.v(x+ct*r,y+st*r,z,c,a);this.v(x-st*k,y+ct*k,z,c,a);this.v(x+st*k,y-ct*k,z,c,a);}}
+}
+FX.whole=[[-1,1]];FX.halves=[[-1,0],[0,1]];FX.sides=[-1,1];FX.shade=rgb('#1c1512');
+// The guide line follows the path in short steps, so it can fade, flow and fold off a rail.
+function pathBand(fx,path,from,to,near,far,y,c,a,b,e=1){
+ const p=path.points,span=Math.max(.01,to-from);
+ for(let i=1;i<p.length;i++){
+  const z1=Math.max(from,p[i-1][1]),z2=Math.min(to,p[i][1]);if(z2<=z1)continue;
+  const steps=Math.max(1,Math.ceil((z2-z1)/2.4));
+  for(let k=0;k<steps;k++){const u=z1+(z2-z1)*k/steps,v=z1+(z2-z1)*(k+1)/steps,f=(u-from)/span,g=(v-from)/span;
+   fx.band(pathAt(path,u+1e-7),u*SZ,pathAt(path,v),v*SZ,near+(far-near)*f,near+(far-near)*g,y,c,a+(b-a)*f,a+(b-a)*g,e);}
+ }
+}
+// Forward-pointing arrow tick lying on the line, used for flow and the main arrowhead.
+function laneArrow(fx,path,z,w,len,y,c,a,notch=.45){
+ const x=pathAt(path,z),t=(pathAt(path,z+.05)-pathAt(path,z-.05))/(.1*SZ),l=Math.hypot(t,1),dx=t/l,dz=1/l,zz=z*SZ,h=w/2;
+ const tx=x+dx*len,tz=zz+dz*len,bx=x+dx*len*notch,bz=zz+dz*len*notch;
+ fx.tri(x-dz*h,zz+dx*h,tx,tz,bx,bz,y,c,a);fx.tri(x+dz*h,zz-dx*h,tx,tz,bx,bz,y,c,a);
+}
+const LINE_START=.24;
+function guideMesh(floor,air,g){
+ const {stage,path,t,still,bumpers,position:x,fullRack}=g,warn=stage==='aim'&&path.gutter;
+ const c=warn?AMBER:GREEN,hot=warn?AMBER_HOT:GREEN_HOT,ink=warn?AMBER_INK:GREEN_INK,beat=still?.5:.5+.5*Math.sin(t*4.4);
+ const end=path.points[path.points.length-1][1],deck=AIM_Z*SZ-.10;
+ floor.disc(x,.0055,0,.30,.21,c,.42+.18*beat);
+ if(stage==='move'){
+  // A soft runway straight ahead: "the ball will go from here".
+  pathBand(floor,path,LINE_START,AIM_Z,.34,.30,.005,WHITE,.30,.22,0);
+  pathBand(floor,path,LINE_START,AIM_Z,.235,.20,.006,GREEN,.62,.26,.45);
+  const flow=still?0:t*1.1%1.5;
+  for(let z=.55+flow,i=0;z<11;z+=1.5,i++)laneArrow(floor,path,z,.17,.20,.0075,GREEN_HOT,.85*smooth(z,.4,1)*(1-smooth(z,6,11)));
+  for(const s of FX.sides){
+   const room=smooth(RAIL_X-s*x,.004,.10);if(room<=0)continue;
+   for(let i=0;i<2;i++){
+    const wave=still?.8:.5+.5*Math.sin(t*4.4-i*1.15),h=(i?.088:.112)*(1+.10*wave),px=x+s*(.235+i*.165+.022*wave),a=room*(i?.55+.45*wave:1);
+    air.chevron(px,.125,-.06,s,h,GREEN_INK,a*.92,.017);air.chevron(px,.125,-.063,s,h,GREEN,a);
+   }
+  }
+  return;
+ }
+ const locked=stage==='roll',near=locked?.125:.105,far=locked?.12:.085;
+ if(locked)pathBand(floor,path,LINE_START,end,.50+.10*beat,.42,.005,GREEN,.62,.42,0);
+ else pathBand(floor,path,LINE_START,end,.26,.24,.005,ink,.40,.30,0);
+ pathBand(floor,path,LINE_START,end,near+.042,far+.045,.006,ink,.86,.62);
+ pathBand(floor,path,LINE_START,end,near,far,.007,c,1,.94);
+ if(locked){
+  pathBand(floor,path,LINE_START,end,near*.40,far*.45,.008,GREEN_HOT,.75+.2*beat,.7);
+  // Light runs along the groove to the pins: "roll it down here".
+  if(!still)for(let i=0;i<4;i++){
+   const u=((t*.42+i/4)%1)*(end+2)-1,from=clamp(u-1.7,LINE_START,end),to=clamp(u,LINE_START,end);if(to-from<.05)continue;
+   const tail=u-.9;
+   pathBand(floor,path,from,to,.02,near*.8,.009,WHITE,0,1);if(u<end-.6)laneArrow(floor,path,to-.02,near*1.9,.34,.0092,WHITE,1,.12);
+   if(tail>from)pathBand(floor,path,from,tail,.3,.6,.0085,GREEN_HOT,0,.5,0);if(to>Math.max(from,tail))pathBand(floor,path,Math.max(from,tail),clamp(u+.9,0,end),.6,.3,.0085,GREEN_HOT,.5,0,0);
+  }
+ }else{
+  const flow=still?0:t*1.6%1.3,head=Math.min(1.9,Math.max(.5,end-1.6));
+  for(let z=.5+flow;z<end-.5;z+=1.3)if(z<head-.3||z>head+1.5)laneArrow(floor,path,z,.085,.24,.008,hot,.95*(1-smooth(z,7,13)));
+  laneArrow(floor,path,head-.07,.45,1.06,.0090,ink,.95,.10);laneArrow(floor,path,head,.35,.86,.0095,c,1,.10);laneArrow(floor,path,head+.16,.15,.42,.0098,hot,.8,.10);
+ }
+ // Amber shows where the ball would drop: down the gutter from the crossing point.
+ if(path.gutter){
+  const side=Math.sign(path.x),from=end*SZ;
+  floor.band(side*.602,from,side*.602,DECK,.09,.09,.006,c,.75,.35);
+  if(warn){const s=(.075+.013*from)*(1+.08*beat),y=s*1.25+.03,sx=side*.602,z=from-.02;
+   air.coin(sx,y,z,s*1.18,AMBER_INK);air.coin(sx,y,z-.004,s,AMBER);air.plate(sx,y+s*.20,z-.008,s*.27,s*.80,AMBER_INK,1);air.plate(sx,y-s*.48,z-.008,s*.27,s*.25,AMBER_INK,1);}
+  return;
+ }
+ for(const [bx,bz] of path.bounces){const s=Math.sign(bx),r=.15+.03*beat;floor.disc(bx+s*.06,.0085,bz*SZ,r*1.6,r*2.2,c,.65);air.disc(bx+s*.10,.150,bz*SZ,r*.55,r*1.3,WHITE,.55);}
+ // Upright target ring: a flat one is only a sliver from the approach. It grows
+ // a second ring when the line meets the strike pocket of a full rack.
+ const pocket=fullRack&&Math.abs(Math.abs(path.x)-.064)<.016,r=.225+(still?0:.018*beat),y=.215;
+ air.hoop(path.x,y,deck,r+.018,.078,ink,.9);air.hoop(path.x,y,deck-.004,r,.042,c,1);
+ if(pocket||locked)air.hoop(path.x,y,deck-.006,r+.066,.024,pocket?WHITE:c,.55+.4*beat);
+}
+// Inflatable gutter bumpers: pinched tubes that swell out of the centre lane's gutters.
+const railColors={club:['#19b9a5','#ffe3ab'],neon:['#e23fd4','#46d7ff'],alpine:['#ee7b32','#fff0cf']};
+for(const k in railColors)railColors[k]=railColors[k].map(rgb);
+const RAIL_FROM=-1.0,RAIL_SEGMENTS=18,RAIL_ARC=[-.13,.03,.18,.31,.375,.395,.475,.495,.66,.84,1.13],RAIL_TO=DECK-.16;
+function bumperMesh(fx,theme,rise,hit,still){
+ fx.reset();if(rise<=0)return;
+ const up=rise>=1?1:1+2.2*Math.pow(rise-1,3)+1.2*Math.pow(rise-1,2),len=(RAIL_TO-RAIL_FROM)/RAIL_SEGMENTS,RINGS=6,SIDES=RAIL_ARC.length-1,colors=railColors[theme]||railColors.club;
+ const age=hit?Number(hit.age)||0:9,k=age>=0&&age<.35?Math.pow(1-age/.35,1.3):0,hz=hit?(Number(hit.z)||0)*SZ:0,press=still?0:k*Math.cos(age*17);
+ const point=(side,seg,ring,j)=>{
+  const u=ring/RINGS,z=RAIL_FROM+(seg+u)*len,puff=.62+.38*Math.pow(Math.sin(Math.PI*u),.55),d=(z-hz)/.62;
+  const near=k&&Math.sign(hit.side||1)===side?Math.exp(-d*d):0,q=near*press*1.35,a=Math.PI*RAIL_ARC[j],ct=Math.cos(a),st=Math.sin(a);
+  const slope=(u<.5?-1:1)*Math.pow(Math.abs(u*2-1),5)*.8;
+  const gloss=j===5||j===6?.78*smooth(puff,.7,.95):0;
+  // j runs from the lane-facing side over the top to the outside.
+  fx.v(side*(.606+q*.034-ct*.067*puff*(1-.34*q)),.030+st*.104*puff*(1+.30*q)-(1-up)*.20,z,colors[seg%2],1,2,-side*ct*.96,st,slope,Math.min(.9,gloss+near*k*.85));
+ };
+ for(const side of FX.sides)for(let s=0;s<RAIL_SEGMENTS;s++)for(let r=0;r<RINGS;r++)for(let j=0;j<SIDES;j++){
+  point(side,s,r,j);point(side,s,r+1,j);point(side,s,r+1,j+1);point(side,s,r,j);point(side,s,r+1,j+1);point(side,s,r,j+1);
+ }
+}
+// Celebration pieces are a fixed seeded table; positions come only from the age.
+const PARTY_MAX=160,PARTY_LIFE=1.9,party=[];
+{const r=seeded(9041),paint=['#ffd23f','#ff5d8f','#3ed9ff','#bafb45','#ff8b3d','#b98bff','#ffffff'].map(rgb);
+ for(let i=0;i<PARTY_MAX;i++){const cannon=i%3-1,a=cannon*-.55+(r()-.5)*1.5;
+  party.push({x:cannon*.62,vx:Math.sin(a)*(1.7+r()*2.2),vy:1.5+r()*2.4,vz:-.25-r()*1.9,delay:r()*.10+(i%4===3?.22:0),size:.030+r()*.030,turn:5+r()*9,phase:r()*TAU,sway:r()*TAU,color:paint[(i*5+(i/7|0)*3)%paint.length]});}}
+const partyCount=kind=>kind==='strike'?PARTY_MAX:kind==='spare'?72:kind==='nice'?16:0;
+function celebrationMesh(floor,air,glow,p,celebrate,still){
+ const kind=celebrate.kind,count=partyCount(kind),age=Math.max(0,Number(celebrate.age)||0);if(!count)return;
+ const big=kind==='strike',power=big?1:kind==='spare'?.72:.5,z0=DECK+.24,gold=rgb(p.light),accent=rgb(p.accent);
+ if(still){glow.disc(0,.012,z0,1.5*power+.3,1.1*power+.2,gold,.55*power+.15);if(kind!=='nice')floor.ring(0,.013,z0,.95*power,.045,GREEN,.8);return;}
+ if(age>PARTY_LIFE)return;
+ const out=1-smooth(age,1.35,PARTY_LIFE);
+ glow.disc(0,.012,z0,1.9*power,1.4*power,gold,.8*power*Math.exp(-age*1.9));
+ if(kind!=='nice')for(let i=0;i<(big?2:1);i++){
+  const q=(age-i*.16)/.85;if(q<=0||q>=1)continue;const ease=1-Math.pow(1-q,2.4),r=.2+(big?2.3:1.35)*ease;
+  air.ring(0,.10,z0,r,(.30-.14*q)*power,i?WHITE:accent,(1-q)*.95,.0);air.ring(0,.105,z0,r,.045,WHITE,(1-q));
+ }
+ if(big){
+  // Two follow-spots cross the deck and swing away again.
+  const on=smooth(age,0,.12)*out;
+  for(const s of FX.sides){const top=s*1.75,x=s*Math.cos(age*3.3)*1.25,w=.34;
+   for(const k of FX.sides){glow.v(top,3.1,z0-.75,gold,.50*on);glow.v(x,.02,z0-.28,gold,.30*on);glow.v(x+k*w,.02,z0-.28,gold,0);}
+   glow.disc(x,.014,z0-.28,w*1.15,w*.8,gold,.75*on);}
+ }
+ for(let i=0;i<count;i++){
+  const c=party[i],t=age-c.delay;if(t<=0)continue;
+  if(kind==='nice'){const life=1.15,q=t/life;if(q>=1)continue;const a=c.phase,r=.35+.65*(i%5)/5;air.star(Math.cos(a)*r*.95,.24+Math.abs(Math.sin(a))*r*.8+q*.25,z0-.5,(.055+c.size)*Math.sin(Math.PI*q),i%2?WHITE:gold,1);continue;}
+  const drag=1-Math.exp(-t*1.55),x=c.x+c.vx*power*drag/1.55+Math.sin(t*3.1+c.sway)*.045,y=.14+c.vy*power*drag-.73*t*t,z=z0+c.vz*power*drag*.9;
+  if(y<.015)continue;
+  const spin=c.phase+t*c.turn,ca=Math.cos(spin),sa=Math.sin(spin),w=c.size*(big?1:.92),h=w*1.5*Math.max(.20,Math.abs(Math.cos(spin*.73))),lift=.35*Math.abs(Math.sin(spin*.73));
+  const ax=ca*w,ay=sa*w,bx=-sa*h,by=ca*h;
+  air.v(x-ax-bx,y-ay-by,z,c.color,out,4,0,1,0,lift);air.v(x+ax-bx,y+ay-by,z,c.color,out,4,0,1,0,lift);air.v(x+ax+bx,y+ay+by,z,c.color,out,4,0,1,0,lift);
+  air.v(x-ax-bx,y-ay-by,z,c.color,out,4,0,1,0,lift);air.v(x+ax+bx,y+ay+by,z,c.color,out,4,0,1,0,lift);air.v(x-ax+bx,y-ay+by,z,c.color,out,4,0,1,0,lift);
+ }
+}
+// True path of the current delivery, sampled from the ball itself.
+const TRAIL_INK=rgb('#3d1c0a'),TRAIL_MAX=180,TRAIL_STEP=.12,TRAIL_REACH=8.5;
+class Trail{
+ constructor(){this.x=new Float32Array(TRAIL_MAX);this.z=new Float32Array(TRAIL_MAX);this.s=new Float32Array(TRAIL_MAX);this.clear()}
+ clear(){this.n=0;this.age=0}
+ add(x,z,s){
+  const n=this.n;if(n>1&&z-this.z[n-2]<TRAIL_STEP){this.x[n-1]=x;this.z[n-1]=z;this.s[n-1]=s;return}
+  if(n===TRAIL_MAX){this.x.copyWithin(0,1);this.z.copyWithin(0,1);this.s.copyWithin(0,1);this.n--}
+  this.x[this.n]=x;this.z[this.n]=z;this.s[this.n++]=s;
+ }
+ get opacity(){return 1-smooth(this.age,1.2,2.6)}
+ color(i,out){const k=1-smooth(this.s[i],.35,.88);const from=k<.5?GREEN:SUN,to=k<.5?SUN:ORANGE,q=(k*2)%1||(k===1?1:0);for(let j=0;j<3;j++)out[j]=from[j]+(to[j]-from[j])*q;return out}
+ fade(i){return clamp(1-(this.z[this.n-1]-this.z[i])/TRAIL_REACH,0,1)}
+ mesh(fx){
+  const o=this.opacity;if(this.n<2||o<=0)return;const c=Trail.tint;
+  for(let layer=0;layer<4;layer++)for(let i=1;i<this.n;i++){
+   const b=this.fade(i);if(b<=0)continue;const a=this.fade(i-1),z1=this.z[i-1]*SZ,z2=this.z[i]*SZ;if(z2>DECK+1.05)break;
+   this.color(i,c);
+   if(layer===0)fx.band(this.x[i-1],z1,this.x[i],z2,.20+.24*a,.20+.24*b,.0100,c,.60*a*o,.60*b*o,0);
+   else if(layer===1)fx.band(this.x[i-1],z1,this.x[i],z2,.08+.12*a,.08+.12*b,.0103,TRAIL_INK,.42*a*o,.42*b*o);
+   else if(layer===2)fx.band(this.x[i-1],z1,this.x[i],z2,.05+.11*a,.05+.11*b,.0106,c,.95*a*o,.95*b*o);
+   else fx.band(this.x[i-1],z1,this.x[i],z2,.05*a,.05*b,.0112,WHITE,.8*a*a*o,.8*b*b*o);
+  }
+ }
+}
+Trail.tint=[0,0,0];
 class BallZBowlingScene{
  constructor(canvas){
   this.canvas=canvas;this.theme='club';this.palette=themes.club;this.follow=0;this.lastZ=0;this.spin=0;this.dead=false;this.idleKey=null;this.idleAt=0;
+  this.clock=0;this.rise=0;this.line=null;this.push=0;this.dolly=0;this.shake=null;this.standing=null;this.trail=new Trail();
   try{
    const gl=this.gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance',depth:true});
    if(!gl)throw new Error('WebGL unavailable');
@@ -518,7 +706,11 @@ class BallZBowlingScene{
    this.idleKey=null;this.pr=matrix(gl);gl.useProgram(this.pr);
    this.attrs=['aP','aN','aC','aM','aA'].map(n=>gl.getAttribLocation(this.pr,n));
    this.uni={};for(const k of ['uVP','uEye','uLight','uFog','uGlow','uAccent','uVenue','uVista','uVistaOn'])this.uni[k]=gl.getUniformLocation(this.pr,k);
-   this.staticBuf=gl.createBuffer();this.liveBuf=gl.createBuffer();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);
+   this.staticBuf=gl.createBuffer();this.liveBuf=gl.createBuffer();this.pinBuf=gl.createBuffer();this.reflectBuf=gl.createBuffer();
+   this.pinKey=this.reflectKey=this.railKey=null;this.pinCount=this.reflectCount=this.railCount=0;
+   this.floorFX=this.floorFX||new FX(9000);this.airFX=this.airFX||new FX(4200);this.glowFX=this.glowFX||new FX(400);this.railFX=this.railFX||new FX(2*RAIL_SEGMENTS*6*(RAIL_ARC.length-1)*6);
+   for(const f of [this.floorFX,this.airFX,this.glowFX,this.railFX])f.buffer=null;
+   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.rebuild();
    this.vistaReady=false;
    this.vista=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.vista);
@@ -535,6 +727,11 @@ class BallZBowlingScene{
  rebuild(){const gl=this.gl,m=sceneMesh(this.palette,this.theme);gl.bindBuffer(gl.ARRAY_BUFFER,this.staticBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.a),gl.STATIC_DRAW);this.staticCount=m.a.length/11}
  bind(buffer){const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,buffer);let offset=0;for(let i=0;i<5;i++){const a=this.attrs[i],n=i<3?3:1;if(a>=0){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,44,offset)}offset+=n*4;}}
  draw(m){if(!m.a.length)return;const gl=this.gl;this.bind(this.liveBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.a),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,m.a.length/11)}
+ // Upload once, then redraw from the GPU until the matching key changes.
+ store(buffer,a){const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);return a.length/11}
+ drawStored(buffer,count){if(!count)return;const gl=this.gl;this.bind(buffer);gl.drawArrays(gl.TRIANGLES,0,count)}
+ upload(fx){const gl=this.gl;if(!fx.buffer){fx.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,fx.buffer);gl.bufferData(gl.ARRAY_BUFFER,fx.data.byteLength,gl.DYNAMIC_DRAW)}else gl.bindBuffer(gl.ARRAY_BUFFER,fx.buffer);if(fx.n)gl.bufferSubData(gl.ARRAY_BUFFER,0,fx.data.subarray(0,fx.n*11))}
+ drawFX(fx){if(!fx.n)return;this.upload(fx);this.drawStored(fx.buffer,fx.n)}
  resize(){const c=this.canvas,w=c.clientWidth||c.width||960,h=c.clientHeight||c.height||540,d=Math.min(root.devicePixelRatio||1,1.6);
   const cap=Math.min(d,1600/w,1080/h);const pw=Math.max(1,Math.round(w*cap)),ph=Math.max(1,Math.round(h*cap));
   if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}
@@ -559,18 +756,40 @@ class BallZBowlingScene{
   if(this.dead)return;
   const p=this.palette,ball=state.ball||{},pins=state.pins||[],a=Number(state.aim)||0,x=Number(state.position)||0,z=Number(ball.z)||0,dt=clamp(Number(state.dt)||1/60,.001,.1);
   const live=root.BallZLivingBall?.liveAxis?.();
+  const phase=String(state.phase||''),reduced=state.reduced===true,bumpers=state.bumpers===true,stage=STAGES[state.stage]&&phase==='aim'?state.stage:'aim';
+  const party=state.celebrate&&partyCount(state.celebrate.kind)?state.celebrate:null,hit=state.bumperHit&&Number(state.bumperHit.age)<.35?state.bumperHit:null;
+  const tick=/pause/i.test(phase)?0:dt,shot=z>.045||/rolling|rollout|shot|settling|celebrat|result/i.test(phase);
+  this.clock=(this.clock+tick)%3600;
+  const rising=this.rise!==(bumpers?1:0);
+  if(rising)this.rise=reduced?(bumpers?1:0):clamp(this.rise+(bumpers?dt/.5:-dt/.35),0,1);
   // Avoid rebuilding moving-object meshes on every idle animation frame. Aim
   // changes, rack, resize, panorama loads and context restoration invalidate it.
-  // A periodic refresh also supports browser compositor/visibility changes.
-  if(state.phase==='aim'&&Math.abs(z)<.001){
+  // Guides alone repaint at about 30 fps from meshes already on the GPU; moving
+  // bumpers and celebrations always draw. A periodic refresh also supports
+  // browser compositor/visibility changes.
+  if(phase==='aim'&&Math.abs(z)<.001){
    const now=typeof performance!=='undefined'?performance.now():Date.now();
-   const key=[live?.map(n=>Math.round(n*500)).join(","),this.theme,this.vistaReady,this.canvas.clientWidth,this.canvas.clientHeight,root.devicePixelRatio,Math.round(a*10000),x,pins.map(v=>v.standing!==false&&v.visible!==false?1:0).join('')].join('|');
-   if(key===this.idleKey&&now-this.idleAt<250)return;
+   const key=[live?.map(n=>Math.round(n*500)).join(","),this.theme,this.vistaReady,this.canvas.clientWidth,this.canvas.clientHeight,root.devicePixelRatio,Math.round(a*10000),x,pins.map(v=>v.standing!==false&&v.visible!==false?1:0).join(''),stage,bumpers,reduced,party?party.kind:''].join('|');
+   const busy=rising||hit||(party&&!reduced&&Number(party.age)<=PARTY_LIFE+.1);
+   if(!busy&&key===this.idleKey&&now-this.idleAt<(reduced?250:this.gl?30:64))return;
    this.idleKey=key;this.idleAt=now;
   }else this.idleKey=null;
-  const shot=z>.045||/rolling|rollout|shot|settling|celebrat|result/i.test(String(state.phase||''));
-  if(z<this.lastZ-.8||!shot){this.follow=0;this.spin=0}
-  if(shot){this.spin+=(z-this.lastZ)/Math.max(.07,Number(ball.radius)||.109);let target=clamp(z*SZ-2.1,0,DECK-3.25);if(/celebrat|result/i.test(state.phase||'')&&z>12)target=DECK-3.25;this.follow+=(target-this.follow)*(1-Math.exp(-dt*6.7))}
+  const upright=pins.reduce((n,v)=>n+(v.standing!==false&&v.visible!==false?1:0),0);
+  // Every delivery starts clean: no trail, shake or camera move carries over.
+  if(z<this.lastZ-.8||!shot){this.follow=0;this.spin=0;this.push=0;this.dolly=0;this.shake=null;this.standing=upright;this.trail.clear()}
+  if(shot){this.spin+=(z-this.lastZ)/Math.max(.07,Number(ball.radius)||.109);let target=clamp(z*SZ-2.1,0,DECK-3.25);if(/celebrat|result/i.test(phase)&&z>12)target=DECK-3.25;this.follow+=(target-this.follow)*(1-Math.exp(-tick*6.7));
+   if(this.standing===null)this.standing=upright;
+   if(this.shake===null&&upright<this.standing)this.shake=0;else if(this.shake!==null)this.shake+=tick;
+   this.push+=((reduced?0:smooth(z,11,17.6))-this.push)*(1-Math.exp(-tick*4));
+   this.dolly+=((!reduced&&party?.kind==='strike'?1:0)-this.dolly)*(1-Math.exp(-tick*1.25));
+   if(ball.visible!==false&&z>.02&&z<19.6)this.trail.add(Number(ball.x)||0,z,Number.isFinite(state.straight)?clamp(state.straight,0,1):1);
+   if(ball.visible===false||/celebrat|result/i.test(phase))this.trail.age+=tick;
+  }
+  const guides=!shot&&!/pause|menu|summary|finish/i.test(phase);
+  if(guides){
+   const from=Number.isFinite(state.position)?state.position:Number.isFinite(ball.x)?ball.x:x,to=stage==='move'?0:a,l=this.line;
+   if(!l||l.from!==from||l.to!==to||l.bumpers!==bumpers)this.line={from,to,bumpers,path:aimPath(from,to,bumpers)};
+  }
   const angle=Number.isFinite(ball.spin)&&shot?ball.spin:this.spin;
   const fallback=V(.91,.4146082488*Math.cos(angle),-.4146082488*Math.sin(angle));
   if(root.document?.body?.dataset.bzBallPower!=="live")this.lastLiveAxis=null;
@@ -579,27 +798,57 @@ class BallZBowlingScene{
   this.lastZ=z;let aspect=this.resize();
   if(!this.gl){if(this.ctx)this.render2D(state,shot);return}
   const gl=this.gl,w=this.canvas.width,h=this.canvas.height,eye=V(shot?clamp((Number(ball.x)||0)*.32,-.23,.23):x*.35,.78+Math.min(1,this.follow/10)*.12,this.follow-2.1);
-  const target=V(shot?0:x*.10,.18,Math.max(this.follow+2.8,3.8)),fov=aspect<.9?.85:.70;
+  const target=V(shot?0:x*.10,.18,Math.max(this.follow+2.8,3.8)),fov=(aspect<.9?.85:.70)*(1-.13*this.push);
+  if(shot&&!reduced){
+   const e=this.dolly;eye[2]+=e*.85;eye[1]+=e*.16;target[1]+=e*.14;
+   if(this.shake!==null&&this.shake<.4){const k=.026*Math.exp(-this.shake*9),q=this.shake*TAU;eye[0]+=k*Math.sin(q*11);eye[1]+=k*Math.cos(q*13+.4);target[1]+=k*.6*Math.sin(q*9)}
+  }
   this.camera={eye,target,fov,aspect};
   gl.viewport(0,0,w,h);gl.clearColor(...rgb(p.sky),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.pr);
   gl.uniformMatrix4fv(this.uni.uVP,false,mul(persp(fov,aspect,.05,80),lookAt(eye,target)));gl.uniform3fv(this.uni.uEye,eye);
   gl.uniform3fv(this.uni.uLight,this.theme==='alpine'?V(-.4,1,-.22):V(-.35,.95,-.43));gl.uniform3fv(this.uni.uFog,rgb(p.fog));gl.uniform3fv(this.uni.uGlow,rgb(p.light));gl.uniform3fv(this.uni.uAccent,rgb(p.accent));gl.uniform1f(this.uni.uVenue,this.theme==='alpine'?2:this.theme==='neon'?1:0);gl.uniform1f(this.uni.uVistaOn,this.vistaReady?1:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.vista);gl.uniform1i(this.uni.uVista,0);
   this.bind(this.staticBuf);gl.drawArrays(gl.TRIANGLES,0,this.staticCount);
-  const shadows=new Mesh(),objects=new Mesh();
-  const aimVisible=!shot&&!/pause|menu|summary|finish/i.test(String(state.phase||''));
-  if(aimVisible){const ox=Number.isFinite(state.position)?state.position:Number.isFinite(ball.x)?ball.x:x;aimMesh(shadows,p,ox,a,pins.filter(pin=>pin.standing!==false&&pin.visible!==false).length===10);}
+  const shadows=new Mesh(),balls=new Mesh(),floor=this.floorFX,air=this.airFX,glow=this.glowFX;floor.reset();air.reset();glow.reset();
+  let pinKey='';
   for(const pinData of pins){if(pinData.visible===false)continue;
    const px=Number(pinData.x)||0,pz=(Number(pinData.z)||18.29)*SZ,fall=Number.isFinite(pinData.fall)?pinData.fall:pinData.standing===false?1:0,fa=Number(pinData.fallAngle)||0;
-   for(let k=0;k<4;k++)shadows.disc(px+Math.sin(fa)*fall*.095,.004+k*.0001,pz+fall*.091*Math.cos(fa)*SZ,.072+k*.025+fall*.10,.052+k*.018+fall*.075,'#171911',4,.18-k*.036);
-   const rock=fall>0&&fall<1?Math.sin(fall*Math.PI)*.009:0;
-   pin(objects,p,V(px,fall*.056+.002+rock,pz),fall,fa,Number(pinData.tumble)||0);
+   for(let k=0;k<4;k++)shadows.disc(px+Math.sin(fa)*fall*.095,.013+k*.0001,pz+fall*.091*Math.cos(fa)*SZ,.072+k*.025+fall*.10,.052+k*.018+fall*.075,'#171911',4,.18-k*.036);
+   pinKey+=px+','+pz+','+fall+','+fa+','+(Number(pinData.tumble)||0)+';';
   }
-  if(ball.visible!==false||aimVisible){const bx=!shot&&Number.isFinite(state.position)?state.position:Number.isFinite(ball.x)?ball.x:x,bz=z*SZ,r=Number(ball.radius)||.109;
-   for(let k=0;k<4;k++)shadows.disc(bx,.005+k*.0001,bz+.018,r*(1.04+k*.20),r*(.69+k*.16),'#11202a',4,.16-k*.025);
-   sphere(objects,{...ball,x:bx,z},this.ballAxis);
+  if(pinKey!==this.pinKey){
+   const m=new Mesh();
+   for(const pinData of pins){if(pinData.visible===false)continue;
+    const fall=Number.isFinite(pinData.fall)?pinData.fall:pinData.standing===false?1:0,rock=fall>0&&fall<1?Math.sin(fall*Math.PI)*.009:0;
+    pin(m,p,V(Number(pinData.x)||0,fall*.056+.002+rock,(Number(pinData.z)||18.29)*SZ),fall,Number(pinData.fallAngle)||0,Number(pinData.tumble)||0);
+   }
+   this.pinKey=pinKey;this.pinMesh=m;this.pinCount=this.store(this.pinBuf,m.a);
   }
-  // Transparent contact shadows are drawn without depth writes; moving meshes stay opaque.
-  gl.depthMask(false);this.draw(reflectedMesh(objects,eye,this.theme));this.draw(shadows);gl.depthMask(true);this.draw(objects);
+  const bx=!shot&&Number.isFinite(state.position)?state.position:Number.isFinite(ball.x)?ball.x:x,showBall=ball.visible!==false||guides;
+  if(showBall){const bz=z*SZ,r=Number(ball.radius)||.109;
+   for(let k=0;k<4;k++)shadows.disc(bx,.0132+k*.0001,bz+.018,r*(1.04+k*.20),r*(.69+k*.16),'#11202a',4,.16-k*.025);
+   sphere(balls,{...ball,x:bx,z},this.ballAxis);
+  }
+  // Reflections depend on the eye and the objects, never on the animated guides.
+  const reflectKey=pinKey+'|'+eye.join()+'|'+this.theme+'|'+(showBall?bx+','+z+','+this.ballAxis.join():'');
+  if(reflectKey!==this.reflectKey){this.reflectKey=reflectKey;const m=reflectedMesh(this.pinMesh,eye,this.theme);for(const n of reflectedMesh(balls,eye,this.theme).a)m.a.push(n);this.reflectCount=this.store(this.reflectBuf,m.a);}
+  const railKey=this.theme+'|'+this.rise+'|'+(hit?hit.side+','+hit.z+','+hit.age+','+reduced:'');
+  if(railKey!==this.railKey){this.railKey=railKey;bumperMesh(this.railFX,this.theme,this.rise,hit,reduced);this.railCount=this.railFX.n;if(this.railCount)this.upload(this.railFX);}
+  if(this.rise>0)for(const s of FX.sides)floor.band(s*.50,RAIL_FROM,s*.50,RAIL_TO,.12,.12,.004,FX.shade,.34*this.rise,.34*this.rise,0);
+  if(guides)guideMesh(floor,air,{stage,path:this.line.path,t:this.clock,still:reduced,bumpers,position:bx,fullRack:upright===10});
+  else if(shot&&this.line){
+   // The locked green line stays put under the roll, so any curve away from it is visible.
+   const o=1-smooth(z,15.5,18.2);
+   if(o>0){pathBand(floor,this.line.path,LINE_START,this.line.path.points[this.line.path.points.length-1][1],.13,.12,.006,GREEN_INK,.42*o,.34*o);pathBand(floor,this.line.path,LINE_START,this.line.path.points[this.line.path.points.length-1][1],.085,.08,.007,GREEN,.72*o,.62*o);}
+  }
+  if(shot)this.trail.mesh(floor);
+  if(hit){const k=Math.pow(1-clamp(Number(hit.age)||0,0,.35)/.35,1.4),s=Math.sign(hit.side||1);glow.disc(s*.50,.014,(Number(hit.z)||0)*SZ,.34,.62,WHITE,.75*k);}
+  if(party)celebrationMesh(floor,air,glow,p,party,reduced);
+  // Transparent floor art is drawn without depth writes; moving meshes stay opaque.
+  gl.depthMask(false);this.drawStored(this.reflectBuf,this.reflectCount);this.drawFX(floor);this.draw(shadows);gl.depthMask(true);
+  if(this.rise>0)this.drawStored(this.railFX.buffer,this.railCount);
+  this.drawStored(this.pinBuf,this.pinCount);this.draw(balls);
+  gl.depthMask(false);if(glow.n){gl.blendFunc(gl.SRC_ALPHA,gl.ONE);this.drawFX(glow);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}
+  this.drawFX(air);gl.depthMask(true);
  }
  render2D(state,shot){
   const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,p=this.palette,ball=state.ball||{},pins=state.pins||[];
@@ -619,10 +868,41 @@ class BallZBowlingScene{
   for(let lane=-1;lane<=1;lane++)for(let i=0;i<23;i++){const l=lane*1.56-.533+i/23*1.066,r=l+1.066/23;polygon([proj(l,0).slice(0,2),proj(r,0).slice(0,2),proj(r,19.5).slice(0,2),proj(l,19.5).slice(0,2)],i%3===0?p.board2:p.board)}
   const wash=ctx.createLinearGradient(0,horizon,0,h);wash.addColorStop(0,'#111e285c');wash.addColorStop(.5,'#0000');wash.addColorStop(1,'#2c19122f');
   for(let lane=-1;lane<=1;lane++){const l=lane*1.56-.533,r=l+1.066;polygon([proj(l,0).slice(0,2),proj(r,0).slice(0,2),proj(r,19.5).slice(0,2),proj(l,19.5).slice(0,2)],wash)}
+  this.extras2D(state,shot,polygon,proj);
   for(const pinData of [...pins].sort((a,b)=>b.z-a.z)){if(pinData.visible===false)continue;const [x,y,d]=proj(pinData.x,pinData.z),s=h*.085*d;ctx.save();ctx.translate(x,y);ctx.rotate((pinData.fall||0)*Math.PI*.46);ctx.fillStyle='#f8f1dd';ctx.beginPath();ctx.moveTo(-s*.20,0);ctx.bezierCurveTo(-s*.37,-s*.46,-s*.08,-s*.62,-s*.1,-s*.82);ctx.bezierCurveTo(-s*.28,-s*1.11,s*.28,-s*1.11,s*.10,-s*.82);ctx.bezierCurveTo(s*.08,-s*.62,s*.37,-s*.46,s*.20,0);ctx.fill();ctx.fillStyle='#b53f3c';ctx.fillRect(-s*.12,-s*.72,s*.24,s*.105);ctx.restore()}
   if(ball.visible!==false||!shot){let [x,y,d]=proj(!shot&&Number.isFinite(state.position)?state.position:Number(ball.x)||0,Number(ball.z)||0),r=h*.045*d;ctx.fillStyle='#10182075';ctx.beginPath();ctx.ellipse(x,y,r*1.08,r*.27,0,0,Math.PI*2);ctx.fill();root.BallZLivingBall.draw(ctx,x,y-r,r,this.ballAxis)}
  }
+ // Flat versions of the bumpers, stage guides and trail for the fallback alley.
+ extras2D(state,shot,polygon,proj){
+  const ctx=this.ctx,css=(c,a=1)=>'rgba('+c.map(n=>Math.round(clamp(n,0,1)*255)).join()+','+a+')',at=(x,z,y)=>proj(x,z,y).slice(0,2);
+  const strip=(x1,z1,x2,z2,w,c)=>polygon([at(x1-w/2,z1),at(x1+w/2,z1),at(x2+w/2,z2),at(x2-w/2,z2)],c);
+  const start=Math.max(0,this.follow/SZ),beat=state.reduced===true?.5:.5+.5*Math.sin(this.clock*4.4);
+  const line=(path,from,to,w,c)=>{const p=path.points;for(let i=1;i<p.length;i++){const a=Math.max(from,start,p[i-1][1]),b=Math.min(to,p[i][1]);
+   for(let z=a;z<b;z+=2){const e=Math.min(b,z+2);strip(pathAt(path,z+1e-7),z,pathAt(path,e),e,w,c)}}};
+  if(this.rise>0){const colors=railColors[this.theme]||railColors.club,h=.17*this.rise;
+   for(const s of FX.sides)for(let i=12;i>=0;i--){const a=Math.max(start,i*1.4),b=(i+1)*1.4;if(b<=a)continue;const c=colors[i%2],hot=state.bumperHit&&state.bumperHit.side===s&&Number(state.bumperHit.age)<.35&&Math.abs(state.bumperHit.z-(a+b)/2)<1.2;
+    polygon([at(s*.535,a),at(s*.555,a,h),at(s*.555,b,h),at(s*.535,b)],css(mix(c,'#000000',hot?0:.22)));
+    polygon([at(s*.555,a,h),at(s*.67,a,h),at(s*.67,b,h),at(s*.555,b,h)],css(hot?WHITE:c));}}
+  const path=this.line?.path;
+  if(path&&!shot&&!/pause|menu|summary|finish/i.test(String(state.phase||''))){
+   const stage=STAGES[state.stage]&&state.phase==='aim'?state.stage:'aim',warn=stage==='aim'&&path.gutter,c=warn?AMBER:GREEN,ink=warn?AMBER_INK:GREEN_INK,end=path.points[path.points.length-1][1],x=this.line.from;
+   if(stage==='move'){
+    line(path,.2,AIM_Z,.26,css(GREEN,.40));
+    for(const s of FX.sides){if(RAIL_X-s*x<.02)continue;const [cx,cy,d]=proj(x+s*(.27+.02*beat),0,.12),q=this.canvas.height*.045*d;ctx.lineJoin=ctx.lineCap='round';
+     for(const [w,color] of [[.95,GREEN_INK],[.55,GREEN]]){ctx.strokeStyle=css(color);ctx.lineWidth=q*w;ctx.beginPath();ctx.moveTo(cx-s*q*.45,cy-q);ctx.lineTo(cx+s*q*.45,cy);ctx.lineTo(cx-s*q*.45,cy+q);ctx.stroke()}}
+   }else{
+    if(stage==='roll')line(path,.2,end,.28+.05*beat,css(GREEN,.35));
+    line(path,.2,end,.13,css(ink));line(path,.2,end,.085,css(c));
+    if(stage==='aim'){const z=Math.min(2.6,end*.5),q=pathAt(path,z),t=pathAt(path,z+1.3);polygon([at(q-.17,z),at(t,z+1.3),at(q+.17,z)],css(ink));polygon([at(q-.125,z+.08),at(t,z+1.16),at(q+.125,z+.08)],css(c))}
+    if(!path.gutter){const [cx,cy,d]=proj(path.x,AIM_Z,.10),r=this.canvas.height*.055*d*(1+.08*beat);for(const [w,color] of [[.62,ink],[.32,c]]){ctx.strokeStyle=css(color);ctx.lineWidth=Math.max(2,r*w);ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.stroke()}}
+   }
+  }
+  if(shot){
+   if(path)line(path,.2,path.points[path.points.length-1][1],.07,css(GREEN,.5));
+   const t=this.trail,o=t.opacity;if(o>0)for(let i=1;i<t.n;i++){const f=t.fade(i);if(f<=0||t.z[i]<=start)continue;strip(t.x[i-1],Math.max(start,t.z[i-1]),t.x[i],t.z[i],.05+.11*f,css(t.color(i,Trail.tint),.9*f*o))}
+  }
+ }
 }
 root.BallZBowlingScene=BallZBowlingScene;
-if(typeof module!=='undefined')module.exports={BallZBowlingScene,sceneMesh,themes,aimPoint};
+if(typeof module!=='undefined')module.exports={BallZBowlingScene,sceneMesh,themes,aimPoint,aimPath,FX,guideMesh,bumperMesh,celebrationMesh,Trail,PARTY_MAX};
 })(globalThis);
