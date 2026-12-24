@@ -78,7 +78,7 @@ const I=Render.rotation(0,0,0);assert(I.every((x,i)=>Math.abs(x-[1,0,0,0,1,0,0,0
 
 // 6. Route: a small eager stub registers with the shared lifecycle; the game loads on demand.
 const calls=[];let adapter=null;
-const win={BallZPlatform:{has:()=>false,register:(id,a)=>{if(id==='eight-ballz')adapter=a;else assert.equal(id,'big-catch','the shared stub file also registers Big Catch');}}};
+const win={BallZPlatform:{has:()=>false,register:(id,a)=>{if(id==='eight-ballz')adapter=a;else assert(['big-catch','smash-shop'].includes(id),'the shared stub file also registers Big Catch and Smash Shop');}}};
 vm.runInNewContext(read('console-shell/eight-ballz-route.js'),{window:win});
 assert(adapter&&adapter.resumeLabel()===null,'no Keep playing/New game prompt');
 adapter.phase(true);adapter.enter('home');adapter.sample([0,9.81,0],[0,0,0],.00125,[1,0,0,0]);
