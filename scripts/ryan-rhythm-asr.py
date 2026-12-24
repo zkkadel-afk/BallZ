@@ -19,3 +19,4 @@ for name in ("base.en", "small.en"):
         print(asset, "|", cue, "|", name, "|", heard, flush=True)
 (OUT / "asr.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
 # Rerun after the English title takes.
+# Rerun for the 13 new titles and two color tips.
