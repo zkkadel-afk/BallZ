@@ -708,29 +708,46 @@
 #racing #raceOverlay[data-kind=help] .race-move-demo canvas{display:block;width:100%;height:auto}
 @media(max-width:720px){#racing #raceOverlay[data-kind=help] .race-help-steps.race-move-help{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #racing #raceOverlay canvas.race-match-art{aspect-ratio:8/5;border-radius:14px;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f7fbfb 50%,#dce9ea 100%)}
-/* Hold screen: a photo of the steering-wheel grip beside the live ball in a ring that fills green. */
+/* Hold screen: a drawn driver's-seat view of both hands on the ball like a wheel. A ring round the ball fills green as the grip settles; then the drawn wheel turns with the real ball. */
 #racing .race-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
-#racing #raceOverlay[data-kind] .race-hold{--hold-size:clamp(118px,min(31vh,25vw),300px);display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:clamp(10px,2.4vw,34px);width:100%;margin:6px auto 0}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-card{display:grid;justify-items:center;gap:8px;width:auto;min-width:0}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-card>span{font-size:clamp(15px,1.7vw,22px);font-weight:850;color:#fff}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-demo>span{color:#c5ff64}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-photo{position:relative;width:calc(var(--hold-size)*1.06);height:var(--hold-size);border-radius:clamp(16px,2vw,28px);background:#fff;box-shadow:0 18px 44px #0008,inset 0 0 0 5px #c5ff64;overflow:hidden}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-photo img{position:absolute;left:9%;top:15%;width:82%;height:78%;object-fit:contain;transform-origin:50% 42%;animation:raceHoldRock 2.6s ease-in-out infinite alternate}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-cue{position:absolute;left:0;top:2%;width:100%;height:auto;fill:none;stroke:#1d9a3a;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;animation:raceHoldCue 2.6s ease-in-out infinite alternate}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-arrow{font-size:clamp(28px,4vw,52px);line-height:1;color:#c5ff64;font-weight:900;text-shadow:none;transform:none}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-ring{--hold:0;position:relative;width:var(--hold-size);height:var(--hold-size);display:grid;place-items:center}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-track{fill:#0a1824cc;stroke:#ffffff59;stroke-width:5;stroke-dasharray:14 12}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-fill{fill:none;stroke:#c5ff64;stroke-width:12;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--hold) * 100);opacity:calc(var(--hold) * 40);transition:stroke-dashoffset .12s linear}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-ring canvas{position:relative;width:74%;height:auto;aspect-ratio:1;border-radius:50%;outline:0;filter:drop-shadow(0 12px 18px #0007)}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-ring[data-matched=true]{filter:drop-shadow(0 0 22px #c5ff64aa)}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-check{position:absolute;display:grid;place-items:center;width:34%;height:34%;border-radius:50%;background:#c5ff64;color:#0b1820;font-size:clamp(26px,4vw,56px);font-weight:900;line-height:1;opacity:0;transform:scale(.4);transition:opacity .18s,transform .25s cubic-bezier(.3,1.6,.5,1)}
-#racing #raceOverlay[data-kind] .race-hold .race-hold-ring[data-matched=true] .race-hold-check{opacity:1;transform:scale(1)}
+#racing #raceOverlay[data-kind] .race-hold{--hold-size:clamp(150px,min(44vh,34vw),400px);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:100%;margin:6px auto 0}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-ring{--hold:0;position:relative;width:calc(var(--hold-size)*4/3);max-width:100%;aspect-ratio:4/3}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-art{display:block;width:100%;height:100%;border-radius:clamp(16px,2vw,28px);box-shadow:0 18px 44px #0008,inset 0 0 0 1px #ffffff1f;overflow:hidden}
+#racing .race-hold-glow{fill:#ffd98a;opacity:.16}
+#racing .race-hold-road{fill:#223142}
+#racing .race-hold-curb{fill:none;stroke:#ffffff59;stroke-width:4}
+#racing .race-hold-lane{fill:#ffffff40}
+#racing .race-hold-kart-blue{fill:#2c5fd0}
+#racing .race-hold-kart-red{fill:#d4415a}
+#racing .race-hold-arc-blue{fill:#4f8dff;stroke:#4f8dff}
+#racing .race-hold-arc-red{fill:#ff5a6e;stroke:#ff5a6e}
+#racing .race-hold-arc path{stroke-width:2;stroke-linejoin:round}
+#racing .race-hold-arc .race-hold-arc-line{fill:none;stroke-width:9;stroke-linecap:round}
+#racing .race-hold-track{fill:none;stroke:#ffffff4d;stroke-width:4;stroke-dasharray:9 8}
+#racing .race-hold-fill{fill:none;stroke:#c5ff64;stroke-width:9;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--hold) * 100);opacity:calc(var(--hold) * 40);transition:stroke-dashoffset .12s linear}
+#racing .race-hold-blue-half{fill:#3975ee}
+#racing .race-hold-red-half{fill:#eb5369}
+#racing .race-hold-seam{fill:#bafb45}
+#racing .race-hold-edge{fill:none;stroke:#02061666;stroke-width:3}
+#racing .race-hold-sleeve{fill:#263f69}
+#racing .race-hold-skin{fill:#f0c29c;stroke:#b07a55;stroke-width:2.5;stroke-linejoin:round}
+#racing .race-hold-thumb{fill:#f6cfab}
+#racing .race-hold-crease{fill:none;stroke:#c48c66;stroke-width:2;stroke-linecap:round}
+#racing .race-hold-nail{fill:#fbe4d0}
+#racing .race-hold-wheel{transform-box:view-box;transform-origin:200px 150px;transition:transform .07s linear}
+#racing .race-hold-ring[data-live=false] .race-hold-wheel{animation:raceHoldRock 2.6s ease-in-out infinite alternate}
+#racing .race-hold-ring[data-live=false] .race-hold-arc{animation:raceHoldCue 1.3s ease-in-out infinite alternate}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-ring[data-matched=true] .race-hold-art{box-shadow:0 18px 44px #0008,0 0 0 4px #c5ff64,0 0 34px #c5ff6466}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-check{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:15%;aspect-ratio:1;border-radius:50%;background:#c5ff64;color:#0b1820;font-size:clamp(20px,3vw,44px);font-weight:900;line-height:1;opacity:0;transform:translate(-50%,-50%) scale(.4);transition:opacity .18s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-ring[data-matched=true][data-live=false] .race-hold-check{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #racing .race-hold-icon{display:inline-block;vertical-align:-2px;margin-right:9px}
 #racing .race-hold-blue{width:28px;height:14px;background:radial-gradient(circle at 7px 7px,#3975ee 0 6px,transparent 6.5px),radial-gradient(circle at 21px 7px,#3975ee 0 6px,transparent 6.5px)}
-#racing .race-hold-toss{width:18px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 22'%3E%3Ccircle cx='9' cy='4' r='3.4' fill='%23c5ff64'/%3E%3Cpath d='M9 21V10M4 14l5-5 5 5' fill='none' stroke='%23c5ff64' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-#racing .race-quiet.race-focused .race-hold-toss{filter:brightness(.35)}
-@keyframes raceHoldRock{from{transform:rotate(-11deg)}to{transform:rotate(11deg)}}
-@keyframes raceHoldCue{from{opacity:.35}to{opacity:1}}
-@media(max-height:650px){#racing #raceOverlay[data-kind] .race-hold{--hold-size:clamp(96px,27vh,190px)}}
-@media(prefers-reduced-motion:reduce){#racing #raceOverlay[data-kind] .race-hold .race-hold-photo img,#racing #raceOverlay[data-kind] .race-hold .race-hold-cue{animation:none}}
+#racing .race-hold-green{width:14px;height:14px;border-radius:50%;background:#bafb45}
+#racing .race-hold-red{width:14px;height:14px;border-radius:50%;background:#eb5369}
+#racing #raceOverlay[data-kind=align] .race-hold-go[data-ready=true]{border-color:#c5ff64;color:#c5ff64;box-shadow:0 0 0 2px #c5ff6455,0 0 22px #c5ff6455;animation:raceHoldGo 1.1s ease-in-out infinite alternate}
+#racing #raceOverlay[data-kind=align] .race-hold-go[data-ready=true] .race-hold-green{box-shadow:0 0 10px #c5ff64}
+@keyframes raceHoldRock{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes raceHoldCue{from{opacity:.45}to{opacity:1}}
+@keyframes raceHoldGo{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media(max-height:650px){#racing #raceOverlay[data-kind] .race-hold{--hold-size:clamp(120px,36vh,260px)}}
+@media(prefers-reduced-motion:reduce){#racing .race-hold-ring .race-hold-wheel,#racing .race-hold-ring .race-hold-arc,#racing #raceOverlay[data-kind=align] .race-hold-go{animation:none!important}}

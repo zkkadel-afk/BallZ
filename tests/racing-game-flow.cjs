@@ -13,7 +13,7 @@ function ballDriver(r){
  return {steer:Math.max(-1,Math.min(1,(yaw-r.yaw)*4+r.track.curve(r.progress)*.0047*r.speed/1.15)),throttle};
 }
 const source=fs.readFileSync('dist/racing/game.js','utf8');
-function harness({paired=false,store=new Map(),direct=false,readFirst=false,sound=false,reduced=true,realMotion=false,narration=false,firstLesson=false,voiceBusy=false}={}){
+function harness({paired=false,store=new Map(),direct=false,readFirst=false,sound=false,reduced=true,realMotion=false,narration=false,firstLesson=false,voiceBusy=false,greenGo=true}={}){
  // Other flow tests explicitly click the new Skip lesson button on every fresh race.
  // Lesson-specific tests leave it visible and exercise the full flow.
  let runningSim,renders=0,lastFrame;let t=1000,raf=[],seq=0,home=0,mode='off',status='off',callbacks,controllerReady=paired,recenters=0,actualControls=null;
@@ -68,12 +68,20 @@ function harness({paired=false,store=new Map(),direct=false,readFirst=false,soun
  const api=w.BallZRacing;const get=id=>byId(id);
  const tick=(seconds)=>{for(let i=0;i<Math.ceil(seconds*60);i++){t+=1000/60;const q=raf;raf=[];for(const [,fn]of q)fn(t)}};
  const slowFrames=(seconds,hz)=>{for(let i=0;i<Math.round(seconds*hz);i++){t+=1000/hz;const q=raf;raf=[];for(const [,fn]of q)fn(t)}};
- const feedMotion=(seconds,roll=0,pitch=0,scale=1)=>{
-  const mod=require('../dist/racing/controls.js'),a=-Math.PI/2-pitch,w=Math.cos(a/2),z=Math.sin(a/2),c=Math.cos(roll/2),s=Math.sin(roll/2),q=[w*c,-z*s,w*s,z*c],gravity=mod.bodyUp(q).map(v=>v*9.81),n=Math.round(seconds*800);
-  for(let i=0;i<n;i++){t+=1.25;api.sample(gravity.map(v=>v*scale),[0,0,0],1/800,q);if(i%13===12||i===n-1){const queue=raf;raf=[];for(const [,fn]of queue)fn(t)}}
+ // Wheel hold (blue left, red right, green up): turn = steering (right +),
+ // lean = forward (+). greenGo taps green whenever the hold screen is up.
+ const feedMotion=(seconds,turn=0,lean=0,scale=1)=>{
+  const mod=require('../dist/racing/controls.js'),u=[Math.cos(turn)*Math.cos(lean),Math.sin(turn),Math.cos(turn)*Math.sin(lean)];
+  let k=[u[2],0,-u[0]];const kn=Math.hypot(...k),ang=Math.acos(Math.max(-1,Math.min(1,u[1])));k=kn<1e-9?[1,0,0]:k.map(v=>v/kn);
+  const sn=Math.sin(ang/2),q=[Math.cos(ang/2),-k[0]*sn,-k[1]*sn,-k[2]*sn],gravity=mod.bodyUp(q).map(v=>v*9.81),n=Math.round(seconds*800);
+  for(let i=0;i<n;i++){t+=1.25;api.sample(gravity.map(v=>v*scale),[0,0,0],1/800,q);if(i%13===12||i===n-1){if(greenGo&&api.state==='align')api.action('start');const queue=raf;raf=[];for(const [,fn]of queue)fn(t)}}
  };
+ // One real tap on the held wheel: red pushes along +Y, blue -Y, green +Z.
+ const tapMotion=color=>{const mod=require('../dist/racing/controls.js'),q=[Math.SQRT1_2,0,0,-Math.SQRT1_2],g=mod.bodyUp(q).map(v=>v*9.81),hit=g.slice();
+  if(color==='red')hit[1]+=4*9.81;else if(color==='blue')hit[1]-=4*9.81;else hit[2]+=4*9.81;
+  for(let i=0;i<Math.round(.658*800);i++){t+=1.25;api.sample(i<6?hit:g,[0,0,0],1/800,q);if(i%13===12){const queue=raf;raf=[];for(const [,fn]of queue)fn(t)}}};
  const current=()=>root.querySelectorAll('button[data-choice]').find(b=>b.attrs['aria-current']==='true');
- return {api,get,tick,slowFrames,spoken,finishVoice(){voicePlaying=false},voicePlaying:()=>voicePlaying,coach,feedMotion,actualControls:()=>actualControls,lastFrame:()=>lastFrame,music:()=>music,mute(value){w.BallZMasterSound.muted=value;muteListener?.(value)},hide(value){document.hidden=value;events.visibilitychange?.()},renders:()=>renders,current,store,sim:()=>runningSim,phase(next){context.phase=next?'ready':'off';context.calDone=next;api.setReady(next)},event(a){api.action(a);if(!firstLesson&&get('raceAlignSkip')&&!get('raceAlignSkip').hidden)get('raceAlignSkip').click()},motionReady(){status='ready';callbacks.onReady()},motionStatus(state,progress){status=state;callbacks.onStatus({state,progress})},motionSteer(v){callbacks.onSteer(v)},motionThrottle(v){callbacks.onThrottle(v)},motionPauseHint(v){callbacks.onPauseHint(v)},key(key,kind='keydown'){windowEvents[kind]?.({key,preventDefault(){}})},motionFault(reason){status='waiting';callbacks.onFault(reason)},mode:()=>mode,recenters:()=>recenters,home:()=>home};
+ return {api,get,tick,slowFrames,spoken,finishVoice(){voicePlaying=false},voicePlaying:()=>voicePlaying,coach,feedMotion,tapMotion,actualControls:()=>actualControls,lastFrame:()=>lastFrame,music:()=>music,mute(value){w.BallZMasterSound.muted=value;muteListener?.(value)},hide(value){document.hidden=value;events.visibilitychange?.()},renders:()=>renders,current,store,sim:()=>runningSim,phase(next){context.phase=next?'ready':'off';context.calDone=next;api.setReady(next)},event(a){api.action(a);if(!firstLesson&&get('raceAlignSkip')&&!get('raceAlignSkip').hidden)get('raceAlignSkip').click()},motionReady(){status='ready';callbacks.onReady();if(greenGo&&api.state==='align')api.action('start')},green(){api.action('start')},motionStatus(state,progress){status=state;callbacks.onStatus({state,progress})},motionSteer(v){callbacks.onSteer(v)},motionThrottle(v){callbacks.onThrottle(v)},motionPauseHint(v){callbacks.onPauseHint(v)},key(key,kind='keydown'){windowEvents[kind]?.({key,preventDefault(){}})},motionFault(reason){status='waiting';callbacks.onFault(reason)},mode:()=>mode,recenters:()=>recenters,home:()=>home};
 }
 const saveKey='ballz-racing-sprint-v1';
 {
@@ -198,7 +206,7 @@ console.log('Racing actual menu action dispatch: course browsing, green restart 
  const h=harness({paired:true,direct:true});h.api.enter();h.event('select');h.tick(.5);h.event('select');
  assert.equal(h.get('raceDialogTitle').textContent,'Hold it like a wheel');
  assert.equal(h.get('raceInstruction').textContent,'Turn to steer');
- h.tick(.1);assert.equal(h.get('raceAlignBall').attrs['aria-label'],'Live Ball2 orientation');
+ h.tick(.1);{const ring=h.get('raceAlignRing'),art=ring.querySelector('svg');assert.match(art.attrs['aria-label'],/blue on the left, red on the right, green stripe up the middle/);assert.equal(ring.dataset.live,'false','picture rocks to show the move until the grip settles');assert.equal(h.get('raceOverlay').querySelectorAll('img').length,0,'a drawn picture, not a photo');assert.equal(h.get('raceAlignGo').textContent,'Start');assert(!/toss/i.test(h.get('raceOverlay').textContent),'no toss on the hold screen');}
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');
  assert.equal(h.get('raceHint').textContent,'Turn to steer · Grab stars and pads');assert(!/lean/i.test(h.get('raceHint').textContent));
  h.motionPauseHint(true);assert(h.get('racePauseHint').textContent.includes('Tap blue again'));
@@ -377,7 +385,7 @@ console.log('Actual Racing + actual controller: brief signal hold freezes race, 
  const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);
  h.get('racePause').click();assert.equal(h.api.state,'paused');h.event('select');assert.equal(h.api.state,'align');
  h.motionReady();h.tick(4.5);assert.equal(h.api.state,'race');
- assert.equal(h.spoken.filter(e=>e.state==='align').length,1,'routine resume does not repeat the grip lesson');
+ assert.equal(h.spoken.filter(e=>e.state==='align'&&/steering wheel/.test(e.words)).length,1,'routine resume does not repeat the grip lesson');assert(h.spoken.filter(e=>e.state==='align').every(e=>/steering wheel/.test(e.words)),'hold screen narration names no colour');
  assert.deepEqual(h.spoken.filter(e=>e.state==='race'&&!/^Lean backward/.test(e.words)).map(e=>e.words),['Game on'],'resume does not repeat the start cue');
  // Exercise the ordinary-result branch independently of finishing position.
  const actualResult=h.sim().result.bind(h.sim());h.sim().result=()=>({...actualResult(),position:2});
@@ -398,7 +406,7 @@ console.log('Racing narrator: routine resume and ordinary non-winning result sta
 }
 {
  const h=harness({paired:true,firstLesson:true});h.api.enter();h.event('select');h.motionReady();h.tick(1);const race=h.sim();
- assert.equal(h.get('racePracticeSkip').textContent,'Toss · Skip');h.event('lesson-skip');assert.equal(h.api.state,'align');assert.equal(h.sim(),race);h.tick(2);assert.equal(h.api.state,'align');
+ assert.equal(h.get('racePracticeSkip').textContent,'Skip');assert.equal(h.get('racePracticeSkip').attrs['aria-label'],'Skip, tap red');h.event('lesson-skip');assert.equal(h.api.state,'align');assert.equal(h.sim(),race);h.tick(2);assert.equal(h.api.state,'align');
  h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);
 }
 console.log('Every racing lesson: one animated action at a time, fresh neutral before launch, skip safely re-aligns, race preserved.');
@@ -420,16 +428,16 @@ console.log('Every racing lesson: one animated action at a time, fresh neutral b
  assert.equal(h.api.state,'practice');assert.equal(h.get('racePracticePrompt').textContent,'Turn left');
  h.feedMotion(3,-40*rad,10*rad);assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
  h.feedMotion(3,40*rad,10*rad);assert.equal(h.get('racePracticePrompt').textContent,'Hold it like a wheel');assert(!h.get('racePracticeMatch').hidden);
- h.feedMotion(3,0,-8*rad);assert.equal(h.api.state,'countdown','fresh level grip succeeds despite different pitch than initial grip');
- assert(Math.abs(h.actualControls().neutral+8*rad)<.01);assert(Math.abs(h.actualControls().throttle)<.1);
+ h.feedMotion(3,-8*rad,-8*rad);assert.equal(h.api.state,'countdown','fresh wheel grip succeeds despite a slightly different turn and lean than the first grip');
+ assert(Math.abs(h.actualControls().neutral+8*rad)<.01);assert(Math.abs(h.actualControls().steer)<.1);assert(Math.abs(h.actualControls().throttle)<.1);
  console.log('Real 800 Hz tutorial: final fresh grip with different pitch reaches countdown; explicit movement and result labels.');
 }
 
 {
  const h=harness({paired:true,direct:true});h.api.enter();h.get('raceHelp').click();h.tick(.2);
  h.event('left');assert(h.get('raceOverlay').hidden,'blue goes back from help');h.get('raceHelp').click();h.event('select');assert.equal(h.api.state,'practice');
- assert.equal(h.get('racePracticeSkip').textContent,'Toss · Skip');h.event('lesson-skip');assert.equal(h.api.state,'setup');
- console.log('Racing photographed lesson: green Practice, blue Back, toss skip and sensor-owned progress verified.');
+ assert.equal(h.get('racePracticeSkip').textContent,'Skip');assert.equal(h.get('racePracticeSkip').attrs['aria-label'],'Skip, tap red');h.event('lesson-skip');assert.equal(h.api.state,'setup');
+ console.log('Racing lesson: green Practice, blue Back, red skip and sensor-owned progress verified.');
 }
 
 {
@@ -441,15 +449,15 @@ console.log('Every racing lesson: one animated action at a time, fresh neutral b
  h.sim().progress=h.sim().track.length-1;h.sim().speed=20;h.tick(.5);assert.equal(h.api.state,'results');h.event('select');assert.equal(h.get('raceAlignSkip').textContent,'Skip');h.motionReady();h.tick(1);assert.equal(h.api.state,'practice','race again repeats lesson');
 }
 {
- const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(.3);h.feedMotion(.05,0,0,1.5);h.feedMotion(.08,0,0,0);assert.equal(h.api.state,'align');assert(!h.get('raceAlignSkip'),'physical toss skips during initial reading');h.feedMotion(4);assert.equal(h.api.state,'countdown');
+ const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(.3);h.tapMotion('red');assert.equal(h.api.state,'align');assert(h.get('raceAlignSkip').hidden,'one red tap skips during initial reading');h.feedMotion(4);assert.equal(h.api.state,'countdown');
 }
 {
- const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(4);assert.equal(h.api.state,'practice');h.feedMotion(.3);h.feedMotion(.05,0,0,1.5);h.feedMotion(.08,0,0,0);assert.equal(h.api.state,'align','physical toss skips inside the lesson');h.feedMotion(4);assert.equal(h.api.state,'countdown');
+ const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(4);assert.equal(h.api.state,'practice');h.feedMotion(.3);h.tapMotion('red');assert.equal(h.api.state,'align','one red tap skips inside the lesson');h.feedMotion(4);assert.equal(h.api.state,'countdown');
 }
 // Ryan never names a colour in Racing.
 {const src=require('fs').readFileSync('dist/racing/game.js','utf8'),said=[...src.matchAll(/(?:gripWords=|practiceMoves=|const words=)[^\n]*/g)].map(m=>m[0]).join(' ');
  for(const quote of said.match(/["'][A-Z][^"']*["']/g)||[])assert(!/\b(red|blue|green)\b/i.test(quote),'Ryan says no colour in Racing: '+quote);}
-console.log('Racing instructions repeat on replays; physical toss skips during reading and practice without bypassing fresh grip.');
+console.log('Racing instructions repeat on replays; one red tap skips during reading and practice without bypassing fresh grip.');
 
 {
  // Narration keeps its pictured step on-screen even when motion is already correct.
@@ -461,6 +469,34 @@ console.log('Racing instructions repeat on replays; physical toss skips during r
  h.tick(.6);h.motionReady();h.tick(.7);assert.equal(h.api.state,'practice','final grip cannot cut off Ryan');h.finishVoice();h.tick(.1);assert.equal(h.api.state,'countdown');
 }
 {
- const h=harness({paired:true,firstLesson:true,narration:true,voiceBusy:true});h.api.enter();h.event('select');assert(h.voicePlaying());h.event('lesson-skip');assert(!h.voicePlaying(),'toss interrupts the lesson on request');h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');
+ const h=harness({paired:true,firstLesson:true,narration:true,voiceBusy:true});h.api.enter();h.event('select');assert(h.voicePlaying());h.event('lesson-skip');assert(!h.voicePlaying(),'red skip interrupts the lesson on request');h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');
 }
 console.log('All driving instructions use Ryan; motion completion waits for speech, explicit skip stops it, and muted play remains unblocked.');
+
+{
+ // The wheel hold screen waits for green once the grip has settled.
+ const h=harness({paired:true,greenGo:false});h.api.enter();h.event('select');assert.equal(h.api.state,'align');
+ assert.equal(h.get('raceAlignGo').dataset.ready,'false');
+ h.motionReady();h.tick(3);assert.equal(h.api.state,'align','a settled grip waits for green');
+ assert.equal(h.get('raceDialogTitle').textContent,'Tap green to go');assert.equal(h.get('raceAlignGo').dataset.ready,'true');assert.equal(h.get('raceAlignRing').dataset.matched,'true');
+ h.green();h.tick(1.2);assert.equal(h.api.state,'countdown','green starts');
+}
+{
+ // An early green tap is kept until the grip is ready; a dropped grip clears it.
+ const h=harness({paired:true,greenGo:false});h.api.enter();h.event('select');
+ h.green();h.tick(2);assert.equal(h.api.state,'align','never starts before a fresh grip');
+ h.motionReady();h.tick(1.2);assert.equal(h.api.state,'countdown');
+ const g=harness({paired:true,greenGo:false});g.api.enter();g.event('select');g.green();g.motionFault('flight');g.motionReady();g.tick(2);assert.equal(g.api.state,'align','a dropped ball needs a new green tap');
+ g.key('Enter');g.tick(1.2);assert.equal(g.api.state,'countdown','Enter works as green');
+}
+{
+ // Real controller: the drawn wheel turns with the ball, and a real green tap starts.
+ const h=harness({paired:true,realMotion:true,greenGo:false}),rad=Math.PI/180;h.api.enter();h.event('select');
+ const ring=h.get('raceAlignRing'),wheel=ring.querySelector('g.race-hold-wheel');
+ assert.equal(ring.dataset.live,'false');assert.equal(wheel.style.transform||'','');
+ h.feedMotion(1.5);assert.equal(h.api.state,'align');assert.equal(ring.dataset.live,'true','grip settled: the picture follows the ball');
+ h.feedMotion(.6,30*rad);const turned=Number(/rotate\((-?[\d.]+)deg\)/.exec(wheel.style.transform)?.[1]);assert(Math.abs(turned-30)<1.5,'turning right turns the drawn wheel right: '+wheel.style.transform);
+ h.feedMotion(.6,-25*rad);assert(/rotate\(-2[0-9]/.test(wheel.style.transform),'turning left turns it left');
+ h.feedMotion(.6);h.tapMotion('green');h.feedMotion(1.5);assert.equal(h.api.state,'countdown','one real green tap starts the race');
+}
+console.log('Wheel hold screen: waits for green, remembers an early tap, Enter works, drawn wheel turns with the real ball, real green tap starts.');

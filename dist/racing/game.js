@@ -60,7 +60,7 @@ let sceneKey='',previewTime=0,hudState='',audioAt=0,coachGate='',coachNear=false
 let ghost=null,recordEligible=true,lastGear=1,finalCue=false,racePaint=PAINTS[0].color;
 
 let motionHold=null,skipRecoveryFrame=false;
-let lessonPending=false,lessonSpeech=null;
+let lessonPending=false,lessonSpeech=null,alignStart=false;
 const gripWords="Hold your ball like a steering wheel.";
 const bumpWarnings=new WeakMap();
 let active=false,ready=false,state='setup',step='track',choiceIndex=0,previewCourse=config.course,scene=null,controls=null,sim=null,driver=0,results=[],steer=0,throttle=0,keyboard=new Set(),touch=0,loop=0,last=0,previewAt=0,countdown=0,displayCount=0,resumeRace=false,pauseReason='',confirmExit='',freshRecord=false,toastUntil=0,lastDraw=0,screenStatus='',liveAxis=null,ballPaintAt=0,renderError=false,alignReadyAt=0,practice=null;
@@ -129,7 +129,7 @@ function setState(s){
   if(state!==s){lessonSpeech=null;sceneKey='';hudState='';if(s==='setup')previewAt=0;}
   state=s;stage.dataset.state=s;if(s!=='race'){window.BallZLiveCoach?.hide($('raceCoach'));raceLesson?.hide()}
   const driving=config.physical&&['countdown','race'].includes(s);
-  controls?.setDriving?.(driving);controls?.setLessonSkip?.(s==='practice'&&!!practice?.physical||s==='align'&&config.physical&&lessonPending);
+  controls?.setDriving?.(driving);controls?.setHoldTaps?.(s==='practice'&&!!practice?.physical||s==='align'&&config.physical);
   if(!driving){clearMotionHold();skipRecoveryFrame=false;}
   stage.dataset.ballActive=String(menuBall(s));
   lobby.hidden=s!=='setup';hud.hidden=s==='setup'||s==='practice';$('raceCoach').hidden=s!=='race';
@@ -330,11 +330,15 @@ function controlFault(reason){
  if(!active)return;
  if(state==='practice'){if(practice){practice.held=0;practice.settled=false;practice.centerAcquiring=false;practice.centerReady=false;practicePrompt()}return}
  if(!config.physical)return;
- if(state==='align'){alignReadyAt=0;setText('raceDialogTitle',HOLD_TITLE);holdProgress('raceAlignRing',0);return}
+ if(state==='align'){alignReadyAt=0;alignStart=false;alignGo(false);setText('raceDialogTitle',HOLD_TITLE);holdProgress('raceAlignRing',0);return}
  if(state==='race'||state==='countdown'){pause(faultText[reason]||'Keep your ball steady.',true,reason)}
 }
+function alignGo(on){const go=$('raceAlignGo');if(go)dataValue(go,'ready',!!on);}
 function controlReady(){
- if(active&&state==='align'&&config.physical&&!gripReading){alignReadyAt=performance.now();setText('raceDialogTitle','Hold still');holdProgress('raceAlignRing',1,true);}
+ if(active&&state==='align'&&config.physical&&!gripReading){
+  // Ryan never names a colour in Racing: the glowing green Start shows it.
+  alignReadyAt=performance.now();setText('raceDialogTitle',HOLD_READY);holdProgress('raceAlignRing',1,true);alignGo(true);
+ }
  if(active&&state==='practice'&&practice){practice.settled=true;if(practice.centerAcquiring&&practiceMove(practice)==='center'){practice.centerReady=true;setText('racePracticePrompt','Hold still');return}practicePrompt()}
 }
 function controlStatus(s){
@@ -351,18 +355,32 @@ function controlStatus(s){
  }
  if(state!=='align'||!config.physical||gripReading)return;
  const progress=clamp(Number(s.progress)||0,0,1);
- setText('raceDialogTitle',progress>0||s.state==='ready'?'Hold still':HOLD_TITLE);
- holdProgress('raceAlignRing',s.state==='ready'?1:progress,s.state==='ready');
+ setText('raceDialogTitle',s.state==='ready'?HOLD_READY:progress>0?'Hold still':HOLD_TITLE);
+ holdProgress('raceAlignRing',s.state==='ready'?1:progress,s.state==='ready');alignGo(s.state==='ready');
 
 }
 // Racing's moves use the same hands-free move art as every other game.
 const helpGestures={grip:'drive-hold',steer:'drive-left',pause:'tap-blue'};
-// The hold screen: a photo of two hands holding Ball2 like a steering wheel
-// (the target pose), and the live ball inside a ring that fills green as the
-// grip settles. No words to read: the photo is the instruction.
-const HOLD_TITLE='Hold it like a wheel';
-function holdFigure(liveId,ringId){
- return `<div class="race-hold-card race-hold-demo"><div class="race-hold-photo"><svg class="race-hold-cue" viewBox="0 0 340 80" aria-hidden="true"><path d="M96 62A110 110 0 0 1 150 26M140 16L156 24L144 38M244 62A110 110 0 0 0 190 26M200 16L184 24L196 38"/></svg><img src="racing/assets/grip-front.webp" alt="Two hands holding Ball2 at its sides like a steering wheel" draggable="false"></div><span>Like this</span></div><b class="race-hold-arrow" aria-hidden="true">→</b><div class="race-hold-card race-hold-live"><div class="race-hold-ring" id="${ringId}" data-matched="false"><svg viewBox="-170 -170 340 340" aria-hidden="true"><circle class="race-hold-track" r="150"/><circle class="race-hold-fill" r="150" pathLength="100" transform="rotate(-90)"/></svg><canvas id="${liveId}" width="220" height="220" aria-label="Your live ball"></canvas><b class="race-hold-check" aria-hidden="true">✓</b></div><span>Your ball</span></div>`;
+// The hold screen: a drawn driver's-seat view of two hands on Ball2 like a
+// steering wheel, blue in the left hand, red in the right, green seam up the
+// middle. Blue and red arrows show the turn. A ring round the ball fills green
+// as the grip settles, then the drawn wheel turns with the real ball. The
+// picture is the instruction: no steps or labels to read.
+const HOLD_TITLE='Hold it like a wheel',HOLD_READY='Tap green to go';
+function holdFigure(ringId){
+ return `<div class="race-hold-ring" id="${ringId}" data-matched="false" data-live="false"><svg class="race-hold-art" viewBox="0 0 400 300" role="img" aria-label="Hands on both sides of the ball like a steering wheel: blue on the left, red on the right, green stripe up the middle"><defs><radialGradient id="${ringId}Shade" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".42"></stop><stop offset=".55" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#020616" stop-opacity=".55"></stop></radialGradient><linearGradient id="${ringId}Sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16354f"></stop><stop offset=".42" stop-color="#0d2236"></stop><stop offset="1" stop-color="#08131d"></stop></linearGradient><clipPath id="${ringId}Clip"><circle cx="200" cy="150" r="78"></circle></clipPath></defs><rect class="race-hold-sky" width="400" height="300" rx="26" fill="url(#${ringId}Sky)"></rect><ellipse class="race-hold-glow" cx="200" cy="114" rx="120" ry="12"></ellipse><path class="race-hold-road" d="M182 112H218L400 300H0Z"></path><path class="race-hold-curb" d="M182 112L0 300M218 112L400 300"></path><path class="race-hold-lane" d="M198 118H202L206 150H194ZM193 176H207L212 232H188Z"></path><path class="race-hold-kart race-hold-kart-blue" d="M0 300V256C34 240 70 240 92 250L104 300Z"></path><path class="race-hold-kart race-hold-kart-red" d="M400 300V256C366 240 330 240 308 250L296 300Z"></path><g class="race-hold-arc race-hold-arc-blue"><path class="race-hold-arc-line" d="M70.1 225.0A150 150 0 0 1 72.8 70.5"></path><path d="M81.8 56.1L83.0 76.9L62.6 64.2ZM78.6 239.7L59.7 231.0L80.5 219.0Z"></path></g><g class="race-hold-arc race-hold-arc-red" transform="matrix(-1 0 0 1 400 0)"><path class="race-hold-arc-line" d="M70.1 225.0A150 150 0 0 1 72.8 70.5"></path><path d="M81.8 56.1L83.0 76.9L62.6 64.2ZM78.6 239.7L59.7 231.0L80.5 219.0Z"></path></g><circle class="race-hold-track" cx="200" cy="150" r="98"></circle><circle class="race-hold-fill" cx="200" cy="150" r="98" pathLength="100" transform="rotate(-90 200 150)"></circle><g class="race-hold-wheel"><g clip-path="url(#${ringId}Clip)"><rect class="race-hold-blue-half" x="120" y="70" width="80" height="160"></rect><rect class="race-hold-red-half" x="200" y="70" width="80" height="160"></rect><rect class="race-hold-seam" x="193" y="70" width="14" height="160"></rect><rect x="120" y="70" width="160" height="160" fill="url(#${ringId}Shade)"></rect></g><circle class="race-hold-edge" cx="200" cy="150" r="78"></circle><g class="race-hold-hand"><path class="race-hold-sleeve" d="M58 300C68 270 82 250 100 244L152 252C152 270 148 288 142 300Z"></path><path class="race-hold-skin" d="M104 252C88 228 90 180 106 150C114 134 128 123 141 125C152 127 155 139 149 150C139 166 137 194 143 216C147 234 137 251 121 255C113 257 107 256 104 252Z"></path><path class="race-hold-crease" d="M111 166C116 154 125 144 136 139M108 196C110 186 113 178 118 171"></path><path class="race-hold-skin race-hold-thumb" d="M137 198C134 177 140 152 152 138C158 131 168 132 169 141C170 151 163 161 159 175C155 189 149 199 141 202Z"></path><ellipse class="race-hold-nail" cx="161" cy="142" rx="5" ry="7.5" transform="rotate(28 161 142)"></ellipse></g><g class="race-hold-hand" transform="matrix(-1 0 0 1 400 0)"><path class="race-hold-sleeve" d="M58 300C68 270 82 250 100 244L152 252C152 270 148 288 142 300Z"></path><path class="race-hold-skin" d="M104 252C88 228 90 180 106 150C114 134 128 123 141 125C152 127 155 139 149 150C139 166 137 194 143 216C147 234 137 251 121 255C113 257 107 256 104 252Z"></path><path class="race-hold-crease" d="M111 166C116 154 125 144 136 139M108 196C110 186 113 178 118 171"></path><path class="race-hold-skin race-hold-thumb" d="M137 198C134 177 140 152 152 138C158 131 168 132 169 141C170 151 163 161 159 175C155 189 149 199 141 202Z"></path><ellipse class="race-hold-nail" cx="161" cy="142" rx="5" ry="7.5" transform="rotate(28 161 142)"></ellipse></g></g></svg><b class="race-hold-check" aria-hidden="true">✓</b></div>`;
+}
+// The drawn wheel follows the real wheel angle once the grip has settled;
+// before that it rocks gently to show the move.
+function paintHold(){
+ const s=controls?.snapshot?.(),physical=state==='practice'?!!practice?.physical:config.physical;
+ for(const id of ['raceAlignRing','racePracticeRing']){
+  const ring=$(id);if(!ring)continue;
+  const live=!!(ready&&physical&&s&&s.state==='ready'&&Number.isFinite(s.roll));
+  dataValue(ring,'live',live);
+  const wheel=ring.querySelector('.race-hold-wheel');if(!wheel)continue;
+  styleValue(wheel,'transform',live?'rotate('+clamp(s.roll*180/Math.PI,-80,80).toFixed(1)+'deg)':'');
+ }
 }
 function holdProgress(id,progress,matched=false){
  const ring=$(id);if(!ring)return;
@@ -453,7 +471,7 @@ function startPractice({race=false}={}){
  setState('practice');scene?.setPreview?.(false);
  const panel=openDialog('Learn to drive',null,{kind:'practice',menu:false});
  const guide=doc.createElement('div');guide.className='race-practice-guide';
- guide.innerHTML='<div id="racePracticeSteps" class="race-practice-steps" aria-hidden="true">'+ '<span></span>'.repeat(3)+'</div><strong id="racePracticePrompt" aria-live="polite">Hold still</strong><p id="racePracticeDetail"></p><div id="racePracticeArt" class="race-practice-art"></div><div id="racePracticeMatch" class="race-practice-match race-hold" hidden>'+holdFigure('racePracticeLive','racePracticeRing')+'</div><small id="racePracticeGrip">Hold it like a wheel</small><div class="race-align-progress"><i id="racePracticeProgress"></i></div>';
+ guide.innerHTML='<div id="racePracticeSteps" class="race-practice-steps" aria-hidden="true">'+ '<span></span>'.repeat(3)+'</div><strong id="racePracticePrompt" aria-live="polite">Hold still</strong><p id="racePracticeDetail"></p><div id="racePracticeArt" class="race-practice-art"></div><div id="racePracticeMatch" class="race-practice-match race-hold" hidden>'+holdFigure('racePracticeRing')+'</div><small id="racePracticeGrip">Hold it like a wheel</small><div class="race-align-progress"><i id="racePracticeProgress"></i></div>';
  panel.before(guide);
  if(!practice.physical){
   for(const [title,direction] of [['Hold left',-1],['Hold right',1]]){
@@ -464,7 +482,7 @@ function startPractice({race=false}={}){
   }
  }
  const back=doc.createElement('button');back.type='button';back.className='race-quiet';back.textContent=practice.physical?'Back · Tap blue twice':'Back · Esc';back.onclick=previousPractice;panel.append(back);
- {const skip=doc.createElement('button');skip.id='racePracticeSkip';skip.type='button';skip.className='race-quiet';skip.textContent=practice.physical?'Toss · Skip':'Skip · Enter';skip.onclick=skipPractice;panel.append(skip)}
+ {const skip=doc.createElement('button');skip.id='racePracticeSkip';skip.type='button';skip.className='race-quiet';if(practice.physical){skip.innerHTML='<i class="race-hold-icon race-hold-red" aria-hidden="true"></i>Skip';skip.setAttribute('aria-label','Skip, tap red')}else skip.textContent='Skip · Enter';skip.onclick=skipPractice;panel.append(skip)}
  practicePrompt();
  if(practice.physical&&!race){controls?.setReady(ready);controls?.activate('steer');controls?.recenter?.();lessonVoice(gripWords,()=>active&&state==='practice'&&!!practice&&!practice.settled)}
  else if(!practice.physical)stopControls();
@@ -511,21 +529,28 @@ function startDriver(){
 }
 const gripRead=window.BallZInstructionGate?.create({readMs:2500}),practiceRead=window.BallZInstructionGate?.create();
 let gripReading=false;
-function skipAlignmentLesson(fromToss=false){
+function skipAlignmentLesson(){
  if(state!=='align'||!lessonPending)return;
- stopLessonVoice();lessonPending=false;controls?.setLessonSkip?.(false);
- if(fromToss){align(false);return;}
+ stopLessonVoice();lessonPending=false;
  const skip=$('raceAlignSkip');if(skip)skip.hidden=true;
  if(gripReading)stopControls();
 }
+// Green (tap, click or Enter) starts once the wheel grip has settled. An
+// early tap is remembered, so the race starts as soon as the grip is ready.
+function requestStart(){
+ if(state!=='align')return;
+ alignStart=true;const go=$('raceAlignGo');if(go)dataValue(go,'pressed','true');
+}
 function align(resume){
- hideDialog();setState('align');resumeRace=!!resume;screenStatus='';alignReadyAt=0;
+ hideDialog();setState('align');resumeRace=!!resume;screenStatus='';alignReadyAt=0;alignStart=false;
  openDialog(HOLD_TITLE,null,{kind:'align',menu:false});
- const figure=doc.createElement('div');figure.className='race-hold';figure.innerHTML=holdFigure('raceAlignBall','raceAlignRing');
- const status=doc.createElement('p');status.id='raceAlignStatus';status.className='race-sr';status.setAttribute('role','status');status.textContent='Hold your ball like a steering wheel';
- const panel=dialog.querySelector('.race-dialog-actions');panel.before(figure,status);ballCanvas($('raceAlignBall'),[.42,0,-.9075]);
+ const figure=doc.createElement('div');figure.className='race-hold';figure.innerHTML=holdFigure('raceAlignRing');
+ const status=doc.createElement('p');status.id='raceAlignStatus';status.className='race-sr';status.setAttribute('role','status');status.textContent='Hold your ball like a steering wheel: blue in your left hand, red in your right, green stripe up.';
+ const panel=dialog.querySelector('.race-dialog-actions');panel.before(figure,status);
+ // Same order as the ball in your hands: blue left, green middle, red right.
  const back=doc.createElement('button');back.type='button';back.className='race-quiet';back.innerHTML='<i class="race-hold-icon race-hold-blue" aria-hidden="true"></i>Back';back.setAttribute('aria-label','Back, tap blue twice');back.onclick=()=>pause('Ready when you are.',false,'alignment-cancel');panel.append(back);
- if(lessonPending){const skip=doc.createElement('button');skip.id='raceAlignSkip';skip.type='button';skip.className='race-quiet';skip.innerHTML='<i class="race-hold-icon race-hold-toss" aria-hidden="true"></i>Skip';skip.setAttribute('aria-label','Skip the lesson, toss the ball');skip.onclick=()=>skipAlignmentLesson();panel.append(skip);}
+ const go=doc.createElement('button');go.id='raceAlignGo';go.type='button';go.className='race-quiet race-hold-go';go.dataset.ready='false';go.innerHTML='<i class="race-hold-icon race-hold-green" aria-hidden="true"></i>Start';go.setAttribute('aria-label','Start, tap green');go.onclick=requestStart;panel.append(go);
+ if(lessonPending){const skip=doc.createElement('button');skip.id='raceAlignSkip';skip.type='button';skip.className='race-quiet';skip.innerHTML='<i class="race-hold-icon race-hold-red" aria-hidden="true"></i>Skip';skip.setAttribute('aria-label','Skip the lesson, tap red');skip.onclick=()=>skipAlignmentLesson();panel.append(skip);}
 
  setText('raceInstruction','Turn to steer');setText('raceHint','Turn to steer');
  if(lessonPending&&ready)lessonVoice(gripWords,()=>active&&state==='align'&&lessonPending);
@@ -534,7 +559,7 @@ function align(resume){
  // from before the pause. Keep the saved race, but acquire a fresh wheel
  // neutral with the same quiet/horizontal guards as the first start.
  gripReading=!!gripRead;gripRead?.reset();
- if(gripReading){if(lessonPending)navMode();else stopControls();setText('raceAlignStatus','Hold your ball like a steering wheel');}
+ if(gripReading){if(lessonPending)navMode();else stopControls();}
  else{steerMode();controls?.recenter?.();}
 }
 // Load the whole track before the lights: images, textures, the city
@@ -903,7 +928,8 @@ directMenu?.register('racing',()=>{
 function action(a,source='ball'){
  if(!active)return;
  if(state==='practice'){if(a==='menu'||a==='back'&&source==='keyboard')previousPractice();else if(a==='lesson-skip'||a==='back')skipPractice();return}
- if(state==='align'&&lessonPending&&(a==='lesson-skip'||a==='back'&&source==='ball')){skipAlignmentLesson(true);return}
+ if(state==='align'&&lessonPending&&(a==='lesson-skip'||a==='right'&&source==='ball'&&gripReading)){skipAlignmentLesson();return}
+ if(state==='align'&&(a==='start'||a==='select')){requestStart();return}
  if(state==='align'&&gripReading&&lessonPending&&source==='ball')return;
  if(a==='menu'&&source==='ball'&&['setup','paused','results'].includes(state))return;
  if(['menu','back'].includes(a)){
@@ -927,8 +953,9 @@ function ballCanvas(n,axis,fixed=false){
  const cx=n.width/2,cy=n.height/2,r=Math.min(cx,cy)-5;ctx.clearRect(0,0,n.width,n.height);
  try{if(window.BallZLivingBall?.draw?.(ctx,cx,cy,r,axis))return}catch{}
  // Disconnected illustration uses the same colors, groove and shading.
+ // Wheel hold: blue left, red right, green seam up the middle.
  const tilt=fixed?0:clamp(steer,-1,1)*.65;ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();
- ctx.fillStyle='#e54155';ctx.fillRect(-r,-r,r*2,r*2);ctx.fillStyle='#3571e6';ctx.fillRect(fixed?r*.43:state==='align'?r*.84:0,-r,r,r*2);ctx.fillStyle='#adf037';ctx.fillRect(fixed?r*.37:state==='align'?r*.80:-r*.07,-r,fixed?r*.12:state==='align'?r*.05:r*.14,r*2);
+ ctx.fillStyle='#3571e6';ctx.fillRect(-r,-r,r,r*2);ctx.fillStyle='#e54155';ctx.fillRect(0,-r,r,r*2);ctx.fillStyle='#adf037';ctx.fillRect(-r*.07,-r,r*.14,r*2);
  const shade=ctx.createRadialGradient(-r*.35,-r*.48,r*.08,0,0,r*1.06);shade.addColorStop(0,'#fff5');shade.addColorStop(.65,'transparent');shade.addColorStop(1,'#0206168c');ctx.fillStyle=shade;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore();
 }
 function updateBall(t){
@@ -936,11 +963,9 @@ function updateBall(t){
  let axis;try{axis=window.BallZLivingBall?.liveAxis?.()||null}catch{axis=null}
  stage.dataset.poseLive=String(!!axis);
  if(axis)liveAxis=axis;
- const reference=[.42,0,-.9075];
- // Grip coach mirrors fresh calibrated motion just like the race HUD.
- const alignBall=$('raceAlignBall')||$('racePracticeLive');ballCanvas(alignBall,axis||reference);ballCanvas($('raceHudBall'),liveAxis||reference);
- if(alignBall)alignBall.setAttribute('aria-label',axis?'Live Ball2 orientation':'Ball2 grip illustration');
- const label=dialog.querySelector('.race-align-live');if(label)label.hidden=!axis;
+ // Wheel hold: blue to the left, green seam straight up the middle.
+ const reference=[-1,0,0];
+ ballCanvas($('raceHudBall'),liveAxis||reference);
  const liveLabel=hud.querySelector('.race-live-guide small');if(liveLabel)liveLabel.textContent=axis?'YOUR BALL':'HOLD STEADY';
 }
 function frame(t){
@@ -963,8 +988,9 @@ function frame(t){
  if(state==='align'&&gripReading&&gripRead.ready()){
   gripReading=false;steerMode();controls?.recenter?.();
  }
- if(state==='align'&&alignReadyAt&&t-alignReadyAt>900&&controls?.snapshot?.().state==='ready'&&lessonVoiceReady()){
-  alignReadyAt=0;if(sim?.time===0&&lessonPending){resumeRace=false;startPractice({race:true})}else beginCountdown(resumeRace?2:3);
+ if(state==='align'||state==='practice')paintHold();
+ if(state==='align'&&alignStart&&alignReadyAt&&t-alignReadyAt>900&&controls?.snapshot?.().state==='ready'&&lessonVoiceReady()){
+  alignReadyAt=0;alignStart=false;if(sim?.time===0&&lessonPending){resumeRace=false;startPractice({race:true})}else beginCountdown(resumeRace?2:3);
  }
  if(state==='practice')practiceFrame(dt);
  if(state==='countdown'){
@@ -1129,6 +1155,7 @@ window.addEventListener('keydown',e=>{
  if(!active||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
  if(k==='Escape'){e.preventDefault();if(!e.repeat)action('back','keyboard');return}
  if(state==='practice'&&practice&&k==='Enter'&&!e.repeat){e.preventDefault();skipPractice();return}
+ if(state==='align'&&(k==='Enter'||k===' ')&&!e.repeat){e.preventDefault();requestStart();return}
  if((state==='race'&&!config.physical||state==='practice'&&!practice?.physical)&&['ArrowLeft','ArrowRight','a','d'].includes(k)){e.preventDefault();keyboard.add(k);return}
  if(!e.repeat&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(k)&&['setup','paused','results'].includes(state)){
   e.preventDefault();action(k==='ArrowLeft'||k==='ArrowUp'?'left':k==='ArrowRight'||k==='ArrowDown'?'right':'select','keyboard');
