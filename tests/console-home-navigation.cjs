@@ -73,10 +73,10 @@ for(const devDemo of [false,true])for(const ready of [false,true])for(const hasS
   if(ready)assert(!heroPlay.hidden,'Racing Play remains available with a connected ball');
 }
 heroCtx.current.id='bowling';heroCtx.syncHeroConnection();
-assert(!quickSetup.hidden,'Bowling keeps its saved round setup action');assert.equal(quickSetup.textContent,'Game setup');
+assert(quickSetup.hidden,'Bowling has no separate Game setup button; Play offers Continue or New game');
 heroState={...heroState,ready:false,phase:'disconnected'};
 heroCtx.current.id='golf';heroCtx.syncHeroConnection();assert(!quickSetup.hidden);assert.equal(quickSetup.textContent,'Choose course');
-heroCtx.current.id='price';heroCtx.syncHeroConnection();assert(!quickSetup.hidden);assert.equal(quickSetup.textContent,'Game setup');
+heroCtx.current.id='price';heroCtx.syncHeroConnection();assert(quickSetup.hidden,'No Game setup button on the hero');
 
 const quick=fs.readFileSync('dist/console-controls/quick-key.js','utf8');assert(quick.includes("panel.dataset.panel==='console'?'Shake · Close':'Toss · Back'"));
 {
