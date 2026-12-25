@@ -245,7 +245,7 @@
   setGameplayPause(enabled){this.gameplayPause=!!enabled;this.input.setGameplayPause?.(this.gameplayPause);this.shake.reset();}
   setPracticeGesture(action){if(this.practiceExpected===action)return;this.practiceExpected=action;this.shake=new WakeGesture(this.Shake,action==='menu'?PRACTICE_SHAKE:MENU_SELECT);}
   startInput(){this.input.start();if(this.practiceExpected&&this.input.tapDetector?.thresholds){this.input.tapDetector.thresholds={...this.input.tapDetector.thresholds,onset:1.05,peak:1.65,edge:.65};}}
-  start(){this.active=true;this.startInput();this.shake.reset();this.clock=0;this.gravity=null;this.armed=false;this.tossArmed=false;this.tossQuiet=0;this.tossGravity=null;this.tossRetryUntil=0;this.quiet=0;this.calm=0;this.steady=false;this.joltAt=-Infinity;this.last=null;this.afterToss=false;this.selectRearm=false;this.coolUntil=0;this.lift=0;this.liftAt=-Infinity;this.low=0;this.launch=false;this.flight=null;this.pending=null;this.fault=null;this.tapQueue=[];}
+  start(){this.active=true;this.startInput();this.shake.reset();this.clock=0;this.gravity=null;this.armed=false;this.tossArmed=false;this.tossQuiet=0;this.tossGravity=null;this.tossRetryUntil=0;this.quiet=0;this.calm=0;this.steady=false;this.joltAt=-Infinity;this.settled=0;this.loose=false;this.last=null;this.afterToss=false;this.selectRearm=false;this.coolUntil=0;this.lift=0;this.liftAt=-Infinity;this.low=0;this.launch=false;this.flight=null;this.pending=null;this.fault=null;this.tapQueue=[];}
   stop(){this.active=false;this.input.stop();this.shake.reset();this.fault=null;this.pending=null;this.flight=null;this.tapQueue=[];}
   block(action=null){this.pending=action;this.tapQueue=[];this.armed=false;this.tossArmed=action==='back'&&(!this.gameplayPause||this.tossChoice);this.tossQuiet=0;this.tossRetryUntil=0;this.quiet=0;this.calm=0;this.steady=false;this.selectRearm=action==='select';this.afterToss=action==='back';this.coolUntil=this.clock+.16;this.lift=0;this.liftAt=-Infinity;this.low=0;this.flight=null;this.startInput();this.shake.reset();}
   push(a,g,dt,up){
@@ -271,6 +271,7 @@
    // toss pushes the ball for longer than an impact can.
    if(this.lift>=.045)this.joltAt=-Infinity;
    const recoil=this.clock-this.joltAt<.40;
+   this.settled=mag>.75&&mag<1.3&&spd<6?this.settled+dt:0;if(this.settled>=.035)this.loose=false;
    if(still){const u=unit(a),f=1-Math.exp(-dt/.075);this.gravity=this.gravity?unit(this.gravity.map((v,k)=>v+f*(u[k]-v))):u;}
    const menuToss=!this.gameplayPause||this.tossChoice;
    // A toss has its own brief supported-grip readiness, independent of
@@ -334,7 +335,10 @@
    if(shake?.wake){this.block('menu');return;}
    this.input.push(a,g,dt);
    const events=this.input.drain().events;
-   if(events.some(e=>e.type==='tap'&&e.force>=6))this.joltAt=this.clock;
+   // Catching a ball that jumped or spun loose is part of the same smack. A
+   // second hit counts as soon as the ball has settled in the hand between.
+   if(this.loose&&this.clock-this.joltAt<.35)for(let i=events.length-1;i>=0;i--)if(events[i].type==='tap')events.splice(i,1);
+   if(events.some(e=>e.type==='tap'&&e.force>=6)){this.joltAt=this.clock;this.loose=true;this.settled=0;}
    if(this.gameplayPause&&events.some(e=>e.type==='pause')){this.block('menu');return;}
    if(events.some(e=>e.type==='signalLost')){this.fault='signalLost';return;}
    if(events.some(e=>e.type==='flight')&&!this.flight){if(!recoil){this.fault='flight';return;}this.startInput();}

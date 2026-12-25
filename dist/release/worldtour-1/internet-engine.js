@@ -115,7 +115,8 @@
    this.dialAxis=axis;this.dialDirection=dialCandidate?direction:0;
    const turning=this.dialTime>=.055;
    const menu=this.menuGesture?.push(a,g,dt,[0,0,1]);if(!this.gameplayPause&&!this.menuGesture)this.shakeDetector?.push(a);if(!this.gameplayPause&&(menu?.wake||this.shakeDetector?.episodes.length)){this.shakeDetector?.episodes.pop();this.pending=null;this.twist=0;this.dialTime=0;if(n-this.lastEvent>.45*this.hz){this.events.push({type:'shake'});this.lastEvent=n}return}
-   const hit=this.tapDetector?.push(a,g);if(hit&&n-this.lastEvent>.32*this.hz){this.pending={at:n,color:hit.color};this.twist=0}
+   const hit=this.tapDetector?.push(a,g);// The first hit is the one they meant; a catch or bounce after it is not.
+   if(hit&&!this.pending&&n-this.lastEvent>.32*this.hz){this.pending={at:n,color:hit.color};this.twist=0}
    if(this.pending){
     this.dialTime=0;
     // An unqualified shake candidate can include the first impulse of a
