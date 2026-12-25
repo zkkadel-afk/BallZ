@@ -184,7 +184,7 @@ console.log('Coral Coast green gate and hold-line instruction agree.');
  h.event('select');assert.equal(h.api.state,'setup','first green arms choice');h.tick(.5);h.event('select');assert.equal(h.api.state,'align','fresh green confirms highlighted course');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');h.tick(1);
  h.event('menu');assert.equal(h.api.state,'paused');
- const before=h.sim();h.event('right');assert.equal(h.get('raceDialogTitle').textContent,'Start over?');assert.equal(h.sim(),before,'first red asks, does not restart');
+ const before=h.sim();h.event('select');assert.equal(h.get('raceDialogTitle').textContent,'Start over?');assert.equal(h.sim(),before,'green Start over asks, does not restart');
  h.event('left');assert.equal(h.get('raceDialogTitle').textContent,'Paused','blue cancels the confirmation');
  h.event('left');assert.equal(h.api.state,'align','one blue resumes');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');h.tick(1);h.api.leave();
@@ -192,7 +192,7 @@ console.log('Coral Coast green gate and hold-line instruction agree.');
  h.event('right');assert.equal(h.api.state,'setup','lobby red browses');
  h.api.leave();
 }
-console.log('Racing actual menu action dispatch: course browsing, red restart confirmation, and blue cancel/resume verified.');
+console.log('Racing actual menu action dispatch: course browsing, green restart confirmation, and blue cancel/resume verified.');
 
 {
  const h=harness({paired:true,direct:true});h.api.enter();h.event('select');h.tick(.5);h.event('select');
@@ -305,7 +305,7 @@ console.log('Coral Coast finale: quiet soundtrack and acceleration, mute, pause,
   assert.equal(h.get('raceStage').dataset.coastHud,'true','legacy preference is ignored in the next race');assert(h.get('raceCornerScore').hidden);
  }
  const h=harness({paired:true,direct:true});h.api.enter();h.event('select');h.tick(.5);h.event('select');h.motionReady();h.tick(4);
- h.event('menu');h.event('select');assert.equal(h.api.state,'paused');h.tick(.5);h.event('select');assert.equal(h.api.state,'setup','fresh green chooses track without a pause paging step');
+ h.event('menu');h.event('right');assert.equal(h.api.state,'paused','first red asks for the same tap again');h.tick(.5);h.event('right');assert.equal(h.api.state,'setup','fresh red leaves to the tracks without a pause paging step');
  assert(!h.store.has(saveKey),'choosing a track ends the race');
 
 }
