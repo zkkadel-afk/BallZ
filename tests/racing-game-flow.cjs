@@ -130,26 +130,14 @@ const saveKey='ballz-racing-sprint-v1';
 console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, stale/connection pause, fresh resume, no saved races, old saves cleared and solo-only entry verified.');
 
 {
- const h=harness();h.api.enter();h.get('raceHelp').click();h.event('select');
- assert.equal(h.api.state,'practice');assert.equal(h.get('racePracticePrompt').textContent,'Turn left');
- h.key('ArrowLeft');h.tick(.55);h.key('ArrowLeft','keyup');assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
- h.key('ArrowRight');h.tick(.55);h.key('ArrowRight','keyup');assert.equal(h.get('racePracticePrompt').textContent,'Center the ball');
- h.tick(.55);assert.equal(h.api.state,'setup');assert.equal(h.get('raceDialogTitle').textContent,'You’re ready to race!');
- assert(!h.store.has(saveKey));h.event('select');h.api.startDemo();h.tick(3.5);
- assert(!h.get('raceCoach').hidden);assert(h.get('raceCoachDistance').textContent==='★');assert.equal(h.get('raceCoach').dataset.direction,'left');
- h.tick(55);assert.equal(h.api.state,'results');assert(h.store.has('ballz-racing-driver-records-v2'));
+  const h=harness();h.api.enter();h.get('raceHelp').click();h.event('select');
+  assert.equal(h.api.state,'setup');assert(h.get('raceOverlay').hidden,'How to drive has no practice pages');
+  assert(!h.store.has(saveKey));h.api.startDemo();h.tick(3.5);
+  assert(!h.get('raceCoach').hidden);assert(h.get('raceCoachDistance').textContent==='★');assert.equal(h.get('raceCoach').dataset.direction,'left');
+  h.tick(55);assert.equal(h.api.state,'results');assert(h.store.has('ballz-racing-driver-records-v2'));
 }
-{
- const h=harness({paired:true});h.api.enter();h.get('raceHelp').click();h.event('select');assert.equal(h.api.state,'practice');
- h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold it like a wheel');h.motionStatus('settling',.35);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');assert.equal(h.get('racePracticeProgress').style.width,'35%');
- h.motionReady();h.motionSteer(-.6);h.tick(.3);h.motionFault('stale');h.tick(2);assert.equal(h.get('racePracticePrompt').textContent,'Hold it like a wheel');h.motionStatus('settling',.35);assert.equal(h.get('racePracticePrompt').textContent,'Hold still');assert.equal(h.get('racePracticeProgress').style.width,'35%');
- h.motionReady();h.motionSteer(-.6);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
- h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Hold it like a wheel','steering-only lesson: no lean steps');assert(!h.get('racePracticeMatch').hidden);h.tick(.6);assert.equal(h.api.state,'practice','requires fresh grip');h.motionReady();assert.equal(h.get('racePracticePrompt').textContent,'Hold still');h.tick(.55);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
-}
-{
- const h=harness({paired:true});h.api.enter();h.get('raceHelp').click();h.event('select');h.phase(false);assert.equal(h.api.state,'setup');assert(!h.store.has(saveKey));
-}
-console.log('Racing optional steering school: keyboard, calibrated physical callbacks, held target thresholds, stale/disconnected recovery, next-star coaching and persistent star records verified.');
+console.log('Racing: How to drive goes back to setup, next-star coaching and persistent star records verified.');
+
 
 {
  const h=harness({paired:true});h.api.enter();h.get('raceMoreOptions').click();h.get('raceSpeedChoice').click();assert.equal(h.get('raceQuestion').textContent,'Choose your speed');
@@ -225,12 +213,6 @@ console.log('Racing UI: grip and simple directions persist, first tap acknowledg
  h.tick(.12);assert.equal(h.mode(),'steer');assert.equal(h.recenters(),1);
  h.tick(2);assert.equal(h.api.state,'align','held-over ready event cannot launch');h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');
  console.log('Racing reading-first grip: correct pose before reading cannot launch, new grip after the window is required.');
-}
-
-{
- const h=harness({paired:true});h.api.enter();h.get('raceHelp').click();h.event('select');h.motionReady();h.motionSteer(-.6);h.tick(.55);
- assert.equal(h.get('racePracticePrompt').textContent,'Turn right');h.event('menu');assert.equal(h.api.state,'practice');assert.equal(h.get('racePracticePrompt').textContent,'Turn left');
- console.log('Racing practice Back returns to the prior steering instruction.');
 }
 
 {
@@ -408,20 +390,12 @@ console.log('Racing narrator: routine resume and ordinary non-winning result sta
 
 
 {
- const h=harness({paired:true,firstLesson:true});h.api.enter();h.event('select');const race=h.sim();
- assert.equal(h.get('raceDialogTitle').textContent,'Hold it like a wheel');assert(!h.get('raceDialogInner').querySelector('.race-driving-guide'));
- h.motionReady();h.tick(1);assert.equal(h.api.state,'practice');assert.equal(h.get('racePracticeArt').dataset.motion,'left');assert.equal(h.sim(),race);
- h.motionSteer(-.7);h.tick(.55);assert.equal(h.get('racePracticeArt').dataset.motion,'right');
- h.motionSteer(.7);h.tick(.55);assert.equal(h.get('racePracticePrompt').textContent,'Hold it like a wheel');assert(!h.get('racePracticeMatch').hidden);h.tick(.6);assert.equal(h.api.state,'practice');assert.equal(h.recenters(),2);
- h.motionReady();h.tick(.55);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);assert.equal(race.time,0);
- assert.equal(h.store.get('ballz-race-driving-practice-v1'),undefined,'no permanent lesson suppression');
+  const h=harness({paired:true,firstLesson:true});h.api.enter();h.event('select');const race=h.sim();
+  assert.equal(h.get('raceDialogTitle').textContent,'Hold it like a wheel');assert(!h.get('raceDialogInner').querySelector('.race-driving-guide'));
+  h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown','no lesson pages before the race');assert.equal(h.sim(),race);assert.equal(race.time,0);
+  h.tick(4);assert.equal(h.api.state,'race');
 }
-{
- const h=harness({paired:true,firstLesson:true});h.api.enter();h.event('select');h.motionReady();h.tick(1);const race=h.sim();
- assert.equal(h.get('racePracticeSkip').textContent,'Skip');assert.equal(h.get('racePracticeSkip').attrs['aria-label'],'Skip, tap red');h.event('lesson-skip');assert.equal(h.api.state,'align');assert.equal(h.sim(),race);h.tick(2);assert.equal(h.api.state,'align');
- h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');assert.equal(h.sim(),race);
-}
-console.log('Every racing lesson: one animated action at a time, fresh neutral before launch, skip safely re-aligns, race preserved.');
+console.log('Racing: the wheel hold leads straight to the lights, with no lesson pages.');
 
 {
  const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);
@@ -435,55 +409,62 @@ console.log('Every racing lesson: one animated action at a time, fresh neutral b
 {
  // Real controller at the same 800 Hz as the hardware. The final grip may
  // differ from the original one; the old <.10 throttle gate stranded players.
- const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});const rad=Math.PI/180;
- h.api.enter();h.event('select');h.feedMotion(4,0,10*rad);
- assert.equal(h.api.state,'practice');assert.equal(h.get('racePracticePrompt').textContent,'Turn left');
- h.feedMotion(3,-40*rad,10*rad);assert.equal(h.get('racePracticePrompt').textContent,'Turn right');
- h.feedMotion(3,40*rad,10*rad);assert.equal(h.get('racePracticePrompt').textContent,'Hold it like a wheel');assert(!h.get('racePracticeMatch').hidden);
- h.feedMotion(3,-8*rad,-8*rad);assert.equal(h.api.state,'countdown','fresh wheel grip succeeds despite a slightly different turn and lean than the first grip');
- assert(Math.abs(h.actualControls().neutral+8*rad)<.01);assert(Math.abs(h.actualControls().steer)<.1);assert(Math.abs(h.actualControls().throttle)<.1);
- console.log('Real 800 Hz tutorial: final fresh grip with different pitch reaches countdown; explicit movement and result labels.');
+  const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});const rad=Math.PI/180;
+  h.api.enter();h.event('select');h.feedMotion(4,0,10*rad);
+  assert.equal(h.api.state,'countdown','a settled wheel grip goes straight to the lights');
+  assert(Math.abs(h.actualControls().steer)<.1);assert(Math.abs(h.actualControls().throttle)<.1);
+  console.log('Real 800 Hz grip: the hold screen leads straight to the countdown.');
 }
 
 {
- const h=harness({paired:true,direct:true});h.api.enter();h.get('raceHelp').click();h.tick(.2);
- h.event('left');assert(h.get('raceOverlay').hidden,'blue goes back from help');h.get('raceHelp').click();h.event('select');assert.equal(h.api.state,'practice');
- assert.equal(h.get('racePracticeSkip').textContent,'Skip');assert.equal(h.get('racePracticeSkip').attrs['aria-label'],'Skip, tap red');h.event('lesson-skip');assert.equal(h.api.state,'setup');
- console.log('Racing lesson: green Practice, blue Back, red skip and sensor-owned progress verified.');
+  const h=harness({paired:true,direct:true});h.api.enter();h.get('raceHelp').click();h.tick(.2);
+  h.event('left');assert(h.get('raceOverlay').hidden,'blue goes back from help');h.get('raceHelp').click();
+  assert(!(h.get('raceDialogInner').textContent||'').includes('Practice driving'),'no practice pages from How to drive');
+  h.event('left');assert.equal(h.api.state,'setup');assert(h.get('raceOverlay').hidden,'blue Back is the only choice');
+  console.log('Racing How to drive: picture help only, Back returns to setup, no practice pages.');
 }
 
 {
- // Old completion marker must not suppress any future fresh race lesson.
- const h=harness({paired:true,firstLesson:true,store:new Map([['ballz-race-driving-practice-v1','true']])});
- h.api.enter();h.event('select');assert.equal(h.get('raceAlignSkip').textContent,'Skip');h.motionReady();h.tick(1);assert.equal(h.api.state,'practice');
- h.event('lesson-skip');h.motionReady();h.tick(4.2);assert.equal(h.api.state,'race');
- h.event('menu');h.event('select');assert(!h.get('raceAlignSkip'),'resume does not repeat instructions');h.motionReady();h.tick(3.5);assert.equal(h.api.state,'race');
- h.sim().progress=h.sim().track.length-1;h.sim().speed=20;h.tick(.5);assert.equal(h.api.state,'results');h.event('select');assert.equal(h.get('raceAlignSkip').textContent,'Skip');h.motionReady();h.tick(1);assert.equal(h.api.state,'practice','race again repeats lesson');
+  // Fresh race, resume and race again all go hold screen -> lights -> race.
+  // No lesson pages, no Skip, and an old completion marker changes nothing.
+  const h=harness({paired:true,firstLesson:true,store:new Map([['ballz-race-driving-practice-v1','true']])});
+  h.api.enter();h.event('select');assert.equal(h.api.state,'align');assert(!h.get('raceAlignSkip'),'no Skip: there is no lesson');h.motionReady();h.tick(4.2);assert.equal(h.api.state,'race');
+  h.event('menu');h.event('select');h.motionReady();h.tick(3.5);assert.equal(h.api.state,'race');
+  h.sim().progress=h.sim().track.length-1;h.sim().speed=20;h.tick(.5);assert.equal(h.api.state,'results');h.event('select');assert.equal(h.api.state,'align');assert(!h.get('raceAlignSkip'));h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown','race again goes straight to the lights');
 }
 {
- const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(.3);h.tapMotion('red');assert.equal(h.api.state,'align');assert(h.get('raceAlignSkip').hidden,'one red tap skips during initial reading');h.feedMotion(4);assert.equal(h.api.state,'countdown');
+  // A red tap on the hold screen is not a skip and never launches the race.
+  const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(.3);h.tapMotion('red');assert.equal(h.api.state,'align');h.feedMotion(4);assert.equal(h.api.state,'countdown');
 }
-{
- const h=harness({paired:true,firstLesson:true,realMotion:true,readFirst:true});h.api.enter();h.event('select');h.feedMotion(4);assert.equal(h.api.state,'practice');h.feedMotion(.3);h.tapMotion('red');assert.equal(h.api.state,'align','one red tap skips inside the lesson');h.feedMotion(4);assert.equal(h.api.state,'countdown');
-}
+console.log('Racing: fresh race, resume and replay never show instruction pages; red on the hold screen is harmless.');
 // Ryan never names a colour in Racing.
-{const src=require('fs').readFileSync('dist/racing/game.js','utf8'),said=[...src.matchAll(/(?:gripWords=|practiceMoves=|const words=)[^\n]*/g)].map(m=>m[0]).join(' ');
- for(const quote of said.match(/["'][A-Z][^"']*["']/g)||[])assert(!/\b(red|blue|green)\b/i.test(quote),'Ryan says no colour in Racing: '+quote);}
-console.log('Racing instructions repeat on replays; one red tap skips during reading and practice without bypassing fresh grip.');
+{const src=require('fs').readFileSync('dist/racing/game.js','utf8'),said=[...src.matchAll(/(?:gripWords=|const words=)[^\n]*/g)].map(m=>m[0]).join(' ');
+  for(const quote of said.match(/["'][A-Z][^"']*["']/g)||[])assert(!/\b(red|blue|green)\b/i.test(quote),'Ryan says no colour in Racing: '+quote);}
 
 {
- // Narration keeps its pictured step on-screen even when motion is already correct.
- const h=harness({paired:true,firstLesson:true,narration:true,voiceBusy:true});h.api.enter();h.event('select');
- assert.equal(h.spoken.at(-1).words,"Hold your ball like a steering wheel.");h.motionReady();h.tick(2);assert.equal(h.api.state,'align');
- h.finishVoice();h.tick(.1);assert.equal(h.api.state,'practice');assert.equal(h.spoken.at(-1).words,'Turn left.');
- h.motionSteer(-.7);h.tick(.7);assert.equal(h.get('racePracticePrompt').textContent,'Turn left');h.motionSteer(0);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,'Turn right.');
- h.motionSteer(.7);h.tick(.7);h.motionSteer(0);h.finishVoice();h.tick(.1);assert.equal(h.spoken.at(-1).words,"Hold your ball level.");
- h.tick(.6);h.motionReady();h.tick(.7);assert.equal(h.api.state,'practice','final grip cannot cut off Ryan');h.finishVoice();h.tick(.1);assert.equal(h.api.state,'countdown');
+  // Ryan reminds the grip once on the hold screen, but never holds up the
+  // start: green goes straight to the lights even while he is still talking.
+  const h=harness({paired:true,narration:true,voiceBusy:true});h.api.enter();h.event('select');
+  assert.equal(h.spoken.at(-1).words,"Hold your ball like a steering wheel.");assert(h.voicePlaying());
+  h.motionReady();h.tick(1.2);assert.equal(h.api.state,'countdown','the race never waits for an instruction to finish');assert(!h.voicePlaying());
 }
 {
- const h=harness({paired:true,firstLesson:true,narration:true,voiceBusy:true});h.api.enter();h.event('select');assert(h.voicePlaying());h.event('lesson-skip');assert(!h.voicePlaying(),'red skip interrupts the lesson on request');h.motionReady();h.tick(1);assert.equal(h.api.state,'countdown');
+  // A wobble or bad reading mid-race: Ryan never says keep the ball still or steady.
+  for(const reason of ['unsafe-motion','flight','invalid',undefined]){
+   const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);assert.equal(h.api.state,'race');
+   const before=h.spoken.length;h.motionFault(reason);assert.equal(h.api.state,'paused');
+   assert.deepEqual(h.spoken.slice(before).map(e=>e.words),[],'no spoken hold-still line for '+reason);
+  }
+  const h=harness({paired:true,narration:true});h.api.enter();h.event('select');h.motionReady();h.tick(4.5);
+  const before=h.spoken.length;h.phase(false);assert.equal(h.api.state,'paused');assert.deepEqual(h.spoken.slice(before).map(e=>e.words),['Ball2 disconnected.'],'a lost ball is still announced');
 }
-console.log('All driving instructions use Ryan; motion completion waits for speech, explicit skip stops it, and muted play remains unblocked.');
+{
+  const src=require('fs').readFileSync('dist/racing/game.js','utf8');
+  assert(!/Hold your ball level|keep (?:your|the) ball still|hold your ball still/i.test(src),'Racing never asks Ryan for a still ball');
+  assert(!/startPractice|racePractice|raceAlignSkip|Practice driving/.test(src),'Racing has no instruction pages');
+  assert(!/grey:canvas/.test(src),'the track never greys out for a move card');
+}
+console.log('Racing narration: one grip reminder that never delays the start, no keep-still lines, lost ball still announced.');
 
 {
  // The wheel hold screen waits for green once the grip has settled.
