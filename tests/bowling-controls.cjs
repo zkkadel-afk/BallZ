@@ -99,6 +99,15 @@ for(const action of [
  x.feed(.42,[0,0,-6.55],t=>rot(2,(Math.PI/2+1.18)*(1-t/.42)));x.feed(.35,zero,blue);x.tap('green');assert.deepEqual(x.actions,['select']);assert.equal(x.launch.length,1);
  x.c.startShot();assert.equal(x.c.roll.state,'place');
 }
+// Next-bowler screen: once the rolled ball rests, a green-up hold (or the
+// ball sitting on the floor) answers green, red and blue taps straight away.
+// A still-rolling ball's bumps never choose.
+for(const [color,a,want] of [['green',[9.81+28,0,0],'select'],['red',[9.81,32,0],'right'],['blue',[9.81,-32,0],'left']]){
+ const x=setup('roll');x.c.startShot();x.feed(.4);x.feed(.27,[0,6,0],t=>pose(0,0,t*6));assert.equal(x.launch.length,1);x.c.navigation();
+ x.feed(.3,[0,6,0],t=>pose(0,0,1.62+t*6));x.feed(.007,[0,6,0],base,a);x.feed(.3,[0,6,0],t=>pose(0,0,t*6));assert.deepEqual(x.actions,[],'a rolling ball cannot choose');assert.equal(x.c.recovery,'roll');
+ x.feed(.6,zero,base);x.feed(.007,zero,base,a);x.feed(.76,zero,base);assert.deepEqual(x.actions,[want],color+' tap works on the next-bowler screen');assert.equal(x.launch.length,1);
+ x.c.startShot();assert.equal(x.c.state,'roll');assert.equal(x.c.roll.state,'place','the next turn still starts from a fresh placement');
+}
 // Pause/disconnect must discard partial pickup evidence. A stale hold is
 // never allowed to become an immediate navigation action when resumed.
 {
