@@ -1,7 +1,11 @@
 /* BallZ Racing's exclusive, read-only motion adapter.
- * Ball2 is held like a small steering wheel, red facing the player.
- * Turn left/right for steering and tilt forward/back for speed. A calibrated quaternion is
- * used as a gravity-relative wheel angle, not as a second device calibration.
+ * Ball2 is held like a small steering wheel: one hand on each side, blue in
+ * the left hand, red in the right, the green seam running straight up the
+ * middle toward the player. Turning it like a wheel tips the blue/red axis,
+ * so steering is read from gravity alone (accelerometer-corrected pose, no
+ * compass or heading). Leaning it forward/back is an optional speed input.
+ * The calibrated quaternion is used as a gravity-relative wheel angle, not
+ * as a second device calibration.
  *
  * No writes to the BLE engine, shared calibration, motion thresholds, global
  * menu owner or other games. Use this adapter only while Racing owns its
@@ -31,8 +35,8 @@
  const MESSAGE={
   disconnected:'Connect Ball2 to drive.',
   waiting:'Ball2 signal paused. Hold it still.',
-  grip:'Red faces you. Hold still.',
-  center:'Red faces you. Hold level.',
+  grip:'Blue left, red right. Hold still.',
+  center:'Hold it like a wheel. Hold still.',
   drive:'Ready!',
   nav:'Tap red / blue to browse. Green to choose.',
   settle:'Hold Ball2 still.',
@@ -44,16 +48,21 @@
   const [w,x,y,z]=q;
   return [2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)];
  }
- // The red-facing color axis gives pitch; a local gravity reference gives roll.
- // No compass, yaw integration, or heading alignment required.
+ // bodyUp is the world's up direction in Ball2's own frame. In the wheel
+ // hold the blue/red axis lies flat, pointing to the player's left. Turning
+ // the wheel right lifts the blue (left) side, so the up direction gains a
+ // +Y share: the wheel angle is how far the blue/red axis is tipped, right
+ // positive. No compass, yaw integration, or heading alignment required.
  // Using the already corrected pose keeps this read-only; accelerations
  // never become steering commands themselves.
  function wheelAngle(q){
   if(!valid(q,4))return null;
   const n=Math.hypot(...q);if(Math.abs(n-1)>.06)return null;
   const u=bodyUp(q.map(x=>x/n));
-  return -Math.asin(clamp(u[1],-1,1));
+  return Math.asin(clamp(u[1],-1,1));
  }
+ // Rotation about the blue/red axis itself, from the neutral grip: in the
+ // wheel hold that is leaning the top of the ball away (+) or back (-).
  function rollAngle(up,ref){
   if(!ref)return 0;
   return -Math.atan2(up[0]*ref[2]-up[2]*ref[0],up[0]*ref[0]+up[2]*ref[2]);
@@ -67,7 +76,7 @@
   const unit=clamp(mag/(tuning.fullTurn-tuning.deadZone),0,1);
   return Math.sign(relative)*(.35*unit+.65*unit*unit);
  }
- // Independent fore/aft easing. At level the car cruises; nose down at
+ // Independent fore/aft easing. At level the car cruises; top away at
  // 45° is max forward. Backward tilt brakes, then commands actual reverse.
  function throttleFor(angle,neutral,tuning=TUNING){
   if(!Number.isFinite(angle)||!Number.isFinite(neutral))return 0;
@@ -96,7 +105,7 @@
    this.mode='off';this.ready=false;this.state='off';this.reason=null;
    this.message='';this.neutral=null;this.neutralUp=null;this.progress=0;this.steer=0;this.throttle=0;this.roll=0;
    this.lastSent=NaN;this.lastThrottle=NaN;this.sendAge=0;this.lastAt=null;this.faulted=false;
-   this.driving=false;this.lessonSkip=false;this.recovery=null;this.invalidStreak=0;this.rejectedSamples=0;
+   this.driving=false;this.holdTaps=false;this.recovery=null;this.invalidStreak=0;this.rejectedSamples=0;
    this.quiet=0;this.neutralSum=0;this.upSum=[0,0];this.neutralTime=0;this.low=0;this.navAge=0;
    const {Impact,Shake,Internet,Menu}=deps();
    this.available=!!(Impact&&Shake&&Internet?.MotionInput&&Menu?.ButtonNavigation&&Menu?.BluePauseGesture);
@@ -139,7 +148,7 @@
    if(this.mode==='nav'){
     this.nav.start();this.status('settling',MESSAGE.settle);return;
    }
-   if(this.lessonSkip)this.nav.start();
+   if(this.holdTaps)this.nav.start();
    this.status('settling',this.neutral===null?MESSAGE.grip:MESSAGE.center);
   }
   activate(mode){
@@ -170,10 +179,14 @@
    if(this.mode==='steer')this.begin();
    return this;
   }
-  setLessonSkip(enabled){
-   enabled=!!enabled;if(enabled===this.lessonSkip)return;this.lessonSkip=enabled;
+  // Hold screen and lesson only: one green tap starts, one red tap skips the
+  // lesson. Uses the shared menu tap detector beside steering; blue taps stay
+  // with the double-blue pause. Never on during a race.
+  setHoldTaps(enabled){
+   enabled=!!enabled;if(enabled===this.holdTaps)return;this.holdTaps=enabled;
    if(this.mode==='steer'&&this.available&&this.ready){if(enabled)this.nav.start();else this.nav.stop();}
   }
+  setLessonSkip(enabled){this.setHoldTaps(enabled);}
   setDriving(enabled){
    enabled=!!enabled;if(enabled===this.driving)return this;
    this.driving=enabled;this.recovery=null;this.invalidStreak=0;
@@ -257,14 +270,15 @@
     this.resetLocal();
     if(this.mode==='nav'){
      this.nav.start();this.status('settling',MESSAGE.settle);
-    }else{if(this.lessonSkip)this.nav.start();this.status('settling',this.neutral===null?MESSAGE.grip:MESSAGE.center);}
+    }else{if(this.holdTaps)this.nav.start();this.status('settling',this.neutral===null?MESSAGE.grip:MESSAGE.center);}
    }
    const n=Math.hypot(...q),up=bodyUp(q.map(x=>x/n));
    if(this.mode==='nav'){this.navigationSample(a,g,dt,up);return;}
-   // Only during the lesson, reuse the same menu toss detector.
-   if(this.lessonSkip){
+   // Only on the hold screen and lesson: green starts, red skips.
+   if(this.holdTaps){
     this.nav.push(a,g,dt,up);const ev=this.nav.frame();
-    if(ev.action==='back'){this.emit('onAction','lesson-skip');return;}
+    if(ev.action==='select'){this.emit('onAction','start');return;}
+    if(ev.action==='right'){this.emit('onAction','lesson-skip');return;}
     if(ev.action==='fault')this.nav.start();
    }
    this.steeringSample(a,g,dt,up,angle);
@@ -305,9 +319,9 @@
     this.emit('onDiagnostic',{event:'double-blue',pairGapMs:firstBlue===null?null:Math.round((blueClock+dt-firstBlue)*1000),gyroRadPerSec:Number(speed.toFixed(2)),gravityG:Number(ratio.toFixed(2)),steer:Number(this.steer.toFixed(2)),throttle:Number(this.throttle.toFixed(2))});
     this.reportSteer(0,true);this.emit('onAction','menu');return;
    }
-   // No absolute compass heading is needed. Red facing the player is shown
-   // by the tutorial; local neutral only demands a reasonably horizontal
-   // color axis. This is one short grip cue per race or explicit reset.
+   // No absolute compass heading is needed. Blue left / red right is shown
+   // by the hold screen; local neutral only demands a reasonably horizontal
+   // color axis (green seam upright). One short grip cue per race or reset.
    if(this.state!=='ready'){
     const first=this.neutral===null;
     const allowed=first?Math.abs(angle)<=this.tuning.maxNeutral:
@@ -331,10 +345,11 @@
     }
     return;
    }
-   // The raw wheel angle drives the on-screen wheel so it turns exactly with Ball2.
-   const roll=rollAngle(up,this.neutralUp);if(safeToSteer)this.roll=roll;
+   // The wheel angle from the neutral grip drives the on-screen wheel so it
+   // turns exactly with Ball2. Leaning forward/back is the optional speed.
+   const roll=angle-this.neutral;if(safeToSteer)this.roll=roll;
    const desired=safeToSteer?steeringFor(roll,0,this.tuning):0;
-   const desiredThrottle=safeToSteer?throttleFor(angle,this.neutral,this.tuning):0;
+   const desiredThrottle=safeToSteer?throttleFor(rollAngle(up,this.neutralUp),0,this.tuning):0;
    // When motion is unreliable gently center the input, never freeze a hard
    // turn into a wall. Return smoothly through zero after releasing the turn.
    const d=(desired-this.steer)*(1-Math.exp(-dt/this.tuning.smoothSeconds));

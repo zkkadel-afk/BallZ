@@ -222,3 +222,5 @@ html[data-ballz-route=bowling] #bowling button.bowl-choice.bowl-focused:not(.bow
 #bowling .bz-move-card[data-size=big][data-gesture=blue] .bz-mc-line{font-size:clamp(19px,2.4vw,36px)}
 #bowling:has(.bz-move-card[data-size=big][data-gesture=blue]:not([hidden])) .bowl-command{visibility:hidden}
 @media(max-aspect-ratio:4/5){#bowling .bz-move-card[data-size=big][data-gesture=blue]{display:flex;top:39%}}
+/* With the ball, the scorecard lives in the pause menu (Tap blue twice). */
+#bowling [data-input=ball] #bowlScoreBtn{display:none}

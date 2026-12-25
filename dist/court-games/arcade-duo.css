@@ -40,3 +40,6 @@
 #arcade-duo .aduo-lesson .bz-move-card .bz-mc-rule{grid-column:1/-1;grid-row:3;margin-top:6px}
 /* Chips sit at the bottom of each half, sized for half a screen. */
 #arcade-duo .aduo-half .bz-move-card[data-size=chip]{max-width:80%}
+
+#arcade-duo .aduo-actions button[data-focus=true]{outline:4px solid #bafb45;outline-offset:3px}
+#arcade-duo .aduo-overlay p.aduo-keys{margin:10px 0 0;font-size:clamp(14px,1.4vw,19px);font-weight:700;opacity:.85}

@@ -232,6 +232,8 @@ function mount(win){
   if(sub){const p=doc.createElement('p');p.className='grly-sub';p.textContent=sub;dialog.append(p);}
   overlay.hidden=false;stage.dataset.overlay='true';menus();sides.forEach((s,i)=>showCard(i,null));
  }
+ // With a ball the menu says what each tap and the toss do, like the rest of BallZ.
+ function ballKeys(back){if(!(ready||secondReady()))return;const p=doc.createElement('p');p.className='grly-sub grly-keys';p.textContent='Tap blue or red to move · Tap green to choose'+(back?' · Toss: '+back:'');dialog.append(p);}
  function menus(){const linked=[ready,secondReady()];controls.forEach((c,i)=>{if(linked[i])c.navigation();else c.stop();});}
  function closeDialog(){overlay.hidden=true;stage.dataset.overlay='false';}
  function seats(){
@@ -261,6 +263,7 @@ function mount(win){
   }
   const foot=doc.createElement('div');foot.className='grly-actions';dialog.append(foot);
   choice(foot,{title:'Home',click:goHome});
+  ballKeys('Home');
   highlight();
   say(SAY.welcome,2,{once:true});
  }
@@ -268,6 +271,7 @@ function mount(win){
   if(!canStart()){showSetup();return;}
   win.clearTimeout(finalTimer);cards();closeDialog();paused=false;stage.dataset.mode='play';menuButton.hidden=false;big.hidden=true;
   physical[0]=ready;physical[1]=secondReady();
+  menuButton.textContent=physical.some(Boolean)?'Ⅱ Menu · Tap blue twice':'Ⅱ Menu · Esc';
   rally.newMatch(target);fx.sparks.length=fx.rings.length=fx.trail.length=0;keys.clear();
   controls.forEach((c,i)=>{if(physical[i])c.play();else c.stop();});
   const lesson=!taught&&physical.some(Boolean);
@@ -300,6 +304,7 @@ function mount(win){
   if(!gone.length)choice(row,{title:'Resume',primary:true,click:resume});
   choice(row,{title:'Start over',click:start});
   choice(row,{title:'Home',click:goHome});
+  ballKeys(gone.length?'':'Resume');
   focus=0;highlight();
  }
  function resume(){
@@ -321,6 +326,7 @@ function mount(win){
   choice(row,{title:'Play again',primary:true,click:start});
   choice(row,{title:'Change game',click:showSetup});
   choice(row,{title:'Home',click:goHome});
+  ballKeys('Change game');
   focus=0;highlight();
   say(SAY.wins[w],3,{force:true});
  }

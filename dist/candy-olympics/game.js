@@ -12,7 +12,7 @@ root.innerHTML=`<div class="cco-shell">
  <canvas class="cco-stage" id="ccoStage" aria-label="Candy Cane Olympics snow park"></canvas>
  <div class="cco-vignette" aria-hidden="true"></div>
  <header class="cco-top">
-  <div class="cco-left"><button class="cco-btn" id="ccoHome" type="button">Home</button>
+  <div class="cco-left"><button class="cco-btn" id="ccoHome" type="button">Home<small class="cco-home-hint" id="ccoHomeHint" hidden aria-hidden="true">Shake</small></button>
    <div class="cco-tag cco-panel" id="ccoTag"><div class="cco-cane" aria-hidden="true"></div><div><small class="cco-kicker" id="ccoKicker">BallZ presents</small><b class="cco-title cco-disp" id="ccoTitle">Candy Cane Olympics</b></div></div></div>
   <div class="cco-right" id="ccoRight"></div>
  </header>
@@ -396,6 +396,8 @@ function frame(now){
 /* Lifecycle -------------------------------------------------------------- */
 function refreshOffline(){
  const show=visible&&!ready&&!globalThis.BallZDevDemo;$('ccoOffline').hidden=!show;
+ // With the ball, Home names its ball way: shake (Home from the menus, the game menu during an event).
+ $('ccoHomeHint').hidden=!ready;
  if(show)window.BallZPlatform?.bindRecovery?.($('ccoConnect'));
 }
 function enter(){

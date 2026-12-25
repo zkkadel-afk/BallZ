@@ -295,3 +295,6 @@ html:is([data-ballz-route="trivia"],[data-ballz-route="trivia-duel"]) body:has(#
 @media(max-height:700px){#trivia .trivia-option{min-height:104px;}}
 #trivia[data-reduced=true] :is(.trivia-fly,.trivia-count-pop){animation:none!important;}
 #trivia[data-reduced=true] .trivia-fly.trivia-fly-on{opacity:1;}
+/* With the ball, the header Home steps aside once a game starts: pause
+   (Tap blue twice) and the finish screen both hold Home. */
+body[data-bz-ball-power=live] #trivia:has(#triviaLobby[hidden]) .trivia-home{visibility:hidden}

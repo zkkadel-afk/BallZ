@@ -908,7 +908,7 @@
   if(reportOpen())return [$('[data-sci-report-close]')];
   if(notebookOpen)return [$('[data-sci-notebook-close]')];
   if(guessOpen&&shown($('[data-sci-guess]')))return [...$$('[data-sci-guess] [data-sci-guess]'),$('[data-sci-guess-close]')].filter(shown);
-  return [...$$('.sci-bench [data-sci-go]'),$('[data-sci-quake-start]'),$('[data-sci-record]'),$('[data-sci-finish]'),$('[data-sci-guess-open]'),$('[data-sci-notebook-open]'),$('[data-sci-home]')].filter(shown);
+  return [...$$('.sci-bench [data-sci-go]'),$('[data-sci-quake-start]'),$('[data-sci-record]'),$('[data-sci-finish]'),$('[data-sci-guess-open]'),$('[data-sci-hear]'),$('[data-sci-replay]'),...$$('[data-sci-slow]'),...$$('[data-sci-channels] [data-sci-channel]'),$('[data-sci-notebook-open]'),$('[data-sci-home]')].filter(shown);
  }
  function paintNavFocus(){
   const list=navTargets(),key=reportOpen()?'report':notebookOpen?'notebook':guessOpen?'guess':'bench';

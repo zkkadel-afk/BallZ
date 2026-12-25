@@ -91,4 +91,9 @@
 #eight-ballz .eb-stage[data-input=ball] .eb-deck-keys{display:flex}
 #eight-ballz .eb-dot{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #ffffff55}
 #eight-ballz .eb-dot-blue{background:#3b82f6}
+#eight-ballz .eb-dot-green{background:#bafb45}
+#eight-ballz .eb-keys-gap{margin:0 4px;opacity:.6}
+/* With the ball, Home and the answer book live in the green-tap menu, so their
+   mouse buttons step aside; the line under the styles says how to get there. */
+#eight-ballz .eb-stage[data-input=ball] .eb-top .eb-btn{display:none}
 #eight-ballz .eb-dot-red{background:#ef4444}

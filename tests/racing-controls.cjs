@@ -5,12 +5,22 @@
 const assert=require('node:assert/strict');
 const {create,bodyUp,wheelAngle,rollAngle,steeringFor,throttleFor,TUNING,RECOVERY}=require('../dist/racing/controls.js');
 const G=9.81,dt=1/800,zero=[0,0,0],deg=Math.PI/180;
-const wheel=(theta)=>{const [roll,pitch]=Array.isArray(theta)?theta:[theta,0],a=-Math.PI/2-pitch,w=Math.cos(a/2),z=Math.sin(a/2),c=Math.cos(roll/2),s=Math.sin(roll/2);return [w*c,-z*s,w*s,z*c]};
+// Wheel hold: blue in the left hand, red in the right, green seam up toward
+// the player. theta = turn (right +) or [turn, lean forward +]. Builds the
+// pose whose up direction in Ball2's frame tips the blue axis by the turn.
+const wheel=(theta)=>{const [turn,lean]=Array.isArray(theta)?theta:[theta,0];
+ const u=[Math.cos(turn)*Math.cos(lean),Math.sin(turn),Math.cos(turn)*Math.sin(lean)];
+ let k=[u[2],0,-u[0]];const kn=Math.hypot(...k),ang=Math.acos(Math.max(-1,Math.min(1,u[1])));k=kn<1e-9?[1,0,0]:k.map(v=>v/kn);
+ const s=Math.sin(ang/2);return [Math.cos(ang/2),-k[0]*s,-k[1]*s,-k[2]*s]};
 const grav=q=>bodyUp(q).map(v=>v*G);
 const near=(a,b,e=1e-6)=>Math.abs(a-b)<=e;
 assert(near(wheelAngle(wheel(0)),0));
-assert(near(wheelAngle(wheel([0,20*deg])),20*deg),'forward pitch is positive');
-assert(near(wheelAngle(wheel([0,-20*deg])),-20*deg),'backward pitch is negative');
+assert(near(wheelAngle(wheel(20*deg)),20*deg),'turning right (blue side up) is positive');
+assert(near(wheelAngle(wheel(-20*deg)),-20*deg),'turning left (red side up) is negative');
+assert(near(wheelAngle(wheel([0,30*deg])),0),'leaning does not steer');
+assert(near(rollAngle(bodyUp(wheel([0,20*deg])),bodyUp(wheel(0))),20*deg),'leaning forward is positive');
+assert(near(rollAngle(bodyUp(wheel([0,-20*deg])),bodyUp(wheel(0))),-20*deg),'leaning back is negative');
+{const flat=wheelAngle([.5,.5,.5,.5]);assert(Number.isFinite(flat));}
 assert.equal(steeringFor(1.5*deg,0),0);
 assert(steeringFor(16*deg,0)>0&&steeringFor(16*deg,0)<1);
 assert.equal(steeringFor(89*deg,0),1);assert.equal(steeringFor(-89*deg,0),-1);
@@ -60,21 +70,21 @@ function setup(mode='steer',initial=0){
 {
  // Neutral is forgiving within 20° on initial quiet grip. It stays fixed
  // through ordinary turns, repeated mode calls, and a paused menu.
- const t=setup('steer',[0,12*deg]);
+ const t=setup('steer',[12*deg,0]);
  t.feed(.26);const neutral=t.c.neutral;assert(near(neutral,12*deg));
- t.feed(.5,[33*deg,12*deg]);assert(t.c.steer>.25);
+ t.feed(.5,[45*deg,0]);assert(t.c.steer>.25);
  t.c.activate('steer');assert(near(t.c.neutral,neutral));
  t.c.activate('nav');t.feed(.25,40*deg);assert(near(t.c.neutral,neutral));
  t.c.activate('steer');t.feed(.3,40*deg);assert.equal(t.c.state,'settling');
- t.feed(.17,[0,12*deg]);assert.equal(t.c.state,'ready');
+ t.feed(.17,[12*deg,0]);assert.equal(t.c.state,'ready');
  assert(near(t.c.neutral,neutral));assert.equal(t.armed.length,2);
- t.c.recenter();t.feed(.25,[0,6*deg]);assert(near(t.c.neutral,6*deg));
+ t.c.recenter();t.feed(.25,[6*deg,0]);assert(near(t.c.neutral,6*deg));
  t.c.activate('off');assert.equal(t.c.neutral,null);t.feed(.5,30*deg);
  assert.equal(t.c.steer,0);assert.equal(t.c.state,'off');
 }
 {
  const t=setup();
- t.feed(.6,[0,70*deg]);assert.equal(t.c.state,'settling','pole-up does not acquire');
+ t.feed(.6,[70*deg,0]);assert.equal(t.c.state,'settling','pole-up does not acquire');
  t.feed(.4,0,null,[0,0,1.5]);assert.equal(t.c.state,'settling','moving grip does not acquire');
  t.feed(.25);assert.equal(t.c.state,'ready');assert.equal(t.armed.length,1);
  t.feed(1,x=>.38*Math.sin(x*6));assert.deepEqual(t.actions,[],'normal steering does not pause');assert.deepEqual(t.faults,[]);
@@ -83,8 +93,8 @@ function setup(mode='steer',initial=0){
  t.feed(.5);assert.deepEqual(t.actions,['menu'],'shake release cannot double-trigger');
 }
 {
- const t=setup('steer',[0,70*deg]);t.feed(.3);
- assert.equal(t.c.state,'settling');t.doubleBlue([0,70*deg]);
+ const t=setup('steer',[70*deg,0]);t.feed(.3);
+ assert.equal(t.c.state,'settling');t.doubleBlue([70*deg,0]);
  assert.deepEqual(t.actions,['menu'],'player can pause even during initial grip acquisition');
 }
 {
@@ -140,15 +150,15 @@ function setup(mode='steer',initial=0){
  // Racing explicitly recenters on Continue; the new grip is safe and neutral,
  // with the ordinary motion/angle checks still enforced.
  const t=setup();t.feed(.3);assert.equal(t.c.state,'ready');
- t.c.activate('nav');t.feed(.5,[42*deg,18*deg]);
- t.c.activate('steer');t.feed(1,[42*deg,18*deg]);assert.equal(t.c.state,'settling');
+ t.c.activate('nav');t.feed(.5,[18*deg,42*deg]);
+ t.c.activate('steer');t.feed(1,[18*deg,42*deg]);assert.equal(t.c.state,'settling');
  t.c.recenter();
- t.feed(.6,[42*deg,70*deg]);assert.equal(t.c.state,'settling','pole-up still blocked');
- t.feed(.6,[42*deg,18*deg],null,[0,0,1.5]);assert.equal(t.c.state,'settling','moving grip still blocked');
- t.feed(.3,[42*deg,18*deg]);assert.equal(t.c.state,'ready','steady repositioned grip can resume');
+ t.feed(.6,[70*deg,42*deg]);assert.equal(t.c.state,'settling','pole-up still blocked');
+ t.feed(.6,[18*deg,42*deg],null,[0,0,1.5]);assert.equal(t.c.state,'settling','moving grip still blocked');
+ t.feed(.3,[18*deg,42*deg]);assert.equal(t.c.state,'ready','steady repositioned grip can resume');
  assert(near(t.c.neutral,18*deg));
- t.feed(.5,[42*deg,18*deg]);assert(Math.abs(t.c.steer)<.01&&Math.abs(t.c.throttle)<.01,'new grip does not generate unintended steering or throttle');
- t.feed(.5,[83*deg,18*deg]);assert(t.c.steer>.3,'steering works from the new grip');
+ t.feed(.5,[18*deg,42*deg]);assert(Math.abs(t.c.steer)<.01&&Math.abs(t.c.throttle)<.01,'new grip does not generate unintended steering or throttle');
+ t.feed(.5,[59*deg,42*deg]);assert(t.c.steer>.3,'steering works from the new grip');
  assert.equal(t.armed.length,2,'one fresh ready event after explicit resume');
 }
 console.log('Racing controls: calibrated left/right wheel polarity, gentle neutral and bounded response, pause/resume without recenter, no input overlap, color menu taps, double-blue pause during play and shake in setup, stale/invalid/drop safeguards and route teardown passed (synthetic).');
@@ -174,7 +184,7 @@ assert(throttleFor(-10*deg,0)<-.5,'back ten degrees commands actual reverse');
 assert(throttleFor(-5*deg,0)>-.5,'small backward tilt brakes');
 assert.equal(throttleFor(-24*deg,0),-1);
 assert.equal(steeringFor(75*deg,0),1);assert(steeringFor(8*deg,0)<.06,'small wrist turns are gentle');assert(steeringFor(22*deg,0)<.25,'22 degrees is no longer full lock');assert(steeringFor(60*deg,0)>.6,'big turns are sharp');
-console.log('Red-facing absolute steering, 45-degree acceleration and 10-degree reverse thresholds passed.');
+console.log('Wheel-hold steering (blue left, red right), 45-degree lean and 10-degree reverse thresholds passed.');
 
 {
  const t=setup();t.feed(.3);const a=grav(wheel(0));a[1]-=1.9*G;
@@ -222,9 +232,24 @@ for(const [cause,stimulus] of [
 console.log('Race motion recovery: isolated malformed samples ignored, sub-timeout hold and automatic tilted resume, batched data rejected until fresh, sustained loss and all safety faults still hard-pause, normal double-blue logged.');
 
 {
- const t=setup();t.feed(.4);t.tap('green');assert.deepEqual(t.actions,[],'green never skips normal gameplay');
- t.c.setLessonSkip(true);t.feed(.3);t.doubleBlue();assert.deepEqual(t.actions,['menu'],'double blue still goes back');
- t.feed(.3);const a=grav(wheel(0)).map(v=>v*1.5);t.feed(.05,0,a);t.feed(.05,0,[0,0,0]);assert.deepEqual(t.actions,['menu','lesson-skip'],'one released toss skips while lesson is active');
- t.c.setLessonSkip(false);t.feed(.4);t.tap('green');assert.deepEqual(t.actions,['menu','lesson-skip']);
- console.log('Physical lesson skip: toss works only when opted in; original blue double tap remains intact.');
+ const t=setup();t.feed(.4);t.tap('green');t.tap('red');assert.deepEqual(t.actions,[],'green and red taps do nothing while racing');
+ t.c.setHoldTaps(true);t.feed(.3);t.doubleBlue();assert.deepEqual(t.actions,['menu'],'double blue still goes back');
+ t.feed(.3);t.tap('green');assert.deepEqual(t.actions,['menu','start'],'one green tap starts from the hold screen');
+ t.tap('red');assert.deepEqual(t.actions,['menu','start','lesson-skip'],'one red tap skips the lesson');
+ t.feed(1.2,x=>.7*Math.sin(x*5));t.feed(.6,x=>-.9*Math.sin(x*7));t.feed(.4);assert.deepEqual(t.actions,['menu','start','lesson-skip'],'turning the wheel is not a tap');
+ const a=grav(wheel(0)).map(v=>v*1.5);t.feed(.05,0,a);t.feed(.05,0,[0,0,0]);t.feed(.5);assert.deepEqual(t.actions,['menu','start','lesson-skip'],'a toss no longer skips');
+ t.c.setHoldTaps(false);t.feed(.4);t.tap('green');t.tap('red');assert.deepEqual(t.actions,['menu','start','lesson-skip']);
+ console.log('Hold screen taps: green starts, red skips, only when opted in; steering and tosses never tap; blue double tap intact.');
+}
+
+{
+ // The old red-facing grip (blue/red axis pointing at the player, turned
+ // about that axis) keeps the axis flat, so it no longer steers.
+ const old=(roll)=>{const a=-Math.PI/2,w=Math.cos(a/2),z=Math.sin(a/2),c=Math.cos(roll/2),s=Math.sin(roll/2);return [w*c,-z*s,w*s,z*c]};
+ for(const r of [-60,-30,30,60])assert(Math.abs(wheelAngle(old(r*deg)))<1e-6,'red-facing turn is not the wheel');
+ let clock=0;const c=create({},{now:()=>clock});c.setReady(true).activate('steer');
+ const feed=(sec,q)=>{for(let i=0;i<Math.round(sec/dt);i++){clock+=dt*1000;c.sample(grav(q),zero,dt,q);}};
+ feed(.3,old(0));assert.equal(c.state,'ready');feed(.6,old(50*deg));assert(Math.abs(c.steer)<.01,'turning the old way does nothing');
+ feed(.6,[...wheel(50*deg)]);assert(c.steer>.5,'the wheel hold steers');
+ console.log('Only the wheel hold steers; the old red-facing turn does not.');
 }
