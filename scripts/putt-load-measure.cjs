@@ -9,7 +9,7 @@ async function main(){
  const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>{pending.delete(id);reject(Error('timeout '+method))},60000);pending.set(id,{resolve:v=>{clearTimeout(timer);resolve(v)},reject:e=>{clearTimeout(timer);reject(e)}});socket.send(JSON.stringify({id,method,params}))});
  const ev=async expression=>{const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails).slice(0,600));return r.result.value};
  await cdp('Runtime.enable');await cdp('Network.enable');await cdp('Network.setCacheDisabled',{cacheDisabled:true});
- await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+ await cdp('Emulation.setDeviceMetricsOverride',{width:Number(process.env.W||640),height:Number(process.env.H||360),deviceScaleFactor:1,mobile:false});
  await cdp('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU||2)});
  const page=process.env.PAGE||'putt-club.html';
  for(const region of (process.env.REGIONS||'0,1,2,3,4').split(',').map(Number)){try{
@@ -17,10 +17,10 @@ async function main(){
   for(let i=0;i<200&&!(await ev('typeof golfRequestStart==="function"&&!!window.BallZGolfWorld').catch(()=>false));i++)await sleep(100);
   await sleep(2500);
   await ev(`(()=>{window.__fr=[];window.__lt=[];window.__ev=[];window.__mark=0;window.__cnt={};let last=performance.now();
-   const tick=t=>{window.__fr.push([t,t-last]);last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);
+   window.__ld=[];let wasLoading=null;const tick=t=>{window.__fr.push([t,t-last]);last=t;const l=typeof golfLoading!=='undefined'?golfLoading:false;if(l!==wasLoading){window.__ld.push([t,l]);wasLoading=l}requestAnimationFrame(tick)};requestAnimationFrame(tick);setInterval(()=>{const l=typeof golfLoading!=='undefined'?golfLoading:false;if(l!==wasLoading){window.__ld.push([performance.now(),l]);wasLoading=l}},5);
    try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__lt.push([e.startTime,e.duration])}).observe({type:'longtask',buffered:false})}catch{}
    const wrap=(obj,name,label)=>{const o=obj[name];if(!o||o.__w)return;const f=function(...a){const t=performance.now();const v=o.apply(this,a);const d=performance.now()-t;(window.__cnt[label]=window.__cnt[label]||[0,0]);window.__cnt[label][0]++;window.__cnt[label][1]+=d;if(d>4)window.__ev.push([t,label,Math.round(d)]);return v};f.__w=1;obj[name]=f};
-   const W=BallZGolfWorld.World.prototype;wrap(W,'load','load');wrap(W,'draw','draw');wrap(W,'shadowMap','shadowMap');
+   const W=BallZGolfWorld.World.prototype;wrap(W,'load','load');wrap(W,'draw','draw');wrap(W,'shadowMap','shadowMap');wrap(W,'prepare','prepare');
    wrap(BallZGolfWorld,'scene','scene');if(window.PuttCamera)wrap(PuttCamera,'visibilityIndex','visIndex');
    if(window.CloverCourseView){wrap(CloverCourseView,'paint','cloverPaint');wrap(CloverCourseView,'deck','deck')}
    if(window.PuttTourArt)wrap(PuttTourArt,'paintMotion','paintMotion');
@@ -29,13 +29,14 @@ async function main(){
   await ev(`(showPage('golf'),golfRegion=${region},true)`).catch(e=>console.log('nav',e.message));await sleep(2000);
   const holes=Number(process.env.HOLES||3);
   for(let h=0;h<holes;h++){
-   const start=await ev(`(()=>{const t=performance.now();window.__mark=t;window.__cnt={};${h===0?'globalThis.PuttRoundSave?.clear();golfStart(false)':'golfHoleIndex++;golfNewHole()'};return t})()`);
+   const start=await ev(`(()=>{const t=performance.now();window.__mark=t;window.__cnt={};${h===0?'globalThis.PuttRoundSave?.clear();golfStart(false)':'golfNextHole()'};return t})()`);
    await sleep(Number(process.env.WAIT||6000));
    const r=await ev(`(()=>{const s=${start},f=window.__fr.filter(x=>x[0]>=s),d=f.map(x=>x[1]).sort((a,b)=>a-b);
     const slow=f.filter(x=>x[1]>45).map(x=>Math.round(x[0]-s)+':'+Math.round(x[1]));
-    const ev=window.__ev.filter(x=>x[0]>=s-5).map(x=>Math.round(x[0]-s)+' '+x[1]+' '+x[2]+'ms');
-    return JSON.stringify({hole:golfCourse?.name,theme:golfCourse?.theme,state:golfState,frames:f.length,median:Math.round(d[d.length>>1]||0),p95:Math.round(d[Math.floor(d.length*.95)]||0),max:Math.round(d.at(-1)||0),slow:slow.slice(0,20),longtasks:window.__lt.filter(x=>x[0]>=s).map(x=>Math.round(x[0]-s)+':'+Math.round(x[1])).slice(0,15),events:ev.slice(0,60),cnt:Object.fromEntries(Object.entries(window.__cnt).map(([k,v])=>[k,v[0]+'/'+Math.round(v[1])])),diag:{page:typeof page!=='undefined'?page:'?',world:!!golfWorld,failed:golfWorldFailed,hidden:document.hidden,intro:golfIntroAt,vp:(()=>{const r=document.getElementById('golfViewport')?.getBoundingClientRect();return r?Math.round(r.width)+'x'+Math.round(r.height):'none'})()}})})()`);
+    const lo=window.__ld.filter(x=>x[0]>=s-5);const doneAt=(lo.find(x=>x[1]===false&&x[0]>s)||[s])[0];const after=window.__ev.filter(x=>x[0]>=doneAt&&!['draw'].includes(x[1])).map(x=>Math.round(x[0]-s)+' '+x[1]+' '+x[2]+'ms');const ev=window.__ev.filter(x=>x[0]>=s-5).map(x=>Math.round(x[0]-s)+' '+x[1]+' '+x[2]+'ms');
+    return JSON.stringify({loadMs:Math.round(doneAt-s),afterLoad:after.slice(0,30),hole:golfCourse?.name,theme:golfCourse?.theme,state:golfState,frames:f.length,median:Math.round(d[d.length>>1]||0),p95:Math.round(d[Math.floor(d.length*.95)]||0),max:Math.round(d.at(-1)||0),slow:slow.slice(0,20),longtasks:window.__lt.filter(x=>x[0]>=s).map(x=>Math.round(x[0]-s)+':'+Math.round(x[1])).slice(0,15),events:ev.slice(0,60),cnt:Object.fromEntries(Object.entries(window.__cnt).map(([k,v])=>[k,v[0]+'/'+Math.round(v[1])])),diag:{page:typeof page!=='undefined'?page:'?',world:!!golfWorld,failed:golfWorldFailed,hidden:document.hidden,intro:golfIntroAt,vp:(()=>{const r=document.getElementById('golfViewport')?.getBoundingClientRect();return r?Math.round(r.width)+'x'+Math.round(r.height):'none'})()}})})()`);
    console.log('MEASURE',page,'region',region,'hole',h,r);
+   if(h<holes-1){const pre=await ev(`(()=>{const t=performance.now();window.__prep=t;try{golfShots=2;golfHoled()}catch(e){return 'holed failed '+e.message}return t})()`);await sleep(Number(process.env.HOLEWAIT||4000));console.log('HOLED',await ev(`JSON.stringify({state:golfState,prepared:!!golfWorld?.prepared,ev:window.__ev.filter(x=>x[0]>=window.__prep).map(x=>Math.round(x[0]-window.__prep)+' '+x[1]+' '+x[2]+'ms').slice(0,12)})`));}
    
   }
  }catch(e){console.log('fail region',region,e.message)}}
