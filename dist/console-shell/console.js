@@ -56,7 +56,7 @@
   if(!entries.length)return;
   let duo=false,soloChoice=null,duoTimer=0;
   const lobbyGames=()=>duo?duoEntries:featured;
-  let current=soloEntries.find(x=>x.id==='golf')||soloEntries[0], libraryParent=null, ownsFullscreen=false, pendingFocus=null, cueTimer=0, cueTile=null, stopPairUpdates=null;
+  let current=soloEntries.find(x=>x.id==='golf')||soloEntries[0], libraryParent=null, libraryWatch=null, ownsFullscreen=false, pendingFocus=null, cueTimer=0, cueTile=null, stopPairUpdates=null;
   // Unlock the independent console graph on an actual pointer/key gesture,
   // including Connect ball, so subsequent physical gestures can play sounds.
   const sound=window.BallZMenuSound?.create({
@@ -374,12 +374,21 @@
     window.BallZQuickPreview?.stop();tone('open');if(!panel.open)pendingFocus=origin||document.activeElement;panel.dataset.panel=name;
     libraryParent=name==='library'&&hub==='labs'&&panel.open&&panel.dataset.panel==='library'&&panel.dataset.hub==='games'?'games':null;
     if(name==='library')panel.dataset.hub=hub;else delete panel.dataset.hub;
-    $('bzPanelTitle').textContent=name==='console'?'Menu':name==='library'?(hub==='labs'?'Labs':'More Games'):name==='controller'?'My Ball':name==='multiplayer'?'2-Ball games':'Console settings';
+    $('bzPanelTitle').textContent=name==='console'?'Menu':name==='library'?(hub==='labs'?(libraryParent?'More Games  ›  Labs':'Labs'):'More Games'):name==='controller'?'My Ball':name==='multiplayer'?'2-Ball games':'Console settings';
     const close=panel.querySelector('.bz-close');
     close.textContent='Back';
     close.setAttribute('aria-label',['library','console'].includes(name)?'Back to Home':'Back');
-    stopPairUpdates?.();stopPairUpdates=null;
+    stopPairUpdates?.();stopPairUpdates=null;libraryWatch?.disconnect();libraryWatch=null;
     panelBody.replaceChildren();
+    if(name==='library'){
+      // Same header as home: the BallZ mark beside the page name, and the ball's status pill.
+      const head=panel.querySelector('.bz-panel-head');
+      if(!head.querySelector('.bz-panel-brand')){const brand=document.createElement('span'),z=document.createElement('span');brand.className='bz-panel-brand';brand.setAttribute('aria-hidden','true');z.textContent='Z';brand.append('Ball',z);head.prepend(brand);}
+      let status=head.querySelector('.bz-panel-status');
+      if(!status){status=document.createElement('div');status.className='bz-panel-status';status.append(document.createElement('i'),document.createElement('strong'),document.createElement('small'));status.querySelector('i').setAttribute('aria-hidden','true');close.before(status);}
+      status.querySelector('strong').textContent=$('connectionStatus')?.textContent||'';status.querySelector('small').textContent=$('connectionDetail')?.textContent||'';
+      status.hidden=!status.querySelector('strong').textContent;
+    }
     if(name==='console'){
       panelBody.append(
        menuButton('My Ball','Connection, controls and progress.',()=>openPanel('controller')),
@@ -389,7 +398,25 @@
       if(duo){const leave=menuButton('Disconnect '+duoNames()[1],'Back to the 1-ball lobby.',()=>disconnectSeat(1));leave.dataset.consoleIcon='players';panelBody.append(leave);}
       for(const [index,icon] of ['ball','settings','players'].entries())panelBody.children[index].dataset.consoleIcon=icon;
     }else if(name==='library'){
-      const ready=document.createElement('div');ready.className='bz-library-grid bz-library-ready';(hub==='labs'?labEntries:libraryEntries).forEach(e=>ready.append(tile(e,hub==='labs'?'labs':true)));panelBody.append(ready);
+      const list=hub==='labs'?labEntries:libraryEntries;
+      const ready=document.createElement('div');ready.className='bz-library-grid bz-library-ready';list.forEach(e=>ready.append(tile(e,hub==='labs'?'labs':true)));
+      // Home-style page: the chosen game's art and name above every cover, and the home ball key below.
+      const hero=document.createElement('div'),heroArt=document.createElement('img'),copy=document.createElement('div'),heroTitle=document.createElement('h3'),heroDesc=document.createElement('p');
+      hero.className='bz-library-hero';hero.setAttribute('aria-hidden','true');heroArt.alt='';heroArt.decoding='async';hero.append(heroArt);
+      copy.className='bz-library-copy';copy.setAttribute('aria-live','polite');copy.append(heroTitle,heroDesc);
+      panelBody.append(hero,copy,ready);
+      const homeKey=launcher.querySelector('.bz-control-legend');
+      if(homeKey){const key=document.createElement('div');key.className='bz-control-legend bz-library-key';key.setAttribute('role','group');key.setAttribute('aria-label','Ball2 controls');
+        homeKey.querySelectorAll(':scope>.bz-control-step').forEach(step=>key.append(step.cloneNode(true)));
+        const label=(g,t)=>{const b=key.querySelector('[data-gesture="'+g+'"] b');if(b)b.textContent=t;};label('menu','Home');label('back','Back');
+        const backCopy=key.querySelector('[data-gesture="back"] small');if(backCopy)backCopy.textContent='Toss';
+        panelBody.append(key);}
+      let shown='';
+      const show=()=>{const t=ready.querySelector('.bz-tile.bz-motion-focus')||(ready.contains(document.activeElement)?document.activeElement.closest('.bz-tile'):null)||ready.querySelector('.bz-tile:hover');
+        const entry=list.find(e=>e.id===t?.dataset.game)||(!shown&&list[0]);if(!entry||entry.id===shown)return;shown=entry.id;
+        heroArt.src=art(entry.library?entry.id:entry.image||'more-games');heroTitle.textContent=entry.title;heroDesc.textContent=entry.desc||'';};
+      libraryWatch=new MutationObserver(show);libraryWatch.observe(ready,{subtree:true,attributes:true,attributeFilter:['class']});
+      ready.addEventListener('focusin',show);ready.addEventListener('pointerover',show);show();
     }else if(name==='multiplayer'){
       const guide=document.createElement('p');guide.className='bz-two-ball-guide';guide.textContent='Connect ball 2 to open the 2-Ball lobby.';panelBody.append(guide);
       const games=document.createElement('div');games.className='bz-library-grid bz-multiplayer-grid';[...multiEntries,...multiPlanned].forEach(e=>games.append(tile(e,'multiplayer')));
