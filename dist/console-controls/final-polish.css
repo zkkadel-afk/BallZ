@@ -449,10 +449,11 @@ body:has(#remote:not([hidden])):has(>.bz-only-hud:not([hidden]))>footer{display:
 /* The centered shot result already carries the full coaching message. */
 #basketball #bbStage[data-state=result]:has(#bbShotResult:not([hidden])) .bb-command{visibility:hidden}
 
-/* More Games fills the whole screen: a page, not a box. The covers grow until
-   two rows of four fill the space between the title and the ball key, so they
-   stay big on laptops and TVs and keep their cover shape. Labs keeps its box. */
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games]{
+/* More Games and Labs fill the whole screen: pages, not boxes. The covers grow
+   until their rows fill the space between the title and the ball key, so they
+   stay big on laptops and TVs and keep their cover shape. The grid follows the
+   number of covers: 3 in a row (Labs), 4x2 (8), 3x3 (9, More Games with Labs). */
+:root #bzConsole #bzPanel[data-panel=library]{
  --mg-gap:clamp(12px,1.6vw,34px);
  position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
  overflow:hidden;box-sizing:border-box;
@@ -460,36 +461,40 @@ body:has(#remote:not([hidden])):has(>.bz-only-hud:not([hidden]))>footer{display:
  border:0;border-radius:0;box-shadow:none;
  background:radial-gradient(ellipse at 22% 0%,#24414c,transparent 58%),radial-gradient(ellipse at 50% 120%,#13283a,transparent 60%),#0b1620;
 }
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games][open]{display:flex;flex-direction:column}
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games]::backdrop{background:#0b1620}
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games] .bz-panel-head{flex:none;margin-bottom:clamp(10px,2.2vh,30px)}
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games] h2{font-size:clamp(28px,3vw,120px)}
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games] .bz-close{font-size:clamp(18px,1.05vw,40px);height:auto;min-height:48px;min-width:88px;padding:.55em 1em;border-radius:.65em}
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games] :is(.bz-panel-keys,.bz-quick-key){font-size:clamp(14px,1.05vw,40px)}
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games] #bzPanelBody{
+:root #bzConsole #bzPanel[data-panel=library][open]{display:flex;flex-direction:column}
+:root #bzConsole #bzPanel[data-panel=library]::backdrop{background:#0b1620}
+:root #bzConsole #bzPanel[data-panel=library] .bz-panel-head{flex:none;margin-bottom:clamp(10px,2.2vh,30px)}
+:root #bzConsole #bzPanel[data-panel=library] h2{font-size:clamp(28px,3vw,120px)}
+:root #bzConsole #bzPanel[data-panel=library] .bz-close{font-size:clamp(18px,1.05vw,40px);height:auto;min-height:48px;min-width:88px;padding:.55em 1em;border-radius:.65em}
+:root #bzConsole #bzPanel[data-panel=library] :is(.bz-panel-keys,.bz-quick-key){font-size:clamp(14px,1.05vw,40px)}
+:root #bzConsole #bzPanel[data-panel=library] #bzPanelBody{
  flex:1 1 auto;min-height:0;overflow:hidden;padding:8px;container-type:size;
  display:flex;align-items:center;justify-content:center;
 }
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games] .bz-library-ready{
- /* Widest cover shape 1.45, tallest 1.3: on a wide screen the covers grow a
-    little taller rather than leave empty bands above and below. */
- --mg-cols:4;--mg-rows:2;
- --mg-w:min(100cqw,calc((100cqh - (var(--mg-rows) - 1) * var(--mg-gap)) / var(--mg-rows) * 1.45 * var(--mg-cols) + (var(--mg-cols) - 1) * var(--mg-gap)));
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-ready{
+ /* Cover shape: widest --mg-wide, tallest 1.3. On a wide screen the covers grow
+    a little taller rather than leave empty bands above and below. */
+ --mg-cols:4;--mg-rows:2;--mg-wide:1.45;
+ --mg-w:min(100cqw,calc((100cqh - (var(--mg-rows) - 1) * var(--mg-gap)) / var(--mg-rows) * var(--mg-wide) * var(--mg-cols) + (var(--mg-cols) - 1) * var(--mg-gap)));
  grid-template-columns:repeat(var(--mg-cols),minmax(0,1fr));grid-template-rows:repeat(var(--mg-rows),minmax(0,1fr));gap:var(--mg-gap);
  width:var(--mg-w);
  height:min(100cqh,calc((var(--mg-w) - (var(--mg-cols) - 1) * var(--mg-gap)) / var(--mg-cols) / 1.3 * var(--mg-rows) + (var(--mg-rows) - 1) * var(--mg-gap)));
  flex:none;margin:auto;
 }
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games] .bz-tile{aspect-ratio:auto;width:100%;height:100%;min-height:0;border-radius:clamp(16px,1.3vw,30px)}
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games] .bz-tile-name{font-size:clamp(22px,min(2.7cqw,5.4cqh),140px);top:.45em;left:.5em}
-:root #bzConsole #bzPanel[data-panel=library][data-hub=games] :is(.bz-panel-keys,.bz-quick-key){flex:none}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-ready:has(>:nth-child(9)){--mg-cols:3;--mg-rows:3;--mg-wide:1.78}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-ready:has(>:nth-child(10)){--mg-cols:4;--mg-rows:3;--mg-wide:1.6}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-ready:not(:has(>:nth-child(4))){--mg-cols:3;--mg-rows:1;--mg-wide:1.78}
+:root #bzConsole #bzPanel[data-panel=library] .bz-tile{aspect-ratio:auto;width:100%;height:100%;min-height:0;border-radius:clamp(16px,1.3vw,30px)}
+:root #bzConsole #bzPanel[data-panel=library] .bz-tile-name{font-size:clamp(22px,min(2.7cqw,5.4cqh),140px);top:.45em;left:.5em}
+:root #bzConsole #bzPanel[data-panel=library] :is(.bz-panel-keys,.bz-quick-key){flex:none}
 @media(max-width:899px){
- :root #bzConsole #bzPanel[data-panel=library][data-hub=games] .bz-library-ready{--mg-cols:3;--mg-rows:3}
+ :root #bzConsole #bzPanel[data-panel=library] .bz-library-ready:has(>:nth-child(4)){--mg-cols:3;--mg-rows:3;--mg-wide:1.45}
+ :root #bzConsole #bzPanel[data-panel=library] .bz-library-ready:has(>:nth-child(10)){--mg-rows:4}
 }
 @media(max-width:599px),(max-height:419px) and (max-width:899px){
  /* Phones: two big covers across and scroll, rather than tiny covers. */
- :root #bzConsole #bzPanel[data-panel=library][data-hub=games] #bzPanelBody{overflow:auto;container-type:normal;display:block}
- :root #bzConsole #bzPanel[data-panel=library][data-hub=games] .bz-library-ready{--mg-cols:2;width:100%;height:auto;grid-template-rows:none}
- :root #bzConsole #bzPanel[data-panel=library][data-hub=games] .bz-tile{aspect-ratio:1.45;height:auto}
- :root #bzConsole #bzPanel[data-panel=library][data-hub=games] .bz-tile-name{font-size:22px}
+ :root #bzConsole #bzPanel[data-panel=library] #bzPanelBody{overflow:auto;container-type:normal;display:block}
+ :root #bzConsole #bzPanel[data-panel=library] .bz-library-grid.bz-library-ready{--mg-cols:2;width:100%;height:auto;grid-template-rows:none}
+ :root #bzConsole #bzPanel[data-panel=library] .bz-tile{aspect-ratio:1.45;height:auto}
+ :root #bzConsole #bzPanel[data-panel=library] .bz-tile-name{font-size:22px}
 }
