@@ -1,10 +1,19 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {Duel,deck,QUESTION_COUNT,answerForAction,ANSWER_ACTIONS}=require('../dist/trivia/trivia-game.js'),bank=require('../dist/trivia/trivia-data.js');
 for(const mode of ['kids','adults']){
- assert(bank[mode].length>=25);
+ assert(bank[mode].length===100);
  for(const q of bank[mode]){assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert(q.options.includes(q.answer));if(q.kind==='photo')assert(fs.existsSync('dist/trivia/photos/'+q.image+'.webp'));}
- for(let n=0;n<30;n++){const qs=deck(bank,mode);assert.deepEqual(qs.map(q=>q.kind),['photo','fact','memory','photo','fact','photo','fact','memory','photo','fact']);assert.equal(new Set(qs.filter(q=>q.kind==='photo').map(q=>q.image)).size,4);assert.equal(new Set(qs.filter(q=>q.kind==='fact').map(q=>q.prompt)).size,4);assert.equal(qs.length,QUESTION_COUNT);assert.equal(new Set(qs.map(q=>q.kind+':'+(q.image||q.prompt)+(q.clue||''))).size,10);assert(qs.every(q=>q.options[q.correct]===q.answer));}
+ for(let n=0;n<30;n++){const qs=deck(bank,mode);assert.deepEqual(qs.map(q=>q.kind),['fact','photo','fact','fact','memory','fact','fact','fact','fact','fact']);assert.equal(new Set(qs.filter(q=>q.kind==='photo').map(q=>q.image)).size,1);assert.equal(new Set(qs.filter(q=>q.kind==='fact').map(q=>q.prompt)).size,8);assert.equal(qs.length,QUESTION_COUNT);assert.equal(new Set(qs.map(q=>q.kind+':'+(q.image||q.prompt)+(q.clue||''))).size,10);assert(qs.every(q=>q.options[q.correct]===q.answer));}
 }
+for(const mode of ['kids','adults']){
+ const facts=bank[mode].filter(q=>q.kind==='fact');assert.equal(new Set(facts.map(q=>q.prompt)).size,facts.length,'no question is written twice');
+ assert(facts.every(q=>q.prompt.length<=72&&q.options.every(o=>o.length<=20)));
+ // New games bring new questions until every fact has been played.
+ const seen=new Set(),played=[];for(let n=0;n<Math.floor(facts.length/8);n++)played.push(...deck(bank,mode,Math.random,seen).filter(q=>q.kind==='fact').map(q=>q.prompt));
+ assert.equal(new Set(played).size,played.length);for(let n=0;n<40;n++)assert.equal(deck(bank,mode,Math.random,seen).length,QUESTION_COUNT);
+}
+// Easy words always come with a picture, so children who can't read can answer.
+for(const q of bank.kids)for(const o of q.options)assert(/^\d+$/.test(o)||bank.pictures[o],o+' needs a picture');
 assert.deepEqual(ANSWER_ACTIONS,['left','right','select','back']);
 for(const [action,index] of ANSWER_ACTIONS.map((a,i)=>[a,i]))assert.equal(answerForAction(action),index);
 for(const action of ['menu','fault',null,'__proto__'])assert.equal(answerForAction(action),null);

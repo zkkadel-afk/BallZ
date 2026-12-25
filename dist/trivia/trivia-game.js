@@ -14,9 +14,21 @@
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  const levelOf=level=>LEVELS[level]?level:'kids';
  const mix=(arr,random)=>{const out=[...arr];for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;};
- function deck(bank,mode,random=Math.random){
-  const pool=bank[mode],photos=mix(pool.filter(q=>q.kind==='photo'),random),facts=mix(pool.filter(q=>q.kind==='fact'),random),memory=mix(pool.filter(q=>q.kind==='memory'),random);
-  return [photos[0],facts[0],memory[0],photos[1],facts[1],photos[2],facts[2],memory[1],photos[3],facts[3]].map(q=>{const options=mix(q.options,random);return {...q,options,correct:options.indexOf(q.answer)};});
+ // Mostly general trivia, with one photo and one memory question for variety.
+ const MIX=Object.freeze(['fact','photo','fact','fact','memory','fact','fact','fact','fact','fact']);
+ const questionId=q=>q.kind+':'+(q.image||q.prompt);
+ // seen holds the ids already played. Fresh questions always come first; once a
+ // kind runs out, its ids are forgotten and that kind starts over.
+ function deck(bank,mode,random=Math.random,seen=new Set()){
+  const piles={};
+  for(const kind of new Set(MIX)){
+   const all=mix(bank[mode].filter(q=>q.kind===kind),random),need=MIX.filter(k=>k===kind).length;
+   const fresh=all.filter(q=>!seen.has(questionId(q))),old=all.filter(q=>seen.has(questionId(q)));
+   if(fresh.length<need)old.forEach(q=>seen.delete(questionId(q)));
+   piles[kind]=[...fresh,...old].slice(0,need);
+   piles[kind].forEach(q=>seen.add(questionId(q)));
+  }
+  return MIX.map(kind=>{const q=piles[kind].shift(),options=mix(q.options,random);return {...q,options,correct:options.indexOf(q.answer)};});
  }
  // Qualified menu gestures become direct answer buttons only in Trivia.
  const ANSWER_ACTIONS=Object.freeze(['left','right','select','back']);
