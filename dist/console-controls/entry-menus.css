@@ -133,7 +133,7 @@
 #racing #raceChoices[data-step=track] .race-course strong{font-size:clamp(17px,2vw,28px);margin:4px 0 0}
 #racing #raceChoices[data-step=track] .race-course small{padding:0;margin:0}
 #racing #raceChoices[data-step=track] .race-course small:empty{display:none}
-#racing #raceChoices[data-step=track] :is(.race-card-time,.race-card-best,.race-card-time-best){
+#racing #raceChoices[data-step=track] :is(.race-card-best,.race-card-time-best){
  position:static;max-width:100%;font-size:clamp(12px,1.1vw,16px);line-height:1.2;text-wrap:balance;
 }
 #racing #raceChoices[data-step=track] .race-card-best{padding:3px 6px}

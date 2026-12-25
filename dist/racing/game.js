@@ -142,7 +142,7 @@ function inputBadge(){
   stage.dataset.ready=String(ready);
   $('raceConnect').hidden=ready||!navigator.bluetooth||window.BallZDevDemo===false;$('raceHelp').hidden=!ready&&window.BallZDevDemo===false;
   stage.dataset.ballActive=String(menuBall());
-  setText('raceInputLabel',ready?'Ball2 connected':window.BallZDevDemo===false?'Connect your ball':'Keyboard & touch demo');
+  setText('raceInputLabel',!ready&&window.BallZDevDemo===false?'Connect your ball':ready?'Keep tapping red for Controls ↗':'Keep pressing → for Controls ↗');
 }
 function navMode(){
   if(controls){controls.setReady(ready);controls.activate(ready?'nav':'off')}
@@ -201,12 +201,12 @@ function discard(){sim=null}
 write(STORE,null);
 function showSetup(next='track'){
   window.BallZVoice?.stop('racing');
-  hideDialog();practice=null;lessonPending=false;sim=null;config.kart=true;steer=0;keyboard.clear();touch=0;setState('setup');step=next;scene?.setPreview?.(true);$('raceOptions').hidden=!['track','options'].includes(next);$('raceOptions').dataset.step=next;const advanced=next==='options';$('raceSpeedChoice').hidden=!advanced;$('raceCup').hidden=!advanced;$('raceTour').hidden=!advanced;setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');$('raceGarage').hidden=!advanced;$('raceMoreOptions').hidden=next!=='track';setText('raceMoreOptions','Race options · '+Physics.MODES[config.mode].name);setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceSpeedChoice','Speed: '+Physics.MODES[config.mode].name);setText('raceBack',next==='track'?'Home':'Back');
+  hideDialog();practice=null;lessonPending=false;sim=null;config.kart=true;steer=0;keyboard.clear();touch=0;setState('setup');step=next;scene?.setPreview?.(true);$('raceOptions').hidden=!['track','options'].includes(next);$('raceOptions').dataset.step=next;const advanced=next==='options';$('raceSpeedChoice').hidden=!advanced;$('raceCup').hidden=!advanced;$('raceTour').hidden=!advanced;setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');$('raceGarage').hidden=!advanced;$('raceMoreOptions').hidden=next!=='track';setText('raceMoreOptions','Race options');setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceSpeedChoice','Speed: '+Physics.MODES[config.mode].name);setText('raceBack',next==='track'?'Home':'Back');$('raceBack').hidden=false;
   inputBadge();navMode();choices.replaceChildren();choices.dataset.step=step;$('raceGarageShowcase').hidden=step!=='garage'||!ready&&window.BallZDevDemo===false;
   if(!ready&&window.BallZDevDemo===false){$('raceOptions').hidden=true;$('raceMoreOptions').hidden=true;setText('raceQuestion','Connect your ball');setText('raceDescription',navigator.bluetooth?'Connect to start racing.':'Open BallZ in desktop Chrome to connect your ball.');if(navigator.bluetooth)button(choices,'Connect your ball','',()=>$('connect')?.click(),{primary:true});focusChoice(0);return;}
   let preferred=0;const track=Physics.TRACKS[config.course];
   if(next==='track'){
-   previewCourse=config.course;
+   previewCourse=config.course;$('raceBack').hidden=true;
    setText('raceQuestion','Pick your track');setText('raceDescription','');
    Object.values(Physics.TRACKS).forEach((t,i)=>{
     if(t.id===config.course)preferred=i;
@@ -214,7 +214,6 @@ function showSetup(next='track'){
     const art=doc.createElement('span');art.className='race-card-art';art.setAttribute('aria-hidden','true');
     const thumbnail=doc.createElement('canvas');thumbnail.width=410;thumbnail.height=210;thumbnail.dataset.previewCourse=t.id;
     art.append(thumbnail);b.prepend(art);
-    const pace=doc.createElement('span');pace.className='race-card-time';pace.textContent='~'+Math.round(t.length/(Physics.MODES[config.mode].target+1.8))+'s';b.append(pace);
     const current=recordFor({...config,course:t.id},ready),rec=current||(config.kart?recordFor({...config,course:t.id,kart:false},ready):null);
     if(rec){
       const badge=doc.createElement('span');badge.className='race-card-best';badge.dataset.medal=rec.medal;badge.textContent=rec.medal.toUpperCase()+' · '+rec.stars+'/'+t.gates.length+' ★';b.append(badge);
