@@ -22,7 +22,7 @@
 
  const spinner=new M.Spinner({lat:20,lng:-40}),looker=new M.Looker();
  {const home=root.querySelector('.world-home');if(home&&!home.querySelector('.world-home-hint'))home.insertAdjacentHTML('beforeend','<small class="world-home-hint" aria-hidden="true">Shake in space</small>');}
- let active=false,ready=window.BallZWorldEntry?.ready||false,state='spin',place=null,recent=[],map=null,mapFailed=false,raf=0,last=0,dragging=false,flight=0,flightTimer=0,easeUntil=0,shownAt=0,clockTimer=0,nav=null,navRetryAt=0,promptMode='',
+ let active=false,ready=window.BallZWorldEntry?.ready||false,state='spin',place=null,map=null,mapFailed=false,raf=0,last=0,dragging=false,flight=0,flightTimer=0,easeUntil=0,shownAt=0,clockTimer=0,nav=null,navRetryAt=0,promptMode='',
   roamZoom=null,userZoom=false,lastLandmark=null,pinAt=null,foundTimer=0,lastSaid={key:'',at:-Infinity},hints={},terrainOn=false;
 
  // ---------- Map ----------
@@ -147,17 +147,18 @@
   if(fresh){lastSaid={key,at:now()};say('You found '+r.say+'!',3);}
   if(ready&&!hints.zoom&&!zoomed()){hints.zoom=true;say('Tap red to zoom in. Tap blue to zoom out.',1);}
  }
- function land(event){
-  const gz=globeZoom(),z=map?map.getZoom():roamZoom??gz,atSpace=z-gz<1.5;
-  // From space, aim where the glide was heading; up close, where the view stopped.
-  const at=atSpace?{lat:event.lat,lng:event.lng}:{lat:spinner.lat,lng:spinner.lng};
-  const near=PLACES.nearest(at.lat,at.lng,atSpace?recent:[]);
-  const famous=near&&near.id!==lastLandmark&&PLACES.distance(at.lat,at.lng,near.lat,near.lng)<=M.landmarkRadius(z,size().w);
+ // The stop is always the spot under the middle of the screen, where the view
+ // stopped: the game never moves you somewhere else. A famous place opens its
+ // card only when it is right under the pin.
+ function land(){
+  const gz=globeZoom(),z=map?map.getZoom():roamZoom??gz,at={lat:spinner.lat,lng:spinner.lng};
+  const near=PLACES.nearest(at.lat,at.lng);
+  const famous=near&&near.id!==lastLandmark&&PLACES.distance(at.lat,at.lng,near.lat,near.lng)<=M.landmarkRadius(z);
   if(!famous){lastLandmark=null;foundRegion(at.lat,at.lng);return;}
   place=near;lastLandmark=near.id;hideFound();hidePin();
-  recent=[place.id,...recent.filter(id=>id!==place.id)].slice(0,6);
-  setState('landing');sound('confirm');prompt('slow');
-  fly({center:[place.lng,place.lat],zoom:atSpace?gz+.9:z,pitch:atSpace?0:map?.getPitch?.()||0,bearing:0,padding:pad(placePad()),duration:atSpace?1700:1100,curve:1.2},showPlace);
+  // Same spot, same zoom: only lift the view so the card doesn't cover it.
+  setState('landing');sound('confirm');
+  fly({center:[at.lng,at.lat],zoom:z,pitch:map?.getPitch?.()||0,bearing:map?.getBearing?.()||0,padding:pad(placePad()),duration:600},showPlace);
  }
  function showPlace(){
   if(!place)return enterSpin();
@@ -373,7 +374,7 @@
   get zoom(){return roamZoom;},
   get found(){return ui.found&&!ui.found.hidden?ui.foundName.textContent:null;},
   // Test hooks: deterministic landing without a ball or a map.
-  _landAt(lat,lng){if(state!=='spin')enterSpin();land({lat,lng});},
+  _landAt(lat,lng){if(state!=='spin')enterSpin();spinner.resume(lat,lng);land();},
   _zoomIn:()=>zoomIn(),_back:()=>toSpace(),_again:()=>spinAgain(),_zoom:dir=>zoomStep(dir),_lookAt(lat,lng){if(state==='spin'){hideFound();hidePin();spinner.resume(lat,lng);}}
  };
 })();
