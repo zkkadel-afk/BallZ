@@ -54,6 +54,9 @@ const perfect=new P.BonusSession(rounds);perfect.start();for(const r of rounds)a
 assert.throws(()=>new P.BonusSession([]));assert.throws(()=>new P.BonusSession([rounds[0],rounds[0],...rounds.slice(2)]));
 // Untimed turns: the gate opens once, stays open, and nothing ever expires.
 const gate=new P.TurnGate();assert.equal(gate.isOpen,false);gate.configure('bonus');gate.open(100);gate.open(900);assert.equal(gate.openedAt,100);assert(gate.isOpen);gate.configure('bonus');assert(gate.isOpen,'rerender keeps the turn open');gate.close();assert.equal(gate.isOpen,false);gate.open(200);gate.configure('next');assert.equal(gate.isOpen,false);assert.equal(gate.key,'next');
-assert.equal(P.turnDuration,undefined);assert.equal(P.BONUS_MS,undefined);assert.equal(P.TurnClock,undefined);
+assert.equal(P.turnDuration,undefined);assert.equal(P.TurnClock,undefined);
+// The bonus round alone keeps one 20-second clock for all five pairs.
+assert.equal(P.BONUS_MS,20000);const clock=new P.BonusClock();clock.reset('bonus',P.BONUS_MS);assert.equal(clock.step(100),false);clock.step(2100);assert.equal(clock.remaining,18000);clock.pause(3100);assert.equal(clock.remaining,17000);clock.step(50000);assert.equal(clock.remaining,17000,'paused time is not charged');assert.equal(clock.step(66999),false);assert.equal(clock.step(67000),true);assert.equal(clock.step(70000),false);
+const timed=new P.BonusSession(rounds);timed.start();timed.choose(0);assert(timed.expire());assert.equal(timed.state,'finished');assert.equal(timed.answers.filter(a=>a.timeout).length,4);assert.equal(timed.expire(),false);
 assert.deepEqual(fs.readFileSync('dist/release/worldtour-1/price-game.js'),fs.readFileSync('dist/price-game.js'));
-console.log('Price bonus: sourced, close, non-tied distinct pairs; seeded variety and balanced colors; robust matching; isolated scoring and untimed turn gate passed.');
+console.log('Price bonus: sourced, close, non-tied distinct pairs; seeded variety and balanced colors; robust matching; isolated scoring, untimed turn gate and 20-second bonus clock passed.');

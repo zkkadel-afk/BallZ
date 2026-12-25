@@ -69,7 +69,7 @@
  // A bonus uses five distinct, near-priced pairs with no revealed prices. First
  // try the unseen part of the actual catalogue, then carefully relax freshness
  // and closeness only if necessary. The dollar floor always applies.
- const BONUS_PAIRS=5;
+ const BONUS_PAIRS=5,BONUS_MS=20000;
  function bonusRounds(items,seed,excluded=[]){
   const ignored=new Set(Array.from(excluded||[],p=>typeof p==='object'&&p!==null?p.id:p));
   const all=[...new Map((Array.isArray(items)?items:[]).filter(p=>p&&p.speedEligible!==false&&p.id!=null&&Number.isSafeInteger(p.cents)&&p.cents>0).map(p=>[p.id,p])).values()];
@@ -135,9 +135,10 @@
   }
   get current(){return this.rounds[this.index]}
   start(){if(this.state!=='ready')return false;this.state='playing';return true;}
-  record(choice){if(this.state!=='playing'||choice!==0&&choice!==1)return null;const round=this.current,correctIndex=round.items[0].cents>round.items[1].cents?0:1,correct=choice===correctIndex;
-   const entry={round,choice,correctIndex,correct};this.answers.push(entry);if(correct)this.correct++;this.index++;if(this.index===this.rounds.length)this.state='finished';return entry;}
+  record(choice){if(this.state!=='playing'||choice!==null&&choice!==0&&choice!==1)return null;const round=this.current,correctIndex=round.items[0].cents>round.items[1].cents?0:1,correct=choice===correctIndex;
+   const entry={round,choice,correctIndex,correct,timeout:choice===null};this.answers.push(entry);if(correct)this.correct++;this.index++;if(this.index===this.rounds.length)this.state='finished';return entry;}
   choose(i){if(this.state!=='playing'||i!==0&&i!==1)return null;return this.record(i);}
+  expire(){if(this.state!=='playing')return false;while(this.state==='playing')this.record(null);return true;}
  }
  // The same dollar-floor and visual eligibility rules apply to emergency replacements.
  function replacementRound(type,pool,bonus=false){
@@ -155,6 +156,14 @@
   close(){this.openedAt=null;}
   get isOpen(){return this.openedAt!==null}
  }
+ // The bonus round is the one timed part: one 20-second clock for all five
+ // pairs. Paused or waiting time never consumes it.
+ class BonusClock{
+  constructor(){this.reset()}
+  reset(key='',duration=0){this.key=key;this.duration=duration;this.remaining=duration;this.last=null;this.fired=false;}
+  pause(now){if(this.last!==null){this.remaining=Math.max(0,this.remaining-Math.max(0,now-this.last));this.last=null;}return this.remaining;}
+  step(now){if(this.fired||!this.duration)return false;if(this.last!==null){now=Math.max(this.last,now);this.remaining=Math.max(0,this.remaining-(now-this.last));}this.last=now;if(this.remaining>0)return false;this.fired=true;this.last=null;return true;}
+ }
  const dollars=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(v/100);
- global.PriceGame={DIAL_START,DIAL_STEP_TURNS,GUESS_MIN,GUESS_MAX,GAUGE_MIN,GAUGE_MAX,STEP_SLOW,STEP_FAST,dialPercent,dialStep,TIERS,guessTier,scoreGuess,PREDICTION_POINTS,SCORING_VERSION,rounds,partyRounds,evaluate,dollars,freshOrder,markSeen,roundCount,requiredItems,TurnGate,bonusRounds,BonusSession,minimumDuelGap,validDuelPair,replacementRound};if(typeof module!=='undefined')module.exports=global.PriceGame;
+ global.PriceGame={DIAL_START,DIAL_STEP_TURNS,GUESS_MIN,GUESS_MAX,GAUGE_MIN,GAUGE_MAX,STEP_SLOW,STEP_FAST,dialPercent,dialStep,TIERS,guessTier,scoreGuess,PREDICTION_POINTS,SCORING_VERSION,rounds,partyRounds,evaluate,dollars,freshOrder,markSeen,roundCount,requiredItems,TurnGate,BonusClock,bonusRounds,BonusSession,BONUS_MS,minimumDuelGap,validDuelPair,replacementRound};if(typeof module!=='undefined')module.exports=global.PriceGame;
 })(typeof globalThis!=='undefined'?globalThis:this);
