@@ -1,0 +1,54 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "speaker": "Ryan",
+  "direction": {
+    "react": "Natural grounded adult male live sports commentator, a genuine playful burst of surprise for a child, warm and fun, not shouting. Speak the complete phrase in one natural continuous breath. Clearly pronounce every word. Speak only the line.",
+    "coach": "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line."
+  },
+  "qa": "Decoded audio duration, mean/peak levels and SHA-256 checked; no subjective audition or ASR claimed.",
+  "clips": [
+    {
+      "index": 458,
+      "cue": "Flip it over.",
+      "spoken_text": "Flip it over.",
+      "asset": "ryan-458-pet-flip-it-over.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.72,
+      "mean_dbfs": -25.2,
+      "peak_dbfs": -6.4,
+      "tempo": 1.0,
+      "gain_db": -1.3,
+      "sha256": "016f322de8db7cc766dad500ee5f3d8743ce8622817ebcbd8ff29c4c277b1e23"
+    },
+    {
+      "index": 459,
+      "cue": "Knock knock!",
+      "spoken_text": "Knock knock!",
+      "asset": "ryan-459-pet-knock-knock.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.04,
+      "mean_dbfs": -24.4,
+      "peak_dbfs": -9.4,
+      "tempo": 1.0,
+      "gain_db": -0.4,
+      "sha256": "1f1e2f50535b9547e2eaf9b6b0e303d52b92d1a100f17e45f8cd6b963c651935"
+    },
+    {
+      "index": 460,
+      "cue": "Whoa, upside down!",
+      "spoken_text": "Whoa, upside down!",
+      "asset": "ryan-460-pet-whoa-upside-down.mp3",
+      "category": "reaction",
+      "existing": false,
+      "seconds": 2.84,
+      "mean_dbfs": -22.5,
+      "peak_dbfs": -6.3,
+      "tempo": 1.0,
+      "gain_db": 3.2,
+      "sha256": "e4453312cbd0bd199939e3b5775fabddd79d60db20af05ecd837474ad69a097c"
+    }
+  ]
+}
