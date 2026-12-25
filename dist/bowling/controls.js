@@ -356,7 +356,11 @@ class BowlingControls{
    // blue-up quiet grip. Bowling can also accept a careful pole-pinch lift.
    // The next shot still needs a fresh, deliberate groove placement.
    const pinched=this.observePinch(a,g,q,dt);
-   if(this.retrieve.state!=='ready'&&!this.retrieve.canContinueDial&&!this.retrieve.canContinueHole&&!pinched)return false;
+   // A menu (next bowler, pause) only needs the rolled ball to have come to
+   // rest, so its impacts can't choose. Asking for a lift there left green-up
+   // taps unanswered; the next shot still starts from a fresh placement.
+   const settled=this.state==='navigation'&&this.retrieve.state!=='stop';
+   if(this.retrieve.state!=='ready'&&!this.retrieve.canContinueDial&&!this.retrieve.canContinueHole&&!pinched&&!settled)return false;
   }else if(this.recovery==='toss'){
    this.toss.push(a,g,q,dt);if(!this.toss.recovered)return false;
   }else{
