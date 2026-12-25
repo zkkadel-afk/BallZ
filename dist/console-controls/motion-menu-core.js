@@ -245,9 +245,9 @@
   setGameplayPause(enabled){this.gameplayPause=!!enabled;this.input.setGameplayPause?.(this.gameplayPause);this.shake.reset();}
   setPracticeGesture(action){if(this.practiceExpected===action)return;this.practiceExpected=action;this.shake=new WakeGesture(this.Shake,action==='menu'?PRACTICE_SHAKE:MENU_SELECT);}
   startInput(){this.input.start();if(this.practiceExpected&&this.input.tapDetector?.thresholds){this.input.tapDetector.thresholds={...this.input.tapDetector.thresholds,onset:1.05,peak:1.65,edge:.65};}}
-  start(){this.active=true;this.startInput();this.shake.reset();this.clock=0;this.gravity=null;this.armed=false;this.tossArmed=false;this.tossQuiet=0;this.tossGravity=null;this.tossRetryUntil=0;this.quiet=0;this.selectRearm=false;this.coolUntil=0;this.lift=0;this.liftAt=-Infinity;this.low=0;this.launch=false;this.flight=null;this.pending=null;this.fault=null;this.tapQueue=[];}
+  start(){this.active=true;this.startInput();this.shake.reset();this.clock=0;this.gravity=null;this.armed=false;this.tossArmed=false;this.tossQuiet=0;this.tossGravity=null;this.tossRetryUntil=0;this.quiet=0;this.calm=0;this.steady=false;this.joltAt=-Infinity;this.last=null;this.afterToss=false;this.selectRearm=false;this.coolUntil=0;this.lift=0;this.liftAt=-Infinity;this.low=0;this.launch=false;this.flight=null;this.pending=null;this.fault=null;this.tapQueue=[];}
   stop(){this.active=false;this.input.stop();this.shake.reset();this.fault=null;this.pending=null;this.flight=null;this.tapQueue=[];}
-  block(action=null){this.pending=action;this.tapQueue=[];this.armed=false;this.tossArmed=action==='back'&&(!this.gameplayPause||this.tossChoice);this.tossQuiet=0;this.tossRetryUntil=0;this.quiet=0;this.selectRearm=action==='select';this.coolUntil=this.clock+.16;this.lift=0;this.liftAt=-Infinity;this.low=0;this.flight=null;this.startInput();this.shake.reset();}
+  block(action=null){this.pending=action;this.tapQueue=[];this.armed=false;this.tossArmed=action==='back'&&(!this.gameplayPause||this.tossChoice);this.tossQuiet=0;this.tossRetryUntil=0;this.quiet=0;this.calm=0;this.steady=false;this.selectRearm=action==='select';this.afterToss=action==='back';this.coolUntil=this.clock+.16;this.lift=0;this.liftAt=-Infinity;this.low=0;this.flight=null;this.startInput();this.shake.reset();}
   push(a,g,dt,up){
    if(!this.active||this.fault)return;
    if(!Array.isArray(a)||a.length!==3||!a.every(Number.isFinite)||!Number.isFinite(dt)||dt<=0||dt>.05||!projectYaw(g,up)){this.fault='signalLost';return;}
@@ -259,10 +259,18 @@
    if(this.tossTail){
     const air=menuAirMagnitude(a,g,mag);
     this.tossTail.support=air>.75&&mag<1.35&&spd<8?this.tossTail.support+dt:0;
-    if(this.tossTail.support>=.16){this.tossTail=null;this.tossArmed=true;this.armed=false;this.quiet=0;this.tossGravity=mag>.8&&mag<1.2?mag:1;this.gravity=unit(a);this.startInput();this.shake.reset();}
+    if(this.tossTail.support>=.16){this.tossTail=null;this.tossArmed=true;this.armed=false;this.quiet=0;this.calm=0;this.afterToss=true;this.tossGravity=mag>.8&&mag<1.2?mag:1;this.gravity=unit(a);this.startInput();this.shake.reset();}
     return;
    }
    this.quiet=still?this.quiet+dt:0;
+   // Players move the ball while they wind up to hit it. Ordinary handling
+   // arms taps too; only a sharp jolt, a throw or a hard shake does not.
+   const edge=this.last?Math.hypot(...a.map((v,k)=>v-this.last[k]))/9.81:0;this.last=[...a];
+   this.calm=edge<.45&&mag>.45&&mag<1.9&&spd<9?this.calm+dt:0;
+   // Weightless right after a recognized smack is recoil, not a toss. A real
+   // toss pushes the ball for longer than an impact can.
+   if(this.lift>=.045)this.joltAt=-Infinity;
+   const recoil=this.clock-this.joltAt<.40;
    if(still){const u=unit(a),f=1-Math.exp(-dt/.075);this.gravity=this.gravity?unit(this.gravity.map((v,k)=>v+f*(u[k]-v))):u;}
    const menuToss=!this.gameplayPause||this.tossChoice;
    // A toss has its own brief supported-grip readiness, independent of
@@ -296,13 +304,13 @@
     if(this.flight.landed&&(menuToss?this.flight.held>=.16:this.quiet>=.20))this.block('back');
     return;
    }
-   const tossReady=this.armed||menuToss&&this.tossArmed;
+   const tossReady=this.armed&&this.steady||menuToss&&this.tossArmed;
    if(air<releaseLimit){
     if(!this.low)this.launch=tossReady&&this.clock-this.liftAt<(menuToss?.10:.30);
     this.low+=dt;
     // 40 ms of genuine low-g is enough for a tiny pop, but an unpowered
     // low-g interval or tap rebound still requires the original fault gate.
-    if(this.low>=(menuToss?(this.launch?.040:.060):.12)){
+    if(!(recoil&&this.low<.30)&&this.low>=(menuToss?(this.launch?.040:.060):.12)){
      if(!this.launch){this.fault='flight';return;}
      if(menuToss){this.block('back');this.tossTail={support:0};return;}
      this.flight={start:this.clock-this.low,low:this.low,landed:false,held:0};
@@ -320,26 +328,29 @@
     this.lift+=dt;if(this.lift>=(menuToss?.018:.022))this.liftAt=this.clock;
    }else this.lift=0;
    const shake=this.gameplayPause?null:this.shake.push(a,g,dt,up);
-   if(!this.armed&&this.clock>=this.coolUntil&&this.quiet>=(this.practiceExpected?.045:this.selectRearm?.065:.16)){this.armed=true;this.selectRearm=false;this.startInput();}
+   if(this.quiet>=.16)this.steady=true;
+   if(!this.armed&&this.clock>=this.coolUntil&&(this.quiet>=(this.practiceExpected?.045:this.selectRearm?.065:.16)||this.calm>=(this.afterToss?.45:this.selectRearm?.12:.08))){this.armed=true;this.afterToss=false;this.selectRearm=false;this.startInput();}
    if(!this.armed)return;
    if(shake?.wake){this.block('menu');return;}
    this.input.push(a,g,dt);
    const events=this.input.drain().events;
+   if(events.some(e=>e.type==='tap'&&e.force>=6))this.joltAt=this.clock;
    if(this.gameplayPause&&events.some(e=>e.type==='pause')){this.block('menu');return;}
    if(events.some(e=>e.type==='signalLost')){this.fault='signalLost';return;}
-   if(events.some(e=>e.type==='flight')&&!this.flight){this.fault='flight';return;}
+   if(events.some(e=>e.type==='flight')&&!this.flight){if(!recoil){this.fault='flight';return;}this.startInput();}
    // Qualified shake/toss always outrank a navigation tap. Distinct pole
    // impacts stay armed and can repeat rapidly. A confirmation retains a
    // short release gate so the next screen isn't accidentally confirmed.
    // A tap can itself produce a few low-g samples or start an unqualified
    // shake window. Preserve the classified tap while those candidates resolve;
    // sustained low-g, qualified shakes and stale commands still discard it.
-   if(this.low>=.04||this.shake.group?.qualified){this.tapQueue=[];return;}
+   if(this.low>=.04&&!recoil||this.shake.group?.qualified){this.tapQueue=[];return;}
    // Navigation: blue is previous, red is next. Gameplay consumers (trivia answers
    // and legacy basketball re-aim) deliberately retain their named pole actions.
    for(const tap of events.filter(e=>e.type==='tap'&&['blue','red','groove'].includes(e.color)))this.tapQueue.push({action:tap.color==='groove'?'select':tap.color===(this.gameplayPause?'blue':'red')?'right':'left',at:this.clock});
    while(this.tapQueue.length&&this.clock-this.tapQueue[0].at>.65)this.tapQueue.shift();
-   if(this.low||this.shake.group&&!(this.practiceExpected&&this.tapQueue[0]?.action===this.practiceExpected&&!this.shake.group.qualified))return;
+   // An unproven shake may delay a tap briefly but never swallow it.
+   if(this.low||this.shake.group&&!(this.tapQueue.length&&this.clock-this.tapQueue[0].at>=.30)&&!(this.practiceExpected&&this.tapQueue[0]?.action===this.practiceExpected&&!this.shake.group.qualified))return;
    if(this.tapQueue.length&&this.clock-this.tapQueue[0].at>=.045){
     const {action}=this.tapQueue.shift();if(action==='select'){this.block(action);return;}if(!this.pending)this.pending=action;
    }

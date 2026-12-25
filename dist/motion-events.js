@@ -1,6 +1,8 @@
 /* Experimental sensor classifiers, independent from the Bluetooth transport.
    Input: calibrated body-frame acceleration (m/s²), angular speed (rad/s).
    These thresholds were tuned on three labeled capture sets, not factory calibrated. */
+// Gentle taps are aimed; hard smacks are messy, so green gets more of the ball.
+const poleSide=peak=>peak>=3*9.81?.5:.25;
 class ImpactDetector {
  constructor(mode='standard'){this.mode=mode;this.thresholds=(mode==='sensitive'||mode==='buttons')?{onset:1.4,peak:2.2,edge:.8}:{onset:3,peak:6,edge:2};this.reset();}
  reset(base=null){this.baseline=base?[...base]:null;this.impact=null;this.lastImpact=-Infinity;this.n=0;this.lowG=0;this.catchUntil=-Infinity;this.previous=null;this.edgeBackground=0;this.accepted=null;this.released=0;this.quietSinceHit=false;}
@@ -56,9 +58,13 @@ class ImpactDetector {
     const groove=t.softGroove&&Math.abs(t.side)<=.32&&Math.abs(t.peakSide)<=.42;
     const peak=groove?1.5:this.thresholds.peak,requiredEdge=groove?.55:this.thresholds.edge;
     if(t.peak<peak*9.81||t.edge<requiredEdge*9.81||t.edge<3*t.background||t.start<=this.catchUntil)return null;
-    if(t.softGroove&&!groove&&t.softStart)return null;
+    // A weak contact that wanders off the groove is ambiguous; a big one is not.
+    if(t.softGroove&&!groove&&t.softStart&&t.peak<4*9.81)return null;
+    // Recorded pole hits sit at .79 or more and groove hits at .16 or less, so
+    // split the ball halfway (30 degrees). Big, messy green smacks stay green.
+    const at=t.softStart&&t.peak>=4*9.81?t.peakSide:t.side;
     this.lastImpact=i;this.quietSinceHit=false;
-    return this.accepted={sample:t.start,color:groove?'groove':t.side>.25?'red':t.side<-.25?'blue':'groove',force:t.peak/9.81,side:t.side,vector:t.vector};
+    return this.accepted={sample:t.start,color:groove?'groove':at>poleSide(t.peak)?'red':at<-poleSide(t.peak)?'blue':'groove',force:t.peak/9.81,side:t.side,vector:t.vector};
    }
   }else if(buttons?(buttonReady&&strength>onset*9.81&&edge>=.55*9.81):((sinceImpact>80&&(!this.accepted||settled)||fast)&&strength>onset*9.81)){
    this.impact={fast:!buttons&&!!fast,start:i,side,peak:strength,peakSide:side,softGroove,background,softStart:strength<=this.thresholds.onset*9.81,edge,vector:d,sharp:edge>=Math.min(.55,this.thresholds.edge)*9.81};
