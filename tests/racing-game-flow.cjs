@@ -80,13 +80,14 @@ const saveKey='ballz-racing-sprint-v1';
  const h=harness();h.api.enter();assert.equal(h.api.state,'setup');assert.equal(h.current().dataset.course,'coast');
  h.event('menu');assert.equal(h.api.state,'setup','undisplayed shake cannot leave race setup');assert.equal(h.home(),0);
  h.api.startDemo();assert.equal(h.api.state,'countdown');h.tick(3.3);assert.equal(h.api.state,'race');h.tick(4);
- const before=JSON.parse(h.store.get(saveKey)).sim.progress;assert(before>0);
- h.event('menu');assert.equal(h.api.state,'paused');h.event('menu');assert.equal(h.api.state,'paused','undisplayed shake cannot resume race');const paused=JSON.parse(h.store.get(saveKey)).sim.progress;h.tick(2);assert.equal(JSON.parse(h.store.get(saveKey)).sim.progress,paused);
+ assert(h.sim().progress>0);
+ h.event('menu');assert.equal(h.api.state,'paused');h.event('menu');assert.equal(h.api.state,'paused','undisplayed shake cannot resume race');const paused=h.sim().progress;h.tick(2);assert.equal(h.sim().progress,paused);
  h.event('select');assert.equal(h.api.state,'countdown');h.tick(3);assert.equal(h.api.state,'race');h.tick(3);
  h.api.leave();assert.equal(h.api.active,false);
- const saved=JSON.parse(h.store.get(saveKey));assert(saved.sim.progress>paused);
- h.api.enter();h.api.startDemo();assert.equal(h.api.state,'countdown','quick launch directly resumes saved solo Coast demo');
- h.tick(55);assert.equal(h.api.state,'results');assert(!h.store.has(saveKey));
+ // Races are short: leaving one ends it and nothing is offered later.
+ assert(!h.store.has(saveKey));assert(!h.api.hasSaved);assert.equal(h.api.resumeSaved,undefined);
+ h.api.enter();h.api.startDemo();assert.equal(h.api.state,'countdown','quick launch starts a new race');assert.equal(h.sim().progress,0);
+ h.tick(65);assert.equal(h.api.state,'results');assert(!h.store.has(saveKey));
  assert.match(h.get('raceDialogTitle').textContent,/^[1-4](st|nd|rd|th) place!$/);assert.match(h.get('raceOverlay').textContent,/(Gold|Silver|Bronze) medal/);assert.match(h.get('raceOverlay').textContent,/First race recorded!/);assert(h.get('raceDialogInner').querySelector('.race-medal-emblem'));assert.equal(h.get('raceDialogInner').querySelector('.race-star-art').children.length,Physics.TRACKS.coast.gates.length);assert(h.get('raceDialogInner').querySelector('.race-result-details'));
  const records=JSON.parse(h.store.get('ballz-racing-driver-records-v2'));assert(Physics.validTrace(records['coast-r3-easy-demo-kart'].trace,Physics.TRACKS.coast.length,true));assert(['bronze','silver','gold'].includes(records['coast-r3-easy-demo-kart'].medal));
  h.event('select');assert.equal(h.api.state,'countdown','race again is primary result action');assert(h.get('raceIntroRivals').hidden,'rival introduction appears only once');h.tick(4);assert(h.get('raceGhostDelta').hidden,'no constant PB telemetry on Coast');assert(h.lastFrame().opponents.some(o=>o.ghost),'ghost is still rendered');h.sim().progress=h.sim().track.length-150;h.tick(.1);assert(!h.get('raceGhostDelta').hidden,'PB gap appears on final stretch');
@@ -98,31 +99,27 @@ const saveKey='ballz-racing-sprint-v1';
  h.motionReady();h.tick(.35);h.motionFault('stale');h.tick(1.5);assert.equal(h.api.state,'align','fresh-neutral timer canceled on signal loss');
  h.motionReady();h.tick(1.0);assert.equal(h.api.state,'countdown');h.tick(4);assert.equal(h.api.state,'race');assert(['left','right','hold'].includes(h.coach.gesture),'real next marker teaches one steering action');
  h.tick(3);h.motionFault('stale');assert.equal(h.api.state,'paused');assert.equal(h.mode(),'nav');assert.equal(h.coach.gesture,null);
- const progress=JSON.parse(h.store.get(saveKey)).sim.progress;h.tick(3);
+ const progress=h.sim().progress;h.tick(3);
  h.event('select');assert.equal(h.api.state,'align');assert.equal(h.recenters(),2,'explicit Continue must acquire a fresh grip, not require the old pose');h.tick(1.5);assert.equal(h.api.state,'align','resume still waits for fresh motion');h.motionReady();h.tick(4);assert.equal(h.api.state,'race');
  h.phase(false);assert.equal(h.api.state,'paused','disconnect pauses automatically');
- assert(JSON.parse(h.store.get(saveKey)).sim.progress>=progress);
+ assert(h.sim().progress>=progress,'a dropped ball keeps the race while you reconnect');
  h.phase(true);h.event('select');assert.equal(h.api.state,'align');
  h.api.leave();
- const save=h.store.get(saveKey);h.api.enter();h.api.startDemo();assert.equal(h.api.state,'setup','physical save is not silently discarded');assert.equal(h.store.get(saveKey),save);
- // Explicit replacement is the only path that deletes a saved race.
- h.event('select');assert.equal(h.get('raceDialogTitle').textContent,'Start a new race?');
- h.event('select');assert.equal(h.store.get(saveKey),save,'safe default preserves save');
+ h.api.enter();assert.equal(h.api.state,'setup');h.event('select');assert.equal(h.api.state,'align','a new race never asks about an old one');assert(!h.store.has(saveKey));
 }
 {
- // Old multiplayer data is left alone until a new solo race, but cannot resume.
+ // Saves from before this change are cleared and never offered.
  const oldConfig={course:'metro',mode:'turbo',players:2,physical:false};
  const old=JSON.stringify({v:1,config:oldConfig,driver:0,results:[],sim:new Physics.Race(oldConfig).save()});
  const store=new Map([[saveKey,old],['ballz-racing-pref-v1',JSON.stringify(oldConfig)]]);
  const h=harness({store});h.api.enter();assert.equal(h.get('raceParty'),null);
  assert.equal(h.current().dataset.course,'metro','retains the old track preference');
- assert.equal(h.api.hasSaved,false);assert(h.get('raceResumeRow').hidden);
- h.api.resumeSaved();assert.equal(h.api.state,'setup');assert.equal(store.get(saveKey),old);
+ assert(!h.api.hasSaved);assert(!store.has(saveKey));
  h.event('select');assert.equal(h.api.state,'countdown');h.tick(4);
- assert.equal(JSON.parse(store.get(saveKey)).config.players,1);
- assert.equal(JSON.parse(store.get(saveKey)).config.mode,'turbo');
+ assert.equal(JSON.parse(store.get('ballz-racing-pref-v1')).players,1);
+ assert.equal(JSON.parse(store.get('ballz-racing-pref-v1')).mode,'turbo');assert(!store.has(saveKey));
 }
-console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, stale/connection pause, fresh resume, safe saved-race replacement and solo-only entry and legacy multiplayer save isolation verified.');
+console.log('Racing UI: guest launch, resume and replay, hold-before-countdown, stale/connection pause, fresh resume, no saved races, old saves cleared and solo-only entry verified.');
 
 {
  const h=harness();h.api.enter();h.get('raceHelp').click();h.event('select');
@@ -192,11 +189,10 @@ console.log('Coral Coast green gate and hold-line instruction agree.');
  h.event('left');assert.equal(h.api.state,'align','one blue resumes');
  h.motionReady();h.tick(4);assert.equal(h.api.state,'race');h.tick(1);h.api.leave();
  h.api.enter();assert.equal(h.api.state,'setup');
- h.event('right');assert.equal(h.api.state,'setup','lobby red browses rather than opening saved race');
- h.get('raceResume').click();assert.equal(h.api.state,'paused','saved Alpine race remains accessible without changed flow');
+ h.event('right');assert.equal(h.api.state,'setup','lobby red browses');
  h.api.leave();
 }
-console.log('Racing actual menu action dispatch: course browsing, red restart confirmation, blue cancel/resume and saved race verified.');
+console.log('Racing actual menu action dispatch: course browsing, red restart confirmation, and blue cancel/resume verified.');
 
 {
  const h=harness({paired:true,direct:true});h.api.enter();h.event('select');h.tick(.5);h.event('select');
@@ -305,13 +301,12 @@ console.log('Coral Coast finale: quiet soundtrack and acceleration, mute, pause,
  for(const oldSetting of ['false','true']){
   const store=new Map([['ballz-racing-coast-minimal-hud-v1',oldSetting]]);
   const h=harness({store});h.api.enter();h.api.startDemo();h.tick(.2);assert.equal(h.lastFrame().reveal,0,'reduced motion has no camera reveal');h.tick(3);
-  assert.equal(h.get('raceStage').dataset.coastHud,'true');assert(h.get('raceGear').hidden);h.api.leave();h.api.enter();h.api.resumeSaved();assert.equal(h.api.state,'countdown');h.tick(3);
-  assert.equal(h.get('raceStage').dataset.coastHud,'true','legacy preference is ignored on resume');assert(h.get('raceCornerScore').hidden);
+  assert.equal(h.get('raceStage').dataset.coastHud,'true');assert(h.get('raceGear').hidden);h.api.leave();h.api.enter();h.api.startDemo();assert.equal(h.api.state,'countdown');h.tick(3);
+  assert.equal(h.get('raceStage').dataset.coastHud,'true','legacy preference is ignored in the next race');assert(h.get('raceCornerScore').hidden);
  }
  const h=harness({paired:true,direct:true});h.api.enter();h.event('select');h.tick(.5);h.event('select');h.motionReady();h.tick(4);
  h.event('menu');h.event('select');assert.equal(h.api.state,'paused');h.tick(.5);h.event('select');assert.equal(h.api.state,'setup','fresh green chooses track without a pause paging step');
- assert(h.store.has(saveKey),'choosing track preserves save');h.get('raceResume').click();assert.equal(h.api.state,'align');
- h.motionReady();h.tick(4);h.api.leave();h.phase(false);h.api.enter();h.get('raceResume').click();assert.equal(h.api.state,'paused','disconnected save shows recovery');
+ assert(!h.store.has(saveKey),'choosing a track ends the race');
 
 }
 console.log('Coral race-day: no added countdown delay, camera reveal/reduced motion, four real racer positions, unified HUD, legacy preference ignored, one-page pause and explicit direct resume, boost effects, result tip, medal and non-Coast isolation verified.');
@@ -337,7 +332,7 @@ console.log('Coral race-day: no added countdown delay, camera reveal/reduced mot
 {
  const h=harness({paired:true});h.api.enter();h.event('select');h.motionReady();h.tick(85);
  assert.equal(h.api.state,'results');h.phase(false);h.event('select');
- assert.equal(h.api.state,'paused');assert(JSON.parse(h.store.get(saveKey)).config.physical,'replay retains physical controller even disconnected');
+ assert.equal(h.api.state,'paused');assert(JSON.parse(h.store.get('ballz-racing-pref-v1')).physical,'replay retains physical controller even disconnected');
  h.phase(true);h.event('select');assert.equal(h.api.state,'align');h.tick(2);assert.equal(h.api.state,'align');
  h.motionReady();h.tick(5);assert.equal(h.api.state,'race');
 }

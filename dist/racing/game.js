@@ -9,6 +9,8 @@ const $=id=>doc.getElementById(id);
 const PAUSE_LOG='ballz-racing-motion-events-v1';
 const STORE='ballz-racing-sprint-v1', PREF='ballz-racing-pref-v1', RECORDS='ballz-racing-driver-records-v2', CUP='ballz-coral-cup-v1', GARAGE='ballz-racing-livery-v1';
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+// Races are short, so leaving one ends it. Pause still works within a race.
+// STORE is only the retired save slot, cleared so old saves do not linger.
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}};
 const write=(k,v)=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const reduce=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -61,7 +63,7 @@ let motionHold=null,skipRecoveryFrame=false;
 let lessonPending=false,lessonSpeech=null;
 const gripWords="Hold your ball like a steering wheel.";
 const bumpWarnings=new WeakMap();
-let active=false,ready=false,state='setup',step='track',choiceIndex=0,previewCourse=config.course,scene=null,controls=null,sim=null,driver=0,results=[],steer=0,throttle=0,keyboard=new Set(),touch=0,loop=0,last=0,previewAt=0,countdown=0,displayCount=0,resumeRace=false,pauseReason='',confirmExit='',freshRecord=false,toastUntil=0,lastDraw=0,screenStatus='',lastSave=0,liveAxis=null,ballPaintAt=0,renderError=false,alignReadyAt=0,practice=null;
+let active=false,ready=false,state='setup',step='track',choiceIndex=0,previewCourse=config.course,scene=null,controls=null,sim=null,driver=0,results=[],steer=0,throttle=0,keyboard=new Set(),touch=0,loop=0,last=0,previewAt=0,countdown=0,displayCount=0,resumeRace=false,pauseReason='',confirmExit='',freshRecord=false,toastUntil=0,lastDraw=0,screenStatus='',liveAxis=null,ballPaintAt=0,renderError=false,alignReadyAt=0,practice=null;
 root.innerHTML=`
 <div class="race-stage" id="raceStage" data-state="setup" data-course="coast">
  <canvas class="race-view" id="raceCanvas" aria-label="Racing track"></canvas>
@@ -77,7 +79,6 @@ root.innerHTML=`
    <div id="raceGarageShowcase" class="race-garage-showcase" hidden><canvas width="780" height="310" aria-hidden="true"></canvas><div><strong id="raceShowcaseName"></strong><span id="raceShowcaseStatus"></span></div></div>
    <div class="race-choices" id="raceChoices"></div>
    <div class="race-options" id="raceOptions"><button type="button" class="race-quiet" id="raceSpeedChoice">Joyride</button><button type="button" class="race-quiet" id="raceCup">Coral Cup</button><button type="button" class="race-quiet" id="raceTour">World Tour</button><button type="button" class="race-quiet" id="raceGarage">Garage</button><button type="button" class="race-quiet" id="raceMoreOptions">Race options · Joyride</button></div>
-   <div class="race-resume-row" id="raceResumeRow" hidden><button class="race-choice race-resume" data-choice type="button" id="raceResume"><span>Continue</span><span id="raceResumeDetail"></span></button></div>
   </div>
   <div class="race-key race-lobby-key" data-key="nav" aria-label="Racing menu controls">
    <span class="race-physical"><i class="blue"></i>Tap blue <b>Left</b></span><span class="race-physical"><i class="red"></i>Tap red <b>Right</b></span><span class="race-physical"><i class="green"></i>Tap green <b>Choose</b></span><span class="race-physical"><b>Toss</b> Back</span>
@@ -152,7 +153,7 @@ function steerMode(){
 function stopControls(){controls?.activate('off');keyboard.clear();touch=0}
 function menuItems(){
   const group=overlay.hidden?lobby:dialog;
-  const items=overlay.hidden?[...choices.querySelectorAll('button[data-choice]'),$('raceSpeedChoice'),$('raceCup'),$('raceTour'),$('raceGarage'),$('raceMoreOptions'),$('raceResume'),$('raceHelp'),$('raceBack'),$('raceConnect')]:[...group.querySelectorAll('button[data-choice]')];
+  const items=overlay.hidden?[...choices.querySelectorAll('button[data-choice]'),$('raceSpeedChoice'),$('raceCup'),$('raceTour'),$('raceGarage'),$('raceMoreOptions'),$('raceHelp'),$('raceBack'),$('raceConnect')]:[...group.querySelectorAll('button[data-choice]')];
   return items.filter(n=>n&&!n.disabled&&!n.hidden&&!n.closest('[hidden]')&&n.getClientRects().length);
 }
 function showGaragePaint(p){
@@ -196,18 +197,12 @@ function openDialog(title,detail,{kind='menu',menu=true}={}){
   const buttons=doc.createElement('div');buttons.className='race-dialog-actions';dialog.append(buttons);if(menu)menuKey(dialog);return buttons;
 }
 function hideDialog(){overlay.hidden=true;overlay.dataset.kind='';dialog.replaceChildren();confirmExit=''}
-function savedRace(){
-  const s=read(STORE,null);return s?.v===1&&readyConfig(s.config)&&s.config.players===1&&Number.isInteger(s.driver)&&s.driver>=0&&s.driver<s.config.players&&Array.isArray(s.results)&&s.sim&&Number.isFinite(s.sim.progress)&&Number.isFinite(s.sim.time)?s:null;
-}
-function save(){
-  if(!sim||sim.done||state==='setup'||state==='results'||state==='handoff')return;
-  write(STORE,{v:1,config,driver,results,recordEligible,sim:sim.save()});
-}
-function discard(){write(STORE,null);sim=null}
+function discard(){sim=null}
+write(STORE,null);
 function showSetup(next='track'){
   window.BallZVoice?.stop('racing');
   hideDialog();practice=null;lessonPending=false;sim=null;config.kart=true;steer=0;keyboard.clear();touch=0;setState('setup');step=next;scene?.setPreview?.(true);$('raceOptions').hidden=!['track','options'].includes(next);$('raceOptions').dataset.step=next;const advanced=next==='options';$('raceSpeedChoice').hidden=!advanced;$('raceCup').hidden=!advanced;$('raceTour').hidden=!advanced;setText('raceTour','World Tour · '+cupLevel(ready,true)+'/3');$('raceGarage').hidden=!advanced;$('raceMoreOptions').hidden=next!=='track';setText('raceMoreOptions','Race options');setText('raceCup','Coral Cup · '+cupLevel(ready)+'/3');setText('raceSpeedChoice','Speed: '+Physics.MODES[config.mode].name);setText('raceBack',next==='track'?'Home':'Back');$('raceBack').hidden=false;
-  inputBadge();navMode();choices.replaceChildren();choices.dataset.step=step;$('raceGarageShowcase').hidden=step!=='garage'||!ready&&window.BallZDevDemo===false;$('raceResumeRow').hidden=true;
+  inputBadge();navMode();choices.replaceChildren();choices.dataset.step=step;$('raceGarageShowcase').hidden=step!=='garage'||!ready&&window.BallZDevDemo===false;
   if(!ready&&window.BallZDevDemo===false){$('raceOptions').hidden=true;$('raceMoreOptions').hidden=true;setText('raceQuestion','Connect your ball');setText('raceDescription',navigator.bluetooth?'Connect to start racing.':'Open BallZ in desktop Chrome to connect your ball.');if(navigator.bluetooth)button(choices,'Connect your ball','',()=>$('connect')?.click(),{primary:true});focusChoice(0);return;}
   let preferred=0;const track=Physics.TRACKS[config.course];
   if(next==='track'){
@@ -215,7 +210,7 @@ function showSetup(next='track'){
    setText('raceQuestion','Pick your track');setText('raceDescription','');
    Object.values(Physics.TRACKS).forEach((t,i)=>{
     if(t.id===config.course)preferred=i;
-    const b=button(choices,t.name,'',()=>{config.course=t.id;config.cup=null;previewCourse=t.id;config.players=1;newSeries(ready)},{course:t.id,extra:'race-course'});b.dataset.bzConfirm=savedRace()?'once':'twice';
+    const b=button(choices,t.name,'',()=>{config.course=t.id;config.cup=null;previewCourse=t.id;config.players=1;newSeries(ready)},{course:t.id,extra:'race-course'});b.dataset.bzConfirm='twice';
     const art=doc.createElement('span');art.className='race-card-art';art.setAttribute('aria-hidden','true');
     const thumbnail=doc.createElement('canvas');thumbnail.width=410;thumbnail.height=210;thumbnail.dataset.previewCourse=t.id;
     art.append(thumbnail);b.prepend(art);
@@ -227,7 +222,6 @@ function showSetup(next='track'){
     thumbnail.hidden=true;
     if(typeof Image==='function'){const img=new Image();img.onerror=()=>{if(thumbnail.isConnected){thumbnail.hidden=false;thumbnail.classList.add('race-fallback-preview');drawThumbnail(thumbnail,t.id)}};img.src='racing/assets/course-'+t.id+'.webp'}
    });
-   const s=savedRace();if(s&&(window.BallZDevDemo!==false||s.config.physical)){const savedTrack=Physics.resolveTrack(s.config.course,s.sim);$('raceResumeRow').hidden=false;setText('raceResumeDetail',s.sim.done?`Driver ${s.driver+2} is next`:`${Physics.TRACKS[s.config.course].name} · ${Math.round(s.sim.progress/savedTrack.length*100)}%`)}
   } else if(next==='options'){
    previewCourse=config.course;setText('raceQuestion','Race options');setText('raceDescription','');
   } else if(next==='mode'){
@@ -504,18 +498,12 @@ function practiceFrame(dt){
   practicePrompt();
  }
 }
-function newSeries(physical,confirmed=false){
+function newSeries(physical){
  if(!sceneInit())return;
- if(!confirmed&&savedRace()){
-  const panel=openDialog('Start a new race?','This will replace your saved race.',{kind:'confirm'});
-  button(panel,'Keep saved race','',()=>{hideDialog();showSetup('track')},{primary:true}).dataset.bzActionIcon='↩';
-  button(panel,'New race','',()=>newSeries(physical,true)).dataset.bzActionIcon='↻';
-  focusChoice(0);navMode();return;
- }
  discard();driver=0;results=[];config.legacyCoast=false;config.players=1;config.kart=true;config.physical=!!physical;write(PREF,config);startDriver();
 }
 function startDriver(){
- window.BallZVoice?.stop('racing');write(STORE,null);hideDialog();coachGate='';coachNear=false;config.steerOnly=!!config.physical;sim=new Physics.Race(config);recordEligible=!config.legacyCoast;racePaint=currentPaint(config.physical).color;finalCue=false;boostStyle='';lastGear=sim.gear;loadGhost();resumeRace=false;steer=0;touch=0;keyboard.clear();lastSave=0;freshRecord=false;renderError=false;stage.dataset.course=config.course;
+ window.BallZVoice?.stop('racing');hideDialog();coachGate='';coachNear=false;config.steerOnly=!!config.physical;sim=new Physics.Race(config);recordEligible=!config.legacyCoast;racePaint=currentPaint(config.physical).color;finalCue=false;boostStyle='';lastGear=sim.gear;loadGhost();resumeRace=false;steer=0;touch=0;keyboard.clear();freshRecord=false;renderError=false;stage.dataset.course=config.course;
  setText('raceTrackName',Physics.TRACKS[config.course].name);setText('raceDriver',Number.isInteger(config.cup)?(config.cup>=3?'TOUR HEAT ':'CUP HEAT ')+(config.cup%3+1):config.players>1?`DRIVER ${driver+1} OF ${config.players}`:Physics.MODES[config.mode].name.toUpperCase());setText('raceStarMax','/ '+sim.track.gates.length);
  lessonPending=config.physical;warmTrack();
  if(config.physical)align(false);else beginCountdown(3);
@@ -603,17 +591,17 @@ function countBeep(n){
  displayCount=Math.ceil(n);setText('raceCountText',displayCount);$('raceStartLights').dataset.count=String(displayCount);cue('count');if(introActive)startRev(displayCount);
 }
 function raceStart(){
- hideDialog();setState('race');last=0;countdown=0;steer=config.physical?steer:0;lastSave=performance.now();
+ hideDialog();setState('race');last=0;countdown=0;steer=config.physical?steer:0;
  if(!config.physical){$('raceTouch').hidden=false;stopControls()}
  setText('raceInstruction',config.physical?'Turn to steer':'Use arrows to steer');
  setText('raceHint',config.physical?'Turn to steer · Grab stars and pads':'Collect stars and drive over pads for automatic boosts.');cue('go');startEngine();
- toast('GO!','go',850);if(sim?.flagship&&!resumeRace&&sim.progress===0)speak('Game on');save();
+ toast('GO!','go',850);if(sim?.flagship&&!resumeRace&&sim.progress===0)speak('Game on');
 }
 function pause(reason='',auto=false,cause='manual'){
  if(!active||state==='setup'||state==='results'||state==='handoff'||state==='practice')return;
  if(state==='paused'&&overlay.dataset.kind==='pause')return;
  if(cause!=='menu-refresh')raceEvent('pause',{cause,automatic:auto,detail:reason||null,rejectedSamples:controls?.snapshot?.()?.health?.rejectedSamples??null});
- window.BallZVoice?.stop('racing');pauseReason=reason;confirmExit='';keyboard.clear();touch=0;stopEngine();setState('paused');save();navMode();
+ window.BallZVoice?.stop('racing');pauseReason=reason;confirmExit='';keyboard.clear();touch=0;stopEngine();setState('paused');navMode();
  const message=reason||'Continue whenever you’re ready.';
  const pauseCopy=reason==='Ball2 signal paused.'?'Motion paused · hold still':reason==='Ball2 disconnected.'?'Ball disconnected':reason;
  const panel=openDialog('Paused',pauseCopy,{kind:'pause'});
@@ -622,7 +610,7 @@ function pause(reason='',auto=false,cause='manual'){
   button(panel,'Switch to keyboard','Keep race',()=>{config.physical=false;config.cup=null;recordEligible=false;ghost=null;resume()},{primary:!navigator.bluetooth});
  }else button(panel,'Resume','',resume,{primary:true});
  button(panel,'Restart race','',()=>askExit('restart'));
- button(panel,'Home','',()=>{save();goHome()});
+ button(panel,'Home','',goHome);
  if(config.physical){
   const details=doc.createElement('button');details.type='button';details.className='race-quiet race-pause-diagnostics';details.textContent='Copy pause details';
   details.onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(raceDiagnostics(),null,2));details.textContent='Copied';}catch{details.textContent='Copy unavailable';}};
@@ -643,25 +631,9 @@ function resume(){
  if(config.physical){if(!ready){pauseDialogAgain();return}align(true)}
  else beginCountdown(2);
 }
-function restore(){
- const s=savedRace();if(!s||(!s.config.physical&&window.BallZDevDemo===false)){showSetup();return}
- lessonPending=false;config={...s.config};driver=s.driver;results=s.results.slice(0,config.players);sim=new Physics.Race(config,s.sim);config.kart=sim.kart;config.legacyCoast=config.course==='coast'&&!sim.flagship;recordEligible=s.recordEligible!==false&&!!sim.trace&&(config.course!=='coast'||sim.flagship);racePaint=currentPaint(config.physical).color;finalCue=sim.remaining<=230;boostStyle=sim.hop>0?'glide':sim.burstTime>0?'fastlane':'';loadGhost();if(sim.done){
-  const result=results[driver];
-  if(driver<config.players-1&&result&&Number.isFinite(result.time)){
-   stage.dataset.course=config.course;setText('raceTrackName',sim.track.name);setText('raceDriver',`DRIVER ${driver+1} OF ${config.players}`);setText('raceStarMax','/ '+sim.track.gates.length);
-   setState('results');navMode();freshRecord=false;presentResults(result,false);return;
-  }
-  discard();showSetup();return;
- }
- stage.dataset.course=config.course;setText('raceTrackName',sim.track.name);setText('raceDriver',Number.isInteger(config.cup)?(config.cup>=3?'TOUR HEAT ':'CUP HEAT ')+(config.cup%3+1):config.players>1?`DRIVER ${driver+1} OF ${config.players}`:Physics.MODES[config.mode].name.toUpperCase());setText('raceStarMax','/ '+sim.track.gates.length);
- // Explicit saved-race selection is already confirmation to resume.
- // Physical resumes still acquire a fresh grip; disconnected saves keep recovery.
- if(sim.flagship&&config.players===1&&(!config.physical||ready)){resume();return}
- setState('align');pause('Your saved race is ready.',false,'saved-race');
-}
 function connect(){
  // Only the existing connection control may request Bluetooth access.
- save();if(state==='paused'){if(window.BallZPlatform)window.BallZPlatform.connect();else if(!ready)$('connect')?.click();return;}goHome();const b=$('connect');if(b&&!ready)b.click();
+ if(state==='paused'){if(window.BallZPlatform)window.BallZPlatform.connect();else if(!ready)$('connect')?.click();return;}goHome();const b=$('connect');if(b&&!ready)b.click();
 }
 function goHome(){if(typeof showPage==='function')showPage('home');else location.hash='#home'}
 function loadGhost(){
@@ -837,7 +809,7 @@ function eventFeedback(){
 }
 function finishDriver(){
  if(state!=='race')return;
- stopEngine();setState('results');write(STORE,null);const result={driver:driver+1,...sim.result()};results[driver]=result;navMode();cue('finish');freshRecord=false;result.medal=Physics.medal(result,sim.track.gates.length);if(sim.flagship)result.margin=finishMargin(sim);
+ stopEngine();setState('results');const result={driver:driver+1,...sim.result()};results[driver]=result;navMode();cue('finish');freshRecord=false;result.medal=Physics.medal(result,sim.track.gates.length);if(sim.flagship)result.margin=finishMargin(sim);
  const oldUnlocks=sim.flagship||sim.kart?PAINTS.filter(p=>unlocked(p,config.physical)).map(p=>p.id):[];
  if(config.players===1&&recordEligible&&Physics.validTrace(sim.trace,sim.track.length,true)){
   const key=recordKey(config),records=recordMap(),old=recordFor(config)||{};
@@ -852,7 +824,6 @@ function finishDriver(){
   if(result.cupPassed){const levels=objectStore(CUP);levels[cupKey(config.physical,config.cup>=3)]=Math.max(cupLevel(config.physical,config.cup>=3),config.cup%3+1);write(CUP,levels)}
  }
  if((sim.flagship||sim.kart)&&config.players===1&&recordEligible)result.unlocks=PAINTS.filter(p=>unlocked(p,config.physical)&&!oldUnlocks.includes(p.id)).map(p=>p.name);
- if(driver<config.players-1)write(STORE,{v:1,config,driver,results,recordEligible,sim:sim.save()});
  presentResults(result);
 }
 function replayTip(result,medal,total){
@@ -1006,7 +977,7 @@ function frame(t){
    // The live coach, star/boost effects and gear audio handle all mid-race feedback.
    if(sim.gear!==lastGear){lastGear=sim.gear;cue('shift')}
   }
-  if(t-lastSave>3500){lastSave=t;save()}
+
   if(t-audioAt>=40){audioAt=t;updateAudio()}
  }
  if(toastUntil&&t>=toastUntil){$('raceToast').hidden=true;toastUntil=0}
@@ -1122,7 +1093,7 @@ function enter(){
  if(!sceneInit())return;renderError=false;last=0;lastDraw=0;sceneKey='';previewTime=0;hudState='';audioAt=0;inputBadge();showSetup('track');if(!loop)loop=requestAnimationFrame(frame);
 }
 function leave(){
- if(!active)return;window.BallZLiveCoach?.hide($('raceCoach'));save();practice=null;lessonPending=false;active=false;controls?.setDriving?.(false);clearMotionHold();skipRecoveryFrame=false;stopControls();stopEngine();window.BallZVoice?.stop('racing');if(loop)cancelAnimationFrame(loop);loop=0;hideDialog();lobby.hidden=false;hud.hidden=true;sim=null;state='setup';scene?.destroy?.();scene=null;
+ if(!active)return;window.BallZLiveCoach?.hide($('raceCoach'));practice=null;lessonPending=false;active=false;controls?.setDriving?.(false);clearMotionHold();skipRecoveryFrame=false;stopControls();stopEngine();window.BallZVoice?.stop('racing');if(loop)cancelAnimationFrame(loop);loop=0;hideDialog();lobby.hidden=false;hud.hidden=true;sim=null;state='setup';scene?.destroy?.();scene=null;
 }
 function setReady(next){
  next=!!next;if(ready===next){controls?.setReady?.(next);return}
@@ -1141,12 +1112,9 @@ function sample(a,g,dt,q){
 function startDemo(){
  if(window.BallZDevDemo===false)return;
  if(!active)enter();if(!scene)return;
- const s=savedRace();
- if(s){if(!s.config.physical)restore();else showSetup('track');return}
  config={...config,cup:null,course:Physics.TRACKS[config.course]?config.course:'coast',mode:'easy',players:1,physical:false};newSeries(false);
 }
 attachChoice($('raceBack'),backSetup);attachChoice($('raceHelp'),help);attachChoice($('raceConnect'),connect);$('racePause').onclick=()=>pause('',false,'screen-button');
-attachChoice($('raceResume'),restore);
 attachChoice($('raceMoreOptions'),()=>showSetup('options'));
 attachChoice($('raceSpeedChoice'),()=>showSetup('mode'));
 attachChoice($('raceCup'),()=>showSetup('cup'));
@@ -1168,6 +1136,6 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keyboard.delete(e.key));window.addEventListener('blur',()=>{keyboard.clear();touch=0});
 doc.addEventListener('visibilitychange',()=>{if(!active)return;last=0;sceneKey='';if(doc.hidden){keyboard.clear();touch=0;if(state==='practice'){if(practice?.race){practice=null;setState('align');pause('Paused while away.',false,'tab-hidden')}else showSetup('track')}else if(['align','countdown','race'].includes(state))pause('Paused while away.',false,'tab-hidden');else stopEngine()}else if(['setup','paused','results'].includes(state))navMode()});
 window.BallZMasterSound?.subscribe?.(muted=>{if(muted){stopEngine();window.BallZVoice?.stop('racing');}else if(active&&state==='race')startEngine()});
-window.BallZRacing={enter,leave,setReady,sample,action,startDemo,diagnostics:raceDiagnostics,resumeSaved:restore,discardSaved:discard,savedSummary:()=>{const s=savedRace();return s?(Physics.TRACKS[s.config.course]?.name||'Race')+' · '+Math.round(clamp(s.sim.progress/Physics.resolveTrack(s.config.course,s.sim).length,0,1)*100)+'% complete':null},openSetup:()=>showSetup('track'),get state(){return state},get setup(){return state==='setup'},get active(){return active},get hasSaved(){const s=savedRace();return !!s&&(window.BallZDevDemo!==false||s.config.physical)}};
+window.BallZRacing={enter,leave,setReady,sample,action,startDemo,diagnostics:raceDiagnostics,openSetup:()=>showSetup('track'),get state(){return state},get setup(){return state==='setup'},get active(){return active}};
 })();
 
