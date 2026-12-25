@@ -165,6 +165,8 @@
   screen=next;stage.dataset.screen=next;
   $('.rr-pick').hidden=next!=='pick';$('.rr-level-screen').hidden=next!=='level';$('.rr-hud').hidden=next!=='play';$('.rr-done').hidden=next!=='done';
   $('.rr-guide').hidden=next==='play';$('.rr-pause').hidden=next!=='play';
+  // the pause button names the move that does it: a toss with the ball, Esc on a keyboard
+  $('.rr-pause small').textContent=now()-ballAt<3?'Toss':'Esc';
   const chooseBtn=$('.rr-guide .rr-choose');chooseBtn.hidden=next==='done';
   $('[data-guide=tilt]').hidden=next==='done';
   $('[data-guide=shake]').innerHTML='<i><span class="rr-ball"></span></i>'+(next==='done'?'Shake to play again':'Shake to choose');

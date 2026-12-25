@@ -27,7 +27,7 @@ const between=(s,a,b)=>{const i=s.indexOf(a);assert(i>=0,'missing '+a);const j=s
  const s=read('big-catch/game.js'),a=between(s,'function navAction','// ---------- frame');
  assert(/action==='back'\)\{closeOverlays\(\);[^}]*lastNavAt=now\(\)\+1\.2/.test(a),'closing the menu with a toss holds off the cast');
  assert(/bc-book/.test(a)&&/scrollBy/.test(a),'red and blue scroll the fish book');
- assert(s.includes('Toss: menu'),'the ready line says toss opens the menu');
+ assert(s.includes('Toss: fish book or Home'),'the ready line says toss opens the menu with the fish book and Home');
 }
 
 // Smash Shop: toss for Home on the front door, toss for the menu on every smash screen.

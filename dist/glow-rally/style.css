@@ -93,3 +93,5 @@
 #glow-rally .grly-guest{max-width:520px;width:100%}
 @media(max-aspect-ratio:1/1){#glow-rally .grly-side span{display:none}#glow-rally .grly-goal{display:none}}
 @media(prefers-reduced-motion:reduce){#glow-rally .grly-big,#glow-rally .grly-toast{animation:none}}
+
+#glow-rally .grly-keys{font-size:clamp(14px,1.3vw,19px);opacity:.85;margin-top:4px}

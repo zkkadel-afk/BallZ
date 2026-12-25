@@ -42,7 +42,7 @@
  function build(){
   page=$('arcade-duo');if(!page)return false;if(page.dataset.built)return true;
   page.dataset.built='true';page.classList.add('arcade-duo');
-  page.innerHTML='<div class="aduo-split"></div><div class="aduo-overlay" role="dialog" aria-live="polite"><h2></h2><p></p><div class="aduo-lesson"></div><div class="aduo-seats"></div><div class="aduo-actions"></div></div>';
+  page.innerHTML='<div class="aduo-split"></div><div class="aduo-overlay" role="dialog" aria-live="polite"><h2></h2><p></p><div class="aduo-lesson"></div><div class="aduo-seats"></div><div class="aduo-actions"></div><p class="aduo-keys" hidden></p></div>';
   const split=page.querySelector('.aduo-split');
   for(let i=0;i<2;i++){
    const half=doc.createElement('div');half.className='aduo-half';half.dataset.player=String(i+1);
@@ -81,7 +81,9 @@
  }
  // ---------- Screens ----------
  function button(parent,label,fn,primary){const b=doc.createElement('button');b.type='button';b.textContent=label;if(primary)b.dataset.primary='true';b.addEventListener('click',fn);parent.append(b);return b}
- function show(kind,title,detail){overlay.hidden=false;if(kind!=='lobby')lesson(null);overlay.dataset.kind=kind;page.dataset.state=state;text(overlay.querySelector('h2'),title);text(overlay.querySelector('p'),detail||'')}
+ // With a ball, red and blue move a ring over the buttons and the line under them says so.
+ function keys(back){const k=overlay?.querySelector('.aduo-keys');if(!k)return;k.hidden=!(back&&(ready[0]||ready[1]));k.textContent='Tap red or blue to move · Tap green to choose · Toss: '+back;}
+ function show(kind,title,detail){overlay.hidden=false;keys('');if(kind!=='lobby')lesson(null);overlay.dataset.kind=kind;page.dataset.state=state;text(overlay.querySelector('h2'),title);text(overlay.querySelector('p'),detail||'')}
  function card(i,opts){
   const p=players[i];if(!p)return;
   if(!p.card&&root.BallZMoveCard)p.card=root.BallZMoveCard.create({document:doc,host:halves[i].el});
@@ -92,7 +94,7 @@
   const seats=overlay.querySelector('.aduo-seats');seats.replaceChildren();
   for(let i=0;i<2;i++){const s=doc.createElement('div');s.className='aduo-seat';s.dataset.player=String(i+1);s.dataset.ready=String(ready[i]);s.textContent=LABEL[i]+(ready[i]?' · Ball connected':' · Keyboard');seats.append(s)}
   const actions=overlay.querySelector('.aduo-actions');actions.replaceChildren();
-  button(actions,'Play',start,true);button(actions,'Back',goHome);
+  button(actions,'Play',start,true);button(actions,'Back',goHome);keys('Home');
   for(let i=0;i<2;i++)card(i,null);
   lesson({verb:'1 clean spin!',line:'Shoot it up. Too many, or not a full spin, is a miss!',gesture:'shoot',size:'big',tone:'shot',rule:ONE_SPIN});
  }
@@ -117,7 +119,7 @@
   said=new Set();
  }
  function start(){
-  lesson(null);newRounds();state='count';countdown=3.2;overlay.hidden=false;overlay.dataset.kind='count';page.dataset.state=state;
+  lesson(null);keys('');newRounds();state='count';countdown=3.2;overlay.hidden=false;overlay.dataset.kind='count';page.dataset.state=state;
   overlay.querySelector('.aduo-seats').replaceChildren();overlay.querySelector('.aduo-actions').replaceChildren();text(overlay.querySelector('p'),'');
   for(let i=0;i<2;i++)card(i,{verb:'Shoot',line:'1 clean spin',gesture:'shoot',size:'chip',tone:'shot'});
   say('One clean spin! Too many spins, or not a full spin, is a miss.','teach',3);
@@ -131,7 +133,7 @@
   if(state!=='play'&&state!=='count')return;
   state='paused';show('paused','Paused',why||'');overlay.querySelector('.aduo-seats').replaceChildren();
   const actions=overlay.querySelector('.aduo-actions');actions.replaceChildren();
-  button(actions,'Keep playing',resume,true);button(actions,'Quit',paintLobby);
+  button(actions,'Keep playing',resume,true);button(actions,'Quit',paintLobby);keys('keep playing');
  }
  function resume(){
   if(state!=='paused')return;if(!keyboardOnly()&&(!ready[0]||!ready[1]))return;
@@ -145,7 +147,7 @@
    s.innerHTML='<b></b><strong></strong><span></span>';s.querySelector('b').textContent=LABEL[i];s.querySelector('strong').textContent=String(r.score);
    s.querySelector('span').textContent=r.makes+' baskets · best streak '+r.bestStreak;seats.append(s)}
   const actions=overlay.querySelector('.aduo-actions');actions.replaceChildren();
-  button(actions,'Play again',start,true);button(actions,'Back',paintLobby);
+  button(actions,'Play again',start,true);button(actions,'Back',paintLobby);keys('back');
   for(let i=0;i<2;i++)card(i,null);
  }
  function goHome(){if(typeof root.showPage==='function')root.showPage('home');else root.location.hash='#home'}
@@ -154,8 +156,10 @@
   if(!active)return;
   if(a==='menu'){if(state==='play'||state==='count')pause('');return}
   if(state==='play'||state==='count')return;
-  const primary=overlay.querySelector('.aduo-actions [data-primary]');
-  if(a==='select'){primary?.click();return}
+  const primary=overlay.querySelector('.aduo-actions [data-primary]'),list=[...overlay.querySelectorAll('.aduo-actions button')];
+  let k=list.findIndex(b=>b.dataset.focus==='true');
+  if((a==='left'||a==='right')&&list.length){if(k<0)k=Math.max(0,list.indexOf(primary));k=(k+(a==='right'?1:-1)+list.length)%list.length;list.forEach((b,j)=>b.dataset.focus=String(j===k));return}
+  if(a==='select'){(list[k]||primary)?.click();return}
   if(a==='back'){if(state==='paused')resume();else if(state==='lobby')goHome();else paintLobby()}
  }
  function shoot(i,turns){

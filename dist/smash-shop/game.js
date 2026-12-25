@@ -216,8 +216,8 @@
  function paintNavHint(){
   const el=$('.ss-nav-hint');
   const navScreens=['players','jobs','final'];
-  if(ballReady&&(navScreens.includes(screen)||overlayOpen())){el.hidden=false;el.textContent=screen==='players'&&!overlayOpen()?'Tap red or blue to change · Tap green to choose':'Tap red or blue to move · Tap green to choose';}
-  else if(ballReady&&TOSS_SCREENS.includes(screen)){el.hidden=false;el.textContent=screen==='front'?'Toss for Home':'Toss for the menu';}
+  if(ballReady&&(navScreens.includes(screen)||overlayOpen())){el.hidden=false;el.textContent=(screen==='players'&&!overlayOpen()?'Tap red or blue to change · Tap green to choose':'Tap red or blue to move · Tap green to choose')+(!overlayOpen()&&(screen==='players'||screen==='jobs')?' · Toss to go back':'');}
+  else if(ballReady&&TOSS_SCREENS.includes(screen)){el.hidden=false;el.textContent=screen==='front'?'Toss for Home':screen==='result'||screen==='board'?'Smash for next · Toss for the menu':'Toss for the menu';}
   else el.hidden=true;
   stage.dataset.input=ballReady?'ball':'mouse';
  }

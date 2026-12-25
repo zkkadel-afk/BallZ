@@ -99,7 +99,7 @@ const has=(list,x)=>list.includes(x);
 {const g=fs.readFileSync(path.join(__dirname,'..','dist','pet/pet-game.js'),'utf8'),f=g.slice(g.indexOf('function ballTaps'),g.indexOf('// ---------- the frame loop'));
  assert(/calmHist/.test(f)&&!/tapNav\.stop\(\)/.test(f),'the tap reader keeps running in play');
  assert(/action!=='select'\|\|!calmBefore/.test(f),'only a green tap made while calm opens the menu in play');
- assert(g.includes('Tap green for menu'),'the play screen says how to open the menu');
+ assert(g.includes('Tap green for a new pet or Home'),'the play screen says how to reach New pet and Home');
  assert(/action==='left'\|\|action==='right'\)\)\{if\(calmBefore\)knock\(action==='left'\?'blue':'red'\)/.test(f),'blue and red taps knock on that side while playing');
  assert(g.includes('Tap blue or red to knock'),'the play screen says how to knock');}
 // The cozy room: furniture fixed to the walls, a swing that hangs toward real down, and every move on the strip.

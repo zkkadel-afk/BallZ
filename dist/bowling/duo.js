@@ -354,13 +354,17 @@ function mount(win){
   }
   const foot=doc.createElement('div');foot.className='bduo-actions';dialog.append(foot);
   choice(foot,{title:step==='alley'?'Home':'Back',click:()=>{if(step==='alley')goHome();else showSetup('alley');}});
+  ballKeys(step==='alley'?'Home':'Back');
   highlight();
  }
+ // With a ball the menu says what each tap and the toss do, like the rest of BallZ.
+ function ballKeys(back){if(!(ready||secondReady()))return;const p=doc.createElement('p');p.className='bduo-sub bduo-keys';p.textContent='Tap blue or red to move · Tap green to choose · Toss: '+back;dialog.append(p);}
  function setTheme(){stage.dataset.theme=config.theme;for(const v of views)v.scene?.setTheme(config.theme);}
  function start(){
   if(!canStart()){showSetup('alley');return;}
   win.clearTimeout(finalTimer);ensureScenes();setTheme();closeDialog();mode='play';paused=false;stage.dataset.mode='play';menuButton.hidden=false;
   const physical=[ready,secondReady()];
+  menuButton.textContent=physical.some(Boolean)?'Ⅱ Menu · Tap blue twice':'Ⅱ Menu · Esc';
   lanes.forEach((lane,i)=>{lane.reset(config.frames);lane.offline=false;views[i].banner.hidden=true;lane.start(physical[i]);});
   last=0;if(!loop)loop=win.requestAnimationFrame(tick);
  }
@@ -396,6 +400,7 @@ function mount(win){
   choice(row,{title:'Play again',primary:true,click:start});
   choice(row,{title:'New alley',click:()=>showSetup('alley')});
   choice(row,{title:'Home',click:goHome});
+  ballKeys('Home');
   focus=0;highlight();
   if(w>=0&&(lanes[0].physical||lanes[1].physical))win.BallZVoice?.speak?.('Well played.',{channel:'bowling',priority:2,volume:.6,valid:()=>visible&&!doc.hidden});
  }

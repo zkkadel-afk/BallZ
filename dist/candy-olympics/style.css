@@ -137,3 +137,6 @@
 @keyframes cco-toast{0%{transform:translate(-50%,10px) scale(.8);opacity:0}15%{transform:translate(-50%,0) scale(1.05);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.cco-card,.cco-counter.bump b,.cco-count b,.cco-toast{animation:none}}
 @media (max-width:900px){.cco-hub-left{width:auto;right:calc(var(--cco-u)*4.2);top:calc(var(--cco-u)*13)}.cco-table{display:none}.cco-cue span{display:none}}
+
+#ccoHome{position:relative}
+.cco-home-hint{position:absolute;left:0;top:calc(100% + 6px);white-space:nowrap;padding:3px 10px;border-radius:999px;background:#0006;border:1px solid #ffffff2a;font-size:clamp(12px,1.2vw,16px);font-weight:850;color:#ffffffd8;pointer-events:none}

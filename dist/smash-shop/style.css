@@ -34,6 +34,9 @@
 #smash-shop .ss-front{bottom:max(5vh,24px);top:auto}
 #smash-shop .ss-front .ss-kicker{color:#ffe3b0}
 #smash-shop .ss-stage[data-input=mouse] .ss-ball-only{display:none}
+/* With the ball, Home and the menu button step aside: the line at the bottom
+   says the toss that does each (Home from the front door, the menu elsewhere). */
+#smash-shop .ss-stage[data-input=ball] .ss-home,#smash-shop .ss-stage[data-input=ball] .ss-pause-btn{visibility:hidden}
 #smash-shop .ss-records{min-height:0}
 #smash-shop .ss-records h3{margin:6px 0;font-size:15px;text-transform:uppercase;letter-spacing:.1em;opacity:.75}
 #smash-shop .ss-records ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none}
