@@ -449,52 +449,65 @@ body:has(#remote:not([hidden])):has(>.bz-only-hud:not([hidden]))>footer{display:
 /* The centered shot result already carries the full coaching message. */
 #basketball #bbStage[data-state=result]:has(#bbShotResult:not([hidden])) .bb-command{visibility:hidden}
 
-/* More Games and Labs fill the whole screen: pages, not boxes. The covers grow
-   until their rows fill the space between the title and the ball key, so they
-   stay big on laptops and TVs and keep their cover shape. The grid follows the
-   number of covers: 3 in a row (Labs), 4x2 (8), 3x3 (9, More Games with Labs). */
+/* More Games and Labs: full-screen pages in the home page's style. The chosen
+   game's art fills the top of the screen and stops where the covers begin, so
+   nothing in it hides behind them; its name and line sit over the art, every
+   cover shows at once below (two rows of five for More Games, one row of three
+   for Labs) and the home ball key sits at the bottom. */
 :root #bzConsole #bzPanel[data-panel=library]{
- --mg-gap:clamp(12px,1.6vw,34px);
+ --pad-x:clamp(16px,3.2vw,72px);--pad-y:clamp(14px,2.6vh,40px);--gap:clamp(10px,1.1vw,24px);--key-h:clamp(62px,7.2vh,96px);
+ --cols:4;--rows:2;--band:50vh;
+ --tw:min(calc((100vw - 2 * var(--pad-x) - (var(--cols) - 1) * var(--gap)) / var(--cols)),calc((var(--band) - (var(--rows) - 1) * var(--gap)) / var(--rows) * 1.778));
+ --gh:calc(var(--rows) * var(--tw) / 1.778 + (var(--rows) - 1) * var(--gap));
  position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
- overflow:hidden;box-sizing:border-box;
- padding:clamp(14px,2.6vh,44px) clamp(16px,3.2vw,72px) clamp(12px,2.4vh,40px);
- border:0;border-radius:0;box-shadow:none;
- background:radial-gradient(ellipse at 22% 0%,#24414c,transparent 58%),radial-gradient(ellipse at 50% 120%,#13283a,transparent 60%),#0b1620;
+ overflow:hidden;box-sizing:border-box;padding:var(--pad-y) var(--pad-x);
+ border:0;border-radius:0;box-shadow:none;background:#0b1620;
 }
+:root #bzConsole #bzPanel[data-panel=library]:has(.bz-library-ready>:nth-child(9)){--cols:5;--rows:2}
+:root #bzConsole #bzPanel[data-panel=library]:has(.bz-library-ready>:nth-child(11)){--cols:6;--rows:2}
+:root #bzConsole #bzPanel[data-panel=library]:not(:has(.bz-library-ready>:nth-child(5))){--cols:4;--rows:1;--band:40vh}
+:root #bzConsole #bzPanel[data-panel=library]:not(:has(.bz-library-ready>:nth-child(4))){--cols:3}
 :root #bzConsole #bzPanel[data-panel=library][open]{display:flex;flex-direction:column}
 :root #bzConsole #bzPanel[data-panel=library]::backdrop{background:#0b1620}
-:root #bzConsole #bzPanel[data-panel=library] .bz-panel-head{flex:none;margin-bottom:clamp(10px,2.2vh,30px)}
-:root #bzConsole #bzPanel[data-panel=library] h2{font-size:clamp(28px,3vw,120px)}
-:root #bzConsole #bzPanel[data-panel=library] .bz-close{font-size:clamp(18px,1.05vw,40px);height:auto;min-height:48px;min-width:88px;padding:.55em 1em;border-radius:.65em}
-:root #bzConsole #bzPanel[data-panel=library] :is(.bz-panel-keys,.bz-quick-key){font-size:clamp(14px,1.05vw,40px)}
-:root #bzConsole #bzPanel[data-panel=library] #bzPanelBody{
- flex:1 1 auto;min-height:0;overflow:hidden;padding:8px;container-type:size;
- display:flex;align-items:center;justify-content:center;
-}
-:root #bzConsole #bzPanel[data-panel=library] .bz-library-ready{
- /* Cover shape: widest --mg-wide, tallest 1.3. On a wide screen the covers grow
-    a little taller rather than leave empty bands above and below. */
- --mg-cols:4;--mg-rows:2;--mg-wide:1.45;
- --mg-w:min(100cqw,calc((100cqh - (var(--mg-rows) - 1) * var(--mg-gap)) / var(--mg-rows) * var(--mg-wide) * var(--mg-cols) + (var(--mg-cols) - 1) * var(--mg-gap)));
- grid-template-columns:repeat(var(--mg-cols),minmax(0,1fr));grid-template-rows:repeat(var(--mg-rows),minmax(0,1fr));gap:var(--mg-gap);
- width:var(--mg-w);
- height:min(100cqh,calc((var(--mg-w) - (var(--mg-cols) - 1) * var(--mg-gap)) / var(--mg-cols) / 1.3 * var(--mg-rows) + (var(--mg-rows) - 1) * var(--mg-gap)));
- flex:none;margin:auto;
-}
-:root #bzConsole #bzPanel[data-panel=library] .bz-library-ready:has(>:nth-child(9)){--mg-cols:3;--mg-rows:3;--mg-wide:1.78}
-:root #bzConsole #bzPanel[data-panel=library] .bz-library-ready:has(>:nth-child(10)){--mg-cols:4;--mg-rows:3;--mg-wide:1.6}
-:root #bzConsole #bzPanel[data-panel=library] .bz-library-ready:not(:has(>:nth-child(4))){--mg-cols:3;--mg-rows:1;--mg-wide:1.78}
-:root #bzConsole #bzPanel[data-panel=library] .bz-tile{aspect-ratio:auto;width:100%;height:100%;min-height:0;border-radius:clamp(16px,1.3vw,30px)}
-:root #bzConsole #bzPanel[data-panel=library] .bz-tile-name{font-size:clamp(22px,min(2.7cqw,5.4cqh),140px);top:.45em;left:.5em}
-:root #bzConsole #bzPanel[data-panel=library] :is(.bz-panel-keys,.bz-quick-key){flex:none}
-@media(max-width:899px){
- :root #bzConsole #bzPanel[data-panel=library] .bz-library-ready:has(>:nth-child(4)){--mg-cols:3;--mg-rows:3;--mg-wide:1.45}
- :root #bzConsole #bzPanel[data-panel=library] .bz-library-ready:has(>:nth-child(10)){--mg-rows:4}
-}
+/* Header: BallZ | page name, then the ball's status and Back, as on home. */
+#bzConsole #bzPanel:not([data-panel=library]) :is(.bz-panel-brand,.bz-panel-status){display:none}
+:root #bzConsole #bzPanel[data-panel=library] .bz-panel-head{position:relative;z-index:2;flex:none;justify-content:flex-start;gap:clamp(12px,1.2vw,24px);margin:0}
+:root #bzConsole #bzPanel[data-panel=library] .bz-panel-brand{font-size:clamp(30px,2.9vw,112px);font-weight:900;font-style:italic;letter-spacing:-.06em;line-height:1;color:#fff;padding-right:clamp(12px,1.2vw,24px);border-right:2px solid #ffffff59}
+:root #bzConsole #bzPanel[data-panel=library] .bz-panel-brand span{color:#b9fa45}
+:root #bzConsole #bzPanel[data-panel=library] h2{margin:0 auto 0 0;font-size:clamp(18px,1.45vw,56px);font-weight:800;letter-spacing:-.01em;color:#e8f0ec}
+:root #bzConsole #bzPanel[data-panel=library] .bz-panel-status{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-height:48px;padding:6px 16px;border-radius:14px;background:#0a1218c7;border:1px solid #ffffff24;box-sizing:border-box}
+:root #bzConsole #bzPanel[data-panel=library] .bz-panel-status[hidden]{display:none}
+:root #bzConsole #bzPanel[data-panel=library] .bz-panel-status i{grid-row:1/3;width:clamp(20px,1.5vw,30px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#e9536a 0 50%,#407cef 0)}
+:root #bzConsole #bzPanel[data-panel=library] .bz-panel-status strong{font-size:clamp(14px,.95vw,22px);color:#fff;line-height:1.1}
+:root #bzConsole #bzPanel[data-panel=library] .bz-panel-status small{font-size:clamp(11px,.72vw,17px);color:#c9d6d0;line-height:1.15;max-width:22em}
+:root #bzConsole #bzPanel[data-panel=library] .bz-close{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;font-size:clamp(15px,.95vw,22px);line-height:1.05;height:auto;min-height:48px;min-width:0;padding:6px 18px 6px 40px;border-radius:14px;background:#0a1218c7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") 14px 50%/18px no-repeat;border:1px solid #ffffff24;color:#fff}
+:root #bzConsole[data-control-mode=ball] #bzPanel[data-panel=library] .bz-close::after{content:'Toss';font-size:.72em;font-weight:600;color:#c9d6d0}
+/* The page under the header: art, then name and line, then the covers, then the key. */
+:root #bzConsole #bzPanel[data-panel=library] #bzPanelBody{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--gap);padding:6px;margin:0 -6px;container-type:normal}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-hero{position:absolute;left:0;right:0;top:0;z-index:0;height:calc(100% - var(--gh) - var(--key-h) - var(--pad-y) - 2 * var(--gap) + 4vh);pointer-events:none;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-hero img{width:100%;height:100%;object-fit:cover;object-position:63% 42%;display:block}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#050a0ee6 0%,#050a0e8c 36%,#050a0e00 68%),linear-gradient(#050a0e99,#050a0e00 22%)}
+:root #bzConsole #bzPanel[data-panel=library] :is(.bz-library-copy,.bz-library-ready,.bz-library-key){position:relative;z-index:1}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-copy{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1vh,16px);overflow:hidden}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-copy h3{margin:0;max-width:75vw;font-size:clamp(34px,min(6vw,10vh),140px);font-weight:900;letter-spacing:-.05em;line-height:.95;color:#fff;text-shadow:0 4px 30px #00000073}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-copy p{margin:0;max-width:min(46em,60vw);font-size:clamp(15px,min(1.45vw,2.6vh),34px);line-height:1.3;color:#e3ece7;text-shadow:0 2px 12px #0009}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-ready{flex:none;display:grid;grid-template-columns:repeat(var(--cols),var(--tw));grid-template-rows:none;gap:var(--gap);width:auto;height:auto;margin:0;justify-content:start}
+:root #bzConsole #bzPanel[data-panel=library] .bz-tile{width:var(--tw);height:auto;aspect-ratio:16/9;min-height:0;border-radius:clamp(14px,1.1vw,26px)}
+:root #bzConsole #bzPanel[data-panel=library] .bz-tile-name{font-size:clamp(17px,calc(var(--tw) * .095),64px);top:.45em;left:.55em;right:.5em}
+:root #bzConsole[data-control-mode=ball] #bzPanel[data-panel=library] .bz-tile.bz-motion-focus::before{content:'●  TAP GREEN';position:absolute;left:0;right:0;bottom:0;display:block;padding:clamp(5px,.5vw,10px) 3px;background:#caff55;color:#18380c;text-align:center;font-size:clamp(12px,calc(var(--tw) * .06),48px);font-weight:950;z-index:3}
+:root #bzConsole #bzPanel[data-panel=library] .bz-library-key{flex:none;align-self:center;width:min(100%,980px);margin:0}
+:root #bzConsole #bzPanel[data-panel=library] :is(.bz-panel-keys,.bz-quick-key){display:none!important}
 @media(max-width:599px),(max-height:419px) and (max-width:899px){
- /* Phones: two big covers across and scroll, rather than tiny covers. */
- :root #bzConsole #bzPanel[data-panel=library] #bzPanelBody{overflow:auto;container-type:normal;display:block}
- :root #bzConsole #bzPanel[data-panel=library] .bz-library-grid.bz-library-ready{--mg-cols:2;width:100%;height:auto;grid-template-rows:none}
- :root #bzConsole #bzPanel[data-panel=library] .bz-tile{aspect-ratio:1.45;height:auto}
- :root #bzConsole #bzPanel[data-panel=library] .bz-tile-name{font-size:22px}
+ /* Phones: name above, two covers across and scroll. */
+ :root #bzConsole #bzPanel[data-panel=library]{--cols:2!important;--tw:calc((100vw - 2 * var(--pad-x) - var(--gap)) / 2)!important}
+ :root #bzConsole #bzPanel[data-panel=library] #bzPanelBody{overflow:auto;justify-content:flex-start}
+ :root #bzConsole #bzPanel[data-panel=library] .bz-library-hero{height:46vh}
+ :root #bzConsole #bzPanel[data-panel=library] .bz-library-copy{flex:none;min-height:24vh;justify-content:flex-end}
+ :root #bzConsole #bzPanel[data-panel=library] .bz-panel-status{display:none}
+}
+@media(min-width:2400px){
+ /* Very wide screens at 1x: keep the header pills and ball key readable from the sofa. */
+ :root #bzConsole #bzPanel[data-panel=library]{--key-h:150px}
+ :root #bzConsole #bzPanel[data-panel=library] .bz-library-key{zoom:1.6}
+ :root #bzConsole #bzPanel[data-panel=library] :is(.bz-panel-status,.bz-close){zoom:1.6}
 }
