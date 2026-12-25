@@ -108,7 +108,7 @@ function arc(hook){
 }
 assert.equal(arc(0).end,0,'no hook is dead straight');
 let previousEnd=0;
-for(const [hook,lo,hi] of [[.15,.05,.08],[.3,.12,.17],[.6,.28,.34],[1,.46,.50]]){
+for(const [hook,lo,hi] of [[.15,.06,.09],[.3,.14,.19],[.6,.32,.38],[.85,.46,.52]]){
  const right=arc(hook),left=arc(-hook);
  assert(right.end>=lo&&right.end<=hi,`hook ${hook} bends ${right.end}`);
  assert(right.end>previousEnd);previousEnd=right.end;
@@ -126,7 +126,7 @@ for(const [hook,lo,hi] of [[.15,.05,.08],[.3,.12,.17],[.6,.28,.34],[1,.46,.50]])
  assert.deepEqual({...lane.ball},before);
  lane.step(1/240);assert(lane.ball.vx>0&&lane.ball.vx<.01&&Math.abs(lane.ball.x)<1e-4,'smooth change');
  while(lane.ball.z<HEAD-.2)lane.step(1/240);
- assert(lane.ball.x>.1&&lane.ball.x<arc(1).end,'late steering bends less than a full-lane hook');
+ assert(lane.ball.x>.1&&lane.ball.x<arc(.85).end,'late steering bends less than a full-lane hook');
  while(lane.active)lane.step(1/60);assert.equal(lane.steer(0),false);
  const lost=new Lane();lost.launch({angle:.2,power:72});while(!lost.gutter)lost.step(1/240);
  assert.equal(lost.steer(-1),false,'no steering out of the gutter');
@@ -150,8 +150,18 @@ assert(bumped.result.bumped);
 for(const dt of [1/30,1/120,1/144]){const run=deliver(bumpShot,undefined,dt);assert.deepEqual(run.result,bumped.result);assert.deepEqual(run.events,bumped.events,'bumpers are frame-rate independent')}
 {
  const lane=new Lane();lane.launch(bumpShot);assert.equal(lane.bumpers,true);
- while(lane.active){const vx=lane.ball.vx,was=lane.bumped;lane.step(1/240);if(!was&&lane.bumped){const kept=-lane.ball.vx/vx;assert(kept>.6&&kept<=.75,'lively, controlled rebound')}}
+ while(lane.active){const vx=lane.ball.vx,was=lane.bumped;lane.step(1/240);if(!was&&lane.bumped){const kept=-lane.ball.vx/vx;assert(kept>.4&&kept<=.52,'lively, controlled rebound')}}
  lane.rack();assert.equal(lane.bumpers,false);assert.equal(lane.bumped,false);
+}
+// A little sensitivity to the green line: near misses still score well, a very
+// crooked roll finds the gutter, and bumpers save it without a big reward.
+{
+ const {curveFor}=require('../dist/bowling/controls.js');
+ const roll=(d,bumpers=false)=>{const out=[];for(let x=-.12;x<.121;x+=.04)for(const s of [-1,1])out.push(deliver({x,power:72,hook:curveFor(s*d),bumpers}).result);return {mean:out.reduce((n,r)=>n+r.knocked,0)/out.length,low:Math.min(...out.map(r=>r.knocked)),gutters:out.filter(r=>r.gutter).length}};
+ assert(roll(4).mean>=9&&roll(4).low>=8,'on the line stays easy');assert(roll(10).mean>=8,'a small miss stays friendly');
+ const off=roll(20);assert(off.mean>=5&&off.mean<=7.3&&!off.gutters);
+ const poor=roll(32);assert(poor.mean<=3&&poor.gutters>0,'badly crooked rolls leave one or two pins or a gutter');
+ const saved=roll(40,true);assert(!saved.gutters&&saved.low>=1&&saved.mean<=4.6,'bumpers save a bad roll without rewarding it');
 }
 assert.equal(new Lane().launch({x:Infinity,angle:NaN,power:NaN,hook:NaN}),true,'bad input uses safe fallback');
 assert.equal(new Lane().rack(Array(10).fill(false)).launch({}),false,'cannot deliver against an empty rack');
