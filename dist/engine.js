@@ -106,6 +106,36 @@ function tapTest(a){
 const mag=a=>Math.hypot(...a),hex=a=>Array.from(a,x=>x.toString(16).padStart(2,'0')).join(' ');
 function log(t){logs.push(new Date().toISOString().slice(11,23)+' '+t);if(logs.length>130)logs.shift();if($('log'))$('log').textContent=logs.join('\n');}
 function status(t){log(t);$('connectionDetail').textContent=t;}
+// A scrambled stream (see the decoder) also shows as an acceleration that
+// never comes near gravity. Real play leaves that band for about a second at
+// most (a long toss); four seconds means the data is wrong, so restart the
+// stream: the reconnect screen shows and the next header resyncs decoding.
+const ENGINE_SCRAMBLED_ACCEL_SAMPLES=3200;
+let engineOffGravitySamples=0;
+function engineScrambledAccel(a){
+ const m=mag(a);if(m>=6&&m<=14){engineOffGravitySamples=0;return false;}
+ if(++engineOffGravitySamples<ENGINE_SCRAMBLED_ACCEL_SAMPLES)return false;
+ engineOffGravitySamples=0;log('Motion data out of range for 4 s; restarting the stream');recoverLink('motion-stream-scrambled');return true;
+}
+// A resting ball turns at zero, so its average gyro reading is the bias. A
+// bias taken while the ball was slowly turning (a quick recovery uses half a
+// second of samples) would otherwise turn a still ball on screen for good.
+// Only a second of true rest qualifies: hand tremor, rolling, sliding and
+// impacts are far noisier than the sensor's own noise (about 0.02 rad/s).
+const ENGINE_REST_SAMPLES=800,ENGINE_REST_GYRO_SD=.03,ENGINE_REST_ACCEL_SD=.12,ENGINE_REST_MAX_SHIFT=.9;
+let engineRestWindow=null,engineBiasRefinements=0;
+function engineRefineBias(v,a){
+ if(impactDetector.impact){engineRestWindow=null;return;}
+ const r=engineRestWindow??(engineRestWindow={n:0,g:[0,0,0],g2:[0,0,0],a:[0,0,0],a2:[0,0,0]});
+ r.n++;for(let i=0;i<3;i++){r.g[i]+=v[i];r.g2[i]+=v[i]*v[i];r.a[i]+=a[i];r.a2[i]+=a[i]*a[i];}
+ if(r.n<ENGINE_REST_SAMPLES)return;
+ engineRestWindow=null;
+ const mean=x=>x.map(s=>s/r.n),sd=(s,s2)=>Math.max(...s.map((x,i)=>Math.sqrt(Math.max(0,s2[i]/r.n-(x/r.n)**2))));
+ const g=mean(r.g),down=mag(mean(r.a));
+ if(sd(r.g,r.g2)>ENGINE_REST_GYRO_SD||sd(r.a,r.a2)>ENGINE_REST_ACCEL_SD||down<9||down>10.6)return;
+ if(mag(sub(g,bias))>ENGINE_REST_MAX_SHIFT)return;
+ bias=g;engineBiasRefinements++;
+}
 function sample(g,a){
   sampleNo++;let v=BallZCalibration.rawGyro(g);rawAccel=BallZCalibration.rawAccel(a);accel=BallZCalibration.correct(rawAccel,activeUnitCorrection);
   if(!v.every(Number.isFinite)||!accel.every(Number.isFinite))return;
@@ -119,7 +149,9 @@ function sample(g,a){
     wakeRetryUsed=false;wakeBackoff=0;rangeRecovery=false;fastGattUsed=false;stopWakeWatch();
    }
   }
+  if(started&&armed&&engineScrambledAccel(accel))return;
   if(!cal)autoAlign(v,accel);
+  if(calDone&&!cal)engineRefineBias(v,accel);
   gyro=v.map((x,i)=>x-bias[i]);const sp=mag(gyro);if(!cal){if(calDone)tapTest(accel);
   const dt=1/BallZCalibration.MODEL.sampleRateHz;if(calDone&&sp>.08)turns+=sp*dt/(2*Math.PI);
   let corrected=sp>.06?[...gyro]:[0,0,0], an=mag(accel);
@@ -140,7 +172,7 @@ function packet(ev){if(!device?.gatt.connected)return;const v=ev.target.value,b=
     // Header: a per-ball clock trim byte, then stream version 3.
     if(!started){for(let i=0;i<b.length;i++){prefix.push(b[i]);if(prefix.length>5)prefix.shift();if(prefix.length===5&&prefix[1]===3&&!prefix[2]&&!prefix[3]&&!prefix[4]){started=true;connectionMark('header');log('Motion stream header received');cancelStreamRecovery();decoder=new Ball2Decoder(sample);startLiveWatch();decoder.feed(Uint8Array.from([...prefix,...b.subarray(i+1)]));return;}}return;}
     decoder.feed(b);
-  }catch(e){log('Decoder stopped: '+e.message);recoverLink('decoder-error');}
+  }catch(e){log('Decoder stopped: '+e.message);recoverLink(/scrambled/.test(e.message)?'motion-stream-scrambled':'decoder-error');}
 }
 let rangeRecovery=false,fastGattUsed=false,fastGattTimer=null;
 let phase='disconnected',wanted=false,retryTimer=null,retryCount=0,epoch=0,timeout=null,settlePending=null,pickerNeeded=false,wakeWatch=null,wakeCandidate=null,wakeRetryUsed=false,wakePoll=null,wakeBackoff=0,stopDiscovery=null,chooseAmongBalls=false,knownBallChoices=[],resumeAfterPageShow=false;
@@ -353,6 +385,7 @@ function detachNotifications(){
  notificationBindings=[];
 }
 function abandonLink(){
+ engineOffGravitySamples=0;engineRestWindow=null;
  linkEstablished=false;stopLiveWatch();detachNotifications();
  armed=false;started=false;calDone=false;chars={};activeUnitCorrection=null;
 }
@@ -372,7 +405,7 @@ function recoverLink(reason){
 function resetConnection(){
  abandonLink();decoder=null;liveSampleAt=null;lastAt=0;liveSampleCount=0;streamGraceUntil=0;prefix=[];heads=[];motionNotifications=[];commandReplies=[];preStartPackets=0;packets=lastCount=0;turns=0;q=[1,0,0,0];bias=[0,0,0];rawAccel=[0,0,0];activeUnitCorrection=null;calDone=false;cal=null;autoPending=true;stationary=null;alignmentStats=null;tiltMode=false;sampleNo=0;impactDetector.reset();clearTaps();
 }
-function recenter(tilt=false){if(!started||!device?.gatt.connected)return;activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(device.id):null;autoPending=true;calDone=false;stationary=null;alignmentStats=null;tiltMode=tilt;quietRecoveryPose=false;alignmentSamples=800;alignmentReadMs=knownAlignedBall(device.id)?0:alignmentReadMs;impactDetector.reset();setPhase('calibrating',tilt?'Hold the ball still for one second':'Blue side up!');}
+function recenter(tilt=false){if(!started||!device?.gatt.connected)return;activeUnitCorrection=typeof studioUnitCorrection==="function"?studioUnitCorrection(device.id):null;autoPending=true;calDone=false;stationary=null;engineRestWindow=null;alignmentStats=null;tiltMode=tilt;quietRecoveryPose=false;alignmentSamples=800;alignmentReadMs=knownAlignedBall(device.id)?0:alignmentReadMs;impactDetector.reset();setPhase('calibrating',tilt?'Hold the ball still for one second':'Blue side up!');}
 // Keep retrying the exact authorized, remembered Ball2 while the arcade
 // is visible. This does not depend on motion or advertisement API support.
 // Advertisement events can accelerate one retry; later attempts are paced
@@ -510,7 +543,7 @@ function recordConnectionResult(result){
 }
 function connectionReport(){
  return {build:'hand-tolerance-v8-motion-capture-5',latest:connectionTiming(),navigation:{...navigationConnection},recent:connectionHistory(),
-  health:{phase,link:!!device?.gatt.connected,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),recoveries:streamRecoveries,lastRecoveryReason}};
+  health:{phase,link:!!device?.gatt.connected,liveSamples:liveSampleCount,lastSampleAgeMs:liveSampleAt===null?null:Math.round(performance.now()-liveSampleAt),recoveries:streamRecoveries,lastRecoveryReason,biasRefinements:engineBiasRefinements}};
 }
 // A slow radio link must not consume the time needed to start motion.
 // Prompt links keep the single original deadline. Only a link that used most
