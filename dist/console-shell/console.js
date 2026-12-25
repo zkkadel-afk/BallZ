@@ -13,12 +13,12 @@
   function save(){try{localStorage.setItem(storageKey, JSON.stringify(prefs));}catch{}}
   const flagshipIds=['golf','racing','court-games','bowling'];
   const retiredIds=new Set(['color','spin']);
-  const moreGames={id:'more-games',title:'More Games',desc:'Play Big Catch, Smash Shop, Ball Pet, Candy Cane Olympics, Trivia, 8 Ballz, Price This! and Spin the World',kind:'',library:true,hub:'games'};
-  // Labs: the learning wing. One tile on the shelf opens Science Lab, Math Lab and what comes next.
+  const moreGames={id:'more-games',title:'More Games',desc:'Play Big Catch, Smash Shop, Ball Pet, Candy Cane Olympics, Trivia, 8 Ballz, Price This!, Spin the World and Labs',kind:'',library:true,hub:'games'};
+  // Labs: the learning wing. Its tile lives inside More Games and opens Science Lab, Math Lab and Music Lab.
   const labsHub={id:'labs',title:'Labs',desc:'Science Lab, Math Lab and Music Lab. Learn by playing with your ball.',kind:'',library:true,hub:'labs'};
   const labIds=['science','math','music'];
   function featuredGames(entries){
-    return [...flagshipIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean),labsHub,moreGames];
+    return [...flagshipIds.map(id=>entries.find(e=>e.id===id)).filter(Boolean),moreGames];
   }
   const catalogKey=title=>title.toLowerCase().replace(/[^a-z0-9]/g,'');
   const entries = [
@@ -48,7 +48,7 @@
   const bowling=soloEntries.find(e=>e.id==='bowling');if(bowling)bowling.title='Bowling';
   const extras=soloEntries.filter(e=>!flagshipIds.includes(e.id)&&e.id!=='twin'&&!labIds.includes(e.id));
   const labEntries=labIds.map(id=>soloEntries.find(e=>e.id===id)).filter(Boolean);
-  const libraryEntries=[...['pet','candy-olympics','trivia','price'].map(id=>extras.find(e=>e.id===id)).filter(Boolean),...extras.filter(e=>!['pet','candy-olympics','trivia','price'].includes(e.id))];
+  const libraryEntries=[...['pet','candy-olympics','trivia','price'].map(id=>extras.find(e=>e.id===id)).filter(Boolean),...extras.filter(e=>!['pet','candy-olympics','trivia','price'].includes(e.id)),labsHub];
   const featured=featuredGames(soloEntries),all=[...soloEntries,labsHub,moreGames];
   // The 2-Ball lobby is this same home screen with only 2-Ball games on it.
   const duoEntries=multiEntries.map(e=>({...e,id:e.multiPage||e.id,kind:'2 players',duo:true}));
@@ -56,7 +56,7 @@
   if(!entries.length)return;
   let duo=false,soloChoice=null,duoTimer=0;
   const lobbyGames=()=>duo?duoEntries:featured;
-  let current=soloEntries.find(x=>x.id==='golf')||soloEntries[0], ownsFullscreen=false, pendingFocus=null, cueTimer=0, cueTile=null, stopPairUpdates=null;
+  let current=soloEntries.find(x=>x.id==='golf')||soloEntries[0], libraryParent=null, ownsFullscreen=false, pendingFocus=null, cueTimer=0, cueTile=null, stopPairUpdates=null;
   // Unlock the independent console graph on an actual pointer/key gesture,
   // including Connect ball, so subsequent physical gestures can play sounds.
   const sound=window.BallZMenuSound?.create({
@@ -233,6 +233,7 @@
     if(button.dataset.hydrated==='true')return button;button.dataset.hydrated='true';
     button.addEventListener('click',()=>{
       if(library==='multiplayer'){if(!entry.coming)launch({entry:{...entry,id:entry.multiPage||entry.id},skipQuickDemo:true,multiplayer:true});return;}
+      if(entry.library&&library){openPanel('library',button,entry.hub);return;}
       if(library){launch({entry,skipQuickDemo:true});return;}
       if(entry.library){select(entry,true);openPanel('library',button,entry.hub);return;}
       if(current.id===entry.id && !entry.coming){launch();return;}
@@ -371,6 +372,7 @@
   function route(id){if(!$(id))return;window.BallZQuickPreview?.stop();panel.close();tone('confirm');go(id);}
   function openPanel(name,origin,hub='games'){
     window.BallZQuickPreview?.stop();tone('open');if(!panel.open)pendingFocus=origin||document.activeElement;panel.dataset.panel=name;
+    libraryParent=name==='library'&&hub==='labs'&&panel.open&&panel.dataset.panel==='library'&&panel.dataset.hub==='games'?'games':null;
     if(name==='library')panel.dataset.hub=hub;else delete panel.dataset.hub;
     $('bzPanelTitle').textContent=name==='console'?'Menu':name==='library'?(hub==='labs'?'Labs':'More Games'):name==='controller'?'My Ball':name==='multiplayer'?'2-Ball games':'Console settings';
     const close=panel.querySelector('.bz-close');
@@ -497,6 +499,8 @@
     if(panel.dataset.panel==='resume'&&resumeParent){const parent=resumeParent;resumeParent=null;openPanel(parent);return;}
     if(panel.dataset.panel==='my-ball'){launcher.querySelector('[data-bz-panel="controller"]')?.click();return;}
     if(['controller','settings','multiplayer'].includes(panel.dataset.panel)){openPanel('console');return;}
+    // Labs opened from More Games goes back to More Games, on the Labs tile.
+    if(panel.dataset.panel==='library'&&libraryParent){openPanel('library',null,libraryParent);panelBody.querySelector('.bz-tile[data-game="labs"]')?.focus({preventScroll:true});return;}
     panel.close();
   }
   consoleMenu?.addEventListener('click',()=>{if(!home.hidden)openPanel('console',consoleMenu);});
