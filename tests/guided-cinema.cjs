@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const {plan,createPractice,createProgress,mount}=require('../dist/console-controls/guided-setup.js');
 assert.deepEqual(plan('golf',{saved:true,repeat:true}),['resume','course','round','launch']);
 assert.deepEqual(plan('golf',{practice:true,repeat:true}),['repeat','course','round','hole','launch']);
-assert.deepEqual(plan('price',{repeat:true,learn:false}),['repeat','players','mode','length','launch']);
+assert.deepEqual(plan('price',{repeat:true,learn:false}),['repeat','players','launch']);
 assert(!plan('price',{players:2,guest:true}).includes('price-pass'));
 assert(plan('price',{players:2,ready:true}).includes('price-pass'));
 assert.deepEqual(plan('twin',{guest:true}),['launch']);
@@ -33,14 +33,14 @@ let launches=0;n('priceStartDemo').onclick=()=>launches++;n('priceStartBall').on
 let timers=[],now=0;const win={BallZInstructionGate:{create:o=>require('../dist/console-controls/instruction-gate.js').create({...o,now:()=>now,visible:()=>!doc.hidden})},navigator:{},localStorage:storage,performance:{now:()=>now},setTimeout:f=>timers.push(f),BallZConnectionUX:{snapshot:()=>({supported:false})}};
 const guide=mount(win,doc),step=()=>n('bzGuidedSetup').dataset.step;
 function select(){now+=2300;guide.action('select');}function nextTimer(){assert.equal(timers.length,0,'practice never schedules an advance');select();}
-guide.observe('price',false,{profile:'guest'});assert.equal(step(),'players');assert.deepEqual(n('bzGuideChoices').children.map(b=>b.dataset.kidPlayers),['1','2']);select();assert.equal(step(),'mode');select();assert.equal(step(),'length');select();assert.equal(step(),'price-aim');
+guide.observe('price',false,{profile:'guest'});assert.equal(step(),'players');assert.deepEqual(n('bzGuideChoices').children.map(b=>b.dataset.kidPlayers),['1','2']);select();assert.equal(step(),'price-aim');assert.equal(n('priceEdition').value,'party');assert.equal(n('priceLength').value,'quick');
 assert.equal(n('bzGuideTitle').textContent,'Change your guess');
 // A touch lesson demonstrates the actual on-screen action via click.
 n('bzGuideVisual').querySelector=()=>({textContent:''});select();nextTimer();assert.equal(step(),'price-lock');select();nextTimer();assert.equal(step(),'price-duel');select();nextTimer();assert.equal(launches,1);assert(!guide.open);
 guide.observe('home',false,{profile:'guest'});guide.observe('price',false,{profile:'guest',preferred:true});assert.equal(step(),'repeat');select();assert.equal(launches,2);
 guide.observe('home',false,{profile:'guest'});
 // Separate physical ball always gets the motion lesson unless it opts out.
-guide.observe('price',true,{profile:'ball:new'});select();select();select();assert.equal(step(),'price-aim');now+=2300;
+guide.observe('price',true,{profile:'ball:new'});select();assert.equal(step(),'price-aim');now+=2300;
 for(let i=0;i<25;i++)guide.sample([0,9.81,0],[0,2,0],[0,1,0],.01);assert.equal(n('bzGuideFeedback').textContent,'Tap green');guide.action('select');assert.equal(step(),'price-aim','immediate green ignored');nextTimer();assert.equal(step(),'price-lock');
 select();assert.equal(step(),'price-duel');now+=2300;guide.action('left');nextTimer();assert.equal(launches,3);
 // An instant solo demo shares the cinematic loader and has recovery actions if loading fails.
@@ -67,7 +67,7 @@ putt.show(()=>puttLaunches++);putt.action('select');assert.equal(dialog.dataset.
 putt.observe('golf',true,'ball:putt-two');putt.show(()=>puttLaunches++);putt.action('select');assert.equal(dialog.dataset.step,'lesson');putt.observe('home',true);assert(!putt.open);
 console.log('Returning Putt Club players retain explicit safety confirmation and can review their controls; separate ball profiles stay isolated.');
 
-guide.observe('home',false,{profile:'guest'});guide.observe('price',true,{profile:'ball:back-test'});select();select();select();assert.equal(step(),'price-aim');select();assert.equal(step(),'price-lock');
+guide.observe('home',false,{profile:'guest'});guide.observe('price',true,{profile:'ball:back-test'});select();assert.equal(step(),'price-aim');select();assert.equal(step(),'price-lock');
 now+=2300;guide.action('left');assert.equal(step(),'price-aim');select();select();assert.equal(step(),'price-duel');
 now+=2300;guide.action('menu');assert.equal(step(),'price-lock');select();assert.equal(step(),'price-duel');
 now+=2300;guide.action('right');assert.equal(step(),'price-duel','red does not complete the blue lesson');guide.action('left');now+=1000;guide.action('right');assert.equal(step(),'price-lock','red goes back after completing a final two-color lesson');
