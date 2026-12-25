@@ -324,7 +324,15 @@ console.log('Coral race-day: no added countdown delay, camera reveal/reduced mot
  assert.equal(h.get('raceQuestion').textContent,'Race options');assert(!h.get('raceSpeedChoice').hidden&&!h.get('raceGarage').hidden&&h.get('raceParty')===null);
  assert.equal(h.get('raceBack').textContent,'Back');h.get('raceSpeedChoice').click();assert.equal(h.get('raceQuestion').textContent,'Choose your speed');assert.equal(Physics.MODES.turbo.name,'Turbo');h.get('raceBack').click();h.get('raceBack').click();
  assert.equal(h.get('raceQuestion').textContent,'Pick your track');assert(h.get('raceSpeedChoice').hidden);
- assert.equal(h.get('raceBack').textContent,'Home');
+ assert(h.get('raceBack').hidden,'no Home button on the track picker; toss and Esc still go home');
+}
+{
+ // Track picker: plain Race options, no guessed lap times, and the badge's way to Controls really works.
+ const h=harness({paired:true});h.api.enter();
+ assert.equal(h.get('raceMoreOptions').textContent,'Race options');assert(!/~\d+s/.test(h.get('raceChoices').textContent));
+ assert.equal(h.get('raceInputLabel').textContent,'Keep tapping red for Controls ↗');
+ for(let i=0;i<8;i++)h.event('right');
+ assert.equal(h.current().id,'raceHelp','red ends on Controls');h.event('select');assert(!h.get('raceOverlay').hidden,'green opens Controls');
 }
 {
  const h=harness({paired:true});h.api.enter();h.event('select');h.motionReady();h.tick(85);
