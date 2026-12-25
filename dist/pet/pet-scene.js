@@ -313,7 +313,7 @@ function furnish(room,clip){
  const clay=(color,o={})=>new T.MeshStandardMaterial({color,roughness:.82,metalness:0,clippingPlanes:clip,...o});
  const wood=clay('#9a6a3f'),woodDark=clay('#6d4526'),frame=clay('#14307f',{roughness:.6});
  // place a group on the wall, its +Z facing into the room, its +Y toward the blue pole
- const place=(grp,lat,lon,inset=.012)=>{grp.position.copy(wallDir(lat,lon).multiplyScalar(1-inset));grp.lookAt(0,0,0);room.add(grp);return grp;};
+ const place=(grp,lat,lon,inset=.012,size=1.4)=>{grp.position.copy(wallDir(lat,lon).multiplyScalar(1-inset));grp.lookAt(0,0,0);grp.scale.setScalar(size);room.add(grp);return grp;};
  const sky=canvasTex(256,256,(g,W,H)=>{const r=g.createRadialGradient(W*.45,H*.35,8,W/2,H/2,W*.6);r.addColorStop(0,'#f5ffe0');r.addColorStop(.5,'#cdeaa8');r.addColorStop(1,'#7fb87a');g.fillStyle=r;g.fillRect(0,0,W,H);g.fillStyle='rgba(120,180,100,.8)';g.beginPath();g.moveTo(0,H*.62);g.quadraticCurveTo(W*.3,H*.45,W*.55,H*.6);g.quadraticCurveTo(W*.8,H*.72,W,H*.55);g.lineTo(W,H);g.lineTo(0,H);g.fill();g.fillStyle='rgba(255,252,224,.9)';g.beginPath();g.arc(W*.66,H*.3,24,0,TAU);g.fill();});
  // 1. round window with a cushion nook, on the blue wall
  {const g=new T.Group();
@@ -343,7 +343,7 @@ function furnish(room,clip){
   for(const [x,rz] of [[-.015,.5],[.015,-.5],[0,0]])g.add(mesh(sphere(.022,16),clay('#63c64a'),{x,y:.06,z:.045,sx:.55,sy:1.4,sz:.4,rz}));place(g,-38,128);}
  {const g=new T.Group();g.add(mesh(sphere(.08,28),clay('#ffb3a0'),{z:.03,sx:1.5,sy:1.1,sz:.4}));place(g,-30,300);}
  // 6. the swing: ropes from a hook near the blue pole; the game tells it which way is down
- const hook=new T.Group();hook.position.copy(wallDir(64,190).multiplyScalar(.985));room.add(hook);
+ const hook=new T.Group();hook.position.copy(wallDir(64,190).multiplyScalar(.985));hook.scale.setScalar(1.25);room.add(hook);
  const rope=clay('#c89a63'),swing=new T.Group();hook.add(swing);
  const L=.36;
  for(const x of [-.07,.07])swing.add(mesh(new T.CylinderGeometry(.005,.005,L,6),rope,{x,y:-L/2}));
@@ -382,7 +382,7 @@ function create(canvas,{onLost}={}){
  const windowClip=[new T.Plane(V(0,0,-1),GLASS)];
  const seam=new T.Mesh(new T.TorusGeometry(.988,.03,20,220),new T.MeshStandardMaterial({color:'#bafb45',emissive:'#9be62c',emissiveIntensity:.3,roughness:.35,clippingPlanes:windowClip}));seam.rotation.x=Math.PI/2;seam.receiveShadow=true;room.add(seam);
  // fairy lights along the seam
- const bulbs=new T.InstancedMesh(new T.SphereGeometry(.017,16,12),new T.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:3,roughness:.3,clippingPlanes:windowClip}),40);
+ const bulbs=new T.InstancedMesh(new T.SphereGeometry(.017,16,12),new T.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:1.3,roughness:.3,clippingPlanes:windowClip}),40);
  const cols=['#ffd35a','#ff7fc2','#7ff3ff','#fff4d6'].map(c=>new T.Color(c));const o3=new T.Object3D();
  for(let i=0;i<40;i++){const a=i/40*TAU;o3.position.set(Math.cos(a)*.955,0,Math.sin(a)*.955);o3.updateMatrix();bulbs.setMatrixAt(i,o3.matrix);bulbs.setColorAt(i,cols[i%4]);}
  room.add(bulbs);

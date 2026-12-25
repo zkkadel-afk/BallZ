@@ -106,5 +106,6 @@ const has=(list,x)=>list.includes(x);
  for(const w of ['function furnish','cushion nook','a shelf with a book','the swing','function stepSwing','function knock','function wallSide','clippingPlanes:clip'])assert(sc.includes(w),'room has: '+w);
  assert(!/planets|moons/.test(sc.slice(sc.indexOf('function roomTexture'),sc.indexOf('function radialTex'))),'the space wallpaper is gone');
  for(const m of C.MOVES)assert(new RegExp('\\b'+m+':\\{word:').test(g),'move strip has '+m);
+ for(const id of C.PET_ORDER){const line=g.split('\n').find(l=>l.startsWith('  '+id+':{bump:'));assert(line&&/upside:\[/.test(line)&&/home:\[/.test(line)&&/hi:\[/.test(line),id+' has its own whoa, phew and hi words');}
  assert(/scene\?\.knock\(o\.side\)/.test(g)&&/scene\?\.wallSide/.test(g),'knocks ripple on the wall; a click on a wall knocks');}
 console.log('Ball Pet: tilt, shake, toss, drop, rock, hold-still, flip, spin and knock moves; cozy room with furniture and swing; room physics and glass; flip; five pets with their own reactions; dizzy, naps and love; discovery; no saving or naming; route, lazy files, menu card and Ryan lines verified.');

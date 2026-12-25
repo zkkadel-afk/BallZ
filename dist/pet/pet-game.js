@@ -33,11 +33,11 @@
  // Ryan lines that are said from code, not from a literal say() call.
  const RYAN={upside:'whoa, upside down'};
  const WORDS={
-  jelly:{bump:['Boing!','Bloop!','Sploosh!'],glass:['Smoosh!','Boop!'],whee:['Wheee!','Weee!'],giggle:['Hee hee!','Tee hee!'],dizzy:['Woozy…'],sneeze:['Achoo!'],glitch:['Bzzt!'],love:['♥'],wake:['Yawn!'],grumble:['Hmph!']},
-  dragon:{bump:['Oof!','Rawr!','Bonk!'],glass:['Boop!','Squish!'],whee:['I can fly!','Wheee!'],giggle:['Hee hee!','Rawr!'],dizzy:['Wobbly…'],sneeze:['ACHOO!'],love:['♥'],wake:['Rawr?'],grumble:['Grr…']},
-  hamster:{bump:['Squeak!','Eep!','Oof!'],glass:['Squish!','Boop!'],whee:['Eeeek!','Wheee!'],giggle:['Squee!','Hee!'],dizzy:['Dizzy…'],sneeze:['Achoo!'],love:['♥'],wake:['Five more minutes…','Yawn…'],grumble:['Grumble…','Hmph!']},
-  robot:{bump:['Clonk!','Beep!','Bonk!'],glass:['Bzzt!','Boop!'],whee:['Wheee! Beep!','Zero gravity!'],giggle:['Beep boop!','Ha ha!'],dizzy:['Error…'],glitch:['Bzzt! Bzzt!','Glitch!'],love:['♥'],wake:['Booting up!'],grumble:['Beep.']},
-  puppy:{bump:['Arf!','Yip!','Oof!'],glass:['Boop!','Snoot!'],whee:['Woo-hoo!','Wheee!'],giggle:['Hee hee!','Woof!'],dizzy:['Woozy…'],sneeze:['Achoo!'],love:['♥'],wake:['Woof?'],grumble:['Grr…'],upside:['Whoa!','Bloop?'],home:['Phew!'],hi:['Hi!','Hiya!'],upside:['Whoa!','Rawr?!'],home:['Phew!'],hi:['Hi!','Rawr!'],upside:['Eep!','Whoa!'],home:['Phew…'],hi:['Hi!','Squeak!'],upside:['Does not compute!','Whoa!'],home:['Systems OK!'],hi:['Hello!','Beep!'],upside:['Whoa!','Arf?!'],home:['Phew!'],hi:['Hi!','Woof!']}
+  jelly:{bump:['Boing!','Bloop!','Sploosh!'],glass:['Smoosh!','Boop!'],whee:['Wheee!','Weee!'],giggle:['Hee hee!','Tee hee!'],dizzy:['Woozy…'],sneeze:['Achoo!'],glitch:['Bzzt!'],love:['♥'],wake:['Yawn!'],grumble:['Hmph!'],upside:['Whoa!','Bloop?'],home:['Phew!'],hi:['Hi!','Hiya!']},
+  dragon:{bump:['Oof!','Rawr!','Bonk!'],glass:['Boop!','Squish!'],whee:['I can fly!','Wheee!'],giggle:['Hee hee!','Rawr!'],dizzy:['Wobbly…'],sneeze:['ACHOO!'],love:['♥'],wake:['Rawr?'],grumble:['Grr…'],upside:['Whoa!','Rawr?!'],home:['Phew!'],hi:['Hi!','Rawr!']},
+  hamster:{bump:['Squeak!','Eep!','Oof!'],glass:['Squish!','Boop!'],whee:['Eeeek!','Wheee!'],giggle:['Squee!','Hee!'],dizzy:['Dizzy…'],sneeze:['Achoo!'],love:['♥'],wake:['Five more minutes…','Yawn…'],grumble:['Grumble…','Hmph!'],upside:['Eep!','Whoa!'],home:['Phew…'],hi:['Hi!','Squeak!']},
+  robot:{bump:['Clonk!','Beep!','Bonk!'],glass:['Bzzt!','Boop!'],whee:['Wheee! Beep!','Zero gravity!'],giggle:['Beep boop!','Ha ha!'],dizzy:['Error…'],glitch:['Bzzt! Bzzt!','Glitch!'],love:['♥'],wake:['Booting up!'],grumble:['Beep.'],upside:['Does not compute!','Whoa!'],home:['Systems OK!'],hi:['Hello!','Beep!']},
+  puppy:{bump:['Arf!','Yip!','Oof!'],glass:['Boop!','Snoot!'],whee:['Woo-hoo!','Wheee!'],giggle:['Hee hee!','Woof!'],dizzy:['Woozy…'],sneeze:['Achoo!'],love:['♥'],wake:['Woof?'],grumble:['Grr…'],upside:['Whoa!','Arf?!'],home:['Phew!'],hi:['Hi!','Woof!']}
  };
  const pick=a=>a[Math.floor(Math.random()*a.length)];
 
