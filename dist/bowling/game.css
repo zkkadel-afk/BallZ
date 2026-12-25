@@ -205,3 +205,20 @@ html[data-ballz-route=bowling] #bowling button.bowl-choice.bowl-focused:not(.bow
  #bowling .bowl-hud .bowl-bumper-chip{white-space:nowrap;padding-inline:9px;font-size:12px;gap:6px}
  #bowling .bowl-banner:is([data-kind=result],[data-kind=spare]){bottom:150px}
 }
+/* Frames share the turn card; Move, Aim, Roll sit under the score. */
+#bowling #bowlStage .bowl-command .bowl-frame-strip{position:static;transform:none;grid-column:1/-1;flex:1 1 100%;width:100%;max-width:none;padding:0;border:0;background:none;box-shadow:none}
+#bowling .bowl-command .bowl-frame{flex:1 1 0}
+#bowling .bowl-hud-center .bowl-steps{flex:none;width:min(100%,440px);box-sizing:border-box;padding:6px;border-radius:999px;background:#101729ed;border:1px solid #9caeec4d}
+#bowling #bowlStage[data-input=ball]:is([data-mode=rolling],[data-mode=result]) .bowl-command{flex-wrap:wrap}
+#bowling :is([data-mode=rolling],[data-mode=result]) .bowl-command .bowl-frame-strip{opacity:1}
+@media(max-width:900px){#bowling .bowl-hud-center .bowl-steps{grid-column:1/-1;grid-row:2;justify-self:center}}
+/* Bumpers: a shaking ball shows how to work them without reading. */
+.bowl-shake-ball{width:22px;height:22px;flex:none;margin:0 5px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffffff80,transparent 40%),linear-gradient(90deg,#3975ee 0 44%,#bafb45 44% 56%,#eb5369 56%);box-shadow:0 0 0 1.5px #ffffffb0;animation:bowl-shake 2.4s ease-in-out infinite}
+@keyframes bowl-shake{0%,45%,100%{transform:none}5%,15%,25%,35%{transform:translateX(-5px) rotate(-14deg)}10%,20%,30%,40%{transform:translateX(5px) rotate(14deg)}}
+/* Nothing can start until blue is on top, so that card takes centre stage. */
+#bowling .bz-move-card[data-size=big][data-gesture=blue]{left:0;right:0;margin-inline:auto;width:min(86vw,700px);top:30%;bottom:6%;transform-origin:50% 100%}
+#bowling .bz-move-card[data-size=big][data-gesture=blue] .bz-mc-art{max-height:62%;flex:1 1 auto;min-height:0}
+#bowling .bz-move-card[data-size=big][data-gesture=blue] .bz-mc-verb{font-size:clamp(38px,6vw,92px);color:#185cd4}
+#bowling .bz-move-card[data-size=big][data-gesture=blue] .bz-mc-line{font-size:clamp(19px,2.4vw,36px)}
+#bowling:has(.bz-move-card[data-size=big][data-gesture=blue]:not([hidden])) .bowl-command{visibility:hidden}
+@media(max-aspect-ratio:4/5){#bowling .bz-move-card[data-size=big][data-gesture=blue]{display:flex;top:39%}}
