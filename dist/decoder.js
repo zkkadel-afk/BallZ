@@ -34,9 +34,21 @@ class Ball2Decoder {
         }
         this.advance(explicit);
         this.records++;
-        if(k===0)this.gyro=v;
+        if(k===0){this.check(v);this.gyro=v;}
         else if(k===1 && this.gyro){this.samples++;this.onSample(this.gyro,v,this.samples);this.gyro=null;}
       }catch(e){if(e!==Ball2Decoder.NEED_MORE)throw e;this.pos=prev;break;}
+    }
+  }
+  // One lost or repeated radio packet leaves the running delta state wrong
+  // for good. Decoding then never fails: values drift and wrap at the 16-bit
+  // edge, so a still ball reads as spinning wildly. A real gyro saturates
+  // instead of wrapping and moves under 3,000 counts between samples, so a
+  // gyro that wanders past the 16-bit range proves the stream is scrambled.
+  check(v){
+    if(!this.track){this.track=v.slice();this.last=v.slice();return;}
+    for(let i=0;i<3;i++){
+      this.track[i]+=((v[i]-this.last[i]+32768)&65535)-32768;this.last[i]=v[i];
+      if(Math.abs(this.track[i])>Ball2Decoder.GYRO_LIMIT)throw Error('Motion stream scrambled');
     }
   }
   read(n){if(this.pos+n>this.bytes.length*8)throw Ball2Decoder.NEED_MORE;let val=0;for(let i=0;i<n;i++,this.pos++)val=(val<<1)|((this.bytes[this.pos>>>3]>>>(7-(this.pos&7)))&1);return val;}
@@ -44,4 +56,5 @@ class Ball2Decoder {
   advance(explicit){if(explicit!==null){this.slot=explicit;this.kind=2;}for(let tries=0;tries<200000;tries++){if(++this.kind>2){this.kind=0;this.slot=(this.slot+1)&255;}let shift=this.intervals[this.kind];if(shift!==255&&!(this.slot&((1<<shift)-1)))return;}throw Error('Unsupported sensor schedule');}
 }
 Ball2Decoder.NEED_MORE=Symbol('need more bytes');
+Ball2Decoder.GYRO_LIMIT=34000;
 if(typeof module!=='undefined')module.exports=Ball2Decoder;
