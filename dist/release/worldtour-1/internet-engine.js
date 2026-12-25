@@ -81,7 +81,10 @@
   push(a,g,dt=1/this.hz,priceDial=false){
    if(!this.enabled)return;if(!a.every(Number.isFinite)||!g.every(Number.isFinite)){this.enabled=false;this.events.push({type:'signalLost'});return}
    const n=++this.n,sp=Math.hypot(...g),gs=Math.hypot(...a)/9.81;this.lastSpeed=sp;
-   if(gs<.35){if(++this.low>=.12*this.hz){this.enabled=false;this.events.push({type:'flight'});return}}else this.low=0;
+   // A hard smack can leave the ball weightless for a moment. That recoil is
+   // part of the tap, so only a longer float cancels it.
+   const recoil=this.pending&&n-this.pending.at<.4*this.hz;
+   if(gs<.35){if(++this.low>=(recoil?.30:.12)*this.hz){this.enabled=false;this.events.push({type:'flight'});return}}else this.low=0;
    if(this.bluePause){
     if(this.bluePause.push(a,g,dt)?.pause){
      // Neither blue tap may reach a shot/answer/dial when the pair pauses.
@@ -117,8 +120,8 @@
     this.dialTime=0;
     // An unqualified shake candidate can include the first impulse of a
     // genuine tap. Wait for it to clear instead of discarding that tap.
-    if(n-this.pending.at>.75*this.hz){this.pending=null;return}
-    if(n-this.pending.at>.32*this.hz&&!this.menuGesture?.group&&!(this.pending.color==='blue'&&this.bluePause?.waiting)){this.events.push({type:'tap',color:this.pending.color});this.lastEvent=n;this.pending=null}return
+    if(this.menuGesture?.group?.qualified){this.pending=null;return}
+    if(n-this.pending.at>.32*this.hz&&(!this.menuGesture?.group||n-this.pending.at>.50*this.hz)&&!(this.pending.color==='blue'&&this.bluePause?.waiting)){this.events.push({type:'tap',color:this.pending.color});this.lastEvent=n;this.pending=null}return
    }
    const group=this.menuGesture?.group;
    if(group&&(!turning||group.qualified))return;
