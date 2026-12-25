@@ -506,9 +506,10 @@
   panel.addEventListener('close',()=>{
     if(panel.open)return; // a new panel may already have opened
     consoleMenu?.setAttribute('aria-expanded','false');stopPairUpdates?.();stopPairUpdates=null;const target=pendingFocus;pendingFocus=null;
-    if(home.hidden||!target?.isConnected)return;
-    // Do not steal focus from a newer ball selection after a fast close.
-    if(target===consoleMenu&&launcher.dataset.controlMode==='ball'){shelf.querySelector('.bz-active')?.focus({preventScroll:true});return;}
+    if(home.hidden)return;
+    const hidden=target?.closest?.('[hidden],[inert]');
+    // Do not steal focus from a newer ball selection after a fast close, or strand focus on a hidden dock control.
+    if(!target?.isConnected||hidden||target===consoleMenu&&launcher.dataset.controlMode==='ball'){shelf.querySelector('.bz-active')?.focus({preventScroll:true});return;}
     target.focus();
   });
   const fullscreenButton=$('bzFullscreen');
@@ -518,7 +519,7 @@
     paintTV(!on);
     try{if(document.fullscreenElement){await document.exitFullscreen();ownsFullscreen=false;}else if(!on&&navigator.userActivation?.isActive&&document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();ownsFullscreen=true;}}catch{/* Bluetooth can still use the larger in-page TV layout. */}
   }
-  fullscreenButton.addEventListener('click',()=>{tone(true);toggleFullscreen();});
+  fullscreenButton.addEventListener('click',()=>{tone('confirm');toggleFullscreen();});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)ownsFullscreen=false;paintTV(!!document.fullscreenElement);});
   shelf.addEventListener('keydown',e=>{
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;

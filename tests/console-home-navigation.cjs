@@ -89,3 +89,25 @@ const quick=fs.readFileSync('dist/console-controls/quick-key.js','utf8');assert(
  assert.deepEqual(launches,['trivia-duel']);assert.equal(dialog.open,false,'two-ball tile closes the panel and opens the duel route');
  ctx.launch({entry:{id:'missing'},skipQuickDemo:true,multiplayer:true});assert.equal(launches.length,1,'unknown routes are still rejected');
 }
+{
+ const closeSlice=shell.slice(shell.indexOf("  panel.addEventListener('close'"),shell.indexOf('  const fullscreenButton='));
+ let onClose=null,focused=null;
+ const activeTile={focus(){focused='active-tile';}};
+ const hiddenDock={isConnected:true,closest:sel=>sel.includes('[hidden]')?{}:null,focus(){focused='hidden-dock';}};
+ const detached={isConnected:false,closest:()=>null,focus(){focused='detached';}};
+ const visibleBtn={isConnected:true,closest:()=>null,focus(){focused='visible-btn';}};
+ const consoleMenu={isConnected:true,closest:()=>null,setAttribute(){},focus(){focused='console-menu';}};
+ const closeCtx=vm.createContext({
+  panel:{open:false,addEventListener:(ev,fn)=>{if(ev==='close')onClose=fn;}},
+  consoleMenu,stopPairUpdates:null,pendingFocus:null,home:{hidden:false},
+  launcher:{dataset:{controlMode:'ball'}},shelf:{querySelector:()=>activeTile}
+ });
+ vm.runInContext(closeSlice,closeCtx);
+ closeCtx.pendingFocus=hiddenDock;onClose();assert.equal(focused,'active-tile','closing panel returns focus to active shelf tile instead of hidden dock');
+ focused=null;closeCtx.pendingFocus=detached;onClose();assert.equal(focused,'active-tile','detached origin falls back to active shelf tile');
+ focused=null;closeCtx.pendingFocus=consoleMenu;onClose();assert.equal(focused,'active-tile','ball mode redirects consoleMenu focus back to active shelf tile');
+ closeCtx.launcher.dataset.controlMode='mouse';focused=null;closeCtx.pendingFocus=visibleBtn;onClose();assert.equal(focused,'visible-btn','visible origin keeps focus');
+ assert(shell.includes("fullscreenButton.addEventListener('click',()=>{tone('confirm');toggleFullscreen();});"),'TV mode button passes explicit confirm cue');
+ console.log('Home focus recovery and TV mode cue verified.');
+}
+
