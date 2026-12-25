@@ -25,13 +25,14 @@ assert.equal(P.scoreGuess(0,1000),50);assert(P.PREDICTION_POINTS<=P.TIERS[3].poi
 const dial=P.evaluate({type:'dial',items:[{cents:6999}]},7000);assert.equal(dial.points,1000);assert.equal(dial.tier,'bullseye');
 const basket=P.evaluate({type:'basket',items:[{cents:1000},{cents:1000}]},1000);assert.equal(basket.tier,'warm');
 
-// Stage markup: new elements exist, legacy ids are kept, and the show stylesheet loads last.
+// Stage markup: new elements exist, legacy ids are kept, and the show stylesheet loads after every layer but the alignment pass.
 const html=fs.readFileSync('dist/index.html','utf8');
 for(const id of ['priceTag','priceResultMeter','pricePassWho','pricePassRole','pricePassTime','priceGuess','priceLock','pricePassTitle','pricePassHint','priceAnswer','priceResultLabel','pricePredictionGuess'])assert(html.includes('id="'+id+'"'),'markup keeps #'+id);
 assert(html.includes('<section id="price" class="page" hidden data-show="2">'));
 const links=[...html.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m=>m[1]);
-assert.equal(links.at(-1),'price-show.css','price-show.css overrides the earlier layers');assert(fs.existsSync('dist/price-show.css'));
-const css=fs.readFileSync('dist/price-show.css','utf8');
+assert.equal(links.at(-2),'console-controls/ball2-brand.css','the show stage layer overrides the earlier layers, just before the shared alignment pass');assert.equal(links.at(-1),'console-controls/alignment.css');
+const layer=fs.readFileSync('dist/console-controls/ball2-brand.css','utf8'),mark='/* ===== Price This! show stage =====';assert(layer.includes(mark),'the show stage rules live in the last layer');
+const css=layer.slice(layer.indexOf(mark));
 {const topLevel=t=>{const out=[];let depth=0,cur='';for(const ch of t){if(ch==='(')depth++;if(ch===')')depth--;if(ch===','&&!depth){out.push(cur.trim());cur='';}else cur+=ch;}out.push(cur.trim());return out.filter(Boolean);};
  const flat=css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,'').replace(/@media[^{]+\{/g,'');
  for(const m of flat.matchAll(/([^{}]+)\{[^{}]*\}/g))for(const sel of topLevel(m[1]))assert(sel===':root'||sel.includes('#price'),'rule scoped to Price This: '+sel);}
