@@ -13,8 +13,8 @@
    {title:'Tap green to putt',copy:'Tap green to hit the ball.',kind:'putt',tap:true,try:'Tap green',result:'Nice putt!'}
   ],
   price:[
-   {title:'Twist to change the price',copy:'Blue side up. Twist like a jar lid. You have six seconds.',kind:'price',try:'Try turning',result:'Price changed'},
-   {title:'Tap green to lock',copy:'Tap green or wait for the timer.',kind:'price-lock',tap:true,try:'Tap green',result:'Guess locked'},
+   {title:'Twist to change the price',copy:'Blue side up. Twist like a jar lid. Take your time.',kind:'price',try:'Try turning',result:'Price changed'},
+   {title:'Tap green to lock',copy:'Tap green when your price looks right.',kind:'price-lock',tap:true,try:'Tap green',result:'Guess locked'},
    {title:'Higher or lower?',copy:'Three seconds! Tap blue for higher or red for lower.',kind:'predict',tap:true,try:'Tap a color'},
    {title:'Which costs more?',copy:'Three seconds! Tap the color of the pricier item.',kind:'duel',tap:true,try:'Tap a color'}
   ],

@@ -27,7 +27,7 @@ const basket=P.evaluate({type:'basket',items:[{cents:1000},{cents:1000}]},1000);
 
 // Stage markup: new elements exist, legacy ids are kept, and the show stylesheet loads after every layer but the alignment pass.
 const html=fs.readFileSync('dist/index.html','utf8');
-for(const id of ['priceTag','priceResultMeter','pricePassWho','pricePassRole','pricePassTime','priceGuess','priceLock','pricePassTitle','pricePassHint','priceAnswer','priceResultLabel','pricePredictionGuess'])assert(html.includes('id="'+id+'"'),'markup keeps #'+id);
+for(const id of ['priceTag','priceResultMeter','pricePassWho','pricePassRole','priceGuess','priceLock','pricePassTitle','pricePassHint','priceAnswer','priceResultLabel','pricePredictionGuess'])assert(html.includes('id="'+id+'"'),'markup keeps #'+id);
 assert(html.includes('<section id="price" class="page" hidden data-show="2">'));
 const links=[...html.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m=>m[1]);
 assert.equal(links.at(-2),'console-controls/ball2-brand.css','the show stage layer overrides the earlier layers, just before the shared alignment pass');assert.equal(links.at(-1),'console-controls/alignment.css');

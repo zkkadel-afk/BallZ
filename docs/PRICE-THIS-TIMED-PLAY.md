@@ -1,5 +1,7 @@
 # Price This! — timed play and winner bonus
 
+> **Retired Dec 25, 2026.** Price This is no longer timed: every countdown, the 15-second bonus clock, the countdown beeps and the "Time’s up" auto-lock were removed. Turns now wait for the player to lock in. Kept below for history only.
+
 - Standard Normal and Daily dial and basket estimates: ten seconds; displayed guess locks automatically at expiry.
 - Higher/lower predictions: six seconds; two-item duels: three seconds; unanswered choices score zero (including an exact-price tie). Players may answer early. Optional Normal · Family pace uses 15 seconds for dial/basket, 8 for prediction, 6 for duels; the Speed Round still has one 15-second budget. Scores are still revealed together for party rounds.
 - A physical party turn waits for the next player to confirm they're holding Ball2 with a deliberate green tap before timing starts. Red and blue taps on the handoff screen do not confirm. The clock waits until all decoded products have painted visibly on screen; failed photos are replaced from unused eligible items. During a Speed Round transition, the clock waits for the new pair without replenishing the total budget. Pause, tab hide, stale data, and disconnect stop the clock rather than creating a surprise answer.
