@@ -26,7 +26,7 @@ async function main(){
    if(window.PuttTourArt)wrap(PuttTourArt,'paintMotion','paintMotion');
    const G=WebGLRenderingContext.prototype;for(const n of ['texImage2D','generateMipmap','bufferData','linkProgram','drawArrays','readPixels'])wrap(G,n,n);
    return true})()`);
-  await ev(`(golfRegion=${region},true)`).catch(()=>{});
+  await ev(`(showPage('golf'),golfRegion=${region},true)`).catch(e=>console.log('nav',e.message));await sleep(2000);
   const holes=Number(process.env.HOLES||3);
   for(let h=0;h<holes;h++){
    const start=await ev(`(()=>{const t=performance.now();window.__mark=t;window.__cnt={};${h===0?'globalThis.PuttRoundSave?.clear();golfStart(false)':'golfHoleIndex++;golfNewHole()'};return t})()`);
