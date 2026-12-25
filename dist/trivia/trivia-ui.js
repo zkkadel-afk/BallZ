@@ -25,20 +25,10 @@
  const nav=()=>new BallZMenuMotion.ButtonNavigation(new BallZInternet.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true});
  const players=[nav(),nav()];
  let route=false,multiplayer=false,mode='kids',match=null,loading=false,loadEpoch=0,pausedWhy='',focus=0,lastState='',renderedQuestion=-1,frame=0,lastRender='',imageReady=false,revealedRound=-1,wrongUntil=0,countFrom=0,countStep=-1,lastSecs=-1,warnedRound=-1,finalCalled=-1;
- // Separate checkpoints: a solo game can never replace a 2-Ball match.
+ // Every visit starts a new game: nothing is saved to resume later.
+ // Clear the retired save slots so an old saved game never shows.
  const game=BallZTriviaGame;
- const storeFor=multi=>window.BallZPlatform?.createStore(multi?'trivia-duel':'trivia',{validate:v=>['kids','adults'].includes(v?.mode)&&!!game.Duel.restore(v.match,0)&&v.match.players.length===(multi?2:1)});
- const soloSave=storeFor(false),duelSave=storeFor(true),store=()=>multiplayer?duelSave:soloSave;
- function checkpoint(){if(!match)return;const data=match.checkpoint(now());if(data)store()?.write({mode,match:data});else if(match.phase==='finished')store()?.clear()}
- for(const id of ['trivia','trivia-duel'])window.BallZPlatform?.register(id,{checkpoint,
-  resumeLabel:()=>((id==='trivia-duel'?duelSave:soloSave)?.has()?'Continue game':null),
-  newGame:()=>(id==='trivia-duel'?duelSave:soloSave)?.clear(),continueGame:resume});
- function recover(){
-  const saved=store()?.read();if(!saved)return false;
-  const restored=game.Duel.restore(saved.match,now());if(!restored){store()?.clear();return false;}
-  selectMode(saved.mode);match=restored;pausedWhy='Your game is saved. Reconnect to continue.';renderedQuestion=-1;revealedRound=-1;lastRender='';resetInputs();
-  $('triviaLobby').hidden=true;$('triviaFinish').hidden=true;$('triviaPlay').hidden=false;$('triviaMenu').hidden=false;renderPause();render(true);return true;
- }
+ for(const id of ['trivia','trivia-duel']){window.BallZPlatform?.createStore(id)?.clear();window.BallZPlatform?.register(id,{resumeLabel:()=>null});}
  const link=BallZMultiLink.create({bluetooth:navigator.bluetooth,primary,Decoder:Ball2Decoder,calibration:BallZCalibration,activated:()=>!!navigator.userActivation?.isActive,
   onChange:()=>refreshConnections(true),onSample:(a,g,dt,up)=>{if(remoteSeat()===1)window.BallZMenuGuest?.(a,g,dt,up);sample(1,a,g,dt,up);window.BallZSecondBall?.emit(a,g,dt,up);}});
  // Either player can hold the remote: the one ball that works the menus.
@@ -155,7 +145,7 @@
   // In a 2-ball game the round stays open for the other player, so lock in
   // quietly without showing whether the answer was right.
   if(match.phase==='question')sound('move');
-  render(true);checkpoint();return true;
+  render(true);return true;
  }
  function imageLoad(q){
   if(q.kind!=='photo')return Promise.resolve(true);
@@ -179,12 +169,12 @@
   $('triviaLobby').hidden=true;$('triviaFinish').hidden=true;$('triviaPause').hidden=true;$('triviaPlay').hidden=false;$('triviaMenu').hidden=false;$('triviaPlay').inert=false;root.querySelector('.trivia-header').inert=false;
   $('triviaCountdown').hidden=false;sound('confirm');render(true);
  }
- function lobby(clear=true){
-  if(clear)store()?.clear();++loadEpoch;loading=false;match=null;renderedQuestion=-1;revealedRound=-1;lastRender='';wrongUntil=0;countStep=-1;$('triviaCountdown').hidden=true;delete root.dataset.result;$('triviaResult').hidden=true;$('triviaConfetti').hidden=true;$('triviaPlay').hidden=true;$('triviaPause').hidden=true;$('triviaFinish').hidden=true;$('triviaLobby').hidden=false;$('triviaMenu').hidden=true;$('triviaPlay').inert=false;root.querySelector('.trivia-header').inert=false;resetInputs();refreshCards();showBest();if(primary().ready)focusMenu(0,false);
+ function lobby(){
+  ++loadEpoch;loading=false;match=null;renderedQuestion=-1;revealedRound=-1;lastRender='';wrongUntil=0;countStep=-1;$('triviaCountdown').hidden=true;delete root.dataset.result;$('triviaResult').hidden=true;$('triviaConfetti').hidden=true;$('triviaPlay').hidden=true;$('triviaPause').hidden=true;$('triviaFinish').hidden=true;$('triviaLobby').hidden=false;$('triviaMenu').hidden=true;$('triviaPlay').inert=false;root.querySelector('.trivia-header').inert=false;resetInputs();refreshCards();showBest();if(primary().ready)focusMenu(0,false);
  }
  function pause(why){
   if(!match||!match.pause(now()))return;
-  pausedWhy=why;resetInputs();renderPause();render(true);checkpoint();focusMenu(0,true);
+  pausedWhy=why;resetInputs();renderPause();render(true);focusMenu(0,true);
  }
  function renderPause(){
   if(!match||match.pausedAt===null)return;
@@ -200,7 +190,7 @@
  }
  function countdown(t){
   const step=Math.floor((t-countFrom-500)/COUNT_STEP);
-  if(step>=COUNTDOWN.length){$('triviaCountdown').hidden=true;countStep=-1;match.advance(now());render(true);checkpoint();return;}
+  if(step>=COUNTDOWN.length){$('triviaCountdown').hidden=true;countStep=-1;match.advance(now());render(true);return;}
   $('triviaCountdown').hidden=false;
   if(step!==countStep&&step>=0){countStep=step;const el=$('triviaCountText');text(el,COUNTDOWN[step][0]);el.classList.remove('trivia-count-pop');void el.offsetWidth;el.classList.add('trivia-count-pop');voice(COUNTDOWN[step][1],3);sound(step===3?'confirm':'move');}
   if(step<0)text($('triviaCountLabel'),match.questions.length+' questions · '+(mode==='kids'?'Easy':'Challenging'));
@@ -315,15 +305,14 @@
   if(match&&match.phase==='ready')render();
   else if(match&&match.phase!=='finished'){
    if(!requiredReady()||!samePlayers()||document.hidden)pause(multiplayer?'Reconnect both balls to continue.':'Reconnect your ball to continue.');
-   if(match.tick(now())){render(true);checkpoint();}else render();
+   if(match.tick(now()))render(true);else render();
   }
   frame=requestAnimationFrame(loop);
  }
  function pageChange(previous,next){
   const active=next==='trivia'||next==='trivia-duel';
   if(previous===next&&route===active)return;
-  if(route&&previous!==next){if(match&&match.phase!=='finished')match.pause(now());checkpoint();}
-  route=active;multiplayer=next==='trivia-duel';cancelAnimationFrame(frame);
+    route=active;multiplayer=next==='trivia-duel';cancelAnimationFrame(frame);
   if(route){
    root.dataset.mode=multiplayer?'duel':'solo';
    root.dataset.reduced=String(!!window.BallZConsolePresentation?.reduced||window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -337,7 +326,7 @@
    text($('triviaReconnect1'),multiplayer?'Reconnect ball 1':'Reconnect your ball');
    for(const el of root.querySelectorAll('[data-player="2"]'))el.hidden=!multiplayer;
    for(const el of root.querySelectorAll('[data-guess="0"]'))text(el,multiplayer?'P1':'You');
-   lobby(false);recover();refreshConnections(true);showBest();frame=requestAnimationFrame(loop);}
+   lobby();refreshConnections(true);showBest();frame=requestAnimationFrame(loop);}
   else{++loadEpoch;loading=false;match=null;wrongUntil=0;countStep=-1;$('triviaCountdown').hidden=true;window.BallZVoice?.stop?.('trivia');delete root.dataset.result;for(const n of players)n.stop();}
  }
  function connectPrimary(){const p=primary();if(p.ready)return;if(navigator.userActivation?.isActive===false)return;$('connect')?.click();}
@@ -348,7 +337,7 @@
  root.addEventListener('click',e=>{const b=e.target.closest('button'),list=visibleButtons();if(b&&list.includes(b))focusMenu(list.indexOf(b),false);});
  document.addEventListener('visibilitychange',()=>{if(route&&document.hidden)pause('Game paused while away.');refreshConnections(true);});
  document.addEventListener('ballz:connection-ui',()=>refreshConnections(true));
- window.addEventListener('pagehide',()=>{checkpoint();link.disconnect();});
+ window.addEventListener('pagehide',()=>link.disconnect());
  guestCard($('triviaGuestSlot'));guestCard($('triviaPauseGuest'));
  window.BallZTrivia={page:pageChange,primarySample:(a,g,dt,up)=>sample(0,a,g,dt,up)};
  refreshConnections(true);setInterval(()=>refreshConnections(),250);
