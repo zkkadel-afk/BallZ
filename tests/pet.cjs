@@ -89,7 +89,8 @@ const has=(list,x)=>list.includes(x);
  const game=read('pet/pet-game.js');
  const said=[...game.matchAll(/say\((['"])([^'"]+)\1/g)].map(m=>m[2]);
  for(const id of C.PET_ORDER)said.push(C.PETS[id].cue);
- for(const m of ['tilt your ball to roll it around','give it a shake','toss it up','rock it gently, like a baby','hold still for a nap','spin your ball like a top'])said.push(m);
+ for(const m of ['tilt your ball to roll it around','give it a shake','toss it up','rock it gently, like a baby','hold still for a nap','spin your ball like a top','flip it over','knock knock','whoa, upside down'])said.push(m);
+ assert(game.includes("const RYAN={upside:'whoa, upside down'}"),'Ryan says whoa when the ball goes upside down');
  for(const w of said)assert(pack[w],'Ryan line recorded: '+w);
  for(const w of said)assert(!/\b(red|blue|green)\b/.test(w),'Ryan uses move words, not colours: '+w);}
 
