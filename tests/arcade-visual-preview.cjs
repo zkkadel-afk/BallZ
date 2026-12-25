@@ -58,7 +58,7 @@ async function main(){
  await sleep(140);
  const desktop=await evalPage(`(()=>{const b=e=>e.getBoundingClientRect().toJSON(),card=document.querySelector('#cgPlay .bz-move-card');return {canvas:b(document.getElementById('cgCanvas')),card:b(card),art:b(card.querySelector('canvas')),verb:card.querySelector('strong').textContent,score:b(document.getElementById('cgScore')),stage:b(document.getElementById('court-games')),mode:document.getElementById('court-games').dataset.fcInput,grey:getComputedStyle(document.getElementById('cgCanvas')).filter,coach:document.getElementById('cgCoach').dataset.bzCoaching||''}})()`);
  console.log('desktop layout '+JSON.stringify(desktop));assert.equal(desktop.mode,'ball');assert(desktop.canvas.width>=1590&&desktop.canvas.height>=890,'full-bleed canvas');
- assert.equal(desktop.verb,'Shoot');assert.equal(desktop.coach,'','one card, not two');assert.match(desktop.grey,/grayscale/,'court waits in grey before the first shot');
+ assert.equal(desktop.verb,'1 clean spin!');assert.equal(desktop.coach,'','one card, not two');assert.match(desktop.grey,/grayscale/,'court waits in grey before the first shot');
  assert(desktop.art.width>=180,'TV-distance move card art at least 180 CSS pixels');assert(desktop.card.left>desktop.stage.width*.6,'move card leaves the hoop in the center clear');
  assert(desktop.card.right<=desktop.stage.right+1&&desktop.card.bottom<=desktop.stage.bottom+1,'card stays on stage');assert(desktop.score.bottom<desktop.stage.height*.19,'score leaves hoop clear');
  // Real browser: the card's ball must actually be painted (not an empty card).

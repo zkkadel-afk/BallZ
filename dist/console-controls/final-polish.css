@@ -380,7 +380,7 @@ body[data-bz-ball-power]:not([data-bz-ball-power=live]):not([data-bz-ball-power=
 :root :is(#raceHelp,#bowlSetupHelp,#bbHelp){display:inline-flex;align-items:center;justify-content:center;gap:8px}
 :root :is(#raceHelp,#bowlSetupHelp,#bbHelp)[hidden]{display:none!important}
 :root :is(#raceHelp,#bowlSetupHelp,#bbHelp)::before{content:'?';display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:1.35em;height:1.35em;font-weight:900;line-height:1}
-#racing #raceResume:not([hidden])>span:first-child::before,#bowling #bowlResumeArea button strong::before,#basketball #bbResume strong::before{content:'▶';margin-inline-end:.45em}
+#bowling #bowlResumeArea button strong::before,#basketball #bbResume strong::before{content:'▶';margin-inline-end:.45em}
 #bzPuttSpacePrompt[data-step=replace] .bz-space-cards button:first-child::before{content:'↩';font-size:clamp(25px,4vh,44px);line-height:1}
 #bzPuttSpacePrompt[data-step=replace] .bz-space-cards button:nth-child(2)::before{content:'↻';font-size:clamp(25px,4vh,44px);line-height:1}
 #bbOverlayActions button[data-kid-save-icon]::before{content:attr(data-kid-save-icon);font-size:clamp(25px,4vh,44px);line-height:1}
