@@ -38,6 +38,16 @@ const has=(list,x)=>list.includes(x);
 {const r=run([[1,'turn',[0,0,1]]],3);assert.equal(r.events.filter(e=>e==='tilt').length,1,'one tilt');}
 // 7. Turning the ball over turns the room; the pet ends up on the new floor.
 {const r=run([[1,'flip']],4);const up=C.qRotate(r.motion.q,[0,1,0]);assert(up[1]<-.9,'blue pole now points down');assert(r.room.p[1]<-.7,'pet back on the floor');}
+// 7b. Flip: red side up is noticed once, the pet says whoa; turning back is a relief.
+{const r=run([[1,'flip']],4,'dragon');assert.equal(r.events.filter(e=>e==='upside').length,1,'one upside down');assert(has(r.states,'whoa'),'whoa, upside down');assert(!has(r.events,'spin'),'a flip is not a spin');
+ const b=run([[1,'flip'],[3,'flip']],5.5);assert(has(b.events,'rightside'));assert(has(b.states,'giggle'),'back home is a relief');}
+// 7c. Spin: two whole turns twirl the pet until it's dizzy; shakes, rocks and tilts never count as a spin.
+{const r=run([[1,'spin']],4);assert.equal(r.events.filter(e=>e==='spin').length,1,'one spin');assert(has(r.states,'dizzy'));assert(!has(r.events,'upside'),'two whole turns end the right way up');
+ for(const k of ['shake','rock','toss'])assert(!has(run([[1,k]],k==='rock'?7:3).events,'spin'),k+' is not a spin');
+ assert(!has(run([[1,'turn',[0,0,1]]],3).events,'spin'),'a tilt is not a spin');}
+// 7d. Knock: a tap on the blue or red side makes the pet wave; a sleeping hamster just grumbles.
+{const b=new C.Brain(C.PETS.dragon);const out=b.knock('red');assert.equal(b.state,'wave');assert(out.some(o=>o.type==='knock'&&o.side==='red'));assert.equal(b.face,'giggle');
+ const h=new C.Brain(C.PETS.hamster);h.set('asleep');h.out=[];const ho=h.knock('blue');assert.equal(h.state,'asleep');assert(ho.some(o=>o.type==='grumble'));}
 // 8. Each pet's own reactions.
 {const d=run([[1,'shake']],3,'dragon');assert(has(d.states,'sneeze'),'dragon sneezes sparks');
  const ro=run([[1,'shake']],3,'robot');assert(has(ro.states,'glitch'),'robot glitches');
@@ -50,7 +60,8 @@ const has=(list,x)=>list.includes(x);
  const h=new C.Brain(C.PETS.hamster);h.set('asleep');h.update({dt:.1,speed:.5,bumps:[{speed:1.5,normal:[1,0,0]}],events:[]});assert.equal(h.state,'asleep');}
 // 10. Discovery: five moves, any order, each once.
 {const d=new C.Discovery();assert.equal(d.next,'tilt');assert(d.mark('shake'));assert(!d.mark('shake'));assert(!d.mark('jump'));for(const m of C.MOVES)d.mark(m);assert(d.done&&d.next===null);
- assert.deepEqual([...C.MOVES],['tilt','shake','toss','rock','still']);assert.equal(C.MOVE_OF.drop,'toss');}
+ assert.deepEqual([...C.MOVES],['tilt','shake','toss','rock','still','flip','spin','knock']);assert.equal(C.MOVE_OF.drop,'toss');
+ assert.equal(C.MOVE_OF.upside,'flip');assert.equal(C.MOVE_OF.spin,'spin');assert.equal(C.MOVE_OF.knock,'knock');}
 // 11. Five original pets, no saving.
 {assert.deepEqual([...C.PET_ORDER],['jelly','dragon','hamster','robot','puppy']);
  assert.deepEqual(C.PET_ORDER.map(id=>C.PETS[id].name),['Jelly Blob','Baby Dragon','Sleepy Hamster','Little Robot','Space Puppy']);
@@ -78,7 +89,8 @@ const has=(list,x)=>list.includes(x);
  const game=read('pet/pet-game.js');
  const said=[...game.matchAll(/say\((['"])([^'"]+)\1/g)].map(m=>m[2]);
  for(const id of C.PET_ORDER)said.push(C.PETS[id].cue);
- for(const m of ['tilt your ball to roll it around','give it a shake','toss it up','rock it gently, like a baby','hold still for a nap'])said.push(m);
+ for(const m of ['tilt your ball to roll it around','give it a shake','toss it up','rock it gently, like a baby','hold still for a nap','spin your ball like a top','flip it over','knock knock','whoa, upside down'])said.push(m);
+ assert(game.includes("const RYAN={upside:'whoa, upside down'}"),'Ryan says whoa when the ball goes upside down');
  for(const w of said)assert(pack[w],'Ryan line recorded: '+w);
  for(const w of said)assert(!/\b(red|blue|green)\b/.test(w),'Ryan uses move words, not colours: '+w);}
 
@@ -87,5 +99,14 @@ const has=(list,x)=>list.includes(x);
 {const g=fs.readFileSync(path.join(__dirname,'..','dist','pet/pet-game.js'),'utf8'),f=g.slice(g.indexOf('function ballTaps'),g.indexOf('// ---------- the frame loop'));
  assert(/calmHist/.test(f)&&!/tapNav\.stop\(\)/.test(f),'the tap reader keeps running in play');
  assert(/action!=='select'\|\|!calmBefore/.test(f),'only a green tap made while calm opens the menu in play');
- assert(g.includes('Tap green for menu'),'the play screen says how to open the menu');}
-console.log('Ball Pet: tilt, shake, toss, drop, rock and hold-still moves; room physics and glass; flip; five pets with their own reactions; dizzy, naps and love; discovery; no saving or naming; route, lazy files, menu card and Ryan lines verified.');
+ assert(g.includes('Tap green for menu'),'the play screen says how to open the menu');
+ assert(/action==='left'\|\|action==='right'\)\)\{if\(calmBefore\)knock\(action==='left'\?'blue':'red'\)/.test(f),'blue and red taps knock on that side while playing');
+ assert(g.includes('Tap blue or red to knock'),'the play screen says how to knock');}
+// The cozy room: furniture fixed to the walls, a swing that hangs toward real down, and every move on the strip.
+{const sc=read('pet/pet-scene.js'),g=read('pet/pet-game.js');
+ for(const w of ['function furnish','cushion nook','a shelf with a book','the swing','function stepSwing','function knock','function wallSide','clippingPlanes:clip'])assert(sc.includes(w),'room has: '+w);
+ assert(!/planets|moons/.test(sc.slice(sc.indexOf('function roomTexture'),sc.indexOf('function radialTex'))),'the space wallpaper is gone');
+ for(const m of C.MOVES)assert(new RegExp('\\b'+m+':\\{word:').test(g),'move strip has '+m);
+ for(const id of C.PET_ORDER){const line=g.split('\n').find(l=>l.startsWith('  '+id+':{bump:'));assert(line&&/upside:\[/.test(line)&&/home:\[/.test(line)&&/hi:\[/.test(line),id+' has its own whoa, phew and hi words');}
+ assert(/scene\?\.knock\(o\.side\)/.test(g)&&/scene\?\.wallSide/.test(g),'knocks ripple on the wall; a click on a wall knocks');}
+console.log('Ball Pet: tilt, shake, toss, drop, rock, hold-still, flip, spin and knock moves; cozy room with furniture and swing; room physics and glass; flip; five pets with their own reactions; dizzy, naps and love; discovery; no saving or naming; route, lazy files, menu card and Ryan lines verified.');

@@ -87,7 +87,7 @@
  #pet .bp-petcard{width:calc(31vw - 8px);padding:6px 6px 9px}
  #pet .bp-petcard small{display:none}
  #pet .bp-coach{display:none}
- #pet .bp-move{min-width:62px;padding:6px 7px}
+ #pet .bp-move{min-width:56px;padding:6px 6px}
  #pet .bp-legend{font-size:13px}
 }
 @media (max-height:620px){#pet .bp-petcard small{display:none}#pet .bp-pets{transform:scale(.9)}}
