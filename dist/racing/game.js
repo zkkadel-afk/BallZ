@@ -162,6 +162,16 @@ function showGaragePaint(p){
  setText('raceShowcaseName',p.name);setText('raceShowcaseStatus',p.id===selected.id?'Equipped':unlocked(p,ready)?'Ready to equip':p.need);
  const preview=host.querySelector('canvas');if(preview)window.BallZRacingScene?.kartPreview?.(preview,p.color);
 }
+function sideCue(side){
+  const cue=doc.createElement('span');cue.className='race-side-cue';cue.dataset.side=side;cue.setAttribute('aria-hidden','true');
+  cue.textContent=ready?(side==='left'?'Tap blue':'Tap red'):(side==='left'?'←':'→');choices.append(cue);
+}
+// The previewed track is the big one; its neighbours lean in behind it.
+function layoutTracks(){
+  const cards=[...choices.querySelectorAll('button[data-course]')],big=cards.findIndex(b=>b.dataset.course===previewCourse);
+  cards.forEach((b,i)=>{b.dataset.deck=i===big?'big':i<big?'left':'right'});
+  const cue=choices.querySelector('.race-side-cue');if(cue)cue.dataset.off=String(choiceIndex===0);
+}
 function focusChoice(i,{scroll=false,dom=false}={}){
   const buttons=menuItems();choiceIndex=clamp(i|0,0,Math.max(0,buttons.length-1));
   for(let k=0;k<buttons.length;k++){const b=buttons[k];b.classList.toggle('race-focused',k===choiceIndex);b.setAttribute('aria-current',k===choiceIndex?'true':'false')}
@@ -170,6 +180,7 @@ function focusChoice(i,{scroll=false,dom=false}={}){
    if(state==='setup'&&step==='garage'&&b.dataset.paint)showGaragePaint(PAINTS.find(p=>p.id===b.dataset.paint));
    if(state==='setup'&&step==='track'&&overlay.hidden&&b.dataset.course){if(previewCourse!==b.dataset.course){previewCourse=b.dataset.course;stage.dataset.course=previewCourse;previewAt=0;previewTime=0;}}
   }
+  if(state==='setup'&&step==='track')layoutTracks();
 }
 function attachChoice(button,click){
   button.dataset.choice='';
@@ -208,7 +219,10 @@ function showSetup(next='track'){
   if(next==='track'){
    previewCourse=config.course;$('raceBack').hidden=true;
    setText('raceQuestion','Pick your track');setText('raceDescription','');
-   Object.values(Physics.TRACKS).forEach((t,i)=>{
+   // The last track played opens big in the middle, with one neighbour each side.
+   const all=Object.values(Physics.TRACKS),at=all.findIndex(t=>t.id===config.course),mid=Math.floor(all.length/2);
+   sideCue('left');
+   all.map((_,i)=>all[(at-mid+i+all.length)%all.length]).forEach((t,i)=>{
     if(t.id===config.course)preferred=i;
     const b=button(choices,t.name,'',()=>{config.course=t.id;config.cup=null;previewCourse=t.id;config.players=1;newSeries(ready)},{course:t.id,extra:'race-course'});b.dataset.bzConfirm='twice';
     const art=doc.createElement('span');art.className='race-card-art';art.setAttribute('aria-hidden','true');
@@ -219,9 +233,11 @@ function showSetup(next='track'){
       const badge=doc.createElement('span');badge.className='race-card-best';badge.dataset.medal=rec.medal;badge.textContent=rec.medal.toUpperCase()+' · '+rec.stars+'/'+t.gates.length+' ★';b.append(badge);
       const best=doc.createElement('span');best.className='race-card-time-best';best.textContent=(current?'PB ':'Previous PB ')+Physics.formatTime(rec.time);b.append(best);
     }
+    const go=doc.createElement('span');go.className='race-card-go';go.textContent=ready?'Tap green to race':'Press Enter to race';b.append(go);
     thumbnail.hidden=true;
     if(typeof Image==='function'){const img=new Image();img.onerror=()=>{if(thumbnail.isConnected){thumbnail.hidden=false;thumbnail.classList.add('race-fallback-preview');drawThumbnail(thumbnail,t.id)}};img.src='racing/assets/course-'+t.id+'.webp'}
    });
+   sideCue('right');
   } else if(next==='options'){
    previewCourse=config.course;setText('raceQuestion','Race options');setText('raceDescription','');
   } else if(next==='mode'){

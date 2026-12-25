@@ -314,7 +314,11 @@ console.log('Coral race-day: no added countdown delay, camera reveal/reduced mot
 {
  const h=harness({paired:true});h.api.enter();
  assert(h.get('raceSpeedChoice').hidden&&h.get('raceCup').hidden&&h.get('raceTour').hidden&&h.get('raceGarage').hidden);
- for(let i=0;i<3;i++)h.event('right');
+ const deck=()=>h.get('raceChoices').querySelectorAll('button[data-course]').map(b=>b.dataset.course+':'+b.dataset.deck).join(' ');
+ // The last track played is big in the middle; blue and red move the way the arrows point.
+ assert.equal(deck(),'metro:left coast:big alpine:right');
+ h.event('left');assert.equal(deck(),'metro:big coast:right alpine:right');h.event('right');h.event('right');assert.equal(deck(),'metro:left coast:left alpine:big');
+ h.event('right');assert.equal(deck(),'metro:left coast:left alpine:big','the picture stays while red moves on to Race options');
  assert.equal(h.current().id,'raceMoreOptions');h.event('select');
  assert.equal(h.get('raceQuestion').textContent,'Race options');assert(!h.get('raceSpeedChoice').hidden&&!h.get('raceGarage').hidden&&h.get('raceParty')===null);
  assert.equal(h.get('raceBack').textContent,'Back');h.get('raceSpeedChoice').click();assert.equal(h.get('raceQuestion').textContent,'Choose your speed');assert.equal(Physics.MODES.turbo.name,'Turbo');h.get('raceBack').click();h.get('raceBack').click();
