@@ -13,8 +13,8 @@ const FALL_REACH=.100, FALL_ALIGN=.024, FALL_SPREAD=.119;
 const STAND_DRAG=5.192, AIR_DRAG=2, DECK_DRAG=1.741;
 // Sideways curvature per metre at full hook; growing along the lane gives one
 // smooth arc whose shape does not depend on ball speed.
-const HOOK_CURVE=.0030, HOOK_POWER=1.05;
-const RAIL=HALF-BALL_R, RAIL_E=.72, RAIL_GAP=.12;
+const HOOK_CURVE=.0034, HOOK_POWER=1.05;
+const RAIL=HALF-BALL_R, RAIL_E=.50, RAIL_GAP=.12;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const finite=(n,fallback=0)=>Number.isFinite(n)?n:fallback;
 const spots=[];

@@ -18,16 +18,18 @@
   const ctx=canvas.getContext?.('2d');ctx?.scale?.(2,2);
   // Use the shared drawing whether given the live coach instance or module.
   const art=()=>(coach&&typeof coach.draw==='function'?coach:root.BallZLiveCoach)?.draw;
+  // A chip is a still picture, so it shows the finished pose of the move.
+  const still={blue:1100};
   let gesture='',frame=0,successUntil=0,state={};
   const now=()=>env.performance?.now?.()??Date.now();
   const reduced=()=>!!env.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!!doc.querySelector?.('#bzConsole')?.classList.contains('bz-reduce');
-  function paint(t){frame=0;if(el.hidden||!ctx||!gesture)return;art()?.(ctx,gesture,el.dataset.size==='chip'?0:t,reduced(),successUntil>now());if(el.dataset.size!=='chip'&&!reduced())frame=env.requestAnimationFrame?.(paint)||0}
+  function paint(t){frame=0;if(el.hidden||!ctx||!gesture)return;art()?.(ctx,gesture,el.dataset.size==='chip'?still[gesture]||0:t,reduced(),successUntil>now());if(el.dataset.size!=='chip'&&!reduced())frame=env.requestAnimationFrame?.(paint)||0}
   function kick(){if(!frame)frame=env.requestAnimationFrame?.(paint)||0;else paint(now())}
   function show(next={}){
    const changed=next.verb!==state.verb||next.line!==state.line||next.gesture!==state.gesture||next.size!==state.size||next.tone!==state.tone||next.rule!==state.rule||el.hidden;
    if(!changed)return;
    state={...next};gesture=next.gesture||'';
-   el.hidden=false;el.dataset.size=next.size==='chip'?'chip':'big';el.dataset.tone=next.tone||'';
+   el.hidden=false;el.dataset.size=next.size==='chip'?'chip':'big';el.dataset.tone=next.tone||'';el.dataset.gesture=gesture;
    verb.textContent=next.verb||'';line.textContent=next.line||'';
    // Optional picture row of what counts and what misses, for non-readers.
    rule.hidden=!next.rule||next.size==='chip';rule.innerHTML=rule.hidden?'':next.rule;
@@ -48,20 +50,25 @@
  function lesson({document:doc=root.document,host,grey,place='right',idleMs=5000,coach,env=root}={}){
   const card=create({document:doc,host,coach,env});card.el.dataset.place=place;
   const learned=new Set(),now=()=>env.performance?.now?.()??Date.now();
-  let current=null,since=0,grew=false;
+  let current=null,since=0,grew=false,timer=0;
+  function calm(){if(timer){env.clearTimeout?.(timer);timer=0}}
   function setGrey(on){if(grey)grey.dataset.bzLearning=String(!!on)}
+  // big: a move the game cannot start without. Once learned it still comes
+  // back big, after a short wait so a ball already in place never flashes it.
   function step(key,o={}){
+   calm();
    if(!key){if(current)learned.add(current);current=null;card.hide();setGrey(false);return 'hidden'}
    if(key!==current){if(current&&o.learnPrevious!==false)learned.add(current);current=key;since=now();grew=false}
-   const fresh=!learned.has(key),stalled=!fresh&&now()-since>idleMs;
+   const fresh=!learned.has(key),waited=now()-since,stalled=!fresh&&waited>(o.big?400:idleMs);
    const size=fresh||stalled?'big':'chip';
    card.show({verb:o.verb,line:size==='chip'?(o.chipLine??o.line):o.line,gesture:o.gesture,size,tone:o.tone});
    if(stalled&&!grew){grew=true;card.bump()}
-   setGrey(fresh&&o.grey!==false&&!o.moving);
+   setGrey((fresh||stalled&&o.big)&&o.grey!==false&&!o.moving);
+   if(o.big&&size==='chip')timer=env.setTimeout?.(()=>{timer=0;if(current===key)step(key,o)},Math.max(20,420-waited))||0;
    return size;
   }
   function learn(key){if(key)learned.add(key)}
-  function hide(){current=null;card.hide();setGrey(false)}
+  function hide(){calm();current=null;card.hide();setGrey(false)}
   function forget(){learned.clear();hide()}
   return {step,learn,hide,forget,card,get current(){return current},learned:key=>learned.has(key)};
  }

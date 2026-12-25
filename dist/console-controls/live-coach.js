@@ -33,6 +33,25 @@
   c.fillStyle=shade;c.fillRect(-r,-r,r*2,r*2);c.restore();
   c.strokeStyle='#162237';c.lineWidth=Math.max(1.2,r*.06);c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();c.restore();
  }
+ // Twist like a lid: blue stays on top while the grip marks on the green band
+ // travel around the ball. The arrow under it points both ways and the side
+ // being turned to is bold. turn runs from -1 (left) to 1 (right).
+ function twistCue(c,x,y,r,turn){
+  c.save();c.lineCap='round';c.strokeStyle='#26651f';c.lineWidth=2.6;
+  for(let i=0;i<14;i++){const t=i*TAU/14+turn*1.1;if(Math.cos(t)<.12)continue;const gx=x+Math.sin(t)*r*.97;c.beginPath();c.moveTo(gx,y-r*.1);c.lineTo(gx,y+r*.1);c.stroke()}
+  const cy=y+r*.62,rx=r+19,ry=r*.72,a=.16*Math.PI,at=t=>[x+rx*Math.cos(t),cy+ry*Math.sin(t)];
+  // One smooth swoosh below the ball, tapering behind solid arrowheads.
+  for(const [col,w,grow] of [['#ffffff',12,4],[colors.go,6.5,0]]){
+   c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineJoin='round';c.globalAlpha=1;
+   c.beginPath();c.ellipse(x,cy,rx,ry,0,a,Math.PI-a);c.stroke();
+   for(const s of [1,-1]){
+    const t=s>0?a:Math.PI-a,[hx,hy]=at(t),dx=s*rx*Math.sin(a),dy=-ry*Math.cos(a),big=1+Math.max(0,s*turn)*.35;
+    c.save();c.translate(hx,hy);c.rotate(Math.atan2(dy,dx));c.scale(big,big);c.lineWidth=2+grow;
+    c.beginPath();c.moveTo(-1,-9);c.lineTo(15,0);c.lineTo(-1,9);c.closePath();c.fill();c.stroke();c.restore();
+   }
+  }
+  c.restore();
+ }
  function check(c,x,y,r=18){disk(c,x,y,r+3,'#ffffff');disk(c,x,y,r,'#c8ff51');line(c,[[x-r*.5,y],[x-r*.1,y+r*.42],[x+r*.55,y-r*.42]],'#153618',4)}
  function label(c,text,x,y,color=colors.ink,size=13){c.save();c.font='900 '+size+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#ffffff';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);c.restore()}
  // Basketball shot, seen from behind the shooter as in the games: gather,
@@ -105,8 +124,8 @@
   else if(gesture==='left'||gesture==='right'){a=(gesture==='left'?1:-1)*(.12+p*.48);}
   else if(gesture==='pass'){x=70+100*p;}
   else if(gesture==='cross-left'||gesture==='cross-right')x=120+(gesture.endsWith('left')?-1:1)*38*p;
-  else if(gesture==='blue'){a=-Math.PI/2*(1-p);blueUp=true;}
-  else if(gesture==='twist'||gesture==='twist-only'||gesture==='power'){blueUp=true;a=Math.sin(cycle*TAU)*.35;}
+  else if(gesture==='blue'){const k=reduced?1:cycle<.35?cycle/.35:cycle>.93?(1-cycle)/.07:1;a=-Math.PI/2*(1-k*k*(3-2*k));blueUp=true;} // turn up, then stay blue on top
+  else if(gesture==='twist'||gesture==='twist-only'||gesture==='power'){blueUp=true;}
   else if(gesture==='tap-blue'||gesture==='tap-green-up')blueUp=true;
   else if(gesture==='red-floor'){floorY=124;y=60+34*p;a=-Math.PI/2;} // red side up, set on the floor
   else if(gesture==='floor'){floorY=124;y=60+34*p;}
@@ -155,8 +174,7 @@
   else if(gesture==='roll'||gesture==='steer'){if(gesture==='steer'&&(reduced||cycle<.5)){arrow(c,56,40,-1,0,colors.go);arrow(c,184,40,1,0,colors.go)}else arrow(c,192,56,0,-1,colors.go)}
   else if(gesture==='toss'||gesture==='toss-plain'){arrow(c,192,48,0,-1,colors.toss);if(gesture==='toss')curved(c,x,y,r+11,-.2*Math.PI,-.8*Math.PI,true,colors.toss)}
   else if(gesture==='twist'||gesture==='twist-only'||gesture==='power'){
-   c.save();for(const [col,w] of [['#ffffff',9],[colors.go,5]]){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.ellipse(x,y+4,r+20,12,0,.15,Math.PI-.15);c.stroke()}c.restore();
-   const te=Math.PI-.15,ax=x+(r+20)*Math.cos(te),ay=y+4+12*Math.sin(te);arrow(c,ax,ay,-(r+20)*Math.sin(te),12*Math.cos(te),colors.go);
+   twistCue(c,x,y,r,reduced?0:Math.sin(cycle*TAU));
   }
   const tap={'tap-blue':[x,y-r*.55,colors.right],'tap-red':[x+r*.55,y,colors.left],'tap-side-blue':[x-r*.55,y,colors.right],'tap-green':[x,y,colors.go],'tap-green-up':[x,y,colors.go],twist:[x,y,colors.go],power:[x,y,colors.go]}[gesture];
   if(tap&&(!['twist','power'].includes(gesture)||reduced||cycle>.68))ring(c,tap[0],tap[1],cycle*1.5%1,tap[2],reduced);

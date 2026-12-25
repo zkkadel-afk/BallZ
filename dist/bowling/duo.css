@@ -110,3 +110,11 @@
 #bowling-duo .bduo-guest{max-width:520px;width:100%}
 @media(max-aspect-ratio:1/1){#bowling-duo .bduo-player span{display:none}#bowling-duo .bduo-pinmap{display:none}}
 @media(prefers-reduced-motion:reduce){#bowling-duo .bduo-banner{animation:none}}
+/* Same cues as one-ball Bowling: shake for bumpers, blue card centre stage. */
+#bowling-duo .bduo-chip{display:flex;align-items:center;gap:9px}
+#bowling-duo [data-input=ball] .bduo-chip::after{content:'';width:18px;height:18px;margin-right:4px;border-radius:50%;background:linear-gradient(90deg,#3975ee 0 44%,#bafb45 44% 56%,#eb5369 56%);box-shadow:0 0 0 1.5px #fff;animation:bduo-shake 2.4s ease-in-out infinite}
+@keyframes bduo-shake{0%,45%,100%{transform:none}5%,15%,25%,35%{transform:translateX(-4px) rotate(-14deg)}10%,20%,30%,40%{transform:translateX(4px) rotate(14deg)}}
+#bowling-duo .bz-move-card[data-size=big][data-gesture=blue]{left:0;right:0;margin-inline:auto;width:min(80%,480px);top:30%;bottom:6%;transform-origin:50% 100%}
+#bowling-duo .bz-move-card[data-size=big][data-gesture=blue] .bz-mc-verb{font-size:clamp(30px,4vw,64px);color:#185cd4}
+#bowling-duo .bduo-lane:has(.bz-move-card[data-size=big][data-gesture=blue]:not([hidden])) .bduo-prompt{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#bowling-duo [data-input=ball] .bduo-chip::after{animation:none}}
