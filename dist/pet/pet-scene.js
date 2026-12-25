@@ -1,8 +1,11 @@
-/* Ball Pet 3D: the room inside Ball2 and the five pets who live there.
+/* Ball Pet 3D: the cozy room inside Ball2 and the five pets who live there.
    Rendering only. The game moves the pet and says how it feels; this file
-   draws the room (blue half, red half, glowing green seam), the window you
-   look through, the pet with its face, and the little effects: dizzy stars,
-   hearts, Zzz, sneeze sparks and puffs. Uses the shared three.js bundle. */
+   draws the room (blue half, wide green seam band, red half, with a window
+   nook, a shelf, a swing that always hangs toward real down, a lantern and a
+   few toys fixed to the walls), the window you look through, the pet with its
+   face, and the little effects: dizzy stars, hearts, Zzz, sneeze sparks, knock
+   ripples and puffs. Everything is drawn in code. Uses the shared three.js
+   bundle. */
 (function(root){
 'use strict';
 const T=root.CandyThree;
@@ -32,23 +35,24 @@ function roomTexture(){
   // Decorations, widened near the poles so they look round on the sphere.
   const deco=(lat,lon,draw)=>{const y=latY(lat),x=(lon/360)*W,sx=1/Math.max(.25,Math.cos(lat*Math.PI/180));for(const dx of [0,-W,W]){g.save();g.translate(x+dx,y);g.scale(sx,1);draw(g);g.restore();}};
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  // blue sky: tiny stars, sparkles, a few planets and moons
-  for(let i=0;i<320;i++){const lat=8+rnd()*72,lon=rnd()*360,r=1.2+rnd()*2.6;deco(lat,lon,g=>{g.fillStyle='rgba(255,255,255,'+(.25+rnd()*.5)+')';g.beginPath();g.arc(0,0,r,0,TAU);g.fill();});}
-  for(let i=0;i<46;i++){const lat=12+rnd()*58,lon=rnd()*360,r=7+rnd()*9;deco(lat,lon,g=>{g.fillStyle='rgba(255,247,214,.85)';g.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=k%2?r*.28:r;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}g.closePath();g.fill();});}
-  const planets=[[34,30,'#ffd36b','#ffb03b',true],[52,140,'#9be7ff','#56b8ff',false],[28,215,'#ffb3e0','#ff7cc4',true],[48,300,'#c2ffb0','#7fe08e',false],[20,95,'#fff3c4','#ffd87a',false]];
-  for(const [lat,lon,a,b,ring] of planets)deco(lat,lon,g=>{const r=26;const pg=g.createRadialGradient(-8,-8,2,0,0,r);pg.addColorStop(0,a);pg.addColorStop(1,b);g.fillStyle=pg;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();if(ring){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=4;g.beginPath();g.ellipse(0,2,r*1.6,r*.42,-.25,0,TAU);g.stroke();}});
-  for(const [lat,lon] of [[40,250],[60,60],[22,330]])deco(lat,lon,g=>{g.fillStyle='#fff6d8';g.beginPath();g.arc(0,0,18,0,TAU);g.fill();g.fillStyle='#2457d6';g.beginPath();g.arc(8,-5,16,0,TAU);g.fill();});
-  // red half: soft polka dots and little hearts
-  for(let i=0;i<150;i++){const lat=-(10+rnd()*68),lon=rnd()*360,r=5+rnd()*7;deco(lat,lon,g=>{g.fillStyle='rgba(255,236,226,'+(.16+rnd()*.18)+')';g.beginPath();g.arc(0,0,r,0,TAU);g.fill();});}
-  for(let i=0;i<60;i++){const lat=-(12+rnd()*60),lon=rnd()*360,s=16+rnd()*12;deco(lat,lon,g=>{g.fillStyle='rgba(255,214,222,.55)';heartPath(g,0,0,s);g.fill();});}
+  // soft plaster on both halves: speckles and a few carved rings, like the ball's own details
+  for(let i=0;i<900;i++){const blue=i%2===0,lat=(blue?1:-1)*(12+rnd()*74),lon=rnd()*360,r=1.5+rnd()*4;deco(lat,lon,g=>{g.fillStyle=blue?'rgba(10,26,96,'+(.12+rnd()*.2)+')':'rgba(130,28,52,'+(.1+rnd()*.18)+')';g.beginPath();g.arc(0,0,r,0,TAU);g.fill();});}
+  for(let i=0;i<260;i++){const blue=i%2===0,lat=(blue?1:-1)*(14+rnd()*70),lon=rnd()*360,r=2+rnd()*3;deco(lat,lon,g=>{g.fillStyle=blue?'rgba(160,196,255,.16)':'rgba(255,220,214,.18)';g.beginPath();g.arc(0,0,r,0,TAU);g.fill();});}
+  const rings=[[34,30,'#163184'],[22,150,'#163184'],[44,260,'#163184'],[-30,70,'#9c2a42'],[-24,250,'#9c2a42'],[-40,330,'#9c2a42']];
+  for(const [lat,lon,c] of rings)deco(lat,lon,g=>{g.strokeStyle=c;g.globalAlpha=.55;g.lineWidth=6;for(const r of [30,16]){g.beginPath();g.arc(0,0,r,0,TAU);g.stroke();}g.fillStyle=c;g.beginPath();g.arc(0,0,5,0,TAU);g.fill();g.globalAlpha=1;});
+  // the wide green seam band with little daylight windows and moss along its edges
+  const bandTop=latY(9),bandBot=latY(-9);
+  let bg=g.createLinearGradient(0,bandTop,0,bandBot);bg.addColorStop(0,'#6fc534');bg.addColorStop(.5,'#9be84a');bg.addColorStop(1,'#62b52b');g.fillStyle=bg;g.fillRect(0,bandTop,W,bandBot-bandTop);
+  g.fillStyle='rgba(60,120,30,.55)';g.fillRect(0,bandTop,W,5);g.fillRect(0,bandBot-5,W,5);
+  for(let k=0;k<12;k++){const x=(k+.5)/12*W,y=mid-2;g.fillStyle='#4f9a25';roundRect(g,x-30,y-22,60,44,18);g.fill();const wg=g.createLinearGradient(0,y-16,0,y+16);wg.addColorStop(0,'#fbffe8');wg.addColorStop(1,'#bfe6a0');g.fillStyle=wg;roundRect(g,x-23,y-16,46,32,13);g.fill();}
+  for(let i=0;i<140;i++){const x=rnd()*W,y=rnd()<.5?bandTop:bandBot,rx=8+rnd()*18,ry=4+rnd()*7;g.fillStyle=rnd()<.5?'#4c9a26':'#86d83e';g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill();}
+  for(let i=0;i<26;i++){const x=rnd()*W,top=rnd()<.5;g.strokeStyle='#3f8f2f';g.lineWidth=3;g.beginPath();g.moveTo(x,top?bandTop:bandBot);g.quadraticCurveTo(x+rnd()*30-15,(top?bandTop-26:bandBot+26),x+rnd()*20-10,top?bandTop-44:bandBot+44);g.stroke();g.fillStyle='#63c64a';g.beginPath();g.ellipse(x+4,top?bandTop-30:bandBot+30,6,3.5,.6,0,TAU);g.fill();}
   // cosy rugs at both poles
   const rug=(top,c1,c2,stitch)=>{const y0=top?0:H,dir=top?1:-1;for(let k=0;k<4;k++){g.fillStyle=k%2?c2:c1;g.fillRect(0,top?k*14:H-(k+1)*14,W,14);}g.strokeStyle=stitch;g.lineWidth=3;g.setLineDash([14,12]);g.beginPath();g.moveTo(0,y0+dir*62);g.lineTo(W,y0+dir*62);g.stroke();g.setLineDash([]);
    const gg=g.createLinearGradient(0,y0+dir*56,0,y0+dir*90);gg.addColorStop(0,top?'rgba(120,170,255,.55)':'rgba(255,220,200,.55)');gg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gg;g.fillRect(0,Math.min(y0+dir*56,y0+dir*90),W,34);};
   rug(true,'#6d9bff','#5687f5','rgba(255,255,255,.7)');
   rug(false,'#ffd6c4','#ffc4b0','rgba(214,80,100,.6)');
-  // seam: dark groove edges, the lime band itself is a 3D ring
-  g.fillStyle='#162237';g.fillRect(0,mid-16,W,32);
-  g.fillStyle='#bafb45';g.fillRect(0,mid-7,W,14);
+  // seam: the lime ring itself is 3D
  });
 }
 function radialTex(inner,outer,size=128){return canvasTex(size,size,(g,W,H)=>{const r=g.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);r.addColorStop(0,inner);r.addColorStop(1,outer);g.fillStyle=r;g.fillRect(0,0,W,H);});}
@@ -64,6 +68,7 @@ function spriteTextures(){
  SPRITE.pixel=canvasTex(64,64,(g,W)=>{g.fillStyle='#7ff3ff';g.fillRect(14,14,36,36);g.fillStyle='rgba(127,243,255,.35)';g.fillRect(4,4,56,56);});
  SPRITE.drop=canvasTex(128,128,(g,W)=>{g.fillStyle='#9fd8ff';g.strokeStyle='#2f6fb8';g.lineWidth=6;g.beginPath();g.moveTo(64,14);g.bezierCurveTo(90,52,100,70,100,84);g.arc(64,84,36,0,Math.PI);g.bezierCurveTo(28,70,38,52,64,14);g.fill();g.stroke();});
  SPRITE.shadow=radialTex('rgba(20,8,30,.55)','rgba(20,8,30,0)',128);
+ SPRITE.ring=canvasTex(128,128,(g,W)=>{g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=10;g.beginPath();g.arc(W/2,W/2,W/2-10,0,TAU);g.stroke();});
 }
 
 // ---------- faces ----------
@@ -199,6 +204,8 @@ function buildDragon(){
  for(const s of [-1,1]){
   const horn=mesh(new T.ConeGeometry(.034,.12,20),M.std('#fff3d1',{roughness:.4}),{x:s*.1,y:.225,z:-.01,rz:-s*.35,rx:-.2});g.add(horn);
   const foot=mesh(sphere(.06),purple,{x:s*.11,y:-.21,z:.07,sy:.6});g.add(foot);
+  // stubby arms on shoulder hinges, so it can flail, wave and hug
+  const arm=new T.Group();arm.position.set(s*.2,-.05,.09);arm.add(mesh(sphere(.05),purple,{x:s*.02,y:-.045,sy:1.4}));arm.add(mesh(sphere(.022,16),cream,{x:s*.03,y:-.105}));g.add(arm);(parts.arms||(parts.arms=[])).push({arm,s});
  }
  // back spikes
  for(let i=0;i<4;i++){const a=.35+i*.42;g.add(mesh(new T.ConeGeometry(.034-i*.004,.075,16),orange,{y:Math.cos(a)*.245,z:-Math.sin(a)*.245,rx:-a}));}
@@ -298,6 +305,53 @@ function buildPuppy(){
 }
 const BUILD={jelly:buildJelly,dragon:buildDragon,hamster:buildHamster,robot:buildRobot,puppy:buildPuppy};
 
+// ---------- the room's furniture ----------
+// A point on the wall at a latitude (+ is the blue half) and longitude
+// (180 is the back wall, straight through the window).
+function wallDir(lat,lon){const a=lat*Math.PI/180,o=lon*Math.PI/180;return V(Math.cos(a)*Math.sin(o),Math.sin(a),Math.cos(a)*Math.cos(o));}
+function furnish(room,clip){
+ const clay=(color,o={})=>new T.MeshStandardMaterial({color,roughness:.82,metalness:0,clippingPlanes:clip,...o});
+ const wood=clay('#9a6a3f'),woodDark=clay('#6d4526'),frame=clay('#14307f',{roughness:.6});
+ // place a group on the wall, its +Z facing into the room, its +Y toward the blue pole
+ const place=(grp,lat,lon,inset=.012,size=1.4)=>{grp.position.copy(wallDir(lat,lon).multiplyScalar(1-inset));grp.lookAt(0,0,0);grp.scale.setScalar(size);room.add(grp);return grp;};
+ const sky=canvasTex(256,256,(g,W,H)=>{const r=g.createRadialGradient(W*.45,H*.35,8,W/2,H/2,W*.6);r.addColorStop(0,'#f5ffe0');r.addColorStop(.5,'#cdeaa8');r.addColorStop(1,'#7fb87a');g.fillStyle=r;g.fillRect(0,0,W,H);g.fillStyle='rgba(120,180,100,.8)';g.beginPath();g.moveTo(0,H*.62);g.quadraticCurveTo(W*.3,H*.45,W*.55,H*.6);g.quadraticCurveTo(W*.8,H*.72,W,H*.55);g.lineTo(W,H);g.lineTo(0,H);g.fill();g.fillStyle='rgba(255,252,224,.9)';g.beginPath();g.arc(W*.66,H*.3,24,0,TAU);g.fill();});
+ // 1. round window with a cushion nook, on the blue wall
+ {const g=new T.Group();
+  const glassMat=new T.MeshBasicMaterial({map:sky,clippingPlanes:clip});glassMat.color.setScalar(1.15);
+  g.add(mesh(new T.CircleGeometry(.15,48),glassMat,{z:-.005,shadow:false}));
+  g.add(mesh(new T.TorusGeometry(.155,.024,14,56),frame));
+  const cush=clay('#86a8f5');g.add(mesh(sphere(.09,32),clay('#5d86e8'),{y:-.12,z:.04,sx:1.7,sy:.42,sz:.75}));
+  g.add(mesh(sphere(.05,24),cush,{x:-.06,y:-.085,z:.06,sx:1.2,sy:.8,sz:.8}));g.add(mesh(sphere(.05,24),cush,{x:.06,y:-.088,z:.06,sx:1.25,sy:.75,sz:.8}));
+  place(g,30,215);}
+ // 2. a shelf with a book and a leaf, on the blue wall
+ {const g=new T.Group();
+  g.add(mesh(new T.BoxGeometry(.3,.024,.08),wood,{z:.04}));g.add(mesh(new T.BoxGeometry(.3,.01,.08),woodDark,{y:-.016,z:.04}));
+  g.add(mesh(new T.BoxGeometry(.11,.032,.065),clay('#f1e3c6'),{x:-.06,y:.028,z:.045}));g.add(mesh(new T.BoxGeometry(.112,.01,.067),clay('#c94f6d'),{x:-.06,y:.046,z:.045}));
+  g.add(mesh(sphere(.045,20),clay('#63c64a'),{x:.07,y:.03,z:.05,sx:1.4,sy:.25,sz:.7,rz:.6}));
+  place(g,24,148);}
+ // 3. a little round window on the other side, so every way you turn has something
+ {const g=new T.Group();const glassMat=new T.MeshBasicMaterial({map:sky,clippingPlanes:clip});
+  g.add(mesh(new T.CircleGeometry(.09,40),glassMat,{z:-.004,shadow:false}));g.add(mesh(new T.TorusGeometry(.094,.018,12,44),frame));place(g,36,95);}
+ {const g=new T.Group();const glassMat=new T.MeshBasicMaterial({map:sky,clippingPlanes:clip});
+  g.add(mesh(new T.CircleGeometry(.09,40),glassMat,{z:-.004,shadow:false}));g.add(mesh(new T.TorusGeometry(.094,.018,12,44),frame));place(g,40,300);}
+ // 4. a warm lantern, high on the blue wall
+ {const g=new T.Group();g.add(mesh(sphere(.035,24),new T.MeshStandardMaterial({color:'#ffe27a',emissive:'#ffcf4a',emissiveIntensity:2.2,roughness:.4,clippingPlanes:clip}),{z:.04,shadow:false}));
+  g.add(mesh(new T.CylinderGeometry(.012,.02,.03,12),woodDark,{y:.04,z:.04}));place(g,52,175);}
+ // 5. toys on the red floor: a ball, a sprouting pot and a floor cushion
+ {const g=new T.Group();g.add(mesh(sphere(.045,28),clay('#ffd44f'),{z:.04}));g.add(mesh(new T.TorusGeometry(.046,.008,8,32),clay('#ff8a3c'),{z:.04,ry:Math.PI/2}));place(g,-42,232);}
+ {const g=new T.Group();g.add(mesh(new T.CylinderGeometry(.045,.034,.07,20),clay('#a8532f'),{y:0,z:.045}));
+  for(const [x,rz] of [[-.015,.5],[.015,-.5],[0,0]])g.add(mesh(sphere(.022,16),clay('#63c64a'),{x,y:.06,z:.045,sx:.55,sy:1.4,sz:.4,rz}));place(g,-38,128);}
+ {const g=new T.Group();g.add(mesh(sphere(.08,28),clay('#ffb3a0'),{z:.03,sx:1.5,sy:1.1,sz:.4}));place(g,-30,300);}
+ // 6. the swing: ropes from a hook near the blue pole; the game tells it which way is down
+ const hook=new T.Group();hook.position.copy(wallDir(64,190).multiplyScalar(.985));hook.scale.setScalar(1.25);room.add(hook);
+ const rope=clay('#c89a63'),swing=new T.Group();hook.add(swing);
+ const L=.36;
+ for(const x of [-.07,.07])swing.add(mesh(new T.CylinderGeometry(.005,.005,L,6),rope,{x,y:-L/2}));
+ swing.add(mesh(new T.BoxGeometry(.2,.022,.07),wood,{y:-L}));swing.add(mesh(new T.BoxGeometry(.2,.008,.07),woodDark,{y:-L-.014}));
+ hook.add(mesh(sphere(.016,12),woodDark,{shadow:false}));
+ return {hook,swing,dir:V(0,-1,0),vel:V(),inward:hook.position.clone().normalize().multiplyScalar(-1)};
+}
+
 // ---------- the scene ----------
 function create(canvas,{onLost}={}){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
@@ -328,10 +382,12 @@ function create(canvas,{onLost}={}){
  const windowClip=[new T.Plane(V(0,0,-1),GLASS)];
  const seam=new T.Mesh(new T.TorusGeometry(.988,.03,20,220),new T.MeshStandardMaterial({color:'#bafb45',emissive:'#9be62c',emissiveIntensity:.3,roughness:.35,clippingPlanes:windowClip}));seam.rotation.x=Math.PI/2;seam.receiveShadow=true;room.add(seam);
  // fairy lights along the seam
- const bulbs=new T.InstancedMesh(new T.SphereGeometry(.017,16,12),new T.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:3,roughness:.3,clippingPlanes:windowClip}),40);
+ const bulbs=new T.InstancedMesh(new T.SphereGeometry(.017,16,12),new T.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:1.3,roughness:.3,clippingPlanes:windowClip}),40);
  const cols=['#ffd35a','#ff7fc2','#7ff3ff','#fff4d6'].map(c=>new T.Color(c));const o3=new T.Object3D();
  for(let i=0;i<40;i++){const a=i/40*TAU;o3.position.set(Math.cos(a)*.955,0,Math.sin(a)*.955);o3.updateMatrix();bulbs.setMatrixAt(i,o3.matrix);bulbs.setColorAt(i,cols[i%4]);}
  room.add(bulbs);
+ // furniture fixed to the walls (it turns with the ball), all made from simple shapes
+ const swing=furnish(room,windowClip);
  // The window: a dark bezel ring with a thin lime line, and a hint of glass.
  const bezel=new T.Mesh(new T.TorusGeometry(.998,.07,28,180),M.phys('#0c1428',{roughness:.25,metalness:.5,clearcoat:1,clearcoatRoughness:.12}));bezel.position.z=GLASS;scene.add(bezel);
  const lime=new T.Mesh(new T.TorusGeometry(.935,.007,10,180),M.glow('#bafb45',.8));lime.position.z=GLASS+.02;scene.add(lime);
@@ -388,7 +444,7 @@ function create(canvas,{onLost}={}){
  // state for animation
  const squash={k:0,v:0,axis:V(0,1,0),stiff:240,damp:12};
  const tmpQ=new T.Quaternion(),tmpM=new T.Matrix4(),up=V(0,1,0),fwd=V(0,0,1);
- let tumbleAngle=0,tumbleAxis=V(1,0,0),blinkAt=1.5,blink=0,lookV={x:0,y:0},lookT={x:0,y:0},lookAt=0,clock=0,shakeCam=0,zzAt=0,lean=V(),earV=[0,0],earA=[0,0],wag=0,flap=0,lastFace='',faceAt=0,heartAt=0,sparkleAt=0;
+ let knockLook=0,knockX=0,knockY=0,waveSide=0,tumbleAngle=0,tumbleAxis=V(1,0,0),blinkAt=1.5,blink=0,lookV={x:0,y:0},lookT={x:0,y:0},lookAt=0,clock=0,shakeCam=0,zzAt=0,lean=V(),earV=[0,0],earA=[0,0],wag=0,flap=0,lastFace='',faceAt=0,heartAt=0,sparkleAt=0;
  const petPos=V(0,-.75,-.1);
  const smoothUp=V(0,1,0);
 
@@ -415,13 +471,36 @@ function create(canvas,{onLost}={}){
   if(kind==='giggle'||kind==='whee'){for(let i=0;i<3;i++)emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.1,.3),.1)),{vel:[rand(-.3,.3),rand(.1,.5),0],life:.7,size:rand(.04,.07),additive:true,tint:'#ffffff',spin:3});}
   if(kind==='grumble'){emit('drop',petPos.clone().addScaledVector(headUp,.22).add(V(.17,0,.1)),{vel:[.05,.1,0],life:.9,size:.06});}
   if(kind==='wake'){for(let i=0;i<4;i++)emit('sparkle',petPos.clone().addScaledVector(headUp,.25).add(V(rand(-.2,.2),0,.1)),{vel:[rand(-.2,.2),.4,0],life:.6,size:.05,additive:true});}
+  if(kind==='whoa'){for(let i=0;i<6;i++)emit('sparkle',petPos.clone().addScaledVector(headUp,.3).add(V(rand(-.25,.25),0,.1)),{vel:[rand(-.5,.5),rand(.2,.7),0],life:.6,size:rand(.04,.07),additive:true,tint:'#ffffff',spin:4});for(let i=0;i<3;i++)emit('puff',petPos.clone(),{vel:[rand(-.3,.3),rand(0,.3),rand(0,.2)],life:.45,size:.05,grow:1.2});}
   if(kind==='pop'){for(let i=0;i<7;i++)emit('sparkle',petPos.clone().add(V(rand(-.3,.3),rand(-.2,.3),.15)),{vel:[rand(-.8,.8),rand(0,.9),rand(0,.3)],life:.8,size:rand(.05,.09),additive:true,tint:['#bafb45','#ffffff','#ffd35a'][i%3],spin:4});for(let i=0;i<6;i++)emit('puff',petPos.clone(),{vel:[rand(-.5,.5),rand(-.1,.5),rand(0,.3)],life:.45,size:.06,grow:1.2});}
  }
 
+ // Knock on the blue or red half: a ripple on that wall, and the pet looks over and waves.
+ function knock(side){
+  if(!pet)return;
+  const pole=V(0,side==='red'?-1:1,0).applyQuaternion(room.quaternion);
+  // the knocked half's middle as seen through the window (always on the back wall)
+  const p=pole.clone().multiplyScalar(.8).add(V(0,0,-.6)).normalize();
+  const hit=p.clone().multiplyScalar(.97),tint=side==='red'?'#ffb0bb':'#9cc0ff';
+  for(let i=0;i<2;i++){const r=emit('ring',hit,{life:.55+i*.15,size:.06,grow:3.5,tint,additive:true});if(r)r.life=r.max=.55+i*.15;}
+  for(let i=0;i<4;i++)emit('sparkle',hit,{vel:[rand(-.3,.3),rand(-.3,.3),rand(.1,.4)],life:.5,size:.05,additive:true,tint});
+  shakeCam=Math.min(.03,shakeCam+.012);
+  const local=hit.clone().sub(petPos).applyQuaternion(tmpQ.copy(pivot.quaternion).invert());
+  knockX=clamp(local.x*2.4,-1,1);knockY=clamp(-local.y*1.6,-1,1);knockLook=1.8;waveSide=local.x>=0?1:-1;
+ }
+ // Which half of the wall is under a point on the canvas (CSS pixels): 'blue', 'red' or null.
+ const ray=new T.Raycaster(),ndc=new T.Vector2();
+ function wallSide(x,y){
+  ndc.set(x/width*2-1,-(y/height)*2+1);ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObject(shell,false);if(!hits.length)return null;
+  const lp=room.worldToLocal(hits[0].point.clone());
+  return lp.y>.06?'blue':lp.y<-.06?'red':null;
+ }
  // s: {roomQ:[w,x,y,z], pos:[x,y,z], vel:[...], felt:[...], contact, state, face, airborne, rocking, petAccel:[...]}
  function update(dt,s){
   clock+=dt;
   room.quaternion.set(s.roomQ[1],s.roomQ[2],s.roomQ[3],s.roomQ[0]);
+  stepSwing(dt);
   if(!pet)return;
   petPos.set(...s.pos);
   // which way is up for the pet: away from what it feels, or off the wall
@@ -453,6 +532,8 @@ function create(canvas,{onLost}={}){
   if(s.state==='dizzy'){leanZ+=Math.sin(clock*7)*.16;leanX+=Math.cos(clock*5)*.08;}
   if(s.state==='giggle'&&!s.airborne){leanZ+=Math.sin(clock*18)*.06;}
   if(s.state==='glitch'){leanZ+=(Math.random()-.5)*.12;}
+  if(s.state==='whoa'){leanZ+=Math.sin(clock*11)*.1;}
+  if(s.state==='wave'){leanZ+=-waveSide*.12;}
   sqB.rotation.set(leanX,0,leanZ);
   // squash spring (jelly jiggles longest)
   const stiff=pet.wobble>.5?150:260,damp=pet.wobble>.5?5.5:13;
@@ -467,6 +548,7 @@ function create(canvas,{onLost}={}){
   if(blink>0)blink=Math.max(0,blink-dt*7);
   lookAt-=dt;if(lookAt<=0){lookAt=rand(.8,2.6);lookT={x:rand(-.7,.7),y:rand(-.4,.4)};if(Math.random()<.4)lookT={x:0,y:0};}
   if(sp>.4){lookT={x:clamp(local.x*.7,-1,1),y:clamp(-local.y*.5,-1,1)};}
+  if(knockLook>0){knockLook-=dt;lookT={x:knockX,y:knockY};}
   lookV.x+=(lookT.x-lookV.x)*(1-Math.exp(-dt*10));lookV.y+=(lookT.y-lookV.y)*(1-Math.exp(-dt*10));
   paintFace(s.face,dt);
   animateParts(dt,s,local);
@@ -489,6 +571,22 @@ function create(canvas,{onLost}={}){
   shakeCam*=Math.exp(-dt*8);
   camera.position.set(baseCam.x+(Math.random()-.5)*shakeCam,baseCam.y+(Math.random()-.5)*shakeCam,baseCam.z);camera.lookAt(look);
  }
+ // The swing hangs toward real down (a damped pendulum), but can't swing into the wall.
+ const downL=V(),swingTmp=V();
+ function stepSwing(dt){
+  if(!swing)return;
+  downL.set(0,-1,0).applyQuaternion(tmpQ.copy(room.quaternion).invert());
+  const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
+  for(let i=0;i<n;i++){
+   swingTmp.copy(downL).sub(swing.dir).multiplyScalar(26).addScaledVector(swing.vel,-1.8);
+   swing.vel.addScaledVector(swingTmp,h);swing.dir.addScaledVector(swing.vel,h).normalize();
+   swing.vel.addScaledVector(swing.dir,-swing.vel.dot(swing.dir));
+   // keep the ropes off the wall: at least a little inward from the hook
+   const inw=swing.dir.dot(swing.inward);
+   if(inw<.25){swing.dir.addScaledVector(swing.inward,.25-inw).normalize();const vi=swing.vel.dot(swing.inward);if(vi<0)swing.vel.addScaledVector(swing.inward,-vi*1.3);}
+  }
+  swing.swing.quaternion.setFromUnitVectors(V(0,-1,0),swing.dir);
+ }
  function paintFace(expr,dt){
   const f=pet.face;faceAt-=dt;
   const animated=expr==='dizzy'||expr==='love'||expr==='glitch';
@@ -505,7 +603,7 @@ function create(canvas,{onLost}={}){
   const P=pet.parts,st=s.state;
   const accel=V(...(s.petAccel||[0,0,0])).applyQuaternion(tmpQ.copy(pivot.quaternion).invert());
   if(P.bubbles)P.bubbles.forEach(b=>{const u=b.userData;u.y=(u.y+dt*.12*u.s)%1;b.position.set(Math.cos(u.a+clock*u.s)*u.r,-.14+u.y*.26,Math.sin(u.a+clock*u.s)*u.r*.6);b.scale.setScalar(Math.sin(u.y*Math.PI)+.2);});
-  if(P.wings){const flying=s.airborne||st==='giggle'||st==='wow';flap+=dt*(flying?22:st==='asleep'?0:st==='love'?6:2.2);const amp=flying?.75:st==='asleep'?.05:.18;P.wings.forEach(({hinge,s:side})=>{hinge.rotation.set(0,side*(.25+Math.sin(flap)*amp),side*(.2+Math.sin(flap)*amp*.6));});}
+  if(P.wings){const flying=s.airborne||st==='giggle'||st==='wow'||st==='whoa';flap+=dt*(flying?22:st==='asleep'?0:st==='love'?6:2.2);const amp=flying?.75:st==='asleep'?.05:.18;P.wings.forEach(({hinge,s:side})=>{hinge.rotation.set(0,side*(.25+Math.sin(flap)*amp),side*(.2+Math.sin(flap)*amp*.6));});}
   if(P.tail&&P.tail.beads){const sway=Math.sin(clock*(st==='love'||s.rocking?9:2.4))*(st==='asleep'?.05:.3);P.tail.beads.forEach((b,i)=>{const t=i/6;b.position.set(Math.sin(sway*t*2)*.06*t,-.02+t*t*.12,-t*.15);});const last=P.tail.beads[5].position;P.tail.spade.position.set(last.x,last.y+.05,last.z-.015);P.tail.spade.rotation.set(-.3,0,sway*.5);}
   if(P.cap){const target=clamp(-accel.x*.02,-.5,.5);earV[0]+=((target)-earA[0])*dt*30-earV[0]*dt*6;earA[0]+=earV[0]*dt;P.cap.top.rotation.z=earA[0]+(st==='asleep'?.25+Math.sin(clock*1.6)*.05:0);P.cap.top.rotation.x=-.1+Math.sin(clock*1.3)*.03;}
   if(P.ears){
@@ -515,7 +613,9 @@ function create(canvas,{onLost}={}){
   if(P.antennae)P.antennae.forEach(({base,s:side},i)=>{base.rotation.z=-side*.28+Math.sin(clock*3+i*1.7)*.08+clamp(-accel.x*.01,-.3,.3);base.rotation.x=Math.sin(clock*2.2+i)*.06;});
   if(P.tail&&!P.tail.beads){const fast=st==='love'||s.rocking||st==='giggle';wag+=dt*(fast?26:st==='asleep'?0:st==='idle'?5:8);P.tail.rotation.y=Math.sin(wag)*(fast?.75:.3);P.tail.rotation.x=-.3;}
   if(P.bulb){const col=st==='love'?'#ff7ad1':st==='ouch'||st==='glitch'?'#ff6b7d':st==='giggle'?'#ffe15a':st==='asleep'?'#2b4d6a':st==='dizzy'?(Math.sin(clock*12)>0?'#ff6b7d':'#62f2ff'):'#62f2ff';P.bulb.material.color.set(col);P.bulb.material.emissive.set(col);P.bulb.material.emissiveIntensity=st==='asleep'?.5+Math.sin(clock*1.6)*.3:2.2;}
-  if(P.arms){const flail=s.airborne||st==='wow'||st==='glitch';P.arms.forEach(({arm,s:side},i)=>{arm.rotation.z=side*(flail?.9+Math.sin(clock*20+i)*.5:st==='giggle'?.5+Math.sin(clock*14)*.3:.12+Math.sin(clock*2+i)*.05);});}
+  if(P.arms){const flail=s.airborne||st==='wow'||st==='glitch'||st==='whoa';P.arms.forEach(({arm,s:side},i)=>{
+   if(st==='wave'&&side===waveSide){arm.rotation.z=side*(2.3+Math.sin(clock*16)*.45);return;}
+   arm.rotation.z=side*(flail?.9+Math.sin(clock*20+i)*.5:st==='giggle'?.5+Math.sin(clock*14)*.3:st==='love'?-.35:.12+Math.sin(clock*2+i)*.05);});}
   if(P.lights)P.lights.forEach((l,i)=>{l.material.emissiveIntensity=st==='asleep'?.3:1+((Math.floor(clock*4)+i)%3===0?1.8:0);});
  }
  function render(){composer.render();}
@@ -536,7 +636,7 @@ renderer.setPixelRatio(1);renderer.setSize(size,size,false);
  function dispose(){disposeTree(scene);composer.dispose?.();renderer.dispose();}
  // Where a point above the pet's head is on screen, in CSS pixels.
  function headOnScreen(lift=.36){const p=petPos.clone().addScaledVector(smoothUp,lift).project(camera);return {x:(p.x+1)/2*width,y:(1-p.y)/2*height};}
- return {setPet,update,render,resize,setFrame,bump,fx,portraits,dispose,headOnScreen,get pet(){return pet;},renderer,scene,camera};
+ return {setPet,update,render,resize,setFrame,bump,fx,knock,wallSide,portraits,dispose,headOnScreen,get pet(){return pet;},renderer,scene,camera};
 }
 
 root.BallZPetScene={supported:true,create,drawCuteFace,drawScreenFace,GLASS};

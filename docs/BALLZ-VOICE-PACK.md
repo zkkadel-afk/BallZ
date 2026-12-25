@@ -340,8 +340,11 @@ Original stock Ryan, independently synthesized complete lines (pinned revision, 
 - You found every move!
 - Your pet loves you!
 - Pick a new pet!
+- Flip it over.
+- Knock knock!
+- Whoa, upside down!
 
-Original stock Ryan, independently synthesized complete lines. Ryan names each pet and the five moves (tilt, shake, toss, rock, hold still) without saying colours. Decoded duration, levels and SHA-256 were checked; nobody has listened to these takes yet.
+Original stock Ryan, independently synthesized complete lines. Ryan names each pet and the five moves (tilt, shake, toss, rock, hold still) without saying colours. Decoded duration, levels and SHA-256 were checked; nobody has listened to these takes yet. The flip, knock and upside-down lines were added for the cozy-room revamp (spin reuses "Spin your ball like a top"); same checks, not listened to yet.
 
 ## Smash Shop (Ryan, same pinned model and speaker)
 Rendered on a temporary GitHub Actions branch with the approved renderer (stock Ryan, pinned revision). Decoded duration, levels and SHA-256 checked; takes with extra words or long babble were rejected by duration and pause checks. No subjective audition or speech recognition is claimed.
