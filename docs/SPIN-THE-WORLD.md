@@ -6,23 +6,21 @@ EarthBall coming-soon card and reuses its art.
 ## Play
 - **Spin:** twist Ball2 around the vertical like a top. The globe follows the
   hand, keeps spinning, clicks like a prize wheel while it slows, and lands
-  exactly where it stops: the spot under the middle of the screen. It never
-  moves you somewhere else, and a resting globe never turns by itself.
+  wherever it stops.
 - **Zoom anywhere:** tap red = closer, tap blue = farther (also +/−, mouse
   wheel, pinch, the rail on the right). Every zoom step makes the same spin move
   you less: from space one spin turns the whole world, a little closer it takes
   about ten spins to go round, and all the way in a spin rolls you down the
   street. The rail shows where you are: 🌍 space, 🗺️ country, 🏙️ city, 🏠 street.
-- **North and south:** tilting red toward the sky glides north, blue glides
-  south, at every zoom and scaled to it. It needs a moment of real tilting, so
-  a tap or picking up the ball never slides the view, and twisting like a top
-  never glides.
+- **North and south:** from space, red pole toward the sky shows the north and
+  blue the south (only while the ball moves). Zoomed in, tilting glides north
+  or south a little, scaled to the zoom; twisting like a top never glides.
 - **Land anywhere:** a stop names the country, sea or ocean under the pin
   ("You found Brazil!"), with its flag, from bundled Natural Earth outlines (no
-  network, no keys). Ryan says it once per new place. When one of the 49 famous
-  places is right under the pin (about 18 screen pixels: 2.5° at most from
-  space, about 90 m up close) its card opens instead, without moving you: live
-  local time, weather, a fact, and tap green = 3D zoom.
+  network, no keys). Ryan says it once per new place. Near one of the 49 famous
+  places (within a few percent of the view, 4° at most from space, about 150 m
+  up close) the place card opens instead: live local time, weather, a fact,
+  and tap green = 3D zoom.
 - **Shake = back to space** from anywhere (toss and Escape too, or the 🚀
   button).
 - **Earth view** (famous places): 3D satellite photos on real terrain. Twist =
