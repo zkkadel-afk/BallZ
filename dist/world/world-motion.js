@@ -43,12 +43,13 @@
   tickBelow:260,     // deg/s below which clicks play
   twistSpeed:4.5,    // rad/s that counts as a deliberate twist
   twistAngle:1.1,    // radians of fast twist needed (about 63°)
-  idleDrift:3,       // deg/s of gentle turning while waiting
-  idleAfter:2.5,     // seconds before the idle drift starts
-  absoluteScale:.35, // zoomed out further than this, tilt picks the latitude directly
-  glideRate:70,      // zoomed in: degrees/s of north-south glide at full tilt (times the zoom scale)
+  idleDrift:0,       // deg/s of turning by itself while waiting (off: the spot you stopped on stays put)
+  idleAfter:2.5,     // seconds before any idle drift would start
+  absoluteScale:.35, // zoom scale below which the view counts as zoomed in
+  glideRate:70,      // degrees/s of north-south glide at full tilt (times the zoom scale)
   glideDeadzone:.25, // tilt (red-pole height) ignored as a natural grip
-  glideHold:1.2,     // seconds a tilt keeps gliding after the last tilting motion
+  glideHold:.6,      // seconds a tilt keeps gliding after the last tilting motion
+  tiltMin:.15,       // seconds of steady tilting before it glides, so a tap never slides the view
   tiltShare:.6       // a motion counts as tilting (not twisting) below this share of twist
  };
 
@@ -71,11 +72,10 @@
    this.tilt=redPoleUp(up);
    // A sustained twist (not the jolt of a tap) marks the hands as busy spinning.
    if(Math.abs(yaw)>1.5){this.twistRun=(this.twistRun||0)+dt;if(this.twistRun>.06)this.pushAge=0;}else this.twistRun=0;
-   if(speed>c.moving){
-    if(!this.zoomedIn)this.latTarget=clamp(Math.asin(this.tilt)*DEG*c.latScale,-62,62);
-    // Tilting keeps a short glide going; a twist (spinning like a top) stops it.
-    if(Math.abs(yaw)<c.tiltShare*speed)this.tiltAge=0;else this.tiltAge=Infinity;
-   }
+   // Tilting the ball for a moment glides north/south; a tap is too short to count,
+   // and a twist (spinning like a top) stops any glide.
+   if(speed>c.moving&&Math.abs(yaw)<c.tiltShare*speed){this.tiltRun=(this.tiltRun||0)+dt;if(this.tiltRun>=c.tiltMin)this.tiltAge=0;}
+   else{this.tiltRun=0;if(speed>c.moving)this.tiltAge=Infinity;}
    // A deliberate twist: fast rotation around the vertical for long enough.
    if(Math.abs(yaw)>=c.twistSpeed)this.twist+=Math.abs(yaw)*dt;else this.twist=Math.max(0,this.twist-dt*4);
    if(this.twist>=c.twistAngle){this.twist=0;this.twistReady=true;}
@@ -103,17 +103,16 @@
    if(speed===0&&!pushing)this.idle+=dt;
    const drift=!this.armed&&!this.zoomedIn&&this.idle>c.idleAfter?c.idleDrift*Math.min(1,(this.idle-c.idleAfter)/2):0;
    this.lng=wrap(this.lng+(this.v+drift)*dt*this.scale*this.stretch());
-   if(!this.zoomedIn)this.lat+=(this.latTarget-this.lat)*(1-Math.exp(-dt/c.latFollow));
-   else{
-    // Zoomed in: tilting glides north (red up) or south (blue up), smaller the closer you are.
+   {
+    // Tilting glides north (red up) or south (blue up), smaller the closer you are.
     const t=Math.abs(this.tilt);
     if(this.tiltAge<c.glideHold&&t>c.glideDeadzone)this.lat=clamp(this.lat+Math.sign(this.tilt)*(t-c.glideDeadzone)/(1-c.glideDeadzone)*c.glideRate*this.scale*dt,-85,85);
     this.latTarget=clamp(this.lat,-62,62);
    }
    if(this.armed&&speed<c.tickBelow){this.travel+=speed*dt;while(this.travel>=c.tickEvery){this.travel-=c.tickEvery;events.push({type:'tick'});}}
    if(this.armed&&speed<c.landSpeed&&!pushing){
-    // Land where the glide would have stopped.
-    const lng=wrap(this.lng+this.v*c.settle*this.scale*this.stretch()),lat=this.lat,peak=this.peak;
+    // Land exactly where the view stops (the spot under the middle of the screen).
+    const lng=this.lng,lat=this.lat,peak=this.peak;
     this.armed=false;this.peak=0;this.v=0;this.idle=0;
     events.push({type:'land',lat,lng,peak});
    }
@@ -162,9 +161,9 @@
  function spinScale(zoom,base){return Number.isFinite(zoom)&&Number.isFinite(base)?Math.pow(2,-Math.max(0,zoom-base)):1;}
  // Degrees of longitude across the screen at the equator for a map zoom.
  function viewSpan(zoom,width){return 360*Math.max(200,width||800)/(512*Math.pow(2,zoom));}
- // A famous place counts as "landed on" within a few percent of the view,
- // at most 4° from space and about 150 m up close.
- function landmarkRadius(zoom,width){return clamp(viewSpan(zoom,width)*.06,.0015,4);}
+ // A famous place counts as "landed on" only when it is right under the pin:
+ // about 18 screen pixels, at most 2.5° from space and about 90 m up close.
+ function landmarkRadius(zoom){return clamp(18*360/(512*Math.pow(2,zoom)),.0008,2.5);}
  // Zoom steps for the ball: tap red = closer, tap blue = farther.
  const ZOOM={step:2,max:17.5};
  function nextZoom(zoom,dir,base){return clamp((Number.isFinite(zoom)?zoom:base)+Math.sign(dir)*ZOOM.step,base,ZOOM.max);}
