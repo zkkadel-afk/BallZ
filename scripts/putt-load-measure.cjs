@@ -1,0 +1,45 @@
+/* Temporary: measure frame hitches around Putt Club hole starts in headless Chrome. */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function main(){
+ let pages;for(let i=0;i<300;i++){try{pages=await(await fetch('http://127.0.0.1:9222/json/list')).json();if(pages.find(p=>p.type==='page'))break}catch{}await sleep(100)}
+ const socket=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
+ await new Promise((res,rej)=>{socket.onopen=res;socket.onerror=rej});
+ let seq=0;const pending=new Map();const logs=[];
+ socket.onmessage=e=>{const r=JSON.parse(e.data);if(r.method==='Runtime.exceptionThrown')logs.push(JSON.stringify(r.params.exceptionDetails).slice(0,400));if(r.method==='Runtime.consoleAPICalled'&&r.params.type!=='debug')logs.push(r.params.type+': '+r.params.args.map(a=>a.value??a.description).join(' ').slice(0,300));if(!r.id)return;const cb=pending.get(r.id);if(cb){pending.delete(r.id);r.error?cb.reject(Error(JSON.stringify(r.error))):cb.resolve(r.result)}};
+ const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>{pending.delete(id);reject(Error('timeout '+method))},60000);pending.set(id,{resolve:v=>{clearTimeout(timer);resolve(v)},reject:e=>{clearTimeout(timer);reject(e)}});socket.send(JSON.stringify({id,method,params}))});
+ const ev=async expression=>{const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails).slice(0,600));return r.result.value};
+ await cdp('Runtime.enable');await cdp('Network.enable');await cdp('Network.setCacheDisabled',{cacheDisabled:true});
+ await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+ await cdp('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU||2)});
+ const page=process.env.PAGE||'putt-club.html';
+ for(const region of (process.env.REGIONS||'0,1,2,3,4').split(',').map(Number)){try{
+  await cdp('Page.navigate',{url:`http://127.0.0.1:8765/${page}?devDemo=1&m=${Date.now()}${page==='index.html'?'#golf':''}`});
+  for(let i=0;i<200&&!(await ev('typeof golfRequestStart==="function"&&!!window.BallZGolfWorld').catch(()=>false));i++)await sleep(100);
+  await sleep(2500);
+  await ev(`(()=>{window.__fr=[];window.__lt=[];window.__ev=[];window.__mark=0;let last=performance.now();
+   const tick=t=>{window.__fr.push([t,t-last]);last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);
+   try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__lt.push([e.startTime,e.duration])}).observe({type:'longtask',buffered:false})}catch{}
+   const wrap=(obj,name,label)=>{const o=obj[name];if(!o||o.__w)return;const f=function(...a){const t=performance.now();const v=o.apply(this,a);const d=performance.now()-t;if(d>4)window.__ev.push([t,label,Math.round(d)]);return v};f.__w=1;obj[name]=f};
+   const W=BallZGolfWorld.World.prototype;wrap(W,'load','load');wrap(W,'draw','draw');wrap(W,'shadowMap','shadowMap');
+   wrap(BallZGolfWorld,'scene','scene');if(window.PuttCamera)wrap(PuttCamera,'visibilityIndex','visIndex');
+   if(window.CloverCourseView){wrap(CloverCourseView,'paint','cloverPaint');wrap(CloverCourseView,'deck','deck')}
+   if(window.PuttTourArt)wrap(PuttTourArt,'paintMotion','paintMotion');
+   const G=WebGLRenderingContext.prototype;for(const n of ['texImage2D','generateMipmap','bufferData','linkProgram','drawArrays','readPixels'])wrap(G,n,n);
+   return true})()`);
+  await ev(`(golfRegion=${region},true)`).catch(()=>{});
+  const holes=Number(process.env.HOLES||3);
+  for(let h=0;h<holes;h++){
+   const start=await ev(`(()=>{const t=performance.now();window.__mark=t;${h===0?'golfRequestStart(false)':'golfNextHole()'};return t})()`);
+   await sleep(Number(process.env.WAIT||6000));
+   const r=await ev(`(()=>{const s=${start},f=window.__fr.filter(x=>x[0]>=s),d=f.map(x=>x[1]).sort((a,b)=>a-b);
+    const slow=f.filter(x=>x[1]>45).map(x=>Math.round(x[0]-s)+':'+Math.round(x[1]));
+    const ev=window.__ev.filter(x=>x[0]>=s-5).map(x=>Math.round(x[0]-s)+' '+x[1]+' '+x[2]+'ms');
+    return JSON.stringify({hole:golfCourse?.name,theme:golfCourse?.theme,state:golfState,frames:f.length,median:Math.round(d[d.length>>1]||0),p95:Math.round(d[Math.floor(d.length*.95)]||0),max:Math.round(d.at(-1)||0),slow:slow.slice(0,20),longtasks:window.__lt.filter(x=>x[0]>=s).map(x=>Math.round(x[0]-s)+':'+Math.round(x[1])).slice(0,15),events:ev.slice(0,60)})})()`);
+   console.log('MEASURE',page,'region',region,'hole',h,r);
+   if(h<holes-1){await ev('(golfHoled(),true)');await sleep(1500)}
+  }
+ }catch(e){console.log('fail region',region,e.message)}}
+ console.log('logs\n'+logs.slice(0,40).join('\n'));
+ socket.close();
+}
+main().catch(e=>{console.error(e);process.exit(1)});
