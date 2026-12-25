@@ -44,9 +44,26 @@
    out.push({type,items:pool.splice(0,type==='dial'?1:2)});
   }return out;
  }
+ // The price dial moves by a percentage of the current price, so it lands on
+ // exact cents at any size ($0.99 or $329) with no separate fine mode. A slow
+ // twist moves about 1% per click; a fast twist grows the step to 12%.
+ const DIAL_START=2000,DIAL_STEP_TURNS=1/24,GUESS_MIN=1,GUESS_MAX=100000,GAUGE_MIN=100,GAUGE_MAX=50000;
+ const STEP_SLOW=.012,STEP_FAST=.12;
+ function dialPercent(speed){const v=Number.isFinite(speed)?Math.abs(speed):0;return Math.max(STEP_SLOW,Math.min(STEP_FAST,STEP_SLOW+.08*Math.max(0,v-.2)));}
+ function dialStep(cents,clicks,pct=STEP_SLOW){
+  clicks=Math.trunc(clicks)||0;let v=Number.isFinite(cents)?Math.round(cents):DIAL_START;if(!clicks)return v;
+  const p=Math.max(STEP_SLOW/2,Math.min(.5,Number(pct)||STEP_SLOW)),dir=Math.sign(clicks);
+  for(let k=0;k<Math.abs(clicks);k++){const next=Math.round(dir>0?v*(1+p):v/(1+p));v=dir>0?Math.max(v+1,next):Math.min(v-1,next);if(v<=GUESS_MIN||v>=GUESS_MAX)break;}
+  return Math.max(GUESS_MIN,Math.min(GUESS_MAX,v));
+ }
+ // Named result tiers by how many times off the guess was (guess/actual or actual/guess).
+ const TIERS=[{id:'bullseye',label:'Bullseye!',ratio:1.05,points:1000},{id:'close',label:'So close!',ratio:1.15,points:750},{id:'great',label:'Great guess!',ratio:1.35,points:500},{id:'good',label:'Good guess',ratio:1.75,points:300},{id:'warm',label:'Warm',ratio:2.5,points:150},{id:'try',label:'Nice try',ratio:Infinity,points:50}];
+ const PREDICTION_POINTS=300,SCORING_VERSION=2;
+ function guessTier(guess,actual){if(!Number.isFinite(guess)||!Number.isFinite(actual)||actual<=0)return TIERS.at(-1);const ratio=guess>0?Math.max(guess/actual,actual/guess):Infinity;return TIERS.find(t=>ratio<=t.ratio+1e-9);}
+ function scoreGuess(guess,actual){return guessTier(guess,actual).points;}
  function evaluate(r,answer){
   if(r.type==='duel'){if(answer!==0&&answer!==1)return null;const a=r.items[0].cents,b=r.items[1].cents;return {points:a===b||answer===(a>b?0:1)?1000:0,correct:a===b?'tie':a>b?0:1};}
-  const actual=r.items.reduce((sum,p)=>sum+p.cents,0);if(!Number.isFinite(answer)||answer<0||answer>100000)return null;return {points:I.scoreGuess(answer,actual),actual,difference:answer-actual}
+  const actual=r.items.reduce((sum,p)=>sum+p.cents,0);if(!Number.isFinite(answer)||answer<0||answer>100000)return null;const tier=guessTier(answer,actual);return {points:tier.points,tier:tier.id,actual,difference:answer-actual}
  }
  function partyRounds(items,seed,count,{length='quick',seen=[]}={}){const n=roundCount(count,length),pool=freshOrder(items,seed,seen);if(pool.length<n)throw Error('Not enough distinct products for that game length; select a shorter game.');return pool.slice(0,n).map(item=>({type:'prediction',items:[item]}));}
  // A bonus uses five distinct, near-priced pairs with no revealed prices. First
@@ -141,5 +158,5 @@
  }
  function missedDuel(r){if(r.type!=='duel')return null;const a=r.items[0].cents,b=r.items[1].cents;return {points:0,correct:a===b?'tie':a>b?0:1,timeout:true};}
  const dollars=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(v/100);
- global.PriceGame={rounds,partyRounds,evaluate,dollars,freshOrder,markSeen,roundCount,requiredItems,TurnClock,turnDuration,missedDuel,bonusRounds,BonusSession,BONUS_MS,minimumDuelGap,validDuelPair,replacementRound};if(typeof module!=='undefined')module.exports=global.PriceGame;
+ global.PriceGame={DIAL_START,DIAL_STEP_TURNS,GUESS_MIN,GUESS_MAX,GAUGE_MIN,GAUGE_MAX,STEP_SLOW,STEP_FAST,dialPercent,dialStep,TIERS,guessTier,scoreGuess,PREDICTION_POINTS,SCORING_VERSION,rounds,partyRounds,evaluate,dollars,freshOrder,markSeen,roundCount,requiredItems,TurnClock,turnDuration,missedDuel,bonusRounds,BonusSession,BONUS_MS,minimumDuelGap,validDuelPair,replacementRound};if(typeof module!=='undefined')module.exports=global.PriceGame;
 })(typeof globalThis!=='undefined'?globalThis:this);
