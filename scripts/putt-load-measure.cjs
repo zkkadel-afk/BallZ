@@ -16,10 +16,10 @@ async function main(){
   await cdp('Page.navigate',{url:`http://127.0.0.1:8765/${page}?devDemo=1&m=${Date.now()}${page==='index.html'?'#golf':''}`});
   for(let i=0;i<200&&!(await ev('typeof golfRequestStart==="function"&&!!window.BallZGolfWorld').catch(()=>false));i++)await sleep(100);
   await sleep(2500);
-  await ev(`(()=>{window.__fr=[];window.__lt=[];window.__ev=[];window.__mark=0;let last=performance.now();
+  await ev(`(()=>{window.__fr=[];window.__lt=[];window.__ev=[];window.__mark=0;window.__cnt={};let last=performance.now();
    const tick=t=>{window.__fr.push([t,t-last]);last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);
    try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__lt.push([e.startTime,e.duration])}).observe({type:'longtask',buffered:false})}catch{}
-   const wrap=(obj,name,label)=>{const o=obj[name];if(!o||o.__w)return;const f=function(...a){const t=performance.now();const v=o.apply(this,a);const d=performance.now()-t;if(d>4)window.__ev.push([t,label,Math.round(d)]);return v};f.__w=1;obj[name]=f};
+   const wrap=(obj,name,label)=>{const o=obj[name];if(!o||o.__w)return;const f=function(...a){const t=performance.now();const v=o.apply(this,a);const d=performance.now()-t;(window.__cnt[label]=window.__cnt[label]||[0,0]);window.__cnt[label][0]++;window.__cnt[label][1]+=d;if(d>4)window.__ev.push([t,label,Math.round(d)]);return v};f.__w=1;obj[name]=f};
    const W=BallZGolfWorld.World.prototype;wrap(W,'load','load');wrap(W,'draw','draw');wrap(W,'shadowMap','shadowMap');
    wrap(BallZGolfWorld,'scene','scene');if(window.PuttCamera)wrap(PuttCamera,'visibilityIndex','visIndex');
    if(window.CloverCourseView){wrap(CloverCourseView,'paint','cloverPaint');wrap(CloverCourseView,'deck','deck')}
@@ -29,14 +29,14 @@ async function main(){
   await ev(`(golfRegion=${region},true)`).catch(()=>{});
   const holes=Number(process.env.HOLES||3);
   for(let h=0;h<holes;h++){
-   const start=await ev(`(()=>{const t=performance.now();window.__mark=t;${h===0?'golfRequestStart(false)':'golfNextHole()'};return t})()`);
+   const start=await ev(`(()=>{const t=performance.now();window.__mark=t;window.__cnt={};${h===0?'globalThis.PuttRoundSave?.clear();golfStart(false)':'golfHoleIndex++;golfNewHole()'};return t})()`);
    await sleep(Number(process.env.WAIT||6000));
    const r=await ev(`(()=>{const s=${start},f=window.__fr.filter(x=>x[0]>=s),d=f.map(x=>x[1]).sort((a,b)=>a-b);
     const slow=f.filter(x=>x[1]>45).map(x=>Math.round(x[0]-s)+':'+Math.round(x[1]));
     const ev=window.__ev.filter(x=>x[0]>=s-5).map(x=>Math.round(x[0]-s)+' '+x[1]+' '+x[2]+'ms');
-    return JSON.stringify({hole:golfCourse?.name,theme:golfCourse?.theme,state:golfState,frames:f.length,median:Math.round(d[d.length>>1]||0),p95:Math.round(d[Math.floor(d.length*.95)]||0),max:Math.round(d.at(-1)||0),slow:slow.slice(0,20),longtasks:window.__lt.filter(x=>x[0]>=s).map(x=>Math.round(x[0]-s)+':'+Math.round(x[1])).slice(0,15),events:ev.slice(0,60)})})()`);
+    return JSON.stringify({hole:golfCourse?.name,theme:golfCourse?.theme,state:golfState,frames:f.length,median:Math.round(d[d.length>>1]||0),p95:Math.round(d[Math.floor(d.length*.95)]||0),max:Math.round(d.at(-1)||0),slow:slow.slice(0,20),longtasks:window.__lt.filter(x=>x[0]>=s).map(x=>Math.round(x[0]-s)+':'+Math.round(x[1])).slice(0,15),events:ev.slice(0,60),cnt:Object.fromEntries(Object.entries(window.__cnt).map(([k,v])=>[k,v[0]+'/'+Math.round(v[1])])),diag:{page:typeof page!=='undefined'?page:'?',world:!!golfWorld,failed:golfWorldFailed,hidden:document.hidden,intro:golfIntroAt,vp:(()=>{const r=document.getElementById('golfViewport')?.getBoundingClientRect();return r?Math.round(r.width)+'x'+Math.round(r.height):'none'})()}})})()`);
    console.log('MEASURE',page,'region',region,'hole',h,r);
-   if(h<holes-1){await ev('(golfHoled(),true)');await sleep(1500)}
+   
   }
  }catch(e){console.log('fail region',region,e.message)}}
  console.log('logs\n'+logs.slice(0,40).join('\n'));
