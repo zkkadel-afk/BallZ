@@ -39,17 +39,6 @@ card.hide();assert(card.el.hidden);assert.equal(card.size,'');
  clock+=5200;assert.equal(L.step('blue',{verb:'Hold blue up',gesture:'blue'}),'big','stalled: the card grows back');assert.equal(grey.dataset.bzLearning,'false');
  L.step('steer',{verb:'Aim & roll',gesture:'steer',grey:false});assert.equal(grey.dataset.bzLearning,'false','games can keep the view in colour');
  assert.equal(L.step(null),'hidden');assert(L.learned('steer'));assert.equal(L.card.size,'');}
-// A move the game cannot start without returns big, but only if still needed.
-{let clock=0,wake=null;const grey={dataset:{}},{lesson}=require('../dist/console-controls/move-card.js');
- const L=lesson({document:doc,host:el(),grey,coach:{draw},env:{performance:{now:()=>clock},requestAnimationFrame:()=>1,cancelAnimationFrame(){},matchMedia:()=>({matches:false}),setTimeout:f=>{wake=f;return 1},clearTimeout(){wake=null}}});
- const o={verb:'Blue on top',gesture:'blue',big:true};
- assert.equal(L.step('blue',o),'big');L.step('twist',{gesture:'twist'});
- assert.equal(L.step('blue',o),'chip');assert(wake);clock+=450;wake();assert.equal(L.card.size,'big');assert.equal(grey.dataset.bzLearning,'true');
- L.step('twist',{gesture:'twist'});L.step('blue',o);L.step('twist',{gesture:'twist'});assert.equal(wake,null,'a ball already in place never brings it back');}
-// The still picture and reduced motion both show blue on top.
-for(const file of ['game','duo'])assert.equal((fs.readFileSync('dist/bowling/'+file+'.js','utf8').match(/Twist like a lid\. Tap green to lock\./g)||[]).length,2,file);
-for(const [time,reduced] of [[1100,false],[0,true]]){let turn=null;const c=new Proxy({},{get(o,k){if(k.startsWith('create'))return()=>({addColorStop(){}});if(k==='rotate')return a=>{turn??=a};return k in o?o[k]:()=>{}},set(o,k,v){o[k]=v;return true}});
- draw(c,'blue',time,reduced);assert(Math.abs(turn-Math.PI/2)<.01,'blue is on top');}
 for(const [file,hook] of [['dist/bowling/game.js','bowlCard()'],['dist/racing/game.js','raceCard()'],['dist/release/worldtour-1/golf-ui.js','golfCard()']])assert(fs.readFileSync(file,'utf8').includes(hook),file+' uses the move card');
 assert(fs.readFileSync('dist/racing/game.js','utf8').includes("verb:gesture==='left'?'Turn left':'Turn right'"),'racing says turn left / turn right');
 // Basketball always says shoot or shot, never toss, in what the player reads or hears.

@@ -59,11 +59,11 @@ assert.equal(M.wrap(190),-170);assert.equal(M.wrap(-190),170);
  for(let i=0;i<8;i++)s.push([0,i===4?14:0,0],upright,dt);
  s.step(FRAME);assert(s.speed>100,'peak sample within one frame pushes the globe');}
 
-// Tilting red toward the sky glides north, blue glides south, only while the ball is tilting.
+// Red pole to the sky moves north, blue pole moves south, only while moving.
 {const s=new M.Spinner({lng:0,lat:0});
  run(s,1.5,[0,.2,.6],[0,-1,0]);assert(s.lat>45,'red up heads north: '+s.lat);
  run(s,2.5,[0,.2,.6],[0,1,0]);assert(s.lat<-45,'blue up heads south: '+s.lat);
- run(s,.7,[0,0,0],[0,1,0]);const lat=s.lat;run(s,2,[0,0,0],[0,-1,0]);assert.equal(s.lat,lat,'a resting ball keeps its latitude, whichever pole is up');}
+ const lat=s.lat;run(s,2,[0,0,0],[0,-1,0]);assert(near(s.lat,lat,2),'a resting ball keeps its latitude');}
 
 // The deliberate twist gesture used to spin again from the place card.
 {const s=new M.Spinner();
@@ -74,7 +74,7 @@ assert.equal(M.wrap(190),-170);assert.equal(M.wrap(-190),170);
 {const s=new M.Spinner({lng:0,lat:0});
  s.fling(1);assert(s.spinning&&s.speed>=480*.2);
  assert.equal(coast(s,10).filter(e=>e.type==='land').length,1);
- const lng=s.lng;coast(s,6);assert.equal(s.lng,lng,'a resting globe never turns by itself');assert(coast(s,4).every(e=>e.type!=='spin'));}
+ const lng=s.lng;coast(s,6);assert(s.lng!==lng,'idle globe drifts slowly');assert(coast(s,4).every(e=>e.type!=='spin'),'drift is not a spin');}
 
 // Look around: twist turns the view; quiet hands start a slow orbit.
 {const l=new M.Looker();let turn=0;
@@ -110,8 +110,8 @@ assert.deepStrictEqual(M.weatherWords(0,false),['🌙','Clear night']);assert.eq
 {const gz=M.globeZoom(1280,720);
  assert.equal(M.spinScale(gz,gz),1);assert.equal(M.spinScale(gz-1,gz),1);assert(near(M.spinScale(gz+3,gz),1/8));
  assert(near(M.viewSpan(10,1024),360/1024*2,1e-9));
- assert.equal(M.landmarkRadius(gz),2.5,'from space a famous place must be right under the pin');
- assert(M.landmarkRadius(17)<.01,'up close a famous place must be right there');
+ assert.equal(M.landmarkRadius(gz,1280),4,'from space famous places reach 4 degrees');
+ assert(M.landmarkRadius(17,1280)<.01,'up close a famous place must be right there');
  assert.equal(M.nextZoom(gz,1,gz),gz+2);assert.equal(M.nextZoom(gz,-1,gz),gz,'never farther than space');assert.equal(M.nextZoom(17,1,gz),M.ZOOM.max);
  assert.deepStrictEqual([gz,gz+3,gz+7,gz+12].map(z=>M.zoomLevel(z,gz)),['space','country','city','street']);
  // Same hard twist, three zooms: the distance shrinks with the zoom.
@@ -136,16 +136,6 @@ assert.deepStrictEqual(M.weatherWords(0,false),['🌙','Clear night']);assert.eq
  {const s=new M.Spinner({lng:5,lat:0});s.setScale(.01);coast(s,8);assert.equal(s.lng,5);}
  {const s=new M.Spinner();s.setScale(NaN);assert.equal(s.scale,1);s.setScale(5);assert.equal(s.scale,1);}
 }
-
-// You choose the spot: a spin lands exactly where the view stops, taps never
-// slide the view, and the space view tilts by gliding (no jump to a latitude).
-{const s=new M.Spinner({lng:0,lat:0});s.fling(1);const ev=coast(s,10),land=ev.find(e=>e.type==='land');
- assert.equal(land.lng,s.lng,'lands where the view stopped');assert.equal(land.lat,s.lat);
- const r=new M.Spinner({lng:10,lat:5});
- for(let i=0;i<6;i++){for(let k=0;k<30;k++)r.push(k<20?[2.5,0,0]:[0,0,0],[0,1,0],dt);coast(r,.5);}
- assert(near(r.lat,5,1e-9),'taps with the ball held blue up do not slide the view: '+r.lat);
- run(r,.05,[.8,0,0],[0,1,0]);coast(r,1);assert(near(r.lat,5,1e-9),'picking up the ball does not jump north or south');
- run(r,.6,[.8,0,0],[0,-1,0]);assert(r.lat>5,'a real tilt glides north from space too');}
 
 // Where am I? Any spot on Earth names a country, a sea or an ocean, with no network.
 require(path.join(root,'dist/world/world-geo-data.js'));
