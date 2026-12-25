@@ -30,9 +30,9 @@ jobs:
           M="$RUNNER_TEMP/models"; mkdir -p "$M"; echo "M=$M" >> "$GITHUB_ENV"
           dl(){ curl -fL --retry 3 -o "$1" "$2"; }
           dl "$M/flux.gguf" https://huggingface.co/leejet/FLUX.1-schnell-gguf/resolve/main/flux1-schnell-q4_k.gguf || dl "$M/flux.gguf" https://huggingface.co/city96/FLUX.1-schnell-gguf/resolve/main/flux1-schnell-Q4_K_S.gguf
-          dl "$M/ae.safetensors" https://huggingface.co/black-forest-labs/FLUX.1-schnell/resolve/main/ae.safetensors
-          dl "$M/clip_l.safetensors" https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors
-          dl "$M/t5.gguf" https://huggingface.co/city96/t5-v1_1-xxl-encoder-gguf/resolve/main/t5-v1_1-xxl-encoder-Q5_K_M.gguf
+          dl "$M/ae.safetensors" https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/ae.safetensors || dl "$M/ae.safetensors" https://huggingface.co/Kijai/flux-fp8/resolve/main/flux-vae-bf16.safetensors || dl "$M/ae.safetensors" https://huggingface.co/StableDiffusionVN/Flux/resolve/main/Vae/flux_vae.safetensors
+          dl "$M/clip_l.safetensors" https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors || dl "$M/clip_l.safetensors" https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/clip_l.safetensors
+          dl "$M/t5.gguf" https://huggingface.co/city96/t5-v1_1-xxl-encoder-gguf/resolve/main/t5-v1_1-xxl-encoder-Q5_K_M.gguf || dl "$M/t5.gguf" https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/t5xxl-Q5_0.gguf
           ls -la "$M"; free -g; df -h /
       - name: Render
         run: |
