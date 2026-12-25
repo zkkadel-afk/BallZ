@@ -20,16 +20,13 @@
 #eight-ballz .eb-caption[data-mood=maybe]{--mood:#ffc94a}
 #eight-ballz .eb-caption[data-mood=no]{--mood:#ff6b7d}
 #eight-ballz .eb-caption[data-mood=dare]{--mood:#63e0ff}
-#eight-ballz .eb-caption[data-rarity=legendary]{--mood:#ffd54a;background:linear-gradient(90deg,#2a1700e6,#4a2e00e6,#2a1700e6)}
 #eight-ballz .eb-caption.eb-in{animation:eb-pop .55s cubic-bezier(.2,1.6,.4,1) both}
 #eight-ballz .eb-mood{display:inline-grid;place-items:center;min-width:72px;height:38px;padding:0 12px;border-radius:999px;background:var(--mood);color:#071022;font-weight:900;font-size:17px;text-transform:uppercase;letter-spacing:.04em}
 #eight-ballz .eb-answer{font-size:clamp(22px,3vw,38px);font-weight:900;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
-#eight-ballz .eb-new{font-size:14px;font-weight:900;color:#071022;background:#fff;border-radius:8px;padding:3px 8px;text-transform:uppercase;transform:rotate(-6deg)}
 /* Flash banner for rare finds and tips */
 #eight-ballz .eb-banner{position:absolute;left:50%;top:14%;transform:translate(-50%,-10px) scale(.9);opacity:0;font-size:clamp(22px,3.2vw,40px);font-weight:900;letter-spacing:-.02em;color:#fff;text-shadow:0 0 18px var(--deck),0 4px 18px #000;pointer-events:none;white-space:nowrap;transition:opacity .3s,transform .3s}
 #eight-ballz .eb-banner.eb-show{opacity:1;transform:translate(-50%,0) scale(1)}
-#eight-ballz .eb-banner[data-kind=legendary]{color:#ffe27a;text-shadow:0 0 22px #ffb300,0 0 4px #fff,0 4px 18px #000;font-size:clamp(28px,4.4vw,58px)}
-#eight-ballz .eb-banner[data-kind=rare]{color:#c4f4ff;text-shadow:0 0 22px #3fd6ff,0 4px 18px #000}
+#eight-ballz .eb-banner[data-kind=super]{color:#ffe27a;text-shadow:0 0 22px #ffb300,0 0 4px #fff,0 4px 18px #000;font-size:clamp(28px,4.4vw,58px)}
 /* Bottom controls */
 #eight-ballz .eb-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 16px max(18px,env(safe-area-inset-bottom));pointer-events:none}
 #eight-ballz .eb-bottom>*{pointer-events:auto}
@@ -68,8 +65,7 @@
 #eight-ballz .eb-book-decks li[data-mood=maybe]{border-left-color:#ffc94a}
 #eight-ballz .eb-book-decks li[data-mood=no]{border-left-color:#ff6b7d}
 #eight-ballz .eb-book-decks li[data-mood=dare]{border-left-color:#63e0ff}
-#eight-ballz .eb-book-decks li[data-rarity=legendary]{background:#ffd54a2e;box-shadow:0 0 0 1px #ffd54a80}
-#eight-ballz .eb-book-decks li.eb-locked{opacity:.4;min-width:26px;text-align:center}
+#eight-ballz .eb-book-decks li[data-world=super-rare]{background:#ffd54a2e;box-shadow:0 0 0 1px #ffd54a80}
 @keyframes eb-pop{0%{opacity:0;transform:translate(-50%,14px) scale(.7)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 @keyframes eb-wiggle{0%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}100%{transform:rotate(-14deg)}}
 @media (min-aspect-ratio:23/20){
@@ -89,3 +85,10 @@
 }
 @media (max-height:560px){#eight-ballz .eb-hint{display:none}}
 @media (prefers-reduced-motion:reduce){#eight-ballz .eb-caption.eb-in{animation:none}}
+
+/* Ball2: red and blue taps change the style. Show it right on the style list. */
+#eight-ballz .eb-deck-keys{display:none;margin:4px 0 0;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;color:#eef2ff;opacity:.85}
+#eight-ballz .eb-stage[data-input=ball] .eb-deck-keys{display:flex}
+#eight-ballz .eb-dot{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #ffffff55}
+#eight-ballz .eb-dot-blue{background:#3b82f6}
+#eight-ballz .eb-dot-red{background:#ef4444}

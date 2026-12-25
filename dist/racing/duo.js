@@ -1,5 +1,5 @@
 /* BallZ Racing for two balls: split screen, top and bottom. Both players get
-   the same wheel steering, turns, bumps and brake zones as solo Racing.
+   the same steering-only wheel driving as solo Racing: steady speed, no bumps.
    Ball 1 arrives through the platform route; ball 2 through BallZSecondBall. Neither is written to: each ball gets its
    own read-only Racing controls; ball 2's pose comes from the shared
    BallZSecondBall feed. Keyboard: player 1 uses the
@@ -66,13 +66,13 @@
  }
  function mode(m){for(let i=0;i<2;i++){ctl[i]?.setReady(ready[i]);ctl[i]?.activate(m);}}
  // ---------- Screens ----------
- function button(parent,label,fn,primary){const b=doc.createElement('button');b.type='button';b.textContent=label;if(primary)b.dataset.primary='true';b.addEventListener('click',fn);parent.append(b);return b}
+ function button(parent,label,fn,primary){const b=doc.createElement('button');b.type='button';b.textContent=label;if(primary){b.dataset.primary='true';b.dataset.focus='true';}b.addEventListener('click',fn);parent.append(b);return b}
  function showOverlay(kind){overlay.hidden=false;overlay.dataset.kind=kind;page.dataset.state=state}
  function paintLobby(){
   if(!overlay)return;state=state==='align'?'align':'lobby';showOverlay(state);
   const tracks=overlay.querySelector('.race-duo-tracks'),seats=overlay.querySelector('.race-duo-seats'),actions=overlay.querySelector('.race-duo-actions');
   text(overlay.querySelector('h2'),state==='align'?'Hold your balls like wheels':'2-Ball Racing');
-  text(overlay.querySelector('p'),state==='align'?'Both players: red facing you, hold still.':'Tap red or blue to pick a track. Tap green to race.');
+  text(overlay.querySelector('p'),state==='align'?'Both players: red facing you, hold still. Tap blue twice to go back.':'Tap red or blue to pick a track. Tap green to race.');
   tracks.hidden=state==='align';tracks.replaceChildren();
   COURSES.forEach((id,k)=>{const b=button(tracks,P.TRACKS[id].name,()=>{course=k;startAlign()});b.dataset.course=id;b.className='race-duo-track';if(k===course)b.dataset.selected='true';});
   seats.replaceChildren();
@@ -83,37 +83,83 @@
   else button(actions,'Back',()=>{state='lobby';mode('nav');paintLobby()});
  }
  function startAlign(){
-  state='align';aligned=[false,false];mode('steer');for(const c of ctl)c?.recenter?.();paintLobby();
+  state='align';aligned=[false,false];mode('steer');for(const c of ctl)c?.recenter?.();paintLobby();warm();
   if(keyboardOnly())beginCountdown();
  }
  function bothAligned(){return keyboardOnly()||(aligned[0]||!ready[0])&&(aligned[1]||!ready[1])}
  function newRaces(){
   const id=COURSES[course];
-  races=[0,1].map(i=>new P.Race({course:id,mode:'easy',players:2,physical:true,kart:true}));
+  races=[0,1].map(i=>new P.Race({course:id,mode:'easy',players:2,physical:true,kart:true,steerOnly:true}));
   // One shared field: player 1's race runs two rivals for both screens.
   races[0].rivals=races[0].rivals.slice(0,2);races[1].rivals=[];
   results=null;
   for(let i=0;i<2;i++){races[i].lane=i?.45:-.45;halves[i].el.dataset.course=id}
  }
- function beginCountdown(){
-  newRaces();state='countdown';countdown=3.2;overlay.hidden=true;page.dataset.state=state;
+ // Load and draw the whole track on both screens before the lights, so the
+ // race doesn't stutter in its first seconds. It starts during the grip step.
+ let warmKey='',warmJob=null,warmDone=false,loadToken=0;
+ function warmFrames(i,id){
+  const frames=[];
+  try{
+   const r=new P.Race({course:id,mode:'easy',players:2,physical:true,kart:true}),len=r.track.length||1000;
+   for(const at of [.14,.3,.46,.62,.78,.92,0]){
+    r.progress=at*len;r.lane=i?.45:-.45;r.rivals?.forEach((o,k)=>{o.progress=r.progress+10+k*8;o.lane=[-.45,.45,0][k%3]});
+    const f=r.frame('countdown');f.paint=PAINT[i];f.renderTime=at*60;frames.push(f);
+   }
+  }catch{}
+  return frames;
+ }
+ function warm(){
+  const id=COURSES[course];
   for(let i=0;i<2;i++){if(!scenes[i])scenes[i]=S.create(halves[i].canvas)}
+  if(warmKey===id&&warmJob)return warmJob;
+  warmKey=id;warmDone=false;
+  const limit=new Promise(done=>setTimeout(()=>done(false),5000));
+  const job=Promise.race([Promise.resolve().then(()=>Promise.all(scenes.map((sc,i)=>typeof sc?.warm==='function'?sc.warm(id,warmFrames(i,id)):true))),limit]).catch(()=>false).then(ok=>{if(warmKey===id)warmDone=true;return ok});
+  warmJob=job;return job;
+ }
+ function beginCountdown(){
+  for(let i=0;i<2;i++){if(!scenes[i])scenes[i]=S.create(halves[i].canvas)}
+  if(!(warmDone&&warmKey===COURSES[course])&&scenes.every(sc=>typeof sc?.warm==='function')){
+   const token=++loadToken;state='loading';races=[];page.dataset.state=state;
+   const slow=setTimeout(()=>{if(token===loadToken&&active&&state==='loading'){showBigText('Loading track');text(overlay.querySelector('p'),P.TRACKS[COURSES[course]].name)}},180);
+   warm().then(()=>{clearTimeout(slow);if(token===loadToken&&active&&state==='loading')beginCountdown()});
+   return;
+  }
+  newRaces();state='countdown';countdown=3.2;overlay.hidden=true;page.dataset.state=state;
   showBigText('3');
  }
  function showBigText(t){overlay.hidden=false;overlay.dataset.kind='count';text(overlay.querySelector('h2'),t);text(overlay.querySelector('p'),'');overlay.querySelector('.race-duo-tracks').hidden=true;overlay.querySelector('.race-duo-seats').replaceChildren();overlay.querySelector('.race-duo-actions').replaceChildren()}
  function startRace(){state='race';overlay.hidden=true;page.dataset.state=state;root.BallZVoice?.speak?.('Game on',{channel:'racing',priority:3,replace:true,volume:.66,maxAge:1500})}
  function pause(why){
   if(state!=='race'&&state!=='countdown')return;
-  reason=why||'Paused';state='paused';page.dataset.state=state;mode('nav');showOverlay('paused');
+  reason=why||'Paused';state='paused';page.dataset.state=state;mode('nav');
+  if(openPauseMenu())return;
+  showOverlay('paused');
   text(overlay.querySelector('h2'),'Paused');text(overlay.querySelector('p'),reason);overlay.querySelector('.race-duo-tracks').hidden=true;overlay.querySelector('.race-duo-seats').replaceChildren();
   const actions=overlay.querySelector('.race-duo-actions');actions.replaceChildren();
   button(actions,'Keep racing',resume,true);button(actions,'Quit race',()=>{state='lobby';mode('nav');paintLobby()});
+  text(overlay.querySelector('p'),reason+' · Tap red or blue to move, green to choose');
+ }
+ // The site's pause menu, the same one Putt Club and Racing use.
+ let pauseMenu=null;
+ function openPauseMenu(){
+  pauseMenu??=root.BallZPauseMenu?.create({owner:'racing-duo',host:page,ready:()=>ready[0]||ready[1],onBack:()=>resume()});
+  if(!pauseMenu)return false;
+  overlay.hidden=true;
+  pauseMenu.show({title:'Paused',detail:reason==='Paused'?'Both cars wait for you.':reason,actions:[
+   {id:'resume',label:'Keep racing',sub:'Line up and go again',primary:true,run:resume},
+   {id:'quit',label:'Quit race',sub:'Pick another track',run:()=>{pauseMenu.hide();state='lobby';mode('nav');paintLobby();}},
+   {id:'home',label:'Home',sub:'Leave 2-Ball Racing',run:()=>{pauseMenu.hide();goHome();}}
+  ]});
+  return true;
  }
  function resume(){
   if(state!=='paused')return;
   if(!keyboardOnly()&&(!ready[0]||!ready[1]))return;
+  pauseMenu?.hide();
   state='align';aligned=[false,false];mode('steer');for(const c of ctl)c?.recenter?.();paintLobby();
-  const actions=overlay.querySelector('.race-duo-actions');actions.replaceChildren();button(actions,'Back',()=>{state='paused';pause(reason)});
+  const actions=overlay.querySelector('.race-duo-actions');actions.replaceChildren();button(actions,'Back',()=>{state='paused';if(!openPauseMenu())pause(reason)});
   overlay.querySelector('.race-duo-tracks').hidden=true;resumeAfterAlign=true;
   if(keyboardOnly()){resumeAfterAlign=false;state='race';overlay.hidden=true;page.dataset.state='race'}
  }
@@ -125,7 +171,7 @@
   showOverlay('results');
   const winner=results[0]<results[1]?0:1;
   text(overlay.querySelector('h2'),LABEL[winner]+' wins!');
-  text(overlay.querySelector('p'),'');
+  text(overlay.querySelector('p'),'Tap red or blue to move, green to choose');
   overlay.querySelector('.race-duo-tracks').hidden=true;
   const seats=overlay.querySelector('.race-duo-seats');seats.replaceChildren();
   for(let i=0;i<2;i++){const medal=P.medal({position:results[i],stars:races[i].stars},races[i].track.gates.length);const s=doc.createElement('div');s.className='race-duo-seat race-duo-result';s.dataset.player=String(i+1);s.dataset.medal=medal;
@@ -139,15 +185,20 @@
  // ---------- Input ----------
  function action(a,from){
   if(!active)return;
-  if(a==='menu'){if(state==='race'||state==='countdown')pause(LABEL[from]+' paused the race.');return}
-  if(state==='race'||state==='countdown'||state==='align')return;
+  if(pauseMenu?.open){if(a!=='menu')pauseMenu.action(a,'ball');return}
+  if((a==='back'||a==='menu')&&state==='loading'){loadToken++;state='lobby';mode('nav');paintLobby();return}
+  if(a==='menu'){if(state==='race'||state==='countdown')pause(LABEL[from]+' paused the race.');else if(state==='align')overlay.querySelector('.race-duo-actions button')?.click();return}
+  if(state==='race'||state==='countdown'||state==='align'||state==='loading')return;
   const primaryBtn=overlay.querySelector('.race-duo-actions [data-primary]');
   if(state==='lobby'){
    if(a==='left'||a==='right'){course=(course+(a==='right'?1:COURSES.length-1))%COURSES.length;paintLobby();return}
    if(a==='select'){startAlign();return}
    if(a==='back'){goHome();return}
   }
-  if(a==='select'){primaryBtn?.click();return}
+  // Paused and results: red/blue move the ring between the buttons, green presses it.
+  const list=[...overlay.querySelectorAll('.race-duo-actions button')];
+  if((a==='left'||a==='right')&&list.length){let k=list.findIndex(b=>b.dataset.focus==='true');if(k<0)k=Math.max(0,list.indexOf(primaryBtn));k=(k+(a==='right'?1:-1)+list.length)%list.length;list.forEach((b,j)=>b.dataset.focus=String(j===k));return}
+  if(a==='select'){(list.find(b=>b.dataset.focus==='true')||primaryBtn)?.click();return}
   if(a==='back'){if(state==='paused')resume();else{state='lobby';paintLobby()}}
  }
  function keyAxis(i){
@@ -160,6 +211,7 @@
   const down=e.type==='keydown';
   if(down)keys.add(e.key);else keys.delete(e.key);
   if(!down||e.repeat)return;
+  if(pauseMenu?.open){pauseMenu.keydown(e);return}
   if(e.key==='Escape'){e.preventDefault();if(state==='race'||state==='countdown')pause('Paused');else action('back',0);return}
   if(state==='race'||state==='countdown')return;
   if(e.key==='Enter'||e.key===' '){e.preventDefault();action('select',0)}
@@ -243,7 +295,7 @@
   cancelAnimationFrame(raf);raf=root.requestAnimationFrame(loop);
  }
  function leave(){
-  if(!active)return;active=false;cancelAnimationFrame(raf);raf=0;keys.clear();
+  if(!active)return;active=false;pauseMenu?.hide();cancelAnimationFrame(raf);raf=0;keys.clear();
   for(const c of ctl)c?.activate('off');
   unsub?.();unsub=null;races=[null,null];
  }

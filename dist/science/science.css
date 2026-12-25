@@ -15,6 +15,8 @@
 #science .sci-brand{margin:0;font-size:clamp(24px,3.2vw,38px);font-weight:950;letter-spacing:-.04em;text-shadow:0 4px 18px #0008;}
 #science .sci-brand b{color:var(--lime);}
 #science .sci-top-right{display:flex;gap:8px;align-items:center;}
+#science .sci-ball-hint{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#00000018;font-size:13px;font-weight:800;opacity:.85;}
+#science .sci-ball-hint[hidden]{display:none;}
 #science .sci-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 18px;border-radius:16px;background:#ffffff14;border:2px solid #ffffff2e;font-weight:850;font-size:17px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .12s,background .2s,border-color .2s;}
 #science .sci-btn:hover{background:#ffffff24;border-color:#ffffff5c;}
 #science .sci-btn:active{transform:scale(.96);}
@@ -56,6 +58,7 @@
 #science .sci-read-num{display:flex;align-items:baseline;gap:10px;line-height:.95;}
 #science .sci-read-num strong{font-size:clamp(68px,9.5vw,136px);font-weight:950;letter-spacing:-.045em;font-variant-numeric:tabular-nums;}
 #science .sci-read-num small{font-size:clamp(24px,3vw,44px);font-weight:900;color:var(--lime);}
+#science .sci-read-num strong.is-empty{color:#ffffff33;}
 #science[data-sci-phase=result] .sci-read-num strong{color:var(--lime);}
 #science[data-sci-phase=result] .sci-read-num small{color:#fff;}
 #science .sci-status{margin:2px 0 4px;font-size:19px;font-weight:750;color:#ffffffd0;}
@@ -256,3 +259,7 @@
  body.sci-printing #science .sci-fair-field textarea:placeholder-shown{display:none;}
  body.sci-printing #science .sci-fair-steps>li{break-inside:avoid;}
 }
+
+/* Ball2: the button a green tap will press, and the tap key */
+#science .sci-ball-focus{outline:5px solid #bafb45!important;outline-offset:3px;box-shadow:0 0 0 9px #bafb4533!important;}
+#science .sci-ball-keys{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;margin:0;padding:8px 16px;border-radius:999px;background:#1d2142e6;color:#fff;font-weight:800;font-size:15px;box-shadow:0 6px 20px #0005;pointer-events:none;white-space:nowrap}

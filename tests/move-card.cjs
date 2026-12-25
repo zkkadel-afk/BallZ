@@ -65,6 +65,6 @@ for(const [file,words] of [['dist/eight-ballz/game.js',["verb:'Shake'","Ask a qu
  const src=fs.readFileSync(file,'utf8');assert(src.includes('BallZMoveCard'),file+' uses the move card');for(const w of words)assert(src.includes(w),file+' '+w);}
 for(const words of ['Ask a question, then shake.','Spin your ball like a top.','Twist the ball to look around.','Hold Ball2 in both hands. Toss to skip.','Lean forward to go faster.','Lean backward to slow down.'])assert(pack[words.toLowerCase().replace(/[.!?]+$/,'')],'recorded Ryan cue '+words);
 // Racing practice and How to drive use the hands-free art, not the hands photos.
-{const r=fs.readFileSync('dist/racing/game.js','utf8');assert(!/grip-front|lessonVisual|race-photo-demo/.test(r),'no hands photos in Racing lessons');}
+{const r=fs.readFileSync('dist/racing/game.js','utf8');assert(!/lessonVisual|race-photo-demo/.test(r),'no hands photos in Racing move lessons');assert.equal((r.match(/grip-front/g)||[]).length,1,'only the steering-wheel hold screen shows the grip photo');}
 const css=fs.readFileSync('dist/console-controls/arcade-shootout.css','utf8');assert(/data-arcade-teach=true\] #cgCanvas\{filter:grayscale\(1\)/.test(css),'grey court before the first shot');
 console.log('Move cards: hands-free art for every move, shared big/chip card and grey-until-you-move learning in Bowling, Racing, Putt Club, 8 Ballz, Spin the World and Science Lab, Arcade says shoot with recorded Ryan lines, grey court until the first shot.');

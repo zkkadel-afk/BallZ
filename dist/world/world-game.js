@@ -21,6 +21,7 @@
   ball:$('worldBall'),ballText:$('worldBallText'),connect:$('worldConnect'),note:$('worldNote'),burst:$('worldBurst')};
 
  const spinner=new M.Spinner({lat:20,lng:-40}),looker=new M.Looker();
+ {const home=root.querySelector('.world-home');if(home&&!home.querySelector('.world-home-hint'))home.insertAdjacentHTML('beforeend','<small class="world-home-hint" aria-hidden="true">Shake in space</small>');}
  let active=false,ready=window.BallZWorldEntry?.ready||false,state='spin',place=null,recent=[],map=null,mapFailed=false,raf=0,last=0,dragging=false,flight=0,flightTimer=0,easeUntil=0,shownAt=0,clockTimer=0,nav=null,navRetryAt=0,promptMode='',
   roamZoom=null,userZoom=false,lastLandmark=null,pinAt=null,foundTimer=0,lastSaid={key:'',at:-Infinity},hints={},terrainOn=false;
 
@@ -251,6 +252,8 @@
   if(r.state==='off'){if(navRetryAt&&now()>=navRetryAt&&['spin','place','earth'].includes(state))startNav();return;}
   const a=r.action;if(!a)return;
   if(state==='spin'){
+   // Already out in space: a shake goes Home. Closer in, shake or toss flies back to space first.
+   if(a==='menu'&&!zoomed()){sound('back');if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';return;}
    if(a==='menu'||a==='back'){toSpace();return;}
    // Taps count only once the hands stop twisting, so a hard spin never zooms by accident.
    if(spinner.handQuietFor<.35)return;

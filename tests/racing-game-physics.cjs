@@ -132,3 +132,16 @@ for(const course of Object.keys(TRACKS))for(const mode of Object.keys(MODES)){
  assert(outside.speed>plain.speed);
 }
 console.log('Forgiving speed bumps: exact green/amber/red boundaries, harmless bounce, and boost-independent braking in all courses and modes.');
+// Steering-only Ball2 races: steady speed, no bumps or sharp-turn slides,
+// leaning never brakes or reverses, and the flag survives a save.
+{
+ const P=require('../dist/racing/physics.js');
+ for(const course of Object.keys(P.TRACKS))for(const mode of ['easy','turbo']){
+  const r=new P.Race({course,mode,physical:true,kart:true,steerOnly:true});
+  assert.equal(r.brakes.length,0);assert.equal(r.turns.length,0);assert.equal(r.brakeChallenges,false);
+  for(let i=0;i<240;i++)r.step(1/60,0,-1);
+  assert(r.speed>r.mode.target*.95&&!r.reverseIntent,'leaning back never slows a steering-only kart');
+  const back=new P.Race({course,mode,physical:true,kart:true},r.save());assert.equal(back.steerOnly,true);assert.equal(back.brakes.length,0);
+ }
+ console.log('Steering-only races: no bumps or slides, steady speed whatever the lean, saved flag restored.');
+}

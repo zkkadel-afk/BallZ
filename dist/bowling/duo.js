@@ -366,13 +366,25 @@ function mount(win){
  }
  function pause(){
   if(mode!=='play'||paused)return;paused=true;silence();win.BallZVoice?.stop?.('bowling');
+  // The site's pause menu, the same one Putt Club and Racing use.
+  pauseMenu??=win.BallZPauseMenu?.create({owner:'bowling-duo',host:stage,ready:()=>ready||secondReady(),onBack:()=>resume()});
+  if(pauseMenu){
+   closeDialog();menus();
+   pauseMenu.show({title:'Paused',detail:'Both lanes wait for you.',actions:[
+    {id:'resume',label:'Resume',sub:'Back to the lanes',primary:true,run:resume},
+    {id:'restart',label:'Start over',sub:'A new game, same alley',run:()=>{pauseMenu.hide();start();}},
+    {id:'home',label:'Home',sub:'Leave 2-Ball Bowling',run:()=>{pauseMenu.hide();goHome();}}
+   ]});
+   return;
+  }
   dialogFrame('Paused');const row=doc.createElement('div');row.className='bduo-actions';dialog.append(row);
   choice(row,{title:'Resume',primary:true,click:resume});
   choice(row,{title:'Start over',click:start});
   choice(row,{title:'Home',click:goHome});
   focus=0;highlight();
  }
- function resume(){if(!paused)return;paused=false;closeDialog();last=0;for(const lane of lanes)lane.resume();lanes.forEach((l,i)=>paint(i));hooks.done();}
+ let pauseMenu=null;
+ function resume(){if(!paused)return;paused=false;pauseMenu?.hide();closeDialog();last=0;for(const lane of lanes)lane.resume();lanes.forEach((l,i)=>paint(i));hooks.done();}
  function final(){
   if(mode!=='play'||paused||!lanes.every(l=>l.state==='done'))return;
   mode='final';const w=winner(lanes);tone('win');
@@ -390,6 +402,7 @@ function mount(win){
  function goHome(){win.BallZVoice?.stop?.('bowling');if(typeof win.showPage==='function')win.showPage('home');else win.location.hash='#home';}
  function action(a,source='keys'){
   if(!visible)return;
+  if(pauseMenu?.open){if(!(a==='menu'&&source==='ball'))pauseMenu.action(a,source==='ball'?'ball':'keys');return;}
   if(!overlay.hidden){
    if(a==='menu'&&source==='ball')return;
    if(a==='back'||a==='menu'){if(paused)resume();else if(mode==='setup'){if(step==='alley')goHome();else showSetup('alley');}else if(mode==='final')goHome();return;}
@@ -443,6 +456,7 @@ function mount(win){
  menuButton.addEventListener('click',()=>pause());
  win.addEventListener('keydown',e=>{
   if(!visible||e.repeat||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;
+  if(pauseMenu?.open){pauseMenu.keydown(e);return;}
   if(e.key==='Escape'){e.preventDefault();if(!overlay.hidden)action('back');else pause();return;}
   if(!overlay.hidden){
    const map={ArrowLeft:'left',ArrowRight:'right',a:'left',A:'left',d:'right',D:'right',Enter:'select',' ':'select',s:'select',S:'select'};
@@ -463,7 +477,7 @@ function mount(win){
    if(!loop){last=0;loop=win.requestAnimationFrame(tick);}
   },
   leave(){
-   visible=false;paused=false;win.clearTimeout(finalTimer);silence();win.BallZVoice?.stop?.('bowling');
+   visible=false;paused=false;pauseMenu?.hide();win.clearTimeout(finalTimer);silence();win.BallZVoice?.stop?.('bowling');
    for(const lane of lanes){lane.controls.stop();lane.state='idle';}
    views.forEach(v=>v.card?.step(null));
    if(loop)win.cancelAnimationFrame(loop);loop=0;mode='setup';

@@ -13,7 +13,9 @@
   gallop:{drums:'gallop',bass:'oompah',pad:'off',lead:'bright'},
   classical:{drums:'soft',bass:'half',pad:'hold',lead:'strings'},
   piano:{drums:'none',bass:'arp',pad:'none',lead:'piano'},
-  rag:{drums:'rag',bass:'oompah',pad:'off',lead:'piano'}
+  rag:{drums:'rag',bass:'oompah',pad:'off',lead:'piano'},
+  lull:{drums:'none',bass:'whole',pad:'hold',lead:'bell'},
+  jig:{drums:'jig',bass:'jig',pad:'hold',lead:'bright'}
  };
  function create(){
   let ctx=null,master=null,comp=null,noise=null;
@@ -121,6 +123,8 @@
      march:[['kick',0],['snare',1],['kick',2],['snare',3],['hat',.5],['hat',1.5],['hat',2.5],['hat',3.5]],
      gallop:[['kick',0],['snare',.5],['kick',1],['snare',1.5],['kick',2],['snare',2.5],['kick',3],['snare',3.5]],
      rag:[['kick',0],['hat',.5],['kick',1],['hat',1.5]],
+     // 6/8 songs count in eighths: a strong beat on 1 and 4.
+     jig:[['kick',0],['hat',1],['hat',2],['snare',3],['hat',4],['hat',5]],
      none:[]
     }[st.drums]||[];
     for(const [kind,off,vel=1] of pattern){if(off>=beats)continue;const b=b0+off;if(b<arr.length)ev.push({t:map.at(b),type:'drum',kind,vel});}
@@ -135,6 +139,7 @@
     else if(st.bass==='half'){for(let k=0;k<c.beats;k+=2)step(c.beat+k,Math.min(2,c.beats-k),k%4?fifth-12:root);}
     else if(st.bass==='walk'){for(let k=0;k<c.beats;k++)step(c.beat+k,1,k%2?fifth-12:root);}
     else if(st.bass==='arp'){const arp=[root,root+7,root+12,root+(c.chord.minor?15:16),root+12,root+7];let i=0;for(let k=0;k<c.beats-1e-6;k+=.5)step(c.beat+k,.5,arp[i++%arp.length],.7);}
+    else if(st.bass==='jig'){for(let k=0;k<c.beats-1e-6;k+=3)step(c.beat+k,Math.min(3,c.beats-k),k%6?fifth-12:root);}
     else if(st.bass==='oompah'){for(let k=0;k<c.beats-1e-6;k++){step(c.beat+k,.5,k%2?fifth-12:root);if(st.pad==='off')ev.push({t:map.at(c.beat+k+.5),type:'pad',tones,dur:spb(c.beat)*.35,vel:.9});}}
     if(st.pad==='hold')ev.push({t,type:'pad',tones,dur,vel:1});
     if(st.pad==='off'&&st.bass!=='oompah')for(let k=1;k<c.beats;k++)ev.push({t:map.at(c.beat+k),type:'pad',tones,dur:spb(c.beat)*.45,vel:.9});
