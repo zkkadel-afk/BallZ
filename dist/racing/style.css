@@ -752,3 +752,38 @@
 /* The track picker has no Home button; Controls stays on the right. */
 #racing .race-top-actions{margin-left:auto}
 #racing .race-lobby .race-input-label{font-size:clamp(15px,1.6vw,24px);padding:7px 14px}
+/* Track picker: one big track, neighbours leaning in, gestures beside them. */
+#racing #raceStage .race-lobby-main:has(#raceChoices[data-step=track]){width:min(1320px,96vw);gap:clamp(8px,1.6vh,20px)}
+#racing #raceStage .race-lobby-main #raceChoices[data-step=track]{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1vw,16px);perspective:1300px;width:100%}
+#racing #raceStage #raceChoices[data-step=track] .race-course{position:relative;flex:0 1 25%;min-width:0;min-height:0;padding:0;gap:0 clamp(10px,1.4vw,22px);flex-flow:row wrap;align-items:center;justify-content:center;overflow:hidden;border-width:3px;border-radius:18px;background:#0d1b28;transition:flex-basis .28s ease,transform .28s ease,filter .28s ease}
+#racing #raceStage #raceChoices[data-step=track] .race-course[data-deck=big]{flex-basis:46%;z-index:2;border-color:#c6ff81;box-shadow:0 0 34px #b8fb4566,0 18px 44px #0008}
+#racing #raceStage #raceChoices[data-step=track] .race-course[data-deck=left]{transform:rotateY(16deg);border-color:#4b8bff;filter:brightness(.82)}
+#racing #raceStage #raceChoices[data-step=track] .race-course[data-deck=right]{transform:rotateY(-16deg);border-color:#f0596d;filter:brightness(.82)}
+#racing #raceStage #raceChoices[data-step=track] .race-card-art{flex:0 0 100%;height:clamp(110px,28vh,270px);border-radius:0;background-position:62% center}
+#racing #raceStage #raceChoices[data-step=track] [data-deck=big] .race-card-art{height:clamp(150px,36vh,390px)}
+#racing #raceStage #raceChoices[data-step=track] .race-course strong{position:absolute;inset:0 0 auto;z-index:1;margin:0;padding:10px 14px 30px;font-size:clamp(18px,2vw,32px);line-height:1.05;text-align:left;background:linear-gradient(#06121fd9,#06121f8c 55%,transparent)}
+#racing #raceStage #raceChoices[data-step=track] [data-deck=big] strong{font-size:clamp(26px,3.6vw,56px);padding:12px 18px 34px}
+#racing #raceStage #raceChoices[data-step=track] .race-course:not([data-deck=big]) :is(.race-card-best,.race-card-time-best,.race-card-go){display:none}
+#racing #raceStage #raceChoices[data-step=track] [data-deck=big] :is(.race-card-best,.race-card-time-best){margin-top:clamp(8px,1.4vh,14px);font-size:clamp(15px,1.5vw,23px)}
+#racing #raceStage #raceChoices[data-step=track] [data-deck=big] .race-card-best{padding:6px 16px;border-width:2px;border-radius:99px}
+#racing .race-card-go{flex:0 0 auto;margin:clamp(8px,1.4vh,14px) 20px;padding:clamp(8px,1.2vh,13px) 26px;border-radius:99px;background:#b8fb45;color:#14260c;font-size:clamp(17px,1.9vw,29px);font-weight:900;line-height:1.1;text-shadow:none}
+#racing .race-course:not(.race-focused) .race-card-go{visibility:hidden}
+#racing .race-course[data-bz-menu-confirm] .race-card-go{display:none!important}
+#racing #raceStage #raceChoices[data-step=track] .race-course.race-focused:not([data-bz-menu-confirm])::after{content:none}
+#racing .race-side-cue{flex:0 0 auto;display:grid;justify-items:center;gap:8px;width:clamp(56px,7vw,104px);font-size:clamp(16px,1.6vw,25px);font-weight:900;line-height:1.1;text-align:center;color:#8dbcff;text-shadow:0 2px 10px #000c}
+#racing .race-side-cue[data-side=right]{color:#ff94a1}
+#racing .race-side-cue::before{content:'';width:clamp(26px,3vw,46px);aspect-ratio:.85;background:#3f82ff;clip-path:polygon(100% 0,100% 100%,0 50%)}
+#racing .race-side-cue[data-side=right]::before{background:#ee4a60;clip-path:polygon(0 0,100% 50%,0 100%)}
+#racing .race-side-cue[data-off=true]{visibility:hidden}
+/* The cards already show blue, red and green, so the bar only needs Back. */
+#racing .race-lobby:has(#raceChoices[data-step=track]) .race-lobby-key>:is(.race-physical,.race-demo):not(:nth-child(4)):not(:last-child){display:none!important}
+#racing #raceStage .race-lobby:has(#raceChoices[data-step=track]) .race-lobby-key{width:max-content!important;min-width:0;padding-inline:clamp(20px,2.4vw,36px)!important}
+#racing #raceStage .race-lobby:has(#raceChoices[data-step=track]) .race-lobby-key>span{border:0!important}
+@media(max-width:720px){
+ #racing .race-side-cue{width:44px;font-size:14px}
+ #racing #raceStage #raceChoices[data-step=track] .race-course{flex:0 0 20px}
+ #racing #raceStage #raceChoices[data-step=track] .race-course[data-deck=big]{flex:1 1 auto}
+ #racing #raceStage #raceChoices[data-step=track] .race-course:not([data-deck=big]) strong{display:none}
+}
+@media(prefers-reduced-motion:reduce){#racing #raceStage #raceChoices[data-step=track] .race-course{transition:none}}
+@media(max-height:760px){#racing #raceStage #raceChoices[data-step=track] [data-deck=big] .race-card-art{height:clamp(110px,28vh,220px)}}
