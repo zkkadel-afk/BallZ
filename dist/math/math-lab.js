@@ -46,7 +46,7 @@
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
  const app=$('.ml-app'),main=$('.ml-main'),coachHost=$('.ml-coach'),confetti=$('.ml-confetti');
  // The site's pause menu, the same one Putt Club and Racing use.
- const pauseMenu=window.BallZPauseMenu?.create({owner:'math',host:app,ready:()=>ballReady,onBack:()=>closePause()});
+ const pauseMenu=window.BallZPauseMenu?.create({owner:'math',game:'Math Lab',host:app,ready:()=>ballReady,onBack:()=>closePause()});
  const pauseOpen=()=>!!pauseMenu?.open;
 
  // ---------- state (this visit only) ----------
@@ -432,7 +432,7 @@
  function goHome(){closePause();if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';}
  function openPause(){
   if(pauseOpen()||!pauseMenu)return;sfx.choose();
-  pauseMenu.show({title:'Paused',detail:'Take a breather. Your stars are safe.',actions:[
+  pauseMenu.show({title:'Paused',actions:[
    {id:'resume',label:'Keep playing',sub:'Back to the puzzle',primary:true,run:()=>closePause()},
    {id:'games',label:'Pick a game',sub:'Choose another Math Lab game',run:()=>{closePause();showGames();}},
    {id:'home',label:'Home',sub:'Leave Math Lab',run:()=>goHome()}

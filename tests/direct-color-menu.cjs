@@ -3,10 +3,15 @@ let time=0;Object.defineProperty(globalThis,'performance',{configurable:true,val
 const D=require('../dist/console-controls/direct-menu.js');
 const f=()=>{},resume=D.custom('resume','Resume',f),restart=D.custom('restart','Restart round',f),end=D.custom('end','End round',f),arcade=D.custom('arcade','Arcade',f),view=D.custom('view','Course view',f);
 const p=D.layout([resume,restart,end,arcade,view]);
-assert.equal(p.slots.red,restart);assert.equal(p.slots.blue,resume);assert(p.slots.green.more);
+// Pause has the same three places everywhere: blue keeps playing, green starts
+// over, red leaves. More ways out sit behind red, with Back on blue.
+assert.equal(p.slots.blue,resume);assert.equal(p.slots.green,restart);assert(p.slots.red.more,'red opens the rest');assert.equal(p.slots.red.to,1);
 const visited=new Set();
-for(let i=0;i<p.count;i++){const page=D.layout([resume,restart,end,arcade,view],i);for(const x of Object.values(page.slots))if(x&&!x.more)visited.add(x.id);if(Object.values(page.slots).includes(end))assert.equal(page.slots.red,end);}
+for(let i=0;i<p.count;i++){const page=D.layout([resume,restart,end,arcade,view],i);for(const x of Object.values(page.slots))if(x&&!x.more)visited.add(x.id);if(i>0)assert(page.slots.blue?.more,'blue moves on or goes back on later pages');if(Object.values(page.slots).includes(end))assert.equal(page.slots.red,end);}
+assert.equal(D.layout([resume,restart,end,arcade,view],p.count-1).slots.blue.to,0,'the last page goes back to the main page');
 assert.equal(visited.size,5,'all original pause actions available');
+{const home=D.custom('home','Home',f),m=D.layout([resume,restart,home]);assert.equal(m.slots.blue,resume);assert.equal(m.slots.green,restart);assert.equal(m.slots.red,home);assert.equal(m.count,1,'three choices fit on one page');}
+{const home=D.custom('home','Home',f),songs=D.custom('songs','New song',f),m=D.layout([resume,restart,songs,home]);assert.equal(m.slots.red.label,'Leave');const w=D.layout([resume,restart,songs,home],1);assert.equal(w.slots.red,home);assert.equal(w.slots.green,songs);assert.equal(w.slots.blue.label,'Back');}
 const yes=D.custom('confirm','Restart',f),no=D.custom('cancel','Keep playing',f);
 assert.equal(D.layout([no,yes],0,undefined,'confirm').slots.red,yes);
 assert.equal(D.layout([no,yes],0,undefined,'confirm').slots.blue,no);
@@ -16,16 +21,16 @@ const confirmation=[D.custom('confirm','Restart',()=>{hits.push('confirmed');kin
 D.register('test',()=>({key:kind,kind,items:kind==='confirm'?confirmation:items}));
 for(const action of ['left','right','select'])assert(!D.dispatch('test',action),'ordinary menu falls through to original cursor');
 assert.deepEqual(hits,[]);
-kind='pause';assert(D.dispatch('test','left'));assert.deepEqual(hits,['resume'],'resume is immediate');
-assert(D.dispatch('test','right'));assert.deepEqual(hits,['resume','ask']);
-time+=500;assert(D.dispatch('test','right'));assert.deepEqual(hits,['resume','ask','confirmed'],'same red confirms in distinct screen');
+kind='pause';assert(D.dispatch('test','left'));assert.deepEqual(hits,['resume'],'resume is immediate without a page countdown');
+assert(D.dispatch('test','select'));assert.deepEqual(hits,['resume','ask'],'green restart opens its own question');
+time+=500;assert(D.dispatch('test','right'));assert.deepEqual(hits,['resume','ask','confirmed'],'red confirms in the distinct screen');
 assert(!D.dispatch('test','right'),'no pause command outside pause');
 console.log('Direct color menus: pause-only ownership, red restart/end and same-red confirmation, blue resume/cancel, access to every option, cursor fall-through passed.');
 const fs=require('node:fs'),vm=require('node:vm');
 {
  const script=fs.readFileSync('dist/console-controls/direct-menu.js','utf8');
  const nodes=[];
- const host={append(b){b.parentElement=host;nodes.push(b);}};
+ const host={dataset:{},append(b){b.parentElement=host;nodes.push(b);}};
  const make=(id,text)=>({id,textContent:text,dataset:{},parentElement:host,hidden:false,disabled:false,
   getAttribute(){return null},setAttribute(){},querySelector(){return null},closest(){return null},getClientRects(){return [{}]},
   click(){},addEventListener(){},remove(){nodes.splice(nodes.indexOf(this),1)}});
@@ -36,11 +41,12 @@ const fs=require('node:fs'),vm=require('node:vm');
  direct.register('fixture',()=>enabled?{kind:'pause',key:'fixture',items:direct.build(buttons)}:null);
  direct.refresh();
  assert.equal(buttons[0].dataset.bzDirectColor,'blue');assert.equal(buttons[0].dataset.bzActionIcon,'▶');assert.equal(sandbox.document.body.dataset.bzDirectKind,'pause');
- assert.equal(buttons[1].dataset.bzDirectColor,'red');assert.equal(buttons[1].dataset.bzActionIcon,'↻');
+ assert.equal(buttons[1].dataset.bzDirectColor,'green');assert.equal(buttons[1].dataset.bzActionIcon,'↻');
  assert.equal(buttons[2].dataset.bzDirectOffpage,'true');
- assert.equal(nodes.length,1);assert.equal(nodes[0].parentElement,host);assert.equal(nodes[0].dataset.bzDirectColor,'green','More is in the option container');
- direct.dispatch('fixture','select');assert.equal(buttons[2].dataset.bzDirectColor,'red');assert.equal(nodes.length,1);
- enabled=false;direct.refresh();assert.equal(nodes.length,0);assert.equal(sandbox.document.body.dataset.bzDirectKind,undefined);assert(buttons.every(b=>!b.dataset.bzDirectColor&&!b.dataset.bzDirectOffpage));
+ assert.equal(nodes.length,1);assert.equal(nodes[0].parentElement,host);assert.equal(nodes[0].dataset.bzDirectColor,'red','Leave is in the option container');assert.equal(nodes[0].textContent,'Leave');
+ assert.equal(host.dataset.bzPauseTiles,'3','the holder lines up three cards');
+ direct.dispatch('fixture','right');assert.equal(buttons[2].dataset.bzDirectColor,'red');assert.equal(buttons[3].dataset.bzDirectColor,'green');assert.equal(nodes.length,1);assert.equal(nodes[0].dataset.bzDirectColor,'blue');assert.equal(nodes[0].textContent,'Back');
+ enabled=false;direct.refresh();assert.equal(nodes.length,0);assert.equal(host.dataset.bzPauseTiles,undefined);assert.equal(sandbox.document.body.dataset.bzDirectKind,undefined);assert(buttons.every(b=>!b.dataset.bzDirectColor&&!b.dataset.bzDirectOffpage));
 }
 {
  const source=fs.readFileSync('dist/console-shell/console.js','utf8');
@@ -82,9 +88,9 @@ console.log('Inline red-again confirmation protects existing one-step End match.
  let count=0;
  const restart={...D.custom('restart','Restart',()=>count++),confirmTwice:true};
  D.register('cancel-test',()=>({key:'pause',kind:'pause',items:[restart]}));
- D.dispatch('cancel-test','red');assert(D.cancel('cancel-test'));
- D.dispatch('cancel-test','red');assert.equal(count,0,'back cancels pending confirmation');
- time+=500;D.dispatch('cancel-test','red');assert.equal(count,1);
+ D.dispatch('cancel-test','green');assert(D.cancel('cancel-test'));
+ D.dispatch('cancel-test','green');assert.equal(count,0,'back cancels pending confirmation');
+ time+=500;assert(globalThis.BallZCountdown,'the shared countdown ships with the menu');D.dispatch('cancel-test','green');assert.equal(count,1,'without a page the countdown finishes at once');
 }
 console.log('Results use Putt Club colors; race medal, next driver, bonus return, overflow and confirmation cancellation passed.');
 {

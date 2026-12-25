@@ -144,11 +144,11 @@
  // The site's pause menu, the same one Putt Club and Racing use.
  let pauseMenu=null;
  function openPauseMenu(){
-  pauseMenu??=root.BallZPauseMenu?.create({owner:'racing-duo',host:page,ready:()=>ready[0]||ready[1],onBack:()=>resume()});
+  pauseMenu??=root.BallZPauseMenu?.create({owner:'racing-duo',game:'2-Ball Racing',host:page,ready:()=>ready[0]||ready[1],onBack:()=>resume()});
   if(!pauseMenu)return false;
   overlay.hidden=true;
-  pauseMenu.show({title:'Paused',detail:reason==='Paused'?'Both cars wait for you.':reason,actions:[
-   {id:'resume',label:'Keep racing',sub:'Line up and go again',primary:true,run:resume},
+  pauseMenu.show({title:'Paused',reason:reason==='Paused'?'':reason,actions:[
+   {id:'resume',label:'Keep racing',sub:'Line up and go again',primary:true,countdown:false,run:resume},
    {id:'quit',label:'Quit race',sub:'Pick another track',run:()=>{pauseMenu.hide();state='lobby';mode('nav');paintLobby();}},
    {id:'home',label:'Home',sub:'Leave 2-Ball Racing',run:()=>{pauseMenu.hide();goHome();}}
   ]});

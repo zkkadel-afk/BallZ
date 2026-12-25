@@ -367,10 +367,10 @@ function mount(win){
  function pause(){
   if(mode!=='play'||paused)return;paused=true;silence();win.BallZVoice?.stop?.('bowling');
   // The site's pause menu, the same one Putt Club and Racing use.
-  pauseMenu??=win.BallZPauseMenu?.create({owner:'bowling-duo',host:stage,ready:()=>ready||secondReady(),onBack:()=>resume()});
+  pauseMenu??=win.BallZPauseMenu?.create({owner:'bowling-duo',game:'2-Ball Bowling',host:stage,ready:()=>ready||secondReady(),onBack:()=>resume()});
   if(pauseMenu){
    closeDialog();menus();
-   pauseMenu.show({title:'Paused',detail:'Both lanes wait for you.',actions:[
+   pauseMenu.show({title:'Paused',actions:[
     {id:'resume',label:'Resume',sub:'Back to the lanes',primary:true,run:resume},
     {id:'restart',label:'Start over',sub:'A new game, same alley',run:()=>{pauseMenu.hide();start();}},
     {id:'home',label:'Home',sub:'Leave 2-Ball Bowling',run:()=>{pauseMenu.hide();goHome();}}

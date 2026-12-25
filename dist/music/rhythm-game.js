@@ -92,7 +92,7 @@
  const stage=$('.rr-stage'),canvas=$('.rr-canvas'),ctx=canvas.getContext('2d'),wheel=$('.rr-wheel');
  const audio=AudioKit.create();
  // The site's pause menu, the same one Putt Club and Racing use.
- const pauseMenu=window.BallZPauseMenu?.create({owner:'music',host:stage,ready:()=>now()-ballAt<1.5,onBack:()=>resume()});
+ const pauseMenu=window.BallZPauseMenu?.create({owner:'music',game:'Rhythm Rescue',host:stage,ready:()=>now()-ballAt<1.5,onBack:()=>resume()});
 
  // ---------- saved best stars ----------
  const store=window.BallZPlatform?.createStore?.('music',{validate:Core.validSave});
@@ -260,7 +260,7 @@
  function openPause(detail){
   if(screen!=='play'||!game||paused)return;
   paused=true;game.pausedAt=songTime();game.player?.stop(.1);game.player=null;hits.reset();
-  pauseMenu?.show({title:'Paused',detail:typeof detail==='string'?detail:game.song.title+' · '+LEVELS[game.level].name,actions:[
+  pauseMenu?.show({title:'Paused',reason:typeof detail==='string'?detail:'',actions:[
    {id:'resume',label:'Keep playing',sub:'Back into the song',primary:true,run:resume},
    {id:'restart',label:'Start over',sub:'This song from the top',run:()=>{closePause();startSong();}},
    {id:'songs',label:'New song',sub:'Back to the jukebox',run:backToSongs},
