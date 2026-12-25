@@ -161,10 +161,14 @@
   if(q.kind!=='photo')return Promise.resolve(true);
   return new Promise(resolve=>{const img=new Image();let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(t);resolve(ok);};const t=setTimeout(()=>finish(false),4000);img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src='trivia/photos/'+q.image+'.webp';if(img.complete&&img.naturalWidth)finish(true);});
  }
+ // Remember what this browser has played so new games bring new questions.
+ const SEEN_KEY='ballz-trivia-seen';
+ function readSeen(){try{const v=JSON.parse(localStorage.getItem(SEEN_KEY));return new Set(Array.isArray(v)?v.filter(x=>typeof x==='string'):[]);}catch{return new Set();}}
+ function saveSeen(seen){try{localStorage.setItem(SEEN_KEY,JSON.stringify([...seen]));}catch{}}
  async function start(){
   if(!route||loading||!requiredReady())return;
   const original=activeIds(),run=++loadEpoch;loading=true;refreshCards();
-  const questions=BallZTriviaGame.deck(BallZTriviaData,mode);
+  const seen=readSeen(),questions=BallZTriviaGame.deck(BallZTriviaData,mode,Math.random,seen);saveSeen(seen);
   const loaded=await Promise.all(questions.map(imageLoad));
   if(run!==loadEpoch)return;
   loading=false;
