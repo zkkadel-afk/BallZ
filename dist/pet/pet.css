@@ -17,6 +17,11 @@
 #pet .bp-mark::after{content:"";position:absolute;inset:22% 22% 30%;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 34% 40%,#160f2c 0 9%,transparent 10%),radial-gradient(circle at 66% 40%,#160f2c 0 9%,transparent 10%),radial-gradient(ellipse at 50% 72%,#160f2c 0 14%,transparent 15%) ,#fff7e0;box-shadow:inset 0 -2px 0 #0002}
 #pet .bp-right{display:flex;gap:10px}
 #pet .bp-app[data-screen=pick] .bp-newpet{visibility:hidden}
+/* With the ball, every top button shows its ball way or steps aside: on the pick
+   screen a toss goes Home; in play the green-tap menu holds New pet and Home. */
+#pet .bp-home{position:relative}
+#pet .bp-ball-hint{position:absolute;left:0;top:calc(100% + 6px);white-space:nowrap;padding:3px 10px;border-radius:999px;background:#0006;border:1px solid #ffffff2a;font-size:clamp(13px,1.4vw,17px);font-weight:850;color:#ffffffd8;pointer-events:none}
+#pet .bp-app[data-input=ball][data-screen=play] .bp-top .bp-btn{display:none}
 /* pet name tag under the window */
 #pet .bp-tag{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + clamp(64px,9vh,92px));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:7px 18px 7px 8px;border-radius:999px;background:#070c2ad8;border:2px solid var(--pet);box-shadow:0 0 34px -8px var(--pet);font-weight:900;font-size:clamp(17px,1.9vw,22px);pointer-events:none;white-space:nowrap;z-index:2}
 #pet .bp-tag img{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffffff22,#ffffff05)}

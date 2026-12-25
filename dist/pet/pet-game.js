@@ -45,7 +45,7 @@
  <div class="bp-app" data-screen="pick" data-input="mouse">
   <canvas class="bp-canvas" aria-label="Your pet's room inside the ball"></canvas>
   <header class="bp-top">
-   <button type="button" class="bp-btn" data-bp="home"><span aria-hidden="true">‹</span> Home</button>
+   <button type="button" class="bp-btn bp-home" data-bp="home"><span aria-hidden="true">‹</span> Home<small class="bp-ball-hint bp-ball-only bp-pick-only" aria-hidden="true">Toss: Home</small></button>
    <h1 class="bp-brand"><span class="bp-mark" aria-hidden="true"></span>Ball <b>Pet</b></h1>
    <div class="bp-right"><button type="button" class="bp-btn bp-newpet" data-bp="pets">New pet</button></div>
   </header>
@@ -59,7 +59,7 @@
    <button type="button" class="bp-btn bp-go bp-pick-only bp-mouse-only" data-bp="choose">Play with <span class="bp-go-name"></span></button>
    <div class="bp-legend bp-pick-only bp-ball-only" aria-hidden="true"><span><i style="background:#3975ee"></i>Tap blue</span><span><i style="background:#bafb45"></i>Tap green to choose</span><span><i style="background:#eb5369"></i>Tap red</span></div>
    <p class="bp-hint bp-play-only bp-mouse-only"></p>
-   <div class="bp-legend bp-play-only bp-ball-only" aria-hidden="true"><span><i style="background:#3975ee"></i><i style="background:#eb5369"></i>Tap blue or red to knock</span><span><i style="background:#bafb45"></i>Tap green for menu</span></div>
+   <div class="bp-legend bp-play-only bp-ball-only" aria-hidden="true"><span><i style="background:#3975ee"></i><i style="background:#eb5369"></i>Tap blue or red to knock</span><span><i style="background:#bafb45"></i>Tap green for a new pet or Home</span></div>
    <div class="bp-moves bp-play-only" role="group" aria-label="Things to try">${MOVES.map(m=>`<button type="button" class="bp-move" data-move="${m}" data-state="later" aria-label="${MOVE_INFO[m].word}"><svg viewBox="0 0 48 48" aria-hidden="true">${MOVE_INFO[m].svg}</svg><b>${MOVE_INFO[m].word}</b></button>`).join('')}</div>
   </div>
   <div class="bp-overlay" data-bp-sorry hidden role="dialog" aria-label="Ball Pet can't start"><div class="bp-card bp-sorry">

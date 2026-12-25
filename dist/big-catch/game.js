@@ -138,12 +138,12 @@
  }
  function paintPrompt(){
   const ball=ballReady,phone=!ball&&now()-phoneAt<4;
-  const main={ready:'Flick to cast!',casting:'',waiting:'Wait for a bite…',bite:'Shake!',fight:'Spin to reel!',caught:'',escaped:''}[phase];
+  const main={ready:'Flick to cast!',casting:'',waiting:'Wait for a bite…',bite:'Shake!',fight:'Spin to reel!',caught:ball?'Flick to fish again':'',escaped:ball?'Flick to fish again':''}[phase];
   let sub='';
-  if(phase==='ready')sub=ball?'Swing to cast · Red or blue: new spot · Toss: menu':phone?'Flick your phone, or tap Cast':'Swipe up on the water, or tap Cast';
+  if(phase==='ready')sub=ball?'Swing to cast · Red or blue: new spot · Toss: fish book or Home':phone?'Flick your phone, or tap Cast':'Swipe up on the water, or tap Cast';
   else if(phase==='bite')sub=ball?'Shake the ball!':'Tap anywhere!';
   else if(phase==='fight')sub=ball?'Turn the ball round and round like a reel':phone?'Spin your phone, or hold the button':'Hold the button, or draw circles';
-  else if(phase==='waiting')sub=ball?'The bobber dips when a fish bites':'';
+  else if(phase==='waiting')sub=ball?'The bobber dips when a fish bites · Toss: fish book or Home':'';
   const pm=$('.bc-prompt-main'),ps=$('.bc-prompt-sub');
   if(pm.textContent!==main)pm.textContent=main;if(ps.textContent!==sub)ps.textContent=sub;
   $('.bc-prompt').hidden=!main;stage.dataset.input=ball?'ball':phone?'phone':'mouse';
@@ -397,7 +397,8 @@
  let navOn=false;
  function navSample(a,g,dt,up){
   if(!nav)return;
-  const want=!!overlayOpen()||phase==='ready';
+  // While the line waits for a bite the ball is still, so a toss can open the menu.
+  const want=!!overlayOpen()||phase==='ready'||phase==='waiting'&&now()-phaseAt>1;
   if(!want){if(navOn){navOn=false;nav.stop();}return;}
   if(!navOn||!nav.active){navOn=true;nav.setGameplayPause?.(false);nav.start();}
   nav.push(a,g,dt,up);
@@ -417,6 +418,7 @@
    else if(action==='back'){closeOverlays();sfx.blip(false);lastNavAt=now()+1.2;castPending=null;}
    return;
   }
+  if(phase==='waiting'){if(action==='back')openOverlay('pause');return;}
   if(phase!=='ready')return;
   lastNavAt=now();castPending=null;
   if(action==='left')cycleSpot(-1);else if(action==='right')cycleSpot(1);

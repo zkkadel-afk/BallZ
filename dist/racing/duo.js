@@ -72,7 +72,7 @@
   if(!overlay)return;state=state==='align'?'align':'lobby';showOverlay(state);
   const tracks=overlay.querySelector('.race-duo-tracks'),seats=overlay.querySelector('.race-duo-seats'),actions=overlay.querySelector('.race-duo-actions');
   text(overlay.querySelector('h2'),state==='align'?'Hold your balls like wheels':'2-Ball Racing');
-  text(overlay.querySelector('p'),state==='align'?'Both players: blue left, red right, green up. Hold still. Tap blue twice to go back.':'Tap red or blue to pick a track. Tap green to race.');
+  text(overlay.querySelector('p'),state==='align'?'Both players: blue left, red right, green up. Hold still. Tap blue twice to go back.':'Tap red or blue to pick a track. Tap green to race. Toss to go Home.');
   tracks.hidden=state==='align';tracks.replaceChildren();
   COURSES.forEach((id,k)=>{const b=button(tracks,P.TRACKS[id].name,()=>{course=k;startAlign()});b.dataset.course=id;b.className='race-duo-track';if(k===course)b.dataset.selected='true';});
   seats.replaceChildren();

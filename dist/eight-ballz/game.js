@@ -24,7 +24,7 @@
   <div class="eb-caption" aria-live="polite" hidden><span class="eb-mood"></span><strong class="eb-answer"></strong></div>
   <div class="eb-bottom">
    <p class="eb-hint"><b class="eb-hint-main">Ask a question. Then shake!</b><span class="eb-hint-sub"></span></p>
-   <div class="eb-decks" role="radiogroup" aria-label="Answer style">${DECK_ORDER.map(id=>`<button type="button" class="eb-deck" role="radio" data-deck="${id}" style="--deck:${DECKS[id].color}"><b>${DECKS[id].name}</b><small>${DECKS[id].tagline}</small></button>`).join('')}<p class="eb-deck-keys" aria-hidden="true"><i class="eb-dot eb-dot-blue"></i><i class="eb-dot eb-dot-red"></i>Tap to change style</p></div>
+   <div class="eb-decks" role="radiogroup" aria-label="Answer style">${DECK_ORDER.map(id=>`<button type="button" class="eb-deck" role="radio" data-deck="${id}" style="--deck:${DECKS[id].color}"><b>${DECKS[id].name}</b><small>${DECKS[id].tagline}</small></button>`).join('')}<p class="eb-deck-keys" aria-hidden="true"><i class="eb-dot eb-dot-blue"></i><i class="eb-dot eb-dot-red"></i>Tap to change style<span class="eb-keys-gap" aria-hidden="true">·</span><i class="eb-dot eb-dot-green"></i>Tap green for the answer book or Home</p></div>
    <button type="button" class="eb-btn eb-shake" data-eb="shake"><span class="eb-shake-icon" aria-hidden="true"></span>Shake for me</button>
   </div>
   <div class="eb-overlay eb-book" hidden role="dialog" aria-label="Answer book"><div class="eb-card eb-book-card">
@@ -158,7 +158,7 @@
  }
  function paintHint(){
   const sub=$('.eb-hint-sub');
-  const text=ballReady?'Tap red or blue to change style · Tap green for menu':(phoneAt>now()-3?'Shake your phone, or grab the ball':'Grab the ball and shake it, or press Shake for me');
+  const text=ballReady?'Tap red or blue to change style':(phoneAt>now()-3?'Shake your phone, or grab the ball':'Grab the ball and shake it, or press Shake for me');
   if(sub.textContent!==text)sub.textContent=text;
   stage.dataset.input=ballReady?'ball':'mouse';
  }

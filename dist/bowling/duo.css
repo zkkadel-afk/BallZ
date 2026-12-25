@@ -118,3 +118,5 @@
 #bowling-duo .bz-move-card[data-size=big][data-gesture=blue] .bz-mc-verb{font-size:clamp(30px,4vw,64px);color:#185cd4}
 #bowling-duo .bduo-lane:has(.bz-move-card[data-size=big][data-gesture=blue]:not([hidden])) .bduo-prompt{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#bowling-duo [data-input=ball] .bduo-chip::after{animation:none}}
+
+#bowling-duo .bduo-keys{font-size:clamp(14px,1.3vw,19px);opacity:.85;margin-top:4px}

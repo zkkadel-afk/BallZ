@@ -61,6 +61,9 @@
 #big-catch .bc-action-icon{width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#ff3b4a 0 50%,#2f6bff 50%);box-shadow:0 0 0 3px #0b1e3a}
 #big-catch .bc-action[data-icon=reel] .bc-action-icon{animation:bc-spin .5s linear infinite}
 #big-catch .bc-stage[data-input=ball] .bc-action{opacity:.8;transform:scale(.88)}
+/* With the ball, Home and the fish book live in the toss menu, so their mouse
+   buttons step aside; the prompt says "Toss: fish book or Home". */
+#big-catch .bc-stage[data-input=ball] .bc-home,#big-catch .bc-stage[data-input=ball] .bc-book-btn{visibility:hidden}
 /* Menus */
 #big-catch .bc-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#03122ab8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:3}
 #big-catch .bc-card-menu{display:flex;flex-direction:column;gap:12px;min-width:min(380px,90vw);padding:26px;border-radius:26px;background:linear-gradient(160deg,#1a5a8a,#0b2a4a);border:3px solid #ffffff40;box-shadow:0 30px 80px #000a}
