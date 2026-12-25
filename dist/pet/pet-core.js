@@ -1,7 +1,9 @@
 /* Ball Pet core: the pure parts of the game, with no DOM, WebGL or Bluetooth.
    - Motion: turns Ball2 samples (accel m/s², gyro rad/s, both in the ball's
      frame, plus the engine's orientation) into what the pet feels and into
-     the five moves a child can discover: tilt, shake, toss, rock, hold still.
+     the eight moves a child can discover: tilt, shake, toss, rock, hold
+     still, flip (red side up), spin, and knock (a tap on the blue or red side,
+     read by the game from the shared tap reader).
    - Room: the pet is a soft ball rolling inside the hollow Ball2. Gravity and
      the ball's own jolts push it around; the walls carry it when they turn.
    - Brain: one pet's mood, from what just happened to it.
@@ -36,7 +38,7 @@
  const validQ=q=>Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&Math.hypot(...q)>.5;
 
  // ---------- motion reader ----------
- const MOVES=Object.freeze(['tilt','shake','toss','rock','still']);
+ const MOVES=Object.freeze(['tilt','shake','toss','rock','still','flip','spin','knock']);
  const MOTION={
   stillSpin:.32,        // rad/s: below this the ball counts as held still
   stillAccel:.075,      // g of wobble allowed while still
@@ -52,7 +54,13 @@
   rockHalfMin:.18,      // seconds per half swing
   rockHalfMax:1.3,
   rockSwings:4,         // half swings for a rock
-  tiltAngle:.6          // radians (about 34°) away from the last resting pose
+  tiltAngle:.6,         // radians (about 34°) away from the last resting pose
+  upsideDown:-.6,       // blue pole this far below level (its y) counts as upside down
+  rightUp:.35,          // and this far above level as the right way up again
+  upsideHold:.25,       // seconds it must stay that way
+  spinRate:4.5,         // rad/s: turning at least this fast counts toward a spin
+  spinTurns:1.25,       // whole turns around one axis for a spin
+  spinQuiet:.35         // seconds below spinRate/2 that end a spin
  };
  class Motion{
   constructor(options={}){this.config={...MOTION,...options};this.reset();}
@@ -63,6 +71,7 @@
    this.air=0;this.inAir=false;this.launchAt=-9;this.landing=null;this.floating=false;
    this.rockAxis=null;this.rockSign=0;this.rockHalfStart=0;this.rockPeak=0;this.rockCount=0;this.rockLast=-9;this.rocking=false;
    this.restDir=null;this.calmDir=null;
+   this.upside=false;this.upsideTime=0;this.spinSum=[0,0,0];this.spinQuietT=0;this.spinSent=false;
    this.events=[];this.peakFelt=0;
   }
   // a: accel (m/s², ball frame), g: gyro (rad/s, ball frame), dt seconds, q: engine orientation or null.
@@ -88,6 +97,24 @@
    this.readAir(a,mag,dt);
    this.readRock(spin,mag,dt);
    this.readTilt(a,mag,spin);
+   this.readUpside(a,mag,dt);
+   this.readSpin(g,spin,dt);
+  }
+  // Flip: the ball rests with its red half on top (blue pole pointing down).
+  readUpside(a,mag,dt){
+   const c=this.config;
+   if(Math.abs(mag-1)>.3||this.spin>3){this.upsideTime=0;return;}
+   const y=a[1]/(len(a)||1);
+   const want=this.upside?y>c.rightUp:y<c.upsideDown;
+   this.upsideTime=want?this.upsideTime+dt:0;
+   if(this.upsideTime>=c.upsideHold){this.upside=!this.upside;this.upsideTime=0;this.emit(this.upside?'upside':'rightside',{});}
+  }
+  // Spin: a steady turn around one axis adds up; back-and-forth rocking cancels out.
+  readSpin(g,spin,dt){
+   const c=this.config;
+   if(spin>=c.spinRate){this.spinSum=add(this.spinSum,scale(g,dt));this.spinQuietT=0;}
+   else if(spin<c.spinRate/2){this.spinQuietT+=dt;if(this.spinQuietT>=c.spinQuiet){this.spinSum=[0,0,0];this.spinSent=false;}}
+   if(!this.spinSent&&len(this.spinSum)>=c.spinTurns*TAU){this.spinSent=true;this.emit('spin',{turns:len(this.spinSum)/TAU});}
   }
   emit(type,data){this.events.push({type,at:this.clock,...data});}
   take(){const e=this.events;this.events=[];const p=this.peakFelt;this.peakFelt=this.mag;return {events:e,peak:p};}
@@ -236,8 +263,8 @@
  }
 
  // ---------- brain ----------
- // States: idle, wow, ouch, dizzy, giggle, yawn, asleep, love, wake, sneeze, glitch.
- const HOLD={ouch:.55,dizzy:3.2,giggle:1.2,yawn:1.5,love:2.6,wake:1.1,sneeze:1.1,glitch:1.4};
+ // States: idle, wow, ouch, dizzy, giggle, yawn, asleep, love, wake, sneeze, glitch, whoa, wave.
+ const HOLD={ouch:.55,dizzy:3.2,giggle:1.2,yawn:1.5,love:2.6,wake:1.1,sneeze:1.1,glitch:1.4,whoa:1.8,wave:1.8};
  class Brain{
   constructor(pet=PETS.jelly){this.pet=pet;this.reset();}
   reset(){this.state='idle';this.since=0;this.clock=0;this.bumps=[];this.grace=0;this.heartsAt=-9;this.swings=0;this.sleepy=0;this.sneezeReady=true;this.lastShake=-9;this.out=[];}
@@ -248,7 +275,7 @@
   update(i){
    const pet=this.pet,dt=i.dt||0;this.clock+=dt;this.since+=dt;
    const s=this.state;
-   const busy=['dizzy','yawn','love','wake','sneeze','glitch'].includes(s)&&this.since<HOLD[s];
+   const busy=['dizzy','yawn','love','wake','sneeze','glitch','whoa'].includes(s)&&this.since<HOLD[s];
    // events first, so a toss or float protects its own landing
    if((i.events||[]).some(e=>e.type==='float'||e.type==='toss'||e.type==='land'))this.grace=this.clock+.9;
    if(i.airborne)this.grace=this.clock+.9;
@@ -282,6 +309,11 @@
     if(e.type==='float'&&!this.asleep&&this.state!=='dizzy'){this.set('giggle');this.say('whee');}
     if(e.type==='swing'){this.swings++;if(this.swings%2===0)this.say('heart');}
     if(e.type==='rock'&&this.state!=='asleep'){this.set('love');this.say('love');}
+    // Upside down! The pet tumbles to the new floor; turning back is a relief.
+    if(e.type==='upside'){if(this.asleep&&pet.id==='hamster'||this.state==='dizzy'){this.say('upside',{quiet:true});continue;}this.set('whoa');this.say('upside');}
+    if(e.type==='rightside'&&!this.asleep&&this.state!=='dizzy'){this.set('giggle');this.say('home');}
+    // A spin twirls it round the wall until it's dizzy (the hamster too).
+    if(e.type==='spin'){this.set('dizzy');this.say('dizzy',{why:'spin'});this.bumps=[];}
    }
    // Too many bonks make anyone dizzy.
    if(this.state!=='dizzy'&&hardBumps>=pet.dizzyBonks&&!(this.asleep&&pet.id==='hamster')){this.set('dizzy');this.say('dizzy',{why:'bonks'});this.bumps=[];}
@@ -310,7 +342,14 @@
   // What the face shows.
   get face(){
    const s=this.state;
-   return {idle:'happy',wow:'wow',ouch:'ouch',dizzy:'dizzy',giggle:'giggle',yawn:'yawn',asleep:'asleep',love:'love',wake:'wake',sneeze:'sneeze',glitch:'glitch'}[s]||'happy';
+   return {idle:'happy',wow:'wow',ouch:'ouch',dizzy:'dizzy',giggle:'giggle',yawn:'yawn',asleep:'asleep',love:'love',wake:'wake',sneeze:'sneeze',glitch:'glitch',whoa:'wow',wave:'giggle'}[s]||'happy';
+  }
+  // Knock: a tap on the blue or red side. The pet jumps, looks that way and
+  // waves hello (a sleepy hamster only grumbles).
+  knock(side){
+   if(this.asleep&&this.pet.id==='hamster'){this.say('grumble');const out=this.out;this.out=[];return out;}
+   this.set('wave');this.say('knock',{side:side==='red'?'red':'blue'});
+   const out=this.out;this.out=[];return out;
   }
  }
 
@@ -322,7 +361,7 @@
   get done(){return this.found.size===MOVES.length;}
  }
  // Which motion event teaches which move.
- const MOVE_OF={tilt:'tilt',shake:'shake',toss:'toss',drop:'toss',rock:'rock',still:'still'};
+ const MOVE_OF={tilt:'tilt',shake:'shake',toss:'toss',drop:'toss',rock:'rock',still:'still',upside:'flip',spin:'spin',knock:'knock'};
 
  // Synthetic motion for a mouse, finger or keyboard: the same samples a
  // ball would send, so every reaction works without Ball2.
@@ -344,6 +383,7 @@
     else if(a.kind==='drop'){if(t<.55)fWorld=[0,0,0];else if(t<.6)fWorld=[0,5*G,0];a.done=t>.8;}
     else if(a.kind==='rock'){const w=Math.sin(t*TAU*.9)*1.5*(t<5/.9?1:0);wWorld=add(wWorld,[0,0,w]);a.done=t>5/.9;}
     else if(a.kind==='flip'){wWorld=add(wWorld,[t<.7?Math.PI/.7:0,0,0]);a.done=t>.72;}
+    else if(a.kind==='spin'){const w=t<1.4?TAU*2/1.4*Math.sin(Math.PI*t/1.4)*Math.PI/2:0;wWorld=add(wWorld,[0,0,w]);a.done=t>1.45;}
    }
    this.acts=this.acts.filter(a=>!a.done);
    // integrate the orientation from the world spin

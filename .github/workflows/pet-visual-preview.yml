@@ -1,0 +1,31 @@
+name: Ball Pet visual preview
+on:
+  pull_request:
+    paths:
+      - 'dist/pet/**'
+      - 'tests/pet-visual-preview.cjs'
+      - '.github/workflows/pet-visual-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Play Ball Pet in real Chrome before deployment
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/ballz-http.log 2>&1 &
+          google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader --enable-unsafe-swiftshader --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/ballz-chrome" about:blank >/tmp/ballz-chrome.log 2>&1 &
+          node tests/pet-visual-preview.cjs /tmp/ballz-pet-preview || { tail -40 /tmp/ballz-chrome.log; exit 1; }
+      - name: Save screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ballz-pet-preview
+          path: /tmp/ballz-pet-preview/*.jpg
+          retention-days: 7

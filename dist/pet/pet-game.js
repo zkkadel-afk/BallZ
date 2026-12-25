@@ -1,5 +1,6 @@
-/* Ball Pet: a little creature lives inside Ball2. Pick one of five pets,
-   then tilt, shake, toss, rock or hold the ball still and watch it react.
+/* Ball Pet: a little creature lives in a cozy room inside Ball2. Pick one of
+   five pets, then tilt, shake, toss, rock, hold still, flip, spin or knock on
+   the ball and watch it react.
    The screen is a window into the ball: turn the ball and the room turns.
    A mouse, finger or keyboard works too. Ryan narrates. Nothing is saved:
    every visit starts fresh. Physics, motion and moods live in pet-core.js;
@@ -21,14 +22,22 @@
   rock:{word:'Rock',gesture:'twist',cue:'rock it gently, like a baby',mouse:'Tap Rock',
    svg:'<path d="M8 30q16 14 32 0" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="24" cy="22" r="11" fill="url(#bpBall)" transform="rotate(18 24 30)"/><path d="M38 9c3 0 5 2 5 5 0 4-5 7-5 7s-5-3-5-7c0-3 2-5 5-5z" fill="#ff6fb1"/>'},
   still:{word:'Hold still',gesture:'hold',cue:'hold still for a nap',mouse:'Wait a moment',
-   svg:'<circle cx="22" cy="26" r="12" fill="url(#bpBall)"/><text x="34" y="18" font-size="13" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">z</text><text x="40" y="10" font-size="9" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">z</text>'}
+   svg:'<circle cx="22" cy="26" r="12" fill="url(#bpBall)"/><text x="34" y="18" font-size="13" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">z</text><text x="40" y="10" font-size="9" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">z</text>'},
+  flip:{word:'Flip',gesture:'red-floor',cue:'flip it over',mouse:'Tap Flip',
+   svg:'<circle cx="24" cy="27" r="11" fill="url(#bpBall)" transform="rotate(180 24 27)"/><path d="M10 14a16 12 0 0 1 28 0" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M33 8l5 6-7 2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+  spin:{word:'Spin',gesture:'twist',cue:'spin your ball like a top',mouse:'Tap Spin',
+   svg:'<circle cx="24" cy="24" r="10" fill="url(#bpBall)"/><path d="M8 20a17 17 0 0 1 28-10M40 28a17 17 0 0 1-28 10" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M31 5l5 5-7 2M17 43l-5-5 7-2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+  knock:{word:'Knock',gesture:'tap-blue',cue:'knock knock',mouse:'Click a wall to knock',
+   svg:'<circle cx="28" cy="26" r="13" fill="url(#bpBall)"/><g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M6 14l5 4M4 24h6M6 34l5-4"/></g>'}
  };
+ // Ryan lines that are said from code, not from a literal say() call.
+ const RYAN={upside:'whoa, upside down'};
  const WORDS={
-  jelly:{bump:['Boing!','Bloop!','Sploosh!'],glass:['Smoosh!','Boop!'],whee:['Wheee!','Weee!'],giggle:['Hee hee!','Tee hee!'],dizzy:['Woozy…'],sneeze:['Achoo!'],glitch:['Bzzt!'],love:['♥'],wake:['Yawn!'],grumble:['Hmph!']},
-  dragon:{bump:['Oof!','Rawr!','Bonk!'],glass:['Boop!','Squish!'],whee:['I can fly!','Wheee!'],giggle:['Hee hee!','Rawr!'],dizzy:['Wobbly…'],sneeze:['ACHOO!'],love:['♥'],wake:['Rawr?'],grumble:['Grr…']},
-  hamster:{bump:['Squeak!','Eep!','Oof!'],glass:['Squish!','Boop!'],whee:['Eeeek!','Wheee!'],giggle:['Squee!','Hee!'],dizzy:['Dizzy…'],sneeze:['Achoo!'],love:['♥'],wake:['Five more minutes…','Yawn…'],grumble:['Grumble…','Hmph!']},
-  robot:{bump:['Clonk!','Beep!','Bonk!'],glass:['Bzzt!','Boop!'],whee:['Wheee! Beep!','Zero gravity!'],giggle:['Beep boop!','Ha ha!'],dizzy:['Error…'],glitch:['Bzzt! Bzzt!','Glitch!'],love:['♥'],wake:['Booting up!'],grumble:['Beep.']},
-  puppy:{bump:['Arf!','Yip!','Oof!'],glass:['Boop!','Snoot!'],whee:['Woo-hoo!','Wheee!'],giggle:['Hee hee!','Woof!'],dizzy:['Woozy…'],sneeze:['Achoo!'],love:['♥'],wake:['Woof?'],grumble:['Grr…']}
+  jelly:{bump:['Boing!','Bloop!','Sploosh!'],glass:['Smoosh!','Boop!'],whee:['Wheee!','Weee!'],giggle:['Hee hee!','Tee hee!'],dizzy:['Woozy…'],sneeze:['Achoo!'],glitch:['Bzzt!'],love:['♥'],wake:['Yawn!'],grumble:['Hmph!'],upside:['Whoa!','Bloop?'],home:['Phew!'],hi:['Hi!','Hiya!']},
+  dragon:{bump:['Oof!','Rawr!','Bonk!'],glass:['Boop!','Squish!'],whee:['I can fly!','Wheee!'],giggle:['Hee hee!','Rawr!'],dizzy:['Wobbly…'],sneeze:['ACHOO!'],love:['♥'],wake:['Rawr?'],grumble:['Grr…'],upside:['Whoa!','Rawr?!'],home:['Phew!'],hi:['Hi!','Rawr!']},
+  hamster:{bump:['Squeak!','Eep!','Oof!'],glass:['Squish!','Boop!'],whee:['Eeeek!','Wheee!'],giggle:['Squee!','Hee!'],dizzy:['Dizzy…'],sneeze:['Achoo!'],love:['♥'],wake:['Five more minutes…','Yawn…'],grumble:['Grumble…','Hmph!'],upside:['Eep!','Whoa!'],home:['Phew…'],hi:['Hi!','Squeak!']},
+  robot:{bump:['Clonk!','Beep!','Bonk!'],glass:['Bzzt!','Boop!'],whee:['Wheee! Beep!','Zero gravity!'],giggle:['Beep boop!','Ha ha!'],dizzy:['Error…'],glitch:['Bzzt! Bzzt!','Glitch!'],love:['♥'],wake:['Booting up!'],grumble:['Beep.'],upside:['Does not compute!','Whoa!'],home:['Systems OK!'],hi:['Hello!','Beep!']},
+  puppy:{bump:['Arf!','Yip!','Oof!'],glass:['Boop!','Snoot!'],whee:['Woo-hoo!','Wheee!'],giggle:['Hee hee!','Woof!'],dizzy:['Woozy…'],sneeze:['Achoo!'],love:['♥'],wake:['Woof?'],grumble:['Grr…'],upside:['Whoa!','Arf?!'],home:['Phew!'],hi:['Hi!','Woof!']}
  };
  const pick=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -50,7 +59,7 @@
    <button type="button" class="bp-btn bp-go bp-pick-only bp-mouse-only" data-bp="choose">Play with <span class="bp-go-name"></span></button>
    <div class="bp-legend bp-pick-only bp-ball-only" aria-hidden="true"><span><i style="background:#3975ee"></i>Tap blue</span><span><i style="background:#bafb45"></i>Tap green to choose</span><span><i style="background:#eb5369"></i>Tap red</span></div>
    <p class="bp-hint bp-play-only bp-mouse-only"></p>
-   <div class="bp-legend bp-play-only bp-ball-only" aria-hidden="true"><span><i style="background:#bafb45"></i>Tap green for menu</span></div>
+   <div class="bp-legend bp-play-only bp-ball-only" aria-hidden="true"><span><i style="background:#3975ee"></i><i style="background:#eb5369"></i>Tap blue or red to knock</span><span><i style="background:#bafb45"></i>Tap green for menu</span></div>
    <div class="bp-moves bp-play-only" role="group" aria-label="Things to try">${MOVES.map(m=>`<button type="button" class="bp-move" data-move="${m}" data-state="later" aria-label="${MOVE_INFO[m].word}"><svg viewBox="0 0 48 48" aria-hidden="true">${MOVE_INFO[m].svg}</svg><b>${MOVE_INFO[m].word}</b></button>`).join('')}</div>
   </div>
   <div class="bp-overlay" data-bp-sorry hidden role="dialog" aria-label="Ball Pet can't start"><div class="bp-card bp-sorry">
@@ -116,6 +125,8 @@
   sneeze(){const c=ac();if(!c)return;const t=c.currentTime;tone(700,t,.35,{type:'triangle',slide:1.6,gain:.08,attack:.25});noise(t+.34,.3,{freq:2200,q:.8,gain:.22,slide:.4});tone(380,t+.34,.2,{type:'sawtooth',slide:.5,gain:.06});},
   glitch(){const c=ac();if(!c)return;const t=c.currentTime;for(let i=0;i<10;i++)tone(200+Math.random()*1800,t+i*.045,.04,{type:'square',gain:.04});noise(t,.45,{freq:4000,q:6,gain:.05});},
   lullaby(i){const c=ac();if(!c)return;const seq=[76,74,72,74,76,76,76,74,74,74,76,79,79];tone(N(seq[i%seq.length]),c.currentTime,.7,{type:'sine',gain:.07});tone(N(seq[i%seq.length]+12),c.currentTime,.4,{gain:.02});},
+  whoa(){const c=ac();if(!c)return;const t=c.currentTime;tone(420,t,.42,{slide:2,gain:.09,type:'triangle'});noise(t,.35,{freq:600,q:.8,gain:.05,slide:3});},
+  knock(){const c=ac();if(!c)return;const t=c.currentTime;for(const d of [0,.15]){noise(t+d,.07,{freq:900,q:2,gain:.32});tone(180,t+d,.08,{slide:.6,gain:.1});}},
   appear(){const c=ac();if(!c)return;const t=c.currentTime;[84,88,91].forEach((n,i)=>tone(N(n),t+i*.05,.25,{gain:.06}));}
  };
  // Ryan, from the recorded BallZ phrase bank. Missing lines are skipped.
@@ -283,6 +294,8 @@
    else if(k==='r'||k==='R')mouseMove('rock');
    else if(k==='d'||k==='D')puppetAct('drop');
    else if(k==='f'||k==='F')puppetAct('flip');
+   else if(k==='p'||k==='P')puppetAct('spin');
+   else if(k==='k'||k==='K')knock(Math.random()<.5?'blue':'red');
    else if(k==='Enter')openMenu();
    else used=false;
   }
@@ -297,11 +310,12 @@
   if(ballReady)return;
   if(move==='tilt'){tiltBy(0,0,.9);later(()=>tiltBy(0,0,-.9),900);return;}
   if(move==='still'){showBubble('Shh…','sleep',900);return;}
+  if(move==='knock'){knock(Math.random()<.5?'blue':'red');return;}
   puppet.act(move==='rock'?'rock':move);
  }
  canvas.addEventListener('pointerdown',ev=>{
   ac();if(ballReady||screen!=='play'&&screen!=='pick')return;
-  dragging={x:ev.clientX,y:ev.clientY,id:ev.pointerId};app.classList.add('bp-grab');canvas.setPointerCapture?.(ev.pointerId);
+  dragging={x:ev.clientX,y:ev.clientY,id:ev.pointerId,x0:ev.clientX,y0:ev.clientY};app.classList.add('bp-grab');canvas.setPointerCapture?.(ev.pointerId);
  });
  canvas.addEventListener('pointermove',ev=>{
   if(!dragging||ev.pointerId!==dragging.id)return;
@@ -310,7 +324,10 @@
   // dragging the room sideways rolls the ball around the view axis; up/down tips it toward you
   tiltBy(dy*k,0,-dx*k);
  });
- const endDrag=ev=>{if(!dragging)return;dragging=null;app.classList.remove('bp-grab');};
+ const endDrag=ev=>{if(!dragging)return;const d=dragging;dragging=null;app.classList.remove('bp-grab');
+  // a click that didn't drag knocks on the wall it landed on
+  if(ev.type==='pointerup'&&screen==='play'&&Math.hypot(ev.clientX-d.x0,ev.clientY-d.y0)<6){const r=canvas.getBoundingClientRect(),side=scene?.wallSide?.(ev.clientX-r.left,ev.clientY-r.top);if(side)knock(side);}
+ };
  canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 
  // ---------- Ball2 taps (menus) ----------
@@ -329,6 +346,7 @@
   tapNav.push(a,g,dt,up);
   const {action}=tapNav.frame();if(!action)return;
   if(action==='fault'){tapNav.start();return;}
+  if(screen==='play'&&!menuOpen()&&(action==='left'||action==='right')){if(calmBefore)knock(action==='left'?'blue':'red');return;}
   if(screen==='play'&&!menuOpen()&&(action!=='select'||!calmBefore))return;
   nav(action);
  }
@@ -379,6 +397,13 @@
    const p=scene.headOnScreen(.4);bubble.style.left=p.x+'px';bubble.style.top=p.y+'px';
   }
  }
+ // Knock: a tap on the blue or red side of the ball (or a click on a wall).
+ function knock(side){
+  if(screen!=='play'||menuOpen())return;
+  for(const o of brain.update({dt:0,speed:room.speed,contact:room.contact,events:[],bumps:[]}))react(o);
+  for(const o of brain.knock(side))react(o);
+  found('knock');
+ }
  function react(o){
   const W=WORDS[petId];
   if(o.type==='bump'){
@@ -404,6 +429,9 @@
   if(o.type==='glitch'){sfx.glitch();scene?.fx('glitch');showBubble(pick(W.glitch||['Bzzt!']),'',1000);}
   if(o.type==='heart'){scene?.fx('heart');}
   if(o.type==='love'){scene?.fx('love');}
+  if(o.type==='upside'){sfx.whoa();scene?.fx('whoa');showBubble(pick(W.upside),'',1300);if(!o.quiet&&screen==='play')say(RYAN.upside,2);}
+  if(o.type==='home'){voice[petId].giggle(t);scene?.fx('giggle');showBubble(pick(W.home),'',1100);}
+  if(o.type==='knock'){sfx.knock();scene?.knock(o.side);showBubble(pick(W.hi),'',1200);setTimeout(()=>{if(audio.ctx)voice[petId].chirp(audio.ctx.currentTime);},260);}
   if(o.type==='grumble'){scene?.fx('grumble');voice[petId].sad(t);showBubble(pick(W.grumble),'',1200);}
  }
  function start(){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
@@ -422,6 +450,8 @@
   suspend(){if(screen==='play')openMenu();},
   phase(ready){const was=ballReady;ballReady=!!ready;if(ready){sinceBall=0;}if(was!==ballReady){motion.reset();needYaw=true;paintInput();}if(!ready){tapNav?.stop();navOn=false;}},
   checkpoint(){},
+  // read-only peek for tests and the visual preview
+  get state(){return {screen,pet:petId,mood:brain.state,found:[...discovery.found],ready:!!scene};},
   sample(a,g,dt,q){
    if(!active||!Array.isArray(a)||!Array.isArray(g))return;
    sinceBall=0;if(!ballReady){ballReady=true;motion.reset();needYaw=true;paintInput();}

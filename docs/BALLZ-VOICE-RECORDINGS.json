@@ -7,7 +7,7 @@
   "approved_style": "Live-game commentator; natural grounded and brisk delivery with genuinely responsive energy.",
   "private_or_restricted_audio_used": false,
   "existing_cue_count": 41,
-  "reusable_phrase_count": 218,
+  "reusable_phrase_count": 221,
   "preprocessing": "Individual synthesized audio; trimmed quiet margins, modest pitch-preserving tempo when needed, static gain, short fades, mono 24 kHz MP3.",
   "target_mean_dbfs": -21.0,
   "target_peak_dbfs": -4.5,
@@ -6874,6 +6874,78 @@
         "complete_utterance": true,
         "render_commit": "dea09d2",
         "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 332,
+      "cue": "Flip it over.",
+      "spoken_text": "Flip it over.",
+      "asset": "ryan-458-pet-flip-it-over.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 1.72,
+      "mean_dbfs": -25.2,
+      "peak_dbfs": -6.4,
+      "tempo": 1,
+      "gain_db": -1.3,
+      "sha256": "016f322de8db7cc766dad500ee5f3d8743ce8622817ebcbd8ff29c4c277b1e23",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "04ae0ad",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 333,
+      "cue": "Knock knock!",
+      "spoken_text": "Knock knock!",
+      "asset": "ryan-459-pet-knock-knock.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 2.04,
+      "mean_dbfs": -24.4,
+      "peak_dbfs": -9.4,
+      "tempo": 1,
+      "gain_db": -0.4,
+      "sha256": "1f1e2f50535b9547e2eaf9b6b0e303d52b92d1a100f17e45f8cd6b963c651935",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "04ae0ad",
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 334,
+      "cue": "Whoa, upside down!",
+      "spoken_text": "Whoa, upside down!",
+      "asset": "ryan-460-pet-whoa-upside-down.mp3",
+      "category": "pet-coach",
+      "existing": false,
+      "seconds": 2.84,
+      "mean_dbfs": -22.5,
+      "peak_dbfs": -6.3,
+      "tempo": 1,
+      "gain_db": 3.2,
+      "sha256": "e4453312cbd0bd199939e3b5775fabddd79d60db20af05ecd837474ad69a097c",
+      "asr_check": null,
+      "asr_match": null,
+      "qa_transcription_match": null,
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "render_commit": "04ae0ad",
+        "silent_tail_seconds": 0.6
       }
     }
   ]
