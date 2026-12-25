@@ -171,8 +171,8 @@
  function openOverlay(name){
   if(name==='pause'){
    for(const el of root.querySelectorAll('.bc-overlay'))el.hidden=true;holdReel=keyReel=false;
-   pauseMenu??=window.BallZPauseMenu?.create({owner:'big-catch',host:root.querySelector('.bc-stage')||root,ready:()=>ballReady,onBack:()=>{closeOverlays();sfx.blip(false);lastNavAt=now()+1.2;castPending=null;}});
-   pauseMenu?.show({title:'Paused',detail:'The fish will wait for you.',actions:[
+   pauseMenu??=window.BallZPauseMenu?.create({owner:'big-catch',game:'Big Catch',host:root.querySelector('.bc-stage')||root,ready:()=>ballReady,onBack:()=>{closeOverlays();sfx.blip(false);lastNavAt=now()+1.2;castPending=null;}});
+   pauseMenu?.show({title:'Paused',actions:[
     {id:'resume',label:'Keep fishing',sub:'Back to the water',primary:true,run:()=>{closeOverlays();sfx.blip(false);lastNavAt=now()+.6;castPending=null;}},
     {id:'book',label:'Fish book',sub:'Every fish you have caught',run:()=>openOverlay('book')},
     {id:'home',label:'Home',sub:'Leave Big Catch',run:goHome}

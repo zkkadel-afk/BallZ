@@ -220,8 +220,8 @@
  const menuOpen=()=>!!pauseMenu?.open;
  function openMenu(){
   if(menuOpen())return;
-  pauseMenu??=window.BallZPauseMenu?.create({owner:'pet',host:app,ready:()=>ballReady,onBack:()=>closeMenu()});
-  pauseMenu?.show({title:'Paused',detail:'Your pet will wait right here.',actions:[
+  pauseMenu??=window.BallZPauseMenu?.create({owner:'pet',game:'Ball Pet',host:app,ready:()=>ballReady,onBack:()=>closeMenu()});
+  pauseMenu?.show({title:'Paused',actions:[
    {id:'resume',label:'Keep playing',sub:'Back to your pet',primary:true,run:()=>act('resume')},
    {id:'pets',label:'Pick a new pet',sub:'Meet the other pets',run:()=>act('pets')},
    {id:'home',label:'Home',sub:'Leave Ball Pet',run:()=>act('home')}

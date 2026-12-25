@@ -443,8 +443,8 @@
  function quitShift(){closeOverlays();paused=false;clearTimers();players.length>1||results.length?showFinal():goFront();}
  function openPause(){
   if(overlayOpen())return;paused=true;windup=null;
-  pauseMenu??=window.BallZPauseMenu?.create({owner:'smash-shop',host:stage,ready:()=>ballReady,onBack:()=>resume()});
-  pauseMenu?.show({title:'Paused',detail:'The shop is closed for a moment.',actions:[
+  pauseMenu??=window.BallZPauseMenu?.create({owner:'smash-shop',game:'Smash Shop',host:stage,ready:()=>ballReady,onBack:()=>resume()});
+  pauseMenu?.show({title:'Paused',actions:[
    {id:'resume',label:'Keep playing',sub:'Back to smashing',primary:true,run:()=>resume()},
    {id:'quit',label:'End this shift',sub:'See the scores so far',run:quitShift},
    {id:'home',label:'Home',sub:'Leave Smash Shop',run:goHome}

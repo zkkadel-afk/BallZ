@@ -927,7 +927,7 @@ directMenu?.register('racing',()=>{
  if(state==='setup'&&overlay.dataset.kind==='help')return {key:'help',kind:'short',items:directMenu.build(menuItems()).map(x=>({...x,color:x.label==='Practice driving'?'green':'blue'}))};
  if(state==='setup'&&overlay.dataset.kind==='confirm')return {key:'replace',kind:'confirm',items:directMenu.build(menuItems())};
  if(!['paused','results'].includes(state))return null;
- return {key:overlay.dataset.kind,kind:state==='results'?'results':confirmExit?'confirm':'pause',items:directMenu.build(menuItems()).map(x=>({...x,nativeConfirm:['Restart race','End race'].includes(x.label)}))};
+ return {key:overlay.dataset.kind,kind:state==='results'?'results':confirmExit?'confirm':'pause',countdown:false,items:directMenu.build(menuItems()).map(x=>({...x,nativeConfirm:['Restart race','End race'].includes(x.label)}))};
 });
 function action(a,source='ball'){
  if(!active)return;

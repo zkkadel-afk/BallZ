@@ -290,14 +290,14 @@ function pause(reason=''){
  clearLater();pausedFrom={event:turn?.event?.id};turn=null;sc('stopSleigh');
  setState('pause');hideAll();
  // The site's pause menu, the same one Putt Club and Racing use.
- pauseMenu??=window.BallZPauseMenu?.create({owner:'candy-olympics',host:document.getElementById('candy-olympics')||document.body,ready:()=>ready,onBack:()=>closePause(showPass)});
+ pauseMenu??=window.BallZPauseMenu?.create({owner:'candy-olympics',game:'Candy Cane Olympics',host:document.getElementById('candy-olympics')||document.body,ready:()=>ready,onBack:()=>closePause(showPass)});
  if(!pauseMenu){
   card(`<small class="cco-kicker">Paused</small><h2 class="cco-disp">Time out!</h2><p>${esc(reason||'This turn will start again from the beginning.')}</p>`,
    {blue:['Try the turn again',showPass],red:['Medal table',showHub]});
   cue('Tap <span class="bl">blue</span> to try again','Tap red for the medal table');return;
  }
- pauseMenu.show({title:'Time out!',detail:reason||'This turn will start again from the beginning.',actions:[
-  {id:'again',label:'Try the turn again',sub:'Same player, same event',primary:true,run:()=>closePause(showPass)},
+ pauseMenu.show({title:'Time out!',reason:reason||'',actions:[
+  {id:'again',label:'Try the turn again',sub:'Same player, same event',primary:true,countdown:false,run:()=>closePause(showPass)},
   {id:'medals',label:'Medal table',sub:'See the scores so far',run:()=>closePause(showHub)},
   {id:'home',label:'Home',sub:'Your game is saved',run:()=>closePause(goHome)}
  ]});

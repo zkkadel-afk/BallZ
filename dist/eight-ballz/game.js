@@ -186,8 +186,8 @@
  function openOverlay(name){
   if(name==='pause'){
    for(const el of root.querySelectorAll('.eb-overlay'))el.hidden=true;
-   pauseMenu??=window.BallZPauseMenu?.create({owner:'eight-ballz',host:root.querySelector('.eb-stage')||root,ready:()=>ballReady&&now()-motionAt<1.5,onBack:()=>{closeOverlays();blip(false);}});
-   pauseMenu?.show({title:'Paused',detail:'Ask another question whenever you like.',actions:[
+   pauseMenu??=window.BallZPauseMenu?.create({owner:'eight-ballz',game:'8 Ballz',host:root.querySelector('.eb-stage')||root,ready:()=>ballReady&&now()-motionAt<1.5,onBack:()=>{closeOverlays();blip(false);}});
+   pauseMenu?.show({title:'Paused',actions:[
     {id:'resume',label:'Keep playing',sub:'Back to the ball',primary:true,run:()=>{closeOverlays();blip(false);}},
     {id:'book',label:'Answer book',sub:'Every answer you have found',run:()=>openOverlay('book')},
     {id:'home',label:'Home',sub:'Leave 8 Ballz',run:goHome}
