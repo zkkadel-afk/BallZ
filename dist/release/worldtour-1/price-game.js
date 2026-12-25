@@ -69,7 +69,7 @@
  // A bonus uses five distinct, near-priced pairs with no revealed prices. First
  // try the unseen part of the actual catalogue, then carefully relax freshness
  // and closeness only if necessary. The dollar floor always applies.
- const BONUS_PAIRS=5,BONUS_MS=15000;
+ const BONUS_PAIRS=5;
  function bonusRounds(items,seed,excluded=[]){
   const ignored=new Set(Array.from(excluded||[],p=>typeof p==='object'&&p!==null?p.id:p));
   const all=[...new Map((Array.isArray(items)?items:[]).filter(p=>p&&p.speedEligible!==false&&p.id!=null&&Number.isSafeInteger(p.cents)&&p.cents>0).map(p=>[p.id,p])).values()];
@@ -135,28 +135,26 @@
   }
   get current(){return this.rounds[this.index]}
   start(){if(this.state!=='ready')return false;this.state='playing';return true;}
-  record(choice){if(this.state!=='playing'||choice!==null&&choice!==0&&choice!==1)return null;const round=this.current,correctIndex=round.items[0].cents>round.items[1].cents?0:1,correct=choice===correctIndex;
-   const entry={round,choice,correctIndex,correct,timeout:choice===null};this.answers.push(entry);if(correct)this.correct++;this.index++;if(this.index===this.rounds.length)this.state='finished';return entry;}
+  record(choice){if(this.state!=='playing'||choice!==0&&choice!==1)return null;const round=this.current,correctIndex=round.items[0].cents>round.items[1].cents?0:1,correct=choice===correctIndex;
+   const entry={round,choice,correctIndex,correct};this.answers.push(entry);if(correct)this.correct++;this.index++;if(this.index===this.rounds.length)this.state='finished';return entry;}
   choose(i){if(this.state!=='playing'||i!==0&&i!==1)return null;return this.record(i);}
-  expire(){if(this.state!=='playing')return false;while(this.state==='playing')this.record(null);return true;}
  }
- // A per-turn, monotonic clock. Paused/waiting time never consumes the budget.
- const DIAL_MS=10000,PREDICT_MS=6000,DUEL_MS=3000;
- function turnDuration(state,type,pace='standard'){const family=pace==='family';return state==='predict'?(family?8000:PREDICT_MS):state==='answer'&&type==='duel'?(family?6000:DUEL_MS):state==='estimate'||state==='answer'?(family?15000:DIAL_MS):0;}
  // The same dollar-floor and visual eligibility rules apply to emergency replacements.
  function replacementRound(type,pool,bonus=false){
   if(type==='dial'||type==='prediction')return pool.length?{type,items:[pool[0]]}:null;
   if(type==='basket')return pool.length>=2?{type,items:pool.slice(0,2)}:null;
   for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){const a=pool[i],b=pool[j];if(!validDuelPair(a,b))continue;if(bonus&&(a.speedEligible===false||b.speedEligible===false||a.category===b.category||Math.abs(a.cents-b.cents)/Math.max(a.cents,b.cents)>.20))continue;return {type:'duel',items:[a,b]};}return null;
  }
- class TurnClock{
+ // Untimed turns: the gate opens once a turn's photos are showing and stays
+ // open until the player locks in. Nothing ever runs out.
+ class TurnGate{
   constructor(){this.reset()}
-  reset(key='',duration=0){this.key=key;this.duration=duration;this.remaining=duration;this.last=null;this.fired=false;}
-  configure(key,duration){if(this.key!==key||this.duration!==duration)this.reset(key,duration);}
-  pause(now){if(this.last!==null){this.remaining=Math.max(0,this.remaining-Math.max(0,now-this.last));this.last=null;}return this.remaining;}
-  step(now){if(this.fired||!this.duration)return false;if(this.last!==null){now=Math.max(this.last,now);this.remaining=Math.max(0,this.remaining-(now-this.last));}this.last=now;if(this.remaining>0)return false;this.fired=true;this.last=null;return true;}
+  reset(key=''){this.key=key;this.openedAt=null;}
+  configure(key){if(this.key!==key)this.reset(key);}
+  open(now){if(this.openedAt===null)this.openedAt=now;}
+  close(){this.openedAt=null;}
+  get isOpen(){return this.openedAt!==null}
  }
- function missedDuel(r){if(r.type!=='duel')return null;const a=r.items[0].cents,b=r.items[1].cents;return {points:0,correct:a===b?'tie':a>b?0:1,timeout:true};}
  const dollars=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(v/100);
- global.PriceGame={DIAL_START,DIAL_STEP_TURNS,GUESS_MIN,GUESS_MAX,GAUGE_MIN,GAUGE_MAX,STEP_SLOW,STEP_FAST,dialPercent,dialStep,TIERS,guessTier,scoreGuess,PREDICTION_POINTS,SCORING_VERSION,rounds,partyRounds,evaluate,dollars,freshOrder,markSeen,roundCount,requiredItems,TurnClock,turnDuration,missedDuel,bonusRounds,BonusSession,BONUS_MS,minimumDuelGap,validDuelPair,replacementRound};if(typeof module!=='undefined')module.exports=global.PriceGame;
+ global.PriceGame={DIAL_START,DIAL_STEP_TURNS,GUESS_MIN,GUESS_MAX,GAUGE_MIN,GAUGE_MAX,STEP_SLOW,STEP_FAST,dialPercent,dialStep,TIERS,guessTier,scoreGuess,PREDICTION_POINTS,SCORING_VERSION,rounds,partyRounds,evaluate,dollars,freshOrder,markSeen,roundCount,requiredItems,TurnGate,bonusRounds,BonusSession,minimumDuelGap,validDuelPair,replacementRound};if(typeof module!=='undefined')module.exports=global.PriceGame;
 })(typeof globalThis!=='undefined'?globalThis:this);
