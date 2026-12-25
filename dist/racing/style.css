@@ -685,3 +685,57 @@
  #racing #raceOverlay .race-demo-effect,#racing #raceOverlay .race-demo-grip{border-radius:12px}
  #racing #raceOverlay[data-kind=practice] .race-practice-match .race-match-photo{max-width:100%}
 }
+/* Big steering wheel at the bottom of the screen. It turns with Ball2 like a
+   real wheel; only its top shows, like a kart's dashboard, below the kart. */
+#racing .race-wheel{position:absolute;left:50%;bottom:0;width:clamp(170px,30vmin,340px);aspect-ratio:1;transform:translate(-50%,46%);pointer-events:none;filter:drop-shadow(0 8px 18px #000a);z-index:2}
+#racing .race-wheel svg{display:block;width:100%;height:100%;transform-origin:50% 50%;will-change:transform}
+/* Less reading for young drivers: the dial and boost bar show speed, the
+   coach shows a picture and one big arrow. */
+#racing #raceHUD #raceSpeed,#racing #raceHUD .race-speed>span:not(#raceGear),#racing #raceHUD #raceBoostLabel{display:none}
+#racing #raceHUD .race-speed{grid-template-columns:1fr;width:clamp(120px,12vw,180px);min-width:0}
+#racing #raceHUD .race-coach #raceCoachDistance{font-size:clamp(26px,3vw,46px);line-height:1;color:#ffe066;text-shadow:0 2px 6px #0008;grid-column:1}
+#racing #raceHUD .race-coach[data-target=pad] #raceCoachDistance{color:#7cf3ff}
+#racing #raceHUD .race-coach #raceCoachPrompt{font-size:clamp(46px,5.6vw,86px);line-height:.9}
+#racing #raceHUD .race-coach #raceCoachPrompt::before{content:none;display:none}
+#racing #raceHUD .race-coach[data-direction=brake] #raceCoachDistance{font-size:clamp(18px,1.9vw,30px)}
+#racing #raceHUD .race-coach[data-direction=brake] #raceCoachPrompt{font-size:clamp(26px,3vw,48px)}
+/* Touch arrows sit either side of the steering wheel, clear of the speed dial and coach. */
+#racing .race-touch{top:auto;bottom:var(--pad);left:50%;right:auto;width:clamp(360px,52vw,680px);transform:translateX(-50%)}
+/* The countdown sits above the kart, not on it. */
+#racing .race-countdown{place-content:start center;padding-top:9vh}
+/* Pause, help and results show the track being raced, not always Coral Coast. */
+#racing #raceStage[data-course=alpine] .race-overlay:is([data-kind=results],[data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]){background:radial-gradient(ellipse at 50% 48%,#091828ee 0%,#091828d9 41%,#0817258c 80%),url('assets/course-alpine.webp') center/cover no-repeat}
+#racing #raceStage[data-course=metro] .race-overlay:is([data-kind=results],[data-kind=help],[data-kind=align],[data-kind=practice],[data-kind=pause],[data-kind=confirm]){background:radial-gradient(ellipse at 50% 48%,#0a0a2aee 0%,#0b0b2cd9 41%,#0b0b2c8c 80%),url('assets/course-metro.webp') center/cover no-repeat}
+/* Hands-free move art in "How to drive": five cards in a row. */
+#racing #raceOverlay[data-kind=help] .race-help-steps.race-move-help{width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,16px);align-items:start}
+#racing #raceOverlay[data-kind=help] .race-move-help>div{padding:6px 0;gap:4px;min-width:0}
+#racing #raceOverlay[data-kind=help] .race-move-demo{width:100%;aspect-ratio:8/5}
+#racing #raceOverlay[data-kind=help] .race-move-demo canvas{display:block;width:100%;height:auto}
+@media(max-width:720px){#racing #raceOverlay[data-kind=help] .race-help-steps.race-move-help{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#racing #raceOverlay canvas.race-match-art{aspect-ratio:8/5;border-radius:14px;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f7fbfb 50%,#dce9ea 100%)}
+/* Hold screen: a photo of the steering-wheel grip beside the live ball in a ring that fills green. */
+#racing .race-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+#racing #raceOverlay[data-kind] .race-hold{--hold-size:clamp(118px,min(31vh,25vw),300px);display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:clamp(10px,2.4vw,34px);width:100%;margin:6px auto 0}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-card{display:grid;justify-items:center;gap:8px;width:auto;min-width:0}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-card>span{font-size:clamp(15px,1.7vw,22px);font-weight:850;color:#fff}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-demo>span{color:#c5ff64}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-photo{position:relative;width:calc(var(--hold-size)*1.06);height:var(--hold-size);border-radius:clamp(16px,2vw,28px);background:#fff;box-shadow:0 18px 44px #0008,inset 0 0 0 5px #c5ff64;overflow:hidden}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-photo img{position:absolute;left:9%;top:15%;width:82%;height:78%;object-fit:contain;transform-origin:50% 42%;animation:raceHoldRock 2.6s ease-in-out infinite alternate}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-cue{position:absolute;left:0;top:2%;width:100%;height:auto;fill:none;stroke:#1d9a3a;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;animation:raceHoldCue 2.6s ease-in-out infinite alternate}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-arrow{font-size:clamp(28px,4vw,52px);line-height:1;color:#c5ff64;font-weight:900;text-shadow:none;transform:none}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-ring{--hold:0;position:relative;width:var(--hold-size);height:var(--hold-size);display:grid;place-items:center}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-track{fill:#0a1824cc;stroke:#ffffff59;stroke-width:5;stroke-dasharray:14 12}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-fill{fill:none;stroke:#c5ff64;stroke-width:12;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--hold) * 100);opacity:calc(var(--hold) * 40);transition:stroke-dashoffset .12s linear}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-ring canvas{position:relative;width:74%;height:auto;aspect-ratio:1;border-radius:50%;outline:0;filter:drop-shadow(0 12px 18px #0007)}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-ring[data-matched=true]{filter:drop-shadow(0 0 22px #c5ff64aa)}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-check{position:absolute;display:grid;place-items:center;width:34%;height:34%;border-radius:50%;background:#c5ff64;color:#0b1820;font-size:clamp(26px,4vw,56px);font-weight:900;line-height:1;opacity:0;transform:scale(.4);transition:opacity .18s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+#racing #raceOverlay[data-kind] .race-hold .race-hold-ring[data-matched=true] .race-hold-check{opacity:1;transform:scale(1)}
+#racing .race-hold-icon{display:inline-block;vertical-align:-2px;margin-right:9px}
+#racing .race-hold-blue{width:28px;height:14px;background:radial-gradient(circle at 7px 7px,#3975ee 0 6px,transparent 6.5px),radial-gradient(circle at 21px 7px,#3975ee 0 6px,transparent 6.5px)}
+#racing .race-hold-toss{width:18px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 22'%3E%3Ccircle cx='9' cy='4' r='3.4' fill='%23c5ff64'/%3E%3Cpath d='M9 21V10M4 14l5-5 5 5' fill='none' stroke='%23c5ff64' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#racing .race-quiet.race-focused .race-hold-toss{filter:brightness(.35)}
+@keyframes raceHoldRock{from{transform:rotate(-11deg)}to{transform:rotate(11deg)}}
+@keyframes raceHoldCue{from{opacity:.35}to{opacity:1}}
+@media(max-height:650px){#racing #raceOverlay[data-kind] .race-hold{--hold-size:clamp(96px,27vh,190px)}}
+@media(prefers-reduced-motion:reduce){#racing #raceOverlay[data-kind] .race-hold .race-hold-photo img,#racing #raceOverlay[data-kind] .race-hold .race-hold-cue{animation:none}}

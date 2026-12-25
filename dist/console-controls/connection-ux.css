@@ -112,6 +112,7 @@ body[data-bz-ball-power=live][data-bz-unlock-effect=true] #bzConsole .bz-shelf .
 body[data-bz-ball-power=live][data-bz-unlock-effect=true] #bzConsole .bz-shelf .bz-tile:nth-child(3) :is(img,.roadmap-art){transition-delay:0ms,150ms}
 body[data-bz-ball-power=live][data-bz-unlock-effect=true] #bzConsole .bz-shelf .bz-tile:nth-child(4) :is(img,.roadmap-art){transition-delay:0ms,225ms}
 body[data-bz-ball-power=live][data-bz-unlock-effect=true] #bzConsole .bz-shelf .bz-tile:nth-child(5) :is(img,.roadmap-art){transition-delay:0ms,300ms}
+body[data-bz-ball-power=live][data-bz-unlock-effect=true] #bzConsole .bz-shelf .bz-tile:nth-child(6) :is(img,.roadmap-art){transition-delay:0ms,375ms}
 body[data-bz-ball-power][data-bz-game-menu]:not([data-bz-game-menu=""])::before{
  filter:var(--bz-world-power);transition:filter 1100ms cubic-bezier(.2,.65,.25,1);
 }

@@ -1,0 +1,176 @@
+/* Alignment pass. Loaded last: spacing, centering and safe fit only. No input,
+   timing, focus or visibility rules for gameplay live here. */
+
+/* --- One header grid: the title sits in the true center of the screen,
+   however wide the buttons on either side are. --- */
+:root #bowling .bowl-head,
+:root #court-games:is([data-state=hub],[data-state=setup]) .cg-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px}
+:root #bowling .bowl-head>:first-child,
+:root #court-games:is([data-state=hub],[data-state=setup]) .cg-top #cgBack{grid-column:1;justify-self:start}
+:root #bowling .bowl-head>strong,
+:root #court-games:is([data-state=hub],[data-state=setup]) .cg-top #cgBrand{grid-column:2;justify-self:center}
+:root #bowling .bowl-setup-actions,
+:root #court-games:is([data-state=hub],[data-state=setup]) .cg-top :is(#cgConnect,#cgLive){grid-column:3;grid-row:1;justify-self:end}
+
+/* --- Pause, confirm and results: a title never touches its buttons. --- */
+:root #court-games:is([data-state=pause],[data-state=finish]) #cgOverlayTitle{margin-bottom:clamp(8px,1.6vh,18px)}
+:root #court-games:is([data-state=pause],[data-state=finish]) #cgOverlayActions{margin-top:clamp(10px,2vh,22px)}
+:root #golf #golfMenuTitle,:root #price #priceMenuTitle{margin-bottom:clamp(10px,2vh,22px)}
+/* Three pause actions share one row instead of leaving an orphan below. */
+body:not([data-bz-direct-menu]) #priceMenuOptions:not([hidden]){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))!important}
+/* Keyboard and mouse players are never told to tap the ball. */
+body:not([data-bz-menu-owner=ball]) #golfMenu .bz-motion-focus::after{content:none}
+
+/* --- Setup lessons: heading, card and controls each keep their own row. --- */
+:root #bzPuttSpacePrompt[data-step=mode] .bz-guide-main{justify-content:safe center;gap:clamp(10px,2vh,24px)}
+:root #bzPuttSpacePrompt[data-step=mode] #bzPuttSpaceTitle{font-size:clamp(28px,min(4.6vw,7vh),64px);line-height:1.08}
+:root #bzPuttSpacePrompt[data-step=mode] #bzSpaceCopy:empty{display:none}
+:root #bzPuttSpacePrompt[data-step=mode] .bz-space-cards{margin:0 auto;gap:clamp(10px,1.4vw,20px)}
+@media(min-width:721px){
+ :root #bzPuttSpacePrompt[data-step=mode] .bz-space-cards .bz-guide-choice{min-height:clamp(140px,34vh,330px);padding:clamp(10px,1.4vw,22px);gap:clamp(6px,1.2vh,14px);transform:none}
+ :root #bzPuttSpacePrompt[data-step=mode] .bz-space-cards .bz-guide-choice strong{font-size:clamp(24px,3.2vw,54px);white-space:nowrap;overflow-wrap:normal}
+ :root #bzPuttSpacePrompt[data-step=mode] .bz-space-cards .bz-guide-choice small{font-size:clamp(15px,1.6vw,26px)}
+ :root #bzPuttSpacePrompt[data-step=mode] .bz-space-cards .bz-guide-choice::before{font-size:clamp(40px,min(7vw,13vh),104px)}
+}
+
+/* --- Bowling: the controls bar and Got it always stay on screen. --- */
+#bowling .bowl-setup{grid-template-rows:auto minmax(0,1fr) auto}
+#bowling .bowl-setup-main{max-height:100%;overflow:auto;box-sizing:border-box;padding:6px}
+
+/* Four ways to roll fit in one row, so none is hidden below the fold. */
+@media(min-width:900px){
+ :root #bowling #bowlChoices[data-step=mode]:has(.bowl-mode-graphic){grid-template-columns:repeat(4,minmax(0,1fr))}
+ :root #bowling #bowlChoices[data-step=mode]:has(.bowl-mode-graphic) .bowl-choice{align-items:center;justify-content:flex-start;text-align:center}
+ :root #bowling .bowl-setup-main:has([data-step=mode]) .bowl-title h1{font-size:clamp(28px,3.7vw,52px)}
+}
+:root #bowling #bowlOverlay[data-screen=help] .bowl-dialog{padding-block:clamp(8px,1.6vh,24px)}
+:root #bowling #bowlOverlay[data-screen=help] .bowl-dialog h2{font-size:clamp(30px,min(5vw,7.5vh),64px);margin-bottom:4px}
+:root #bowling #bowlOverlay[data-screen=help] .bowl-dialog p{margin-bottom:clamp(6px,1.4vh,18px)}
+:root #bowling #bowlOverlay[data-screen=help] .bz-live-motion{max-height:clamp(80px,19vh,180px)}
+:root #bowling #bowlOverlay[data-screen=help] .bowl-dialog-actions{margin-top:clamp(8px,1.6vh,20px)}
+:root body #bowling #bowlOverlay[data-screen=help] .bowl-dialog-actions button{min-height:clamp(60px,10vh,100px)!important}
+
+/* --- Racing setup is centered like every other game's setup. --- */
+@media(min-width:721px){
+ :root #racing .race-lobby-main:not(:has([data-step=garage])){align-self:center;margin-block:auto!important}
+ :root #racing .race-lobby-main:not(:has([data-step=garage])) .race-lobby-title{text-align:center;justify-items:center;align-items:center;margin-inline:auto;max-width:100%}
+ :root #racing .race-lobby-main:not(:has([data-step=garage])) .race-choices{width:100%;justify-content:center;margin-inline:auto}
+ :root #racing .race-lobby-main:not(:has([data-step=garage])) .race-options{justify-content:center;width:100%}
+}
+:root #racing .race-lobby .race-lobby-key{margin:clamp(8px,1.6vh,18px) auto clamp(10px,2vh,22px)!important;align-self:end}
+
+/* Every driving lesson lines up: picture, then name, then hint. */
+@media(min-width:681px){:root #racing #raceOverlay[data-kind=help] .race-overview-demo{aspect-ratio:1.25;align-items:center}}
+:root #racing #raceOverlay[data-kind=help] .race-overview-demo[data-motion=grip]{aspect-ratio:1.25}
+:root #racing #raceOverlay[data-kind=help] .race-photo-help{align-items:stretch!important}
+/* "Your ball" and "Match this" sit on one line, whatever is under them. */
+:root #racing #raceOverlay[data-kind=align] .race-align-figure{align-items:stretch}
+:root #racing #raceOverlay[data-kind=align] .race-align-orb{align-content:start;grid-template-rows:auto 1fr;align-items:center}
+:root #racing #raceOverlay[data-kind=align] .race-grip-arrow{align-self:center}
+
+/* --- Basketball: no empty coaching box while the move card is teaching. --- */
+#court-games[data-mode=arcade] #cgCoach:has(#cgTitle:empty):has(#cgDetail:empty){visibility:hidden}
+/* --- Basketball setup card lines up with the controls under it. --- */
+:root #court-games[data-state=setup][data-fc-input] .cg-main-panel{margin:auto auto clamp(12px,2vh,22px);text-align:center;min-height:0;justify-content:center}
+
+/* --- Trivia: one centered column over the full game-show art. --- */
+:root #trivia .trivia-setup>*{flex-shrink:0}
+:root #trivia #triviaLobbyStatus{text-align:center}
+:root #trivia #triviaLobbyStatus:empty{display:none}
+@media(min-width:701px){
+ :root body:has(#triviaLobby:not([hidden])) #trivia:not([hidden]){position:fixed;inset:0;z-index:81;box-sizing:border-box;width:100%;max-width:none;height:100dvh;display:flex;flex-direction:column;overflow:auto;padding:clamp(14px,2.4vh,30px) clamp(16px,3vw,44px);background:linear-gradient(#071522c7,#071522b0 40%,#071522eb),url(../console-shell/art/trivia.webp) center/cover}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);max-width:none;margin:0}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-home{justify-self:start}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-header h1{grid-column:2;font-size:clamp(28px,3.4vw,46px)}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby{display:flex;flex-direction:column;align-items:stretch;justify-content:safe center;gap:clamp(8px,1.6vh,18px);width:min(940px,100%);max-width:none;margin:0 auto;padding-block:clamp(6px,1.4vh,16px);flex:1 0 auto}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art{order:2;display:block;height:auto;min-height:0;overflow:visible;border:0;border-radius:0;background:none;box-shadow:none;text-align:center}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art::before,
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art::after{content:none}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art>div{padding:0}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art #triviaHeroCopy{font-size:clamp(14px,1.2vw,18px)!important;line-height:1.2;font-weight:700;color:#b9cbd2;margin:0}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-setup{background:none;border:0;border-radius:0;box-shadow:none;padding:4px;max-height:none;overflow:visible;gap:clamp(10px,1.9vh,20px)}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-setup h2{font-size:clamp(28px,3.7vw,52px);line-height:1.05;text-shadow:0 3px 18px #0009}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-modes{gap:14px}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-modes button:not([aria-pressed=true]){background:#132c39ed;border-color:#b9d9e645}
+ :root body #trivia:has(#triviaLobby:not([hidden])) #triviaStart{align-self:center;width:min(440px,100%)}
+ /* Two equal player cards, side by side: this is a versus screen. */
+ :root body #trivia[data-mode=duel] .trivia-pairing{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+ :root body #trivia[data-mode=duel] #triviaGuestSlot:not([hidden]){display:grid}
+ :root body #trivia[data-mode=duel] #triviaGuestSlot .bz-pair-card{margin:0}
+ :root body #trivia[data-mode=duel] .trivia-pairing :is(.trivia-first-card,.bz-trivia-guest){box-sizing:border-box;width:100%;min-height:92px;padding:10px 16px;flex-wrap:nowrap}
+ :root body #trivia[data-mode=duel] .trivia-pairing :is(.trivia-first-card,.bz-trivia-guest)>button{flex:0 0 auto;width:auto;white-space:nowrap}
+ :root body #trivia[data-mode=duel] .trivia-modes button{min-height:clamp(70px,13vh,120px)}
+}
+/* Same order on every action button: symbol, name, then the tap to use. */
+:root body[data-bz-direct-menu=trivia] #trivia :is(#triviaFinish,#triviaPause .trivia-dialog)>button[data-bz-direct-color][data-bz-direct-color]::before{order:3;margin:0!important}
+@media(min-width:701px){
+ :root body[data-bz-direct-menu=trivia] #trivia #triviaPause .trivia-dialog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(960px,100%);gap:clamp(8px,1.4vw,19px)}
+ :root body[data-bz-direct-menu=trivia] #trivia #triviaPause .trivia-dialog>:not(button){grid-column:1/-1}
+}
+
+/* --- Putt Club results: one screen with the score and the next action, not
+   a web page with a site menu above it. --- */
+@media(min-width:701px){
+ :root body:has(#golf:not([hidden]) #golfFinish:not([hidden]))>.bar,
+ :root body #golf:has(#golfFinish:not([hidden])) .golf-header{display:none!important}
+ :root body #golf:has(#golfFinish:not([hidden])){box-sizing:border-box;min-height:calc(100dvh - 40px);display:flex;flex-direction:column;justify-content:safe center}
+ :root #golf #golfFinish:not([hidden]){box-sizing:border-box;width:min(900px,100%);max-width:1060px;margin:0 auto}
+}
+:root #golf #golfFinish #golfFinishScore{font-size:clamp(40px,min(7vw,11vh),96px);white-space:nowrap}
+:root #golf #golfFinish .golf-finish-actions{justify-content:center}
+
+/* --- Price This! results: the two choices are centered and the same height;
+   the grown-ups disclosure goes underneath. --- */
+:root body.price-route #price #priceFinish .price-final-actions{align-items:stretch;justify-content:center}
+:root body.price-route #price #priceFinish .price-final-actions>button:not([hidden]){font-size:clamp(18px,2vw,28px)!important;min-width:min(200px,42vw)}
+:root body.price-route #price #priceFinish .price-final-actions>.price-diagnostics{flex:1 0 100%;grid-column:1/-1;text-align:center;order:9}
+
+/* --- Home: the selected tile keeps its name on one line. --- */
+#bzConsole .bz-shelf .bz-tile-name{white-space:nowrap}
+@media(min-width:701px){:root body[data-bz-direct-kind=results] #golf #golfFinish .golf-finish-actions>button:not([hidden]){flex:1 1 0!important;max-width:380px!important;text-wrap:balance}}
+@media(min-width:701px){:root body[data-bz-direct-kind=results] #golf #golfFinish .golf-finish-actions>button:not([hidden]){font-size:clamp(16px,1.6vw,26px)!important;white-space:nowrap}}
+@media(min-width:681px){
+ :root #racing #raceOverlay[data-kind=help] .race-photo-help{grid-template-rows:auto auto auto}
+ :root #racing #raceOverlay[data-kind=help] .race-photo-help>div{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start;justify-items:center}
+ :root #racing #raceOverlay[data-kind=help] .race-photo-help .race-overview-demo{align-self:center}
+}
+/* Short laptop windows: tighten, never cut off the action or the controls. */
+@media(max-height:700px) and (min-width:701px){
+ :root body #trivia[data-mode=duel]:has(#triviaLobby:not([hidden])) .trivia-lobby-art{display:none}
+ :root body #trivia[data-mode=duel]:has(#triviaLobby:not([hidden])) .trivia-setup{gap:8px}
+ :root body #trivia[data-mode=duel]:has(#triviaLobby:not([hidden])) .trivia-setup h2{font-size:clamp(24px,5.5vh,38px)}
+ :root body #trivia[data-mode=duel] .trivia-pairing :is(.trivia-first-card,.bz-trivia-guest){min-height:76px;padding-block:6px}
+ :root body #trivia[data-mode=duel] .trivia-modes button{min-height:clamp(60px,12vh,90px);padding-block:6px}
+ :root body #trivia[data-mode=duel] #triviaStart{min-height:50px;padding-block:6px}
+ :root #bowling #bowlOverlay[data-screen=help] .bowl-lesson{gap:10px;margin-block:0}
+ :root #bowling #bowlOverlay[data-screen=help] .bowl-lesson>div{padding-block:0;gap:4px}
+}
+/* On a TV the Trivia score belongs in the middle of the screen. */
+@media(min-height:800px) and (min-width:701px){:root #trivia #triviaFinish:not([hidden]){margin-top:clamp(40px,13vh,170px)}}
+:root #court-games[data-state=pause] #cgOverlayActions{margin-top:clamp(16px,3.4vh,36px)!important}
+/* Bowling HUD: Bumpers and Scorecard side by side, Pause spans the full
+   width below them, so the block has clean left and right edges. */
+@media(min-width:900px){
+ :root #bowling .bowl-top-right{display:grid;grid-template-columns:auto auto;justify-items:stretch;gap:7px}
+ :root #bowling .bowl-top-right .bowl-pinbox{grid-column:1/-1;justify-self:end}
+ :root #bowling .bowl-top-right .bowl-button{white-space:nowrap;justify-content:center;text-align:center}
+ :root #bowling .bowl-top-right>.bowl-button:last-child{grid-column:1/-1}
+}
+/* Trivia Show: only the three actions share columns; stars, score, stats and
+   ribbon each take a full centered row. The lobby names the game once. */
+@media(min-width:701px){
+ :root #trivia #triviaFinish>:not(button){grid-column:1/-1;justify-self:stretch}
+ :root #trivia #triviaFinish>.trivia-ribbon{justify-self:center}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-lobby-art h2{display:none}
+ :root body #trivia:has(#triviaLobby:not([hidden])) .trivia-rules{justify-content:center;margin-top:8px}
+}
+#trivia .trivia-modes button[aria-pressed=true] span{color:#2c4312}
+@media(max-height:760px) and (min-width:701px){
+ :root body #trivia[data-mode=duel]:has(#triviaLobby:not([hidden])) .trivia-lobby-art{display:none}
+ :root #trivia #triviaFinish .trivia-stars i{width:40px}
+}
+/* Bowling turn box: the move card replaces the small picture, so its column
+   goes too. The words sit on top and Move, Aim, Roll span the full width. */
+:root #bowling #bowlStage[data-input=ball] .bowl-command[data-bz-move-card=true]{grid-template-columns:minmax(0,1fr);gap:10px}
+:root #bowling #bowlStage[data-input=ball] .bowl-command[data-bz-move-card=true]>*{grid-column:1/-1}
+:root #bowling #bowlStage[data-input=ball] .bowl-command[data-bz-move-card=true]>:is(.bowl-instruction,.bowl-steps){grid-row:auto}

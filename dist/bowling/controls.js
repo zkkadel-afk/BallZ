@@ -293,8 +293,9 @@ class BowlingControls{
   if(signal.events.some(e=>e.type==='flight'||e.type==='signalLost')){this.motion.stop();this.settle=0;this.sportStatus();return;}
   this.pauseHint(!!this.motion.bluePause?.waiting);
   if(signal.events.some(e=>e.type==='pause')){this.pauseHint(false);this.emit('onMenu');return;}
-  if(this.shaking)return;
   const tap=signal.events.find(e=>e.type==='tap');
+  // A big hit rattles like the start of a shake. The hit still counts.
+  if(this.shake?.group?.qualified||this.shaking&&!tap)return;
   if(tap?.color==='groove'){this.lockStage();return;}
   if(tap?.color==='red'&&this.stage==='aim'){this.setStage('move');this.sportStatus();return;}
   const mag=Math.hypot(...a);

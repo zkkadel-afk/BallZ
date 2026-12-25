@@ -1,0 +1,607 @@
+{
+ "voice": "af_heart",
+ "model": "hexgrad/Kokoro-82M",
+ "license": "Apache-2.0",
+ "clips": [
+  {
+   "id": "classic-0",
+   "text": "Yes!",
+   "seconds": 2.17,
+   "sha256": "6f4119aafa681ce51f44eb391e073491046df8c1d98f1cefa6ea926ba37ebd2d"
+  },
+  {
+   "id": "classic-1",
+   "text": "Totally yes",
+   "seconds": 2.46,
+   "sha256": "bee23b46ff54d0db1f9b866122d7f12e7e530195ef6ec7f0aaf4d362f51f4fa7"
+  },
+  {
+   "id": "classic-2",
+   "text": "You bet!",
+   "seconds": 2.21,
+   "sha256": "3f8b37ff2dfe0788a04f607472506fa96a9017b7b9605d5f82c01212b66698a3"
+  },
+  {
+   "id": "classic-3",
+   "text": "Count on it",
+   "seconds": 2.29,
+   "sha256": "b2881663bf140b931a7cb26243784950d0b49d1fc526f3af9628f934e10d95ce"
+  },
+  {
+   "id": "classic-4",
+   "text": "Looks good to me",
+   "seconds": 2.39,
+   "sha256": "3e5619a3a706d870c945a910e4ae33322572eb6fdf05a4498476e9af532fc0ed"
+  },
+  {
+   "id": "classic-5",
+   "text": "Big YES",
+   "seconds": 2.34,
+   "sha256": "320ae563af3fb764afd4b8279f654905e8bb01fef0618f186e38e2aa4888f4de"
+  },
+  {
+   "id": "classic-6",
+   "text": "For sure",
+   "seconds": 2.24,
+   "sha256": "eccfcf4cf2baa498657be126da77063f1e15469f8872acb7eb67128021b3aae6"
+  },
+  {
+   "id": "classic-7",
+   "text": "Yes, yes, yes!",
+   "seconds": 2.69,
+   "sha256": "6d1a9c0133cab95549b322256311f5156eeb75c26d6cfa93af250f36c4f3b33e"
+  },
+  {
+   "id": "classic-8",
+   "text": "Hmm... maybe",
+   "seconds": 2.81,
+   "sha256": "69bacd8a02b809d08643ce0f52468bceb3898a4703a24bddf6324952e94832fd"
+  },
+  {
+   "id": "classic-9",
+   "text": "Ask me later",
+   "seconds": 2.42,
+   "sha256": "2f238971665bb96fdec7ceb1534dc54988d7257848f25a3ed7aa3f0cd74d3fe5"
+  },
+  {
+   "id": "classic-10",
+   "text": "Too foggy to see",
+   "seconds": 2.64,
+   "sha256": "a6dc378bdae2a725c2e6597e11e26106e62ff18dae8ff9f36a64e9a362e09720"
+  },
+  {
+   "id": "classic-11",
+   "text": "Shake me again",
+   "seconds": 2.44,
+   "sha256": "5af2d9bb3475658c41efb3e05574dda38d81941e017b08e53427aa44997eac7c"
+  },
+  {
+   "id": "classic-12",
+   "text": "Think hard, then ask",
+   "seconds": 2.71,
+   "sha256": "9abcc22887cef65f522d1863f7e61d5107b5881396aaf9f7c0502b9d7ef0e433"
+  },
+  {
+   "id": "classic-13",
+   "text": "Can't tell yet",
+   "seconds": 2.52,
+   "sha256": "cb70d8b4f482aa40223d112be0aeff5c6fb78307ab6ce5056d020afafc292b4d"
+  },
+  {
+   "id": "classic-14",
+   "text": "Nope!",
+   "seconds": 2.12,
+   "sha256": "17f8295122b4fe450537b74736460e4301df4a49dca1262df252e8bf9d7ab577"
+  },
+  {
+   "id": "classic-15",
+   "text": "Not today",
+   "seconds": 2.42,
+   "sha256": "f06d2bf83c37e338fffc861e8b83bb27a4ab4d74aeb3919b7f7bd74bb39553f1"
+  },
+  {
+   "id": "classic-16",
+   "text": "I wouldn't bet on it",
+   "seconds": 2.46,
+   "sha256": "50ccabed837a6b3eb005c077eec00bab473e7b505d282e5d084aca05e614b648"
+  },
+  {
+   "id": "classic-17",
+   "text": "My answer is no",
+   "seconds": 2.62,
+   "sha256": "0c857b870bfa255195ad7204939aaf1b48a5e0667e6b174fdc8166f6a6817983"
+  },
+  {
+   "id": "classic-18",
+   "text": "Super doubtful",
+   "seconds": 2.52,
+   "sha256": "319339900b17c31a4b1476777c5dc690bb881836e0cfb1299bbe53205af93969"
+  },
+  {
+   "id": "classic-19",
+   "text": "The signs say YES",
+   "seconds": 2.69,
+   "sha256": "f4913aadbb64ac0b361946e2d34d3d23f3f475f7224b4058fd58722bff87b427"
+  },
+  {
+   "id": "classic-20",
+   "text": "Ask your heart",
+   "seconds": 2.42,
+   "sha256": "0020e3a730eab47f0c6be504fa344e5386411f28754166bf8fe0d661cabea5b6"
+  },
+  {
+   "id": "classic-21",
+   "text": "No way, Jos\u00e9",
+   "seconds": 2.69,
+   "sha256": "20ae39cfbd7650c34cf07e365eb389da0d15158521525c6daf0304cd117401a3"
+  },
+  {
+   "id": "classic-22",
+   "text": "The universe shouts YES!",
+   "seconds": 2.79,
+   "sha256": "66f67bbf1331fdfea219074c8d1a443bfb6fa897445b13d2b16067bb06662062"
+  },
+  {
+   "id": "classic-23",
+   "text": "Written in the stars: YES",
+   "seconds": 3.17,
+   "sha256": "9df6a0c1a0335133324af5a1cdd37663dc9989495ab6a767d50464e0cf481122"
+  },
+  {
+   "id": "classic-24",
+   "text": "Absolutely!",
+   "seconds": 2.49,
+   "sha256": "5fcbfd78b6b140e701f32a6e0b8f9cda949cc339d05144bf3b8b3b9daf55b053"
+  },
+  {
+   "id": "classic-25",
+   "text": "The answer is yes",
+   "seconds": 2.69,
+   "sha256": "292dd6cc8e8dd53442a77a0349e4edcf295765b7a82a72a3a4a5032660e23489"
+  },
+  {
+   "id": "classic-26",
+   "text": "Try again tomorrow",
+   "seconds": 2.71,
+   "sha256": "eff8c0abe3610ce35f4ac88a74028356f419157372e35bc1a0341b8c6009c004"
+  },
+  {
+   "id": "classic-27",
+   "text": "Nope, not this time",
+   "seconds": 2.71,
+   "sha256": "734a423c93fe3f4d4cebc3eb4ed30d6dafc6e48b0ae77174cf0a1cc2eb0ad280"
+  },
+  {
+   "id": "silly-0",
+   "text": "Yes, but wear a hat",
+   "seconds": 2.64,
+   "sha256": "7e572c93cd1ef2d56425f54f2251eb5ba00e74917c4b62f567762d9559de668a"
+  },
+  {
+   "id": "silly-1",
+   "text": "Ask the nearest pickle",
+   "seconds": 2.77,
+   "sha256": "22cc22810fcf01ad2dc2d8a6ab3a08c1006036657a927b93638211d4dbb66461"
+  },
+  {
+   "id": "silly-2",
+   "text": "My cat says no",
+   "seconds": 2.67,
+   "sha256": "9354e617c0017c6a4a0a1bfe6e1a46e7909773c3e1d14926051028e543b120c8"
+  },
+  {
+   "id": "silly-3",
+   "text": "Yes! Do a happy dance",
+   "seconds": 2.94,
+   "sha256": "1ffa58e51d3dd9e0e75339b5cd96f3a54785ddd6ee5b1363fd896c4816f281be"
+  },
+  {
+   "id": "silly-4",
+   "text": "Only if you sing it",
+   "seconds": 2.64,
+   "sha256": "8c2a7db9fd802cc16f2606ed815643a03ce90cd41a2789e1b5585d76cfe20e3d"
+  },
+  {
+   "id": "silly-5",
+   "text": "Maybe, after a snack",
+   "seconds": 2.84,
+   "sha256": "119102a2e3f36ead5455fd094d553fcfc5d1b44b9d02816f150e5443d078043d"
+  },
+  {
+   "id": "silly-6",
+   "text": "The noodles say yes",
+   "seconds": 2.67,
+   "sha256": "7a68e5f6195eeb03466eb57ccbcacc8d91c5866387f3adf07fa4b5d09dde6ce3"
+  },
+  {
+   "id": "silly-7",
+   "text": "Nope, too sleepy",
+   "seconds": 2.79,
+   "sha256": "278daa50b38df83241446e19bd11ce40d40a3cb50dd74447ec755f7d47099576"
+  },
+  {
+   "id": "silly-8",
+   "text": "Ask a dinosaur",
+   "seconds": 2.59,
+   "sha256": "220df7d32b7d42e57c082d98950c26226995cbe3e0b1eb33634c8639372faf4c"
+  },
+  {
+   "id": "silly-9",
+   "text": "Yes, in socks",
+   "seconds": 2.71,
+   "sha256": "85249e3add3191b82fdfd3e5fc956b763d731130588a69661525d134414fde14"
+  },
+  {
+   "id": "silly-10",
+   "text": "Smells like a yes",
+   "seconds": 2.54,
+   "sha256": "1ec6b90b6c361c72c99068db47950e333e3c9ce2082c35dc608098dc703105d8"
+  },
+  {
+   "id": "silly-11",
+   "text": "Bananas say no",
+   "seconds": 2.59,
+   "sha256": "8674677d5242994c3920b60d088bb07944d4295a12b62eb37915843347ddc01a"
+  },
+  {
+   "id": "silly-12",
+   "text": "Only on Tuesdays",
+   "seconds": 2.77,
+   "sha256": "9b9619a80cbc47ef4e1d0a7251d3e8ea0a96b2cd86bc26637416a336bc469012"
+  },
+  {
+   "id": "silly-13",
+   "text": "Absolutely... not!",
+   "seconds": 2.96,
+   "sha256": "bb20d27821c712b445612b004a6d1ee2a9160c5c15dd551c2887fa24b6401996"
+  },
+  {
+   "id": "silly-14",
+   "text": "Wiggle and ask again",
+   "seconds": 2.74,
+   "sha256": "14f166905c70126cd161d4195086ca3c1564cde5b9def2a33447256d4daf7c1c"
+  },
+  {
+   "id": "silly-15",
+   "text": "Yes, said the moose",
+   "seconds": 2.67,
+   "sha256": "9f6e215dbe9785189abcfa886f810b21ae3de4d3c707ee0f058ddf56a113dee8"
+  },
+  {
+   "id": "silly-16",
+   "text": "A unicorn said YES!",
+   "seconds": 2.74,
+   "sha256": "db773f336b00fb75e638d0ba4383a2875f554e460fb760530e533417c977d925"
+  },
+  {
+   "id": "silly-17",
+   "text": "The goldfish forgot",
+   "seconds": 2.64,
+   "sha256": "f48bd8fc49efa07f81acf250ae4da762582a479ce85ea20d2a4173574c06ec5f"
+  },
+  {
+   "id": "silly-18",
+   "text": "Penguins vote no",
+   "seconds": 2.67,
+   "sha256": "767db3612d381819e5ed93b2dd13d8fbb9766a92e2d1977fd5d7a5feb6dd1dd0"
+  },
+  {
+   "id": "silly-19",
+   "text": "RAINBOW SPRINKLES YES!",
+   "seconds": 2.87,
+   "sha256": "8c4dfd5370977ad2f8ee97fbdb3bb5577a97b9e855b00e5574ad333c98abb624"
+  },
+  {
+   "id": "silly-20",
+   "text": "The dragon says YES!",
+   "seconds": 2.69,
+   "sha256": "4e8ff8515d4f4f1b46eff56e66239cdfd8d620c2bd94b00b648ce97a556d9a12"
+  },
+  {
+   "id": "silly-21",
+   "text": "Only if a duck agrees",
+   "seconds": 2.77,
+   "sha256": "9d9e799e3b12568b08d04e6c37991f0c95d5f4c5f7e30f8cbc97f248b292b2b4"
+  },
+  {
+   "id": "silly-22",
+   "text": "Yes, and do a cartwheel",
+   "seconds": 2.87,
+   "sha256": "f2318d7f2417053abdc2e5ac3f7da454fe08a08e46a020c8fc47467832593fec"
+  },
+  {
+   "id": "silly-23",
+   "text": "Nah, the toaster says no",
+   "seconds": 2.96,
+   "sha256": "41d2e867d1cab6ccf3587dcb8a83734c7b38dbeff6ba4cd906231c498ed55a18"
+  },
+  {
+   "id": "silly-24",
+   "text": "Yes! Pizza for everyone",
+   "seconds": 3.02,
+   "sha256": "e6d7afdf8b831b523fcf4747b0ac7d5dff26ffab5e92c8925cea85938881af27"
+  },
+  {
+   "id": "spooky-0",
+   "text": "The spirits say... yes!",
+   "seconds": 3.63,
+   "sha256": "79ec17dbe92cccfa358b5d812fc37cd15da0080b8141b441cfdbb1935edf5efa"
+  },
+  {
+   "id": "spooky-1",
+   "text": "Boo-tiful! Yes!",
+   "seconds": 3.56,
+   "sha256": "adc64eb0f799b4ff604bda406104fb77b7d017a26744ec09a321f4b8b2f14390"
+  },
+  {
+   "id": "spooky-2",
+   "text": "The ghosts all nod yes",
+   "seconds": 3.43,
+   "sha256": "ff32c5dbd30ee385ad0e13024952ad9192ddf6a66dec32d2059df83861de3cd4"
+  },
+  {
+   "id": "spooky-3",
+   "text": "Yes, said the friendly ghost",
+   "seconds": 3.51,
+   "sha256": "488be0a193d0eba28de8468a474becec6f88394e88f671d342eb1bf6a4aac9c2"
+  },
+  {
+   "id": "spooky-4",
+   "text": "The bats agree",
+   "seconds": 3.13,
+   "sha256": "2abd180c8e4a87242194dabb3fd0106a0a7762bb449c10a80ae18110004c1688"
+  },
+  {
+   "id": "spooky-5",
+   "text": "Yes! Spooktacular",
+   "seconds": 3.48,
+   "sha256": "6042c93ae50e7ad131b8aa7809cbfd19421e5779d64d2009c5c7827aab19d3c6"
+  },
+  {
+   "id": "spooky-6",
+   "text": "Pumpkins glow: yes!",
+   "seconds": 3.58,
+   "sha256": "862728a41ae5920df0d8daa791d2d79f19ff88328be647f016855dab2e993ccf"
+  },
+  {
+   "id": "spooky-7",
+   "text": "The fog is too thick...",
+   "seconds": 3.28,
+   "sha256": "5ee0d84a6bc37e93ef1e9572cb5f7f858a95c986a1c3e877b66bd1919629b292"
+  },
+  {
+   "id": "spooky-8",
+   "text": "Ask again at midnight",
+   "seconds": 3.25,
+   "sha256": "3c66a8f3a3adf37cee05ef5beaf80fdb8ce9a2c9159ef2ec76805c408fbd4c32"
+  },
+  {
+   "id": "spooky-9",
+   "text": "The cauldron bubbles... maybe",
+   "seconds": 3.85,
+   "sha256": "09a5eed94a4caf8fd7d250ddb4ccd922204e3bf7ec57294feb357d7c34f46252"
+  },
+  {
+   "id": "spooky-10",
+   "text": "The owl says: who knows?",
+   "seconds": 3.48,
+   "sha256": "993eee29a1a4741ed40e81ac6d068da1a9a591855a760ed021fcb12bdc00beb2"
+  },
+  {
+   "id": "spooky-11",
+   "text": "A shadow whispers maybe",
+   "seconds": 3.48,
+   "sha256": "f910228ee9b78489c1a6570b962b93bbc8667301b50cd551a2e230300f1803a9"
+  },
+  {
+   "id": "spooky-12",
+   "text": "Don't look back... Also, no.",
+   "seconds": 3.78,
+   "sha256": "0f606c1dc2fa4c7ec675ed22ae5af5b5e7faa3dd37515bd5df86030f96d043df"
+  },
+  {
+   "id": "spooky-13",
+   "text": "The skeleton says nope",
+   "seconds": 3.23,
+   "sha256": "575d89901065448a5db82f51380414621ec801834e8c8a659e935bafa06fe6ef"
+  },
+  {
+   "id": "spooky-14",
+   "text": "No, said the haunted hat",
+   "seconds": 3.43,
+   "sha256": "ebfce2c92d890b04574bf98bfe07d302089a0e83b2997f790dba7736ae52ac54"
+  },
+  {
+   "id": "spooky-15",
+   "text": "Not even a ghost of a chance",
+   "seconds": 3.68,
+   "sha256": "fce8660e9b4c2a5c7b7d09336d256e225667a42573ce71320e97c582ffc50f65"
+  },
+  {
+   "id": "spooky-16",
+   "text": "The witch says no way",
+   "seconds": 3.25,
+   "sha256": "54aacf2366fae51022a29b9e9d6a924d0fb398f63d6d3d3368b48b34dcdb9dd9"
+  },
+  {
+   "id": "spooky-17",
+   "text": "The cobwebs say no",
+   "seconds": 3.21,
+   "sha256": "cd00c84c80bddc8e0457bf73fec0e2b82a9cfd93442ac9fa463106a35530510b"
+  },
+  {
+   "id": "spooky-18",
+   "text": "A vampire winks: yes",
+   "seconds": 3.71,
+   "sha256": "7d2ac98d30de3a6d72e1d6bd61d53d081f176b40db367808ec06c0358be13736"
+  },
+  {
+   "id": "spooky-19",
+   "text": "The crystal is cloudy",
+   "seconds": 3.35,
+   "sha256": "b98238005e45be4eb13d692c1d3842f3ddcf2800b99821493bf62150915cabd9"
+  },
+  {
+   "id": "spooky-20",
+   "text": "Zombies groan no",
+   "seconds": 3.35,
+   "sha256": "a0efce6ea16116b5c99e6f77902eab3ddca13ca1bff352c6a8e278e8d6409e09"
+  },
+  {
+   "id": "spooky-21",
+   "text": "EVERY GHOST CHEERS YES!",
+   "seconds": 3.51,
+   "sha256": "cd665aa6182dbb313986f3a2a60b723a49ee451fef716f4d1e6c2edc7f5bd0b7"
+  },
+  {
+   "id": "spooky-22",
+   "text": "The moon itself says YES",
+   "seconds": 3.4,
+   "sha256": "981a17430c4a328c3c564b8f7003f5bac006bd8ff2d16aef29539dbd3c2b7136"
+  },
+  {
+   "id": "dare-0",
+   "text": "Do a robot dance!",
+   "seconds": 2.52,
+   "sha256": "13445310c36a666c30eb48f2c5d8dd1f3949257b773cb71065f94b0d4a05bd56"
+  },
+  {
+   "id": "dare-1",
+   "text": "Hop 5 times",
+   "seconds": 2.67,
+   "sha256": "90423a5629b0b8bb7b12cd124e303f930e19915441efab28196cd477b91e34e2"
+  },
+  {
+   "id": "dare-2",
+   "text": "Roar like a lion",
+   "seconds": 2.56,
+   "sha256": "6a09bc3cf7fca50435e12fe7e6697ba580d26a92f8caa698fdca8e322eeab031"
+  },
+  {
+   "id": "dare-3",
+   "text": "Spin around twice",
+   "seconds": 2.69,
+   "sha256": "abfa8d461c2aeddef25734509cd62da56b9b89ef7c2e39b91259bd61a3129f2e"
+  },
+  {
+   "id": "dare-4",
+   "text": "Make a silly face",
+   "seconds": 2.67,
+   "sha256": "bb086b4717597465a12ac314dd2829f2e76cf795154d0ac620d49e954adfd535"
+  },
+  {
+   "id": "dare-5",
+   "text": "Freeze like a statue",
+   "seconds": 2.52,
+   "sha256": "f329acce6e28cab1ad7d6e56b03114a5da2543ea81f3e3ad3b2140c228718298"
+  },
+  {
+   "id": "dare-6",
+   "text": "High five someone",
+   "seconds": 2.56,
+   "sha256": "cc28c10cdd9c9a76d8839a75f32124878dbd49eb2b01b76caa2e568ae011304b"
+  },
+  {
+   "id": "dare-7",
+   "text": "Talk like a pirate",
+   "seconds": 2.49,
+   "sha256": "2cfcc56be71dbbee6115458f1e22e6f0800f64d08c068e518f04fa60799d3d8f"
+  },
+  {
+   "id": "dare-8",
+   "text": "Touch your toes",
+   "seconds": 2.49,
+   "sha256": "b24208f3b9b21c4a438d2f56fbcad28eceeee6f08a6951f6575321aeba395c87"
+  },
+  {
+   "id": "dare-9",
+   "text": "Hum your favorite song",
+   "seconds": 2.59,
+   "sha256": "4f5a182aff086003f9944153029fcedeef99f9eb30078f19525d01349ef07ba5"
+  },
+  {
+   "id": "dare-10",
+   "text": "Pass the ball left",
+   "seconds": 2.56,
+   "sha256": "e4c643209d32b011b1cfa1cb24cec1c5966ad2d769d288efe2418fc1deb2fd61"
+  },
+  {
+   "id": "dare-11",
+   "text": "Tell a joke",
+   "seconds": 2.29,
+   "sha256": "ccac04bd6f0ce9dda2e73df1a36e3a33646bc1b0cd2885992291ee3efa3c5b9c"
+  },
+  {
+   "id": "dare-12",
+   "text": "Flap like a chicken",
+   "seconds": 2.59,
+   "sha256": "2453c584e761ee2312b2d89d9f15bfcec89404fa1a544aef4ac72515b681424b"
+  },
+  {
+   "id": "dare-13",
+   "text": "Walk like a crab",
+   "seconds": 2.62,
+   "sha256": "3a84d2a50e36050c7ce7ddd3ca532d3160b4a1941602c36d69d0a431144830e8"
+  },
+  {
+   "id": "dare-14",
+   "text": "Do your best laugh",
+   "seconds": 2.44,
+   "sha256": "62dd83c1c5f01f2985fd3260548f188062e36f566ee42d7db909494ac10b830f"
+  },
+  {
+   "id": "dare-15",
+   "text": "Everyone wave hello!",
+   "seconds": 2.67,
+   "sha256": "c298f7fb2941b59d58a9e2e90437e70db6fec6ee1aae07f7fb8dce70d4dd0c36"
+  },
+  {
+   "id": "dare-16",
+   "text": "Moonwalk 3 steps",
+   "seconds": 2.71,
+   "sha256": "14798d62f1bf23d3dd39d08fadec18850fdc31ce8a1898c26d9a40a922469dc5"
+  },
+  {
+   "id": "dare-17",
+   "text": "Invent a new dance",
+   "seconds": 2.77,
+   "sha256": "ec96936e77fa44baf9a523be91b96c09d27c309b251208ea960c198ab716c1d6"
+  },
+  {
+   "id": "dare-18",
+   "text": "DANCE PARTY! Everyone!",
+   "seconds": 2.99,
+   "sha256": "66a987ae55c82149ca6292dd7c5ba544b3ed84ac3efb8beb564da86813ed6c19"
+  },
+  {
+   "id": "dare-19",
+   "text": "You're the boss: pick a dare",
+   "seconds": 2.96,
+   "sha256": "fd2bcc61cec576f364dd720e52eabf553d9d2d6795a1075b595a7a3f7c661e2c"
+  },
+  {
+   "id": "dare-20",
+   "text": "Sing like an opera star",
+   "seconds": 2.89,
+   "sha256": "367cb4d6f45a6b34484be180dff003636df259cd6c0452e75e6019d9f3f152ad"
+  },
+  {
+   "id": "dare-21",
+   "text": "Do 3 jumping jacks",
+   "seconds": 2.79,
+   "sha256": "86f70c3052f838b653b1efb097d4095ab5d8701cc9caef278b8d4cd44d20e615"
+  },
+  {
+   "id": "dare-22",
+   "text": "Be a sleepy sloth",
+   "seconds": 2.62,
+   "sha256": "1290ec846a8da6774b7fc19fc1f726638d3b88e021a138253808c5739cd85721"
+  },
+  {
+   "id": "dare-23",
+   "text": "Dance like a jellyfish",
+   "seconds": 2.79,
+   "sha256": "cc547dcd29728bc8c4a1de313281e9bf0a812bdd9e339000457c3a2afa31ae59"
+  }
+ ]
+}

@@ -16,7 +16,7 @@
  'use strict';
  const DEG=Math.PI/180;
  const TUNING=Object.freeze({
-  deadZone:2*DEG,fullTurn:22*DEG,maxNeutral:20*DEG,resumeNeutral:13*DEG,
+  deadZone:2*DEG,fullTurn:75*DEG,maxNeutral:20*DEG,resumeNeutral:13*DEG,
   fullForward:45*DEG,reverseStart:10*DEG,fullReverse:24*DEG,
   acquireSeconds:.22,resumeSeconds:.16,staleMs:750,
   smoothSeconds:.065,maxRate:14,sendSeconds:1/45
@@ -61,10 +61,11 @@
  function steeringFor(angle,neutral,tuning=TUNING){
   if(!Number.isFinite(angle)||!Number.isFinite(neutral))return 0;
   const relative=angle-neutral,mag=Math.max(0,Math.abs(relative)-tuning.deadZone);
-  // Absolute roll, not accumulated rotations. A small wrist tilt has
-  // immediate authority; 22 degrees reaches full steering.
+  // Absolute roll, not accumulated rotations, used like a real wheel: about
+  // a quarter turn each way reaches full lock. Small turns stay gentle for
+  // fine lane changes; the response climbs quickly for big, sharp turns.
   const unit=clamp(mag/(tuning.fullTurn-tuning.deadZone),0,1);
-  return Math.sign(relative)*(.88*unit+.12*unit*unit);
+  return Math.sign(relative)*(.35*unit+.65*unit*unit);
  }
  // Independent fore/aft easing. At level the car cruises; nose down at
  // 45° is max forward. Backward tilt brakes, then commands actual reverse.
@@ -93,7 +94,7 @@
    this.clock=typeof options.now==='function'?options.now:now;
    this.tuning={...TUNING,...options.tuning};
    this.mode='off';this.ready=false;this.state='off';this.reason=null;
-   this.message='';this.neutral=null;this.neutralUp=null;this.progress=0;this.steer=0;this.throttle=0;
+   this.message='';this.neutral=null;this.neutralUp=null;this.progress=0;this.steer=0;this.throttle=0;this.roll=0;
    this.lastSent=NaN;this.lastThrottle=NaN;this.sendAge=0;this.lastAt=null;this.faulted=false;
    this.driving=false;this.lessonSkip=false;this.recovery=null;this.invalidStreak=0;this.rejectedSamples=0;
    this.quiet=0;this.neutralSum=0;this.upSum=[0,0];this.neutralTime=0;this.low=0;this.navAge=0;
@@ -104,7 +105,7 @@
   }
   emit(event,value){const fx=this.callbacks[event];if(typeof fx==='function')fx(value);}
   snapshot(){return {mode:this.mode,state:this.state,ready:this.ready,available:this.available,
-   message:this.message,progress:this.progress,steer:this.steer,throttle:this.throttle,reason:this.reason,neutral:this.neutral,
+   message:this.message,progress:this.progress,steer:this.steer,roll:this.roll,throttle:this.throttle,reason:this.reason,neutral:this.neutral,
    health:{driving:this.driving,recovering:!!this.recovery,rejectedSamples:this.rejectedSamples,lastValidAgeMs:this.lastAt===null?null:Math.max(0,Math.round(this.clock()-this.lastAt))}};}
   status(state,message,progress=0,reason=null){
    progress=clamp(progress,0,1);
@@ -330,7 +331,9 @@
     }
     return;
    }
-   const desired=safeToSteer?steeringFor(rollAngle(up,this.neutralUp),0,this.tuning):0;
+   // The raw wheel angle drives the on-screen wheel so it turns exactly with Ball2.
+   const roll=rollAngle(up,this.neutralUp);if(safeToSteer)this.roll=roll;
+   const desired=safeToSteer?steeringFor(roll,0,this.tuning):0;
    const desiredThrottle=safeToSteer?throttleFor(angle,this.neutral,this.tuning):0;
    // When motion is unreliable gently center the input, never freeze a hard
    // turn into a wall. Return smoothly through zero after releasing the turn.

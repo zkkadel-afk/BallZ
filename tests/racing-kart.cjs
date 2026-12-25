@@ -1,7 +1,9 @@
 const assert=require('node:assert/strict'),P=require('../dist/racing/physics.js');
 const newRace=(course='coast',mode='easy')=>new P.Race({course,mode,kart:true});
 const run=(r,seconds,steer=0,throttle=0)=>{const e=[];for(let i=0;i<seconds*120;i++){r.step(1/120,steer,throttle);e.push(...r.drain())}return e};
-const old=new P.Race({course:'coast'}),kart=newRace();run(old,.8,.45);run(kart,.8,.45);assert(kart.lane<old.lane*.75&&kart.lane>.2,'gentler steering, with useful travel');
+const old=new P.Race({course:'coast'}),kart=newRace(),quick=newRace();run(old,.01);run(quick,.1,.45);run(kart,.8,.45);
+assert(kart.yaw>0&&kart.lane>.2&&kart.lane<.6,'the wheel turns the kart nose and it travels where it points');
+assert(quick.lane<kart.lane*.2,'turning builds up smoothly instead of strafing sideways');
 assert.equal(new P.Race({course:'coast',kart:true},old.save()).kart,false,'old saves retain old rules');
 for(const [kind,type] of [['glide','glide'],['fastlane','fastlane']]){
  const r=newRace(),p=r.track.pads.find(p=>p.kind===kind);r.progress=p.distance-1;r.lane=p.lane;r.speed=30;

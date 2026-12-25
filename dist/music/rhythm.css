@@ -1,0 +1,132 @@
+/* Music Lab: Rhythm Rescue. Scoped to #music only. */
+#music{position:fixed;inset:0;z-index:82;margin:0!important;padding:0!important;max-width:none!important;width:100%;height:100dvh;background:#070418;color:#fbf7ff;overflow:hidden;font-family:inherit;user-select:none;-webkit-user-select:none;--lime:#bafb45;--red:#ff4d5e;--blue:#3fa9ff;--gold:#ffd24a}
+#music[hidden],#music [hidden]{display:none!important}
+#music .rr-stage{position:absolute;inset:0}
+#music .rr-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#music .rr-btn{font:inherit;color:#fbf7ff;background:#ffffff12;border:1px solid #ffffff33;border-radius:16px;min-height:48px;padding:10px 20px;font-weight:900;font-size:18px;cursor:pointer;backdrop-filter:blur(8px);transition:transform .12s,background .2s,border-color .2s}
+#music .rr-btn:hover{background:#ffffff22;border-color:#ffffff66}
+#music .rr-btn:active{transform:scale(.95)}
+#music .rr-btn:focus-visible{outline:4px solid var(--lime);outline-offset:3px}
+#music .rr-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) 18px 0;pointer-events:none;z-index:5}
+#music .rr-top>*{pointer-events:auto}
+#music .rr-brand{margin:0;display:flex;flex-direction:column;align-items:center;line-height:1;pointer-events:none;text-shadow:0 4px 24px #000c}
+#music .rr-brand small{font-size:clamp(12px,1.3vw,15px);font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#c9b8ff}
+#music .rr-brand b{font-size:clamp(26px,3.6vw,46px);font-weight:900;letter-spacing:-.04em;background:linear-gradient(90deg,#ffd24a,#ff6fb5 45%,#6be0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#music .rr-top-right{min-width:110px;display:flex;justify-content:flex-end}
+#music .rr-screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;pointer-events:none}
+#music .rr-screen>*{pointer-events:auto}
+/* Jukebox */
+#music .rr-wheel{position:relative;width:100%;height:min(54vh,470px);margin-top:4vh;perspective:1200px;touch-action:pan-y}
+#music .rr-disc{position:absolute;left:50%;top:50%;width:min(31vh,290px);aspect-ratio:1;margin:calc(min(31vh,290px)/-2) 0 0 calc(min(31vh,290px)/-2);border:0;padding:0;background:none;cursor:pointer;
+ transform:translateX(calc(var(--off)*min(23vh,215px))) translateY(calc(var(--lift)*1px)) rotate(calc(var(--off)*7deg)) scale(var(--scale));opacity:var(--alpha);transition:transform .38s cubic-bezier(.2,1.1,.3,1),opacity .3s;z-index:var(--z)}
+#music .rr-disc:focus-visible{outline:none}
+#music .rr-vinyl{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#15121f 0 2px,#221d33 2px 4px);box-shadow:0 18px 50px #0009,inset 0 0 0 3px #ffffff14;overflow:hidden}
+#music .rr-vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg,#fff0 0 20%,#ffffff26 25%,#fff0 32% 70%,#ffffff1a 76%,#fff0 82%)}
+#music .rr-disc[data-focus=true] .rr-vinyl{animation:rr-spin 6s linear infinite;box-shadow:0 0 0 5px var(--song),0 0 60px var(--song),0 24px 60px #000a}
+#music .rr-label{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffb0,var(--song) 45%,color-mix(in srgb,var(--song) 70%,#000));display:grid;place-items:center;box-shadow:inset 0 0 0 4px #00000030}
+#music .rr-label svg{width:62%;height:62%;filter:drop-shadow(0 3px 4px #0006)}
+#music .rr-hole{position:absolute;left:50%;top:50%;width:6%;height:6%;margin:-3% 0 0 -3%;border-radius:50%;background:#0b0915}
+#music .rr-song{margin-top:1.5vh;text-align:center;min-height:120px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#music .rr-song-title{font-size:clamp(26px,4vw,52px);font-weight:900;letter-spacing:-.03em;text-shadow:0 4px 24px #000;margin:0;max-width:92vw}
+#music .rr-tag{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:900;padding:5px 14px;border-radius:999px;background:#ffffff18;color:#efe6ff;text-transform:uppercase;letter-spacing:.08em}
+#music .rr-best{display:flex;gap:14px;font-weight:800;font-size:15px;color:#d8ccff}
+#music .rr-best span{display:flex;align-items:center;gap:4px}
+#music .rr-mini-stars{letter-spacing:1px;color:#5a4e7a}
+#music .rr-mini-stars b{color:var(--gold);font-weight:900}
+#music .rr-arrow{position:absolute;top:50%;transform:translateY(-50%);width:clamp(64px,9vw,96px);height:clamp(64px,9vw,96px);border-radius:50%;border:4px solid #fff3;font-size:0;background:#ffffff10;cursor:pointer;z-index:40;display:grid;place-items:center}
+#music .rr-arrow::before{content:"";width:34%;height:34%;border-top:9px solid currentColor;border-left:9px solid currentColor;border-radius:3px}
+#music .rr-arrow.rr-left{left:max(12px,3vw);color:var(--red);border-color:color-mix(in srgb,var(--red) 70%,transparent)}
+#music .rr-arrow.rr-left::before{transform:translateX(18%) rotate(-45deg)}
+#music .rr-arrow.rr-right{right:max(12px,3vw);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 70%,transparent)}
+#music .rr-arrow.rr-right::before{transform:translateX(-18%) rotate(135deg)}
+#music .rr-arrow.rr-nudge{animation:rr-nudge .35s ease}
+/* Bottom guide: picture of the move, few words */
+#music .rr-guide{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px);padding:0 16px max(18px,env(safe-area-inset-bottom));z-index:4}
+#music .rr-move{display:flex;align-items:center;gap:12px;font-weight:900;font-size:clamp(17px,2vw,24px);text-shadow:0 2px 12px #000}
+#music .rr-move i{position:relative;display:block;width:54px;height:54px;flex:none}
+#music .rr-ball{position:absolute;inset:6px;border-radius:50%;background:linear-gradient(180deg,var(--red) 0 46%,#3dfc84 46% 54%,var(--blue) 54%);box-shadow:inset -4px -6px 10px #0005,0 4px 10px #0007}
+#music .rr-move[data-move=tilt] .rr-ball{background:linear-gradient(90deg,var(--red) 0 46%,#3dfc84 46% 54%,var(--blue) 54%);animation:rr-tip 2.4s ease-in-out infinite}
+#music .rr-move[data-move=shake] .rr-ball{animation:rr-shake .5s ease-in-out infinite}
+#music .rr-move[data-move=hit] .rr-ball{animation:rr-bonk 1s ease-in-out infinite}
+#music .rr-move[data-move=toss] .rr-ball{animation:rr-toss 1.2s ease-in-out infinite}
+@keyframes rr-toss{0%,100%{transform:translateY(0)}45%{transform:translateY(-16px)}}
+#music .rr-choose{position:relative;min-width:170px;font-size:20px;padding:14px 26px;background:linear-gradient(180deg,#ff6fb5,#c13a86);border-color:#ffffff66;overflow:hidden}
+#music .rr-choose::after{content:"";position:absolute;left:0;bottom:0;height:6px;width:calc(var(--charge,0)*100%);background:var(--lime);box-shadow:0 0 12px var(--lime)}
+#music .rr-choose[data-charge=full]{animation:rr-pop .35s ease}
+/* Difficulty */
+#music .rr-levels{display:flex;gap:clamp(12px,2.4vw,28px);margin-top:3vh;flex-wrap:wrap;justify-content:center;padding:0 12px}
+#music .rr-level{width:clamp(170px,24vw,260px);min-height:clamp(210px,34vh,300px);border-radius:28px;border:3px solid #ffffff2a;background:linear-gradient(180deg,color-mix(in srgb,var(--lv) 38%,#140d2e),#110b26);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:transform .25s cubic-bezier(.2,1.3,.4,1),border-color .2s,box-shadow .2s;box-shadow:0 18px 40px #0008}
+#music .rr-level[data-focus=true]{transform:translateY(-10px) scale(1.07);border-color:var(--lv);box-shadow:0 0 0 4px var(--lv),0 0 50px var(--lv),0 24px 50px #000a}
+#music .rr-level b{font-size:clamp(28px,3.4vw,40px);font-weight:900;letter-spacing:-.02em}
+#music .rr-level .rr-pips{display:flex;gap:8px;align-items:flex-end;height:64px}
+#music .rr-level .rr-pips span{width:22px;height:22px;border-radius:50%;background:var(--lv);box-shadow:0 0 14px var(--lv);animation:rr-fall var(--speed) linear infinite;animation-delay:calc(var(--i)*var(--gap))}
+#music .rr-level small{font-size:15px;font-weight:800;opacity:.8}
+#music .rr-back{margin-top:2.5vh}
+#music .rr-heading{font-size:clamp(24px,3.4vw,42px);font-weight:900;margin:0;text-shadow:0 4px 20px #000;display:flex;align-items:center;gap:14px}
+#music .rr-heading .rr-heading-disc{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,var(--song) 0 34%,#1b1730 36%);box-shadow:0 0 22px var(--song)}
+/* Play HUD */
+#music .rr-hud{position:absolute;inset:0;pointer-events:none;z-index:2}
+#music .rr-score{position:absolute;left:18px;top:calc(max(14px,env(safe-area-inset-top)) + 62px);font-weight:900;font-size:clamp(24px,3vw,38px);text-shadow:0 3px 14px #000;font-variant-numeric:tabular-nums}
+#music .rr-score small{display:block;font-size:13px;letter-spacing:.14em;color:#c9b8ff;text-transform:uppercase}
+#music .rr-combo{position:absolute;right:18px;top:calc(max(14px,env(safe-area-inset-top)) + 62px);text-align:right;font-weight:900;font-size:clamp(24px,3vw,38px);text-shadow:0 3px 14px #000;font-variant-numeric:tabular-nums}
+#music .rr-combo small{display:block;font-size:13px;letter-spacing:.14em;color:#c9b8ff;text-transform:uppercase}
+#music .rr-combo em{font-style:normal;display:inline-block;margin-left:8px;padding:2px 10px;border-radius:10px;background:var(--gold);color:#2a1800;font-size:.6em;vertical-align:middle}
+#music .rr-progress{position:absolute;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%);width:min(44vw,420px);height:10px;border-radius:99px;background:#ffffff1c;overflow:hidden}
+#music .rr-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6be0ff,#ff6fb5,#ffd24a);border-radius:99px}
+#music .rr-pause{position:absolute;right:18px;bottom:max(18px,env(safe-area-inset-bottom));pointer-events:auto;z-index:6}
+#music .rr-pause small{font-size:12px;opacity:.7;margin-left:4px}
+/* The three moves, always on screen: one pad under each lane. Each shows
+   a ball with only the part to tap lit, a finger tapping it, the word and
+   its keys. Tapping a pad plays that color too. */
+#music .rr-pads{position:absolute;left:50%;top:80%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,var(--lane,clamp(110px,22vw,250px)));pointer-events:auto;z-index:4}
+#music .rr-pad{--c:#3dfc84;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 6px;padding:8px 6px 10px;border-radius:20px;border:3px solid color-mix(in srgb,var(--c) 75%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#140d2e),#0f0a24e6);color:#fff;font:inherit;cursor:pointer;touch-action:none;box-shadow:0 8px 24px #0008,0 0 18px color-mix(in srgb,var(--c) 35%,transparent);transition:opacity .3s,transform .1s}
+#music .rr-pad[data-pad=blue]{--c:#3fa9ff}#music .rr-pad[data-pad=red]{--c:#ff4d5e}
+#music .rr-pad[data-used=false]{opacity:.28}
+#music .rr-pad b{font-size:clamp(17px,2.1vw,26px);font-weight:900;letter-spacing:-.01em;text-transform:uppercase;color:var(--c);text-shadow:0 2px 10px #000}
+#music .rr-pad kbd{font:inherit;font-size:12px;font-weight:800;color:#d8ccff;opacity:.85}
+#music .rr-pad-ball{position:relative;display:block;width:clamp(44px,5vw,64px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:inset -4px -6px 10px #0006,0 4px 10px #0008}
+#music .rr-pad-ball i{position:absolute;left:0;right:0;display:block;opacity:.22}
+#music .rr-pad-ball .rr-part-red{top:0;height:46%;background:var(--red)}
+#music .rr-pad-ball .rr-part-green{top:46%;height:8%;background:#3dfc84}
+#music .rr-pad-ball .rr-part-blue{bottom:0;height:46%;background:var(--blue)}
+#music .rr-pad[data-pad=red] .rr-part-red,#music .rr-pad[data-pad=blue] .rr-part-blue{opacity:1;animation:rr-glow 1s ease-in-out infinite}
+#music .rr-pad[data-pad=green] .rr-part-green{opacity:1;top:38%;height:24%;animation:rr-glow 1s ease-in-out infinite}
+#music .rr-pad-ball .rr-tapper{opacity:1;left:auto;right:-2px;width:38%;height:38%;border-radius:50% 50% 50% 8px;background:#fff;box-shadow:0 2px 6px #0008;animation:rr-tap 1s ease-in-out infinite}
+#music .rr-pad[data-pad=red] .rr-tapper{top:2%}#music .rr-pad[data-pad=blue] .rr-tapper{bottom:2%}#music .rr-pad[data-pad=green] .rr-tapper{top:31%}
+#music .rr-pad.rr-hit{animation:rr-padhit .22s ease-out}
+#music .rr-pad.rr-want{animation:rr-padwant .9s ease-out}
+#music .rr-gold{position:absolute;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 92px);transform:translateX(-50%);z-index:4;pointer-events:none}
+#music .rr-gold .rr-move{font-size:clamp(14px,1.6vw,19px);color:var(--gold)}
+#music .rr-gold .rr-move i{width:40px;height:40px}
+#music .rr-ball-gold{box-shadow:0 0 0 3px var(--gold),0 0 16px var(--gold),inset -4px -6px 10px #0005}
+@keyframes rr-glow{50%{filter:brightness(1.45)}}
+@keyframes rr-tap{0%,100%{transform:translate(30%,0) scale(.9)}45%{transform:translate(0,0) scale(1)}55%{transform:translate(-6%,0) scale(.86)}}
+@keyframes rr-padhit{0%{transform:scale(.92);filter:brightness(1.6)}100%{transform:none}}
+@keyframes rr-padwant{0%,30%,60%{box-shadow:0 0 0 6px var(--c),0 0 40px var(--c)}15%,45%{box-shadow:0 0 0 2px var(--c)}100%{box-shadow:0 8px 24px #0008}}
+@media (max-width:620px){#music .rr-pad kbd{display:none}#music .rr-pad{margin:0 3px;border-radius:16px}}
+@media (hover:none){#music .rr-pad kbd{display:none}}
+/* Results */
+#music .rr-results{background:radial-gradient(ellipse at 50% 40%,#2a1660ee,#0b0620f2 70%);border:2px solid #ffffff22;border-radius:32px;padding:clamp(20px,4vh,40px) clamp(22px,4vw,56px);display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 30px 80px #000c;max-width:94vw}
+#music .rr-results h2{margin:0;font-size:clamp(34px,5vw,64px);font-weight:900;letter-spacing:-.03em;background:linear-gradient(90deg,#ffd24a,#ff6fb5,#6be0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#music .rr-results .rr-res-song{font-weight:800;color:#d8ccff;font-size:18px}
+#music .rr-stars{display:flex;gap:14px}
+#music .rr-stars svg{width:clamp(64px,9vw,96px);height:auto;opacity:.18;transform:scale(.6);transition:opacity .3s,transform .45s cubic-bezier(.2,1.8,.4,1)}
+#music .rr-stars svg.rr-on{opacity:1;transform:scale(1);filter:drop-shadow(0 0 18px #ffb300)}
+#music .rr-tally{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#music .rr-chip{display:flex;flex-direction:column;align-items:center;min-width:86px;padding:8px 12px;border-radius:16px;background:#ffffff12;font-weight:900;font-size:24px}
+#music .rr-chip small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+#music .rr-chip[data-k=perfect]{color:#ffe27a}#music .rr-chip[data-k=great]{color:#7cf6ff}#music .rr-chip[data-k=good]{color:#b6ff7a}#music .rr-chip[data-k=miss]{color:#b9b0d6}
+#music .rr-res-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+#music .rr-new-best{font-weight:900;color:#2a1800;background:var(--gold);padding:4px 14px;border-radius:999px;transform:rotate(-4deg)}
+#music .rr-count{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(90px,16vw,180px);font-weight:900;color:#fff;text-shadow:0 0 40px #ff6fb5,0 6px 30px #000;pointer-events:none;z-index:4}
+#music .rr-count.rr-beat{animation:rr-count .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rr-spin{to{rotate:360deg}}
+@keyframes rr-nudge{50%{transform:translateY(-50%) scale(1.18)}}
+@keyframes rr-tip{0%,100%{transform:rotate(0)}25%{transform:rotate(-28deg)}75%{transform:rotate(28deg)}}
+@keyframes rr-shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-7px) rotate(-8deg)}75%{transform:translateX(7px) rotate(8deg)}}
+@keyframes rr-bonk{0%,60%,100%{transform:scale(1)}70%{transform:scale(1.18,.82)}80%{transform:scale(.94,1.06)}}
+@keyframes rr-pop{50%{transform:scale(1.1)}}
+@keyframes rr-fall{0%{transform:translateY(-40px);opacity:0}20%{opacity:1}100%{transform:translateY(24px);opacity:0}}
+@keyframes rr-count{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@media (max-width:700px){#music .rr-guide{flex-wrap:wrap;gap:10px}#music .rr-move{font-size:16px}#music .rr-move i{width:44px;height:44px}#music .rr-progress{display:none}}
+@media (prefers-reduced-motion:reduce){#music .rr-disc[data-focus=true] .rr-vinyl,#music .rr-move .rr-ball,#music .rr-level .rr-pips span{animation:none}}

@@ -148,5 +148,266 @@ Original stock Ryan, independently synthesized complete lines. The existing turn
 - Shoot it up with one spin.
 - Too many spins.
 - Not enough spin.
+- One clean spin! Too many spins, or not a full spin, is a miss.
+- One clean spin.
+- Miss! Too many spins.
+- Miss! Not a full spin.
 
-Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The first line is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
+The four “one clean spin” and “miss” lines are the ones the game speaks now; the older spin lines stay as recordings.
+
+Original stock Ryan, independently synthesized complete lines. Basketball always says shoot or shot, never toss. The rule is read with the move card before the first shot; the spin lines only describe a miss and never ask the player to throw again.
+
+### Racing without colours
+
+- Hold Ball2 in both hands. Toss to skip.
+- Lean forward to go faster.
+- Lean backward to slow down.
+
+Original stock Ryan, independently synthesized complete lines. In Racing Ryan never names a colour: he says turn left, turn right, lean forward, lean backward and hold your ball level.
+
+### 8 Ballz and Spin the World move cards
+
+- Ask a question, then shake.
+- Spin your ball like a top.
+- Twist the ball to look around.
+
+Original stock Ryan, independently synthesized complete lines, each read once with its move card the first time the move is asked for.
+
+## Math Lab (Ryan, same pinned model and speaker)
+
+- Welcome to Math Lab!
+- How old are you?
+- Pick a game!
+- Watch me first.
+- Shake the ball and count!
+- Now shake some more!
+- Toss and catch to count!
+- Spin the ball to roll the dice!
+- Tap red to hop forward. Tap blue to hop back.
+- Tap green to lock it in.
+- Which one is bigger?
+- Which one is smaller?
+- How many?
+- What time is it?
+- Let's count together!
+- Correct!
+- You got it!
+- Awesome!
+- Great counting!
+- Super streak!
+- So close! Try again.
+- Good try! Here's the answer.
+- You finished! Great job!
+- Nice work! You're getting stronger!
+- Amazing! You're a math star!
+- Perfect score! You're a math superhero!
+- Round done. Nice effort.
+- Wow, you crushed it! Math legend!
+- Perfect round! Certified math genius!
+- Let's play another round!
+- Zero.
+- Four.
+- Five.
+- Six.
+- Seven.
+- Eight.
+- Nine.
+- Ten.
+- Eleven.
+- Twelve.
+- Thirteen.
+- Fourteen.
+- Fifteen.
+- Sixteen.
+- Seventeen.
+- Eighteen.
+- Nineteen.
+- Twenty.
+- Thirty.
+- Forty.
+- Fifty.
+- Sixty.
+- Seventy.
+- Eighty.
+- Ninety.
+- One hundred.
+
+### Racing brake zone cues
+
+- Lean backward! Bump ahead!
+- Lean backward! Big turn ahead!
+- Nice! Now lean forward!
+
+Original stock Ryan, independently synthesized complete lines (pinned revision, GitHub Actions CPU render). Racing narration only says moves (lean backward, lean forward, turn left, turn right), never a colour. Each warning plays once per bump or sharp turn when the kart is too fast for it; the lean-forward cheer plays at most twice per race after a good slow-down. Levels, duration and SHA-256 were checked by the renderer; no listening or speech-recognition check has been done yet.
+
+### Science Lab missions
+
+- Welcome to the Science Lab! Pick a mission.
+- Make a guess. Then test it!
+- Bullseye! What a guess!
+- So close! Great guess.
+- Nice try! Now you know.
+- New record!
+- You earned a star!
+- Hold the ball still over a pillow. Then let it go.
+- Hold the ball up high. Let it drop and bounce.
+- Toss the ball straight up, then catch it.
+- Spin the ball like a top on a table.
+- Put the ball in a sock and let it swing.
+- Shake the ball back and forth, super fast!
+- Toss it up and catch it softly, like an egg.
+- Set the ball on a table. Then tap and stomp!
+- Shh! Hold still while I measure the quiet.
+- Monster spotted!
+- Move the ball any way you like.
+- Here's what your ball measured!
+- This is pretend data, just for practice.
+
+Original stock Ryan, independently synthesized complete lines from the same pinned model, read in the friendly coach direction for children. The Science Lab speaks only these recordings: the welcome, the guess-then-test cheers, one how-to line per mission, the quiet and monster lines for the quake hunt, and a line that marks practice data as pretend.
+
+## Music Lab: Rhythm Rescue (Ryan, same pinned model and speaker)
+
+- Welcome to Rhythm Rescue!
+- Tip the ball to pick a song.
+- Shake to choose!
+- Pick easy, medium, or hard.
+- Easy.
+- Medium.
+- Hard.
+- Hit the ball when a note reaches the line!
+- Shake the gold notes for bonus stars!
+- Song rescued!
+- Amazing rhythm!
+- Nice rhythm!
+- You saved the song!
+- Shake to play again!
+- Listen for the beat.
+- Twinkle, Twinkle, Little Star
+- Mary Had a Little Lamb
+- Row, Row, Row Your Boat
+- Old MacDonald Had a Farm
+- London Bridge
+- Are You Sleeping?
+- Jingle Bells
+- We Wish You a Merry Christmas
+- Ode to Joy
+- Für Elise
+- The Can-Can
+- In the Hall of the Mountain King
+- When the Saints Go Marching In
+- The William Tell Overture
+- The Entertainer
+- Hot Cross Buns
+
+### Big Catch fishing cues
+
+- Welcome to Big Catch! Let's go fishing!
+- Flick the ball to cast!
+- A bite! Shake to hook it!
+- Fish on! Spin the ball to reel it in!
+- Spin, spin, spin!
+- What a catch!
+- Into the cooler!
+- It got away. Cast again!
+- It swam off. Wait for the next bite.
+- Big fish! Hold on tight!
+- The legends are awake!
+- Super rare catch!
+- New fish!
+- Coral Reef
+- Moonlight Lagoon
+- Sunny Lake!
+
+Original stock Ryan, independently synthesized complete lines (pinned revision, GitHub Actions CPU render) for the Big Catch fishing game. Levels, duration, SHA-256 and a speech-activity envelope were checked; no listening or speech-recognition check has been done yet.
+
+## Ball Pet (Ryan, same pinned model and speaker)
+
+- Welcome to Ball Pet!
+- Pick your pet!
+- Jelly Blob!
+- Baby Dragon!
+- Sleepy Hamster!
+- Little Robot!
+- Space Puppy!
+- Your pet lives inside your ball!
+- Tilt your ball to roll it around.
+- Give it a shake!
+- Toss it up!
+- Rock it gently, like a baby.
+- Hold still for a nap.
+- Uh oh! Somebody's dizzy!
+- Shh. It's sleeping.
+- You found every move!
+- Your pet loves you!
+- Pick a new pet!
+
+Original stock Ryan, independently synthesized complete lines. Ryan names each pet and the five moves (tilt, shake, toss, rock, hold still) without saying colours. Decoded duration, levels and SHA-256 were checked; nobody has listened to these takes yet.
+
+## Smash Shop (Ryan, same pinned model and speaker)
+Rendered on a temporary GitHub Actions branch with the approved renderer (stock Ryan, pinned revision). Decoded duration, levels and SHA-256 checked; takes with extra words or long babble were rejected by duration and pause checks. No subjective audition or speech recognition is claimed.
+
+- Welcome to the Smash Shop!
+- How many smashers?
+- Pick a job!
+- Smash it!
+- Smash when the hammer is right over the nail!
+- Smash when the axe lines up with the log!
+- Smash the moles. Don't hit the bunny!
+- Smash as hard as you can and ring the bell!
+- Smash the sword while it's glowing hot!
+- Smash when the crack is on top!
+- Smash the plates right in the middle!
+- Bullseye!
+- Great hit!
+- Good hit!
+- Missed it!
+- Monster smash!
+- Ding ding ding!
+- Ouch! Watch the thumb!
+- Hey, not the bunny!
+- Too cold! Wait for the glow.
+- Clean split!
+- Stuck! Swing bigger!
+- Cracked it open!
+- Pass the ball to the next smasher!
+- Next job!
+- Last job of the day!
+- Shift over! Here's the board.
+- Smash Shop champion!
+- Bigger smash!
+- Almost rang the bell!
+
+## Glow Rally (Ryan, same pinned model and speaker)
+
+- Welcome to Glow Rally!
+- Hold your ball like a steering wheel.
+- Tilt the ball forward, away from you, to go up.
+- Tilt the ball backward, toward you, to go down.
+- Point for player one!
+- Point for player two!
+- Faster!
+- Super speed!
+- What a rally!
+- Player one wins!
+- Player two wins!
+- Big paddle!
+
+Original stock Ryan, independently synthesized complete lines from the same pinned model, in the friendly coach direction for children. Glow Rally speaks only these recordings and the existing countdown: the welcome, the steering-wheel grip and the two tilt moves (no colours in move words), each point, the speed-ups, a long rally, the bigger paddle and the winner.
+
+### Rhythm Rescue: 13 more song titles and the color-move tips
+
+- Yankee Doodle
+- Deck the Halls
+- Joy to the World
+- Silent Night
+- Auld Lang Syne
+- Brahms' Lullaby
+- Mozart's Little Night Music
+- Turkish March
+- Minuet in G
+- Pop Goes the Weasel
+- This Old Man
+- Greensleeves
+- Here Comes the Bride
+- Tap the color that matches each note.
+- Same color, right on the line!

@@ -9,8 +9,8 @@ const dist=path.join(__dirname,'..','dist'),read=f=>fs.readFileSync(path.join(di
 const html=read('index.html');
 assert.equal(html,read('putt-club.html'),'compatibility page mirror');
 
-const lazyGames=['racing','bowling','basketball','court-games','trivia'];
-const lazyDir=/^(racing|bowling|basketball|court-games|trivia)\//;
+const lazyGames=['racing','bowling','basketball','court-games','trivia','candy-olympics','science','world','eight-ballz','math','music','big-catch','pet','smash-shop','glow-rally'];
+const lazyDir=/^(racing|bowling|basketball|court-games|trivia|candy-olympics|science|world|eight-ballz|math|music|big-catch|pet|smash-shop|glow-rally)\//;
 const templates=[...html.matchAll(/<template data-bz-game="([^"]+)">([\s\S]*?)<\/template>/g)].map(m=>({games:m[1].split(/\s+/),body:m[2]}));
 const eager=html.replace(/<template\b[\s\S]*?<\/template>/g,'');
 const refs=text=>[
@@ -171,13 +171,69 @@ async function browser(){
  assert(await evalPage("!!window.BallZLazyGames&&typeof showPage==='function'"));
 
  // Every game still opens, from a deep link and from the Home shelf.
- const checks={racing:"!!window.BallZRacing&&document.querySelector('#racing').children.length>0",bowling:"!!window.BallZBowlingEntry",basketball:"!!window.BallZBasketball&&document.querySelector('#basketball').children.length>0",'court-games':"!!window.BallZCourtGames&&document.querySelector('#court-games').children.length>0",trivia:"!!window.BallZTrivia&&!!window.BallZMultiplayer"};
+ const checks={racing:"!!window.BallZRacing&&document.querySelector('#racing').children.length>0",bowling:"!!window.BallZBowlingEntry",basketball:"!!window.BallZBasketball&&document.querySelector('#basketball').children.length>0",'court-games':"!!window.BallZCourtGames&&document.querySelector('#court-games').children.length>0",trivia:"!!window.BallZTrivia&&!!window.BallZMultiplayer",'candy-olympics':"!!window.BallZCandyOlympics&&document.querySelector('#candy-olympics').children.length>0",science:"!!window.BallZScienceLab&&document.querySelector('#science').children.length>0",world:"!!window.BallZWorld&&!!window.maplibregl",'eight-ballz':"!!window.BallZEightBallz&&!!document.querySelector('#eight-ballz .eb-canvas')",pet:"!!window.BallZPet&&!!document.querySelector('#pet .bp-canvas')",'big-catch':"!!window.BallZBigCatch&&!!document.querySelector('#big-catch .bc-canvas')",'smash-shop':"!!window.BallZSmashShop&&!!document.querySelector('#smash-shop .ss-canvas')",music:"!!window.BallZMusicLab&&document.querySelector('#music').children.length>0",'glow-rally':"!!window.BallZGlowRally&&!!document.querySelector('#glow-rally .grly-court')"};
  for(const [route,ready] of Object.entries(checks)){
   await visit(base+'?devDemo=1#'+route,1500);
   await until("document.documentElement.dataset.ballzRoute==="+JSON.stringify(route)+"&&!document.documentElement.hasAttribute('data-ballz-boot')&&!document.getElementById("+JSON.stringify(route)+").hidden&&("+ready+")",route+' deep link opens');
   assert.deepEqual(errors,[],route+' opened without script errors');
   console.log('Deep link #'+route+' opened');
  }
+ // 8 Ballz draws, shakes with the on-screen button and shows an answer in a real browser.
+ await visit(base+'?devDemo=1#eight-ballz',1500);
+ await until("!!window.BallZEightBallz&&!document.getElementById('eight-ballz').hidden",'8 Ballz opens');
+ await evalPage("(()=>{const b=document.querySelector('#eight-ballz .eb-shake');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));setTimeout(()=>b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})),300);return true})()");
+ await until("!!window.BallZEightBallz._debug.answer&&!document.querySelector('#eight-ballz .eb-caption').hidden",'8 Ballz answers a shake');
+ assert(await evalPage("(()=>{const c=document.querySelector('#eight-ballz .eb-canvas'),x=c.getContext('2d').getImageData(c.width/2,c.height*.44,1,1).data;return c.width>0&&x[3]>0})()"),'8 Ballz drew the ball');
+ assert.deepEqual(errors,[],'8 Ballz ran without script errors');
+ console.log('8 Ballz answered a shake: '+await evalPage("window.BallZEightBallz._debug.answer.text"));
+ // Music Lab: pick a song, pick Easy, play it with the keyboard, and see notes on the highway.
+ await visit(base+'?devDemo=1#music',1500);
+ await until("!!window.BallZMusicLab&&!document.getElementById('music').hidden&&window.BallZMusicLab._debug.screen==='pick'",'Music Lab opens on the jukebox');
+ // Real key presses, so the browser lets the song's sound start.
+ const press=async key=>{const code=key===' '?'Space':key;await cdp('Input.dispatchKeyEvent',{type:'keyDown',key,code,text:key===' '?' ':undefined,windowsVirtualKeyCode:key===' '?32:13});await cdp('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:key===' '?32:13});};
+ await sleep(700);await press('Enter');
+ await until("window.BallZMusicLab._debug.screen==='level'",'a song is chosen');
+ await sleep(700);await press('Enter');
+ await until("window.BallZMusicLab._debug.screen==='play'&&!!window.BallZMusicLab._debug.game?.player",'the song starts');
+ await sleep(4500);
+ for(let i=0;i<6;i++){await press(' ');await sleep(350);}
+ assert(await evalPage("(()=>{const c=document.querySelector('#music .rr-canvas'),x=c.getContext('2d').getImageData(c.width/2,c.height*.6,1,1).data;return c.width>0&&x[3]>0})()"),'Music Lab drew the note highway');
+ assert(await evalPage("window.BallZMusicLab._debug.songTime()>0"),'the song clock runs');
+ assert.deepEqual(errors,[],'Music Lab ran without script errors');
+ console.log('Music Lab played '+await evalPage("window.BallZMusicLab._debug.game.song.title")+', '+await evalPage("JSON.stringify(window.BallZMusicLab._debug.game.judge.counts)"));
+ // Big Catch: cast, hook and reel a fish with the on-screen button in a real browser.
+ await visit(base+'?devDemo=1#big-catch',1500);
+ await until("!!window.BallZBigCatch&&!document.getElementById('big-catch').hidden",'Big Catch opens');
+ const pressCatch=(type)=>evalPage("(()=>{document.querySelector('#big-catch .bc-action').dispatchEvent(new PointerEvent('"+type+"',{bubbles:true,pointerId:1}));return true})()");
+ await pressCatch('pointerdown');await pressCatch('pointerup');
+ await until("window.BallZBigCatch._debug.phase==='waiting'",'Big Catch casts');
+ await evalPage("(window.BallZBigCatch._debug.waitUntil=0,true)");
+ await until("window.BallZBigCatch._debug.phase==='bite'",'a fish bites');
+ await pressCatch('pointerdown');await pressCatch('pointerup');
+ await until("window.BallZBigCatch._debug.phase==='fight'",'the fish is hooked');
+ await pressCatch('pointerdown');
+ await until("window.BallZBigCatch._debug.phase==='caught'",'holding the button reels the fish in');
+ await pressCatch('pointerup');
+ await until("window.BallZBigCatch._debug.catches.length===1",'the fish lands in the cooler');
+ assert(await evalPage("(()=>{const c=document.querySelector('#big-catch .bc-canvas'),x=c.getContext('2d').getImageData(c.width/2,c.height*.2,1,1).data;return c.width>0&&x[3]>0})()"),'Big Catch drew the scene');
+ assert.deepEqual(errors,[],'Big Catch ran without script errors');
+ console.log('Big Catch landed a '+await evalPage("window.BallZBigCatch._debug.catches[0].fish.name"));
+ // Smash Shop: clock in, two players, one job, and a full turn with real smashes.
+ await visit(base+'?devDemo=1#smash-shop',1500);
+ await until("!!window.BallZSmashShop&&!document.getElementById('smash-shop').hidden",'Smash Shop opens');
+ await evalPage("(()=>{const d=window.BallZSmashShop._debug;d.clockIn();d.setCount(2);d.playersOk();d.chooseJob('plates');return true})()");
+ await until("window.BallZSmashShop._debug.screen==='intro'",'Smash Shop shows the job');
+ await evalPage("window.BallZSmashShop._debug.next()");
+ await until("window.BallZSmashShop._debug.screen==='ready'",'first smasher is up');
+ await evalPage("window.BallZSmashShop._debug.startCount()");
+ await until("window.BallZSmashShop._debug.screen==='play'",'countdown starts the turn');
+ for(let i=0;i<40;i++){await evalPage("window.BallZSmashShop._debug.onSmash(.8)");await sleep(120);}
+ assert(await evalPage("window.BallZSmashShop._debug.sim.swings>0"),'smashes reach the station');
+ assert(await evalPage("(()=>{const c=document.querySelector('#smash-shop .ss-canvas'),x=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data;return c.width>0&&x[3]>0})()"),'Smash Shop drew the station');
+ await evalPage("(()=>{const s=window.BallZSmashShop._debug.sim;s.t=99;s.done=true;return true})()");
+ await until("window.BallZSmashShop._debug.screen==='result'",'turn ends with a result card');
+ assert.deepEqual(errors,[],'Smash Shop ran without script errors');
+ console.log('Smash Shop played a turn: '+await evalPage("window.BallZSmashShop._debug.results[0].score")+' points');
  await visit(base+'?devDemo=1',1500);
  await evalPage("document.querySelector('#bzShelf [data-game=racing]').click()");
  await until("window.BallZLazyGames.isLoaded('racing')",'highlighting Racing warms it');
