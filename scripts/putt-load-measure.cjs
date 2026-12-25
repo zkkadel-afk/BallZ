@@ -30,6 +30,8 @@ async function main(){
   const holes=Number(process.env.HOLES||3);
   for(let h=0;h<holes;h++){
    const start=await ev(`(()=>{const t=performance.now();window.__mark=t;window.__cnt={};${h===0?'globalThis.PuttRoundSave?.clear();golfStart(false)':'golfNextHole()'};return t})()`);
+   if(process.env.SHOTS){for(const at of (h===0?[250,900]:[60])){await sleep(at);const shot=await cdp('Page.captureScreenshot',{format:'jpeg',quality:55});console.log('SHOT',region,h,at,(await ev('String(golfLoading)')),shot.data);}
+    for(let i=0;i<120&&(await ev('golfLoading'));i++)await sleep(100);await sleep(700);const shot=await cdp('Page.captureScreenshot',{format:'jpeg',quality:55});console.log('SHOT',region,h,'intro',(await ev('String(golfLoading)')),shot.data);}
    await sleep(Number(process.env.WAIT||6000));
    const r=await ev(`(()=>{const s=${start},f=window.__fr.filter(x=>x[0]>=s),d=f.map(x=>x[1]).sort((a,b)=>a-b);
     const slow=f.filter(x=>x[1]>45).map(x=>Math.round(x[0]-s)+':'+Math.round(x[1]));

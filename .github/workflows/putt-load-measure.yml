@@ -17,5 +17,4 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/http.log 2>&1 &
           google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader --enable-unsafe-swiftshader --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/chrome" about:blank >/tmp/chrome.log 2>&1 &
-          REGIONS=0,1,2,3,4 node scripts/putt-load-measure.cjs
-          PAGE=index.html REGIONS=0 node scripts/putt-load-measure.cjs
+          SHOTS=1 REGIONS=0,4 HOLES=2 node scripts/putt-load-measure.cjs
