@@ -6,7 +6,7 @@ let priceSession=null,priceFeed=null,pricePhysical=false,pricePaused=false,price
 let priceDialAccum=0,priceDialSpeed=0,priceDialFrameAt=0;
 let priceMediaGate=null,priceBonusMediaGate=null,priceDailyAlternate=false,priceFailedPhotos=new Set(),priceFinishMessage='',priceFinishCelebration='';
 const priceTurn=new PGame.TurnGate();let priceAwaitingPass=false,priceTurnReadyAt=0,priceNotice='',priceHandoffFrom=-1;
-const priceBonusTurn=new PGame.TurnGate();let priceBonus=null,priceBonusRounds=[],priceBonusCards=[],priceBonusOwner='',priceBonusSource='',priceBonusScreen='',priceBonusUsed=false,priceBonusPauseMode='',priceBonusPauseMessage='',priceBonusReadyAt=0,priceBonusChoiceAt=0;
+const priceBonusClock=new PGame.BonusClock();let priceBonus=null,priceBonusRounds=[],priceBonusCards=[],priceBonusOwner='',priceBonusSource='',priceBonusScreen='',priceBonusUsed=false,priceBonusPauseMode='',priceBonusPauseMessage='',priceBonusReadyAt=0,priceBonusSecond=null,priceBonusChoiceAt=0;
 const priceText=(id,t)=>{const e=$(id);if(e.textContent!==String(t))e.textContent=String(t)};
 const priceMoney=v=>PGame.dollars(Math.round(v));
 const pricePrefs=PEngine.safeGet('ballz-price-prefs-v1')||{};
@@ -263,12 +263,14 @@ function priceMediaStatus(gate){
 }
 function priceWaitForMedia(gate,turn,bonus,now){
  if(!gate)return true;
- const status=priceMediaStatus(gate),loading=$(bonus?'priceBonusLoading':'priceLoading');
- if(status==='ready'){loading.hidden=true;return false;}
- // Answers wait while a photo is missing; the turn reopens once it shows.
- if(turn.isOpen){turn.close();if(bonus)priceBonusButtons();else priceButtons();}
+ const status=priceMediaStatus(gate);
+ if(status==='ready'){if(!bonus)$('priceLoading').hidden=true;return false;}
+ // Answers wait while a photo is missing. The bonus clock is not charged.
+ if(bonus){if(turn.last!==null){turn.pause(turn.last);priceBonusDisplayClock();priceBonusButtons();}}
+ else if(turn.isOpen){turn.close();priceButtons();}
  if(status==='failed'&&!gate.recovering&&now>=gate.retryAt)priceRecoverMedia(gate,bonus);
- priceText(bonus?'priceBonusLoading':'priceLoading',gate.recovering?'Replacing photo…':'Loading photos…');loading.hidden=false;
+ if(bonus)priceText('priceBonusTimerLabel',gate.recovering?'Replacing photo…':'Loading photos…');
+ else{priceText('priceLoading',gate.recovering?'Replacing photo…':'Loading photos…');$('priceLoading').hidden=false;}
  return true;
 }
 async function priceRecoverMedia(gate,bonus){
@@ -301,7 +303,7 @@ async function priceRecoverMedia(gate,bonus){
    }
    return;
   }
- }finally{gate.recovering=false;if(valid()){gate.retryAt=performance.now()+4000;if(bonus)priceText('priceBonusStatus','Photos unavailable · trying again.');else{priceNotice='Photos unavailable · trying again.';priceText('priceTurnNotice',priceNotice);$('priceTurnNotice').hidden=false;}}}
+ }finally{gate.recovering=false;if(valid()){gate.retryAt=performance.now()+4000;if(bonus)priceText('priceBonusStatus','Photos unavailable · retrying without using your time.');else{priceNotice='Photos unavailable · trying again.';priceText('priceTurnNotice',priceNotice);$('priceTurnNotice').hidden=false;}}}
 }
 function priceProductsReset(){$('priceProducts').dataset.key='';$('priceProducts').dataset.roundKey='';priceRenderKey='';}
 function priceTurnKey(){const s=priceSession;return s?priceRunId+':'+s.index+':'+s.turn+':'+s.state:'';}
@@ -562,11 +564,12 @@ function priceFrame(now){
  }
 }
 
-// The winner gets one optional, untimed bonus attempt: five close pairs.
+// The winner gets one optional bonus attempt. The 20-second clock belongs to
+// the entire five-pair sequence, never to an individual comparison.
 function priceBonusActive(){return priceBonusScreen==='ready'||priceBonusScreen==='playing';}
 function priceCanBonus(){return !!priceSession&&priceSession.state==='finished'&&!priceEndedEarly&&!priceBonusUsed&&priceBonusRounds.length===5;}
 function priceClearBonus(){
- priceBonusTurn.reset();priceBonusMediaGate=null;priceBonus=null;priceBonusRounds=[];priceBonusCards=[];priceBonusScreen='';priceBonusUsed=false;priceBonusPauseMode='';priceBonusPauseMessage='';priceBonusOwner='';priceBonusSource='';
+ priceBonusClock.reset();priceBonusMediaGate=null;priceBonus=null;priceBonusRounds=[];priceBonusCards=[];priceBonusScreen='';priceBonusUsed=false;priceBonusPauseMode='';priceBonusPauseMessage='';priceBonusOwner='';priceBonusSource='';priceBonusSecond=null;
  $('priceBonus').hidden=true;$('priceBonusOffer').hidden=true;$('priceBonusComplete').hidden=true;
 }
 function pricePrepareBonus(top){
@@ -583,7 +586,7 @@ function priceBonusButtons(){
  const active=!!priceBonusScreen,blocked=!!priceBonusPauseMode||document.hidden||page!=='price'||pricePhysical&&pricePhaseValue!=='ready';
  $('priceBonusStart').disabled=!active||blocked;
  $('priceBonusPause').disabled=blocked;
- for(const id of ['priceBonusRed','priceBonusBlue'])$(id).disabled=!active||blocked||!priceBonusTurn.isOpen||priceBonusScreen!=='playing';
+ for(const id of ['priceBonusRed','priceBonusBlue'])$(id).disabled=!active||blocked||priceBonusClock.last===null||priceBonusScreen!=='playing';
  $('priceBonusResume').hidden=!active||!priceBonusPauseMode;
  $('priceBonusResume').disabled=pricePhysical&&pricePhaseValue!=='ready';
  priceText('priceBonusResume',pricePhysical?(pricePhaseValue==='ready'?'Tap blue to resume':'Reconnect ball to resume'):'Resume bonus');if($('priceBonusResume').dataset)$('priceBonusResume').dataset.bzNativeBlue=String(pricePhysical&&pricePhaseValue==='ready');
@@ -595,6 +598,11 @@ function priceBonusButtons(){
  $('priceBonusPauseMessage').hidden=!active||!priceBonusPauseMode;
  if(priceBonusPauseMode)priceText('priceBonusPauseMessage',priceBonusPauseMessage==='Ball disconnected. Connect and resume.'&&pricePhaseValue==='ready'?'Ball reconnected. Hold still, then tap blue to resume.':priceBonusPauseMessage);
 }
+function priceBonusDisplayClock(){
+ const timer=$('priceBonusTimer'),secs=Math.ceil(priceBonusClock.remaining/1000),running=priceBonusClock.last!==null;
+ timer.dataset.tone=secs<=1?'red':secs<=2?'amber':'green';timer.dataset.running=String(running);timer.style.setProperty('--remaining',String(priceBonusClock.duration?priceBonusClock.remaining/priceBonusClock.duration:1));
+ priceText('priceBonusSeconds',secs);priceText('priceBonusTimerLabel',priceBonusPauseMode?'Paused':running?'Seconds left':'Get ready');timer.setAttribute('aria-label',secs+' seconds '+(running?'remaining':'ready'));
+}
 function priceBonusShow(screen){
  priceBonusScreen=screen;$('priceFinish').hidden=!!screen;$('priceBonus').hidden=!screen;
  $('priceBonusReady').hidden=screen!=='ready';$('priceBonusPlay').hidden=screen!=='playing';$('priceBonusResult').hidden=screen!=='result';
@@ -602,7 +610,7 @@ function priceBonusShow(screen){
 }
 function priceBonusEnter(){
  if(!priceCanBonus()||page!=='price'||document.hidden)return;
- priceBonus=new PGame.BonusSession(priceBonusRounds);priceBonusCards=priceBonusRounds.map(r=>r.items.map((p,i)=>priceProductCard(p,i,r,false)));priceBonusPauseMode='';priceBonusPauseMessage='';priceBonusTurn.reset('bonus:'+priceRunId);
+ priceBonus=new PGame.BonusSession(priceBonusRounds);priceBonusCards=priceBonusRounds.map(r=>r.items.map((p,i)=>priceProductCard(p,i,r,false)));priceBonusPauseMode='';priceBonusPauseMessage='';priceBonusClock.reset('bonus:'+priceRunId,PGame.BONUS_MS);priceBonusSecond=null;
  priceText('priceBonusChampion',priceBonusOwner);priceText('priceBonusSource',priceBonusSource);priceBonusShow('ready');priceAudio.unlock();priceAudio.setScene('finish');
  if(pricePhysical){if(pricePhaseValue==='ready'){priceReadyInput();priceCooldown=performance.now()+650;}else priceBonusPause('Connect the ball to start your bonus.','signal');}
  try{$('priceBonusStart').focus({preventScroll:true});window.scrollTo(0,0);}catch{}
@@ -610,8 +618,8 @@ function priceBonusEnter(){
 function priceBonusStart(){
  if(priceBonusScreen!=='ready'||!priceBonus||priceBonusUsed||priceBonusPauseMode||document.hidden||page!=='price'||pricePhysical&&pricePhaseValue!=='ready')return;
  if(!priceBonus.start())return;
- priceBonusUsed=true;priceBonusReadyAt=Math.max(performance.now()+150,pricePhysical?priceCooldown:0);priceBonusChoiceAt=0;
- priceText('priceBonusStatus','Choose the more expensive item.');$('priceBonusStatus').dataset.result='';priceBonusShow('playing');priceBonusRenderPair();priceAudio.setScene('play');priceAudio.cue('start');priceEventsLog('bonus-start',priceBonusOwner);
+ priceBonusUsed=true;priceBonusReadyAt=Math.max(performance.now()+150,pricePhysical?priceCooldown:0);priceBonusChoiceAt=0;priceBonusSecond=null;
+ priceText('priceBonusStatus','Choose the more expensive item.');$('priceBonusStatus').dataset.result='';priceBonusShow('playing');priceBonusRenderPair();priceBonusDisplayClock();priceAudio.setScene('play');priceAudio.cue('start');priceEventsLog('bonus-start',priceBonusOwner);
  try{$('priceBonusPlay').focus({preventScroll:true});window.scrollTo(0,0);}catch{}
 }
 function priceBonusRenderPair(){
@@ -621,27 +629,31 @@ function priceBonusRenderPair(){
  $('priceBonusProducts').replaceChildren(...priceBonusCards[b.index]);priceBonusMediaGate=priceNewMediaGate($('priceBonusProducts'),r.items);
  // A fast already-decoded pair remains continuous in offline fixtures. The
  // browser pauses only until its newly mounted pair has actually painted.
- if(priceMediaStatus(priceBonusMediaGate)!=='ready'){priceBonusTurn.close();priceBonusButtons();}
+ if(priceMediaStatus(priceBonusMediaGate)!=='ready'){priceBonusClock.pause(performance.now());priceBonusDisplayClock();priceBonusButtons();}
 }
-function priceBonusOpen(now){
- if(priceBonusScreen!=='playing'||priceBonus?.state!=='playing'||priceBonusPauseMode||document.hidden||page!=='price'||pricePhysical&&pricePhaseValue!=='ready')return;
- if(priceWaitForMedia(priceBonusMediaGate,priceBonusTurn,true,now))return;
- if(!priceBonusTurn.isOpen&&now>=priceBonusReadyAt){priceBonusTurn.open(now);priceBonusButtons();}
+function priceBonusTick(now){
+ if(priceBonusScreen!=='playing'||priceBonus?.state!=='playing'||priceBonusPauseMode||document.hidden||page!=='price'||pricePhysical&&pricePhaseValue!=='ready')return false;
+ if(priceWaitForMedia(priceBonusMediaGate,priceBonusClock,true,now))return false;
+ if(priceBonusClock.last===null&&now<priceBonusReadyAt)return false;
+ const running=priceBonusClock.last!==null,expired=priceBonusClock.step(now),secs=Math.ceil(priceBonusClock.remaining/1000);
+ priceBonusDisplayClock();if(!running&&!expired)priceBonusButtons();
+ if(!expired&&secs!==priceBonusSecond){if(secs<=3)priceAudio.tone({freq:secs===1?930:secs===2?760:620,endFreq:secs===1?790:550,duration:.085,amp:.05,attack:.003});priceBonusSecond=secs;}
+ if(expired){priceBonus.expire();priceBonusFinish(true);return true;}return false;
 }
 function priceBonusChoose(i,src){
  if(priceBonusScreen!=='playing'||!priceBonus||priceBonus.state!=='playing'||priceBonusPauseMode||page!=='price'||document.hidden||pricePhysical&&pricePhaseValue!=='ready')return;
- const now=performance.now();priceBonusOpen(now);if(!priceBonusTurn.isOpen||now-priceBonusChoiceAt<140)return;
+ const now=performance.now();if(priceBonusTick(now)||priceBonusClock.last===null||now-priceBonusChoiceAt<140)return;
  const answer=priceBonus.choose(i);if(!answer)return;priceBonusChoiceAt=now;
  priceEventsLog('bonus-choice',src+':'+(i===0?'red':'blue')+':'+(answer.correct?'correct':'wrong'));
- if(priceBonus.state==='finished'){priceBonusFinish();return;}
+ if(priceBonus.state==='finished'){priceBonusFinish(false);return;}
  priceAudio.cue(answer.correct?'success':'miss');priceText('priceBonusStatus',answer.correct?'Correct! Next pair.':'Not quite! Next pair.');$('priceBonusStatus').dataset.result=answer.correct?'correct':'wrong';priceBonusRenderPair();
 }
-function priceBonusFinish(){
- priceBonusTurn.close();priceBonusPauseMode='';priceBonusPauseMessage='';priceBonusShow('result');priceAudio.setScene('finish');priceAudio.cue(priceBonus.correct===5?'perfect':priceBonus.correct>=3?'success':'miss');
- priceText('priceBonusScore',priceBonus.correct+' / 5 correct');priceText('priceBonusSummary',priceBonus.correct===5?'Perfect bonus round!':'Bonus complete! Check the real prices below.');
+function priceBonusFinish(expired){
+ priceBonusClock.pause(performance.now());priceBonusPauseMode='';priceBonusPauseMessage='';priceBonusShow('result');priceAudio.setScene('finish');priceAudio.cue(priceBonus.correct===5?'perfect':priceBonus.correct>=3?'success':'miss');
+ priceText('priceBonusScore',priceBonus.correct+' / 5 correct');priceText('priceBonusSummary',priceBonus.correct===5?'Perfect bonus round!':(expired?'Time’s up! ':'Bonus complete! ')+'Check the real prices below.');
  const review=$('priceBonusReview');review.replaceChildren();for(const a of priceBonus.answers){const row=document.createElement('div');row.className='price-bonus-review-row';row.dataset.correct=String(a.correct);
   a.round.items.forEach((item,i)=>{const card=document.createElement('div');card.className='price-bonus-review-item '+(i===0?'red':'blue');const label=document.createElement('span'),link=document.createElement('a');label.textContent=item.name+' · '+item.detail;link.textContent=priceMoney(item.cents);link.href=item.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';link.title=item.source+' · '+item.observed+' · '+item.kind;card.append(label,link);if(item.imageUrl&&item.imageCredit){const photo=document.createElement(item.imageSourceUrl?'a':'span');photo.className='price-photo-credit';photo.textContent='Photo: '+item.imageCredit;if(item.imageSourceUrl){photo.href=item.imageSourceUrl;photo.target='_blank';photo.rel='noopener noreferrer';}card.append(photo);}row.append(card);});
-  const verdict=document.createElement('strong');verdict.className='price-bonus-verdict';verdict.textContent=(a.correct?'Correct':'You chose '+(a.choice===0?'red':'blue'))+' · '+(a.correctIndex===0?'Red':'Blue')+' higher';row.append(verdict);review.append(row);
+  const verdict=document.createElement('strong');verdict.className='price-bonus-verdict';verdict.textContent=(a.correct?'Correct':a.timeout?'Time’s up':'You chose '+(a.choice===0?'red':'blue'))+' · '+(a.correctIndex===0?'Red':'Blue')+' higher';row.append(verdict);review.append(row);
  }
  priceEventsLog('bonus-finished',priceBonus.correct+'/5');priceCooldown=performance.now()+600;priceUpdateFinishBonus();try{$('priceBonusScore').focus({preventScroll:true});window.scrollTo(0,0);}catch{}
 }
@@ -652,23 +664,23 @@ function priceBonusBack(){
 }
 function priceBonusPause(message,mode='manual'){
  if(priceBonusScreen!=='ready'&&priceBonusScreen!=='playing')return;
- if(priceBonusMediaGate)priceBonusMediaGate.painted=false;priceBonusTurn.close();priceBonusPauseMode=mode;priceBonusPauseMessage=message;priceAudio.setScene('off');if(mode!=='manual')priceInput.stop();else priceCooldown=performance.now()+450;
- priceBonusButtons();
+ if(priceBonusMediaGate)priceBonusMediaGate.painted=false;priceBonusClock.pause(performance.now());priceBonusPauseMode=mode;priceBonusPauseMessage=message;priceAudio.setScene('off');if(mode!=='manual')priceInput.stop();else priceCooldown=performance.now()+450;
+ priceBonusDisplayClock();priceBonusButtons();
 }
 function priceBonusResume(){
  if(!priceBonusPauseMode||page!=='price'||document.hidden||pricePhysical&&pricePhaseValue!=='ready')return;
  priceBonusPauseMode='';priceBonusPauseMessage='';priceBonusReadyAt=performance.now()+150;priceAudio.unlock();priceAudio.setScene(priceBonusScreen==='playing'?'play':'finish');
  if(pricePhysical){priceReadyInput();priceCooldown=performance.now()+500;priceBonusReadyAt=priceCooldown;}
- priceBonusButtons();try{$('priceBonusPlay').focus({preventScroll:true});}catch{}
+ priceBonusDisplayClock();priceBonusButtons();try{$('priceBonusPlay').focus({preventScroll:true});}catch{}
 }
 function priceBonusMotionReady(){return !!priceBonusScreen&&pricePhysical&&pricePhaseValue==='ready'&&(!priceBonusPauseMode||priceBonusPauseMode==='manual')&&page==='price'&&!document.hidden;}
 function priceBonusFrame(now){
  if(page!=='price'||document.hidden)return;
- if(!pricePhysical){priceBonusOpen(now);return;}
+ if(!pricePhysical){priceBonusTick(now);return;}
  if(!priceBonusMotionReady())return;
  if(now-priceLastSample>1200){if(priceBonusScreen==='ready'||priceBonusScreen==='playing')priceBonusPause('No recent sensor data. Resume when the ball is ready.','signal');else priceInput.stop();return;}
  const signals=priceInput.drain();if(!priceInput.enabled||signals.events.some(e=>e.type==='flight'||e.type==='signalLost')){if(priceBonusScreen==='ready'||priceBonusScreen==='playing')priceBonusPause('Ball left your hand or signal became invalid. Hold it securely, then resume.','signal');else priceInput.stop();return;}
- priceBonusOpen(now);
+ if(priceBonusTick(now))return;
  if(now<priceCooldown&&!signals.events.some(e=>e.gesture==='toss'))return;
  if(signals.events.some(e=>e.type==='pause')&&priceBonusScreen==='playing'&&!priceBonusPauseMode){priceBonusPause('Bonus paused · tap blue to resume.');return;}
  if(signals.events.some(e=>e.type==='shake')&&(priceBonusScreen!=='playing'||priceBonusPauseMode==='manual')){if(priceDirect?.cancel('price-native'))return;if(priceBonusPauseMode==='manual')priceBonusResume();else priceBonusBack();return;}
