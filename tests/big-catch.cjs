@@ -89,8 +89,8 @@ function stubContext(){
  return new Proxy({calls},{get(t,k){if(k in t)return t[k];if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>grad;if(k==='measureText')return ()=>({width:10});return typeof k==='string'&&/^[a-z]/.test(k)&&!['fillStyle','strokeStyle','lineWidth','globalAlpha','shadowBlur','shadowColor','font','textAlign','textBaseline','lineCap','lineJoin'].includes(k)?(...args)=>{t.calls.n++;for(const a of args)if(typeof a==='number')assert(Number.isFinite(a),'finite drawing value for '+k);}:t[k];},set(t,k,v){t[k]=v;return true;}});
 }
 const artSource=read('big-catch/art.js'),waterStart=artSource.indexOf('function drawWater('),waterEnd=artSource.indexOf('function drawRipple(',waterStart),waterLayer=artSource.slice(waterStart,waterEnd);
-assert(waterStart>=0&&waterEnd>waterStart&&waterLayer.indexOf('drawUnderwaterLife(ctx')>0,'underwater light, bubbles and shoals are rendered once as part of the water layer');
 const sceneStart=artSource.indexOf('function drawScene('),sceneEnd=artSource.indexOf('return th;',sceneStart),sceneOrder=artSource.slice(sceneStart,sceneEnd);
+assert(waterStart>=0&&waterEnd>waterStart&&waterLayer.indexOf('drawUnderwaterLife(ctx')>0,'underwater light, bubbles and shoals are rendered once as part of the water layer');
 assert(sceneOrder.indexOf('drawWater(ctx')>=0&&sceneOrder.indexOf('drawWaterEdge(ctx')>sceneOrder.indexOf('drawWater(ctx'),'underwater life is rendered inside the water pass before the shoreline edge');
 const ctx=stubContext();
 for(const f of C.FISH){for(const opts of [{t:1},{t:2,silhouette:true},{t:3,flip:true,angle:.6}])Art.drawFish(ctx,f,100,100,140,opts);}
