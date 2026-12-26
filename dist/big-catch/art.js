@@ -132,6 +132,15 @@
   ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=Math.max(1,L*.012);ctx.beginPath();
   ctx.moveTo(L*.27,-H*.43);ctx.quadraticCurveTo(-L*.02,-H*.62,-L*.31,-H*.34);ctx.stroke();
   ctx.restore();
+  // Fine animated ribs inside the dorsal and lower fins catch the light as fish turn.
+  for(const [finPath,upper] of [[finTop,true],[finBottom,false]]){
+   ctx.save();finPath(ctx,L,H,f.shape);ctx.clip();
+   ctx.strokeStyle=rgba(accent,.32);ctx.lineWidth=Math.max(.6,L*.0045);
+   for(let ray=0;ray<6;ray++){const u=(ray+1)/7,x=L*(.34-u*.62),y=upper?-H*.39:H*.39,spread=L*(.035+u*.025);ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-spread*.35,y+(upper?-spread:spread)*.55,x-spread,y+(upper?-spread:spread));ctx.stroke();}
+   ctx.restore();
+  }
+  // A broken pearly flank stripe separates the belly from the upper body at small sizes.
+  ctx.save();bodyPath(ctx,L,H,f.shape);ctx.clip();ctx.strokeStyle=rgba(belly,.2);ctx.lineWidth=Math.max(.8,L*.009);ctx.beginPath();ctx.moveTo(L*.28,H*.2);ctx.quadraticCurveTo(-L*.02,H*.34,-L*.34,H*.2);ctx.stroke();ctx.restore();
  }
  function drawFish(ctx,f,x,y,L,{angle=0,flip=false,t=0,alpha=1,silhouette=false,glow=null,swim=1}={}){
   if(!f||!(L>1))return;
@@ -292,6 +301,10 @@
   const {horizon}=layout(w,h),R=Math.min(w,h);ctx.save();ctx.beginPath();ctx.rect(0,0,w,horizon);ctx.clip();
   for(let i=0;i<4;i++){const y=horizon*(.18+i*.13),x=((hash(i*8.1)*w+t*w*(.002+i*.0005))%(w+R*.5))-R*.25,len=R*(.24+hash(i*3.7)*.2);
    ctx.strokeStyle=th.night?'rgba(190,205,255,.09)':spot==='reef'?'rgba(255,239,220,.2)':'rgba(255,255,255,.22)';ctx.lineWidth=Math.max(1,R*.012);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+len*.28,y-R*.018,x+len*.68,y+R*.012,x+len,y-R*.006);ctx.stroke();}
+  // A thin atmospheric veil softens the horizon and separates distant land from water.
+  const haze=ctx.createLinearGradient(0,horizon-R*.055,0,horizon+R*.025);
+  haze.addColorStop(0,'rgba(255,255,255,0)');haze.addColorStop(.72,th.night?'rgba(178,194,255,.07)':spot==='reef'?'rgba(255,220,183,.17)':'rgba(224,246,255,.16)');haze.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=haze;ctx.fillRect(0,horizon-R*.055,w,R*.08);
   if(!th.night){for(let flock=0;flock<2;flock++){const x=((hash(flock*12+4)*w+t*w*(.012+flock*.004))%(w+R*.2))-R*.1,y=horizon*(.24+flock*.2)+Math.sin(t*.7+flock)*R*.008;
     ctx.strokeStyle=spot==='reef'?'rgba(91,73,72,.58)':'rgba(35,65,78,.55)';ctx.lineWidth=Math.max(1,R*.003);ctx.lineCap='round';
     for(let bird=0;bird<3;bird++){const bx=x+bird*R*.025,by=y+Math.abs(bird-1)*R*.009,wing=R*(.012+.003*Math.sin(t*3+bird));ctx.beginPath();ctx.moveTo(bx-wing,by+wing*.25);ctx.quadraticCurveTo(bx,by-wing*.45,bx+wing,by+wing*.25);ctx.stroke();}}}
@@ -527,6 +540,8 @@
   const segs=24;let px=r.base.x,py=r.base.y;
   for(let i=1;i<=segs;i++){const u=i/segs,iu=1-u,x=iu*iu*r.base.x+2*iu*u*r.ctrl.x+u*u*r.tip.x,y=iu*iu*r.base.y+2*iu*u*r.ctrl.y+u*u*r.tip.y;
    ctx.strokeStyle=u<.3?'#2b2f3a':(Math.floor(u*10)%3===0?'#ffffff':'#ff3b4a');ctx.lineWidth=lerp(R*.022,R*.005,u);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();px=x;py=y;}
+  // Small polished line guides glint along the upper half of the rod.
+  for(const u of [.38,.58,.78,.92]){const iu=1-u,gx=iu*iu*r.base.x+2*iu*u*r.ctrl.x+u*u*r.tip.x,gy=iu*iu*r.base.y+2*iu*u*r.ctrl.y+u*u*r.tip.y,gr=R*(.0065-u*.002);ctx.strokeStyle='rgba(220,235,248,.9)';ctx.lineWidth=Math.max(.8,R*.0025);ctx.beginPath();ctx.ellipse(gx,gy,gr,gr*1.35,-.35,0,TAU);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(gx-gr*.25,gy-gr*.35,Math.max(.5,gr*.18),0,TAU);ctx.fill();}
   // reel with a spinning handle
   const u=.2,iu=1-u,rx=iu*iu*r.base.x+2*iu*u*r.ctrl.x+u*u*r.tip.x,ry=iu*iu*r.base.y+2*iu*u*r.ctrl.y+u*u*r.tip.y,rs=R*.04;
   ctx.fillStyle='#c9d3e0';ctx.strokeStyle='#4a5566';ctx.lineWidth=R*.004;ctx.beginPath();ctx.arc(rx+rs*.7,ry,rs,0,TAU);ctx.fill();ctx.stroke();

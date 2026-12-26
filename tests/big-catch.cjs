@@ -109,6 +109,9 @@ assert(artSource.includes('tier<3')&&artSource.includes('layered pine shoreline'
 assert(artSource.includes('vine<5')&&artSource.includes('willow hanging tendrils'),'lagoon willows have gently drifting hanging tendrils');
 assert(artSource.includes('floating lagoon pads')&&artSource.includes('bob=Math.sin(t*1.25+i*1.8)*rr*.1'),'lagoon lily pads bob and catch a soft highlight');
 assert(artSource.includes('reef coral current and highlights')&&artSource.includes('Math.sin(t*.72+i*1.4)*s*.12'),'reef coral sways subtly with current and carries fine highlights');
+assert(artSource.includes('Fine animated ribs inside the dorsal and lower fins')&&artSource.includes('broken pearly flank stripe'),'fish fins have fine rays and bodies have a soft pearly flank highlight');
+assert(artSource.includes('thin atmospheric veil softens the horizon'),'distant shore and water have atmospheric separation');
+assert(artSource.includes('Small polished line guides glint along the upper half of the rod')&&artSource.includes('for(const u of [.38,.58,.78,.92])'),'fishing rod has polished line guides');
 assert(artSource.includes('A cool underside and warm upper rim give each drifting cloud a soft, layered volume')&&artSource.includes('ctx.arc(x-cw*.18,y-cw*.055,cw*.16'),'drifting clouds have shaded undersides and soft sunlit rims');
 assert(artSource.includes('const flicker=night?.88+.12*Math.sin(t*1.8+dx*7):1')&&artSource.includes('rgba(255,205,105,.22)'),'night cabin windows glow softly and flicker behind divided panes');
 assert(artSource.includes('Broken, wind-shifted highlights make the sun path read as moving water')&&artSource.includes('const d=i/23,y=lerp(horizon+h*.025,deckY-h*.025,d),spread=w*(.018+d*.17)'),'sun and moon reflections break into moving surface glints');
