@@ -682,7 +682,7 @@
   checkpoint(){},
   sample(a,g,dt,q){
    if(!active||!Array.isArray(a)||!Array.isArray(g))return;
-   ballReady=true;motionSample(a,g,dt);
+   ballReady=true;motionSample(a,g,dt,q);
    let up=[0,1,0];try{if(typeof invRotate==='function')up=invRotate([0,1,0]);}catch{}
    navSample(a,g,dt,up);
   },
