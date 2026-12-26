@@ -72,6 +72,22 @@ assert.equal(C.reelFromBackwardSpin([0,-12,0],[1,0,0,0]),0,'wrong grip orientati
 assert.equal(C.reelFromBackwardSpin([0,-12,0],null),0,'missing pose is safe');
 const meter=new C.ReelMeter();for(let i=0;i<800;i++)meter.step(1,dt);assert(meter.value>.99);for(let i=0;i<80;i++)meter.step(0,dt);assert(meter.value>.6,'a quick stop does not drop the reel at once');
 
+// 5c. Pause: a bounce (fall, hard hit, pop back up) pauses; a caught toss, a slap or a shake never does.
+{
+ const runB=w=>{const b=new C.BounceDetector();let n=0;for(const a of w)if(b.step(a,dt))n++;return n;};
+ const hold=n=>Array(n).fill([0,0,G]),fall=n=>Array(n).fill([0,0,.5]),hit=(n,g)=>Array(n).fill([0,0,g*G]);
+ assert.equal(runB([...hold(200),...fall(240),...hit(6,8),...fall(120),...hit(10,1.6),...hold(400)]),1,'a bounce off the floor pauses once');
+ assert.equal(runB([...hold(200),...fall(400),...hit(4,16),...fall(60),...hit(8,3),...fall(30),...hit(8,1.5),...hold(400)]),1,'a high bounce with a little second hop still pauses once');
+ assert.equal(runB([...hold(200),...fall(300),...hit(20,1.8),...hold(400)]),0,'a toss caught in the hands is not a bounce');
+ assert.equal(runB([...hold(200),...fall(300),...hit(8,3.5),...hold(400)]),0,'a toss caught hard is not a bounce');
+ assert.equal(runB([...hold(300),...hit(6,15),...hold(300)]),0,'a hard slap is not a bounce');
+ assert.equal(runB(Array.from({length:2400},(_,i)=>[0,0,G+3*G*Math.sin(i/800*2*Math.PI*6)])),0,'shaking is not a bounce');
+ assert.equal(runB(Array.from({length:2400},(_,i)=>[0,0,G+.8*G*Math.sin(i/800*2*Math.PI*1.5)])),0,'carrying the ball is not a bounce');
+ const two=[...hold(200),...fall(240),...hit(6,8),...fall(120),...hit(10,1.6),...hold(1200),...fall(240),...hit(6,8),...fall(120),...hit(10,1.6),...hold(400)];
+ assert.equal(runB(two),2,'a second bounce later resumes (pauses again)');
+ const b=new C.BounceDetector();assert.equal(b.step(null,dt),false);assert.equal(b.step([0,0,G],NaN),false);
+}
+
 // 6. The fight: you can lose by not reeling, but steady reeling lands every fish.
 function fight(f,reel,{start=.8,max=90,pause=null}={}){const F=new C.Fight(f,{random:rnd,start});let t=0;while(!F.done&&t<max){const r=pause&&t>=pause[0]&&t<pause[1]?0:reel;F.step(r,1/60);t+=1/60;}return {done:F.done,t};}
 for(const f of C.FISH){
@@ -182,6 +198,13 @@ assert(lines.length>=12,'Ryan narrates the trip');
 for(const line of lines)assert(pack.includes('"'+norm(line)+'":'),'recorded phrase: '+line);
 for(const s of C.SPOTS)assert(game.includes('speak(S.name')&&pack.includes('"'+norm(s.name)+'":'),'spot name is recorded: '+s.name);
 assert(game.includes('new Menu.ButtonNavigation(')&&!/speechSynthesis/.test(game),'shared Ball2 buttons, no browser speech voice');
+const gsrc=fs.readFileSync(path.join(dist,'big-catch/game.js'),'utf8');
+assert(/function hookFish\(\)\{[\s\S]*?setPhase\('fight'\)[\s\S]*?\n \}/.test(gsrc),'hooking a fish starts the fight');
+assert(gsrc.includes('if(bounce.step(a,dt))onBounce();'),'Ball2 samples feed the bounce detector');
+assert(/function onBounce\(\)\{[\s\S]*?openOverlay\('pause'\)/.test(gsrc),'a bounce opens the shared pause menu');
+assert(gsrc.includes("if(action==='back'&&now()-lastBounceAt<2)return;"),'the bounce landing never reads as a second toss');
+assert(gsrc.includes('if(pauseMenu?.open){if(!pausedAt)pausedAt=t;}')&&gsrc.includes('shiftTimes(t-pausedAt)'),'pausing freezes bites, fights and catches');
+assert(gsrc.includes('!activeTarget&&(t-phaseAt>10'),'an idle bobber gets a visiting fish after about ten seconds');
 console.log('Big Catch: 60 fish in 3 spots, super rares after 5 catches, flick/tap/shake/spin motion, fair fish fight, art for every fish and spot, lazy route, menu card, no saves and recorded Ryan lines verified.');
 
 

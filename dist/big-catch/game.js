@@ -60,7 +60,8 @@
  let phase='ready',phaseAt=now(),castPower=.7,castDist=.7,castAnim=null,bobber=null,waitUntil=0,nibbles=[],biteUntil=0,missed=0;
  let hooked=null,fight=null,caught=null,escaped=null,flying=null,coolerPop=0,reelSpin=0,reelShown=0,tensionShown=0;
  let splashes=[],waterRings=[],sparkles=[],shadow=null,fishTargets=[],activeTarget=null,biteAt=0,pointerSteer=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={},screenShake=0;
- const flick=new Core.FlickDetector(),hook=new Core.HookDetector(),reel=new Core.ReelMeter();
+ const flick=new Core.FlickDetector(),hook=new Core.HookDetector(),reel=new Core.ReelMeter(),bounce=new Core.BounceDetector();
+ let lastBounceAt=-9,pausedAt=0,pauseTipShown=false;
  let holdReel=false,keyReel=false,circle=null,circleReel=0,pointerCast=null,castPending=null,lastNavAt=-9,motionAt=-9,phoneAt=-9,motionPermission=null;
  const setPhase=p=>{phase=p;phaseAt=now();stage.dataset.phase=p;paintAction();paintPrompt();};
  // Fish shadows patrol their own lanes and turn toward a nearby bobber.
@@ -309,7 +310,8 @@
   startWaiting(0);
  }
  function startWaiting(){
-  ensureFishSchool();setPhase('waiting');waitUntil=0;biteAt=0;activeTarget=null;
+  ensureFishSchool();setPhase('waiting');waitUntil=Infinity;biteAt=0;activeTarget=null;
+  if(ballReady&&!pauseTipShown){pauseTipShown=true;setTimeout(()=>{if(active&&phase==='waiting')banner('Bounce the ball to pause','soft',2400);},1200);}
   nibbles=[];hook.reset();
  }
  function bite(){
@@ -325,6 +327,8 @@
   pick.big=pick.inches>=pick.fish.min+(pick.fish.max-pick.fish.min)*.85;
   recent.push(pick.fish.id);if(recent.length>6)recent.shift();
   hooked=pick;fight=new Core.Fight(pick.fish,{start:castDist});missed=0;reel.reset();
+  // the fight starts here: without this the hooked fish just swam off when the bite timer ran out
+  setPhase('fight');sfx.hook();addSplash(bobber.x,bobber.y,22*bobber.scale,'#ffffff',18);shadow=null;
   const big=pick.fish.rarity==='rare'||pick.fish.rarity==='super'||pick.big;
   if(big){banner('Big fish!','big',1400);speak('Big fish! Hold on tight!',2);}
   else speak('Fish on! Spin the ball to reel it in!',2,firstFight?0:45);
@@ -471,6 +475,12 @@
  // Shared motion path for Ball2 and phone motion. Every kind of motion is
  // welcome: a hard hit or a wild swing just casts, hooks or reels. Nothing
  // a player does by accident costs them a fish.
+ // A bounce opens the pause menu at any moment, and a second bounce closes it.
+ function onBounce(){
+  lastBounceAt=now();castPending=null;flick.reset();
+  if(pauseMenu?.open){closeOverlays();sfx.blip(false);lastNavAt=now()+1.2;}
+  else{if(overlayOpen())closeOverlays();openOverlay('pause');}
+ }
  function motionSample(a,g,dt,q=null){
   if(overlayOpen()||!Array.isArray(a)||!Array.isArray(g))return;
   motionAt=now();
@@ -501,6 +511,8 @@
   navAction(action);
  }
  function navAction(action){
+  // The bounce's own landing can read as a toss; it already paused the game.
+  if(action==='back'&&now()-lastBounceAt<2)return;
   if(pauseMenu?.open){pauseMenu.action(action,'ball');return;}
   const o=overlayOpen();
   if(o){
@@ -531,12 +543,23 @@
   if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
   W=w;H=h;return scale;
  }
+ // Pausing freezes the trip: every timer moves on by however long it was paused,
+ // so a bite, a fight or a catch picks up exactly where it stopped.
+ function shiftTimes(d){
+  if(!(d>0))return;
+  phaseAt+=d;biteUntil+=d;if(biteAt)biteAt+=d;if(Number.isFinite(waitUntil))waitUntil+=d;nibbles=nibbles.map(x=>x+d);
+  if(castAnim)castAnim.start+=d;if(caught)caught.at+=d;if(flying)flying.start+=d;if(escaped)escaped.at+=d;if(leap)leap.at+=d;
+  for(const f of fishTargets)if(f.hiddenUntil)f.hiddenUntil+=d;
+ }
  function update(t,dt){
   swimFishTargets(dt,t);
   // a flick waits a moment so a red/blue/green tap can win instead
   if(castPending&&t-castPending.at>.14){const p=castPending;castPending=null;if(t-lastNavAt>.45){if(phase==='ready')cast(p.power);}}
   if(phase==='casting'&&castAnim&&t-castAnim.start>=castAnim.dur)landBobber();
   if(phase==='waiting'&&bobber){
+   // Nobody steering? After about ten seconds the nearest fish swims over anyway.
+   if(!activeTarget&&(t-phaseAt>10||t>=waitUntil)){let lure=null,ld=Infinity;for(const f of fishTargets){if(f.hiddenUntil>t)continue;const d=Math.hypot(f.x-bobber.x,f.y-bobber.y);if(d<ld){ld=d;lure=f;}}
+    if(lure){const k=Math.min(1,dt*1.4);lure.x+=(bobber.x-lure.x)*k;lure.y+=(bobber.y-lure.y)*k;lure.homeX=bobber.x;lure.homeY=bobber.y;}}
    const target=nearestFishTarget();
    if(target!==activeTarget){
     activeTarget=target;biteAt=target?t+1.8+Math.random()*2.4:0;nibbles=[];
@@ -658,7 +681,9 @@
  function frame(){
   raf=0;if(!active||document.hidden)return;
   const t=now(),dt=clamp(t-(lastFrame||t),0,.05);lastFrame=t;
-  update(t,dt);audioFrame(dt);
+  if(pauseMenu?.open){if(!pausedAt)pausedAt=t;}
+  else{if(pausedAt){shiftTimes(t-pausedAt);pausedAt=0;}update(t,dt);}
+  audioFrame(dt);
   if(t-(paintPrompt.at||0)>.4){paintPrompt.at=t;if(phase!=='fight')paintPrompt();}
   const scale=resize();ctx.setTransform(scale,0,0,scale,0,0);draw(t);
   raf=requestAnimationFrame(frame);
@@ -682,12 +707,14 @@
   checkpoint(){},
   sample(a,g,dt,q){
    if(!active||!Array.isArray(a)||!Array.isArray(g))return;
-   ballReady=true;motionSample(a,g,dt,q);
+   ballReady=true;
+   if(bounce.step(a,dt))onBounce();
+   motionSample(a,g,dt,q);
    let up=[0,1,0];try{if(typeof invRotate==='function')up=invRotate([0,1,0]);}catch{}
    navSample(a,g,dt,up);
   },
   // for tests and previews
   _debug:{get phase(){return phase;},get spot(){return spot;},get catches(){return catches;},get fight(){return fight;},get legendsAwake(){return legendsAwake;},cast,bite,hookFish,setSpot,navAction,openOverlay,closeOverlays,continueFromCatch,
-   land(){if(fight){fight.dist=0;}},sample:(a,g,dt)=>motionSample(a,g,dt),get waitUntil(){return waitUntil;},set waitUntil(v){waitUntil=v;}}
+   land(){if(fight){fight.dist=0;}},sample:(a,g,dt)=>motionSample(a,g,dt),get waitUntil(){return waitUntil;},set waitUntil(v){waitUntil=v;},get paused(){return !!pauseMenu?.open;},bounce:onBounce,get fishTargets(){return fishTargets;},get bobber(){return bobber;}}
  };
 })();
