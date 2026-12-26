@@ -97,6 +97,7 @@ for(const spot of C.SPOT_IDS)for(const [w,h] of [[1280,720],[390,844],[800,710]]
 }
 assert(ctx.calls.n>10000,'drawing ran');
 assert.equal(typeof Art.drawLandmarks,'function','each fishing spot has its own illustrated landmark');
+assert.equal(typeof Art.drawForeground,'function','foreground shoreline framing adds depth without covering the casting lane');
 assert.equal(typeof Art.drawDockDetails,'function','the foreground dock has illustrated details');
 assert.equal(typeof Art.drawUnderwaterLife,'function','underwater light, bubbles and shoals are rendered');
 const lakeDay=Art.timeTheme(Art.THEMES.lake,'lake',12),lakeNight=Art.timeTheme(Art.THEMES.lake,'lake',22),reefDawn=Art.timeTheme(Art.THEMES.reef,'reef',6);
