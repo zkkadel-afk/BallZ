@@ -568,6 +568,8 @@
   }
   ctx.strokeStyle=shade(th.deck,-.38);ctx.lineWidth=Math.max(1,R*.006);ctx.beginPath();ctx.moveTo(w*.035,y-R*.1);ctx.quadraticCurveTo(w*.5,y-R*.015,w*.965,y-R*.1);ctx.stroke();
   for(let i=0;i<7;i++){const yy=deckY+h*(.12+i*.115);ctx.strokeStyle='rgba(70,42,25,'+(.12+i*.012)+')';ctx.lineWidth=Math.max(1,R*.002);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy-h*.004);ctx.stroke();for(const x of [w*.08,w*.92]){ctx.fillStyle='rgba(255,225,165,.55)';ctx.beginPath();ctx.arc(x,yy,R*.003,0,TAU);ctx.fill();}}
+  // Fine wood grain and occasional knots make the foreground feel like a real, worn fishing dock.
+  for(let plank=0;plank<6;plank++){const yy=deckY+h*(.09+plank*.13);for(let grain=0;grain<4;grain++){const gx=w*(.06+grain*.24)+R*hash(plank*9+grain)*.035,len=w*(.055+hash(plank*7+grain*3)*.045);ctx.strokeStyle='rgba(255,220,170,.12)';ctx.lineWidth=Math.max(.7,R*.0015);ctx.beginPath();ctx.moveTo(gx,yy);ctx.quadraticCurveTo(gx+len*.5,yy-R*.004,gx+len,yy);ctx.stroke();}if(plank%2===0){const kx=w*(.18+(plank%3)*.29);ctx.strokeStyle='rgba(74,43,27,.16)';ctx.lineWidth=Math.max(.7,R*.0015);ctx.beginPath();ctx.ellipse(kx,yy,R*.012,R*.003,0,0,TAU);ctx.stroke();}}
  }
 
  // Foreground shoreline framing adds a clear sense of place and depth while
