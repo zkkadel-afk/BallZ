@@ -253,6 +253,7 @@
   const {horizon,deckY}=layout(w,h);
   const g=ctx.createLinearGradient(0,horizon,0,h);g.addColorStop(0,th.water[0]);g.addColorStop(.35,th.water[1]);g.addColorStop(1,th.water[2]);
   ctx.fillStyle=g;ctx.fillRect(0,horizon,w,h-horizon);
+  drawUnderwaterLife(ctx,w,h,spot,t);
   // reflection of the sun or moon
   const sx=spot==='reef'?w*.68:spot==='lagoon'?w*.78:w*.82;
   const rg=ctx.createLinearGradient(0,horizon,0,deckY);rg.addColorStop(0,rgba(th.sun,spot==='reef'?.65:.4));rg.addColorStop(1,rgba(th.sun,0));
@@ -275,6 +276,57 @@
    for(let i=0;i<5;i++){const x=w*(i<3?.04+i*.07:.84+(i-3)*.08),y=lerp(horizon,deckY,.62+hash(i)*.3),rr=Math.min(w,h)*.035;ctx.fillStyle='rgba(80,220,200,.35)';ctx.beginPath();ctx.ellipse(x,y,rr,rr*.35,0,0,TAU);ctx.fill();}
    for(let i=0;i<18;i++){const x=(hash(i*5.5)*w+Math.sin(t*.5+i)*w*.03),y=horizon-h*.06+Math.sin(t*.8+i*2)*h*.05+hash(i)*h*.25,a=.4+.6*Math.abs(Math.sin(t*2+i));ctx.fillStyle='rgba(255,250,150,'+a+')';ctx.shadowColor='#fff68a';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,Math.min(w,h)*.004,0,TAU);ctx.fill();}ctx.shadowBlur=0;
   }
+ }
+ // Layered underwater light, drifting shoals and rising bubbles give the water
+ // a sense of depth without adding assets or touching fishing/gameplay rules.
+ function drawUnderwaterLife(ctx,w,h,spot,t){
+  const {horizon,deckY}=layout(w,h),R=Math.min(w,h);
+  ctx.save();ctx.beginPath();ctx.rect(0,horizon,w,deckY-horizon);ctx.clip();
+  // Sunbeams / moonbeams shift slowly across the water column.
+  const beam=ctx.createLinearGradient(0,horizon,0,deckY);
+  beam.addColorStop(0,spot==='lagoon'?'rgba(145,190,255,.16)':'rgba(255,255,220,.2)');
+  beam.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=beam;
+  for(let i=0;i<7;i++){
+   const x=w*(.08+i*.15)+Math.sin(t*.18+i*1.7)*w*.025;
+   ctx.beginPath();ctx.moveTo(x,horizon);ctx.lineTo(x+w*.09,deckY);ctx.lineTo(x+w*.16,deckY);ctx.lineTo(x+w*.035,horizon);ctx.closePath();ctx.fill();
+  }
+  // Moving caustic ribbons: brightest in the shallow reef.
+  for(let i=0;i<16;i++){
+   const y=lerp(horizon+h*.12,deckY-h*.08,hash(i*2.8));
+   const x=((hash(i*9.2)*w+t*w*(.008+hash(i)*.008))%(w+w*.18))-w*.09;
+   const len=R*(.09+hash(i*3.4)*.16);
+   ctx.strokeStyle=spot==='reef'?'rgba(200,255,235,.13)':'rgba(220,250,255,.09)';
+   ctx.lineWidth=Math.max(1,R*.006);ctx.beginPath();
+   ctx.moveTo(x,y);ctx.bezierCurveTo(x+len*.3,y-R*.018,x+len*.7,y+R*.018,x+len,y-R*.004);ctx.stroke();
+  }
+  // Three little shoals swim at different depths and speeds.
+  for(let shoal=0;shoal<3;shoal++){
+   const y=lerp(horizon+h*.22,deckY-h*.16,shoal/2);
+   const speed=(shoal%2?-.012:.009)*(1+shoal*.35),travel=((t*speed*w+shoal*w*.39)%(w*1.5)+w*1.5)%(w*1.5);
+   const x=travel-w*.22,scale=R*(.018+shoal*.009);
+   ctx.save();ctx.globalAlpha=.12+shoal*.035;ctx.fillStyle=spot==='lagoon'?'#d4d9ff':spot==='reef'?'#073c55':'#123e5d';
+   for(let i=0;i<4;i++){
+    const fx=x+i*scale*1.7,fy=y+Math.sin(t*1.2+i+shoal)*scale*.22;
+    ctx.save();ctx.translate(fx,fy);if(speed<0)ctx.scale(-1,1);
+    ctx.beginPath();ctx.moveTo(scale*.72,0);ctx.quadraticCurveTo(scale*.2,-scale*.48,-scale*.55,-scale*.22);
+    ctx.quadraticCurveTo(-scale*.82,0,-scale*.55,scale*.22);ctx.quadraticCurveTo(scale*.2,scale*.48,scale*.72,0);
+    ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(-scale*.48,0);ctx.lineTo(-scale*.92,-scale*.3);ctx.lineTo(-scale*.86,scale*.3);ctx.closePath();ctx.fill();
+    ctx.restore();
+   }
+   ctx.restore();
+  }
+  // Bubble columns rise from plants and coral; each bubble catches a glint.
+  for(let i=0;i<22;i++){
+   const baseX=w*(.06+hash(i*4.1)*.88),phase=(t*(.055+hash(i*2.3)*.045)+hash(i*7.7))%1;
+   const x=baseX+Math.sin(t*1.4+i)*R*.012,y=deckY-phase*(deckY-horizon)*.72;
+   const r=R*(.0025+hash(i*3.3)*.0035);
+   ctx.strokeStyle=spot==='lagoon'?'rgba(190,220,255,.32)':'rgba(235,255,255,.42)';
+   ctx.lineWidth=Math.max(.8,R*.0018);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();
+   ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(x-r*.3,y-r*.35,r*.22,0,TAU);ctx.fill();
+  }
+  ctx.restore();
  }
  function drawRipple(ctx,x,y,s,age,col){for(let k=0;k<3;k++){const a=(age*1.2+k*.33)%1;ctx.strokeStyle=rgba(col,(1-a)*.55);ctx.lineWidth=Math.max(1,s*.06);ctx.beginPath();ctx.ellipse(x,y,s*(.4+a*2.2),s*(.12+a*.65),0,0,TAU);ctx.stroke();}}
  // The bobber looks like Ball2: red on top, blue underneath.
@@ -443,5 +495,5 @@
   drawSky(ctx,w,h,th,spot,t);drawShore(ctx,w,h,th,spot,t);drawLandmarks(ctx,w,h,spot,t);drawWater(ctx,w,h,th,spot,t);
   return th;
  }
- return {SHAPES,THEMES,drawFish,drawScene,drawLandmarks,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};
+ return {SHAPES,THEMES,drawFish,drawScene,drawUnderwaterLife,drawLandmarks,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};
 });
