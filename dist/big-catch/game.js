@@ -61,8 +61,8 @@
  const flick=new Core.FlickDetector(),hook=new Core.HookDetector(),reel=new Core.ReelMeter();
  let holdReel=false,keyReel=false,circle=null,circleReel=0,pointerCast=null,castPending=null,lastNavAt=-9,motionAt=-9,phoneAt=-9,motionPermission=null;
  const setPhase=p=>{phase=p;phaseAt=now();stage.dataset.phase=p;paintAction();paintPrompt();};
- // Fixed fish shadows live at their own coordinates. The Ball2 bobber is the
- // thing the player moves; targets never swim toward it.
+ // Fish shadows patrol their own lanes and turn toward a nearby bobber.
+ // The Ball2 bobber remains fully player-controlled.
  function addFishTarget(){
   const w=W||innerWidth,h=H||innerHeight,R=Math.min(w,h);
   let p=null;
