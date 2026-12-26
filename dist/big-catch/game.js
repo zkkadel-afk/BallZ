@@ -558,7 +558,7 @@
    }
    if(fight){
     fight.side=Math.sin(t*(fight.running?2.6:1.1))*(fight.running?.7:.3);
-    if(fight.escape>.45&&t-lastWarnVoice>7){lastWarnVoice=t;speak('Roll it backward! Keep the green line vertical!',2);}
+    if(fight.escape>.45&&t-lastWarnVoice>7){lastWarnVoice=t;speak('Fish on! spin the ball to reel it in',2);}
     const track=$('.bc-fish-icon');track.style.left=(8+86*clamp(fight.dist,0,1))+'%';
     $('.bc-away span').style.width=(fight.escape*100).toFixed(1)+'%';
     $('.bc-fight').classList.toggle('bc-danger',fight.escape>.45);
