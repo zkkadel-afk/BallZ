@@ -139,8 +139,13 @@ for(const [hour,min,max] of [[7,5,7],[12,3,5],[18,4,7],[23,3,5],[2,3,5]]){
  assert.equal(low,min,'population lower bound at '+hour);
  assert.equal(high,max,'population upper bound at '+hour);
 }
-assert(game.includes('function steerBobber(a,dt)'), 'two-axis Ball2 steering');
+assert(game.includes("function stepBobber(direction)"), 'discrete directional bobber movement');
+assert(game.includes("(right-left)*.1")&&game.includes("(bottom-top)*.1"), 'each press moves exactly 10% of the playable range');
+assert(game.includes("else if(action==='select')stepBobber('up')")&&game.includes("else if(action==='back')stepBobber('down')"), 'green moves up and toss moves down while fishing');
+assert(game.includes("if(action==='left')stepBobber('left')")&&game.includes("else if(action==='right')stepBobber('right')"), 'blue/red move left/right');
+assert(game.includes('bc-steer-guide')&&game.includes('ONE PRESS = ONE STEP'), 'clear on-screen directional guide');
+assert(game.includes("phase==='waiting'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']"), 'keyboard directional fallback');
 assert(game.includes('function nearestFishTarget()'), 'bobber must target a nearby shadow');
 assert(game.includes('activeTarget.hiddenUntil=now()+2'), 'missed fish hides temporarily');
 assert(game.includes('addFishTarget();'), 'caught fish is replaced');
-assert(game.includes('Tilt to steer the bobber'), 'clear steering prompt');
+assert(game.includes('One press moves one step'), 'clear steering prompt');
