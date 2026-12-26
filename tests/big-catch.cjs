@@ -236,3 +236,6 @@ assert(artSource.includes('Perspective grain, board seams and paired brass faste
 assert(artSource.includes('Molded lid ribs')&&artSource.includes('cold condensation beads')&&artSource.includes('Subtle molded ribs'),'the cooler has detailed lid ribs, shell molding and condensation');
 
 assert(!artSource.includes('RANDOM_SEED('),'deck grain uses the shared deterministic scene hash, not an undefined helper');
+
+assert(artSource.includes('Cork grip: tapered warm cork')&&artSource.includes('Stainless guide loops follow the rod')&&artSource.includes('Spinning reel: frame, spool face'),'rod has a cork handle, tangent-aligned metal guides and a detailed spinning reel');
+assert(artSource.includes('Dark translucent edge keeps monofilament visible')&&artSource.includes('moving pinprick of reflected light'),'fishing line has a readable dark edge and moving specular glint');

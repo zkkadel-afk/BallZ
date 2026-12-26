@@ -552,29 +552,49 @@
  }
  function drawRod(ctx,w,h,{tension=0,cast=0,aim=null,reelSpin=0,t=0}={}){
   const r=rodGeometry(w,h,{tension,cast,aim}),R=Math.min(w,h);
-  ctx.save();ctx.lineCap='round';
-  // shadow
-  ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=R*.016;ctx.beginPath();ctx.moveTo(r.base.x+R*.01,r.base.y);ctx.quadraticCurveTo(r.ctrl.x+R*.01,r.ctrl.y+R*.01,r.tip.x+R*.01,r.tip.y+R*.01);ctx.stroke();
-  // rod: thick handle to thin tip, red and white
-  const segs=24;let px=r.base.x,py=r.base.y;
-  for(let i=1;i<=segs;i++){const u=i/segs,iu=1-u,x=iu*iu*r.base.x+2*iu*u*r.ctrl.x+u*u*r.tip.x,y=iu*iu*r.base.y+2*iu*u*r.ctrl.y+u*u*r.tip.y;
-   ctx.strokeStyle=u<.3?'#2b2f3a':(Math.floor(u*10)%3===0?'#ffffff':'#ff3b4a');ctx.lineWidth=lerp(R*.022,R*.005,u);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();px=x;py=y;}
-  // Small polished line guides glint along the upper half of the rod.
-  for(const u of [.38,.58,.78,.92]){const iu=1-u,gx=iu*iu*r.base.x+2*iu*u*r.ctrl.x+u*u*r.tip.x,gy=iu*iu*r.base.y+2*iu*u*r.ctrl.y+u*u*r.tip.y,gr=R*(.0065-u*.002);ctx.strokeStyle='rgba(220,235,248,.9)';ctx.lineWidth=Math.max(.8,R*.0025);ctx.beginPath();ctx.ellipse(gx,gy,gr,gr*1.35,-.35,0,TAU);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(gx-gr*.25,gy-gr*.35,Math.max(.5,gr*.18),0,TAU);ctx.fill();}
-  // reel with a spinning handle
-  const u=.2,iu=1-u,rx=iu*iu*r.base.x+2*iu*u*r.ctrl.x+u*u*r.tip.x,ry=iu*iu*r.base.y+2*iu*u*r.ctrl.y+u*u*r.tip.y,rs=R*.04;
-  ctx.fillStyle='#c9d3e0';ctx.strokeStyle='#4a5566';ctx.lineWidth=R*.004;ctx.beginPath();ctx.arc(rx+rs*.7,ry,rs,0,TAU);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#8a96a8';ctx.beginPath();ctx.arc(rx+rs*.7,ry,rs*.45,0,TAU);ctx.fill();
-  const ha=reelSpin;ctx.strokeStyle='#2b2f3a';ctx.lineWidth=R*.008;ctx.beginPath();ctx.moveTo(rx+rs*.7,ry);ctx.lineTo(rx+rs*.7+Math.cos(ha)*rs*1.1,ry+Math.sin(ha)*rs*1.1);ctx.stroke();
-  ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(rx+rs*.7+Math.cos(ha)*rs*1.1,ry+Math.sin(ha)*rs*1.1,rs*.28,0,TAU);ctx.fill();
-  ctx.restore();
-  return r;
+  const point=u=>{const v=1-u;return{x:v*v*r.base.x+2*v*u*r.ctrl.x+u*u*r.tip.x,y:v*v*r.base.y+2*v*u*r.ctrl.y+u*u*r.tip.y};};
+  const tangent=u=>{const v=1-u;return{x:2*v*(r.ctrl.x-r.base.x)+2*u*(r.tip.x-r.ctrl.x),y:2*v*(r.ctrl.y-r.base.y)+2*u*(r.tip.y-r.ctrl.y)};};
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  // A soft offset shadow separates the rod from the sky and distant scenery.
+  ctx.strokeStyle='rgba(0,0,0,.2)';ctx.lineWidth=R*.021;ctx.beginPath();ctx.moveTo(r.base.x+R*.012,r.base.y+R*.012);ctx.quadraticCurveTo(r.ctrl.x+R*.012,r.ctrl.y+R*.012,r.tip.x+R*.012,r.tip.y+R*.012);ctx.stroke();
+  // Graphite blank with alternating enamel wraps and a fine continuous highlight.
+  const segs=32;let px=r.base.x,py=r.base.y;
+  for(let i=1;i<=segs;i++){const u=i/segs,p=point(u);ctx.strokeStyle=u<.29?'#303b4b':(Math.floor(u*14)%3===0?'#f5f8ff':'#d94a50');ctx.lineWidth=lerp(R*.024,R*.0038,u);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(p.x,p.y);ctx.stroke();px=p.x;py=p.y;}
+  ctx.strokeStyle='rgba(255,255,255,.52)';ctx.lineWidth=Math.max(.7,R*.0022);ctx.beginPath();for(let i=0;i<=28;i++){const p=point(i/28);i?ctx.lineTo(p.x-R*.002,p.y-R*.002):ctx.moveTo(p.x-R*.002,p.y-R*.002);}ctx.stroke();
+  // Cork grip: tapered warm cork with a dark butt cap and fine wrap rings.
+  const grip=point(.075),gripEnd=point(.285),ga=Math.atan2(gripEnd.y-grip.y,gripEnd.x-grip.x);
+  ctx.save();ctx.translate(grip.x,grip.y);ctx.rotate(ga);
+  const gl=R*.19,gw=R*.012,gg=ctx.createLinearGradient(0,-gw,0,gw);gg.addColorStop(0,'#f4d2a0');gg.addColorStop(.48,'#b77a49');gg.addColorStop(1,'#70472f');
+  ctx.fillStyle=gg;ctx.beginPath();ctx.moveTo(-gl*.5,-gw*.7);ctx.quadraticCurveTo(-gl*.3,-gw*1.35,gl*.5,-gw*.65);ctx.lineTo(gl*.5,gw*.65);ctx.quadraticCurveTo(-gl*.3,gw*1.35,-gl*.5,gw*.7);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,238,205,.42)';ctx.lineWidth=Math.max(.6,R*.0015);for(let wrap=0;wrap<9;wrap++){const x=-gl*.43+wrap*gl*.105;ctx.beginPath();ctx.moveTo(x,-gw*.78);ctx.lineTo(x,gw*.78);ctx.stroke();}
+  ctx.fillStyle='#303b4b';ctx.beginPath();ctx.ellipse(-gl*.53,0,R*.009,gw*.82,0,0,TAU);ctx.fill();ctx.restore();
+  // Reel seat and metallic collars.
+  for(const u of [.18,.3]){const p=point(u),v=tangent(u),ang=Math.atan2(v.y,v.x);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);ctx.strokeStyle='#d8e2ec';ctx.lineWidth=Math.max(1,R*.004);ctx.beginPath();ctx.moveTo(-R*.012,0);ctx.lineTo(R*.012,0);ctx.stroke();ctx.restore();}
+  // Stainless guide loops follow the rod's local tangent; each gets a tiny specular glint.
+  for(const u of [.39,.57,.74,.88,.96]){const p=point(u),v=tangent(u),ang=Math.atan2(v.y,v.x)+Math.PI/2,gr=R*(.0068-u*.0028);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);ctx.strokeStyle='rgba(25,43,62,.8)';ctx.lineWidth=Math.max(.9,R*.003);ctx.beginPath();ctx.ellipse(0,0,gr*.72,gr*1.35,0,0,TAU);ctx.stroke();ctx.strokeStyle='rgba(228,244,255,.94)';ctx.lineWidth=Math.max(.65,R*.0017);ctx.beginPath();ctx.ellipse(0,-gr*.12,gr*.58,gr*1.12,0,Math.PI*1.05,Math.PI*1.92);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(-gr*.2,-gr*.8,Math.max(.45,gr*.17),0,TAU);ctx.fill();ctx.restore();}
+  // Spinning reel: frame, spool face, concentric machining rings, bail wire and crank.
+  const rp=point(.205),rs=R*.039,rx=rp.x+rs*.78,ry=rp.y+rs*.82;
+  ctx.strokeStyle='#25364a';ctx.lineWidth=R*.009;ctx.beginPath();ctx.moveTo(rp.x,rp.y);ctx.quadraticCurveTo(rp.x+rs*.15,rp.y+rs*1.15,rx,ry);ctx.stroke();
+  ctx.fillStyle='#687b90';ctx.strokeStyle='#26384d';ctx.lineWidth=R*.004;ctx.beginPath();ctx.ellipse(rx,ry,rs*.9,rs*1.12,-.25,0,TAU);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#dce8f2';ctx.beginPath();ctx.ellipse(rx,ry,rs*.68,rs*.88,-.25,0,TAU);ctx.fill();
+  ctx.strokeStyle='#8395a8';ctx.lineWidth=Math.max(.7,R*.002);for(let ring=0;ring<3;ring++){ctx.beginPath();ctx.ellipse(rx,ry,rs*(.48-ring*.1),rs*(.64-ring*.13),-.25,0,TAU);ctx.stroke();}
+  ctx.fillStyle='#50647a';ctx.beginPath();ctx.arc(rx,ry,rs*.2,0,TAU);ctx.fill();ctx.fillStyle='#f2c75c';ctx.beginPath();ctx.arc(rx,ry,rs*.09,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(245,251,255,.9)';ctx.lineWidth=Math.max(.8,R*.0024);ctx.beginPath();ctx.arc(rx,ry,rs*1.08,-1.2,1.4);ctx.stroke();
+  const ha=reelSpin;const hx=rx+Math.cos(ha)*rs*1.05,hy=ry+Math.sin(ha)*rs*1.05;
+  ctx.strokeStyle='#27394d';ctx.lineWidth=R*.008;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(hx,hy);ctx.stroke();
+  ctx.fillStyle='#f5cb58';ctx.strokeStyle='#7d5720';ctx.lineWidth=Math.max(.7,R*.002);ctx.beginPath();ctx.arc(hx,hy,rs*.27,0,TAU);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(hx-rs*.07,hy-rs*.08,rs*.075,0,TAU);ctx.fill();
+  ctx.restore();return r;
  }
  function drawLine(ctx,a,b,{sag=.2,wiggle=0,t=0,color='rgba(255,255,255,.85)',width=1.4}={}){
   const mx=(a.x+b.x)/2,my=(a.y+b.y)/2+Math.abs(b.x-a.x)*sag*.5+Math.max(0,b.y-a.y)*sag*.1;
-  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);
-  const n=20;for(let i=1;i<=n;i++){const u=i/n,iu=1-u;let x=iu*iu*a.x+2*iu*u*mx+u*u*b.x,y=iu*iu*a.y+2*iu*u*my+u*u*b.y;const wv=Math.sin(u*Math.PI)*wiggle*Math.sin(t*30+u*12);x+=wv;y+=wv*.5;ctx.lineTo(x,y);}
-  ctx.stroke();
+  const points=[];for(let i=0;i<=28;i++){const u=i/28,v=1-u;let x=v*v*a.x+2*v*u*mx+u*u*b.x,y=v*v*a.y+2*v*u*my+u*u*b.y;const wave=Math.sin(u*Math.PI)*wiggle*Math.sin(t*30+u*12);x+=wave;y+=wave*.5;points.push({x,y,u});}
+  // Dark translucent edge keeps monofilament visible over bright sky and water.
+  ctx.strokeStyle='rgba(8,25,43,.34)';ctx.lineWidth=width+1.35;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+  // A moving pinprick of reflected light travels down the taut line.
+  const u=(t*.19)%1,p=points[Math.min(points.length-1,Math.floor(u*(points.length-1)))];
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.7,width*.8),0,TAU);ctx.fill();
  }
  function drawSplash(ctx,p){
   for(const d of p.drops){ctx.fillStyle=rgba(p.color||'#ffffff',clamp(d.life,0,1)*.9);ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,TAU);ctx.fill();}
