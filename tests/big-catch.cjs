@@ -234,3 +234,5 @@ for(const rule of ['.bc-prompt{padding:10px 20px 11px','.bc-fight{padding:9px 12
 
 assert(artSource.includes('Perspective grain, board seams and paired brass fasteners'),'the deck has perspective grain, board seams and paired fasteners');
 assert(artSource.includes('Molded lid ribs')&&artSource.includes('cold condensation beads')&&artSource.includes('Subtle molded ribs'),'the cooler has detailed lid ribs, shell molding and condensation');
+
+assert(!artSource.includes('RANDOM_SEED('),'deck grain uses the shared deterministic scene hash, not an undefined helper');
