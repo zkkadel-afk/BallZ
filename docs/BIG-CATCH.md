@@ -5,9 +5,9 @@ A relaxed, playful fishing trip for the whole family in More Games (`#big-catch`
 ## How to play
 
 - Flick the Ball2 to cast, or tap green. The bobber looks like the Ball2: red on top, blue underneath.
-- Tilt left/right and forward/back to steer the bobber across the water. The phone's motion controls work the same way.
+- Start with the bobber in the middle. Each directional press moves it one step (10% of the playable width or height); five presses reach an edge.
 - Find one of the fixed fish shadows and guide the bobber over it. Fish only bite when the hook is near a shadow.
-- Shake, flick, or give the ball a firm slap when the bobber dips to hook the fish.
+- Shake the ball when the bobber dips to hook the fish. Direction buttons only move the bobber while fishing.
 - Spin the ball to reel the fish in. On a phone, spin the phone. With a mouse or touch, drag the bobber and circle to reel.
 - A missed bite hides that fish briefly, then it returns to the same place. Catching a fish makes room for a new shadow elsewhere.
 
@@ -26,10 +26,13 @@ The fish fight is visual and audible. The rod bends, the line strains, and fish 
 | Action | Ball2 | Phone | Mouse / touch | Keyboard |
 | --- | --- | --- | --- | --- |
 | Cast | Flick or green tap | Flick | Swipe up or tap Cast | Space |
-| Steer | Tilt both axes | Tilt both axes | Drag bobber | — |
+| Move left | Blue button | — | Drag bobber | Left arrow |
+| Move right | Red button | — | Drag bobber | Right arrow |
+| Move up | Green button | — | Drag bobber | Up arrow |
+| Move down | Toss | — | Drag bobber | Down arrow |
 | Hook | Shake, flick, or hard slap | Shake | Tap when it dips | Space |
 | Reel | Spin | Spin | Circle / hold reel | Hold Space |
-| Pause | Toss | — | Pause button / Esc | Esc |
+| Pause | Shake / menu | — | Esc | Esc |
 | Change spot | Red / blue | Spot buttons | Spot buttons | Left / right |
 
 Ryan uses pre-recorded voice lines only.
