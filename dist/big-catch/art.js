@@ -276,8 +276,14 @@
    // drifting clouds
    for(let i=0;i<5;i++){
     const cw=R*(.16+hash(i*5)*.14),x=((hash(i)*1.4*w+t*w*.006*(1+hash(i*2)))%(w+cw*2))-cw,y=horizon*(.12+hash(i*3)*.42);
+    // A cool underside and warm upper rim give each drifting cloud a soft, layered volume.
+    ctx.fillStyle=spot==='reef'?'rgba(185,139,145,.2)':'rgba(91,119,145,.13)';
+    ctx.beginPath();ctx.ellipse(x,y+cw*.045,cw*.48,cw*.105,0,0,TAU);ctx.fill();
     ctx.fillStyle=spot==='reef'?'rgba(255,214,200,.75)':'rgba(255,255,255,.92)';
     ctx.beginPath();ctx.ellipse(x,y,cw*.5,cw*.16,0,0,TAU);ctx.ellipse(x-cw*.2,y-cw*.08,cw*.22,cw*.16,0,0,TAU);ctx.ellipse(x+cw*.12,y-cw*.12,cw*.25,cw*.19,0,0,TAU);ctx.fill();
+    ctx.strokeStyle=spot==='reef'?'rgba(255,244,229,.48)':'rgba(255,255,255,.58)';ctx.lineWidth=Math.max(1,R*.0025);
+    ctx.beginPath();ctx.arc(x-cw*.18,y-cw*.055,cw*.16,Math.PI*1.08,Math.PI*1.72);ctx.stroke();
+    ctx.beginPath();ctx.arc(x+cw*.12,y-cw*.095,cw*.18,Math.PI*1.12,Math.PI*1.72);ctx.stroke();
    }
   }
  }
