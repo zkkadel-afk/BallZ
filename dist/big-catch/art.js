@@ -334,7 +334,7 @@
   }
   if(spot==='lake'){ // pines on the far shore
    // Layered pine shoreline: three overlapping bough tiers keep the distant tree line soft.
-   // Wind moves the tree tips and inner boughs without disturbing the horizon.
+   // Wind moves only the tree tips, preserving a calm, distant skyline; inner boughs sway with them.
    for(let i=0;i<26;i++){const x=hash(i*2.2)*w,s=h*(.02+hash(i*5.1)*.025),y=horizon-h*.012,sway=Math.sin(t*.7+i*.8)*s*.07;ctx.fillStyle='#244f35';ctx.fillRect(x-s*.035,y-s*.35,s*.07,s*.4);for(let tier=0;tier<3;tier++){const ty=y-s*(.55+tier*.52),spread=s*(.62-tier*.12),lean=sway*(.35+tier*.22);ctx.fillStyle=(i+tier)%2?'#347b43':'#286b3b';ctx.beginPath();ctx.moveTo(x+lean,ty-s*.9);ctx.quadraticCurveTo(x+spread*.9+lean*.3,ty-s*.25,x+spread,ty);ctx.lineTo(x-spread,ty);ctx.quadraticCurveTo(x-spread*.9+lean*.3,ty-s*.25,x+lean,ty-s*.9);ctx.fill();ctx.strokeStyle='rgba(183,226,156,.16)';ctx.lineWidth=Math.max(.7,s*.035);ctx.beginPath();ctx.moveTo(x+lean,ty-s*.72);ctx.lineTo(x+lean,ty-s*.12);ctx.stroke();}}
   }else if(spot==='reef'){ // palm island
    const ix=w*.22,iy=horizon-h*.004;ctx.fillStyle='#f2d49a';ctx.beginPath();ctx.ellipse(ix,iy,w*.09,h*.012,0,Math.PI,TAU);ctx.fill();
