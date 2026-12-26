@@ -102,7 +102,7 @@ assert(Art.drawFishFinish || ctx.calls.n>10000,'fish finish details execute thro
 assert(Art.drawFish.toString().includes('blinkPhase'),'fish have individually staggered blink animation');
 const gameSource=read('big-catch/game.js');
 assert(gameSource.includes('class="bc-card-fish"'),'catch reveal has a dedicated fish illustration canvas');
-assert(gameSource.includes("Art.drawFish(fishCtx,f,140,66,150"),'catch reveal draws the actual caught species, not a generic icon');
+assert(gameSource.includes("Art.drawFish(cardFishCtx,f,140,66,150"),'catch reveal draws the actual caught species, not a generic icon');
 assert(gameSource.includes("phase==='caught'&&caught&&!catchCard.hidden")&&gameSource.includes('Art.drawFish(cardFishCtx,caught.fish'),'caught fish portrait keeps swimming and blinking during the reveal');
 assert(Art.drawFish.toString().includes('for(let gill=0;gill<3;gill++)'),'fish have three subtle animated-scene gill folds');
 assert.equal(typeof Art.drawLandmarks,'function','each fishing spot has its own illustrated landmark');
