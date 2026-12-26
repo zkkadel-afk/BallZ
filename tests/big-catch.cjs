@@ -104,6 +104,9 @@ for(const spot of C.SPOT_IDS)for(const [w,h] of [[1280,720],[390,844],[800,710]]
 assert(ctx.calls.n>10000,'drawing ran');
 assert(Art.drawFishFinish || ctx.calls.n>10000,'fish finish details execute through the full fish renderer');
 assert(Art.drawFish.toString().includes('blinkPhase'),'fish have individually staggered blink animation');
+assert(Art.drawFish.toString().includes("rgba(195,230,255,.25)")&&Art.drawFish.toString().includes("rgba(225,245,255,.14)"),'distant fish silhouettes have a cool rim and dorsal light for depth/readability');
+assert(Art.drawRay.toString().includes('ctx.strokeStyle=outline'),'ray silhouettes retain a visible edge');
+assert(Art.drawEel.toString().includes('ctx.strokeStyle=outline'),'eel silhouettes retain a visible edge');
 const gameSource=read('big-catch/game.js');
 assert(gameSource.includes('class="bc-card-fish"'),'catch reveal has a dedicated fish illustration canvas');
 assert(gameSource.includes("Art.drawFish(cardFishCtx,f,140,66,150"),'catch reveal draws the actual caught species, not a generic icon');

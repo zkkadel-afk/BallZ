@@ -138,7 +138,7 @@
   const s=SHAPES[f.shape]||SHAPES.classic,H=L*s.h,[body,belly,fin,acc]=f.colors;
   const wag=Math.sin(t*(7+3*swim))*swim;
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);if(flip)ctx.scale(-1,1);ctx.globalAlpha*=alpha;
-  const outline=silhouette?'rgba(0,0,0,0)':shade(body,-.55),lw=Math.max(1,L*.018);
+  const outline=silhouette?'rgba(195,230,255,.25)':shade(body,-.55),lw=Math.max(1,L*.018);
   const glowCol=glow==='none'?null:glow||(f.pattern==='glow'||f.pattern==='shine'||f.spot==='lagoon'||f.rarity==='super'?acc:null);
   if(glowCol&&!silhouette){ctx.shadowColor=glowCol;ctx.shadowBlur=L*(f.rarity==='super'?.22:.12);}
   const fill=c=>silhouette?'rgba(10,20,40,.55)':c;
@@ -156,7 +156,7 @@
   // body
   ctx.shadowBlur=glowCol&&!silhouette?L*.08:0;
   bodyPath(ctx,L,H,f.shape);
-  if(silhouette){ctx.fillStyle=fill('');ctx.fill();ctx.restore();return;}
+  if(silhouette){ctx.fillStyle=fill('');ctx.fill();ctx.strokeStyle=outline;ctx.lineWidth=Math.max(1,L*.009);ctx.stroke();ctx.save();ctx.clip();ctx.strokeStyle='rgba(225,245,255,.14)';ctx.lineWidth=Math.max(.8,L*.006);ctx.beginPath();ctx.moveTo(L*.27,-H*.36);ctx.quadraticCurveTo(-L*.02,-H*.57,-L*.31,-H*.29);ctx.stroke();ctx.restore();ctx.restore();return;}
   ctx.save();ctx.clip();ctx.shadowBlur=0;pattern(ctx,f,L,H,t);ctx.restore();
   ctx.shadowBlur=0;bodyPath(ctx,L,H,f.shape);ctx.strokeStyle=outline;ctx.lineWidth=lw*1.15;ctx.stroke();
   // Three fine gill folds add a little life without cluttering small fish.
@@ -192,7 +192,7 @@
   for(let i=0;i<=n;i++){const u=i/n,x=L*.5-u*L,y=Math.sin(u*TAU*1.2-t*6)*L*.05*u;pts.push([x,y]);}
   ctx.lineCap='round';
   if(!silhouette){ctx.strokeStyle=rgba(fin,.85);ctx.lineWidth=th*1.5;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y-th*.25):ctx.moveTo(x,y-th*.25));ctx.stroke();}
-  ctx.strokeStyle=silhouette?fill(''):outline;ctx.lineWidth=th+lw*2;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+  ctx.strokeStyle=outline;ctx.lineWidth=th+lw*2;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
   if(silhouette)return;
   ctx.strokeStyle=body;ctx.lineWidth=th;ctx.stroke();
   ctx.strokeStyle=belly;ctx.lineWidth=th*.35;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y+th*.22):ctx.moveTo(x,y+th*.22));ctx.stroke();
@@ -211,7 +211,7 @@
   ctx.bezierCurveTo(-L*.08,-W*.3,-L*.2,-W*.1,-L*.24,0);
   ctx.bezierCurveTo(-L*.2,W*.1,-L*.08,W*.3,-L*.05,W*(.52-flap));
   ctx.bezierCurveTo(L*.05,W*(.5-flap),L*.3,W*.18,L*.38,0);ctx.closePath();
-  if(silhouette){ctx.fillStyle=fill('');ctx.fill();ctx.restore();return;}
+  if(silhouette){ctx.fillStyle=fill('');ctx.fill();ctx.strokeStyle=outline;ctx.lineWidth=Math.max(1,L*.009);ctx.stroke();ctx.restore();return;}
   const g=ctx.createRadialGradient(L*.1,0,0,0,0,W*.6);g.addColorStop(0,shade(body,.25));g.addColorStop(1,body);ctx.fillStyle=g;ctx.fill();
   ctx.save();ctx.clip();
   if(f.pattern==='galaxy'){for(let i=0;i<30;i++){ctx.fillStyle='rgba(255,255,255,'+(.4+.5*hash(i))+')';ctx.beginPath();ctx.arc(lerp(-L*.2,L*.3,hash(i*2.1)),lerp(-W*.45,W*.45,hash(i*3.7)),L*.007*(1+hash(i)),0,TAU);ctx.fill();}ctx.fillStyle=rgba(acc,.25);ctx.beginPath();ctx.ellipse(L*.05,0,L*.18,W*.2,0,0,TAU);ctx.fill();}
