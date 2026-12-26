@@ -32,7 +32,7 @@ The fish fight is visual and audible. The rod bends, the line strains, and fish 
 | Move down | Toss | — | Drag bobber | Down arrow |
 | Hook | Shake, flick, or hard slap | Shake | Tap when it dips | Space |
 | Reel | Spin | Spin | Circle / hold reel | Hold Space |
-| Pause | Shake / menu | — | Esc | Esc |
+| Pause | Toss / menu | — | Esc | Esc |
 | Change spot | Red / blue | Spot buttons | Spot buttons | Left / right |
 
 Ryan uses pre-recorded voice lines only.
