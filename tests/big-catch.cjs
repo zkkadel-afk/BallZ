@@ -176,6 +176,7 @@ assert(game.includes('function nearestFishTarget()'), 'bobber must target a near
 assert(game.includes('function swimFishTargets(dt,t)'), 'fish targets swim through the water');
 assert(game.includes('const curiosity=bobber?clamp(1-d/(R*.42),0,1):0'), 'fish become curious and approach a nearby bobber');
 assert(game.includes('Art.drawRipple(ctx,f.x,f.y+s*.08'), 'nearby fish disturb the surface');
+assert(game.includes('nearestApproach<Math.min(w,h)*.22')&&game.includes('ctx.setLineDash([s*.18,s*.14])'), 'a subtle pulsing water halo signals when a fish is approaching the bobber');
 assert(game.includes('while(nibbles.length&&t>=nibbles[0])'), 'fish give little nibble cues before a full bite');
 assert(game.includes('bobber.twitch=1')&&game.includes('sfx.nibble()'), 'a nibble visibly and audibly twitches the bobber');
 assert(game.includes('screenShake=Math.max(screenShake,5)')&&game.includes('ctx.translate(Math.sin(t*53)*screenShake'), 'bites, fish runs and trophy catches add a brief camera response');
