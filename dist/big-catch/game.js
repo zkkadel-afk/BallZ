@@ -312,7 +312,7 @@
   if(f.rarity==='super'){speak('Super rare catch!',3);burstSparkles(W/2,H*.4,60,'#ffd23f');}
   else if(fresh&&catches.length>2)speak('New fish!',2);
   else speak('What a catch!',2);
-  showCard();bobber=null;fight=null;
+  showCard();banner(caught.big||caught.fish.rarity!=='common'?'TROPHY CATCH!':'NICE CATCH!','big',1500);bobber=null;fight=null;
  }
  function stowFish(){
   if(!caught)return;
