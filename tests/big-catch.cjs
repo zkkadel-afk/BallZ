@@ -21,6 +21,8 @@ for(const spot of C.SPOT_IDS){
 for(const f of C.FISH){
  assert(!ids.has(f.id)&&!names.has(f.name),'unique '+f.name);ids.add(f.id);names.add(f.name);
  assert(Art.SHAPES[f.shape],f.name+' has a drawable shape');
+assert.equal(typeof Art.drawSkyAtmosphere,'function','sky atmosphere renderer is exported');
+assert.equal(typeof Art.drawWaterEdge,'function','shoreline foam renderer is exported');
  assert(f.colors.length===4&&f.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c)),f.name+' colors');
  assert(f.min>0&&f.max>f.min,f.name+' size range');assert(f.name.length<=18,f.name+' fits the card');
  assert(f.strength>0&&f.strength<=1);
