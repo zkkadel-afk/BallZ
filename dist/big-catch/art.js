@@ -503,10 +503,52 @@
   for(let i=0;i<7;i++){const yy=deckY+h*(.12+i*.115);ctx.strokeStyle='rgba(70,42,25,'+(.12+i*.012)+')';ctx.lineWidth=Math.max(1,R*.002);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy-h*.004);ctx.stroke();for(const x of [w*.08,w*.92]){ctx.fillStyle='rgba(255,225,165,.55)';ctx.beginPath();ctx.arc(x,yy,R*.003,0,TAU);ctx.fill();}}
  }
 
+ // Foreground shoreline framing adds a clear sense of place and depth while
+ // leaving the central casting lane open for fish, bobber and line.
+ function drawForeground(ctx,w,h,spot,t){
+  const {horizon,deckY}=layout(w,h),R=Math.min(w,h);
+  ctx.save();
+  ctx.beginPath();ctx.rect(0,horizon,w,deckY-horizon);ctx.clip();
+  // Soft banks and stones anchor the water at both edges.
+  for(let side=0;side<2;side++){
+   const x=side?w:0,sgn=side?-1:1;
+   for(let i=0;i<5;i++){
+    const px=x+sgn*R*(.018+i*.022),py=deckY-R*(.09+(i%3)*.045),rw=R*(.025+(i%2)*.014),rh=rw*.36;
+    ctx.fillStyle=spot==='lagoon'?'rgba(91,87,145,.55)':spot==='reef'?'rgba(228,194,139,.72)':'rgba(65,105,89,.48)';
+    ctx.beginPath();ctx.ellipse(px,py,rw,rh,(i%2?-.18:.16),0,TAU);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=Math.max(1,R*.002);ctx.beginPath();ctx.arc(px-rw*.2,py-rh*.25,rw*.48,Math.PI*1.1,Math.PI*1.8);ctx.stroke();
+   }
+   // Reeds and grasses sway gently at the waterline.
+   for(let i=0;i<8;i++){
+    const px=x+sgn*R*(.012+i*.016),base=deckY-R*(.012+(i%3)*.018),height=R*(.07+(i%4)*.025),sway=Math.sin(t*1.5+i*1.7)*R*.012;
+    const tipX=px+sway,tipY=base-height;
+    ctx.strokeStyle=spot==='lagoon'?'rgba(107,128,189,.9)':spot==='reef'?'rgba(48,139,111,.9)':'rgba(44,111,61,.95)';
+    ctx.lineWidth=Math.max(1.5,R*(.004+(i%2)*.001));ctx.lineCap='round';ctx.beginPath();ctx.moveTo(px,base);ctx.quadraticCurveTo(px+sway*.25,base-height*.55,tipX,tipY);ctx.stroke();
+    if(i%3===0){
+     ctx.strokeStyle=spot==='lagoon'?'#e9c7ff':spot==='reef'?'#ffcf75':'#8b5a36';ctx.lineWidth=Math.max(2,R*.009);
+     ctx.beginPath();ctx.moveTo(tipX,tipY+R*.012);ctx.lineTo(tipX+sway*.12,tipY-R*.018);ctx.stroke();
+     ctx.fillStyle=spot==='lagoon'?'#e8caff':spot==='reef'?'#ffd17d':'#9a6841';
+     ctx.beginPath();ctx.ellipse(tipX+sway*.12,tipY-R*.019,R*.009,R*.018,-.15,0,TAU);ctx.fill();
+    }else{
+     ctx.fillStyle=spot==='lagoon'?'rgba(138,226,205,.8)':spot==='reef'?'rgba(109,202,141,.85)':'rgba(105,177,80,.9)';
+     ctx.beginPath();ctx.ellipse(tipX,tipY,R*.018,R*.006,-.35,0,TAU);ctx.fill();
+    }
+   }
+  }
+  // Small floating leaves and luminous motes sell the surface scale.
+  if(spot==='lake'){
+   for(let i=0;i<5;i++){const x=w*(.13+i*.17),y=lerp(horizon,deckY,.72+hash(i)*.12),r=R*(.012+hash(i*4)*.008);ctx.fillStyle='#4b9c57';ctx.beginPath();ctx.ellipse(x,y,r,r*.42,Math.sin(t+i)*.08,.25,TAU-.12);ctx.lineTo(x,y);ctx.fill();ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(x-r*.2,y-r*.12,r*.16,0,TAU);ctx.fill();}
+  }else if(spot==='reef'){
+   for(let i=0;i<7;i++){const x=w*(.16+i*.105),y=lerp(horizon,deckY,.82+hash(i)*.1),r=R*(.012+hash(i*2)*.012);ctx.strokeStyle=i%2?'#ff9b91':'#f6d17b';ctx.lineWidth=Math.max(2,R*.006);ctx.beginPath();ctx.moveTo(x,y);for(let k=1;k<4;k++)ctx.lineTo(x+Math.sin(k+i)*r*k*.3,y-r*k*.42);ctx.stroke();}
+  }else{
+   for(let i=0;i<12;i++){const x=w*(.12+hash(i*2.4)*.76),y=lerp(horizon,deckY,.72+hash(i*3)*.22),a=.25+.5*Math.abs(Math.sin(t*2+i));ctx.fillStyle='rgba(183,231,255,'+a+')';ctx.shadowColor='#a9e9ff';ctx.shadowBlur=R*.018;ctx.beginPath();ctx.arc(x,y,R*.0035,0,TAU);ctx.fill();}ctx.shadowBlur=0;
+  }
+  ctx.restore();
+ }
  function drawScene(ctx,w,h,spot,t,hour=new Date().getHours()){
   const th=timeTheme(THEMES[spot]||THEMES.lake,spot,hour);
-  drawSky(ctx,w,h,th,spot,t);drawShore(ctx,w,h,th,spot,t);drawLandmarks(ctx,w,h,spot,t);drawWater(ctx,w,h,th,spot,t);
+  drawSky(ctx,w,h,th,spot,t);drawShore(ctx,w,h,th,spot,t);drawLandmarks(ctx,w,h,spot,t);drawWater(ctx,w,h,th,spot,t);drawForeground(ctx,w,h,spot,t);
   return th;
  }
- return {SHAPES,THEMES,timeTheme,drawFish,drawScene,drawUnderwaterLife,drawLandmarks,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};
+ return {SHAPES,THEMES,timeTheme,drawFish,drawScene,drawUnderwaterLife,drawLandmarks,drawForeground,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};
 });
