@@ -229,3 +229,5 @@ assert(artSource.includes('Bright gunwale')&&artSource.includes('narrow bench'),
 assert(artSource.includes('Lantern room glass')&&artSource.includes('beacon legible at a glance'),'reef lighthouse has glass panes, a lens and balcony rail');
 assert(artSource.includes('Soft concentric rings drift outward')&&artSource.includes('Sunlit sand shelves'),'lake pads create surface rings and the reef has sandy shelf detail');
 assert(artSource.includes('rgba(196,231,255,.16)')&&artSource.includes('rgba(226,255,245,.22)'),'lagoon pads carry cool moonlit rings and surface highlights');
+
+for(const rule of ['.bc-prompt{padding:10px 20px 11px','.bc-fight{padding:9px 12px 11px','.bc-track:after','.bc-book-spots li:not(.bc-locked):hover','@keyframes bc-track-glint','@media(prefers-reduced-motion:reduce)'])assert(bookCss.includes(rule),'cinematic HUD finish includes '+rule);
