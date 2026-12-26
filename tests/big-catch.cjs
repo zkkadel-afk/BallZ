@@ -106,6 +106,7 @@ assert(gameSource.includes("Art.drawFish(cardFishCtx,f,140,66,150"),'catch revea
 assert(gameSource.includes("phase==='caught'&&caught&&!catchCard.hidden")&&gameSource.includes('Art.drawFish(cardFishCtx,caught.fish'),'caught fish portrait keeps swimming and blinking during the reveal');
 const bookCss=read('big-catch/style.css');
 for(const rule of ['.bc-book-card h2:before','.bc-book-spots section','.bc-book-spots li:before','@media(max-width:650px)'])assert(bookCss.includes(rule),'fish book visual system includes '+rule);
+for(const rule of ['.bc-spot[data-spot=lake]:before','.bc-spot[data-spot=reef]:before','.bc-spot[data-spot=lagoon]:before','.bc-spot:focus-visible'])assert(bookCss.includes(rule),'habitat selector has a visual identity and focus treatment: '+rule);
 assert(Art.drawFish.toString().includes('for(let gill=0;gill<3;gill++)'),'fish have three subtle animated-scene gill folds');
 assert.equal(typeof Art.drawLandmarks,'function','each fishing spot has its own illustrated landmark');
 assert.equal(typeof Art.drawForeground,'function','foreground shoreline framing adds depth without covering the casting lane');
