@@ -231,3 +231,6 @@ assert(artSource.includes('Soft concentric rings drift outward')&&artSource.incl
 assert(artSource.includes('rgba(196,231,255,.16)')&&artSource.includes('rgba(226,255,245,.22)'),'lagoon pads carry cool moonlit rings and surface highlights');
 
 for(const rule of ['.bc-prompt{padding:10px 20px 11px','.bc-fight{padding:9px 12px 11px','.bc-track:after','.bc-book-spots li:not(.bc-locked):hover','@keyframes bc-track-glint','@media(prefers-reduced-motion:reduce)'])assert(bookCss.includes(rule),'cinematic HUD finish includes '+rule);
+
+assert(artSource.includes('Perspective grain, board seams and paired brass fasteners'),'the deck has perspective grain, board seams and paired fasteners');
+assert(artSource.includes('Molded lid ribs')&&artSource.includes('cold condensation beads')&&artSource.includes('Subtle molded ribs'),'the cooler has detailed lid ribs, shell molding and condensation');

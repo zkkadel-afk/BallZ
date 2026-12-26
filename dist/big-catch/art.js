@@ -479,13 +479,15 @@
   ctx.restore();
  }
  function drawDeck(ctx,w,h,th,t){
-  const {deckY}=layout(w,h),bob=Math.sin(t*1.1)*h*.004;
+  const {deckY}=layout(w,h),R=Math.min(w,h),bob=Math.sin(t*1.1)*h*.004;
   const y=deckY+bob;
   // gunwale (boat rim) and deck boards
   const g=ctx.createLinearGradient(0,y,0,h);g.addColorStop(0,shade(th.deck,.12));g.addColorStop(1,shade(th.deck,-.35));
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-10,y+h*.02);ctx.quadraticCurveTo(w*.5,y-h*.03,w+10,y+h*.02);ctx.lineTo(w+10,h+10);ctx.lineTo(-10,h+10);ctx.closePath();ctx.fill();
   ctx.strokeStyle=shade(th.deck,-.45);ctx.lineWidth=Math.max(1,h*.003);
   for(let i=1;i<5;i++){const yy=lerp(y+h*.02,h,i/5);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy-h*.005);ctx.stroke();}
+  // Perspective grain, board seams and paired brass fasteners give the bow deck a tactile finish.
+  for(let plank=0;plank<5;plank++){const yy=lerp(y+h*.045,h*.98,(plank+1)/5);for(let grain=0;grain<5;grain++){const gx=w*(.045+grain*.19)+hash(plank*7+grain)*w*.018,len=w*(.045+RANDOM_SEED(plank*11+grain*3)*.075);ctx.strokeStyle='rgba(255,231,190,.13)';ctx.lineWidth=Math.max(.7,h*.0014);ctx.beginPath();ctx.moveTo(gx,yy);ctx.quadraticCurveTo(gx+len*.5,yy-h*.003,gx+len,yy-h*.001);ctx.stroke();}for(const nx of [w*.055,w*.945]){ctx.fillStyle='rgba(55,42,33,.5)';ctx.beginPath();ctx.arc(nx,yy,h*.0028,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,236,190,.55)';ctx.beginPath();ctx.arc(nx-h*.0007,yy-h*.0008,h*.0011,0,TAU);ctx.fill();}}
   ctx.fillStyle=shade(th.deck,-.25);ctx.beginPath();ctx.moveTo(-10,y+h*.02);ctx.quadraticCurveTo(w*.5,y-h*.03,w+10,y+h*.02);ctx.lineTo(w+10,y+h*.045);ctx.quadraticCurveTo(w*.5,y-h*.005,-10,y+h*.045);ctx.closePath();ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.moveTo(-10,y+h*.02);ctx.quadraticCurveTo(w*.5,y-h*.03,w+10,y+h*.02);ctx.lineTo(w+10,y+h*.026);ctx.quadraticCurveTo(w*.5,y-h*.024,-10,y+h*.026);ctx.closePath();ctx.fill();
   drawDockDetails(ctx,w,h,th,t);
@@ -502,6 +504,9 @@
   // lid, open behind
   ctx.fillStyle='#1f8bff';rr(ctx,x+cw*.02,y-ch*.62,cw*.96,ch*.5,cw*.06);ctx.fill();
   ctx.fillStyle='#6fc0ff';rr(ctx,x+cw*.06,y-ch*.58,cw*.88,ch*.4,cw*.05);ctx.fill();
+  // Molded lid ribs and bright hinge pins catch a cool highlight.
+  ctx.strokeStyle='rgba(235,250,255,.5)';ctx.lineWidth=Math.max(.7,cw*.009);for(let rib=0;rib<5;rib++){const rx=x+cw*(.15+rib*.175);ctx.beginPath();ctx.moveTo(rx,y-ch*.56);ctx.lineTo(rx,y-ch*.22);ctx.stroke();}
+  ctx.fillStyle='#d9eaff';for(const hx of [x+cw*.16,x+cw*.84]){ctx.beginPath();ctx.arc(hx,y-ch*.12,cw*.025,0,TAU);ctx.fill();}
   // inside back wall
   ctx.fillStyle='#d9efff';ctx.fillRect(x+cw*.06,y-ch*.12,cw*.88,ch*.2);
   // fish pile, clipped to the open top and spilling over when full
@@ -517,13 +522,16 @@
   }
   ctx.restore();
   // ice
-  ctx.fillStyle='rgba(230,248,255,.85)';for(let i=0;i<9;i++){const ix=x+cw*(.1+hash(i*7)*.8),iy=y+ch*.02+hash(i)*ch*.05,s=cw*.04;ctx.beginPath();ctx.moveTo(ix,iy-s);ctx.lineTo(ix+s,iy);ctx.lineTo(ix,iy+s*.6);ctx.lineTo(ix-s*.8,iy);ctx.fill();}
+  ctx.fillStyle='rgba(230,248,255,.85)';for(let i=0;i<9;i++){const ix=x+cw*(.1+hash(i*7)*.8),iy=y+ch*.02+hash(i)*ch*.05,s=cw*.04;ctx.beginPath();ctx.moveTo(ix,iy-s);ctx.lineTo(ix+s,iy);ctx.lineTo(ix,iy+s*.6);ctx.lineTo(ix-s*.8,iy);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(116,177,220,.34)';ctx.lineWidth=Math.max(.5,s*.08);ctx.beginPath();ctx.moveTo(ix,iy-s);ctx.lineTo(ix,iy+s*.6);ctx.lineTo(ix-s*.8,iy);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.moveTo(ix,iy-s);ctx.lineTo(ix+s,iy);ctx.lineTo(ix,iy+s*.6);ctx.closePath();ctx.fill();}
   // front of the cooler
   const g=ctx.createLinearGradient(0,y,0,y+ch);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#cfe3f2');
   ctx.fillStyle=g;rr(ctx,x,y+ch*.08,cw,ch*.92,cw*.07);ctx.fill();
   ctx.fillStyle='#1f8bff';rr(ctx,x,y+ch*.08,cw,ch*.2,cw*.07);ctx.fill();
   ctx.fillStyle='#ff3b4a';rr(ctx,x+cw*.36,y+ch*.5,cw*.28,ch*.14,ch*.07);ctx.fill();
   ctx.strokeStyle='rgba(20,60,110,.35)';ctx.lineWidth=Math.max(1,cw*.012);rr(ctx,x,y+ch*.08,cw,ch*.92,cw*.07);ctx.stroke();
+  // Subtle molded ribs and cold condensation beads finish the cooler shell.
+  ctx.strokeStyle='rgba(85,151,202,.22)';ctx.lineWidth=Math.max(.7,cw*.008);for(let rib=1;rib<=4;rib++){const rx=x+cw*rib/5;ctx.beginPath();ctx.moveTo(rx,y+ch*.31);ctx.lineTo(rx,y+ch*.94);ctx.stroke();}
+  for(let bead=0;bead<11;bead++){const bx=x+cw*(.08+hash(bead*4.2)*.84),by=y+ch*(.34+hash(bead*8.1)*.55),br=cw*(.003+hash(bead*3.1)*.003);ctx.fillStyle='rgba(255,255,255,.52)';ctx.beginPath();ctx.arc(bx,by,br,0,TAU);ctx.fill();ctx.fillStyle='rgba(75,143,190,.18)';ctx.beginPath();ctx.arc(bx+br*.5,by+br*.6,br*.65,0,TAU);ctx.fill();}
   // count badge
   if(n){const bx=x+cw*.92,by=y-ch*.05,br=cw*.11*(1+pop*.35);ctx.fillStyle='#ffd23f';ctx.strokeStyle='#8a5a00';ctx.lineWidth=Math.max(1,br*.12);ctx.beginPath();ctx.arc(bx,by,br,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#3a2600';ctx.font='900 '+Math.round(br*1.1)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),bx,by+br*.06);}
   ctx.restore();
