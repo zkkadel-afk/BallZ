@@ -104,6 +104,7 @@ assert(artSource.includes('const phase=t*.92+k*.73+dx*23')&&artSource.includes('
 assert(artSource.includes('Paired side blades bend at different rates')&&artSource.includes('const leafSpread=R*(.014+.004*Math.sin(t*1.1+i))'),'shoreline reeds have layered wind-responsive side blades');
 assert(artSource.includes('Short side branches catch the light as the coral tips drift with the current')&&artSource.includes('Math.sin(t*.8+i*1.4)*R*.003'),'reef coral branches sway gently with the current');
 assert(artSource.includes('A cool underside and warm upper rim give each drifting cloud a soft, layered volume')&&artSource.includes('ctx.arc(x-cw*.18,y-cw*.055,cw*.16'),'drifting clouds have shaded undersides and soft sunlit rims');
+assert(artSource.includes('const flicker=night?.88+.12*Math.sin(t*1.8+dx*7):1')&&artSource.includes('rgba(255,205,105,.22)'),'night cabin windows glow softly and flicker behind divided panes');
 assert(artSource.includes('Broken, wind-shifted highlights make the sun path read as moving water')&&artSource.includes('const d=i/23,y=lerp(horizon+h*.025,deckY-h*.025,d),spread=w*(.018+d*.17)'),'sun and moon reflections break into moving surface glints');
 const waterStart=artSource.indexOf('function drawWater('),waterEnd=artSource.indexOf('function drawRipple(',waterStart),waterLayer=artSource.slice(waterStart,waterEnd);
 const sceneStart=artSource.indexOf('function drawScene('),sceneEnd=artSource.indexOf('return th;',sceneStart),sceneOrder=artSource.slice(sceneStart,sceneEnd);
