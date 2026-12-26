@@ -309,13 +309,15 @@
    ctx.lineTo(w,horizon+1);ctx.closePath();ctx.fill();
   }
   if(spot==='lake'){ // pines on the far shore
-   for(let i=0;i<26;i++){const x=hash(i*2.2)*w,s=h*(.02+hash(i*5.1)*.025),y=horizon-h*.012;ctx.fillStyle=i%2?'#2f6f3a':'#3a7f44';ctx.beginPath();ctx.moveTo(x,y-s*2.2);ctx.lineTo(x+s*.55,y);ctx.lineTo(x-s*.55,y);ctx.fill();}
+   // Wind moves only the tree tips, preserving a calm, distant skyline.
+   for(let i=0;i<26;i++){const x=hash(i*2.2)*w,s=h*(.02+hash(i*5.1)*.025),y=horizon-h*.012,sway=Math.sin(t*.7+i*.8)*s*.07;ctx.fillStyle=i%2?'#2f6f3a':'#3a7f44';ctx.beginPath();ctx.moveTo(x+sway,y-s*2.2);ctx.lineTo(x+s*.55,y);ctx.lineTo(x-s*.55,y);ctx.fill();}
   }else if(spot==='reef'){ // palm island
    const ix=w*.22,iy=horizon-h*.004;ctx.fillStyle='#f2d49a';ctx.beginPath();ctx.ellipse(ix,iy,w*.09,h*.012,0,Math.PI,TAU);ctx.fill();
    for(const [dx,hh,lean] of [[-.02,.1,-.25],[.02,.08,.2]]){const bx=ix+dx*w,top=iy-h*hh;ctx.strokeStyle='#6b4a2a';ctx.lineWidth=Math.max(2,h*.006);ctx.beginPath();ctx.moveTo(bx,iy);ctx.quadraticCurveTo(bx+lean*h*.05,iy-h*hh*.5,bx+lean*h*.08,top);ctx.stroke();
     ctx.strokeStyle='#1f6a4a';ctx.lineWidth=Math.max(2,h*.007);for(let k=0;k<6;k++){const a=-Math.PI/2+(k-2.5)*.55+Math.sin(t+k)*.05;ctx.beginPath();ctx.moveTo(bx+lean*h*.08,top);ctx.quadraticCurveTo(bx+lean*h*.08+Math.cos(a)*h*.05,top+Math.sin(a)*h*.04-h*.01,bx+lean*h*.08+Math.cos(a)*h*.07,top+Math.sin(a)*h*.03+h*.025);ctx.stroke();}}
   }else{ // willow trees and fireflies
-   for(let i=0;i<7;i++){const x=hash(i*4.4)*w,y=horizon,s=h*(.05+hash(i)*.04);ctx.fillStyle='#1a1440';ctx.beginPath();ctx.ellipse(x,y-s,s*.9,s*.75,0,0,TAU);ctx.fill();ctx.fillRect(x-s*.06,y-s*.4,s*.12,s*.4);}
+   // Heavy willow crowns drift slowly in the night breeze.
+   for(let i=0;i<7;i++){const x=hash(i*4.4)*w,y=horizon,s=h*(.05+hash(i)*.04),sway=Math.sin(t*.48+i*1.3)*s*.07;ctx.fillStyle='#1a1440';ctx.beginPath();ctx.ellipse(x+sway,y-s,s*.9,s*.75,0,0,TAU);ctx.fill();ctx.strokeStyle='#241b50';ctx.lineWidth=Math.max(1,s*.12);ctx.beginPath();ctx.moveTo(x,y-s*.4);ctx.quadraticCurveTo(x+sway*.45,y-s*.18,x+sway,y);ctx.stroke();}
   }
  }
  function drawWater(ctx,w,h,th,spot,t){
