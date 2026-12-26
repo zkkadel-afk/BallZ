@@ -155,6 +155,7 @@ assert(game.includes('const curiosity=bobber?clamp(1-d/(R*.42),0,1):0'), 'fish b
 assert(game.includes('Art.drawRipple(ctx,f.x,f.y+s*.08'), 'nearby fish disturb the surface');
 assert(game.includes('while(nibbles.length&&t>=nibbles[0])'), 'fish give little nibble cues before a full bite');
 assert(game.includes('bobber.twitch=1')&&game.includes('sfx.nibble()'), 'a nibble visibly and audibly twitches the bobber');
+assert(game.includes('screenShake=Math.max(screenShake,5)')&&game.includes('ctx.translate(Math.sin(t*53)*screenShake'), 'bites, fish runs and trophy catches add a brief camera response');
 
 assert(game.includes('activeTarget.hiddenUntil=now()+2'), 'missed fish hides temporarily');
 assert(game.includes('addFishTarget();'), 'caught fish is replaced');
