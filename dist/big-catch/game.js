@@ -573,7 +573,7 @@
   const w=W,h=H,T=t-t0;
   ctx.save();if(screenShake>.2)ctx.translate(Math.sin(t*53)*screenShake,Math.cos(t*41)*screenShake*.55);
   const th=Art.drawScene(ctx,w,h,spot,T);
-  // Fixed school silhouettes: only the bobber moves.
+  // Fish shadows patrol the water; the bobber is the player's movable target.
   if(phase==='ready'||phase==='waiting'||phase==='bite'){
    ensureFishSchool();
    for(const f of fishTargets){if(f.hiddenUntil>t)continue;const s=Math.min(w,h)*.052*f.size*f.scale,near=bobber?Math.hypot(f.x-bobber.x,(f.y-bobber.y)*1.1):Infinity;ctx.save();ctx.globalAlpha=activeTarget===f?.48:near<Math.min(w,h)*.22?.34:.24;Art.drawFish(ctx,f.fish,f.x,f.y+Math.sin(T*2+f.phase)*s*.035,s,{t:T,swim:.18+Math.sin(T*2+f.phase)*.16,silhouette:true});if(near<Math.min(w,h)*.22){Art.drawRipple(ctx,f.x,f.y+s*.08,s*.8,T*.55+f.phase,th.glint);}ctx.restore();}
