@@ -47,10 +47,50 @@
  let active=false,ballReady=false,raf=0,lastFrame=0,t0=now(),W=0,H=0;
  let phase='ready',phaseAt=now(),castPower=.7,castDist=.7,castAnim=null,bobber=null,waitUntil=0,nibbles=[],biteUntil=0,missed=0;
  let hooked=null,fight=null,caught=null,escaped=null,flying=null,coolerPop=0,reelSpin=0,reelShown=0,tensionShown=0;
- let splashes=[],sparkles=[],shadow=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={};
+ let splashes=[],sparkles=[],shadow=null,fishTargets=[],activeTarget=null,biteAt=0,steerNeutral=null,steerSmooth={x:0,y:0},pointerSteer=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={};
  const flick=new Core.FlickDetector(),hook=new Core.HookDetector(),reel=new Core.ReelMeter();
  let holdReel=false,keyReel=false,circle=null,circleReel=0,pointerCast=null,castPending=null,lastNavAt=-9,motionAt=-9,phoneAt=-9,motionPermission=null;
  const setPhase=p=>{phase=p;phaseAt=now();stage.dataset.phase=p;paintAction();paintPrompt();};
+ // Fixed fish shadows live at their own coordinates. The Ball2 bobber is the
+ // thing the player moves; targets never swim toward it.
+ function addFishTarget(){
+  const w=W||innerWidth,h=H||innerHeight,R=Math.min(w,h);
+  let p=null;
+  for(let tries=0;tries<24;tries++){
+   const d=.12+Math.random()*.82,side=(Math.random()-.5)*1.65,q=Art.waterPoint(w,h,d,side);
+   if(!fishTargets.some(f=>Math.hypot(f.x-q.x,f.y-q.y)<R*.105)){p=q;break;}
+  }
+  if(!p)p=Art.waterPoint(w,h,.2+Math.random()*.7,(Math.random()-.5)*1.4);
+  const pick=Core.pickFish(spot,{catches:catches.length,power:.55,recent});
+  fishTargets.push({x:p.x,y:p.y,scale:p.scale,size:.75+Math.random()*.55,fish:pick.fish,hiddenUntil:0});
+ }
+ function ensureFishSchool(){
+  if(fishTargets.length)return;
+  const count=Core.fishPopulation(new Date().getHours());
+  for(let i=0;i<count;i++)addFishTarget();
+ }
+ function nearestFishTarget(){
+  if(!bobber)return null;
+  const R=Math.min(W,H),limit=R*.075;
+  let best=null,dist=Infinity;
+  for(const f of fishTargets){if(f.hiddenUntil>now())continue;const d=Math.hypot(f.x-bobber.x,(f.y-bobber.y)*1.1);if(d<dist){best=f;dist=d;}}
+  return dist<limit?best:null;
+ }
+ function steerBobber(a,dt){
+  if(!bobber||!Array.isArray(a)||a.length<2)return;
+  if(!steerNeutral){steerNeutral=[a[0],a[1]];return;}
+  const dx=(a[0]-steerNeutral[0])/9.81,dy=-(a[1]-steerNeutral[1])/9.81;
+  const dead=.075,axis=v=>Math.abs(v)<dead?0:Math.sign(v)*(Math.abs(v)-dead);
+  const tx=clamp(axis(dx)*2.2,-1,1),ty=clamp(axis(dy)*2.2,-1,1);
+  steerSmooth.x+=(tx-steerSmooth.x)*Math.min(1,dt*5);
+  steerSmooth.y+=(ty-steerSmooth.y)*Math.min(1,dt*5);
+  const speed=Math.min(W,H)*.42;
+  bobber.x=clamp(bobber.x+steerSmooth.x*speed*dt,W*.1,W*.92);
+  const bounds=Art.layout(W,H);
+  bobber.y=clamp(bobber.y+steerSmooth.y*speed*dt,bounds.horizon+H*.12,bounds.deckY-H*.12);
+  const depth=clamp((bounds.deckY-bobber.y)/(bounds.deckY-bounds.horizon),0,1);
+  bobber.scale=1-depth*.62;
+ }
 
  // ---------- sound ----------
  const audio={ctx:null};
@@ -143,7 +183,7 @@
   if(phase==='ready')sub=ball?'Swing to cast · Red or blue: new spot · Toss: fish book or Home':phone?'Flick your phone, or tap Cast':'Swipe up on the water, or tap Cast';
   else if(phase==='bite')sub=ball?'Shake the ball!':'Tap anywhere!';
   else if(phase==='fight')sub=ball?'Turn the ball round and round like a reel':phone?'Spin your phone, or hold the button':'Hold the button, or draw circles';
-  else if(phase==='waiting')sub=ball?'The bobber dips when a fish bites · Toss: fish book or Home':'';
+  else if(phase==='waiting')sub=ball?'Tilt to steer the bobber · Find a fish shadow · Shake to hook':'Drag the bobber onto a fish shadow';
   const pm=$('.bc-prompt-main'),ps=$('.bc-prompt-sub');
   if(pm.textContent!==main)pm.textContent=main;if(ps.textContent!==sub)ps.textContent=sub;
   $('.bc-prompt').hidden=!main;stage.dataset.input=ball?'ball':phone?'phone':'mouse';
@@ -163,7 +203,7 @@
   if(phase==='fight'||phase==='caught')return;
   spot=id;spotFade=1;paintSpots();if(sound)sfx.blip(true);
   const S=SPOTS.find(s=>s.id===id);banner(S.name,'spot',1500);speak(S.name,1);
-  bobber=null;shadow=null;nibbles=[];castAnim=null;castPending=null;flick.reset();if(phase!=='ready')setPhase('ready');
+  bobber=null;shadow=null;fishTargets=[];activeTarget=null;biteAt=0;steerNeutral=null;nibbles=[];castAnim=null;castPending=null;flick.reset();if(phase!=='ready')setPhase('ready');
  }
  function cycleSpot(dir){const i=Core.SPOT_IDS.indexOf(spot);setSpot(Core.SPOT_IDS[(i+dir+3)%3]);}
  // The pause menu is the site's own, the same one Putt Club and Racing use.
@@ -173,9 +213,9 @@
    for(const el of root.querySelectorAll('.bc-overlay'))el.hidden=true;holdReel=keyReel=false;
    pauseMenu??=window.BallZPauseMenu?.create({owner:'big-catch',game:'Big Catch',host:root.querySelector('.bc-stage')||root,ready:()=>ballReady,onBack:()=>{closeOverlays();sfx.blip(false);lastNavAt=now()+1.2;castPending=null;}});
    pauseMenu?.show({title:'Paused',actions:[
-    {id:'resume',label:'Keep fishing',sub:'Back to the water',primary:true,run:()=>{closeOverlays();sfx.blip(false);lastNavAt=now()+.6;castPending=null;}},
-    {id:'book',label:'Fish book',sub:'Every fish you have caught',run:()=>openOverlay('book')},
-    {id:'home',label:'Home',sub:'Leave Big Catch',run:goHome}
+    {id:'resume',label:'Keep playing',sub:'Back to the water',primary:true,run:()=>{closeOverlays();sfx.blip(false);lastNavAt=now()+.6;castPending=null;}},
+    {id:'restart',label:'Start over',sub:'A fresh fishing trip',run:restartTrip},
+    {id:'home',label:'Leave',sub:'Back to the arcade',run:goHome}
    ]});
    return;
   }
@@ -209,11 +249,14 @@
   }
  }
  function goHome(){closeOverlays();if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';}
+ function restartTrip(){
+  catches.length=0;caughtKinds.clear();recent.length=0;legendsAwake=false;missed=0;hooked=null;fight=null;caught=null;escaped=null;bobber=null;castAnim=null;activeTarget=null;fishTargets=[];steerNeutral=null;$('.bc-card').hidden=true;$('.bc-fight').hidden=true;paintBookCount();closeOverlays();setPhase('ready');ensureFishSchool();banner('Fresh trip!','spot',1400);speak('A fresh fishing trip!',1);
+ }
 
  // ---------- game flow ----------
  function cast(power){
   if(phase!=='ready'||overlayOpen())return;
-  castPower=clamp(power,.35,1);castDist=clamp(.38+castPower*.62,.4,1);
+  castPower=clamp(power,.35,1);castDist=clamp(.38+castPower*.62,.4,1);ensureFishSchool();steerNeutral=null;steerSmooth={x:0,y:0};activeTarget=null;biteAt=0;
   const w=W||innerWidth,h=H||innerHeight,end=Art.waterPoint(w,h,castDist,(Math.random()-.5)*.5);
   castAnim={start:now(),dur:.85,end};bobber=null;shadow=null;nibbles=[];
   setPhase('casting');sfx.cast();
@@ -223,38 +266,39 @@
   const end=castAnim.end;castAnim=null;
   bobber={x:end.x,y:end.y,scale:end.scale,dunk:0,since:now(),twitch:0};
   addSplash(end.x,end.y,14*end.scale,'#ffffff',10);sfx.plop(false);
-  startWaiting(2.2+Math.random()*3.2);
+  startWaiting(0);
  }
- function startWaiting(sec){
-  setPhase('waiting');waitUntil=now()+sec;
-  nibbles=[];const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++)nibbles.push(now()+sec*(.35+.55*Math.random()));nibbles.sort((a,b)=>a-b);
-  // a shadow swims up to the bobber
-  if(bobber)shadow={x:bobber.x+(Math.random()<.5?-1:1)*W*.22,y:bobber.y+H*.04,tx:bobber.x,ty:bobber.y+bobber.scale*H*.02,size:.6+Math.random()*.6,leave:false};
-  hook.reset();
+ function startWaiting(){
+  ensureFishSchool();setPhase('waiting');waitUntil=0;biteAt=0;activeTarget=null;steerNeutral=null;steerSmooth={x:0,y:0};
+  nibbles=[];hook.reset();
  }
  function bite(){
+  if(!activeTarget||!bobber)return;
   setPhase('bite');biteUntil=now()+2.3;bobber.dunk=1;addSplash(bobber.x,bobber.y,16*bobber.scale,'#ffffff',12);sfx.bite();hook.reset();
   speak('A bite! Shake to hook it!',2,missed?0:20);
  }
  function hookFish(){
-  if(phase!=='bite')return;
+  if(phase!=='bite'||!activeTarget)return;
   const pick=Core.pickFish(spot,{catches:catches.length,power:castPower,recent});
+  pick.fish=activeTarget.fish;
+  pick.inches=Math.round(pick.fish.min+(pick.fish.max-pick.fish.min)*(1-Math.pow(Math.random(),1.6)));
+  pick.big=pick.inches>=pick.fish.min+(pick.fish.max-pick.fish.min)*.85;
   recent.push(pick.fish.id);if(recent.length>6)recent.shift();
   hooked=pick;fight=new Core.Fight(pick.fish,{start:castDist});missed=0;reel.reset();
-  setPhase('fight');sfx.hook();addSplash(bobber.x,bobber.y,22*bobber.scale,'#ffffff',18);shadow=null;
   const big=pick.fish.rarity==='rare'||pick.fish.rarity==='super'||pick.big;
   if(big){banner('Big fish!','big',1400);speak('Big fish! Hold on tight!',2);}
   else speak('Fish on! Spin the ball to reel it in!',2,firstFight?0:45);
   firstFight=false;$('.bc-fight').hidden=false;
  }
  function missBite(){
-  missed++;bobber.dunk=0;if(shadow)shadow.leave=true;
+  missed++;bobber.dunk=0;if(activeTarget)activeTarget.hiddenUntil=now()+2;
+  activeTarget=null;biteAt=0;setPhase('waiting');
   banner('It swam off','soft',1300);speak('It swam off. Wait for the next bite.',1,12);
-  startWaiting(1.6+Math.random()*2.2);
  }
  function landFish(){
   const f=hooked.fish,fresh=!caughtKinds.has(f.id);
   caught={...hooked,fresh,at:now()};caughtKinds.add(f.id);
+  if(activeTarget){const i=fishTargets.indexOf(activeTarget);if(i>=0)fishTargets.splice(i,1);activeTarget=null;addFishTarget();}
   $('.bc-fight').hidden=true;setPhase('caught');sfx.catch(f.rarity);
   const p=Art.waterPoint(W,H,0);addSplash(p.x,p.y,40,'#ffffff',26);
   if(f.rarity==='super'){speak('Super rare catch!',3);burstSparkles(W/2,H*.4,60,'#ffd23f');}
@@ -326,6 +370,7 @@
  canvas.addEventListener('pointerdown',e=>{
   ensureAudio();askMotionPermission();const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   canvas.setPointerCapture?.(e.pointerId);
+  if(phase==='waiting'){pointerSteer={id:e.pointerId,x,y};return;}
   if(phase==='bite'){hookFish();}
   if(phase==='fight'){circle={id:e.pointerId,cx:W*.5,cy:H*.55,a:Math.atan2(y-H*.55,x-W*.5),t:now()};holdReel=true;return;}
   if(phase==='caught'||phase==='escaped'){continueFromCatch();return;}
@@ -333,10 +378,12 @@
  });
  canvas.addEventListener('pointermove',e=>{
   const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(pointerSteer&&e.pointerId===pointerSteer.id&&bobber){bobber.x=clamp(x,W*.1,W*.92);const b=Art.layout(W,H);bobber.y=clamp(y,b.horizon+H*.12,b.deckY-H*.12);steerNeutral=null;}
   if(circle&&e.pointerId===circle.id){const a=Math.atan2(y-circle.cy,x-circle.cx),t=now();let da=a-circle.a;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;const dt=Math.max(.008,t-circle.t);circleReel=Math.max(circleReel,Core.reelFromCircle(da/dt));circle.a=a;circle.t=t;}
   if(pointerCast&&e.pointerId===pointerCast.id){const dy=pointerCast.y-y,dt=Math.max(.016,now()-pointerCast.t);pointerCast.moved=Math.max(pointerCast.moved,dy);if(dy>H*.12&&dy/dt>H*.9){cast(clamp(dy/dt/(H*3.2),0,1));pointerCast=null;}}
  });
  const endPointer=e=>{
+  if(pointerSteer&&e.pointerId===pointerSteer.id)pointerSteer=null;
   if(circle&&e.pointerId===circle.id){circle=null;holdReel=false;}
   if(pointerCast&&e.pointerId===pointerCast.id){if(pointerCast.moved<H*.03&&phase==='ready')cast(.65+Math.random()*.25);pointerCast=null;}
  };
@@ -379,6 +426,7 @@
  function motionSample(a,g,dt){
   if(overlayOpen()||!Array.isArray(a)||!Array.isArray(g))return;
   motionAt=now();
+  if(phase==='waiting')steerBobber(a,dt);
   const x=Core.moveLevel(a,g);
   if(phase==='ready'){const f=flick.step(x,dt);if(f&&!castPending)castPending={power:f.power,at:now()};}
   else flick.step(0,dt);
@@ -437,9 +485,10 @@
   // a flick waits a moment so a red/blue/green tap can win instead
   if(castPending&&t-castPending.at>.14){const p=castPending;castPending=null;if(t-lastNavAt>.45){if(phase==='ready')cast(p.power);}}
   if(phase==='casting'&&castAnim&&t-castAnim.start>=castAnim.dur)landBobber();
-  if(phase==='waiting'){
-   while(nibbles.length&&t>=nibbles[0]){nibbles.shift();if(bobber){bobber.twitch=1;sfx.nibble();}}
-   if(t>=waitUntil&&bobber)bite();
+  if(phase==='waiting'&&bobber){
+   const target=nearestFishTarget();
+   if(target!==activeTarget){activeTarget=target;biteAt=target?t+1.8+Math.random()*2.4:0;nibbles=[];}
+   if(activeTarget&&biteAt&&t>=biteAt)bite();
   }
   if(phase==='bite'&&t>=biteUntil)missBite();
   if(phase==='fight'&&fight){
@@ -466,14 +515,16 @@
   tensionShown+=((fight?fight.tension:0)-tensionShown)*Math.min(1,dt*8);
   coolerPop=Math.max(0,coolerPop-dt*2.2);spotFade=Math.max(0,spotFade-dt*2.2);
   if(bobber){bobber.dunk*=phase==='bite'?1:Math.exp(-dt*6);bobber.twitch*=Math.exp(-dt*7);}
-  if(shadow){const k=Math.min(1,dt*(shadow.leave?1.5:.6));if(shadow.leave){shadow.x+=(shadow.x<W/2?-1:1)*W*.3*dt;shadow.size*=Math.exp(-dt);if(shadow.size<.1)shadow=null;}else{shadow.x+=(shadow.tx-shadow.x)*k;shadow.y+=(shadow.ty-shadow.y)*k;}}
   stepEffects(dt);
  }
  function draw(t){
   const w=W,h=H,T=t-t0;
   const th=Art.drawScene(ctx,w,h,spot,T);
-  // fish shadow under the water
-  if(shadow&&(phase==='waiting'||phase==='bite')){ctx.save();ctx.globalAlpha=.28;ctx.fillStyle='#04203a';const s=Math.min(w,h)*.05*shadow.size*(bobber?bobber.scale:1);ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,s*1.6,s*.5,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  // Fixed school silhouettes: only the bobber moves.
+  if(phase==='ready'||phase==='waiting'||phase==='bite'){
+   ensureFishSchool();
+   for(const f of fishTargets){if(f.hiddenUntil>t)continue;const s=Math.min(w,h)*.052*f.size*f.scale;ctx.save();ctx.globalAlpha=activeTarget===f?.42:.24;Art.drawFish(ctx,f.fish,f.x,f.y,s,{t:T,swim:0,silhouette:true});ctx.restore();}
+  }
   // fighting fish thrashing at the end of the line
   let lineEnd=null;
   if(phase==='fight'&&fight){
