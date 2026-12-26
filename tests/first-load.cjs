@@ -222,7 +222,7 @@ async function browser(){
  // Responsive visual QA: exercise the actual fish-book and fight HUD at phone sizes.
  for(const [label,width,height] of [['phone portrait',390,844],['phone landscape',844,390]]){
   await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:2,mobile:true});
-  await visit(base+'?devDemo=1#big-catch',900);
+  await visit(base+'?devDemo=1&layout='+label.replace('phone ','')+'#big-catch',900);
   await until("!!window.BallZBigCatch&&!document.getElementById('big-catch').hidden",'Big Catch opens at '+label);
   const stage=await evalPage("(()=>{const r=document.querySelector('#big-catch .bc-stage').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})()");
   assert(stage.w>0&&stage.h>0&&stage.x>=-1&&stage.x+stage.w<=width+1,label+' stage fits the viewport: '+JSON.stringify(stage));
