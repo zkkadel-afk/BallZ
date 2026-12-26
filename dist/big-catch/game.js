@@ -59,7 +59,7 @@
  let active=false,ballReady=false,raf=0,lastFrame=0,t0=now(),W=0,H=0;
  let phase='ready',phaseAt=now(),castPower=.7,castDist=.7,castAnim=null,bobber=null,waitUntil=0,nibbles=[],biteUntil=0,missed=0;
  let hooked=null,fight=null,caught=null,escaped=null,flying=null,coolerPop=0,reelSpin=0,reelShown=0,tensionShown=0;
- let splashes=[],sparkles=[],shadow=null,fishTargets=[],activeTarget=null,biteAt=0,pointerSteer=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={},screenShake=0;
+ let splashes=[],waterRings=[],sparkles=[],shadow=null,fishTargets=[],activeTarget=null,biteAt=0,pointerSteer=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={},screenShake=0;
  const flick=new Core.FlickDetector(),hook=new Core.HookDetector(),reel=new Core.ReelMeter();
  let holdReel=false,keyReel=false,circle=null,circleReel=0,pointerCast=null,castPending=null,lastNavAt=-9,motionAt=-9,phoneAt=-9,motionPermission=null;
  const setPhase=p=>{phase=p;phaseAt=now();stage.dataset.phase=p;paintAction();paintPrompt();};
@@ -381,11 +381,13 @@
  }
 
  // ---------- effects ----------
- function addSplash(x,y,size,color,n){const drops=[];for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=size*(4+Math.random()*6);drops.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.max(1.2,size*(.1+Math.random()*.14)),life:1});}splashes.push({drops,color});}
+ function addSplash(x,y,size,color,n){const drops=[];for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=size*(4+Math.random()*6);drops.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.max(1.2,size*(.1+Math.random()*.14)),life:1});}splashes.push({drops,color});waterRings.push({x,y,size:Math.max(9,size*1.8),color,life:1});}
  function burstSparkles(x,y,n,color){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=120+Math.random()*420;sparkles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:1,color:Math.random()<.5?color:'#ffffff',r:2+Math.random()*4});}}
  function stepEffects(dt){
   for(const s of splashes)for(const d of s.drops){d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.life-=dt*1.6;}
   splashes=splashes.filter(s=>s.drops.some(d=>d.life>0));
+  for(const r of waterRings)r.life-=dt*1.35;
+  waterRings=waterRings.filter(r=>r.life>0);
   for(const p of sparkles){p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.life-=dt*.8;}
   sparkles=sparkles.filter(p=>p.life>0);
  }
@@ -647,6 +649,7 @@
    Art.drawFish(ctx,f,x,y,L,{angle:u*2.4,t:T,swim:.5});
   }
   if(escaped){const u=clamp((t-escaped.at)/1.2,0,1),p=escaped.from;ctx.save();ctx.globalAlpha=1-u;Art.drawFish(ctx,escaped.fish,p.x+u*w*.25,p.y-Math.sin(u*Math.PI)*h*.12,Math.min(w,h)*.12*p.scale,{angle:-.6+u*1.6,t:T});ctx.restore();}
+  for(const r of waterRings)Art.drawRipple(ctx,r.x,r.y,r.size*(.7+(1-r.life)*2.1),(1-r.life)*.85,r.color);
   for(const s of splashes)Art.drawSplash(ctx,s);
   for(const p of sparkles){ctx.fillStyle=Art.rgba(p.color,clamp(p.life,0,1));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
   if(spotFade>0){ctx.fillStyle='rgba(4,10,30,'+spotFade*.85+')';ctx.fillRect(0,0,w,h);}
