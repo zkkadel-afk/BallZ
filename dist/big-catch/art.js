@@ -261,10 +261,10 @@
   ctx.fillStyle=g;ctx.fillRect(0,0,w,horizon+2);
   const R=Math.min(w,h);
   if(th.night&&spot!=='lagoon'){
-   for(let i=0;i<65;i++){const x=hash(i*1.3)*w,y=hash(i*3.3)*horizon*.9,a=.3+.7*Math.abs(Math.sin(t*.7+i));ctx.fillStyle='rgba(255,255,255,'+a*.8+')';ctx.beginPath();ctx.arc(x,y,R*.0018*(1+hash(i*9)*1.4),0,TAU);ctx.fill();}
+   for(let i=0;i<65;i++){const x=hash(i*1.3)*w,y=hash(i*3.3)*horizon*.9,twinkle=.28+.72*Math.pow(Math.abs(Math.sin(t*.7+i*1.37)),1.6),r=R*.0018*(1+hash(i*9)*1.4);ctx.fillStyle='rgba(255,255,255,'+twinkle*.82+')';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();if(i%11===0){ctx.strokeStyle='rgba(225,235,255,'+twinkle*.38+')';ctx.lineWidth=Math.max(.7,R*.0012);ctx.beginPath();ctx.moveTo(x-r*2.8,y);ctx.lineTo(x+r*2.8,y);ctx.moveTo(x,y-r*2.8);ctx.lineTo(x,y+r*2.8);ctx.stroke();}}
   }
   if(spot==='lagoon'){
-   for(let i=0;i<90;i++){const x=hash(i)*w,y=hash(i*3.3)*horizon*.95,tw=.4+.6*Math.abs(Math.sin(t*(.6+hash(i*7))*2+i));ctx.fillStyle='rgba(255,255,255,'+tw*.85+')';ctx.beginPath();ctx.arc(x,y,R*.0018*(1+hash(i*9)*1.4),0,TAU);ctx.fill();}
+   for(let i=0;i<90;i++){const x=hash(i)*w,y=hash(i*3.3)*horizon*.95,tw=.32+.68*Math.pow(Math.abs(Math.sin(t*(.6+hash(i*7))*2+i)),1.45),r=R*.0018*(1+hash(i*9)*1.4);ctx.fillStyle='rgba(255,255,255,'+tw*.86+')';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();if(i%15===0){ctx.strokeStyle='rgba(220,230,255,'+tw*.34+')';ctx.lineWidth=Math.max(.7,R*.0012);ctx.beginPath();ctx.moveTo(x-r*3,y);ctx.lineTo(x+r*3,y);ctx.moveTo(x,y-r*3);ctx.lineTo(x,y+r*3);ctx.stroke();}}
    const mx=w*.78,my=horizon*.36,mr=R*.075;
    const halo=ctx.createRadialGradient(mx,my,mr*.6,mx,my,mr*4);halo.addColorStop(0,'rgba(220,230,255,.45)');halo.addColorStop(1,'rgba(220,230,255,0)');ctx.fillStyle=halo;ctx.fillRect(0,0,w,horizon);
    ctx.fillStyle='#f4f6ff';ctx.beginPath();ctx.arc(mx,my,mr,0,TAU);ctx.fill();
@@ -301,6 +301,11 @@
  // Fine foam glints along the near edges frame the water without blocking casts.
  function drawWaterEdge(ctx,w,h,th,spot,t){
   const {horizon,deckY}=layout(w,h),R=Math.min(w,h);ctx.save();ctx.beginPath();ctx.rect(0,horizon,w,deckY-horizon);ctx.clip();
+  // A broken, continuous foam seam ties the small shoreline glints together.
+  ctx.strokeStyle=spot==='lagoon'?'rgba(204,220,255,.2)':spot==='reef'?'rgba(255,246,220,.3)':'rgba(239,255,255,.25)';
+  ctx.lineWidth=Math.max(1,R*.003);ctx.beginPath();
+  for(let x=0;x<=w;x+=R*.035){const u=x/w,y=deckY-R*(.025+.009*Math.sin(u*TAU*3+t*.8)+.004*Math.sin(u*TAU*8-t*1.1));if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+  ctx.stroke();
   for(let side=0;side<2;side++){const sign=side?-1:1;for(let i=0;i<9;i++){const u=i/8,x=side?w-u*R*.2:u*R*.2,y=deckY-R*(.035+u*.018)+Math.sin(t*1.4+i*.8)*R*.003,width=R*(.018+hash(i+side*9)*.018);
    ctx.strokeStyle=spot==='lagoon'?'rgba(190,218,255,.24)':spot==='reef'?'rgba(255,244,213,.34)':'rgba(236,255,255,.32)';ctx.lineWidth=Math.max(1,R*.004);ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+sign*width*.5,y-R*.004,x+sign*width,y);ctx.stroke();
    if(i%2===0){ctx.fillStyle=spot==='lagoon'?'rgba(195,225,255,.22)':'rgba(255,255,255,.28)';ctx.beginPath();ctx.arc(x+sign*width*.55,y-R*.003,R*.0035,0,TAU);ctx.fill();}}}
@@ -316,7 +321,7 @@
   }
   if(spot==='lake'){ // pines on the far shore
    // Wind moves only the tree tips, preserving a calm, distant skyline.
-   for(let i=0;i<26;i++){const x=hash(i*2.2)*w,s=h*(.02+hash(i*5.1)*.025),y=horizon-h*.012,sway=Math.sin(t*.7+i*.8)*s*.07;ctx.fillStyle=i%2?'#2f6f3a':'#3a7f44';ctx.beginPath();ctx.moveTo(x+sway,y-s*2.2);ctx.lineTo(x+s*.55,y);ctx.lineTo(x-s*.55,y);ctx.fill();}
+   for(let i=0;i<26;i++){const x=hash(i*2.2)*w,s=h*(.02+hash(i*5.1)*.025),y=horizon-h*.012,sway=Math.sin(t*.7+i*.8)*s*.07;ctx.fillStyle='#244f35';ctx.fillRect(x-s*.035,y-s*.35,s*.07,s*.4);for(let tier=0;tier<3;tier++){const ty=y-s*(.55+tier*.52),spread=s*(.62-tier*.12),lean=sway*(.35+tier*.22);ctx.fillStyle=(i+tier)%2?'#347b43':'#286b3b';ctx.beginPath();ctx.moveTo(x+lean,ty-s*.9);ctx.quadraticCurveTo(x+spread*.9+lean*.3,ty-s*.25,x+spread,ty);ctx.lineTo(x-spread,ty);ctx.quadraticCurveTo(x-spread*.9+lean*.3,ty-s*.25,x+lean,ty-s*.9);ctx.fill();ctx.strokeStyle='rgba(183,226,156,.16)';ctx.lineWidth=Math.max(.7,s*.035);ctx.beginPath();ctx.moveTo(x+lean,ty-s*.72);ctx.lineTo(x+lean,ty-s*.12);ctx.stroke();}}
   }else if(spot==='reef'){ // palm island
    const ix=w*.22,iy=horizon-h*.004;ctx.fillStyle='#f2d49a';ctx.beginPath();ctx.ellipse(ix,iy,w*.09,h*.012,0,Math.PI,TAU);ctx.fill();
    for(const [dx,hh,lean] of [[-.02,.1,-.25],[.02,.08,.2]]){
@@ -334,7 +339,7 @@
    }
   }else{ // willow trees and fireflies
    // Heavy willow crowns drift slowly in the night breeze.
-   for(let i=0;i<7;i++){const x=hash(i*4.4)*w,y=horizon,s=h*(.05+hash(i)*.04),sway=Math.sin(t*.48+i*1.3)*s*.07;ctx.fillStyle='#1a1440';ctx.beginPath();ctx.ellipse(x+sway,y-s,s*.9,s*.75,0,0,TAU);ctx.fill();ctx.strokeStyle='#241b50';ctx.lineWidth=Math.max(1,s*.12);ctx.beginPath();ctx.moveTo(x,y-s*.4);ctx.quadraticCurveTo(x+sway*.45,y-s*.18,x+sway,y);ctx.stroke();}
+   for(let i=0;i<7;i++){const x=hash(i*4.4)*w,y=horizon,s=h*(.05+hash(i)*.04),sway=Math.sin(t*.48+i*1.3)*s*.07;ctx.fillStyle='#1a1440';ctx.beginPath();ctx.ellipse(x+sway,y-s,s*.9,s*.75,0,0,TAU);ctx.fill();ctx.strokeStyle='#241b50';ctx.lineWidth=Math.max(1,s*.12);ctx.beginPath();ctx.moveTo(x,y-s*.4);ctx.quadraticCurveTo(x+sway*.45,y-s*.18,x+sway,y);ctx.stroke();for(let vine=0;vine<5;vine++){const vx=x+sway+(vine-2)*s*.25,drop=s*(.42+.12*Math.sin(vine*2+i));ctx.strokeStyle=vine%2?'rgba(92,112,150,.72)':'rgba(128,113,174,.72)';ctx.lineWidth=Math.max(1,s*.035);ctx.beginPath();ctx.moveTo(vx,y-s*.62);ctx.quadraticCurveTo(vx+Math.sin(t*.8+vine+i)*s*.08,y-drop*.55,vx+Math.sin(t*1.1+vine*1.7)*s*.1,y+drop*.55);ctx.stroke();}}
   }
  }
  function drawWater(ctx,w,h,th,spot,t){
@@ -370,9 +375,9 @@
   if(spot==='lake'){ // lily pads
    for(const [px,py,r] of [[.08,.72,.05],[.16,.78,.035],[.92,.68,.04],[.85,.75,.03]]){const x=w*px,y=lerp(horizon,deckY,py),rr=Math.min(w,h)*r;ctx.fillStyle='#3e9a4a';ctx.beginPath();ctx.ellipse(x,y,rr,rr*.38,0,.3,TAU-.1);ctx.lineTo(x,y);ctx.fill();ctx.fillStyle='#5cba5c';ctx.beginPath();ctx.ellipse(x-rr*.1,y-rr*.05,rr*.6,rr*.2,0,0,TAU);ctx.fill();if(px<.1){ctx.fillStyle='#ffb3d1';ctx.beginPath();ctx.arc(x+rr*.3,y-rr*.12,rr*.18,0,TAU);ctx.fill();}}
   }else if(spot==='reef'){ // coral under the clear water
-   for(let i=0;i<9;i++){const x=hash(i*3.7)*w,y=lerp(horizon,deckY,.6+hash(i)*.35),s=Math.min(w,h)*(.03+hash(i*2)*.03);ctx.fillStyle=['rgba(255,110,150,.35)','rgba(255,200,90,.32)','rgba(160,110,255,.3)'][i%3];for(let k=0;k<5;k++){ctx.beginPath();ctx.ellipse(x+(k-2)*s*.35,y-s*.3*Math.abs(Math.sin(k)),s*.18,s*.45,(k-2)*.3,0,TAU);ctx.fill();}}
+   for(let i=0;i<9;i++){const x=hash(i*3.7)*w,y=lerp(horizon,deckY,.6+hash(i)*.35),s=Math.min(w,h)*(.03+hash(i*2)*.03),current=Math.sin(t*.72+i*1.4)*s*.12;ctx.fillStyle=['rgba(255,110,150,.35)','rgba(255,200,90,.32)','rgba(160,110,255,.3)'][i%3];for(let k=0;k<5;k++){const bend=Math.sin(t*.8+i+k*.7)*s*.1;ctx.beginPath();ctx.ellipse(x+(k-2)*s*.35+current+bend,y-s*.3*Math.abs(Math.sin(k)),s*.18,s*.45,(k-2)*.3+Math.sin(t+i+k)*.04,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,245,226,.34)';ctx.lineWidth=Math.max(.7,s*.035);ctx.beginPath();ctx.moveTo(x+(k-2)*s*.35+current+bend,y-s*.18);ctx.lineTo(x+(k-2)*s*.35+current+bend+s*.025,y-s*.52);ctx.stroke();}}
   }else{ // glowing lily pads and fireflies
-   for(let i=0;i<5;i++){const x=w*(i<3?.04+i*.07:.84+(i-3)*.08),y=lerp(horizon,deckY,.62+hash(i)*.3),rr=Math.min(w,h)*.035;ctx.fillStyle='rgba(80,220,200,.35)';ctx.beginPath();ctx.ellipse(x,y,rr,rr*.35,0,0,TAU);ctx.fill();}
+   for(let i=0;i<5;i++){const x=w*(i<3?.04+i*.07:.84+(i-3)*.08),y=lerp(horizon,deckY,.62+hash(i)*.3),rr=Math.min(w,h)*.035,bob=Math.sin(t*1.25+i*1.8)*rr*.1;ctx.fillStyle='rgba(80,220,200,.35)';ctx.beginPath();ctx.ellipse(x+bob,y,rr,rr*.35,Math.sin(t+i)*.06,0,TAU);ctx.fill();ctx.strokeStyle='rgba(198,255,233,.28)';ctx.lineWidth=Math.max(1,rr*.045);ctx.beginPath();ctx.arc(x+bob-rr*.12,y-rr*.04,rr*.58,Math.PI*1.12,Math.PI*1.78);ctx.stroke();}
    for(let i=0;i<18;i++){const x=(hash(i*5.5)*w+Math.sin(t*.5+i)*w*.03),y=horizon-h*.06+Math.sin(t*.8+i*2)*h*.05+hash(i)*h*.25,a=.4+.6*Math.abs(Math.sin(t*2+i));ctx.fillStyle='rgba(255,250,150,'+a+')';ctx.shadowColor='#fff68a';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,Math.min(w,h)*.004,0,TAU);ctx.fill();}ctx.shadowBlur=0;
   }
  }
