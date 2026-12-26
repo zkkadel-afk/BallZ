@@ -72,7 +72,37 @@
   }
   if(!p)p=Art.waterPoint(w,h,.2+Math.random()*.7,(Math.random()-.5)*1.4);
   const pick=Core.pickFish(spot,{catches:catches.length,power:.55,recent});
-  fishTargets.push({x:p.x,y:p.y,scale:p.scale,size:.75+Math.random()*.55,fish:pick.fish,hiddenUntil:0});
+  const angle=Math.random()*Math.PI*2,speed=R*(.012+Math.random()*.012);
+  fishTargets.push({x:p.x,y:p.y,homeX:p.x,homeY:p.y,scale:p.scale,size:.75+Math.random()*.55,fish:pick.fish,hiddenUntil:0,
+   vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed*.32,phase:Math.random()*Math.PI*2,speed});
+ }
+ function swimFishTargets(dt,t){
+  if(!fishTargets.length)return;
+  const bounds=Art.layout(W,H),R=Math.min(W,H),left=W*.08,right=W*.94,top=bounds.horizon+H*.1,bottom=bounds.deckY-H*.1;
+  for(const f of fishTargets){
+   if(f.hiddenUntil>t)continue;
+   const dx=bobber?bobber.x-f.x:0,dy=bobber?bobber.y-f.y:0,d=bobber?Math.hypot(dx,dy):Infinity;
+   // Fish patrol naturally; when a bobber lands nearby, curious fish turn
+   // toward it and circle before committing to a bite.
+   const curiosity=bobber?clamp(1-d/(R*.42),0,1):0;
+   const turn=Math.sin(t*.7+f.phase)*.7;
+   const tx=Math.cos(f.phase+t*.28)*f.speed+Math.cos(turn)*f.speed*.45;
+   const ty=Math.sin(f.phase+t*.24)*f.speed*.28;
+   f.vx+=(tx-f.vx)*Math.min(1,dt*1.1);
+   f.vy+=(ty-f.vy)*Math.min(1,dt*1.1);
+   if(curiosity>0){
+    const orbitX=dx/Math.max(1,d),orbitY=dy/Math.max(1,d);
+    const swirl=Math.sin(t*1.8+f.phase)*.38;
+    f.vx+=(orbitX+swirl)*f.speed*curiosity*1.8*dt;
+    f.vy+=(orbitY-swirl)*f.speed*curiosity*1.1*dt;
+   }
+   f.x=clamp(f.x+f.vx*dt,left,right);
+   f.y=clamp(f.y+f.vy*dt,top,bottom);
+   if(f.x<=left+1||f.x>=right-1)f.vx*=-.8;
+   if(f.y<=top+1||f.y>=bottom-1)f.vy*=-.8;
+   f.x+=(f.homeX-f.x)*dt*.006;
+   f.y+=(f.homeY-f.y)*dt*.006;
+  }
  }
  function ensureFishSchool(){
   if(fishTargets.length)return;
@@ -496,6 +526,7 @@
   W=w;H=h;return scale;
  }
  function update(t,dt){
+  swimFishTargets(dt,t);
   // a flick waits a moment so a red/blue/green tap can win instead
   if(castPending&&t-castPending.at>.14){const p=castPending;castPending=null;if(t-lastNavAt>.45){if(phase==='ready')cast(p.power);}}
   if(phase==='casting'&&castAnim&&t-castAnim.start>=castAnim.dur)landBobber();
@@ -537,7 +568,7 @@
   // Fixed school silhouettes: only the bobber moves.
   if(phase==='ready'||phase==='waiting'||phase==='bite'){
    ensureFishSchool();
-   for(const f of fishTargets){if(f.hiddenUntil>t)continue;const s=Math.min(w,h)*.052*f.size*f.scale;ctx.save();ctx.globalAlpha=activeTarget===f?.42:.24;Art.drawFish(ctx,f.fish,f.x,f.y,s,{t:T,swim:0,silhouette:true});ctx.restore();}
+   for(const f of fishTargets){if(f.hiddenUntil>t)continue;const s=Math.min(w,h)*.052*f.size*f.scale,near=bobber?Math.hypot(f.x-bobber.x,(f.y-bobber.y)*1.1):Infinity;ctx.save();ctx.globalAlpha=activeTarget===f?.48:near<Math.min(w,h)*.22?.34:.24;Art.drawFish(ctx,f.fish,f.x,f.y+Math.sin(T*2+f.phase)*s*.035,s,{t:T,swim:.18+Math.sin(T*2+f.phase)*.16,silhouette:true});if(near<Math.min(w,h)*.22){Art.drawRipple(ctx,f.x,f.y+s*.08,s*.8,T*.55+f.phase,th.glint);}ctx.restore();}
   }
   // fighting fish thrashing at the end of the line
   let lineEnd=null;
