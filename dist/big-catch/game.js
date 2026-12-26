@@ -29,7 +29,7 @@
     <div class="bc-steer-key bc-green"><b>GREEN</b><strong>▲</strong><span>UP</span></div>
     <div class="bc-steer-key bc-toss"><b>TOSS</b><strong>▼</strong><span>DOWN</span></div>
    </div>
-   <div class="bc-steer-foot"><b>ONE PRESS = ONE STEP</b><span>SHAKE = HOOK THE FISH</span></div>
+   <div class="bc-steer-foot"><b>ONE PRESS = 10% · 5 TO EDGE</b><span>SHAKE = HOOK THE FISH</span></div>
   </div>
   <div class="bc-fight" hidden aria-hidden="true">
    <div class="bc-track"><span class="bc-boat-icon"></span><span class="bc-fish-icon"></span></div>
