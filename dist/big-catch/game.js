@@ -690,7 +690,7 @@
   _debug:{get phase(){return phase;},get spot(){return spot;},get catches(){return catches;},get fight(){return fight;},get legendsAwake(){return legendsAwake;},cast,bite,hookFish,setSpot,navAction,openOverlay,closeOverlays,continueFromCatch,
    land(){if(fight){fight.dist=0;}},
    // Deterministic browser smoke-test setup; normal fishing still uses the live fish approach.
-   prepareBiteForTest(){if(!bobber)return false;ensureFishSchool();activeTarget=fishTargets.find(f=>f.hiddenUntil<=now())||fishTargets[0]||null;if(!activeTarget)return false;activeTarget.x=bobber.x;activeTarget.y=bobber.y;activeTarget.hiddenUntil=0;bite();return phase==='bite';},
+   prepareBiteForTest(){if(!bobber)return false;ensureFishSchool();activeTarget=fishTargets.find(f=>f.hiddenUntil<=now())||fishTargets[0]||null;if(!activeTarget)return false;activeTarget.fish=Core.FISH.find(f=>f.spot===spot&&f.rarity==='common')||activeTarget.fish;activeTarget.x=bobber.x;activeTarget.y=bobber.y;activeTarget.hiddenUntil=0;castPower=.35;castDist=.4;bite();return phase==='bite';},
    sample:(a,g,dt)=>motionSample(a,g,dt),get waitUntil(){return waitUntil;},set waitUntil(v){waitUntil=v;}}
  };
 })();
