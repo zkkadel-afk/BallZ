@@ -60,10 +60,15 @@ assert(hooked(Array.from({length:200},(_,i)=>[[14*Math.sin(i*dt*2*Math.PI*6),G,0
 assert(hooked([...flick(.2,2,10)]),'a flick hooks');
 assert(hooked(Array.from({length:40},(_,j)=>[[0,0,G+(j<6?20*G*Math.sin(Math.PI*(j+.5)/6):0)],[3,1,1]])),'a hard slap hooks');
 
-// 5. Reeling: spin speed in rad/s. Two turns a second is full speed.
-assert.equal(C.reelFromGyro([0,0,0]),0);assert.equal(C.reelFromGyro([0,0,1]),0);
-assert(C.reelFromGyro([0,0,2*Math.PI])>.4&&C.reelFromGyro([0,0,2*Math.PI])<.7,'one turn a second is about half speed');
-assert.equal(C.reelFromGyro([0,0,4*Math.PI]),1);assert.equal(C.reelFromGyro([0,30,0]),1,'spinning any way reels');
+// 5. Ball2 reeling: hold the Racing grip (green seam upright) and roll backward.
+const grip=[Math.SQRT1_2,Math.SQRT1_2,0,0];
+assert.equal(C.reelFromBackwardSpin([0,0,0],grip),0,'still grip does not reel');
+assert(C.reelFromBackwardSpin([0,-6.3,0],grip)>.4&&C.reelFromBackwardSpin([0,-6.3,0],grip)<.7,'one backward turn a second is about half speed');
+assert.equal(C.reelFromBackwardSpin([0,-12,0],grip),1,'two backward turns a second reels at full speed');
+assert.equal(C.reelFromBackwardSpin([0,12,0],grip),0,'forward roll does not reel');
+assert.equal(C.reelFromBackwardSpin([12,0,0],grip),0,'sideways shaking does not reel');
+assert.equal(C.reelFromBackwardSpin([0,-12,0],[1,0,0,0]),0,'wrong grip orientation does not reel');
+assert.equal(C.reelFromBackwardSpin([0,-12,0],null),0,'missing pose is safe');
 const meter=new C.ReelMeter();for(let i=0;i<800;i++)meter.step(1,dt);assert(meter.value>.99);for(let i=0;i<80;i++)meter.step(0,dt);assert(meter.value>.6,'a quick stop does not drop the reel at once');
 
 // 6. The fight: you can lose by not reeling, but steady reeling lands every fish.

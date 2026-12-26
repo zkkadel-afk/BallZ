@@ -217,11 +217,11 @@
  }
  function paintPrompt(){
   const ball=ballReady,phone=!ball&&now()-phoneAt<4;
-  const main={ready:'Flick to cast!',casting:'',waiting:'Wait for a bite…',bite:'Shake!',fight:'Spin to reel!',caught:ball?'Flick to fish again':'',escaped:ball?'Flick to fish again':''}[phase];
+  const main={ready:'Flick to cast!',casting:'',waiting:'Wait for a bite…',bite:'Shake!',fight:'Roll backward to reel!',caught:ball?'Flick to fish again':'',escaped:ball?'Flick to fish again':''}[phase];
   let sub='';
   if(phase==='ready')sub=ball?'Swing to cast · Red or blue: new spot · Toss: fish book or Home':phone?'Flick your phone, or tap Cast':'Swipe up on the water, or tap Cast';
   else if(phase==='bite')sub=ball?'Shake the ball!':'Tap anywhere!';
-  else if(phase==='fight')sub=ball?'Turn the ball round and round like a reel':phone?'Spin your phone, or hold the button':'Hold the button, or draw circles';
+  else if(phase==='fight')sub=ball?'Hold like Racing: green line vertical. Roll backward in your hand.':phone?'Spin your phone, or hold the button':'Hold the button, or draw circles';
   else if(phase==='waiting')sub=ball?'One press moves one step · Find a shadow · Shake to hook':'Drag the bobber to a fish shadow';
   const pm=$('.bc-prompt-main'),ps=$('.bc-prompt-sub');
   if(pm.textContent!==main)pm.textContent=main;if(ps.textContent!==sub)ps.textContent=sub;
@@ -471,14 +471,14 @@
  // Shared motion path for Ball2 and phone motion. Every kind of motion is
  // welcome: a hard hit or a wild swing just casts, hooks or reels. Nothing
  // a player does by accident costs them a fish.
- function motionSample(a,g,dt){
+ function motionSample(a,g,dt,q=null){
   if(overlayOpen()||!Array.isArray(a)||!Array.isArray(g))return;
   motionAt=now();
   const x=Core.moveLevel(a,g);
   if(phase==='ready'){const f=flick.step(x,dt);if(f&&!castPending)castPending={power:f.power,at:now()};}
   else flick.step(0,dt);
   if(phase==='bite'&&hook.step(x,dt))hookFish();
-  if(phase==='fight')reel.step(Core.reelFromGyro(g),dt);
+  if(phase==='fight')reel.step(q?Core.reelFromBackwardSpin(g,q):Core.reelFromGyro(g),dt);
   if((phase==='caught'&&now()-phaseAt>1.3||phase==='escaped'&&now()-phaseAt>.9)&&x>.35){
    // a flick from the catch screen goes straight into the next cast
    continueFromCatch();flick.reset();castPending={power:clamp(.4+x*.6,0,1),at:now()};
@@ -558,7 +558,7 @@
    }
    if(fight){
     fight.side=Math.sin(t*(fight.running?2.6:1.1))*(fight.running?.7:.3);
-    if(fight.escape>.45&&t-lastWarnVoice>7){lastWarnVoice=t;speak('Spin, spin, spin!',2);}
+    if(fight.escape>.45&&t-lastWarnVoice>7){lastWarnVoice=t;speak('Roll it backward! Keep the green line vertical!',2);}
     const track=$('.bc-fish-icon');track.style.left=(8+86*clamp(fight.dist,0,1))+'%';
     $('.bc-away span').style.width=(fight.escape*100).toFixed(1)+'%';
     $('.bc-fight').classList.toggle('bc-danger',fight.escape>.45);

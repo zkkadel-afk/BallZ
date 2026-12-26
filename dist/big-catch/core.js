@@ -144,8 +144,20 @@
   const m=Math.hypot(a[0],a[1],a[2])/G,dyn=Math.abs(m-1),spd=Math.hypot(g[0],g[1],g[2]);
   return clamp(Math.max((dyn-.45)/1.6,(spd-4)/10),0,1);
  }
- // Reel speed from spin: about two turns a second (12.6 rad/s) is full speed.
+ // Phone fallback: angular movement only, never linear shaking.
  function reelFromGyro(g){const spd=Math.hypot(g[0],g[1],g[2]);return clamp((spd-1.6)/9,0,1);}
+ // Ball2 reel: hold it like Racing (green seam upright, blue/red axis level)
+ // and roll it backwards around that blue/red axis. The calibrated pose is
+ // used only to reject a badly tilted grip; the signed gyro axis does the work.
+ function reelFromBackwardSpin(g,q){
+  if(!Array.isArray(g)||g.length!==3||!g.every(Number.isFinite)||!Array.isArray(q)||q.length!==4||!q.every(Number.isFinite))return 0;
+  const n=Math.hypot(...q);if(n<.94||n>1.06)return 0;
+  const [w,x,y,z]=q.map(v=>v/n),up=[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)];
+  if(Math.abs(up[1])>.5)return 0; // keep the green seam close to vertical
+  const spin=Math.max(0,-g[1]); // backward roll; forward roll is deliberately ignored
+  if(Math.hypot(g[0],g[2])>Math.max(5,spin*1.5))return 0;
+  return clamp((spin-1.5)/9.5,0,1);
+ }
  // Mouse/finger circling the reel: angular speed in radians per second.
  function reelFromCircle(rad){return clamp((Math.abs(rad)-1.5)/9,0,1);}
 
@@ -235,5 +247,5 @@
  }
  const sizeText=inches=>inches>=24?Math.floor(inches/12)+' ft '+(inches%12?inches%12+' in':''):inches+' in';
 
- return {SPOTS,SPOT_IDS,FISH,RARITY,SUPER_RARE_AFTER,byId:id=>byId.get(id)||null,fishAt,rarityWeights,pickFish,fishPopulation,moveLevel,reelFromGyro,reelFromCircle,FlickDetector,HookDetector,ReelMeter,Fight,summary,sizeText:s=>sizeText(s).trim(),clamp};
+ return {SPOTS,SPOT_IDS,FISH,RARITY,SUPER_RARE_AFTER,byId:id=>byId.get(id)||null,fishAt,rarityWeights,pickFish,fishPopulation,moveLevel,reelFromGyro,reelFromBackwardSpin,reelFromCircle,FlickDetector,HookDetector,ReelMeter,Fight,summary,sizeText:s=>sizeText(s).trim(),clamp};
 });
