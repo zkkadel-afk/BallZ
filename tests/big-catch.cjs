@@ -103,6 +103,15 @@ assert(artSource.includes('Wind moves only the tree tips')&&artSource.includes('
 assert(artSource.includes('const phase=t*.92+k*.73+dx*23')&&artSource.includes('Math.sin(t*.82+dx*19)*h*.0025'),'reef palm trunks and individual fronds flex subtly in the wind');
 assert(artSource.includes('Paired side blades bend at different rates')&&artSource.includes('const leafSpread=R*(.014+.004*Math.sin(t*1.1+i))'),'shoreline reeds have layered wind-responsive side blades');
 assert(artSource.includes('Short side branches catch the light as the coral tips drift with the current')&&artSource.includes('Math.sin(t*.8+i*1.4)*R*.003'),'reef coral branches sway gently with the current');
+assert(artSource.includes('twinkle*.82')&&artSource.includes('rgba(225,235,255,'),'night sky stars twinkle with occasional cross-shaped glints');
+assert(artSource.includes('broken, continuous foam seam')&&artSource.includes('u*TAU*8-t*1.1'),'shoreline has a continuous animated foam seam');
+assert(artSource.includes('tier<3')&&artSource.includes('Layered pine shoreline'),'distant pines have layered boughs and moving tips');
+assert(artSource.includes('vine<5')&&artSource.includes('willow hanging tendrils'),'lagoon willows have gently drifting hanging tendrils');
+assert(artSource.includes('floating lagoon pads')&&artSource.includes('bob=Math.sin(t*1.25+i*1.8)*rr*.1'),'lagoon lily pads bob and catch a soft highlight');
+assert(artSource.includes('reef coral current and highlights')&&artSource.includes('Math.sin(t*.72+i*1.4)*s*.12'),'reef coral sways subtly with current and carries fine highlights');
+assert(artSource.includes('Fine animated ribs inside the dorsal and lower fins')&&artSource.includes('broken pearly flank stripe'),'fish fins have fine rays and bodies have a soft pearly flank highlight');
+assert(artSource.includes('thin atmospheric veil softens the horizon'),'distant shore and water have atmospheric separation');
+assert(artSource.includes('Stainless guide loops follow the rod')&&artSource.includes('Spinning reel: frame, spool face'),'fishing rod has polished tangent-aligned line guides and a detailed spinning reel');
 assert(artSource.includes('A cool underside and warm upper rim give each drifting cloud a soft, layered volume')&&artSource.includes('ctx.arc(x-cw*.18,y-cw*.055,cw*.16'),'drifting clouds have shaded undersides and soft sunlit rims');
 assert(artSource.includes('const flicker=night?.88+.12*Math.sin(t*1.8+dx*7):1')&&artSource.includes('rgba(255,205,105,.22)'),'night cabin windows glow softly and flicker behind divided panes');
 assert(artSource.includes('Broken, wind-shifted highlights make the sun path read as moving water')&&artSource.includes('const d=i/23,y=lerp(horizon+h*.025,deckY-h*.025,d),spread=w*(.018+d*.17)'),'sun and moon reflections break into moving surface glints');
@@ -212,3 +221,21 @@ assert(game.includes('screenShake=Math.max(screenShake,5)')&&game.includes('ctx.
 assert(game.includes('activeTarget.hiddenUntil=now()+2'), 'missed fish hides temporarily');
 assert(game.includes('addFishTarget();'), 'caught fish is replaced');
 assert(game.includes('One press moves one step'), 'clear steering prompt');
+
+assert(game.includes("fight=new Core.Fight(pick.fish,{start:castDist})")&&game.includes("setPhase('fight')"),'hooking a fish enters the fight phase');
+
+assert(artSource.includes('Individually laid roof courses')&&artSource.includes('brass latch'),'cabin has layered roof shingles, a framed plank door and a brass latch');
+assert(artSource.includes('Bright gunwale')&&artSource.includes('narrow bench'),'distant boats have a finished gunwale and interior bench');
+assert(artSource.includes('Lantern room glass')&&artSource.includes('beacon legible at a glance'),'reef lighthouse has glass panes, a lens and balcony rail');
+assert(artSource.includes('Soft concentric rings drift outward')&&artSource.includes('Sunlit sand shelves'),'lake pads create surface rings and the reef has sandy shelf detail');
+assert(artSource.includes('rgba(196,231,255,.16)')&&artSource.includes('rgba(226,255,245,.22)'),'lagoon pads carry cool moonlit rings and surface highlights');
+
+for(const rule of ['.bc-prompt{padding:10px 20px 11px','.bc-fight{padding:9px 12px 11px','.bc-track:after','.bc-book-spots li:not(.bc-locked):hover','@keyframes bc-track-glint','@media(prefers-reduced-motion:reduce)'])assert(bookCss.includes(rule),'cinematic HUD finish includes '+rule);
+
+assert(artSource.includes('Perspective grain, board seams and paired brass fasteners'),'the deck has perspective grain, board seams and paired fasteners');
+assert(artSource.includes('Molded lid ribs')&&artSource.includes('cold condensation beads')&&artSource.includes('Subtle molded ribs'),'the cooler has detailed lid ribs, shell molding and condensation');
+
+assert(!artSource.includes('RANDOM_SEED('),'deck grain uses the shared deterministic scene hash, not an undefined helper');
+
+assert(artSource.includes('Cork grip: tapered warm cork')&&artSource.includes('Stainless guide loops follow the rod')&&artSource.includes('Spinning reel: frame, spool face'),'rod has a cork handle, tangent-aligned metal guides and a detailed spinning reel');
+assert(artSource.includes('Dark translucent edge keeps monofilament visible')&&artSource.includes('moving pinprick of reflected light'),'fishing line has a readable dark edge and moving specular glint');

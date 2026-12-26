@@ -324,7 +324,7 @@
   pick.inches=Math.round(pick.fish.min+(pick.fish.max-pick.fish.min)*(1-Math.pow(Math.random(),1.6)));
   pick.big=pick.inches>=pick.fish.min+(pick.fish.max-pick.fish.min)*.85;
   recent.push(pick.fish.id);if(recent.length>6)recent.shift();
-  hooked=pick;fight=new Core.Fight(pick.fish,{start:castDist});missed=0;reel.reset();
+  hooked=pick;fight=new Core.Fight(pick.fish,{start:castDist});missed=0;reel.reset();setPhase('fight');
   const big=pick.fish.rarity==='rare'||pick.fish.rarity==='super'||pick.big;
   if(big){banner('Big fish!','big',1400);speak('Big fish! Hold on tight!',2);}
   else speak('Fish on! Spin the ball to reel it in!',2,firstFight?0:45);
@@ -688,6 +688,9 @@
   },
   // for tests and previews
   _debug:{get phase(){return phase;},get spot(){return spot;},get catches(){return catches;},get fight(){return fight;},get legendsAwake(){return legendsAwake;},cast,bite,hookFish,setSpot,navAction,openOverlay,closeOverlays,continueFromCatch,
-   land(){if(fight){fight.dist=0;}},sample:(a,g,dt)=>motionSample(a,g,dt),get waitUntil(){return waitUntil;},set waitUntil(v){waitUntil=v;}}
+   land(){if(fight){fight.dist=0;}},
+   // Deterministic browser smoke-test setup; normal fishing still uses the live fish approach.
+   prepareBiteForTest(){if(!bobber)return false;ensureFishSchool();activeTarget=fishTargets.find(f=>f.hiddenUntil<=now())||fishTargets[0]||null;if(!activeTarget)return false;activeTarget.fish=Core.FISH.find(f=>f.spot===spot&&f.rarity==='common')||activeTarget.fish;activeTarget.x=bobber.x;activeTarget.y=bobber.y;activeTarget.hiddenUntil=0;castPower=.35;castDist=.4;bite();return phase==='bite';},
+   sample:(a,g,dt)=>motionSample(a,g,dt),get waitUntil(){return waitUntil;},set waitUntil(v){waitUntil=v;}}
  };
 })();
