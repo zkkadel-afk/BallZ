@@ -112,6 +112,27 @@
   ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x+r*.36,y-r*.22,r*.24,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(x+r*.02,y+r*.28,r*.11,0,TAU);ctx.fill();
  }
  // Draws a fish facing right, centred on (x,y), L pixels long.
+ function drawFishFinish(ctx,f,L,H,t,wag){
+  const fin=f.colors[2],accent=f.colors[3],s=SHAPES[f.shape]||SHAPES.classic;
+  // Fine rays inside the tail make the swimming motion readable at game scale.
+  ctx.save();tailPath(ctx,L,H,f.shape,wag);ctx.clip();
+  ctx.strokeStyle=rgba(fin,.48);ctx.lineWidth=Math.max(.65,L*.006);
+  const root=-L*.5+L*s.tail,end=-L*.5,spread=Math.max(H*.5*1.1,L*.13)*(f.shape==='koi'?1.5:1);
+  for(let i=0;i<7;i++){const v=(i-3)/3;ctx.beginPath();ctx.moveTo(root+L*.015,v*H*.035);ctx.quadraticCurveTo(lerp(root,end,.55),v*spread*.48,end-L*.015,v*spread*.82+wag*L*.025);ctx.stroke();}
+  ctx.restore();
+  // A few translucent scale crescents catch the light on the shoulder.
+  bodyPath(ctx,L,H,f.shape);ctx.save();ctx.clip();
+  ctx.strokeStyle=rgba(accent,.24);ctx.lineWidth=Math.max(.65,L*.004);
+  const rows=f.shape==='tall'||f.shape==='round'?3:2;
+  for(let row=0;row<rows;row++)for(let col=0;col<5;col++){
+   const x=L*(.19-col*.105),y=H*((row-(rows-1)/2)*.17);
+   ctx.beginPath();ctx.arc(x,y,L*.028,.18,Math.PI-.18);ctx.stroke();
+  }
+  // A soft dorsal sheen gives the body a more dimensional finish.
+  ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=Math.max(1,L*.012);ctx.beginPath();
+  ctx.moveTo(L*.27,-H*.43);ctx.quadraticCurveTo(-L*.02,-H*.62,-L*.31,-H*.34);ctx.stroke();
+  ctx.restore();
+ }
  function drawFish(ctx,f,x,y,L,{angle=0,flip=false,t=0,alpha=1,silhouette=false,glow=null,swim=1}={}){
   if(!f||!(L>1))return;
   const s=SHAPES[f.shape]||SHAPES.classic,H=L*s.h,[body,belly,fin,acc]=f.colors;
@@ -127,6 +148,7 @@
   // fins behind the body
   ctx.fillStyle=fill(rgba(fin,.92));ctx.strokeStyle=outline;ctx.lineWidth=lw;
   tailPath(ctx,L,H,f.shape,wag);ctx.fill();ctx.stroke();
+  if(!silhouette)drawFishFinish(ctx,f,L,H,t,wag);
   if(f.shape!=='puffer'){finTop(ctx,L,H,f.shape);ctx.fill();ctx.stroke();finBottom(ctx,L,H,f.shape);ctx.fill();ctx.stroke();}
   if(f.pattern==='lion'&&!silhouette){ctx.strokeStyle=rgba(fin,.9);ctx.lineWidth=Math.max(1,L*.012);for(let i=0;i<9;i++){const bx=L*.2-i*L*.06;ctx.beginPath();ctx.moveTo(bx,-H*.4);ctx.lineTo(bx-L*.05,-H*.4-L*(.16+.06*Math.sin(i)));ctx.stroke();ctx.beginPath();ctx.moveTo(bx,H*.4);ctx.lineTo(bx-L*.06,H*.4+L*.12);ctx.stroke();}}
   if(f.shape==='puffer'&&!silhouette){ctx.fillStyle=shade(body,-.25);for(let i=0;i<18;i++){const a=i/18*TAU,rx=L*.4,ry=H/2;const px=L*.04+Math.cos(a)*rx,py=Math.sin(a)*ry;ctx.beginPath();ctx.moveTo(px+Math.cos(a+.25)*L*.02,py+Math.sin(a+.25)*L*.02);ctx.lineTo(px+Math.cos(a)*L*.08,py+Math.sin(a)*L*.08);ctx.lineTo(px+Math.cos(a-.25)*L*.02,py+Math.sin(a-.25)*L*.02);ctx.fill();}}
