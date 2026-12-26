@@ -358,7 +358,7 @@
   }
  }
  function drawWater(ctx,w,h,th,spot,t){
-  const {horizon,deckY}=layout(w,h);
+  const {horizon,deckY}=layout(w,h),R=Math.min(w,h);
   const g=ctx.createLinearGradient(0,horizon,0,h);g.addColorStop(0,th.water[0]);g.addColorStop(.35,th.water[1]);g.addColorStop(1,th.water[2]);
   ctx.fillStyle=g;ctx.fillRect(0,horizon,w,h-horizon);
   drawUnderwaterLife(ctx,w,h,spot,t,th.night);
