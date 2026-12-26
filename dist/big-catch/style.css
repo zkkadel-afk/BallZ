@@ -92,3 +92,26 @@
  #big-catch .bc-prompt{top:clamp(118px,20%,170px)}
 }
 @media (prefers-reduced-motion:reduce){#big-catch *{animation:none!important}}
+
+/* Clear directional Ball2 guide, shown whenever the bobber can be moved. */
+#big-catch .bc-steer-guide{position:absolute;left:50%;bottom:calc(max(94px,env(safe-area-inset-bottom) + 88px));transform:translateX(-50%);z-index:2;width:min(560px,94vw);padding:10px 12px 9px;border:2px solid #ffffff55;border-radius:20px;background:linear-gradient(145deg,#092746ef,#07182fef);box-shadow:0 10px 32px #0008;pointer-events:none}
+#big-catch .bc-steer-title{font-size:clamp(13px,1.4vw,17px);font-weight:1000;letter-spacing:.12em;margin-bottom:7px;color:#fff}
+#big-catch .bc-steer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#big-catch .bc-steer-key{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 5px;padding:5px 8px;border-radius:12px;border:2px solid #ffffff50;background:#ffffff12;text-align:left;min-width:0}
+#big-catch .bc-steer-key b{font-size:clamp(10px,1.1vw,13px);letter-spacing:.06em}
+#big-catch .bc-steer-key strong{grid-column:2;grid-row:1/3;font-size:clamp(24px,3vw,34px);line-height:1}
+#big-catch .bc-steer-key span{font-size:clamp(11px,1.3vw,15px);font-weight:1000}
+#big-catch .bc-steer-key.bc-blue{background:#2366ed55;border-color:#6ea0ff}
+#big-catch .bc-steer-key.bc-red{background:#e43b4c55;border-color:#ff8992}
+#big-catch .bc-steer-key.bc-green{background:#159b6555;border-color:#64e6a0}
+#big-catch .bc-steer-key.bc-toss{background:#ffffff1b;border-color:#ffffff90}
+#big-catch .bc-steer-foot{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:clamp(10px,1.2vw,13px);font-weight:900;letter-spacing:.035em}
+#big-catch .bc-steer-foot b{color:#ffe27a}
+#big-catch .bc-steer-foot span{color:#a9f6c7}
+@media(max-width:650px){
+ #big-catch .bc-steer-guide{bottom:calc(max(88px,env(safe-area-inset-bottom) + 82px));padding:8px 8px 7px}
+ #big-catch .bc-steer-grid{gap:4px}
+ #big-catch .bc-steer-key{padding:5px 4px}
+ #big-catch .bc-steer-foot{font-size:10px}
+}
+@media(max-height:560px){#big-catch .bc-steer-guide{bottom:78px;padding:5px 8px}#big-catch .bc-steer-title{margin-bottom:3px}#big-catch .bc-steer-foot{margin-top:3px}}
