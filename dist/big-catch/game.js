@@ -52,6 +52,7 @@
  </div>`;
  const $=sel=>root.querySelector(sel);
  const stage=$('.bc-stage'),canvas=$('.bc-canvas'),ctx=canvas.getContext('2d');
+ const catchCard=$('.bc-card'),cardFishCanvas=$('.bc-card-fish'),cardFishCtx=cardFishCanvas.getContext('2d');
 
  // ---------- session state (never saved) ----------
  let spot='lake',spotFade=0,catches=[],caughtKinds=new Set(),recent=[],legendsAwake=false;
@@ -365,9 +366,8 @@
  function showCard(){
   const c=caught,f=c.fish,R=RARITY[f.rarity],card=$('.bc-card');
   card.hidden=false;card.dataset.rarity=f.rarity;
-  const fishCanvas=$('.bc-card-fish'),fishCtx=fishCanvas.getContext('2d');
-  fishCtx.clearRect(0,0,fishCanvas.width,fishCanvas.height);
-  Art.drawFish(fishCtx,f,140,66,150,{t:now(),swim:.35});
+  cardFishCtx.clearRect(0,0,cardFishCanvas.width,cardFishCanvas.height);
+  Art.drawFish(cardFishCtx,f,140,66,150,{t:now(),swim:.52});
   $('.bc-name').textContent=f.name;$('.bc-new').hidden=!c.fresh;
   $('.bc-stars').textContent='★'.repeat(R.stars)+' '+R.label;
   const best=catches.every(x=>x.inches<c.inches)&&catches.length>0;
@@ -577,6 +577,7 @@
   const w=W,h=H,T=t-t0;
   ctx.save();if(screenShake>.2)ctx.translate(Math.sin(t*53)*screenShake,Math.cos(t*41)*screenShake*.55);
   const th=Art.drawScene(ctx,w,h,spot,T);
+  if(phase==='caught'&&caught&&!catchCard.hidden){cardFishCtx.clearRect(0,0,280,130);Art.drawFish(cardFishCtx,caught.fish,140,66,150,{t:T,swim:.52});}
   // Fish shadows patrol the water; the bobber is the player's movable target.
   if(phase==='ready'||phase==='waiting'||phase==='bite'){
    ensureFishSchool();
