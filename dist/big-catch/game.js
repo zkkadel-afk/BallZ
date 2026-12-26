@@ -579,9 +579,10 @@
   const th=Art.drawScene(ctx,w,h,spot,T);
   if(phase==='caught'&&caught&&!catchCard.hidden){cardFishCtx.clearRect(0,0,280,130);Art.drawFish(cardFishCtx,caught.fish,140,66,150,{t:T,swim:.52});}
   // Fish shadows patrol the water; the bobber is the player's movable target.
+  let nearestApproach=Infinity;
   if(phase==='ready'||phase==='waiting'||phase==='bite'){
    ensureFishSchool();
-   for(const f of fishTargets){if(f.hiddenUntil>t)continue;const s=Math.min(w,h)*.052*f.size*f.scale,near=bobber?Math.hypot(f.x-bobber.x,(f.y-bobber.y)*1.1):Infinity;ctx.save();ctx.globalAlpha=activeTarget===f?.48:near<Math.min(w,h)*.22?.34:.24;Art.drawFish(ctx,f.fish,f.x,f.y+Math.sin(T*2+f.phase)*s*.035,s,{t:T,swim:.18+Math.sin(T*2+f.phase)*.16,silhouette:true});if(near<Math.min(w,h)*.22){Art.drawRipple(ctx,f.x,f.y+s*.08,s*.8,T*.55+f.phase,th.glint);}ctx.restore();}
+   for(const f of fishTargets){if(f.hiddenUntil>t)continue;const s=Math.min(w,h)*.052*f.size*f.scale,near=bobber?Math.hypot(f.x-bobber.x,(f.y-bobber.y)*1.1):Infinity;nearestApproach=Math.min(nearestApproach,near);ctx.save();ctx.globalAlpha=activeTarget===f?.48:near<Math.min(w,h)*.22?.34:.24;Art.drawFish(ctx,f.fish,f.x,f.y+Math.sin(T*2+f.phase)*s*.035,s,{t:T,swim:.18+Math.sin(T*2+f.phase)*.16,silhouette:true});if(near<Math.min(w,h)*.22){Art.drawRipple(ctx,f.x,f.y+s*.08,s*.8,T*.55+f.phase,th.glint);}ctx.restore();}
   }
   // fighting fish thrashing at the end of the line
   let lineEnd=null;
@@ -608,6 +609,7 @@
   if(bobber&&phase!=='fight'){
    const s=Math.min(w,h)*.05*bobber.scale,tw=Math.sin(T*40)*bobber.twitch*s*.25,bob=Math.sin(T*2.4)*s*.08;
    Art.drawRipple(ctx,bobber.x,bobber.y+s*.2,s*1.1,T*.8+(phase==='bite'?T:0),th.glint);
+   if(phase==='waiting'&&nearestApproach<Math.min(w,h)*.22){const proximity=1-nearestApproach/(Math.min(w,h)*.22),pulse=.5+.5*Math.sin(T*4);ctx.save();ctx.globalAlpha=.08+proximity*.16+ pulse*.035;ctx.strokeStyle=Art.rgba(th.glint,1);ctx.lineWidth=Math.max(1.2,s*.055);ctx.setLineDash([s*.18,s*.14]);ctx.beginPath();ctx.ellipse(bobber.x,bobber.y+s*.35,s*(1.65+proximity*.5+pulse*.08),s*(.42+proximity*.12),0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
    Art.drawBobber(ctx,bobber.x+tw,bobber.y+bob,s,{dunk:bobber.dunk*(.8+.2*Math.sin(T*16)),t:T});
    lineEnd={x:bobber.x+tw,y:bobber.y+bob-s*.9};
    if(phase==='bite'){ctx.save();ctx.fillStyle='#ffd23f';ctx.strokeStyle='#5a3a00';ctx.lineWidth=Math.max(2,s*.12);ctx.font='900 '+Math.round(s*2.6)+'px system-ui,sans-serif';ctx.textAlign='center';const by=bobber.y-s*2.2-Math.abs(Math.sin(T*8))*s*.6;ctx.strokeText('!',bobber.x,by);ctx.fillText('!',bobber.x,by);ctx.restore();}
