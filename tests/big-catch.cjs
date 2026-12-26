@@ -99,6 +99,7 @@ assert(artSource.includes('const bob=Math.sin(t*1.7+x*.01)*s*.025')&&artSource.i
 assert(artSource.includes('Fine wood grain and occasional knots')&&artSource.includes('rgba(255,220,170,.12)'),'dock planks have subtle wood grain and knots');
 assert(artSource.includes('The reef beacon slowly sweeps')&&artSource.includes('Math.sin(t*.62)*.2'),'reef lighthouse beam sweeps gently and its beacon pulses');
 assert(artSource.includes('Wind moves only the tree tips')&&artSource.includes('Heavy willow crowns drift slowly'),'lake pines and lagoon willows sway gently in the breeze');
+assert(artSource.includes('Broken, wind-shifted highlights make the sun path read as moving water')&&artSource.includes('const d=i/23,y=lerp(horizon+h*.025,deckY-h*.025,d),spread=w*(.018+d*.17)'),'sun and moon reflections break into moving surface glints');
 const waterStart=artSource.indexOf('function drawWater('),waterEnd=artSource.indexOf('function drawRipple(',waterStart),waterLayer=artSource.slice(waterStart,waterEnd);
 const sceneStart=artSource.indexOf('function drawScene('),sceneEnd=artSource.indexOf('return th;',sceneStart),sceneOrder=artSource.slice(sceneStart,sceneEnd);
 assert(waterStart>=0&&waterEnd>waterStart&&waterLayer.indexOf('drawUnderwaterLife(ctx')>0,'underwater light, bubbles and shoals are rendered once as part of the water layer');

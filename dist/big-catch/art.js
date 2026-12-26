@@ -330,6 +330,17 @@
   const rg=ctx.createLinearGradient(0,horizon,0,deckY);rg.addColorStop(0,rgba(th.sun,spot==='reef'?.65:.4));rg.addColorStop(1,rgba(th.sun,0));
   ctx.fillStyle=rg;
   for(let i=0;i<16;i++){const y=lerp(horizon+2,deckY,i/16),ww=w*(.02+i*.006)*(1+.3*Math.sin(t*2+i));ctx.fillRect(sx-ww/2+Math.sin(t*1.3+i*2)*w*.01,y,ww,h*.006);}
+  // Broken, wind-shifted highlights make the sun path read as moving water.
+  ctx.lineCap='round';
+  for(let i=0;i<24;i++){
+   const d=i/23,y=lerp(horizon+h*.025,deckY-h*.025,d),spread=w*(.018+d*.17);
+   const drift=Math.sin(t*.9+i*1.71)*spread*.34;
+   const x=sx+drift+(hash(i*6.7)-.5)*spread;
+   const len=w*(.008+d*.025)*(.45+.55*Math.abs(Math.sin(t*1.8+i*2.3)));
+   const alpha=(spot==='reef'?.22:.15)*(1-d*.45)*(.45+.55*Math.max(0,Math.sin(t*1.4+i*1.9)));
+   ctx.strokeStyle=rgba(th.glint,alpha);ctx.lineWidth=Math.max(1,h*(.0015+d*.0018));
+   ctx.beginPath();ctx.moveTo(x-len*.5,y);ctx.quadraticCurveTo(x,y-h*.002*Math.sin(t+i),x+len*.5,y);ctx.stroke();
+  }
   // wave lines
   ctx.lineCap='round';
   for(let i=0;i<46;i++){
