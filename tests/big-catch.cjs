@@ -92,6 +92,7 @@ const artSource=read('big-catch/art.js'),waterStart=artSource.indexOf('function 
 const sceneStart=artSource.indexOf('function drawScene('),sceneEnd=artSource.indexOf('return th;',sceneStart),sceneOrder=artSource.slice(sceneStart,sceneEnd);
 assert(waterStart>=0&&waterEnd>waterStart&&waterLayer.indexOf('drawUnderwaterLife(ctx')>0,'underwater light, bubbles and shoals are rendered once as part of the water layer');
 assert(sceneOrder.indexOf('drawWater(ctx')>=0&&sceneOrder.indexOf('drawWaterEdge(ctx')>sceneOrder.indexOf('drawWater(ctx'),'underwater life is rendered inside the water pass before the shoreline edge');
+assert(artSource.includes('A restrained caustic glint makes distant silhouettes readable')&&artSource.includes('rgba(185,220,245,'),'distant fish silhouettes get subtle animated underwater caustic highlights');
 const ctx=stubContext();
 for(const f of C.FISH){for(const opts of [{t:1},{t:2,silhouette:true},{t:3,flip:true,angle:.6}])Art.drawFish(ctx,f,100,100,140,opts);}
 for(const spot of C.SPOT_IDS)for(const [w,h] of [[1280,720],[390,844],[800,710]]){

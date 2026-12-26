@@ -156,7 +156,13 @@
   // body
   ctx.shadowBlur=glowCol&&!silhouette?L*.08:0;
   bodyPath(ctx,L,H,f.shape);
-  if(silhouette){ctx.fillStyle=fill('');ctx.fill();ctx.strokeStyle=outline;ctx.lineWidth=Math.max(1,L*.009);ctx.stroke();ctx.save();ctx.clip();ctx.strokeStyle='rgba(225,245,255,.14)';ctx.lineWidth=Math.max(.8,L*.006);ctx.beginPath();ctx.moveTo(L*.27,-H*.36);ctx.quadraticCurveTo(-L*.02,-H*.57,-L*.31,-H*.29);ctx.stroke();ctx.restore();ctx.restore();return;}
+  if(silhouette){ctx.fillStyle=fill('');ctx.fill();ctx.strokeStyle=outline;ctx.lineWidth=Math.max(1,L*.009);ctx.stroke();ctx.save();ctx.clip();
+   // A restrained caustic glint makes distant silhouettes readable without turning them into fully lit fish.
+   const shimmer=.5+.5*Math.sin(t*1.7+(f.index||0)*.37),wash=ctx.createLinearGradient(0,-H*.55,0,H*.12);
+   wash.addColorStop(0,'rgba(190,225,255,'+(.11+.07*shimmer)+')');wash.addColorStop(1,'rgba(190,225,255,0)');ctx.fillStyle=wash;ctx.fillRect(-L,-H,L*2,H*2);
+   ctx.strokeStyle='rgba(225,245,255,'+(.12+.08*shimmer)+')';ctx.lineWidth=Math.max(.8,L*.006);ctx.beginPath();ctx.moveTo(L*.27,-H*.36);ctx.quadraticCurveTo(-L*.02,-H*.57,-L*.31,-H*.29);ctx.stroke();
+   ctx.strokeStyle='rgba(185,220,245,'+(.07+.05*shimmer)+')';ctx.lineWidth=Math.max(.65,L*.004);ctx.beginPath();ctx.moveTo(L*.18,H*.08);ctx.quadraticCurveTo(-L*.04,H*.24,-L*.28,H*.12);ctx.stroke();
+   ctx.restore();ctx.restore();return;}
   ctx.save();ctx.clip();ctx.shadowBlur=0;pattern(ctx,f,L,H,t);ctx.restore();
   ctx.shadowBlur=0;bodyPath(ctx,L,H,f.shape);ctx.strokeStyle=outline;ctx.lineWidth=lw*1.15;ctx.stroke();
   // Three fine gill folds add a little life without cluttering small fish.
