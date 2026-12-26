@@ -271,7 +271,7 @@
   if(firstCast){firstCast=false;}
  }
  function landBobber(){
-  const end=castAnim.end;castAnim=null,b=Art.layout(W,H),x=(W*.1+W*.92)/2,y=(b.horizon+H*.12+b.deckY-H*.12)/2;
+  const end=castAnim.end;castAnim=null;const b=Art.layout(W,H),x=(W*.1+W*.92)/2,y=(b.horizon+H*.12+b.deckY-H*.12)/2;
   bobber={x,y,scale:1,dunk:0,since:now(),twitch:0,hopAt:0};
   addSplash(x,y,14,'#ffffff',10);sfx.plop(false);
   startWaiting(0);
@@ -404,6 +404,7 @@
   if(o)return;
   if(e.target?.closest?.('button,input,textarea,select')&&e.target!==actionBtn&&(e.key===' '||e.key==='Enter'))return;
   if(phase==='waiting'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+    if(e.repeat)return;
     e.preventDefault();ensureAudio();stepBobber(({ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'})[e.key]);return;
    }
    if(e.key===' '||e.key==='Enter'){
