@@ -105,7 +105,7 @@ assert(artSource.includes('Paired side blades bend at different rates')&&artSour
 assert(artSource.includes('Short side branches catch the light as the coral tips drift with the current')&&artSource.includes('Math.sin(t*.8+i*1.4)*R*.003'),'reef coral branches sway gently with the current');
 assert(artSource.includes('twinkle*.82')&&artSource.includes('rgba(225,235,255,'),'night sky stars twinkle with occasional cross-shaped glints');
 assert(artSource.includes('broken, continuous foam seam')&&artSource.includes('u*TAU*8-t*1.1'),'shoreline has a continuous animated foam seam');
-assert(artSource.includes('tier<3')&&artSource.includes('layered pine shoreline'),'distant pines have layered boughs and moving tips');
+assert(artSource.includes('tier<3')&&artSource.includes('Layered pine shoreline'),'distant pines have layered boughs and moving tips');
 assert(artSource.includes('vine<5')&&artSource.includes('willow hanging tendrils'),'lagoon willows have gently drifting hanging tendrils');
 assert(artSource.includes('floating lagoon pads')&&artSource.includes('bob=Math.sin(t*1.25+i*1.8)*rr*.1'),'lagoon lily pads bob and catch a soft highlight');
 assert(artSource.includes('reef coral current and highlights')&&artSource.includes('Math.sin(t*.72+i*1.4)*s*.12'),'reef coral sways subtly with current and carries fine highlights');
