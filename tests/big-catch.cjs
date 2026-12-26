@@ -97,6 +97,7 @@ function stubContext(){
 const artSource=read('big-catch/art.js');
 assert(artSource.includes('const bob=Math.sin(t*1.7+x*.01)*s*.025')&&artSource.includes('A faint broken wake'),'distant boats bob gently and leave a soft water wake');
 assert(artSource.includes('Fine wood grain and occasional knots')&&artSource.includes('rgba(255,220,170,.12)'),'dock planks have subtle wood grain and knots');
+assert(artSource.includes('The reef beacon slowly sweeps')&&artSource.includes('Math.sin(t*.62)*.2'),'reef lighthouse beam sweeps gently and its beacon pulses');
 const waterStart=artSource.indexOf('function drawWater('),waterEnd=artSource.indexOf('function drawRipple(',waterStart),waterLayer=artSource.slice(waterStart,waterEnd);
 const sceneStart=artSource.indexOf('function drawScene('),sceneEnd=artSource.indexOf('return th;',sceneStart),sceneOrder=artSource.slice(sceneStart,sceneEnd);
 assert(waterStart>=0&&waterEnd>waterStart&&waterLayer.indexOf('drawUnderwaterLife(ctx')>0,'underwater light, bubbles and shoals are rendered once as part of the water layer');

@@ -536,12 +536,14 @@
   ctx.strokeStyle='#5b4335';ctx.lineWidth=Math.max(1,s*.025);ctx.beginPath();ctx.moveTo(-s*.1,-s*.05);ctx.lineTo(-s*.1,-s*.6);ctx.stroke();
   ctx.fillStyle='#fff0b4';ctx.beginPath();ctx.moveTo(-s*.08,-s*.55);ctx.lineTo(s*.38,-s*.16);ctx.lineTo(-s*.08,-s*.16);ctx.closePath();ctx.fill();ctx.restore();
  }
- function drawLighthouse(ctx,x,y,s){
-  ctx.save();ctx.translate(x,y);ctx.fillStyle='#f2e6cf';ctx.strokeStyle='#a65d4d';ctx.lineWidth=Math.max(1,s*.035);
+ function drawLighthouse(ctx,x,y,s,t=0){
+  ctx.save();ctx.translate(x,y);
+  // The reef beacon slowly sweeps a soft cone across the horizon.
+  ctx.save();ctx.rotate(Math.sin(t*.62)*.2);ctx.fillStyle='rgba(255,244,170,.13)';ctx.beginPath();ctx.moveTo(0,-s*.9);ctx.lineTo(-s*1.45,-s*1.38);ctx.lineTo(-s*1.45,-s*.58);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.fillStyle='#f2e6cf';ctx.strokeStyle='#a65d4d';ctx.lineWidth=Math.max(1,s*.035);
   ctx.beginPath();ctx.moveTo(-s*.2,0);ctx.lineTo(-s*.13,-s*.85);ctx.lineTo(s*.13,-s*.85);ctx.lineTo(s*.2,0);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#d85c54';ctx.fillRect(-s*.16,-s*.62,s*.32,s*.13);ctx.fillRect(-s*.18,-s*.28,s*.36,s*.13);
-  ctx.fillStyle='#ffd879';ctx.fillRect(-s*.12,-s*.98,s*.24,s*.16);ctx.fillStyle='#8a493f';ctx.beginPath();ctx.moveTo(-s*.24,-s*.96);ctx.lineTo(0,-s*1.15);ctx.lineTo(s*.24,-s*.96);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(255,244,170,.18)';ctx.beginPath();ctx.moveTo(0,-s*.9);ctx.lineTo(-s*1.3,-s*1.35);ctx.lineTo(-s*1.3,-s*.65);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.save();ctx.shadowColor='#ffe7a0';ctx.shadowBlur=s*(.12+.04*Math.sin(t*2));ctx.fillStyle='#ffd879';ctx.fillRect(-s*.12,-s*.98,s*.24,s*.16);ctx.restore();ctx.fillStyle='#8a493f';ctx.beginPath();ctx.moveTo(-s*.24,-s*.96);ctx.lineTo(0,-s*1.15);ctx.lineTo(s*.24,-s*.96);ctx.closePath();ctx.fill();ctx.restore();
  }
  function drawLandmarks(ctx,w,h,spot,t){
   const {horizon}=layout(w,h),R=Math.min(w,h);
@@ -549,7 +551,7 @@
    drawCabin(ctx,w*.78,horizon+h*.015,R*.105,t,false);drawBoat(ctx,w*.25,horizon+h*.055,R*.09,t,'#f8f4e8');
    for(let i=0;i<8;i++){const x=w*(.05+i*.125),y=horizon+h*(.008+(i%3)*.012),s=R*(.035+(i%2)*.012);ctx.fillStyle=i%2?'#397b43':'#28653c';ctx.beginPath();ctx.moveTo(x,y-s*2.2);ctx.lineTo(x+s*.62,y);ctx.lineTo(x-s*.62,y);ctx.closePath();ctx.fill();}
   }else if(spot==='reef'){
-   drawLighthouse(ctx,w*.2,horizon+h*.035,R*.15);drawBoat(ctx,w*.82,horizon+h*.07,R*.12,t,'#fff0d7');
+   drawLighthouse(ctx,w*.2,horizon+h*.035,R*.15,t);drawBoat(ctx,w*.82,horizon+h*.07,R*.12,t,'#fff0d7');
    ctx.fillStyle='#f0d39a';ctx.beginPath();ctx.ellipse(w*.55,horizon+h*.025,w*.14,h*.022,0,Math.PI,TAU);ctx.fill();
   }else{
    drawCabin(ctx,w*.73,horizon+h*.018,R*.095,t,true);
