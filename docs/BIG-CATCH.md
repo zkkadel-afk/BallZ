@@ -13,7 +13,7 @@ A relaxed, playful fishing trip for the whole family in More Games (`#big-catch`
 
 The school changes with local time and randomness: 3–5 fish overnight and around midday, 5–7 in the morning, and 4–7 in the evening. Four is a common-sized school, not a fixed count.
 
-The underwater world has drifting shoals, moving light shafts, caustic shimmer and rising bubbles, with each spot using its own water palette. Fish shadows patrol at different depths and react to a nearby bobber. The fish fight is visual and audible. The rod bends, the line strains, and fish run and leap. There is no penalty for accidental movement. The Ball2 has no rumble, screen, speaker, compass, or room-position tracking, so the game uses only its motion sensors and on-screen feedback.
+The underwater world has drifting shoals, moving light shafts, caustic shimmer and rising bubbles. The sky and water lighting shift between dawn, daylight and night using the local clock, while each spot keeps its own palette. Fish shadows patrol at different depths and react to a nearby bobber. The fish fight is visual and audible. The rod bends, the line strains, and fish run and leap. There is no penalty for accidental movement. The Ball2 has no rumble, screen, speaker, compass, or room-position tracking, so the game uses only its motion sensors and on-screen feedback.
 
 ## Spots and fish
 
