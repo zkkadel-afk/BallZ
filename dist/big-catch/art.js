@@ -527,7 +527,10 @@
   ctx.fillStyle='#4a302b';ctx.fillRect(-s*.1,-s*.35,s*.2,s*.35);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(-s*.56,-s*.08,s*1.12,s*.05);ctx.restore();
  }
  function drawBoat(ctx,x,y,s,t,color='#f7f2e7'){
-  ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,s*.16,s*.72,s*.13,0,0,TAU);ctx.fill();
+  ctx.save();const bob=Math.sin(t*1.7+x*.01)*s*.025;ctx.translate(x,y+bob);
+  // A faint broken wake and a slow bob keep distant boats from feeling painted on.
+  ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=Math.max(.7,s*.012);for(let i=0;i<3;i++){const yy=s*(.22+i*.055),len=s*(.42+i*.12);ctx.beginPath();ctx.moveTo(-len*.5,yy);ctx.quadraticCurveTo(0,yy+s*.025*Math.sin(t*1.4+i),len*.5,yy);ctx.stroke();}
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,s*.16,s*.72,s*.13,0,0,TAU);ctx.fill();
   ctx.fillStyle='#b45d42';ctx.beginPath();ctx.moveTo(-s*.72,0);ctx.quadraticCurveTo(0,s*.3,s*.72,0);ctx.lineTo(s*.55,s*.2);ctx.lineTo(-s*.5,s*.2);ctx.closePath();ctx.fill();
   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-s*.64,-s*.04);ctx.lineTo(s*.63,-s*.04);ctx.lineTo(s*.48,s*.08);ctx.lineTo(-s*.5,s*.08);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#5b4335';ctx.lineWidth=Math.max(1,s*.025);ctx.beginPath();ctx.moveTo(-s*.1,-s*.05);ctx.lineTo(-s*.1,-s*.6);ctx.stroke();
