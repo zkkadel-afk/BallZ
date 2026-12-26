@@ -133,7 +133,7 @@ assert(game.includes('new Menu.ButtonNavigation(')&&!/speechSynthesis/.test(game
 console.log('Big Catch: 60 fish in 3 spots, super rares after 5 catches, flick/tap/shake/spin motion, fair fish fight, art for every fish and spot, lazy route, menu card, no saves and recorded Ryan lines verified.');
 
 
-// Big Catch rebuild: a time-varying school of fixed targets and two-axis bobber steering.
+// Big Catch rebuild: a time-varying school of fixed targets and discrete directional bobber controls.
 for(const [hour,min,max] of [[7,5,7],[12,3,5],[18,4,7],[23,3,5],[2,3,5]]){
  const low=C.fishPopulation(hour,()=>0),high=C.fishPopulation(hour,()=>.999999);
  assert.equal(low,min,'population lower bound at '+hour);
@@ -143,7 +143,7 @@ assert(game.includes("function stepBobber(direction)"), 'discrete directional bo
 assert(game.includes("(right-left)*.1")&&game.includes("(bottom-top)*.1"), 'each press moves exactly 10% of the playable range');
 assert(game.includes("else if(action==='select')stepBobber('up')")&&game.includes("else if(action==='back')stepBobber('down')"), 'green moves up and toss moves down while fishing');
 assert(game.includes("if(action==='left')stepBobber('left')")&&game.includes("else if(action==='right')stepBobber('right')"), 'blue/red move left/right');
-assert(game.includes('bc-steer-guide')&&game.includes('ONE PRESS = ONE STEP'), 'clear on-screen directional guide');
+assert(game.includes('bc-steer-guide')&&game.includes('ONE PRESS = 10%'), 'clear on-screen directional guide');
 assert(game.includes("phase==='waiting'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']"), 'keyboard directional fallback');
 assert(game.includes('function nearestFishTarget()'), 'bobber must target a nearby shadow');
 assert(game.includes('activeTarget.hiddenUntil=now()+2'), 'missed fish hides temporarily');
