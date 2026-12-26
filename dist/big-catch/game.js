@@ -37,6 +37,7 @@
   </div>
   <div class="bc-card" hidden aria-live="polite">
    <span class="bc-new" hidden>New!</span>
+   <canvas class="bc-card-fish" width="280" height="130" aria-hidden="true"></canvas>
    <strong class="bc-name"></strong>
    <span class="bc-stars"></span>
    <span class="bc-size"></span>
@@ -364,6 +365,9 @@
  function showCard(){
   const c=caught,f=c.fish,R=RARITY[f.rarity],card=$('.bc-card');
   card.hidden=false;card.dataset.rarity=f.rarity;
+  const fishCanvas=$('.bc-card-fish'),fishCtx=fishCanvas.getContext('2d');
+  fishCtx.clearRect(0,0,fishCanvas.width,fishCanvas.height);
+  Art.drawFish(fishCtx,f,140,66,150,{t:now(),swim:.35});
   $('.bc-name').textContent=f.name;$('.bc-new').hidden=!c.fresh;
   $('.bc-stars').textContent='★'.repeat(R.stars)+' '+R.label;
   const best=catches.every(x=>x.inches<c.inches)&&catches.length>0;

@@ -39,6 +39,7 @@
 #big-catch .bc-card[data-rarity=rare]{--rc:#ffc84a}
 #big-catch .bc-card[data-rarity=super]{--rc:#ff6ad5;background:linear-gradient(180deg,#fff6fd,#ffe3f6)}
 #big-catch .bc-card.bc-in{animation:bc-pop .6s cubic-bezier(.2,1.6,.4,1) both}
+#big-catch .bc-card-fish{display:block;width:min(260px,68vw);height:auto;margin:-5px 0 -2px;overflow:visible;filter:drop-shadow(0 7px 5px #0b1e3a20);animation:bc-fish-float 2.8s ease-in-out infinite}
 #big-catch .bc-name{font-size:clamp(26px,3.6vw,44px);font-weight:900;letter-spacing:-.03em;line-height:1.05}
 #big-catch .bc-stars{font-size:clamp(15px,1.6vw,19px);font-weight:900;color:var(--rc);-webkit-text-stroke:.5px #0b1e3a55}
 #big-catch .bc-card[data-rarity=common] .bc-stars{color:#3a9ad8}
@@ -81,6 +82,7 @@
 #big-catch .bc-book-spots li[data-rarity=rare]{border-color:#ffc84a88}
 #big-catch .bc-book-spots li[data-rarity=super]{border-color:#ff6ad5aa;background:#ff6ad51c}
 #big-catch .bc-book-spots li.bc-locked span{opacity:.6}
+@keyframes bc-fish-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
 @keyframes bc-pop{0%{opacity:0;transform:translateX(-50%) scale(.5)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
 @keyframes bc-throb{from{transform:scale(1)}to{transform:scale(1.08)}}
 @keyframes bc-shake{0%,100%{translate:0 0}50%{translate:2px 0}}

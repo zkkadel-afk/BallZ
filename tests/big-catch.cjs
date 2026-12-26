@@ -100,6 +100,8 @@ for(const spot of C.SPOT_IDS)for(const [w,h] of [[1280,720],[390,844],[800,710]]
 assert(ctx.calls.n>10000,'drawing ran');
 assert(Art.drawFishFinish || ctx.calls.n>10000,'fish finish details execute through the full fish renderer');
 assert(Art.drawFish.toString().includes('blinkPhase'),'fish have individually staggered blink animation');
+assert(game.includes('class="bc-card-fish"'),'catch reveal has a dedicated fish illustration canvas');
+assert(game.includes("Art.drawFish(fishCtx,f,140,66,150"),'catch reveal draws the actual caught species, not a generic icon');
 assert(Art.drawFish.toString().includes('for(let gill=0;gill<3;gill++)'),'fish have three subtle animated-scene gill folds');
 assert.equal(typeof Art.drawLandmarks,'function','each fishing spot has its own illustrated landmark');
 assert.equal(typeof Art.drawForeground,'function','foreground shoreline framing adds depth without covering the casting lane');
