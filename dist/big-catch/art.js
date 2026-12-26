@@ -353,7 +353,7 @@
    }
   }else{ // willow trees and fireflies
    // Heavy willow crowns drift slowly in the night breeze.
-   // Willow hanging tendrils trail beneath the crowns in the lagoon breeze.
+   // willow hanging tendrils trail beneath the crowns in the lagoon breeze.
    for(let i=0;i<7;i++){const x=hash(i*4.4)*w,y=horizon,s=h*(.05+hash(i)*.04),sway=Math.sin(t*.48+i*1.3)*s*.07;ctx.fillStyle='#1a1440';ctx.beginPath();ctx.ellipse(x+sway,y-s,s*.9,s*.75,0,0,TAU);ctx.fill();ctx.strokeStyle='#241b50';ctx.lineWidth=Math.max(1,s*.12);ctx.beginPath();ctx.moveTo(x,y-s*.4);ctx.quadraticCurveTo(x+sway*.45,y-s*.18,x+sway,y);ctx.stroke();for(let vine=0;vine<5;vine++){const vx=x+sway+(vine-2)*s*.25,drop=s*(.42+.12*Math.sin(vine*2+i));ctx.strokeStyle=vine%2?'rgba(92,112,150,.72)':'rgba(128,113,174,.72)';ctx.lineWidth=Math.max(1,s*.035);ctx.beginPath();ctx.moveTo(vx,y-s*.62);ctx.quadraticCurveTo(vx+Math.sin(t*.8+vine+i)*s*.08,y-drop*.55,vx+Math.sin(t*1.1+vine*1.7)*s*.1,y+drop*.55);ctx.stroke();}}
   }
  }
@@ -390,10 +390,10 @@
   if(spot==='lake'){ // lily pads
    for(const [px,py,r] of [[.08,.72,.05],[.16,.78,.035],[.92,.68,.04],[.85,.75,.03]]){const x=w*px,y=lerp(horizon,deckY,py),rr=Math.min(w,h)*r;ctx.fillStyle='#3e9a4a';ctx.beginPath();ctx.ellipse(x,y,rr,rr*.38,0,.3,TAU-.1);ctx.lineTo(x,y);ctx.fill();ctx.fillStyle='#5cba5c';ctx.beginPath();ctx.ellipse(x-rr*.1,y-rr*.05,rr*.6,rr*.2,0,0,TAU);ctx.fill();if(px<.1){ctx.fillStyle='#ffb3d1';ctx.beginPath();ctx.arc(x+rr*.3,y-rr*.12,rr*.18,0,TAU);ctx.fill();}}
   }else if(spot==='reef'){ // coral under the clear water
-   // Reef coral current and highlights make the shallow garden feel gently alive.
+   // reef coral current and highlights make the shallow garden feel gently alive.
    for(let i=0;i<9;i++){const x=hash(i*3.7)*w,y=lerp(horizon,deckY,.6+hash(i)*.35),s=Math.min(w,h)*(.03+hash(i*2)*.03),current=Math.sin(t*.72+i*1.4)*s*.12;ctx.fillStyle=['rgba(255,110,150,.35)','rgba(255,200,90,.32)','rgba(160,110,255,.3)'][i%3];for(let k=0;k<5;k++){const bend=Math.sin(t*.8+i+k*.7)*s*.1;ctx.beginPath();ctx.ellipse(x+(k-2)*s*.35+current+bend,y-s*.3*Math.abs(Math.sin(k)),s*.18,s*.45,(k-2)*.3+Math.sin(t+i+k)*.04,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,245,226,.34)';ctx.lineWidth=Math.max(.7,s*.035);ctx.beginPath();ctx.moveTo(x+(k-2)*s*.35+current+bend,y-s*.18);ctx.lineTo(x+(k-2)*s*.35+current+bend+s*.025,y-s*.52);ctx.stroke();}}
   }else{ // glowing lily pads and fireflies
-   // Floating lagoon pads bob independently and catch a cool rim of moonlight.
+   // floating lagoon pads bob independently and catch a cool rim of moonlight.
    for(let i=0;i<5;i++){const x=w*(i<3?.04+i*.07:.84+(i-3)*.08),y=lerp(horizon,deckY,.62+hash(i)*.3),rr=Math.min(w,h)*.035,bob=Math.sin(t*1.25+i*1.8)*rr*.1;ctx.fillStyle='rgba(80,220,200,.35)';ctx.beginPath();ctx.ellipse(x+bob,y,rr,rr*.35,Math.sin(t+i)*.06,0,TAU);ctx.fill();ctx.strokeStyle='rgba(198,255,233,.28)';ctx.lineWidth=Math.max(1,rr*.045);ctx.beginPath();ctx.arc(x+bob-rr*.12,y-rr*.04,rr*.58,Math.PI*1.12,Math.PI*1.78);ctx.stroke();}
    for(let i=0;i<18;i++){const x=(hash(i*5.5)*w+Math.sin(t*.5+i)*w*.03),y=horizon-h*.06+Math.sin(t*.8+i*2)*h*.05+hash(i)*h*.25,a=.4+.6*Math.abs(Math.sin(t*2+i));ctx.fillStyle='rgba(255,250,150,'+a+')';ctx.shadowColor='#fff68a';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,Math.min(w,h)*.004,0,TAU);ctx.fill();}ctx.shadowBlur=0;
   }
