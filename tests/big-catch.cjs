@@ -111,7 +111,7 @@ for(const spot of C.SPOT_IDS)for(const [w,h] of [[1280,720],[390,844],[800,710]]
 assert(ctx.calls.n>10000,'drawing ran');
 assert(Art.drawFishFinish || ctx.calls.n>10000,'fish finish details execute through the full fish renderer');
 assert(Art.drawFish.toString().includes('blinkPhase'),'fish have individually staggered blink animation');
-assert(Art.drawFish.toString().includes("rgba(195,230,255,.25)")&&Art.drawFish.toString().includes("rgba(225,245,255,.14)"),'distant fish silhouettes have a cool rim and dorsal light for depth/readability');
+assert(Art.drawFish.toString().includes("rgba(195,230,255,.25)")&&Art.drawFish.toString().includes("rgba(225,245,255,'")&&Art.drawFish.toString().includes("rgba(185,220,245,'"),'distant fish silhouettes have a cool rim, animated dorsal light and caustic glints for depth/readability');
 assert(artSource.includes("ctx.strokeStyle=outline;ctx.lineWidth=Math.max(1,L*.009);ctx.stroke();ctx.restore();return;")&&artSource.includes('function drawRay(ctx'),'ray silhouettes retain a visible edge');
 assert(artSource.includes('ctx.strokeStyle=outline;ctx.lineWidth=th+lw*2;')&&artSource.includes('function drawEel(ctx'),'eel silhouettes retain a visible edge');
 const gameSource=read('big-catch/game.js');
