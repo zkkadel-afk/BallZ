@@ -150,6 +150,10 @@ assert(game.includes("if(action==='left')stepBobber('left')")&&game.includes("el
 assert(game.includes('bc-steer-guide')&&game.includes('ONE PRESS = 10%'), 'clear on-screen directional guide');
 assert(game.includes("phase==='waiting'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']"), 'keyboard directional fallback');
 assert(game.includes('function nearestFishTarget()'), 'bobber must target a nearby shadow');
+assert(game.includes('function swimFishTargets(dt,t)'), 'fish targets swim through the water');
+assert(game.includes('const curiosity=bobber?clamp(1-d/(R*.42),0,1):0'), 'fish become curious and approach a nearby bobber');
+assert(game.includes('Art.drawRipple(ctx,f.x,f.y+s*.08'), 'nearby fish disturb the surface');
+
 assert(game.includes('activeTarget.hiddenUntil=now()+2'), 'missed fish hides temporarily');
 assert(game.includes('addFishTarget();'), 'caught fish is replaced');
 assert(game.includes('One press moves one step'), 'clear steering prompt');
