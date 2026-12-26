@@ -21,6 +21,16 @@
   </header>
   <div class="bc-banner" aria-hidden="true"></div>
   <div class="bc-prompt" aria-live="polite"><b class="bc-prompt-main">Flick to cast!</b><span class="bc-prompt-sub"></span></div>
+  <div class="bc-steer-guide" hidden aria-label="Bobber controls">
+   <div class="bc-steer-title">MOVE THE BOBBER</div>
+   <div class="bc-steer-grid">
+    <div class="bc-steer-key bc-blue"><b>BLUE</b><strong>◀</strong><span>LEFT</span></div>
+    <div class="bc-steer-key bc-red"><b>RED</b><strong>▶</strong><span>RIGHT</span></div>
+    <div class="bc-steer-key bc-green"><b>GREEN</b><strong>▲</strong><span>UP</span></div>
+    <div class="bc-steer-key bc-toss"><b>TOSS</b><strong>▼</strong><span>DOWN</span></div>
+   </div>
+   <div class="bc-steer-foot"><b>ONE PRESS = ONE STEP</b><span>SHAKE = HOOK THE FISH</span></div>
+  </div>
   <div class="bc-fight" hidden aria-hidden="true">
    <div class="bc-track"><span class="bc-boat-icon"></span><span class="bc-fish-icon"></span></div>
    <div class="bc-away"><span></span></div>
@@ -47,7 +57,7 @@
  let active=false,ballReady=false,raf=0,lastFrame=0,t0=now(),W=0,H=0;
  let phase='ready',phaseAt=now(),castPower=.7,castDist=.7,castAnim=null,bobber=null,waitUntil=0,nibbles=[],biteUntil=0,missed=0;
  let hooked=null,fight=null,caught=null,escaped=null,flying=null,coolerPop=0,reelSpin=0,reelShown=0,tensionShown=0;
- let splashes=[],sparkles=[],shadow=null,fishTargets=[],activeTarget=null,biteAt=0,steerNeutral=null,steerSmooth={x:0,y:0},pointerSteer=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={};
+ let splashes=[],sparkles=[],shadow=null,fishTargets=[],activeTarget=null,biteAt=0,pointerSteer=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={};
  const flick=new Core.FlickDetector(),hook=new Core.HookDetector(),reel=new Core.ReelMeter();
  let holdReel=false,keyReel=false,circle=null,circleReel=0,pointerCast=null,castPending=null,lastNavAt=-9,motionAt=-9,phoneAt=-9,motionPermission=null;
  const setPhase=p=>{phase=p;phaseAt=now();stage.dataset.phase=p;paintAction();paintPrompt();};
@@ -76,20 +86,17 @@
   for(const f of fishTargets){if(f.hiddenUntil>now())continue;const d=Math.hypot(f.x-bobber.x,(f.y-bobber.y)*1.1);if(d<dist){best=f;dist=d;}}
   return dist<limit?best:null;
  }
- function steerBobber(a,dt){
-  if(!bobber||!Array.isArray(a)||a.length<2)return;
-  if(!steerNeutral){steerNeutral=[a[0],a[1]];return;}
-  const dx=(a[0]-steerNeutral[0])/9.81,dy=-(a[1]-steerNeutral[1])/9.81;
-  const dead=.075,axis=v=>Math.abs(v)<dead?0:Math.sign(v)*(Math.abs(v)-dead);
-  const tx=clamp(axis(dx)*2.2,-1,1),ty=clamp(axis(dy)*2.2,-1,1);
-  steerSmooth.x+=(tx-steerSmooth.x)*Math.min(1,dt*5);
-  steerSmooth.y+=(ty-steerSmooth.y)*Math.min(1,dt*5);
-  const speed=Math.min(W,H)*.42;
-  bobber.x=clamp(bobber.x+steerSmooth.x*speed*dt,W*.1,W*.92);
-  const bounds=Art.layout(W,H);
-  bobber.y=clamp(bobber.y+steerSmooth.y*speed*dt,bounds.horizon+H*.12,bounds.deckY-H*.12);
-  const depth=clamp((bounds.deckY-bobber.y)/(bounds.deckY-bounds.horizon),0,1);
-  bobber.scale=1-depth*.62;
+ function stepBobber(direction){
+  if(phase!=='waiting'||!bobber)return false;
+  const b=Art.layout(W,H),left=W*.1,right=W*.92,top=b.horizon+H*.12,bottom=b.deckY-H*.12;
+  const dx=(right-left)*.1,dy=(bottom-top)*.1;
+  if(direction==='left')bobber.x=clamp(bobber.x-dx,left,right);
+  else if(direction==='right')bobber.x=clamp(bobber.x+dx,left,right);
+  else if(direction==='up')bobber.y=clamp(bobber.y-dy,top,bottom);
+  else if(direction==='down')bobber.y=clamp(bobber.y+dy,top,bottom);
+  else return false;
+  bobber.hopAt=now();sfx.blip(direction==='up'||direction==='right');
+  return true;
  }
 
  // ---------- sound ----------
@@ -183,10 +190,11 @@
   if(phase==='ready')sub=ball?'Swing to cast · Red or blue: new spot · Toss: fish book or Home':phone?'Flick your phone, or tap Cast':'Swipe up on the water, or tap Cast';
   else if(phase==='bite')sub=ball?'Shake the ball!':'Tap anywhere!';
   else if(phase==='fight')sub=ball?'Turn the ball round and round like a reel':phone?'Spin your phone, or hold the button':'Hold the button, or draw circles';
-  else if(phase==='waiting')sub=ball?'Tilt to steer the bobber · Find a fish shadow · Shake to hook':'Drag the bobber onto a fish shadow';
+  else if(phase==='waiting')sub=ball?'One press moves one step · Find a shadow · Shake to hook':'Drag the bobber to a fish shadow';
   const pm=$('.bc-prompt-main'),ps=$('.bc-prompt-sub');
   if(pm.textContent!==main)pm.textContent=main;if(ps.textContent!==sub)ps.textContent=sub;
   $('.bc-prompt').hidden=!main;stage.dataset.input=ball?'ball':phone?'phone':'mouse';
+  $('.bc-steer-guide').hidden=phase!=='waiting';
  }
  function paintSpots(){
   for(const b of root.querySelectorAll('.bc-spot')){const on=b.dataset.spot===spot;b.setAttribute('aria-checked',String(on));b.classList.toggle('bc-on',on);}
@@ -203,7 +211,7 @@
   if(phase==='fight'||phase==='caught')return;
   spot=id;spotFade=1;paintSpots();if(sound)sfx.blip(true);
   const S=SPOTS.find(s=>s.id===id);banner(S.name,'spot',1500);speak(S.name,1);
-  bobber=null;shadow=null;fishTargets=[];activeTarget=null;biteAt=0;steerNeutral=null;nibbles=[];castAnim=null;castPending=null;flick.reset();if(phase!=='ready')setPhase('ready');
+  bobber=null;shadow=null;fishTargets=[];activeTarget=null;biteAt=0;nibbles=[];castAnim=null;castPending=null;flick.reset();if(phase!=='ready')setPhase('ready');
  }
  function cycleSpot(dir){const i=Core.SPOT_IDS.indexOf(spot);setSpot(Core.SPOT_IDS[(i+dir+3)%3]);}
  // The pause menu is the site's own, the same one Putt Club and Racing use.
@@ -250,26 +258,26 @@
  }
  function goHome(){closeOverlays();if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';}
  function restartTrip(){
-  catches.length=0;caughtKinds.clear();recent.length=0;legendsAwake=false;missed=0;hooked=null;fight=null;caught=null;escaped=null;bobber=null;castAnim=null;activeTarget=null;fishTargets=[];steerNeutral=null;$('.bc-card').hidden=true;$('.bc-fight').hidden=true;paintBookCount();closeOverlays();setPhase('ready');ensureFishSchool();banner('Fresh trip!','spot',1400);
+  catches.length=0;caughtKinds.clear();recent.length=0;legendsAwake=false;missed=0;hooked=null;fight=null;caught=null;escaped=null;bobber=null;castAnim=null;activeTarget=null;fishTargets=[];$('.bc-card').hidden=true;$('.bc-fight').hidden=true;paintBookCount();closeOverlays();setPhase('ready');ensureFishSchool();banner('Fresh trip!','spot',1400);
  }
 
  // ---------- game flow ----------
  function cast(power){
   if(phase!=='ready'||overlayOpen())return;
-  castPower=clamp(power,.35,1);castDist=clamp(.38+castPower*.62,.4,1);ensureFishSchool();steerNeutral=null;steerSmooth={x:0,y:0};activeTarget=null;biteAt=0;
+  castPower=clamp(power,.35,1);castDist=clamp(.38+castPower*.62,.4,1);ensureFishSchool();activeTarget=null;biteAt=0;
   const w=W||innerWidth,h=H||innerHeight,end=Art.waterPoint(w,h,castDist,(Math.random()-.5)*.5);
   castAnim={start:now(),dur:.85,end};bobber=null;shadow=null;nibbles=[];
   setPhase('casting');sfx.cast();
   if(firstCast){firstCast=false;}
  }
  function landBobber(){
-  const end=castAnim.end;castAnim=null;
-  bobber={x:end.x,y:end.y,scale:end.scale,dunk:0,since:now(),twitch:0};
-  addSplash(end.x,end.y,14*end.scale,'#ffffff',10);sfx.plop(false);
+  const end=castAnim.end;castAnim=null,b=Art.layout(W,H),x=(W*.1+W*.92)/2,y=(b.horizon+H*.12+b.deckY-H*.12)/2;
+  bobber={x,y,scale:1,dunk:0,since:now(),twitch:0,hopAt:0};
+  addSplash(x,y,14,'#ffffff',10);sfx.plop(false);
   startWaiting(0);
  }
  function startWaiting(){
-  ensureFishSchool();setPhase('waiting');waitUntil=0;biteAt=0;activeTarget=null;steerNeutral=null;steerSmooth={x:0,y:0};
+  ensureFishSchool();setPhase('waiting');waitUntil=0;biteAt=0;activeTarget=null;
   nibbles=[];hook.reset();
  }
  function bite(){
@@ -378,7 +386,7 @@
  });
  canvas.addEventListener('pointermove',e=>{
   const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(pointerSteer&&e.pointerId===pointerSteer.id&&bobber){bobber.x=clamp(x,W*.1,W*.92);const b=Art.layout(W,H);bobber.y=clamp(y,b.horizon+H*.12,b.deckY-H*.12);steerNeutral=null;}
+  if(pointerSteer&&e.pointerId===pointerSteer.id&&bobber){bobber.x=clamp(x,W*.1,W*.92);const b=Art.layout(W,H);bobber.y=clamp(y,b.horizon+H*.12,b.deckY-H*.12);}
   if(circle&&e.pointerId===circle.id){const a=Math.atan2(y-circle.cy,x-circle.cx),t=now();let da=a-circle.a;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;const dt=Math.max(.008,t-circle.t);circleReel=Math.max(circleReel,Core.reelFromCircle(da/dt));circle.a=a;circle.t=t;}
   if(pointerCast&&e.pointerId===pointerCast.id){const dy=pointerCast.y-y,dt=Math.max(.016,now()-pointerCast.t);pointerCast.moved=Math.max(pointerCast.moved,dy);if(dy>H*.12&&dy/dt>H*.9){cast(clamp(dy/dt/(H*3.2),0,1));pointerCast=null;}}
  });
@@ -395,7 +403,10 @@
   if(e.key==='Escape'){e.preventDefault();if(o)closeOverlays();else openOverlay('pause');return;}
   if(o)return;
   if(e.target?.closest?.('button,input,textarea,select')&&e.target!==actionBtn&&(e.key===' '||e.key==='Enter'))return;
-  if(e.key===' '||e.key==='Enter'){
+  if(phase==='waiting'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+    e.preventDefault();ensureAudio();stepBobber(({ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'})[e.key]);return;
+   }
+   if(e.key===' '||e.key==='Enter'){
    e.preventDefault();ensureAudio();if(e.repeat&&phase!=='fight')return;
    if(phase==='ready')cast(.7+Math.random()*.25);else if(phase==='bite')hookFish();else if(phase==='fight')keyReel=true;else continueFromCatch();
   }else if(e.key==='ArrowLeft'){e.preventDefault();ensureAudio();cycleSpot(-1);}
@@ -426,7 +437,6 @@
  function motionSample(a,g,dt){
   if(overlayOpen()||!Array.isArray(a)||!Array.isArray(g))return;
   motionAt=now();
-  if(phase==='waiting')steerBobber(a,dt);
   const x=Core.moveLevel(a,g);
   if(phase==='ready'){const f=flick.step(x,dt);if(f&&!castPending)castPending={power:f.power,at:now()};}
   else flick.step(0,dt);
@@ -446,7 +456,7 @@
  function navSample(a,g,dt,up){
   if(!nav)return;
   // While the line waits for a bite the ball is still, so a toss can open the menu.
-  const want=!!overlayOpen()||phase==='ready'||phase==='waiting'&&now()-phaseAt>1;
+  const want=!!overlayOpen()||phase==='ready'||phase==='waiting';
   if(!want){if(navOn){navOn=false;nav.stop();}return;}
   if(!navOn||!nav.active){navOn=true;nav.setGameplayPause?.(false);nav.start();}
   nav.push(a,g,dt,up);
@@ -466,7 +476,11 @@
    else if(action==='back'){closeOverlays();sfx.blip(false);lastNavAt=now()+1.2;castPending=null;}
    return;
   }
-  if(phase==='waiting'){if(action==='back')openOverlay('pause');return;}
+  if(phase==='waiting'){
+   if(action==='left')stepBobber('left');else if(action==='right')stepBobber('right');
+   else if(action==='select')stepBobber('up');else if(action==='back')stepBobber('down');
+   return;
+  }
   if(phase!=='ready')return;
   lastNavAt=now();castPending=null;
   if(action==='left')cycleSpot(-1);else if(action==='right')cycleSpot(1);
