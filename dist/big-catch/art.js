@@ -397,11 +397,19 @@
   ctx.save();ctx.translate(x,y+dunk*s*.7);
   ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,s*.5,s*.9,s*.25,0,0,TAU);ctx.fill();
   ctx.beginPath();ctx.arc(0,0,s*.55,0,TAU);ctx.save();ctx.clip();
-  ctx.fillStyle='#2f6bff';ctx.fillRect(-s,-s,s*2,s*2);ctx.fillStyle='#ff3b4a';ctx.fillRect(-s,-s,s*2,s*(1-.02));
-  const g=ctx.createRadialGradient(-s*.2,-s*.25,0,0,0,s*.6);g.addColorStop(0,'rgba(255,255,255,.65)');g.addColorStop(.5,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(-s,-s,s*2,s*2);
-  ctx.restore();ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1,s*.1);ctx.beginPath();ctx.moveTo(-s*.55,0);ctx.lineTo(s*.55,0);ctx.stroke();
-  ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=Math.max(1,s*.06);ctx.beginPath();ctx.arc(0,0,s*.55,0,TAU);ctx.stroke();
-  ctx.fillStyle='#ffffff';ctx.fillRect(-s*.06,-s*.95,s*.12,s*.42);
+  // Red upper cap and blue submerged half stay distinct, like the real Ball2.
+  const blue=ctx.createLinearGradient(0,0,0,s*.58);blue.addColorStop(0,'#4d8cff');blue.addColorStop(1,'#1748c4');
+  ctx.fillStyle=blue;ctx.fillRect(-s,-s,s*2,s*2);
+  const red=ctx.createLinearGradient(0,-s*.58,0,s*.08);red.addColorStop(0,'#ff7880');red.addColorStop(.55,'#ff3b4a');red.addColorStop(1,'#c91f38');
+  ctx.fillStyle=red;ctx.fillRect(-s,-s,s*2,s);
+  const g=ctx.createRadialGradient(-s*.2,-s*.3,0,-s*.08,-s*.08,s*.68);g.addColorStop(0,'rgba(255,255,255,.72)');g.addColorStop(.42,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(-s,-s,s*2,s*2);
+  ctx.restore();
+  // Bright meniscus and a cool reflected band make the float read as sitting in water.
+  ctx.strokeStyle='rgba(225,247,255,.95)';ctx.lineWidth=Math.max(1.2,s*.075);ctx.beginPath();ctx.moveTo(-s*.53,0);ctx.quadraticCurveTo(-s*.18,s*.055,s*.04,0);ctx.quadraticCurveTo(s*.3,-s*.045,s*.53,0);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=Math.max(1,s*.025);ctx.beginPath();ctx.arc(0,0,s*.55,-Math.PI*.88,-Math.PI*.18);ctx.stroke();
+  ctx.strokeStyle='rgba(0,0,0,.42)';ctx.lineWidth=Math.max(1,s*.06);ctx.beginPath();ctx.arc(0,0,s*.55,0,TAU);ctx.stroke();
+  ctx.fillStyle='#ffffff';ctx.fillRect(-s*.055,-s*.96,s*.11,s*.43);
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(-s*.22,-s*.31,s*.12,s*.055,-.45,0,TAU);ctx.fill();
   // water line over the lower half
   ctx.restore();
  }

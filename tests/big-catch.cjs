@@ -116,6 +116,9 @@ assert.equal(typeof Art.drawLandmarks,'function','each fishing spot has its own 
 assert.equal(typeof Art.drawForeground,'function','foreground shoreline framing adds depth without covering the casting lane');
 assert.equal(typeof Art.drawDockDetails,'function','the foreground dock has illustrated details');
 assert.equal(typeof Art.drawUnderwaterLife,'function','underwater light, bubbles and shoals are rendered');
+const bobberArt=Art.drawBobber.toString();
+assert(bobberArt.includes("ctx.fillRect(-s,-s,s*2,s)")&&bobberArt.includes("ctx.fillRect(-s,-s,s*2,s*2)"),'bobber has a red cap over a blue submerged body');
+assert(bobberArt.includes('quadraticCurveTo(-s*.18,s*.055,s*.04,0)'),'bobber has a curved water meniscus');
 const lakeDay=Art.timeTheme(Art.THEMES.lake,'lake',12),lakeNight=Art.timeTheme(Art.THEMES.lake,'lake',22),reefDawn=Art.timeTheme(Art.THEMES.reef,'reef',6);
 assert.equal(lakeDay.night,false,'Sunny Lake is bright in daytime');
 assert.equal(lakeNight.night,true,'Sunny Lake gains a night sky after dark');

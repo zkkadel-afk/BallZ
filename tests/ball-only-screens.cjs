@@ -50,6 +50,6 @@ const between=(s,a,b)=>{const i=s.indexOf(a);assert(i>=0,'missing '+a);const j=s
 
 // The changed files load with fresh cache versions in both entry pages.
 const html=read('index.html');assert.equal(html,read('putt-club.html'));
-for(const [f,v] of [['science/science-lab.js','ball-ring-1'],['science/science.css','ball-ring-1'],['big-catch/game.js','catch-portrait-motion-5-expanding-splash-rings'],['smash-shop/game.js','ball-only-1'],['racing/duo.js','ball-only-1'],['racing/duo.css','ball-only-1']])
+for(const [f,v] of [['science/science-lab.js','ball-ring-1'],['science/science.css','ball-ring-1'],['big-catch/game.js','catch-portrait-motion-6-two-tone-bobber'],['smash-shop/game.js','ball-only-1'],['racing/duo.js','ball-only-1'],['racing/duo.css','ball-only-1']])
  assert(new RegExp(f.replace(/[./]/g,'\\$&')+'\\?v=[^"]*'+v).test(html),f+' cache version');
 console.log('Ball-only screens: Science Lab ring, Big Catch toss and book, Smash Shop toss menu, 2-Ball Racing paused and results verified.');
