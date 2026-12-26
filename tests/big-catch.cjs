@@ -223,3 +223,9 @@ assert(game.includes('addFishTarget();'), 'caught fish is replaced');
 assert(game.includes('One press moves one step'), 'clear steering prompt');
 
 assert(game.includes("fight=new Core.Fight(pick.fish,{start:castDist})")&&game.includes("setPhase('fight')"),'hooking a fish enters the fight phase');
+
+assert(artSource.includes('Individually laid roof courses')&&artSource.includes('brass latch'),'cabin has layered roof shingles, a framed plank door and a brass latch');
+assert(artSource.includes('Bright gunwale')&&artSource.includes('narrow bench'),'distant boats have a finished gunwale and interior bench');
+assert(artSource.includes('Lantern room glass')&&artSource.includes('beacon legible at a glance'),'reef lighthouse has glass panes, a lens and balcony rail');
+assert(artSource.includes('Soft concentric rings drift outward')&&artSource.includes('Sunlit sand shelves'),'lake pads create surface rings and the reef has sandy shelf detail');
+assert(artSource.includes('rgba(196,231,255,.16)')&&artSource.includes('rgba(226,255,245,.22)'),'lagoon pads carry cool moonlit rings and surface highlights');

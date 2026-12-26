@@ -388,13 +388,20 @@
   // sparkles
   for(let i=0;i<24;i++){const a=Math.max(0,Math.sin(t*2.2+i*1.7));if(a<.6)continue;const x=hash(i*9.1)*w,y=lerp(horizon+h*.02,deckY,hash(i*2.9));ctx.fillStyle=rgba(th.glint,(a-.6)*2);const s=h*.004*(1+(y-horizon)/h*3);ctx.beginPath();ctx.moveTo(x-s*2,y);ctx.lineTo(x,y-s*.6);ctx.lineTo(x+s*2,y);ctx.lineTo(x,y+s*.6);ctx.fill();}
   if(spot==='lake'){ // lily pads
-   for(const [px,py,r] of [[.08,.72,.05],[.16,.78,.035],[.92,.68,.04],[.85,.75,.03]]){const x=w*px,y=lerp(horizon,deckY,py),rr=Math.min(w,h)*r;ctx.fillStyle='#3e9a4a';ctx.beginPath();ctx.ellipse(x,y,rr,rr*.38,0,.3,TAU-.1);ctx.lineTo(x,y);ctx.fill();ctx.fillStyle='#5cba5c';ctx.beginPath();ctx.ellipse(x-rr*.1,y-rr*.05,rr*.6,rr*.2,0,0,TAU);ctx.fill();if(px<.1){ctx.fillStyle='#ffb3d1';ctx.beginPath();ctx.arc(x+rr*.3,y-rr*.12,rr*.18,0,TAU);ctx.fill();}}
+   for(const [px,py,r] of [[.08,.72,.05],[.16,.78,.035],[.92,.68,.04],[.85,.75,.03]]){const x=w*px,y=lerp(horizon,deckY,py),rr=Math.min(w,h)*r;
+    // Soft concentric rings drift outward from each floating leaf.
+    for(let ring=0;ring<2;ring++){const phase=(t*.45+ring*.5+px*4)%1;ctx.strokeStyle='rgba(220,248,255,'+(.18*(1-phase))+')';ctx.lineWidth=Math.max(.7,rr*.018);ctx.beginPath();ctx.ellipse(x,y+rr*.18,rr*(.65+phase*.9),rr*(.13+phase*.1),0,0,TAU);ctx.stroke();}
+    ctx.fillStyle='#3e9a4a';ctx.beginPath();ctx.ellipse(x,y,rr,rr*.38,0,.3,TAU-.1);ctx.lineTo(x,y);ctx.fill();ctx.fillStyle='#5cba5c';ctx.beginPath();ctx.ellipse(x-rr*.1,y-rr*.05,rr*.6,rr*.2,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(220,255,210,.42)';ctx.lineWidth=Math.max(.7,rr*.025);ctx.beginPath();ctx.moveTo(x-rr*.42,y-rr*.03);ctx.lineTo(x+rr*.45,y+rr*.02);ctx.stroke();if(px<.1){ctx.fillStyle='#ffb3d1';ctx.beginPath();ctx.arc(x+rr*.3,y-rr*.12,rr*.18,0,TAU);ctx.fill();}}
   }else if(spot==='reef'){ // coral under the clear water
    // reef coral current and highlights make the shallow garden feel gently alive.
    for(let i=0;i<9;i++){const x=hash(i*3.7)*w,y=lerp(horizon,deckY,.6+hash(i)*.35),s=Math.min(w,h)*(.03+hash(i*2)*.03),current=Math.sin(t*.72+i*1.4)*s*.12;ctx.fillStyle=['rgba(255,110,150,.35)','rgba(255,200,90,.32)','rgba(160,110,255,.3)'][i%3];for(let k=0;k<5;k++){const bend=Math.sin(t*.8+i+k*.7)*s*.1;ctx.beginPath();ctx.ellipse(x+(k-2)*s*.35+current+bend,y-s*.3*Math.abs(Math.sin(k)),s*.18,s*.45,(k-2)*.3+Math.sin(t+i+k)*.04,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,245,226,.34)';ctx.lineWidth=Math.max(.7,s*.035);ctx.beginPath();ctx.moveTo(x+(k-2)*s*.35+current+bend,y-s*.18);ctx.lineTo(x+(k-2)*s*.35+current+bend+s*.025,y-s*.52);ctx.stroke();}}
+   // Sunlit sand shelves and tiny shell fans add a shallow-water foreground beneath the coral.
+   for(let shelf=0;shelf<4;shelf++){const x=w*(.12+shelf*.24),y=lerp(horizon,deckY,.91+hash(shelf*2)*.035),rx=R*(.045+hash(shelf*5)*.025);ctx.fillStyle='rgba(246,211,153,.11)';ctx.beginPath();ctx.ellipse(x,y,rx,rx*.2,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,236,193,.3)';ctx.lineWidth=Math.max(.7,R*.0018);for(let rib=0;rib<4;rib++){const a=Math.PI*(.12+rib*.24);ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+Math.cos(a)*rx*.35,y-Math.sin(a)*rx*.1,x+Math.cos(a)*rx*.8,y-Math.sin(a)*rx*.18);ctx.stroke();}}
   }else{ // glowing lily pads and fireflies
    // floating lagoon pads bob independently and catch a cool rim of moonlight.
-   for(let i=0;i<5;i++){const x=w*(i<3?.04+i*.07:.84+(i-3)*.08),y=lerp(horizon,deckY,.62+hash(i)*.3),rr=Math.min(w,h)*.035,bob=Math.sin(t*1.25+i*1.8)*rr*.1;ctx.fillStyle='rgba(80,220,200,.35)';ctx.beginPath();ctx.ellipse(x+bob,y,rr,rr*.35,Math.sin(t+i)*.06,0,TAU);ctx.fill();ctx.strokeStyle='rgba(198,255,233,.28)';ctx.lineWidth=Math.max(1,rr*.045);ctx.beginPath();ctx.arc(x+bob-rr*.12,y-rr*.04,rr*.58,Math.PI*1.12,Math.PI*1.78);ctx.stroke();}
+   for(let i=0;i<5;i++){const x=w*(i<3?.04+i*.07:.84+(i-3)*.08),y=lerp(horizon,deckY,.62+hash(i)*.3),rr=Math.min(w,h)*.035,bob=Math.sin(t*1.25+i*1.8)*rr*.1;
+    ctx.strokeStyle='rgba(196,231,255,.16)';ctx.lineWidth=Math.max(.7,rr*.025);ctx.beginPath();ctx.ellipse(x+bob,y+rr*.2,rr*(.8+.12*Math.sin(t+i)),rr*.16,0,0,TAU);ctx.stroke();
+    ctx.fillStyle='rgba(80,220,200,.35)';ctx.beginPath();ctx.ellipse(x+bob,y,rr,rr*.35,Math.sin(t+i)*.06,0,TAU);ctx.fill();ctx.strokeStyle='rgba(198,255,233,.28)';ctx.lineWidth=Math.max(1,rr*.045);ctx.beginPath();ctx.arc(x+bob-rr*.12,y-rr*.04,rr*.58,Math.PI*1.12,Math.PI*1.78);ctx.stroke();ctx.strokeStyle='rgba(226,255,245,.22)';ctx.beginPath();ctx.moveTo(x+bob-rr*.35,y);ctx.lineTo(x+bob+rr*.38,y);ctx.stroke();}
    for(let i=0;i<18;i++){const x=(hash(i*5.5)*w+Math.sin(t*.5+i)*w*.03),y=horizon-h*.06+Math.sin(t*.8+i*2)*h*.05+hash(i)*h*.25,a=.4+.6*Math.abs(Math.sin(t*2+i));ctx.fillStyle='rgba(255,250,150,'+a+')';ctx.shadowColor='#fff68a';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,Math.min(w,h)*.004,0,TAU);ctx.fill();}ctx.shadowBlur=0;
   }
  }
@@ -577,6 +584,10 @@
   ctx.save();ctx.translate(x,y);ctx.fillStyle=night?'#30284f':'#8a4b36';ctx.strokeStyle=night?'#171b3c':'#593629';ctx.lineWidth=Math.max(1,s*.035);
   ctx.beginPath();ctx.moveTo(-s*.62,0);ctx.lineTo(-s*.62,-s*.58);ctx.lineTo(0,-s*1.02);ctx.lineTo(s*.62,-s*.58);ctx.lineTo(s*.62,0);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle=night?'#ffdc83':'#d77a42';ctx.beginPath();ctx.moveTo(-s*.76,-s*.55);ctx.lineTo(0,-s*1.18);ctx.lineTo(s*.76,-s*.55);ctx.lineTo(s*.62,-s*.48);ctx.lineTo(0,-s*.98);ctx.lineTo(-s*.62,-s*.48);ctx.closePath();ctx.fill();ctx.stroke();
+  // Individually laid roof courses and a bright ridge make the cabin read as a built structure.
+  ctx.save();ctx.beginPath();ctx.moveTo(-s*.76,-s*.55);ctx.lineTo(0,-s*1.18);ctx.lineTo(s*.76,-s*.55);ctx.lineTo(s*.62,-s*.48);ctx.lineTo(0,-s*.98);ctx.lineTo(-s*.62,-s*.48);ctx.closePath();ctx.clip();
+  for(let row=0;row<6;row++){const yy=-s*(.61+row*.09),span=s*(.16+row*.095);ctx.strokeStyle=night?'rgba(255,230,175,.2)':'rgba(255,225,170,.32)';ctx.lineWidth=Math.max(.6,s*.012);ctx.beginPath();ctx.moveTo(-span,yy);ctx.quadraticCurveTo(0,yy+s*.012,span,yy);ctx.stroke();for(let col=-2;col<=2;col++){const xx=col*s*.22+(row%2)*s*.11;ctx.strokeStyle=night?'rgba(67,48,75,.36)':'rgba(111,57,39,.24)';ctx.beginPath();ctx.moveTo(xx,yy-s*.035);ctx.lineTo(xx,yy+s*.035);ctx.stroke();}}
+  ctx.restore();ctx.strokeStyle=night?'rgba(255,225,170,.5)':'rgba(255,230,190,.6)';ctx.lineWidth=Math.max(1,s*.018);ctx.beginPath();ctx.moveTo(-s*.73,-s*.55);ctx.lineTo(0,-s*1.16);ctx.lineTo(s*.73,-s*.55);ctx.stroke();
   if(night)for(const dx of [-.34,.34]){
    const wx=s*dx,wy=-s*.43,glow=ctx.createRadialGradient(wx,wy,s*.015,wx,wy,s*.29);
    glow.addColorStop(0,'rgba(255,205,105,.22)');glow.addColorStop(1,'rgba(255,205,105,0)');ctx.fillStyle=glow;ctx.fillRect(wx-s*.3,wy-s*.3,s*.6,s*.6);
@@ -587,7 +598,12 @@
    ctx.strokeStyle=night?'rgba(132,94,47,.7)':'rgba(151,91,48,.65)';ctx.lineWidth=Math.max(.7,s*.012);
    ctx.beginPath();ctx.moveTo(s*dx,-s*.53);ctx.lineTo(s*dx,-s*.33);ctx.moveTo(s*dx-s*.09,-s*.43);ctx.lineTo(s*dx+s*.09,-s*.43);ctx.stroke();
   }
-  ctx.fillStyle='#4a302b';ctx.fillRect(-s*.1,-s*.35,s*.2,s*.35);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(-s*.56,-s*.08,s*1.12,s*.05);ctx.restore();
+  // Framed plank door, brass latch and a shallow stone sill add readable scale.
+  ctx.fillStyle='#4a302b';ctx.fillRect(-s*.115,-s*.37,s*.23,s*.37);ctx.strokeStyle=night?'rgba(255,219,157,.36)':'rgba(230,173,112,.62)';ctx.lineWidth=Math.max(.7,s*.012);ctx.strokeRect(-s*.115,-s*.37,s*.23,s*.37);
+  ctx.beginPath();ctx.moveTo(-s*.075,-s*.29);ctx.lineTo(-s*.075,-s*.08);ctx.moveTo(s*.075,-s*.29);ctx.lineTo(s*.075,-s*.08);ctx.stroke();
+  ctx.fillStyle='#e7bd70';ctx.beginPath();ctx.arc(s*.065,-s*.19,s*.018,0,TAU);ctx.fill();
+  ctx.fillStyle=night?'rgba(255,224,163,.26)':'rgba(255,255,255,.22)';ctx.fillRect(-s*.56,-s*.08,s*1.12,s*.05);
+  ctx.fillStyle=night?'rgba(35,31,61,.8)':'rgba(101,68,52,.8)';ctx.fillRect(-s*.17,s*.005,s*.34,s*.035);ctx.restore();
  }
  function drawBoat(ctx,x,y,s,t,color='#f7f2e7'){
   ctx.save();const bob=Math.sin(t*1.7+x*.01)*s*.025;ctx.translate(x,y+bob);
@@ -596,6 +612,10 @@
   ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,s*.16,s*.72,s*.13,0,0,TAU);ctx.fill();
   ctx.fillStyle='#b45d42';ctx.beginPath();ctx.moveTo(-s*.72,0);ctx.quadraticCurveTo(0,s*.3,s*.72,0);ctx.lineTo(s*.55,s*.2);ctx.lineTo(-s*.5,s*.2);ctx.closePath();ctx.fill();
   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-s*.64,-s*.04);ctx.lineTo(s*.63,-s*.04);ctx.lineTo(s*.48,s*.08);ctx.lineTo(-s*.5,s*.08);ctx.closePath();ctx.fill();
+  // Bright gunwale, a narrow bench and a center rib give the little skiff a finished interior.
+  ctx.strokeStyle='rgba(255,248,220,.72)';ctx.lineWidth=Math.max(.7,s*.018);ctx.beginPath();ctx.moveTo(-s*.65,-s*.025);ctx.quadraticCurveTo(0,s*.035,s*.64,-s*.025);ctx.stroke();
+  ctx.fillStyle='rgba(112,72,49,.72)';ctx.beginPath();ctx.moveTo(-s*.29,s*.015);ctx.lineTo(s*.28,s*.015);ctx.lineTo(s*.23,s*.07);ctx.lineTo(-s*.24,s*.07);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,225,177,.42)';ctx.lineWidth=Math.max(.6,s*.009);ctx.beginPath();ctx.moveTo(0,s*.08);ctx.lineTo(0,s*.17);ctx.stroke();
   ctx.strokeStyle='#5b4335';ctx.lineWidth=Math.max(1,s*.025);ctx.beginPath();ctx.moveTo(-s*.1,-s*.05);ctx.lineTo(-s*.1,-s*.6);ctx.stroke();
   // The little sail catches gusts, flexing without changing the boat's silhouette.
   const flutter=Math.sin(t*3.1+x*.018)*s*.045;
@@ -609,7 +629,13 @@
   ctx.fillStyle='#f2e6cf';ctx.strokeStyle='#a65d4d';ctx.lineWidth=Math.max(1,s*.035);
   ctx.beginPath();ctx.moveTo(-s*.2,0);ctx.lineTo(-s*.13,-s*.85);ctx.lineTo(s*.13,-s*.85);ctx.lineTo(s*.2,0);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#d85c54';ctx.fillRect(-s*.16,-s*.62,s*.32,s*.13);ctx.fillRect(-s*.18,-s*.28,s*.36,s*.13);
-  ctx.save();ctx.shadowColor='#ffe7a0';ctx.shadowBlur=s*(.12+.04*Math.sin(t*2));ctx.fillStyle='#ffd879';ctx.fillRect(-s*.12,-s*.98,s*.24,s*.16);ctx.restore();ctx.fillStyle='#8a493f';ctx.beginPath();ctx.moveTo(-s*.24,-s*.96);ctx.lineTo(0,-s*1.15);ctx.lineTo(s*.24,-s*.96);ctx.closePath();ctx.fill();ctx.restore();
+  // Lantern room glass, balcony rail and a bright central lens make the beacon legible at a glance.
+  ctx.fillStyle='rgba(106,126,139,.62)';ctx.fillRect(-s*.145,-s*.96,s*.29,s*.19);
+  ctx.strokeStyle='rgba(255,246,214,.8)';ctx.lineWidth=Math.max(.7,s*.012);for(const gx of [-.07,0,.07]){ctx.beginPath();ctx.moveTo(s*gx,-s*.95);ctx.lineTo(s*gx,-s*.78);ctx.stroke();}
+  ctx.save();ctx.shadowColor='#fff1a8';ctx.shadowBlur=s*(.16+.05*Math.sin(t*2));ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.ellipse(0,-s*.865,s*.045,s*.07,0,0,TAU);ctx.fill();ctx.restore();
+  ctx.strokeStyle='#8a493f';ctx.lineWidth=Math.max(1,s*.025);ctx.beginPath();ctx.moveTo(-s*.23,-s*.77);ctx.lineTo(s*.23,-s*.77);ctx.stroke();
+  for(let rail=0;rail<5;rail++){const rx=-.19+rail*.095;ctx.beginPath();ctx.moveTo(s*rx,-s*.77);ctx.lineTo(s*rx,-s*.86);ctx.stroke();}
+  ctx.fillStyle='#8a493f';ctx.beginPath();ctx.moveTo(-s*.24,-s*.96);ctx.lineTo(0,-s*1.15);ctx.lineTo(s*.24,-s*.96);ctx.closePath();ctx.fill();ctx.restore();
  }
  function drawLandmarks(ctx,w,h,spot,t){
   const {horizon}=layout(w,h),R=Math.min(w,h);
