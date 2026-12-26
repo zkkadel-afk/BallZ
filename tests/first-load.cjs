@@ -207,7 +207,7 @@ async function browser(){
  const pressCatch=(type)=>evalPage("(()=>{document.querySelector('#big-catch .bc-action').dispatchEvent(new PointerEvent('"+type+"',{bubbles:true,pointerId:1}));return true})()");
  await pressCatch('pointerdown');await pressCatch('pointerup');
  await until("window.BallZBigCatch._debug.phase==='waiting'",'Big Catch casts');
- await evalPage("(window.BallZBigCatch._debug.waitUntil=0,true)");
+ assert(await evalPage("window.BallZBigCatch._debug.prepareBiteForTest()"),'test setup places a fish at the cast bobber and triggers a bite');
  await until("window.BallZBigCatch._debug.phase==='bite'",'a fish bites');
  await pressCatch('pointerdown');await pressCatch('pointerup');
  await until("window.BallZBigCatch._debug.phase==='fight'",'the fish is hooked');
