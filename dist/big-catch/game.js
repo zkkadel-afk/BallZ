@@ -250,7 +250,7 @@
  }
  function goHome(){closeOverlays();if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';}
  function restartTrip(){
-  catches.length=0;caughtKinds.clear();recent.length=0;legendsAwake=false;missed=0;hooked=null;fight=null;caught=null;escaped=null;bobber=null;castAnim=null;activeTarget=null;fishTargets=[];steerNeutral=null;$('.bc-card').hidden=true;$('.bc-fight').hidden=true;paintBookCount();closeOverlays();setPhase('ready');ensureFishSchool();banner('Fresh trip!','spot',1400);speak('A fresh fishing trip!',1);
+  catches.length=0;caughtKinds.clear();recent.length=0;legendsAwake=false;missed=0;hooked=null;fight=null;caught=null;escaped=null;bobber=null;castAnim=null;activeTarget=null;fishTargets=[];steerNeutral=null;$('.bc-card').hidden=true;$('.bc-fight').hidden=true;paintBookCount();closeOverlays();setPhase('ready');ensureFishSchool();banner('Fresh trip!','spot',1400);
  }
 
  // ---------- game flow ----------
