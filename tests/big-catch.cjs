@@ -61,7 +61,7 @@ assert(hooked([...flick(.2,2,10)]),'a flick hooks');
 assert(hooked(Array.from({length:40},(_,j)=>[[0,0,G+(j<6?20*G*Math.sin(Math.PI*(j+.5)/6):0)],[3,1,1]])),'a hard slap hooks');
 
 // 5. Ball2 reeling: hold the Racing grip (green seam upright) and roll backward.
-const gameSource=read('big-catch/game.js');assert(gameSource.includes('motionSample(a,g,dt,q);'),'the calibrated Ball2 pose reaches the backward-spin detector');
+const poseGameSource=read('big-catch/game.js');assert(poseGameSource.includes('motionSample(a,g,dt,q);'),'the calibrated Ball2 pose reaches the backward-spin detector');
 const grip=[Math.SQRT1_2,Math.SQRT1_2,0,0];
 assert.equal(C.reelFromBackwardSpin([0,0,0],grip),0,'still grip does not reel');
 assert(C.reelFromBackwardSpin([0,-6.3,0],grip)>.4&&C.reelFromBackwardSpin([0,-6.3,0],grip)<.7,'one backward turn a second is about half speed');
