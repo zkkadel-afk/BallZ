@@ -208,11 +208,24 @@
   const y=lerp(near,far,e),x=w*(portrait?.56:.58)+side*w*.2*(1-e*.6)+w*.05*e;
   return {x,y,scale:lerp(1,.38,e)};
  }
+ function blend(hex,other,amount){
+  const a=parseInt(hex.slice(1),16),b=parseInt(other.slice(1),16),mix=(x,y)=>Math.round(x+(y-x)*amount);
+  return 'rgb('+mix(a>>16&255,b>>16&255)+','+mix(a>>8&255,b>>8&255)+','+mix(a&255,b&255)+')';
+ }
+ function timeTheme(theme,spot,hour){
+  const night=spot==='lagoon'||hour<5||hour>=20,dawn=!night&&(hour<8||hour>=17);
+  return {...theme,sky:theme.sky.map(c=>night?shade(c,-.38):dawn?blend(c,'#ffb17d',.3):c),
+   water:theme.water.map(c=>night?shade(c,-.28):dawn?blend(c,'#ffbd8a',.12):c),
+   sun:night?'#e4eaff':dawn?'#ffd2a0':theme.sun,night,dawn};
+ }
  function drawSky(ctx,w,h,th,spot,t){
   const {horizon}=layout(w,h);
   const g=ctx.createLinearGradient(0,0,0,horizon);g.addColorStop(0,th.sky[0]);g.addColorStop(.6,th.sky[1]);g.addColorStop(1,th.sky[2]);
   ctx.fillStyle=g;ctx.fillRect(0,0,w,horizon+2);
   const R=Math.min(w,h);
+  if(th.night&&spot!=='lagoon'){
+   for(let i=0;i<65;i++){const x=hash(i*1.3)*w,y=hash(i*3.3)*horizon*.9,a=.3+.7*Math.abs(Math.sin(t*.7+i));ctx.fillStyle='rgba(255,255,255,'+a*.8+')';ctx.beginPath();ctx.arc(x,y,R*.0018*(1+hash(i*9)*1.4),0,TAU);ctx.fill();}
+  }
   if(spot==='lagoon'){
    for(let i=0;i<90;i++){const x=hash(i)*w,y=hash(i*3.3)*horizon*.95,tw=.4+.6*Math.abs(Math.sin(t*(.6+hash(i*7))*2+i));ctx.fillStyle='rgba(255,255,255,'+tw*.85+')';ctx.beginPath();ctx.arc(x,y,R*.0018*(1+hash(i*9)*1.4),0,TAU);ctx.fill();}
    const mx=w*.78,my=horizon*.36,mr=R*.075;
@@ -253,7 +266,7 @@
   const {horizon,deckY}=layout(w,h);
   const g=ctx.createLinearGradient(0,horizon,0,h);g.addColorStop(0,th.water[0]);g.addColorStop(.35,th.water[1]);g.addColorStop(1,th.water[2]);
   ctx.fillStyle=g;ctx.fillRect(0,horizon,w,h-horizon);
-  drawUnderwaterLife(ctx,w,h,spot,t);
+  drawUnderwaterLife(ctx,w,h,spot,t,th.night);
   // reflection of the sun or moon
   const sx=spot==='reef'?w*.68:spot==='lagoon'?w*.78:w*.82;
   const rg=ctx.createLinearGradient(0,horizon,0,deckY);rg.addColorStop(0,rgba(th.sun,spot==='reef'?.65:.4));rg.addColorStop(1,rgba(th.sun,0));
@@ -279,12 +292,12 @@
  }
  // Layered underwater light, drifting shoals and rising bubbles give the water
  // a sense of depth without adding assets or touching fishing/gameplay rules.
- function drawUnderwaterLife(ctx,w,h,spot,t){
+ function drawUnderwaterLife(ctx,w,h,spot,t,night=false){
   const {horizon,deckY}=layout(w,h),R=Math.min(w,h);
   ctx.save();ctx.beginPath();ctx.rect(0,horizon,w,deckY-horizon);ctx.clip();
   // Sunbeams / moonbeams shift slowly across the water column.
   const beam=ctx.createLinearGradient(0,horizon,0,deckY);
-  beam.addColorStop(0,spot==='lagoon'?'rgba(145,190,255,.16)':'rgba(255,255,220,.2)');
+  beam.addColorStop(0,night?'rgba(145,170,255,.09)':spot==='reef'?'rgba(255,255,220,.22)':'rgba(255,255,220,.2)');
   beam.addColorStop(1,'rgba(255,255,255,0)');
   ctx.fillStyle=beam;
   for(let i=0;i<7;i++){
@@ -296,7 +309,7 @@
    const y=lerp(horizon+h*.12,deckY-h*.08,hash(i*2.8));
    const x=((hash(i*9.2)*w+t*w*(.008+hash(i)*.008))%(w+w*.18))-w*.09;
    const len=R*(.09+hash(i*3.4)*.16);
-   ctx.strokeStyle=spot==='reef'?'rgba(200,255,235,.13)':'rgba(220,250,255,.09)';
+   ctx.strokeStyle=night?'rgba(180,205,255,.07)':spot==='reef'?'rgba(200,255,235,.16)':'rgba(220,250,255,.1)';
    ctx.lineWidth=Math.max(1,R*.006);ctx.beginPath();
    ctx.moveTo(x,y);ctx.bezierCurveTo(x+len*.3,y-R*.018,x+len*.7,y+R*.018,x+len,y-R*.004);ctx.stroke();
   }
@@ -490,10 +503,10 @@
   for(let i=0;i<7;i++){const yy=deckY+h*(.12+i*.115);ctx.strokeStyle='rgba(70,42,25,'+(.12+i*.012)+')';ctx.lineWidth=Math.max(1,R*.002);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy-h*.004);ctx.stroke();for(const x of [w*.08,w*.92]){ctx.fillStyle='rgba(255,225,165,.55)';ctx.beginPath();ctx.arc(x,yy,R*.003,0,TAU);ctx.fill();}}
  }
 
- function drawScene(ctx,w,h,spot,t){
-  const th=THEMES[spot]||THEMES.lake;
+ function drawScene(ctx,w,h,spot,t,hour=new Date().getHours()){
+  const th=timeTheme(THEMES[spot]||THEMES.lake,spot,hour);
   drawSky(ctx,w,h,th,spot,t);drawShore(ctx,w,h,th,spot,t);drawLandmarks(ctx,w,h,spot,t);drawWater(ctx,w,h,th,spot,t);
   return th;
  }
- return {SHAPES,THEMES,drawFish,drawScene,drawUnderwaterLife,drawLandmarks,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};
+ return {SHAPES,THEMES,timeTheme,drawFish,drawScene,drawUnderwaterLife,drawLandmarks,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};
 });
