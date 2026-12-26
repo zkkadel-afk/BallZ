@@ -96,6 +96,9 @@ for(const spot of C.SPOT_IDS)for(const [w,h] of [[1280,720],[390,844],[800,710]]
  const near=Art.waterPoint(w,h,0),far=Art.waterPoint(w,h,1);assert(far.y<near.y&&far.scale<near.scale,'far water is higher and smaller');
 }
 assert(ctx.calls.n>10000,'drawing ran');
+assert.equal(typeof Art.drawLandmarks,'function','each fishing spot has its own illustrated landmark');
+assert.equal(typeof Art.drawDockDetails,'function','the foreground dock has illustrated details');
+for(const spot of C.SPOT_IDS)Art.drawLandmarks(ctx,1280,720,spot,3.5);
 
 // 8. Route: a small eager stub registers with the shared lifecycle; the game loads on demand.
 const calls=[];let adapter=null;
