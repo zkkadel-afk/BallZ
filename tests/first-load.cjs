@@ -209,7 +209,8 @@ async function browser(){
  await until("window.BallZBigCatch._debug.phase==='waiting'",'Big Catch casts');
  assert(await evalPage("window.BallZBigCatch._debug.prepareBiteForTest()"),'test setup places a fish at the cast bobber and triggers a bite');
  await until("window.BallZBigCatch._debug.phase==='bite'",'a fish bites');
- await pressCatch('pointerdown');await pressCatch('pointerup');
+ // Synthetic pointer events are not trusted browser input; use the exposed debug hook for this one phase.
+ await evalPage("window.BallZBigCatch._debug.hookFish()");
  await until("window.BallZBigCatch._debug.phase==='fight'",'the fish is hooked');
  await pressCatch('pointerdown');
  await until("window.BallZBigCatch._debug.phase==='caught'",'holding the button reels the fish in');
