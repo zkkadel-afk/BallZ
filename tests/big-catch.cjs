@@ -99,6 +99,12 @@ assert(ctx.calls.n>10000,'drawing ran');
 assert.equal(typeof Art.drawLandmarks,'function','each fishing spot has its own illustrated landmark');
 assert.equal(typeof Art.drawDockDetails,'function','the foreground dock has illustrated details');
 assert.equal(typeof Art.drawUnderwaterLife,'function','underwater light, bubbles and shoals are rendered');
+const lakeDay=Art.timeTheme(Art.THEMES.lake,'lake',12),lakeNight=Art.timeTheme(Art.THEMES.lake,'lake',22),reefDawn=Art.timeTheme(Art.THEMES.reef,'reef',6);
+assert.equal(lakeDay.night,false,'Sunny Lake is bright in daytime');
+assert.equal(lakeNight.night,true,'Sunny Lake gains a night sky after dark');
+assert.equal(reefDawn.dawn,true,'Coral Reef warms at sunrise and sunset');
+assert.notEqual(lakeDay.water[0],lakeNight.water[0],'water lighting changes with local time');
+
 for(const spot of C.SPOT_IDS){Art.drawLandmarks(ctx,1280,720,spot,3.5);for(const [w,h] of [[1280,720],[390,844]])Art.drawUnderwaterLife(ctx,w,h,spot,7.25);}
 
 // 8. Route: a small eager stub registers with the shared lifecycle; the game loads on demand.
