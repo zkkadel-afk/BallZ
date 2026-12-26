@@ -101,6 +101,7 @@ assert(artSource.includes('Fine wood grain and occasional knots')&&artSource.inc
 assert(artSource.includes('The reef beacon slowly sweeps')&&artSource.includes('Math.sin(t*.62)*.2'),'reef lighthouse beam sweeps gently and its beacon pulses');
 assert(artSource.includes('Wind moves only the tree tips')&&artSource.includes('Heavy willow crowns drift slowly'),'lake pines and lagoon willows sway gently in the breeze');
 assert(artSource.includes('const phase=t*.92+k*.73+dx*23')&&artSource.includes('Math.sin(t*.82+dx*19)*h*.0025'),'reef palm trunks and individual fronds flex subtly in the wind');
+assert(artSource.includes('Paired side blades bend at different rates')&&artSource.includes('const leafSpread=R*(.014+.004*Math.sin(t*1.1+i))'),'shoreline reeds have layered wind-responsive side blades');
 assert(artSource.includes('Broken, wind-shifted highlights make the sun path read as moving water')&&artSource.includes('const d=i/23,y=lerp(horizon+h*.025,deckY-h*.025,d),spread=w*(.018+d*.17)'),'sun and moon reflections break into moving surface glints');
 const waterStart=artSource.indexOf('function drawWater('),waterEnd=artSource.indexOf('function drawRipple(',waterStart),waterLayer=artSource.slice(waterStart,waterEnd);
 const sceneStart=artSource.indexOf('function drawScene('),sceneEnd=artSource.indexOf('return th;',sceneStart),sceneOrder=artSource.slice(sceneStart,sceneEnd);

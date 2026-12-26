@@ -622,6 +622,14 @@
     const tipX=px+sway,tipY=base-height;
     ctx.strokeStyle=spot==='lagoon'?'rgba(107,128,189,.9)':spot==='reef'?'rgba(48,139,111,.9)':'rgba(44,111,61,.95)';
     ctx.lineWidth=Math.max(1.5,R*(.004+(i%2)*.001));ctx.lineCap='round';ctx.beginPath();ctx.moveTo(px,base);ctx.quadraticCurveTo(px+sway*.25,base-height*.55,tipX,tipY);ctx.stroke();
+    // Paired side blades bend at different rates, giving each reed a layered silhouette.
+    const leafSpread=R*(.014+.004*Math.sin(t*1.1+i));
+    for(let blade=0;blade<2;blade++){
+     const side=blade?1:-1,attachY=base-height*(.3+blade*.2),leafX=px+sway*(.35+blade*.15)+side*leafSpread,leafY=attachY-height*(.2+blade*.035);
+     ctx.strokeStyle=spot==='lagoon'?'rgba(175,190,235,.72)':spot==='reef'?'rgba(119,190,145,.78)':'rgba(115,174,91,.82)';
+     ctx.lineWidth=Math.max(1,R*.0025);ctx.beginPath();ctx.moveTo(px,attachY);ctx.quadraticCurveTo(px+side*leafSpread*.35+sway*.08,attachY-height*.1,leafX,leafY);ctx.stroke();
+     ctx.strokeStyle='rgba(235,255,225,.22)';ctx.lineWidth=Math.max(.7,R*.0012);ctx.beginPath();ctx.moveTo(px,attachY);ctx.quadraticCurveTo(px+side*leafSpread*.35+sway*.08,attachY-height*.1,leafX,leafY);ctx.stroke();
+    }
     if(i%3===0){
      ctx.strokeStyle=spot==='lagoon'?'#e9c7ff':spot==='reef'?'#ffcf75':'#8b5a36';ctx.lineWidth=Math.max(2,R*.009);
      ctx.beginPath();ctx.moveTo(tipX,tipY+R*.012);ctx.lineTo(tipX+sway*.12,tipY-R*.018);ctx.stroke();
