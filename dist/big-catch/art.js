@@ -645,7 +645,15 @@
   if(spot==='lake'){
    for(let i=0;i<5;i++){const x=w*(.13+i*.17),y=lerp(horizon,deckY,.72+hash(i)*.12),r=R*(.012+hash(i*4)*.008);ctx.fillStyle='#4b9c57';ctx.beginPath();ctx.ellipse(x,y,r,r*.42,Math.sin(t+i)*.08,.25,TAU-.12);ctx.lineTo(x,y);ctx.fill();ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(x-r*.2,y-r*.12,r*.16,0,TAU);ctx.fill();}
   }else if(spot==='reef'){
-   for(let i=0;i<7;i++){const x=w*(.16+i*.105),y=lerp(horizon,deckY,.82+hash(i)*.1),r=R*(.012+hash(i*2)*.012);ctx.strokeStyle=i%2?'#ff9b91':'#f6d17b';ctx.lineWidth=Math.max(2,R*.006);ctx.beginPath();ctx.moveTo(x,y);for(let k=1;k<4;k++)ctx.lineTo(x+Math.sin(k+i)*r*k*.3,y-r*k*.42);ctx.stroke();}
+   for(let i=0;i<7;i++){
+    const x=w*(.16+i*.105),y=lerp(horizon,deckY,.82+hash(i)*.1),r=R*(.012+hash(i*2)*.012),wind=Math.sin(t*.8+i*1.4)*R*.003;
+    ctx.strokeStyle=i%2?'#ff9b91':'#f6d17b';ctx.lineWidth=Math.max(2,R*.006);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);
+    for(let k=1;k<4;k++){const sway=wind*k*k/5;ctx.lineTo(x+Math.sin(k+i)*r*k*.3+sway,y-r*k*.42);}
+    ctx.stroke();
+    // Short side branches catch the light as the coral tips drift with the current.
+    const tipX=x+Math.sin(3+i)*r*.9+wind*1.8,tipY=y-r*1.26;
+    ctx.strokeStyle=i%2?'rgba(255,205,190,.55)':'rgba(255,238,183,.58)';ctx.lineWidth=Math.max(1,R*.0025);ctx.beginPath();ctx.moveTo(tipX-wind*.3,tipY+r*.08);ctx.quadraticCurveTo(tipX+wind*.4,tipY-r*.2,tipX+R*.009+wind,tipY-r*.42);ctx.stroke();
+   }
   }else{
    for(let i=0;i<12;i++){const x=w*(.12+hash(i*2.4)*.76),y=lerp(horizon,deckY,.72+hash(i*3)*.22),a=.25+.5*Math.abs(Math.sin(t*2+i));ctx.fillStyle='rgba(183,231,255,'+a+')';ctx.shadowColor='#a9e9ff';ctx.shadowBlur=R*.018;ctx.beginPath();ctx.arc(x,y,R*.0035,0,TAU);ctx.fill();}ctx.shadowBlur=0;
   }
