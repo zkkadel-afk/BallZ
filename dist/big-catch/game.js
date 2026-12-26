@@ -324,7 +324,7 @@
   pick.inches=Math.round(pick.fish.min+(pick.fish.max-pick.fish.min)*(1-Math.pow(Math.random(),1.6)));
   pick.big=pick.inches>=pick.fish.min+(pick.fish.max-pick.fish.min)*.85;
   recent.push(pick.fish.id);if(recent.length>6)recent.shift();
-  hooked=pick;fight=new Core.Fight(pick.fish,{start:castDist});missed=0;reel.reset();
+  hooked=pick;fight=new Core.Fight(pick.fish,{start:castDist});missed=0;reel.reset();setPhase('fight');
   const big=pick.fish.rarity==='rare'||pick.fish.rarity==='super'||pick.big;
   if(big){banner('Big fish!','big',1400);speak('Big fish! Hold on tight!',2);}
   else speak('Fish on! Spin the ball to reel it in!',2,firstFight?0:45);

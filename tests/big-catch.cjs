@@ -221,3 +221,5 @@ assert(game.includes('screenShake=Math.max(screenShake,5)')&&game.includes('ctx.
 assert(game.includes('activeTarget.hiddenUntil=now()+2'), 'missed fish hides temporarily');
 assert(game.includes('addFishTarget();'), 'caught fish is replaced');
 assert(game.includes('One press moves one step'), 'clear steering prompt');
+
+assert(game.includes("fight=new Core.Fight(pick.fish,{start:castDist})")&&game.includes("setPhase('fight')"),'hooking a fish enters the fight phase');
