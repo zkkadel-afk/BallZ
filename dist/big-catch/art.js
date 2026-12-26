@@ -547,7 +547,10 @@
   ctx.fillStyle='#b45d42';ctx.beginPath();ctx.moveTo(-s*.72,0);ctx.quadraticCurveTo(0,s*.3,s*.72,0);ctx.lineTo(s*.55,s*.2);ctx.lineTo(-s*.5,s*.2);ctx.closePath();ctx.fill();
   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-s*.64,-s*.04);ctx.lineTo(s*.63,-s*.04);ctx.lineTo(s*.48,s*.08);ctx.lineTo(-s*.5,s*.08);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#5b4335';ctx.lineWidth=Math.max(1,s*.025);ctx.beginPath();ctx.moveTo(-s*.1,-s*.05);ctx.lineTo(-s*.1,-s*.6);ctx.stroke();
-  ctx.fillStyle='#fff0b4';ctx.beginPath();ctx.moveTo(-s*.08,-s*.55);ctx.lineTo(s*.38,-s*.16);ctx.lineTo(-s*.08,-s*.16);ctx.closePath();ctx.fill();ctx.restore();
+  // The little sail catches gusts, flexing without changing the boat's silhouette.
+  const flutter=Math.sin(t*3.1+x*.018)*s*.045;
+  ctx.fillStyle='#fff0b4';ctx.beginPath();ctx.moveTo(-s*.08,-s*.55);ctx.quadraticCurveTo(s*.12+flutter,-s*.39,s*.38+flutter*.35,-s*.16);ctx.lineTo(-s*.08,-s*.16);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.42)';ctx.lineWidth=Math.max(.6,s*.012);ctx.beginPath();ctx.moveTo(-s*.055,-s*.49);ctx.quadraticCurveTo(s*.1+flutter,-s*.35,s*.29+flutter*.3,-s*.2);ctx.stroke();ctx.restore();
  }
  function drawLighthouse(ctx,x,y,s,t=0){
   ctx.save();ctx.translate(x,y);

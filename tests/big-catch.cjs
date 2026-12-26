@@ -96,6 +96,7 @@ function stubContext(){
 }
 const artSource=read('big-catch/art.js');
 assert(artSource.includes('const bob=Math.sin(t*1.7+x*.01)*s*.025')&&artSource.includes('A faint broken wake'),'distant boats bob gently and leave a soft water wake');
+assert(artSource.includes('The little sail catches gusts, flexing without changing the boat')&&artSource.includes('Math.sin(t*3.1+x*.018)*s*.045'),'distant boat sails flex gently in the breeze');
 assert(artSource.includes('Fine wood grain and occasional knots')&&artSource.includes('rgba(255,220,170,.12)'),'dock planks have subtle wood grain and knots');
 assert(artSource.includes('The reef beacon slowly sweeps')&&artSource.includes('Math.sin(t*.62)*.2'),'reef lighthouse beam sweeps gently and its beacon pulses');
 assert(artSource.includes('Wind moves only the tree tips')&&artSource.includes('Heavy willow crowns drift slowly'),'lake pines and lagoon willows sway gently in the breeze');
