@@ -134,6 +134,12 @@
 
  // ---------- motion ----------
  // One 0..1 "how much is the ball moving" level from Ball2 samples (m/s², rad/s).
+ // Fish density changes with the local time of day, with a little randomness.
+ function fishPopulation(hour=new Date().getHours(),random=Math.random){
+  const h=((Math.floor(Number(hour)||0)%24)+24)%24;
+  const [min,max]=h>=5&&h<10?[5,7]:h>=10&&h<16?[3,5]:h>=16&&h<21?[4,7]:[3,5];
+  return min+Math.floor(clamp(Number(random())||0,0,.999999)*(max-min+1));
+ }
  function moveLevel(a,g){
   const m=Math.hypot(a[0],a[1],a[2])/G,dyn=Math.abs(m-1),spd=Math.hypot(g[0],g[1],g[2]);
   return clamp(Math.max((dyn-.45)/1.6,(spd-4)/10),0,1);
@@ -229,5 +235,5 @@
  }
  const sizeText=inches=>inches>=24?Math.floor(inches/12)+' ft '+(inches%12?inches%12+' in':''):inches+' in';
 
- return {SPOTS,SPOT_IDS,FISH,RARITY,SUPER_RARE_AFTER,byId:id=>byId.get(id)||null,fishAt,rarityWeights,pickFish,moveLevel,reelFromGyro,reelFromCircle,FlickDetector,HookDetector,ReelMeter,Fight,summary,sizeText:s=>sizeText(s).trim(),clamp};
+ return {SPOTS,SPOT_IDS,FISH,RARITY,SUPER_RARE_AFTER,byId:id=>byId.get(id)||null,fishAt,rarityWeights,pickFish,fishPopulation,moveLevel,reelFromGyro,reelFromCircle,FlickDetector,HookDetector,ReelMeter,Fight,summary,sizeText:s=>sizeText(s).trim(),clamp};
 });

@@ -131,3 +131,16 @@ for(const line of lines)assert(pack.includes('"'+norm(line)+'":'),'recorded phra
 for(const s of C.SPOTS)assert(game.includes('speak(S.name')&&pack.includes('"'+norm(s.name)+'":'),'spot name is recorded: '+s.name);
 assert(game.includes('new Menu.ButtonNavigation(')&&!/speechSynthesis/.test(game),'shared Ball2 buttons, no browser speech voice');
 console.log('Big Catch: 60 fish in 3 spots, super rares after 5 catches, flick/tap/shake/spin motion, fair fish fight, art for every fish and spot, lazy route, menu card, no saves and recorded Ryan lines verified.');
+
+
+// Big Catch rebuild: a time-varying school of fixed targets and two-axis bobber steering.
+for(const [hour,min,max] of [[7,5,7],[12,3,5],[18,4,7],[23,3,5],[2,3,5]]){
+ const low=C.fishPopulation(hour,()=>0),high=C.fishPopulation(hour,()=>.999999);
+ assert.equal(low,min,'population lower bound at '+hour);
+ assert.equal(high,max,'population upper bound at '+hour);
+}
+assert(game.includes('function steerBobber(a,dt)'), 'two-axis Ball2 steering');
+assert(game.includes('function nearestFishTarget()'), 'bobber must target a nearby shadow');
+assert(game.includes('activeTarget.hiddenUntil=now()+2'), 'missed fish hides temporarily');
+assert(game.includes('addFishTarget();'), 'caught fish is replaced');
+assert(game.includes('Tilt to steer the bobber'), 'clear steering prompt');
