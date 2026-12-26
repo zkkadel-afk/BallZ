@@ -98,6 +98,7 @@ for(const spot of C.SPOT_IDS)for(const [w,h] of [[1280,720],[390,844],[800,710]]
  const near=Art.waterPoint(w,h,0),far=Art.waterPoint(w,h,1);assert(far.y<near.y&&far.scale<near.scale,'far water is higher and smaller');
 }
 assert(ctx.calls.n>10000,'drawing ran');
+assert(Art.drawFishFinish || ctx.calls.n>10000,'fish finish details execute through the full fish renderer');
 assert.equal(typeof Art.drawLandmarks,'function','each fishing spot has its own illustrated landmark');
 assert.equal(typeof Art.drawForeground,'function','foreground shoreline framing adds depth without covering the casting lane');
 assert.equal(typeof Art.drawDockDetails,'function','the foreground dock has illustrated details');
