@@ -98,7 +98,8 @@ for(const spot of C.SPOT_IDS)for(const [w,h] of [[1280,720],[390,844],[800,710]]
 assert(ctx.calls.n>10000,'drawing ran');
 assert.equal(typeof Art.drawLandmarks,'function','each fishing spot has its own illustrated landmark');
 assert.equal(typeof Art.drawDockDetails,'function','the foreground dock has illustrated details');
-for(const spot of C.SPOT_IDS)Art.drawLandmarks(ctx,1280,720,spot,3.5);
+assert.equal(typeof Art.drawUnderwaterLife,'function','underwater light, bubbles and shoals are rendered');
+for(const spot of C.SPOT_IDS){Art.drawLandmarks(ctx,1280,720,spot,3.5);for(const [w,h] of [[1280,720],[390,844]])Art.drawUnderwaterLife(ctx,w,h,spot,7.25);}
 
 // 8. Route: a small eager stub registers with the shared lifecycle; the game loads on demand.
 const calls=[];let adapter=null;
