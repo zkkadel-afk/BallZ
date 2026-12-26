@@ -532,7 +532,13 @@
   if(phase==='casting'&&castAnim&&t-castAnim.start>=castAnim.dur)landBobber();
   if(phase==='waiting'&&bobber){
    const target=nearestFishTarget();
-   if(target!==activeTarget){activeTarget=target;biteAt=target?t+1.8+Math.random()*2.4:0;nibbles=[];}
+   if(target!==activeTarget){
+    activeTarget=target;biteAt=target?t+1.8+Math.random()*2.4:0;nibbles=[];
+    if(target){const count=1+Math.floor(Math.random()*3);for(let i=0;i<count;i++)nibbles.push(t+.35+(biteAt-t-.65)*(i+1)/(count+1));}
+   }
+   while(nibbles.length&&t>=nibbles[0]){
+    nibbles.shift();bobber.twitch=1;addSplash(bobber.x,bobber.y,4.5,'#ffffff',3);sfx.nibble();
+   }
    if(activeTarget&&biteAt&&t>=biteAt)bite();
   }
   if(phase==='bite'&&t>=biteUntil)missBite();
