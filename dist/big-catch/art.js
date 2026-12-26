@@ -244,6 +244,25 @@
    }
   }
  }
+ // Atmospheric skyline: distant birds, high cloud ribbons and an occasional meteor.
+ function drawSkyAtmosphere(ctx,w,h,th,spot,t){
+  const {horizon}=layout(w,h),R=Math.min(w,h);ctx.save();ctx.beginPath();ctx.rect(0,0,w,horizon);ctx.clip();
+  for(let i=0;i<4;i++){const y=horizon*(.18+i*.13),x=((hash(i*8.1)*w+t*w*(.002+i*.0005))%(w+R*.5))-R*.25,len=R*(.24+hash(i*3.7)*.2);
+   ctx.strokeStyle=th.night?'rgba(190,205,255,.09)':spot==='reef'?'rgba(255,239,220,.2)':'rgba(255,255,255,.22)';ctx.lineWidth=Math.max(1,R*.012);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+len*.28,y-R*.018,x+len*.68,y+R*.012,x+len,y-R*.006);ctx.stroke();}
+  if(!th.night){for(let flock=0;flock<2;flock++){const x=((hash(flock*12+4)*w+t*w*(.012+flock*.004))%(w+R*.2))-R*.1,y=horizon*(.24+flock*.2)+Math.sin(t*.7+flock)*R*.008;
+    ctx.strokeStyle=spot==='reef'?'rgba(91,73,72,.58)':'rgba(35,65,78,.55)';ctx.lineWidth=Math.max(1,R*.003);ctx.lineCap='round';
+    for(let bird=0;bird<3;bird++){const bx=x+bird*R*.025,by=y+Math.abs(bird-1)*R*.009,wing=R*(.012+.003*Math.sin(t*3+bird));ctx.beginPath();ctx.moveTo(bx-wing,by+wing*.25);ctx.quadraticCurveTo(bx,by-wing*.45,bx+wing,by+wing*.25);ctx.stroke();}}}
+  else if(spot!=='lagoon'){const cycle=(t%17)/17;if(cycle<.12){const p=cycle/.12,x=lerp(w*.18,w*.48,p),y=lerp(horizon*.16,horizon*.42,p),a=1-p,grad=ctx.createLinearGradient(x-R*.12,y-R*.05,x,y);grad.addColorStop(0,'rgba(210,225,255,0)');grad.addColorStop(1,'rgba(235,242,255,'+a*.9+')');ctx.strokeStyle=grad;ctx.lineWidth=Math.max(1,R*.004);ctx.beginPath();ctx.moveTo(x-R*.12,y-R*.05);ctx.lineTo(x,y);ctx.stroke();}}
+  ctx.restore();
+ }
+ // Fine foam glints along the near edges frame the water without blocking casts.
+ function drawWaterEdge(ctx,w,h,th,spot,t){
+  const {horizon,deckY}=layout(w,h),R=Math.min(w,h);ctx.save();ctx.beginPath();ctx.rect(0,horizon,w,deckY-horizon);ctx.clip();
+  for(let side=0;side<2;side++){const sign=side?-1:1;for(let i=0;i<9;i++){const u=i/8,x=side?w-u*R*.2:u*R*.2,y=deckY-R*(.035+u*.018)+Math.sin(t*1.4+i*.8)*R*.003,width=R*(.018+hash(i+side*9)*.018);
+   ctx.strokeStyle=spot==='lagoon'?'rgba(190,218,255,.24)':spot==='reef'?'rgba(255,244,213,.34)':'rgba(236,255,255,.32)';ctx.lineWidth=Math.max(1,R*.004);ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+sign*width*.5,y-R*.004,x+sign*width,y);ctx.stroke();
+   if(i%2===0){ctx.fillStyle=spot==='lagoon'?'rgba(195,225,255,.22)':'rgba(255,255,255,.28)';ctx.beginPath();ctx.arc(x+sign*width*.55,y-R*.003,R*.0035,0,TAU);ctx.fill();}}}
+  ctx.restore();
+ }
  function drawShore(ctx,w,h,th,spot,t){
   const {horizon}=layout(w,h);
   for(let layer=0;layer<3;layer++){
@@ -547,8 +566,8 @@
  }
  function drawScene(ctx,w,h,spot,t,hour=new Date().getHours()){
   const th=timeTheme(THEMES[spot]||THEMES.lake,spot,hour);
-  drawSky(ctx,w,h,th,spot,t);drawShore(ctx,w,h,th,spot,t);drawLandmarks(ctx,w,h,spot,t);drawWater(ctx,w,h,th,spot,t);drawForeground(ctx,w,h,spot,t);
+  drawSky(ctx,w,h,th,spot,t);drawSkyAtmosphere(ctx,w,h,th,spot,t);drawShore(ctx,w,h,th,spot,t);drawLandmarks(ctx,w,h,spot,t);drawWater(ctx,w,h,th,spot,t);drawWaterEdge(ctx,w,h,th,spot,t);drawForeground(ctx,w,h,spot,t);
   return th;
  }
- return {SHAPES,THEMES,timeTheme,drawFish,drawScene,drawUnderwaterLife,drawLandmarks,drawForeground,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};
+ return {SHAPES,THEMES,timeTheme,drawFish,drawScene,drawUnderwaterLife,drawSkyAtmosphere,drawWaterEdge,drawLandmarks,drawForeground,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};
 });
