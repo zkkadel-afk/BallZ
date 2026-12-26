@@ -597,7 +597,7 @@
  }
  function drawScene(ctx,w,h,spot,t,hour=new Date().getHours()){
   const th=timeTheme(THEMES[spot]||THEMES.lake,spot,hour);
-  drawSky(ctx,w,h,th,spot,t);drawSkyAtmosphere(ctx,w,h,th,spot,t);drawShore(ctx,w,h,th,spot,t);drawLandmarks(ctx,w,h,spot,t);drawWater(ctx,w,h,th,spot,t);drawUnderwaterLife(ctx,w,h,spot,t,th.night);drawWaterEdge(ctx,w,h,th,spot,t);drawForeground(ctx,w,h,spot,t);
+  drawSky(ctx,w,h,th,spot,t);drawSkyAtmosphere(ctx,w,h,th,spot,t);drawShore(ctx,w,h,th,spot,t);drawLandmarks(ctx,w,h,spot,t);drawWater(ctx,w,h,th,spot,t);drawWaterEdge(ctx,w,h,th,spot,t);drawForeground(ctx,w,h,spot,t);
   return th;
  }
  return {SHAPES,THEMES,timeTheme,drawFish,drawScene,drawUnderwaterLife,drawSkyAtmosphere,drawWaterEdge,drawLandmarks,drawForeground,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};

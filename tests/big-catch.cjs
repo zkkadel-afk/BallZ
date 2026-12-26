@@ -88,7 +88,8 @@ function stubContext(){
  const grad={addColorStop(){}};
  return new Proxy({calls},{get(t,k){if(k in t)return t[k];if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>grad;if(k==='measureText')return ()=>({width:10});return typeof k==='string'&&/^[a-z]/.test(k)&&!['fillStyle','strokeStyle','lineWidth','globalAlpha','shadowBlur','shadowColor','font','textAlign','textBaseline','lineCap','lineJoin'].includes(k)?(...args)=>{t.calls.n++;for(const a of args)if(typeof a==='number')assert(Number.isFinite(a),'finite drawing value for '+k);}:t[k];},set(t,k,v){t[k]=v;return true;}});
 }
-const sceneOrder=Art.drawScene.toString();
+const waterLayer=Art.drawWater.toString();
+assert(waterLayer.indexOf('drawUnderwaterLife(ctx')>0,'underwater light, bubbles and shoals are rendered once as part of the water layer');
 assert(sceneOrder.indexOf('drawWater(ctx')<sceneOrder.indexOf('drawUnderwaterLife(ctx')&&sceneOrder.indexOf('drawUnderwaterLife(ctx')<sceneOrder.indexOf('drawWaterEdge(ctx'),'underwater light, bubbles and shoals are layered between the water and shoreline');
 const ctx=stubContext();
 for(const f of C.FISH){for(const opts of [{t:1},{t:2,silhouette:true},{t:3,flip:true,angle:.6}])Art.drawFish(ctx,f,100,100,140,opts);}
