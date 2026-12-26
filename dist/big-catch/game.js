@@ -194,7 +194,7 @@
   const pm=$('.bc-prompt-main'),ps=$('.bc-prompt-sub');
   if(pm.textContent!==main)pm.textContent=main;if(ps.textContent!==sub)ps.textContent=sub;
   $('.bc-prompt').hidden=!main;stage.dataset.input=ball?'ball':phone?'phone':'mouse';
-  $('.bc-steer-guide').hidden=phase!=='waiting';
+  $('.bc-steer-guide').hidden=phase!=='waiting'||!ballReady;
  }
  function paintSpots(){
   for(const b of root.querySelectorAll('.bc-spot')){const on=b.dataset.spot===spot;b.setAttribute('aria-checked',String(on));b.classList.toggle('bc-on',on);}
@@ -448,15 +448,14 @@
    continueFromCatch();flick.reset();castPending={power:clamp(.4+x*.6,0,1),at:now()};
   }
  }
- // Ball2 taps use the shared BallZ gesture reader, so red, blue and green
- // mean the same here as everywhere else. Red and blue change spot, green
- // casts. If a tap and a flick arrive together, the tap wins.
+ // In the fishing phase, Ball2 directions move the bobber. Outside fishing,
+ // the shared navigation actions keep their normal meanings.
  const Menu=window.BallZMenuMotion,Net=window.BallZInternet;
  const nav=Menu?.ButtonNavigation&&Net?.MotionInput&&typeof ImpactDetector!=='undefined'&&typeof ShakeDetector!=='undefined'?new Menu.ButtonNavigation(new Net.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true}):null;
  let navOn=false;
  function navSample(a,g,dt,up){
   if(!nav)return;
-  // While the line waits for a bite the ball is still, so a toss can open the menu.
+  // Listen for directional taps while fishing; toss becomes DOWN in this phase.
   const want=!!overlayOpen()||phase==='ready'||phase==='waiting';
   if(!want){if(navOn){navOn=false;nav.stop();}return;}
   if(!navOn||!nav.active){navOn=true;nav.setGameplayPause?.(false);nav.start();}
