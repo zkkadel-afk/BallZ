@@ -187,6 +187,8 @@ assert(game.includes('bc-steer-guide')&&game.includes('ONE PRESS = 10%'), 'clear
 assert(game.includes("phase==='waiting'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']"), 'keyboard directional fallback');
 assert(game.includes('function nearestFishTarget()'), 'bobber must target a nearby shadow');
 assert(game.includes('function swimFishTargets(dt,t)'), 'fish targets swim through the water');
+assert(game.includes('const heading=Math.atan2(f.vy,f.vx)')&&game.includes('angle:heading'),'fish silhouettes turn with their actual swimming direction');
+assert(game.includes('for(let wake=0;wake<2;wake++)')&&game.includes('Art.rgba(th.glint,.32)'),'moving fish leave two subtle surface wake trails');
 assert(game.includes('const curiosity=bobber?clamp(1-d/(R*.42),0,1):0'), 'fish become curious and approach a nearby bobber');
 assert(game.includes('Art.drawRipple(ctx,f.x,f.y+s*.08'), 'nearby fish disturb the surface');
 assert(game.includes('nearestApproach<Math.min(w,h)*.22')&&game.includes('ctx.setLineDash([s*.18,s*.14])'), 'a subtle pulsing water halo signals when a fish is approaching the bobber');

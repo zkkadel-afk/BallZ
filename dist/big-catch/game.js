@@ -584,7 +584,7 @@
   let nearestApproach=Infinity;
   if(phase==='ready'||phase==='waiting'||phase==='bite'){
    ensureFishSchool();
-   for(const f of fishTargets){if(f.hiddenUntil>t)continue;const s=Math.min(w,h)*.052*f.size*f.scale,near=bobber?Math.hypot(f.x-bobber.x,(f.y-bobber.y)*1.1):Infinity;nearestApproach=Math.min(nearestApproach,near);ctx.save();ctx.globalAlpha=activeTarget===f?.48:near<Math.min(w,h)*.22?.34:.24;Art.drawFish(ctx,f.fish,f.x,f.y+Math.sin(T*2+f.phase)*s*.035,s,{t:T,swim:.18+Math.sin(T*2+f.phase)*.16,silhouette:true});if(near<Math.min(w,h)*.22){Art.drawRipple(ctx,f.x,f.y+s*.08,s*.8,T*.55+f.phase,th.glint);}ctx.restore();}
+   for(const f of fishTargets){if(f.hiddenUntil>t)continue;const s=Math.min(w,h)*.052*f.size*f.scale,near=bobber?Math.hypot(f.x-bobber.x,(f.y-bobber.y)*1.1):Infinity;nearestApproach=Math.min(nearestApproach,near);ctx.save();ctx.globalAlpha=activeTarget===f?.48:near<Math.min(w,h)*.22?.34:.24;const heading=Math.atan2(f.vy,f.vx),speed=clamp(Math.hypot(f.vx,f.vy)/Math.max(1,f.speed),.25,1.25);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(heading);ctx.globalAlpha*=.42*speed;ctx.strokeStyle=Art.rgba(th.glint,.32);ctx.lineWidth=Math.max(.8,s*.018);for(let wake=0;wake<2;wake++){const side=wake?1:-1;ctx.beginPath();ctx.moveTo(-s*.34,side*s*.12);ctx.quadraticCurveTo(-s*(.72+wake*.08),side*s*.2,-s*(1.02+wake*.12),side*s*(.08+wake*.035));ctx.stroke();}ctx.restore();Art.drawFish(ctx,f.fish,f.x,f.y+Math.sin(T*2+f.phase)*s*.035,s,{angle:heading,t:T,swim:.18+Math.sin(T*2+f.phase)*.16,silhouette:true});if(near<Math.min(w,h)*.22){Art.drawRipple(ctx,f.x,f.y+s*.08,s*.8,T*.55+f.phase,th.glint);}ctx.restore();}
   }
   // fighting fish thrashing at the end of the line
   let lineEnd=null;
