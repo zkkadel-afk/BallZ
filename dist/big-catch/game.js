@@ -57,7 +57,7 @@
  let active=false,ballReady=false,raf=0,lastFrame=0,t0=now(),W=0,H=0;
  let phase='ready',phaseAt=now(),castPower=.7,castDist=.7,castAnim=null,bobber=null,waitUntil=0,nibbles=[],biteUntil=0,missed=0;
  let hooked=null,fight=null,caught=null,escaped=null,flying=null,coolerPop=0,reelSpin=0,reelShown=0,tensionShown=0;
- let splashes=[],sparkles=[],shadow=null,fishTargets=[],activeTarget=null,biteAt=0,pointerSteer=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={};
+ let splashes=[],sparkles=[],shadow=null,fishTargets=[],activeTarget=null,biteAt=0,pointerSteer=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={},screenShake=0;
  const flick=new Core.FlickDetector(),hook=new Core.HookDetector(),reel=new Core.ReelMeter();
  let holdReel=false,keyReel=false,circle=null,circleReel=0,pointerCast=null,castPending=null,lastNavAt=-9,motionAt=-9,phoneAt=-9,motionPermission=null;
  const setPhase=p=>{phase=p;phaseAt=now();stage.dataset.phase=p;paintAction();paintPrompt();};
@@ -312,7 +312,7 @@
  }
  function bite(){
   if(!activeTarget||!bobber)return;
-  setPhase('bite');biteUntil=now()+2.3;bobber.dunk=1;addSplash(bobber.x,bobber.y,16*bobber.scale,'#ffffff',12);sfx.bite();hook.reset();
+  setPhase('bite');biteUntil=now()+2.3;screenShake=Math.max(screenShake,5);bobber.dunk=1;addSplash(bobber.x,bobber.y,16*bobber.scale,'#ffffff',12);sfx.bite();hook.reset();
   speak('A bite! Shake to hook it!',2,missed?0:20);
  }
  function hookFish(){
@@ -334,7 +334,7 @@
   banner('It swam off','soft',1300);speak('It swam off. Wait for the next bite.',1,12);
  }
  function landFish(){
-  const f=hooked.fish,fresh=!caughtKinds.has(f.id);
+  const f=hooked.fish,fresh=!caughtKinds.has(f.id);screenShake=Math.max(screenShake,f.rarity==='super'?16:10);
   caught={...hooked,fresh,at:now()};caughtKinds.add(f.id);
   if(activeTarget){const i=fishTargets.indexOf(activeTarget);if(i>=0)fishTargets.splice(i,1);activeTarget=null;addFishTarget();}
   $('.bc-fight').hidden=true;setPhase('caught');sfx.catch(f.rarity);
@@ -547,7 +547,7 @@
    circleReel*=Math.exp(-dt/.25);
    reelShown=r;
    for(const ev of fight.step(r,dt)){
-    if(ev==='run'){sfx.run();const p=Art.waterPoint(W,H,fight.dist,fight.side||0);addSplash(p.x,p.y,18*p.scale,'#ffffff',12);if(Math.random()<.45&&(!leap||t-leap.at>2)){leap={at:t,dur:.75,dir:Math.random()<.5?-1:1};setTimeout(()=>{if(phase==='fight'&&fight){const q=Art.waterPoint(W,H,fight.dist,fight.side||0);addSplash(q.x,q.y,26*q.scale,'#ffffff',18);sfx.plop(true);}},700);}}
+    if(ev==='run'){screenShake=Math.max(screenShake,3+fight.tension*5);sfx.run();const p=Art.waterPoint(W,H,fight.dist,fight.side||0);addSplash(p.x,p.y,18*p.scale,'#ffffff',12);if(Math.random()<.45&&(!leap||t-leap.at>2)){leap={at:t,dur:.75,dir:Math.random()<.5?-1:1};setTimeout(()=>{if(phase==='fight'&&fight){const q=Art.waterPoint(W,H,fight.dist,fight.side||0);addSplash(q.x,q.y,26*q.scale,'#ffffff',18);sfx.plop(true);}},700);}}
     else if(ev==='landed')landFish();else if(ev==='escaped')fishEscaped();
    }
    if(fight){
@@ -566,10 +566,12 @@
   tensionShown+=((fight?fight.tension:0)-tensionShown)*Math.min(1,dt*8);
   coolerPop=Math.max(0,coolerPop-dt*2.2);spotFade=Math.max(0,spotFade-dt*2.2);
   if(bobber){bobber.dunk*=phase==='bite'?1:Math.exp(-dt*6);bobber.twitch*=Math.exp(-dt*7);}
+  screenShake*=Math.exp(-dt*5.5);
   stepEffects(dt);
  }
  function draw(t){
   const w=W,h=H,T=t-t0;
+  ctx.save();if(screenShake>.2)ctx.translate(Math.sin(t*53)*screenShake,Math.cos(t*41)*screenShake*.55);
   const th=Art.drawScene(ctx,w,h,spot,T);
   // Fixed school silhouettes: only the bobber moves.
   if(phase==='ready'||phase==='waiting'||phase==='bite'){
@@ -641,6 +643,7 @@
   for(const s of splashes)Art.drawSplash(ctx,s);
   for(const p of sparkles){ctx.fillStyle=Art.rgba(p.color,clamp(p.life,0,1));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
   if(spotFade>0){ctx.fillStyle='rgba(4,10,30,'+spotFade*.85+')';ctx.fillRect(0,0,w,h);}
+  ctx.restore();
  }
  function frame(){
   raf=0;if(!active||document.hidden)return;
