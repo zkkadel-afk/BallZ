@@ -22,8 +22,9 @@ assert.match(ebCss,/\.eb-stage\[data-input=ball\] \.eb-top \.eb-btn\{display:non
 const bc=read('big-catch/game.js'),bcCss=read('big-catch/style.css');
 assert.match(bcCss,/\.bc-stage\[data-input=ball\] \.bc-home,#big-catch \.bc-stage\[data-input=ball\] \.bc-book-btn\{visibility:hidden\}/);
 assert.match(bc,/Toss: fish book or Home'/);
-assert.match(bc,/phase==='waiting'&&now\(\)-phaseAt>1/);
-assert.match(bc,/if\(phase==='waiting'\)\{if\(action==='back'\)openOverlay\('pause'\);return;\}/);
+assert.match(bc,/phase==='waiting'\)\{\s*if\(action==='left'\)stepBobber\('left'\);else if\(action==='right'\)stepBobber\('right'\);\s*else if\(action==='select'\)stepBobber\('up'\);else if\(action==='back'\)stepBobber\('down'\);/,'while waiting, blue/red/green/toss steer the bobber');
+assert.match(bc,/ONE PRESS = 10% · 5 TO EDGE/,'the Ball2 steering guide explains the step size');
+assert.match(bc,/if\(phase==='ready'\)[\s\S]*?else if\(action==='back'\)openOverlay\('pause'\)/,'toss opens the pause menu before fishing; during fishing it moves the bobber down');
 assert.match(bc,/caught:ball\?'Flick to fish again'/);
 
 // Smash Shop: header buttons step aside; the bottom line names each toss and smash.
