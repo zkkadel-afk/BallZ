@@ -113,7 +113,7 @@
  }
  // Draws a fish facing right, centred on (x,y), L pixels long.
  function drawFishFinish(ctx,f,L,H,t,wag){
-  const fin=f.colors[2],accent=f.colors[3],s=SHAPES[f.shape]||SHAPES.classic;
+  const belly=f.colors[1],fin=f.colors[2],accent=f.colors[3],s=SHAPES[f.shape]||SHAPES.classic;
   // Fine rays inside the tail make the swimming motion readable at game scale.
   ctx.save();tailPath(ctx,L,H,f.shape,wag);ctx.clip();
   ctx.strokeStyle=rgba(fin,.48);ctx.lineWidth=Math.max(.65,L*.006);
