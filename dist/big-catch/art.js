@@ -159,8 +159,10 @@
   if(silhouette){ctx.fillStyle=fill('');ctx.fill();ctx.restore();return;}
   ctx.save();ctx.clip();ctx.shadowBlur=0;pattern(ctx,f,L,H,t);ctx.restore();
   ctx.shadowBlur=0;bodyPath(ctx,L,H,f.shape);ctx.strokeStyle=outline;ctx.lineWidth=lw*1.15;ctx.stroke();
-  // gill line and side fin
-  ctx.save();bodyPath(ctx,L,H,f.shape);ctx.clip();ctx.strokeStyle=rgba('#000000',.16);ctx.lineWidth=lw;ctx.beginPath();ctx.arc(L*.22,0,H*.34,-1,1);ctx.stroke();ctx.restore();
+  // Three fine gill folds add a little life without cluttering small fish.
+  ctx.save();bodyPath(ctx,L,H,f.shape);ctx.clip();ctx.strokeStyle=rgba('#000000',.15);ctx.lineWidth=Math.max(.7,lw*.72);
+  for(let gill=0;gill<3;gill++){const gx=L*(.19+gill*.035);ctx.beginPath();ctx.moveTo(gx,-H*.28);ctx.quadraticCurveTo(gx-L*.045,0,gx,H*.28);ctx.stroke();}
+  ctx.restore();
   if(f.shape!=='puffer'){const fx=L*.12,fy=H*.12;ctx.fillStyle=rgba(fin,.85);ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx-L*.1,fy+H*.14+wag*L*.015,fx-L*.12,fy+H*.02);ctx.quadraticCurveTo(fx-L*.05,fy-H*.02,fx,fy);ctx.fill();ctx.strokeStyle=rgba('#000000',.25);ctx.lineWidth=lw*.8;ctx.stroke();}
   // face
   const er=Math.max(1.4,Math.min(L*.065,H*.24))*(f.shape==='angler'?.7:1);
@@ -173,6 +175,13 @@
    ctx.fillStyle='#ffffff';for(let i=0;i<5;i++){const tx=L*(.44-i*.065);ctx.beginPath();ctx.moveTo(tx,H*.06);ctx.lineTo(tx-L*.012,H*.15);ctx.lineTo(tx-L*.025,H*.07);ctx.fill();}
   }
   eye(ctx,ex,ey,er,f.spot==='lagoon');
+  // Each fish blinks on its own gentle cycle; the stagger keeps a school from blinking in sync.
+  const blinkPhase=(t+(f.index||0)*.31)%4.1;
+  const blink=blinkPhase<.16?Math.sin(blinkPhase/.16*Math.PI):0;
+  if(blink>.04){
+   ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(ex,ey,er*1.08,Math.max(.35,er*(1-blink*.96)),0,0,TAU);ctx.fill();
+   ctx.strokeStyle=shade(body,-.32);ctx.lineWidth=Math.max(.8,L*.009);ctx.beginPath();ctx.moveTo(ex-er,ey);ctx.quadraticCurveTo(ex,ey+er*.12,ex+er,ey);ctx.stroke();
+  }
   // little smile
   if(f.shape!=='angler'){ctx.strokeStyle=shade(body,-.5);ctx.lineWidth=Math.max(.8,L*.011);ctx.beginPath();ctx.arc(L*(f.shape==='puffer'?.4:.44),H*(f.shape==='cat'?.16:.06),L*.03,.3,1.6);ctx.stroke();}
   if(f.shape==='puffer'){ctx.fillStyle='rgba(255,120,150,.45)';ctx.beginPath();ctx.arc(L*.3,H*.12,L*.045,0,TAU);ctx.fill();}
