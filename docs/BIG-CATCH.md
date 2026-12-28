@@ -9,6 +9,8 @@ A relaxed, playful fishing trip for the whole family in More Games (`#big-catch`
 - Watch the fish shadows glide beneath the surface. Move the bobber toward one; curious fish turn in toward it, circle nearby, and give little warning nibbles before a full bite. Fish only bite when the hook is close.
 - Shake the ball when the bobber dips to hook the fish. Direction buttons only move the bobber while fishing.
 - Spin the ball to reel the fish in. On a phone, spin the phone. With a mouse or touch, drag the bobber and circle to reel.
+- If nobody steers, the nearest fish swims over to the bobber after about 10 seconds, so a bite always comes.
+- Bounce the ball to pause at any moment; the bite, fight or catch freezes until you come back. A caught toss, a slap or a shake never pauses.
 - A missed bite hides that fish briefly, then it returns to the school. Catching a fish makes room for a new shadow elsewhere.
 
 The school changes with local time and randomness: 3–5 fish overnight and around midday, 5–7 in the morning, and 4–7 in the evening. Four is a common-sized school, not a fixed count.
@@ -32,7 +34,7 @@ Fish receive translucent scale crescents, fine tail-fin rays, a soft dorsal shee
 | Move down | Toss | — | Drag bobber | Down arrow |
 | Hook | Shake, flick, or hard slap | Shake | Tap when it dips | Space |
 | Reel | Spin | Spin | Circle / hold reel | Hold Space |
-| Pause | Toss / menu | — | Esc | Esc |
+| Pause | Bounce the ball off the floor or a table (bounce again to keep playing) | — | Esc | Esc |
 | Change spot | Red / blue | Spot buttons | Spot buttons | Left / right |
 
 Ryan uses pre-recorded voice lines only.

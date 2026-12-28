@@ -186,6 +186,37 @@
   }
  }
  // A bite is hooked by any real jolt: a shake, a flick, a slap. No wrong way.
+ // A bounce pauses the game: the ball falls, hits the floor or a table hard,
+ // pops back up into the air, and is caught. A toss that is caught (even
+ // roughly), a slap or a shake has no second flight, so it never pauses.
+ class BounceDetector{
+  constructor({fallSeconds=.07,impactG=2.4,popSeconds=.035,impactWindow=.35,cooldown=.8}={}){Object.assign(this,{fallSeconds,impactG,popSeconds,impactWindow,cooldown});this.reset();}
+  reset(){this.state='idle';this.low=0;this.t=0;this.held=0;this.cool=0;}
+  step(a,dt){
+   if(!Array.isArray(a)||!Number.isFinite(dt)||dt<=0)return false;dt=Math.min(dt,.05);
+   const m=Math.hypot(a[0],a[1],a[2])/G;if(!Number.isFinite(m))return false;
+   this.cool=Math.max(0,this.cool-dt);
+   if(this.state==='idle'){
+    this.low=m<.35?this.low+dt:0;
+    if(this.low>=this.fallSeconds&&this.cool<=0){this.state='falling';this.t=0;this.held=0;}
+    return false;
+   }
+   this.t+=dt;
+   if(this.state==='falling'){
+    if(m>=this.impactG){this.state='impact';this.t=0;this.low=0;return false;}
+    // a soft catch: supported again without a hard hit
+    this.held=m>=.35?this.held+dt:0;
+    if(this.held>.12||this.t>1.6)this.reset();
+    return false;
+   }
+   // impact: a bounce pops back into the air within a moment
+   this.low=m<.4?this.low+dt:0;
+   if(this.low>=this.popSeconds){this.reset();this.cool=this.cooldown;return true;}
+   if(this.t>this.impactWindow)this.reset();
+   return false;
+  }
+ }
+
  class HookDetector{
   constructor({threshold=.1,hold=.03}={}){this.threshold=threshold;this.hold=hold;this.reset();}
   reset(){this.t=0;this.level=0;}
@@ -247,5 +278,5 @@
  }
  const sizeText=inches=>inches>=24?Math.floor(inches/12)+' ft '+(inches%12?inches%12+' in':''):inches+' in';
 
- return {SPOTS,SPOT_IDS,FISH,RARITY,SUPER_RARE_AFTER,byId:id=>byId.get(id)||null,fishAt,rarityWeights,pickFish,fishPopulation,moveLevel,reelFromGyro,reelFromBackwardSpin,reelFromCircle,FlickDetector,HookDetector,ReelMeter,Fight,summary,sizeText:s=>sizeText(s).trim(),clamp};
+ return {SPOTS,SPOT_IDS,FISH,RARITY,SUPER_RARE_AFTER,byId:id=>byId.get(id)||null,fishAt,rarityWeights,pickFish,fishPopulation,moveLevel,reelFromGyro,reelFromBackwardSpin,reelFromCircle,FlickDetector,BounceDetector,HookDetector,ReelMeter,Fight,summary,sizeText:s=>sizeText(s).trim(),clamp};
 });
