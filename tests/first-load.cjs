@@ -207,9 +207,10 @@ async function browser(){
  const pressCatch=(type)=>evalPage("(()=>{document.querySelector('#big-catch .bc-action').dispatchEvent(new PointerEvent('"+type+"',{bubbles:true,pointerId:1}));return true})()");
  await pressCatch('pointerdown');await pressCatch('pointerup');
  await until("window.BallZBigCatch._debug.phase==='waiting'",'Big Catch casts');
- await evalPage("(window.BallZBigCatch._debug.waitUntil=0,true)");
+ assert(await evalPage("window.BallZBigCatch._debug.prepareBiteForTest()"),'test setup places a fish at the cast bobber and triggers a bite');
  await until("window.BallZBigCatch._debug.phase==='bite'",'a fish bites');
- await pressCatch('pointerdown');await pressCatch('pointerup');
+ // Synthetic pointer events are not trusted browser input; use the exposed debug hook for this one phase.
+ await evalPage("window.BallZBigCatch._debug.hookFish()");
  await until("window.BallZBigCatch._debug.phase==='fight'",'the fish is hooked');
  await pressCatch('pointerdown');
  await until("window.BallZBigCatch._debug.phase==='caught'",'holding the button reels the fish in');
@@ -218,6 +219,31 @@ async function browser(){
  assert(await evalPage("(()=>{const c=document.querySelector('#big-catch .bc-canvas'),x=c.getContext('2d').getImageData(c.width/2,c.height*.2,1,1).data;return c.width>0&&x[3]>0})()"),'Big Catch drew the scene');
  assert.deepEqual(errors,[],'Big Catch ran without script errors');
  console.log('Big Catch landed a '+await evalPage("window.BallZBigCatch._debug.catches[0].fish.name"));
+ // Responsive visual QA: exercise the actual fish-book and fight HUD at phone sizes.
+ for(const [label,width,height] of [['phone portrait',390,844],['phone landscape',844,390]]){
+  await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:2,mobile:true});
+  await visit(base+'?devDemo=1&layout='+label.replace('phone ','')+'#big-catch',900);
+  await until("!!window.BallZBigCatch&&!document.getElementById('big-catch').hidden",'Big Catch opens at '+label);
+  const stage=await evalPage("(()=>{const r=document.querySelector('#big-catch .bc-stage').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})()");
+  assert(stage.w>0&&stage.h>0&&stage.x>=-1&&stage.x+stage.w<=width+1,label+' stage fits the viewport: '+JSON.stringify(stage));
+  await evalPage("window.BallZBigCatch._debug.openOverlay('book')");
+  await until("!document.querySelector('#big-catch .bc-book').hidden",'fish book opens at '+label);
+  const book=await evalPage("(()=>{const r=document.querySelector('#big-catch .bc-book-card').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})()");
+  assert(book.w>0&&book.h>0&&book.x>=-1&&book.y>=-1&&book.x+book.w<=width+1&&book.y+book.h<=height+1,label+' fish book stays fully on-screen: '+JSON.stringify(book));
+  await evalPage("window.BallZBigCatch._debug.closeOverlays()");
+  const actionBox=await evalPage("(()=>{const e=document.querySelector('#big-catch .bc-action'),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,display:s.display,visibility:s.visibility}})()");
+  assert(actionBox.w>0&&actionBox.h>0&&actionBox.x>=-1&&actionBox.y>=-1&&actionBox.x+actionBox.w<=width+1&&actionBox.y+actionBox.h<=height+1&&actionBox.display!=='none'&&actionBox.visibility!=='hidden',label+' cast control is visible and on-screen: '+JSON.stringify(actionBox));
+  await evalPage("window.BallZBigCatch._debug.cast(.72)");
+  await until("window.BallZBigCatch._debug.phase==='waiting'",label+' cast');
+  assert(await evalPage("window.BallZBigCatch._debug.prepareBiteForTest()"),label+' deterministic bite');
+  await evalPage("window.BallZBigCatch._debug.hookFish()");
+  await until("window.BallZBigCatch._debug.phase==='fight'",label+' fight HUD appears');
+  const fightBox=await evalPage("(()=>{const r=document.querySelector('#big-catch .bc-fight').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})()");
+  assert(fightBox.w>0&&fightBox.h>0&&fightBox.x>=-1&&fightBox.y>=-1&&fightBox.x+fightBox.w<=width+1&&fightBox.y+fightBox.h<=height+1,label+' fight meter stays fully on-screen: '+JSON.stringify(fightBox));
+  assert.deepEqual(errors,[],label+' rendered without browser exceptions');
+  console.log('Big Catch responsive QA passed: '+label+' '+width+'x'+height);
+ }
+ await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
  // Smash Shop: clock in, two players, one job, and a full turn with real smashes.
  await visit(base+'?devDemo=1#smash-shop',1500);
  await until("!!window.BallZSmashShop&&!document.getElementById('smash-shop').hidden",'Smash Shop opens');
