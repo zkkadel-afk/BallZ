@@ -204,6 +204,12 @@ assert(!/fetch\([^)]*nominatim|reverse/i.test(game),'no online reverse geocoder'
 assert(fs.existsSync(path.join(root,'dist/world/vendor/MAPLIBRE-LICENSE.txt')));
 assert(!fs.readFileSync(path.join(root,'dist/world/vendor/maplibre-gl.js'),'utf8').includes('sourceMappingURL'),'no missing source map requests');
 
+// The whole globe loads in color before the first spin, with no intro line or grey globe.
+assert(html.includes('id="worldLoading"')&&html.includes('id="worldLoadingFill"'),'loading screen');
+assert(/PRELOAD_Z=3/.test(game)&&/areTilesLoaded\(\)/.test(game)&&/setTimeout\(setGlobeReady,PRELOAD_MS\)/.test(game),'preloads the space view and never traps play');
+assert(/if\(!active\|\|!ready\|\|!globeReady\)return/.test(game)&&/if\(!globeReady\)return;if\(state==='place'\)/.test(game),'no spin until the globe is ready');
+assert(!/grey:ui\.map/.test(game)&&!/Spin your ball like a top|Spin the globe!|Twist it like a top/.test(game),'no grey globe or intro line');
+
 // Route adapter delegates through the shared platform.
 global.window=global;const registered={};global.BallZPlatform={register:(id,a)=>{registered[id]=a;}};
 const calls=[];global.BallZWorld={phase:r=>calls.push(['phase',r]),enter:(p,r)=>calls.push(['enter',p,r]),leave:n=>calls.push(['leave',n]),suspend:r=>calls.push(['suspend',r]),sample:()=>calls.push(['sample'])};
