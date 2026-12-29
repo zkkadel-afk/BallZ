@@ -43,13 +43,13 @@
  ];
  const LANE={blue:-1,green:0,red:1},HUE={blue:'#3fa9ff',green:'#3dfc84',red:'#ff4d5e'};
  const KEYS={ArrowLeft:'blue',a:'blue',j:'blue',ArrowDown:'green',ArrowUp:'green',s:'green',k:'green',' ':'green',Enter:'green',ArrowRight:'red',d:'red',l:'red'};
- const LEVEL_LOOK={easy:{color:'#7bd64a',pips:1,speed:'1.6s',gap:'.8s',note:'Slow and steady'},medium:{color:'#3fa9ff',pips:2,speed:'1.1s',gap:'.45s',note:'More notes'},hard:{color:'#ff5a6e',pips:3,speed:'.7s',gap:'.2s',note:'Fast and full'}};
+ const LEVEL_LOOK={easy:{color:'#ffd24a',pips:1,speed:'1.6s',gap:'.8s',note:'Slow and steady'},medium:{color:'#ffd24a',pips:2,speed:'1.1s',gap:'.45s',note:'More notes'},hard:{color:'#ffd24a',pips:3,speed:'.7s',gap:'.2s',note:'Fast and full'}};
 
  root.innerHTML=`<div class="rr-stage" data-screen="pick">
   <canvas class="rr-canvas" aria-hidden="true"></canvas>
   <header class="rr-top">
    <button type="button" class="rr-btn" data-rr="home"><span aria-hidden="true">‹</span> Home</button>
-   <h1 class="rr-brand"><small>Music Lab</small><b>Rhythm Rescue</b></h1>
+   <h1 class="rr-brand"><span class="rr-logo" aria-hidden="true">Ball<i>Z</i></span><span class="rr-sep" aria-hidden="true"></span><small>Music Lab</small><b>Rhythm Rescue</b></h1>
    <div class="rr-top-right"></div>
   </header>
   <section class="rr-screen rr-pick" aria-label="Pick a song">
@@ -81,9 +81,10 @@
    </div>
   </section>
   <div class="rr-guide">
-   <span class="rr-move" data-move="tilt" data-guide="tilt"><i><span class="rr-ball"></span></i>Tip to pick</span>
-   <span class="rr-move" data-move="shake" data-guide="shake"><i><span class="rr-ball"></span></i>Shake to choose</span>
-   <span class="rr-move" data-move="toss" data-guide="toss"><i><span class="rr-ball"></span></i>Toss for Home</span>
+   <span class="rr-key" data-guide="left"></span>
+   <span class="rr-key" data-guide="right"></span>
+   <span class="rr-key" data-guide="shake"></span>
+   <span class="rr-key" data-guide="toss"></span>
    <button type="button" class="rr-btn rr-choose" data-rr="choose">Choose</button>
   </div>
   <button type="button" class="rr-btn rr-pause" data-rr="pause" aria-label="Pause" hidden>Ⅱ Pause <small>Esc</small></button>
@@ -139,6 +140,8 @@
   stopPreview();clearTimeout(previewTimer);
   previewTimer=setTimeout(()=>{if(active&&screen==='pick')startPreview();},byUser?420:250);
  }
+ const BALL_PART={blue:'<circle cx="31" cy="50" r="11" fill="#fff"/>',red:'<circle cx="69" cy="50" r="11" fill="#fff"/>',green:'<rect x="43" y="10" width="14" height="80" rx="7" fill="#fff"/>',toss:'<path d="M88 6v30M78 16l10-10 10 10" stroke="#d6b4ff" stroke-width="6" fill="none" stroke-linecap="round"/>'};
+ const keyItem=(part,what,how,c)=>`<svg viewBox="-6 -6 112 112" aria-hidden="true"><clipPath id="rrb-${part}"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#rrb-${part})"><rect width="50" height="100" fill="#2f8fff"/><rect x="50" width="50" height="100" fill="#ff4458"/><rect x="45" width="10" height="100" fill="#46f07a"/></g>${BALL_PART[part]}<circle cx="50" cy="50" r="40" fill="none" stroke="#0006" stroke-width="3"/></svg><span><b>${what}</b><em class="rr-c${c}">${how}</em></span>`;
  function step(dir){
   if(screen==='pick'){setFocus(focus+dir,true);const a=$(dir<0?'.rr-left':'.rr-right');a.classList.remove('rr-nudge');void a.offsetWidth;a.classList.add('rr-nudge');}
   else if(screen==='level'){levelFocus=clamp(levelFocus+dir,0,LEVEL_ORDER.length-1);paintLevels();audio.blip(dir>0);speak(LEVELS[LEVEL_ORDER[levelFocus]].name,2);}
@@ -168,9 +171,12 @@
   // the pause button names the move that does it: a toss with the ball, Esc on a keyboard
   $('.rr-pause small').textContent=now()-ballAt<3?'Toss':'Esc';
   const chooseBtn=$('.rr-guide .rr-choose');chooseBtn.hidden=next==='done';
-  $('[data-guide=tilt]').hidden=next==='done';
-  $('[data-guide=shake]').innerHTML='<i><span class="rr-ball"></span></i>'+(next==='done'?'Shake to play again':'Shake to choose');
-  $('[data-guide=toss]').innerHTML='<i><span class="rr-ball"></span></i>'+(next==='pick'?'Toss for Home':'Toss to go back');
+  // The home page's ball key: blue left, red right, green choose, toss back.
+  const done=next==='done';
+  $('[data-guide=left]').innerHTML=keyItem('blue',done?'New song':'Left','Tap blue','b');
+  $('[data-guide=right]').innerHTML=keyItem('red','Right','Tap red','r');$('[data-guide=right]').hidden=done;
+  $('[data-guide=shake]').innerHTML=keyItem('green',done?'Play again':'Choose','Tap green','g');
+  $('[data-guide=toss]').innerHTML=keyItem('toss',next==='pick'?'Home':'Back','Toss','p');
   shake.reset();tilt.reset();acceptAt=now()+(next==='done'?1.4:.5);
   if(next==='pick'){paintWheel();}
   if(next==='level'){paintLevels();}
@@ -554,7 +560,15 @@
    shake.push(a,dt);
    return;
   }
-  // Menus: tip like a steering wheel to move, shake to choose.
+  // Menus: tap blue/red to move and green to choose, like the lobby. Tipping and shaking still work.
+  if(stage.dataset.input!=='ball')stage.dataset.input='ball';
+  const tap=hits.push(a,g);
+  if(tap&&shake.level<.15&&now()>=acceptAt){
+   if(tap.color==='green')choose();
+   else if(screen==='done'){if(tap.color==='blue')backToSongs();}
+   else step(tap.color==='blue'?-1:1);
+   shake.reset();tilt.reset();return;
+  }
   if(shake.push(a,dt))onShake();
   if(shake.level<.15&&!(shake.charge>.1)){const dir=tilt.push(a,dt);if(dir&&now()>=acceptAt-.3&&screen!=='done')step(dir);}
   else tilt.push(a,dt);
@@ -565,7 +579,7 @@
   enter(){
    active=true;audio.ensure();closePause();
    if(screen==='play'&&!game)show('pick');
-   if(screen==='pick'){paintWheel();clearTimeout(previewTimer);previewTimer=setTimeout(()=>{if(active&&screen==='pick')startPreview();},4600);setTimeout(()=>{if(active)speak('Welcome to Rhythm Rescue!',3);},400);setTimeout(()=>{if(active&&screen==='pick')speak('Tip the ball to pick a song.',2);},2500);}
+   if(screen==='pick'){paintWheel();clearTimeout(previewTimer);previewTimer=setTimeout(()=>{if(active&&screen==='pick')startPreview();},4600);setTimeout(()=>{if(active)speak('Welcome to Rhythm Rescue!',3);},400);}
    startLoop();
   },
   leave(){active=false;backNav?.stop();clearTimeout(previewTimer);stopPreview();if(game&&!game.finished){endSong(false);}closePause();if(screen==='play')show('pick');if(raf)cancelAnimationFrame(raf);raf=0;save();},

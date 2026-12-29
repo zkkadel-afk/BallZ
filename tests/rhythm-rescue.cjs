@@ -173,4 +173,8 @@ assert(read('console-shell/game-loader.js').includes("music:'Music Lab'"));
  for(const cue of spoken)assert(pack.includes('"'+norm(cue)+'"'),'recorded line for: '+cue);
  for(const s of Songs.SONGS)assert(pack.includes('"'+norm(s.voice)+'"'),'Ryan says the title of '+s.title);
 }
+{const g=read('music/rhythm-game.js'),c=read('music/rhythm.css');
+ assert(/\.rr-arrow\.rr-left\{color:var\(--blue\)/.test(c)&&/\.rr-arrow\.rr-right\{color:var\(--red\)/.test(c),'song arrows follow the lobby: blue left, red right');
+ assert(g.includes("if(tap.color==='green')choose();")&&g.includes("else step(tap.color==='blue'?-1:1);"),'menus pick with taps like the lobby: blue left, red right, green choose');
+ assert(g.includes("keyItem('green',done?'Play again':'Choose','Tap green','g')"),'the ball key names the green tap');}
 console.log('Rhythm Rescue: '+Songs.SONGS.length+' public-domain songs with bars checked, charts per difficulty, color moves, no-penalty judge, shake, steering tilt, big slaps, saves, Labs wiring and Ryan lines verified.');

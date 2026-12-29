@@ -227,7 +227,9 @@ assert(game.includes("function stepBobber(direction)"), 'discrete directional bo
 assert(game.includes("(right-left)*.1")&&game.includes("(bottom-top)*.1"), 'each press moves exactly 10% of the playable range');
 assert(game.includes("else if(action==='select')stepBobber('up')")&&game.includes("else if(action==='back')stepBobber('down')"), 'green moves up and toss moves down while fishing');
 assert(game.includes("if(action==='left')stepBobber('left')")&&game.includes("else if(action==='right')stepBobber('right')"), 'blue/red move left/right');
-assert(game.includes('bc-steer-guide')&&game.includes('ONE PRESS = 10%'), 'clear on-screen directional guide');
+assert(game.includes('class="bc-keys"')&&game.includes("waiting:['left','right','far','near','hook']")&&game.includes("left:['blue','Left','Tap blue'")&&game.includes("right:['red','Right','Tap red'")&&game.includes("far:['green','Farther','Tap green'")&&game.includes("near:['toss','Closer','Toss'"), 'home-style ball key names every bobber move: blue left, red right, green farther, toss closer');
+assert(game.includes('class="bc-title"')&&game.includes("if(titleOpen){")&&game.includes("else if(action==='select')closeTitle();else if(action==='back')goHome();"),'title screen: blue/red pick a spot, green goes fishing, toss goes home');
+assert(game.includes("if(phase==='ready'&&!titleOpen){const f=flick.step"),'a flick on the title screen never casts');
 assert(game.includes("phase==='waiting'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']"), 'keyboard directional fallback');
 assert(game.includes('function nearestFishTarget()'), 'bobber must target a nearby shadow');
 assert(game.includes('function swimFishTargets(dt,t)'), 'fish targets swim through the water');
@@ -243,7 +245,7 @@ assert(game.includes('screenShake=Math.max(screenShake,5)')&&game.includes('ctx.
 
 assert(game.includes('activeTarget.hiddenUntil=now()+2'), 'missed fish hides temporarily');
 assert(game.includes('addFishTarget();'), 'caught fish is replaced');
-assert(game.includes('One press moves one step'), 'clear steering prompt');
+assert(game.includes("waiting:ball?'Find a fish'")&&game.includes("sub=ball?'Move the bobber to a shadow'"), 'clear steering prompt');
 
 assert(game.includes("fight=new Core.Fight(pick.fish,{start:castDist})")&&game.includes("setPhase('fight')"),'hooking a fish enters the fight phase');
 

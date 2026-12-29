@@ -16,21 +16,18 @@
   <canvas class="bc-canvas" aria-hidden="true"></canvas>
   <header class="bc-top">
    <button type="button" class="bc-btn bc-home" data-bc="home"><span aria-hidden="true">‹</span> Home</button>
-   <div class="bc-spots" role="radiogroup" aria-label="Fishing spot">${SPOTS.map(s=>`<button type="button" class="bc-spot" role="radio" data-spot="${s.id}" style="--spot:${s.color}"><b>${s.name}</b></button>`).join('')}</div>
+   <div class="bc-brand"><span class="bc-logo">Ball<i>Z</i></span><span class="bc-sep" aria-hidden="true"></span><b class="bc-spot-name"></b></div>
+   <span class="bc-pill bc-cooler"><b>Cooler</b><small class="bc-cooler-n">0 fish</small></span>
+   <span class="bc-pill bc-pause-pill"><b>Pause</b><small>Bounce</small></span>
    <button type="button" class="bc-btn bc-book-btn" data-bc="book" aria-label="Fish book"><span class="bc-book-count">0/${Core.FISH.length}</span><small>kinds</small></button>
   </header>
+  <section class="bc-title" aria-label="Pick a fishing spot">
+   <div class="bc-title-hero"><h2>Big Catch</h2><p>Flick to cast. Roll back to reel.</p></div>
+   <div class="bc-spots" role="radiogroup" aria-label="Fishing spot">${SPOTS.map(s=>`<button type="button" class="bc-spot" role="radio" data-spot="${s.id}" style="--spot:${s.color}"><canvas class="bc-spot-art" width="320" height="180" aria-hidden="true"></canvas><b>${s.name}</b><small class="bc-spot-count"></small></button>`).join('')}</div>
+  </section>
   <div class="bc-banner" aria-hidden="true"></div>
-  <div class="bc-prompt" aria-live="polite"><b class="bc-prompt-main">Flick to cast!</b><span class="bc-prompt-sub"></span></div>
-  <div class="bc-steer-guide" hidden aria-label="Bobber controls">
-   <div class="bc-steer-title">MOVE THE BOBBER</div>
-   <div class="bc-steer-grid">
-    <div class="bc-steer-key bc-blue"><b>BLUE</b><strong>◀</strong><span>LEFT</span></div>
-    <div class="bc-steer-key bc-red"><b>RED</b><strong>▶</strong><span>RIGHT</span></div>
-    <div class="bc-steer-key bc-green"><b>GREEN</b><strong>▲</strong><span>UP</span></div>
-    <div class="bc-steer-key bc-toss"><b>TOSS</b><strong>▼</strong><span>DOWN</span></div>
-   </div>
-   <div class="bc-steer-foot"><b>ONE PRESS = 10% · 5 TO EDGE</b><span>SHAKE = HOOK THE FISH</span></div>
-  </div>
+  <div class="bc-prompt" aria-live="polite"><span class="bc-prompt-ball" aria-hidden="true"></span><span class="bc-prompt-text"><b class="bc-prompt-main">Flick to cast!</b><span class="bc-prompt-sub"></span></span></div>
+  <div class="bc-keys" hidden aria-label="Ball moves"></div>
   <div class="bc-fight" hidden aria-hidden="true">
    <div class="bc-track"><span class="bc-boat-icon"></span><span class="bc-fish-icon"></span></div>
    <div class="bc-away"><span></span></div>
@@ -61,7 +58,7 @@
  let hooked=null,fight=null,caught=null,escaped=null,flying=null,coolerPop=0,reelSpin=0,reelShown=0,tensionShown=0;
  let splashes=[],waterRings=[],sparkles=[],shadow=null,fishTargets=[],activeTarget=null,biteAt=0,pointerSteer=null,leap=null,lastWarnVoice=-9,firstFight=true,firstCast=true,voiceAt={},screenShake=0;
  const flick=new Core.FlickDetector(),hook=new Core.HookDetector(),reel=new Core.ReelMeter(),bounce=new Core.BounceDetector();
- let lastBounceAt=-9,pausedAt=0,pauseTipShown=false;
+ let lastBounceAt=-9,pausedAt=0,pauseTipShown=false,titleOpen=true;
  let holdReel=false,keyReel=false,circle=null,circleReel=0,pointerCast=null,castPending=null,lastNavAt=-9,motionAt=-9,phoneAt=-9,motionPermission=null;
  const setPhase=p=>{phase=p;phaseAt=now();stage.dataset.phase=p;paintAction();paintPrompt();};
  // Fish shadows patrol their own lanes and turn toward a nearby bobber.
@@ -218,22 +215,53 @@
  }
  function paintPrompt(){
   const ball=ballReady,phone=!ball&&now()-phoneAt<4;
-  const main={ready:'Flick to cast!',casting:'',waiting:'Wait for a bite…',bite:'Shake!',fight:'Roll backward to reel!',caught:ball?'Flick to fish again':'',escaped:ball?'Flick to fish again':''}[phase];
+  const main={ready:'Flick to cast',casting:'',waiting:ball?'Find a fish':'Wait for a bite…',bite:'Shake!',fight:'Roll back to reel!',caught:ball?'Flick to fish again':'',escaped:ball?'Flick to fish again':''}[phase];
   let sub='';
-  if(phase==='ready')sub=ball?'Swing to cast · Red or blue: new spot · Toss: fish book or Home':phone?'Flick your phone, or tap Cast':'Swipe up on the water, or tap Cast';
-  else if(phase==='bite')sub=ball?'Shake the ball!':'Tap anywhere!';
-  else if(phase==='fight')sub=ball?'Hold like Racing: green line vertical. Roll backward in your hand.':phone?'Spin your phone, or hold the button':'Hold the button, or draw circles';
-  else if(phase==='waiting')sub=ball?'One press moves one step · Find a shadow · Shake to hook':'Drag the bobber to a fish shadow';
+  if(phase==='ready')sub=ball?'Like a fishing rod':phone?'Flick your phone, or tap Cast':'Swipe up on the water, or tap Cast';
+  else if(phase==='bite')sub=ball?'A fish bit!':'Tap anywhere!';
+  else if(phase==='fight')sub=ball?'Hold it like a wheel and roll it back':phone?'Spin your phone, or hold the button':'Hold the button, or draw circles';
+  else if(phase==='waiting')sub=ball?'Move the bobber to a shadow':'Drag the bobber to a fish shadow';
   const pm=$('.bc-prompt-main'),ps=$('.bc-prompt-sub');
   if(pm.textContent!==main)pm.textContent=main;if(ps.textContent!==sub)ps.textContent=sub;
-  $('.bc-prompt').hidden=!main;stage.dataset.input=ball?'ball':phone?'phone':'mouse';
-  $('.bc-steer-guide').hidden=phase!=='waiting'||!ballReady;
+  $('.bc-prompt').hidden=!main||titleOpen;stage.dataset.input=ball?'ball':phone?'phone':'mouse';
+  const pb=$('.bc-prompt-ball'),part={ready:'flick',waiting:'green',bite:'shake',fight:'spin',caught:'flick',escaped:'flick'}[phase]||'';
+  if(pb.dataset.part!==part){pb.dataset.part=part;pb.innerHTML=part?ballIcon(part):'';}
+  paintKeys();
+ }
+ // The home page's ball key: what each part of the ball does right now.
+ const BALL_PART={blue:'<circle cx="31" cy="50" r="11" fill="#fff"/>',red:'<circle cx="69" cy="50" r="11" fill="#fff"/>',green:'<rect x="43" y="10" width="14" height="80" rx="7" fill="#fff"/>'};
+ const BALL_EXTRA={shake:'<path d="M4 30q-4 20 0 40M96 30q4 20 0 40" stroke="#ffd24a" stroke-width="6" fill="none" stroke-linecap="round"/>',toss:'<path d="M88 6v30M78 16l10-10 10 10" stroke="#d6b4ff" stroke-width="6" fill="none" stroke-linecap="round"/>',flick:'<path d="M80 30q10-14 14-26M84 4h10v10" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>',spin:'<path d="M14 18a46 46 0 0 1 72 0M80 8l6 10-11 2" stroke="#c6ff4a" stroke-width="6" fill="none" stroke-linecap="round"/>',bounce:'<path d="M30 98h40" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'};
+ const ballIcon=part=>`<svg viewBox="-6 -6 112 112" aria-hidden="true"><clipPath id="bcb-${part}"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#bcb-${part})"><rect width="50" height="100" fill="#2f8fff"/><rect x="50" width="50" height="100" fill="#ff4458"/><rect x="45" width="10" height="100" fill="#46f07a"/></g>${BALL_PART[part]||''}<circle cx="50" cy="50" r="40" fill="none" stroke="#0006" stroke-width="3"/>${BALL_EXTRA[part]||''}</svg>`;
+ const KEY={left:['blue','Left','Tap blue','b'],right:['red','Right','Tap red','r'],choose:['green','Choose','Tap green','g'],home:['toss','Home','Toss','p'],cast:['flick','Cast','Flick','w'],menu:['toss','Menu','Toss','p'],pause:['bounce','Pause','Bounce','y'],far:['green','Farther','Tap green','g'],near:['toss','Closer','Toss','p'],hook:['shake','Hook it','Shake','y'],reel:['spin','Reel','Roll back','g'],again:['flick','Fish again','Flick','w']};
+ let keysShown='';
+ function paintKeys(){
+  const list=!ballReady||overlayOpen()?[]:titleOpen?['left','right','choose','home']:{ready:['cast','menu'],casting:['cast','pause'],waiting:['left','right','far','near','hook'],bite:['hook'],fight:['reel','pause'],caught:['again'],escaped:['again']}[phase]||[];
+  const id=list.join();const el=$('.bc-keys');el.hidden=!list.length;if(id===keysShown)return;keysShown=id;
+  el.innerHTML=list.map(k=>{const [part,what,how,c]=KEY[k];return `<div class="bc-key" data-key="${k}">${ballIcon(part)}<span><b>${what}</b><em class="bc-c${c}">${how}</em></span></div>`;}).join('');
+ }
+ // A title screen like Bowling's: pick a spot, then go fishing.
+ function paintTitle(){
+  for(const b of root.querySelectorAll('.bc-title .bc-spot')){
+   const id=b.dataset.spot,kinds=Core.FISH.filter(f=>f.spot===id),got=kinds.filter(f=>caughtKinds.has(f.id)).length;
+   b.querySelector('.bc-spot-count').textContent=got+' of '+kinds.length+' kinds';
+   const c=b.querySelector('.bc-spot-art');if(c&&!c.dataset.drawn){try{Art.drawScene(c.getContext('2d'),c.width,c.height,id,2);c.dataset.drawn='1';}catch{}}
+  }
+ }
+ function openTitle(){
+  if(phase!=='ready'){bobber=null;shadow=null;castAnim=null;castPending=null;activeTarget=null;nibbles=[];setPhase('ready');}
+  titleOpen=true;stage.dataset.title='open';paintTitle();paintPrompt();
+  root.querySelector('.bc-title .bc-spot.bc-on')?.focus?.({preventScroll:true});
+ }
+ function closeTitle(){
+  if(!titleOpen)return;titleOpen=false;delete stage.dataset.title;sfx.blip(true);
+  lastNavAt=now()+.6;castPending=null;flick.reset();paintPrompt();
+  if(!catches.length)speak('Flick the ball to cast!',1,30);
  }
  function paintSpots(){
   for(const b of root.querySelectorAll('.bc-spot')){const on=b.dataset.spot===spot;b.setAttribute('aria-checked',String(on));b.classList.toggle('bc-on',on);}
-  stage.style.setProperty('--spot',SPOTS.find(s=>s.id===spot).color);stage.dataset.spot=spot;
+  const S=SPOTS.find(s=>s.id===spot);stage.style.setProperty('--spot',S.color);stage.dataset.spot=spot;$('.bc-spot-name').textContent=S.name;
  }
- function paintBookCount(){$('.bc-book-count').textContent=caughtKinds.size+'/'+Core.FISH.length;}
+ function paintBookCount(){$('.bc-book-count').textContent=caughtKinds.size+'/'+Core.FISH.length;$('.bc-cooler-n').textContent=catches.length+(catches.length===1?' fish':' fish');}
  let bannerTimer=0;
  function banner(text,kind='',ms=1700){
   const el=$('.bc-banner');el.textContent=text;el.dataset.kind=kind;el.classList.remove('bc-show');void el.offsetWidth;el.classList.add('bc-show');
@@ -243,7 +271,7 @@
   if(!SPOTS.some(s=>s.id===id)||id===spot)return;
   if(phase==='fight'||phase==='caught')return;
   spot=id;spotFade=1;paintSpots();if(sound)sfx.blip(true);
-  const S=SPOTS.find(s=>s.id===id);banner(S.name,'spot',1500);speak(S.name,1);
+  const S=SPOTS.find(s=>s.id===id);if(!titleOpen)banner(S.name,'spot',1500);speak(S.name,1);
   bobber=null;shadow=null;fishTargets=[];activeTarget=null;biteAt=0;nibbles=[];castAnim=null;castPending=null;flick.reset();if(phase!=='ready')setPhase('ready');
  }
  function cycleSpot(dir){const i=Core.SPOT_IDS.indexOf(spot);setSpot(Core.SPOT_IDS[(i+dir+3)%3]);}
@@ -255,6 +283,8 @@
    pauseMenu??=window.BallZPauseMenu?.create({owner:'big-catch',game:'Big Catch',host:root.querySelector('.bc-stage')||root,ready:()=>ballReady,onBack:()=>{closeOverlays();sfx.blip(false);lastNavAt=now()+1.2;castPending=null;}});
    pauseMenu?.show({title:'Paused',actions:[
     {id:'resume',label:'Keep playing',sub:'Back to the water',primary:true,run:()=>{closeOverlays();sfx.blip(false);lastNavAt=now()+.6;castPending=null;}},
+    ...(phase==='fight'||phase==='caught'?[]:[{id:'spots',label:'Change spot',sub:'Lake, reef or lagoon',run:()=>{closeOverlays();openTitle();}}]),
+    {id:'book',label:'Fish book',sub:'Every kind you found',run:()=>openOverlay('book')},
     {id:'restart',label:'Start over',sub:'A fresh fishing trip',run:restartTrip},
     {id:'home',label:'Leave',sub:'Back to the arcade',run:goHome}
    ]});
@@ -264,7 +294,7 @@
   for(const el of root.querySelectorAll('.bc-overlay'))el.hidden=!el.classList.contains('bc-'+name);
   if(name==='book')paintBook();menuFocus=0;focusMenu(0);sfx.blip(true);holdReel=keyReel=false;
  }
- function closeOverlays(){pauseMenu?.hide();for(const el of root.querySelectorAll('.bc-overlay'))el.hidden=true;}
+ function closeOverlays(){pauseMenu?.hide();for(const el of root.querySelectorAll('.bc-overlay'))el.hidden=true;keysShown='?';if(typeof paintKeys==='function')try{paintKeys();}catch{}}
  const overlayOpen=()=>(pauseMenu?.open?pauseMenu.el:null)||[...root.querySelectorAll('.bc-overlay')].find(el=>!el.hidden)||null;
  let menuFocus=0;
  function menuItems(){const o=overlayOpen();return o?[...o.querySelectorAll('.bc-menu-item')]:[];}
@@ -291,7 +321,7 @@
  }
  function goHome(){closeOverlays();if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';}
  function restartTrip(){
-  catches.length=0;caughtKinds.clear();recent.length=0;legendsAwake=false;missed=0;hooked=null;fight=null;caught=null;escaped=null;bobber=null;castAnim=null;activeTarget=null;fishTargets=[];$('.bc-card').hidden=true;$('.bc-fight').hidden=true;paintBookCount();closeOverlays();setPhase('ready');ensureFishSchool();banner('Fresh trip!','spot',1400);
+  catches.length=0;caughtKinds.clear();recent.length=0;legendsAwake=false;missed=0;hooked=null;fight=null;caught=null;escaped=null;bobber=null;castAnim=null;activeTarget=null;fishTargets=[];$('.bc-card').hidden=true;$('.bc-fight').hidden=true;paintBookCount();closeOverlays();setPhase('ready');ensureFishSchool();openTitle();
  }
 
  // ---------- game flow ----------
@@ -396,7 +426,7 @@
 
  // ---------- input: mouse, touch, keyboard ----------
  root.addEventListener('click',e=>{
-  const sb=e.target.closest('[data-spot]');if(sb){ensureAudio();setSpot(sb.dataset.spot);return;}
+  const sb=e.target.closest('[data-spot]');if(sb){ensureAudio();setSpot(sb.dataset.spot);paintSpots();closeTitle();return;}
   const b=e.target.closest('[data-bc]');if(!b)return;ensureAudio();
   const act=b.dataset.bc;
   if(act==='home')goHome();else if(act==='book')openOverlay('book');
@@ -414,6 +444,7 @@
  actionBtn.addEventListener('pointerup',releaseHold);actionBtn.addEventListener('pointercancel',releaseHold);actionBtn.addEventListener('lostpointercapture',releaseHold);
  actionBtn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')e.preventDefault();});
  canvas.addEventListener('pointerdown',e=>{
+  if(titleOpen)return;
   ensureAudio();askMotionPermission();const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   canvas.setPointerCapture?.(e.pointerId);
   if(phase==='waiting'){pointerSteer={id:e.pointerId,x,y};return;}
@@ -440,6 +471,11 @@
   if(pauseMenu?.open){pauseMenu.keydown(e);return;}
   if(e.key==='Escape'){e.preventDefault();if(o)closeOverlays();else openOverlay('pause');return;}
   if(o)return;
+  if(titleOpen){
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();ensureAudio();cycleSpot(e.key==='ArrowLeft'?-1:1);}
+   else if((e.key===' '||e.key==='Enter')&&!e.target?.closest?.('[data-spot]')){e.preventDefault();ensureAudio();closeTitle();}
+   return;
+  }
   if(e.target?.closest?.('button,input,textarea,select')&&e.target!==actionBtn&&(e.key===' '||e.key==='Enter'))return;
   if(phase==='waiting'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
     if(e.repeat)return;
@@ -483,7 +519,7 @@
   if(overlayOpen()||!Array.isArray(a)||!Array.isArray(g))return;
   motionAt=now();
   const x=Core.moveLevel(a,g);
-  if(phase==='ready'){const f=flick.step(x,dt);if(f&&!castPending)castPending={power:f.power,at:now()};}
+  if(phase==='ready'&&!titleOpen){const f=flick.step(x,dt);if(f&&!castPending)castPending={power:f.power,at:now()};}
   else flick.step(0,dt);
   if(phase==='bite'&&hook.step(x,dt))hookFish();
   if(phase==='fight')reel.step(q?Core.reelFromBackwardSpin(g,q):Core.reelFromGyro(g),dt);
@@ -500,7 +536,7 @@
  function navSample(a,g,dt,up){
   if(!nav)return;
   // Listen for directional taps while fishing; toss becomes DOWN in this phase.
-  const want=!!overlayOpen()||phase==='ready'||phase==='waiting';
+  const want=!!overlayOpen()||titleOpen||phase==='ready'||phase==='waiting';
   if(!want){if(navOn){navOn=false;nav.stop();}return;}
   if(!navOn||!nav.active){navOn=true;nav.setGameplayPause?.(false);nav.start();}
   nav.push(a,g,dt,up);
@@ -520,6 +556,12 @@
    else if(action==='select'){menuItems()[menuFocus]?.click();lastNavAt=now()+.6;castPending=null;}
    // The toss that closes the menu is still flying: don't let it cast a line.
    else if(action==='back'){closeOverlays();sfx.blip(false);lastNavAt=now()+1.2;castPending=null;}
+   return;
+  }
+  if(titleOpen){
+   lastNavAt=now();castPending=null;
+   if(action==='left')cycleSpot(-1);else if(action==='right')cycleSpot(1);
+   else if(action==='select')closeTitle();else if(action==='back')goHome();
    return;
   }
   if(phase==='waiting'){
@@ -690,29 +732,30 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;holdReel=keyReel=false;}else startLoop();});
  window.addEventListener('resize',()=>{if(active&&!raf)startLoop();});
 
- paintSpots();paintBookCount();paintAction();paintPrompt();
+ stage.dataset.title='open';paintSpots();paintBookCount();paintAction();paintPrompt();
  window.BallZBigCatch={
   enter(){
    active=true;closeOverlays();flick.reset();castPending=null;holdReel=keyReel=false;
    if(phase==='casting'||phase==='waiting'||phase==='bite'){bobber=null;castAnim=null;shadow=null;setPhase('ready');}
+   if(phase==='ready')openTitle();
    ensureAudio();startLoop();
    setTimeout(()=>{if(active&&!catches.length&&phase==='ready')speak("Welcome to Big Catch! Let's go fishing!",1);},600);
-   setTimeout(()=>{if(active&&!catches.length&&phase==='ready')speak('Flick the ball to cast!',1,30);},4200);
+   setTimeout(()=>{if(active&&!catches.length&&phase==='ready'&&!titleOpen)speak('Flick the ball to cast!',1,30);},4200);
   },
   leave(){active=false;closeOverlays();holdReel=keyReel=false;circle=null;pointerCast=null;if(navOn){navOn=false;nav?.stop();}if(raf)cancelAnimationFrame(raf);raf=0;if(audio.master&&audio.ctx)audio.master.gain.setTargetAtTime(0,audio.ctx.currentTime,.05);},
   suspend(){holdReel=keyReel=false;circle=null;},
-  phase(ready){ballReady=!!ready;paintPrompt();if(!ready&&navOn){navOn=false;nav?.stop();}},
+  phase(ready){ballReady=!!ready;paintPrompt();paintTitle();if(!ready&&navOn){navOn=false;nav?.stop();}},
   checkpoint(){},
   sample(a,g,dt,q){
    if(!active||!Array.isArray(a)||!Array.isArray(g))return;
-   ballReady=true;
+   if(!ballReady){ballReady=true;paintPrompt();}
    if(bounce.step(a,dt))onBounce();
    motionSample(a,g,dt,q);
    let up=[0,1,0];try{if(typeof invRotate==='function')up=invRotate([0,1,0]);}catch{}
    navSample(a,g,dt,up);
   },
   // for tests and previews
-  _debug:{get phase(){return phase;},get spot(){return spot;},get catches(){return catches;},get fight(){return fight;},get legendsAwake(){return legendsAwake;},cast,bite,hookFish,setSpot,navAction,openOverlay,closeOverlays,continueFromCatch,
+  _debug:{get phase(){return phase;},get spot(){return spot;},get catches(){return catches;},get fight(){return fight;},get legendsAwake(){return legendsAwake;},get titleOpen(){return titleOpen;},openTitle,closeTitle,cast,bite,hookFish,setSpot,navAction,openOverlay,closeOverlays,continueFromCatch,
    land(){if(fight){fight.dist=0;}},
    // Deterministic browser smoke-test setup; normal fishing still uses the live fish approach.
    prepareBiteForTest(){if(!bobber)return false;ensureFishSchool();activeTarget=fishTargets.find(f=>f.hiddenUntil<=now())||fishTargets[0]||null;if(!activeTarget)return false;activeTarget.fish=Core.FISH.find(f=>f.spot===spot&&f.rarity==='common')||activeTarget.fish;activeTarget.x=bobber.x;activeTarget.y=bobber.y;activeTarget.hiddenUntil=0;castPower=.35;castDist=.4;bite();return phase==='bite';},
