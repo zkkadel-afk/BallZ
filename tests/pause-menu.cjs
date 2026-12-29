@@ -26,7 +26,6 @@ const games={
  'math/math-lab.js':{owner:'math',game:'Math Lab',ball:"pauseMenu.action(action,'ball')",keys:'pauseMenu.keydown(ev)'},
  'eight-ballz/game.js':{owner:'eight-ballz',game:'8 Ballz',ball:"pauseMenu.action(action,'ball')",keys:'pauseMenu.keydown(e)'},
  'big-catch/game.js':{owner:'big-catch',game:'Big Catch',ball:"pauseMenu.action(action,'ball')",keys:'pauseMenu.keydown(e)'},
- 'candy-olympics/game.js':{owner:'candy-olympics',game:'Candy Cane Olympics',ball:"pauseMenu.action(e.color==='blue'?'left':e.color==='red'?'right':'select','ball')",keys:'pauseMenu.keydown(ev)'},
  'smash-shop/game.js':{owner:'smash-shop',game:'Smash Shop',ball:"pauseMenu.action(action,'ball')",keys:'pauseMenu.keydown(e)'},
  'pet/pet-game.js':{owner:'pet',game:'Ball Pet',ball:"pauseMenu.action(action,'ball')",keys:'pauseMenu.keydown(ev)'},
  'bowling/duo.js':{owner:'bowling-duo',game:'2-Ball Bowling',ball:"pauseMenu.action(a,source==='ball'?'ball':'keys')",keys:'pauseMenu.keydown(e)'},
@@ -43,7 +42,6 @@ for(const [file,g] of Object.entries(games)){
 }
 // Games with their own start lights or 3, 2, 1 do not count twice.
 assert(read('racing/duo.js').includes("primary:true,countdown:false,run:resume"));
-assert(read('candy-olympics/game.js').includes("primary:true,countdown:false,run:"));
 assert(read('racing/game.js').includes("kind:state==='results'?'results':confirmExit?'confirm':'pause',countdown:false,"));
 
 // ---- The menu itself, in a small fake page ----

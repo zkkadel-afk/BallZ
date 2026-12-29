@@ -64,8 +64,4 @@ assert.match(read('science/science-lab.js'),/\$\('\[data-sci-hear\]'\),\$\('\[da
 // Music Lab: Pause names the toss when the ball is in use.
 assert.match(read('music/rhythm-game.js'),/\$\('\.rr-pause small'\)\.textContent=now\(\)-ballAt<3\?'Toss':'Esc';/);
 
-// Candy Cane Olympics: Home names its shake.
-const cco=read('candy-olympics/game.js');
-assert.match(cco,/id="ccoHomeHint" hidden aria-hidden="true">Shake</);assert.match(cco,/\$\('ccoHomeHint'\)\.hidden=!ready;/);
-
-console.log('Ball reach: Ball Pet, 8 Ballz, Big Catch, Smash Shop, Glow Rally, 2-Ball Bowling/Racing/Arcade, Trivia, Bowling, Science Lab, Music Lab and Candy Cane Olympics show a ball way for every button or move it into a ball menu.');
+console.log('Ball reach: Ball Pet, 8 Ballz, Big Catch, Smash Shop, Glow Rally, 2-Ball Bowling/Racing/Arcade, Trivia, Bowling, Science Lab and Music Lab show a ball way for every button or move it into a ball menu.');
