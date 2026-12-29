@@ -4,6 +4,11 @@ One-ball explore mode (library: More Games, route `#world`). Replaces the
 EarthBall coming-soon card and reuses its art.
 
 ## Play
+- **Loads first:** a short "Loading the world" screen fetches every satellite
+  and label tile of the space view (zooms 0-3, the whole planet) and waits for
+  the visible globe to draw before spinning is allowed, so it never turns with
+  dark patches. After 20 seconds it opens anyway. No intro line, no Spin card,
+  and the globe is never greyed out.
 - **Spin:** twist Ball2 around the vertical like a top. The globe follows the
   hand, keeps spinning, clicks like a prize wheel while it slows, and lands
   exactly where it stops: the spot under the middle of the screen. It never
