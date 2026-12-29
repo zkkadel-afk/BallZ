@@ -146,3 +146,14 @@
  #world .world-twist,#world[data-world-prompt=fast] .world-prompt h2,#world .world-found.world-rise-top{animation:none;}
  #world.world-fast .world-map{filter:none;}
 }
+
+/* Whole globe first: shown until every space-view tile has loaded. */
+#world .world-loading{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 45%,#10284d 0,#06101f 62%);color:var(--w-ink);opacity:1;transition:opacity .4s ease;}
+#world[data-world-loading=false] .world-loading{opacity:0;pointer-events:none;}
+#world .world-loading b{font-size:clamp(22px,3vw,32px);font-weight:900;letter-spacing:-.03em;}
+#world .world-loading-globe{font-size:clamp(64px,10vw,110px);line-height:1;animation:world-loading-turn 2.4s ease-in-out infinite;}
+#world .world-loading-bar{width:min(260px,60vw);height:8px;border-radius:99px;background:#ffffff1f;overflow:hidden;}
+#world .world-loading-bar i{display:block;height:100%;background:var(--w-gold);transform:scaleX(0);transform-origin:left;transition:transform .25s ease;}
+#world[data-world-loading=true] .world-prompt,#world[data-world-loading=true] .world-rail{visibility:hidden;}
+@keyframes world-loading-turn{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){#world .world-loading-globe{animation:none}}

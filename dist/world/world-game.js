@@ -18,7 +18,7 @@
   card:$('worldCard'),emoji:$('worldEmoji'),name:$('worldName'),where:$('worldWhere'),time:$('worldTime'),weather:$('worldWeather'),weatherWords:$('worldWeatherWords'),day:$('worldDay'),fact:$('worldFact'),zoom:$('worldZoom'),again:$('worldAgain'),earth:$('worldEarth'),
   explore:$('worldExplore'),exploreEmoji:$('worldExploreEmoji'),exploreName:$('worldExploreName'),exploreTime:$('worldExploreTime'),closer:$('worldCloser'),farther:$('worldFarther'),back:$('worldBack'),earth2:$('worldEarth2'),
   rail:$('worldRail'),zoomIn:$('worldZoomIn'),zoomOut:$('worldZoomOut'),space:$('worldSpace'),found:$('worldFound'),foundFlag:$('worldFoundFlag'),foundName:$('worldFoundName'),foundWhere:$('worldFoundWhere'),
-  ball:$('worldBall'),ballText:$('worldBallText'),connect:$('worldConnect'),note:$('worldNote'),burst:$('worldBurst')};
+  loading:$('worldLoading'),loadingFill:$('worldLoadingFill'),ball:$('worldBall'),ballText:$('worldBallText'),connect:$('worldConnect'),note:$('worldNote'),burst:$('worldBurst')};
 
  const spinner=new M.Spinner({lat:20,lng:-40}),looker=new M.Looker();
  {const home=root.querySelector('.world-home');if(home&&!home.querySelector('.world-home-hint'))home.insertAdjacentHTML('beforeend','<small class="world-home-hint" aria-hidden="true">Shake in space</small>');}
@@ -63,9 +63,48 @@
    map.on('move',()=>{if(pinAt)placePin();});
    map.on('dragstart',()=>{dragging=true;});
    map.on('dragend',()=>{dragging=false;if(state==='spin'){const c=map.getCenter();spinner.resume(c.lat,c.lng);}});
+   try{map.setPadding(pad(spinPad()));}catch{}
    map.on('webglcontextlost',()=>showNote('The globe paused. Reload the page to see it again.'));
   }catch(error){map=null;mapFailed=true;showNote('This browser can’t show the 3D globe.');window.console?.warn?.('Spin the World map',error);}
+  waitForGlobe();
   return map;
+ }
+ // ---------- Whole globe first ----------
+ // Before the first spin, fetch every satellite and label tile of the space
+ // view (zooms 0-3 cover the whole planet) and wait until the visible globe
+ // has drawn, so it never shows dark or missing patches while it turns.
+ // A slow connection never traps play: after PRELOAD_MS the globe opens anyway.
+ const PRELOAD_Z=3,PRELOAD_MS=20000;
+ let globeReady=false,preload=null;
+ function tileUrls(){
+  const out=[];
+  for(const id of ['satellite','labels']){const t=STYLE.sources[id].tiles[0];
+   for(let z=0;z<=PRELOAD_Z;z++){const n=1<<z;for(let x=0;x<n;x++)for(let y=0;y<n;y++)out.push(t.replace('{z}',z).replace('{x}',x).replace('{y}',y));}}
+  return out;
+ }
+ function preloadTiles(){
+  if(preload)return preload;
+  if(typeof fetch!=='function')return preload=Promise.resolve();
+  const urls=tileUrls();let next=0,done=0;
+  const paint=()=>{if(ui.loadingFill)ui.loadingFill.style.transform='scaleX('+(done/urls.length*.9).toFixed(3)+')';};
+  const worker=async()=>{while(next<urls.length){const url=urls[next++];try{const r=await fetch(url);await r.blob();}catch{}done++;paint();}};
+  return preload=Promise.all(Array.from({length:8},worker));
+ }
+ function setGlobeReady(){
+  if(globeReady)return;globeReady=true;root.dataset.worldLoading='false';
+  if(ui.loadingFill)ui.loadingFill.style.transform='scaleX(1)';
+  if(ui.loading)setTimeout(()=>{if(globeReady)ui.loading.hidden=true;},450);
+ }
+ function waitForGlobe(){
+  if(globeReady)return;
+  if(!map){setGlobeReady();return;}
+  root.dataset.worldLoading='true';if(ui.loading)ui.loading.hidden=false;
+  const giveUp=setTimeout(setGlobeReady,PRELOAD_MS);
+  const drawn=new Promise(resolve=>{
+   const check=()=>{try{if(map.isStyleLoaded()&&map.areTilesLoaded()){resolve();return;}}catch{resolve();return;}setTimeout(check,150);};
+   if(map.loaded())check();else map.once('load',check);
+  });
+  Promise.all([drawn,preloadTiles()]).then(()=>{clearTimeout(giveUp);setTimeout(setGlobeReady,250);});
  }
  function showNote(copy){text(ui.note,copy);ui.note.hidden=!copy;}
  function setTerrain(on){
@@ -88,9 +127,9 @@
  function setState(next){state=next;root.dataset.worldState=next;}
  function prompt(mode){
   if(promptMode===mode)return;promptMode=mode;
-  const copy={idle:[ready?'Spin your ball!':'Spin the globe!',ready?'Twist it like a top':'Press Spin or drag the globe'],
+  const copy={idle:['',''],
    roam:['Spin to explore',ready?'Tilt red up to go north':'Arrow keys move you'],fast:['Wheee!',''],slow:['Where will it stop?','']}[mode]||['',''];
-  text(ui.promptTitle,copy[0]);text(ui.promptHint,copy[1]);ui.promptHint.hidden=!copy[1];
+  text(ui.promptTitle,copy[0]);text(ui.promptHint,copy[1]);ui.promptTitle.hidden=!copy[0];ui.promptHint.hidden=!copy[1];
   root.dataset.worldPrompt=mode;
  }
  function enterSpin(from){
@@ -265,18 +304,17 @@
  }
 
  // ---------- Move card ----------
- // With Ball2: a big Spin card over a grey globe until the first spin, then a
- // small chip on later spins. Earth view teaches Look around once.
+ // The globe always stays in full color and opens with no Spin card or
+ // spoken intro. Earth view teaches Look around once.
  let lesson=null,lookLearned=false;const lessonTaught=new Set();
- function cards(){if(!lesson&&window.BallZMoveCard?.lesson)lesson=window.BallZMoveCard.lesson({host:root,grey:ui.map,idleMs:12000});return lesson}
+ function cards(){if(!lesson&&window.BallZMoveCard?.lesson)lesson=window.BallZMoveCard.lesson({host:root,idleMs:12000});return lesson}
  function sayOnce(key,words){if(lessonTaught.has(key))return;lessonTaught.add(key);try{window.BallZVoice?.speak?.(words,{channel:'world',priority:2,replace:true,maxAge:2600,valid:()=>active});}catch{}}
  function paintMoveCard(){
   const l=cards();if(!l)return;
   if(!active||!ready){l.hide();return}
-  if(state==='spin'&&!spinner.spinning&&!dragging){if(l.step('spin',{verb:'Spin',line:'Twist it like a top',chipLine:'',gesture:'twist-only',tone:'spin'})==='big')sayOnce('spin','Spin your ball like a top.');}
-  else if(state==='earth'&&!lookLearned){
+  if(state==='earth'&&!lookLearned){
    if(looker.inputAge<.2&&Math.abs(looker.input)>.6){lookLearned=true;l.step(null);return}
-   if(l.step('look',{verb:'Look around',line:'Twist the ball',gesture:'twist-only',tone:'spin'})==='big')sayOnce('look','Twist the ball to look around.');
+   if(l.step('look',{verb:'Look around',line:'Twist the ball',gesture:'twist-only',tone:'spin',grey:false})==='big')sayOnce('look','Twist the ball to look around.');
   }
   else l.step(null);
  }
@@ -325,7 +363,7 @@
  if(ui.connect)window.BallZPlatform?.bindRecovery?.(ui.connect);
 
  // ---------- Buttons, keys ----------
- ui.spin.addEventListener('click',()=>{if(state==='place'){spinAgain();}if(state!=='spin')return;spinner.fling(Math.random()<.5?-1:1);sound('confirm');});
+ ui.spin.addEventListener('click',()=>{if(!globeReady)return;if(state==='place'){spinAgain();}if(state!=='spin')return;spinner.fling(Math.random()<.5?-1:1);sound('confirm');});
  ui.zoom.addEventListener('click',zoomIn);
  ui.again.addEventListener('click',()=>{spinAgain();if(state==='spin'){spinner.fling(1);sound('confirm');}});
  ui.closer.addEventListener('click',()=>zoomBy(1));
@@ -335,7 +373,7 @@
  ui.zoomOut?.addEventListener('click',()=>zoomStep(-1));
  ui.space?.addEventListener('click',toSpace);
  document.addEventListener('keydown',e=>{
-  if(!active||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('button,a,input,textarea,select,[contenteditable]'))return;
+  if(!active||!globeReady||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('button,a,input,textarea,select,[contenteditable]'))return;
   if(e.key===' '){e.preventDefault();if(state==='spin'){spinner.fling(Math.random()<.5?-1:1);sound('confirm');}else if(state==='place')zoomIn();}
   else if(e.key==='Escape'){if(state==='place'){e.preventDefault();spinAgain();}else if(state==='earth'||state==='spin'&&zoomed()){e.preventDefault();toSpace();}}
   else if(e.key==='+'||e.key==='='){e.preventDefault();if(state==='spin')zoomStep(1);else if(state==='earth')zoomBy(1);}
@@ -363,7 +401,7 @@
   suspend(){stopNav();spinner.reset();looker.reset();},
   phase(isReady){const was=ready;ready=!!isReady;if(!active)return;paintBall();if(!ready)lesson?.hide();if(ready&&!was&&['spin','place','earth'].includes(state))startNav();if(!ready)stopNav();},
   sample(a,g,dt,q){
-   if(!active||!ready)return;
+   if(!active||!ready||!globeReady)return;
    const up=M.upFromQuat(q);if(!up)return;
    if(['spin','landing','place','returning'].includes(state))spinner.push(g,up,dt);
    if(state==='earth')looker.push(g,up,dt);
