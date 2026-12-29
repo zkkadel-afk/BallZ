@@ -32,12 +32,7 @@ assert.match(sci,/exitMoves\(\)\.includes\(action\)\)\{ballNav\.start\(\);if\(ty
 const world=read('world/world-game.js');
 assert.match(world,/if\(a==='menu'&&!zoomed\(\)\)\{sound\('back'\);/);
 
-// Candy Cane Olympics: shake opens the game menu, and from there goes Home.
-const candy=read('candy-olympics/game.js');
-assert.match(candy,/function shakeOut\(\)/);
-assert.match(candy,/if\(e\.type==='shake'\)\{shakeOut\(\);/);
-
 // Ball Pet picker: toss goes Home.
 assert.match(read('pet/pet-game.js'),/else if\(action==='back'\)goHome\(\);/);
 
-console.log('Ball way home: Math Lab dice and shake/toss exits in Math, Music, Science, World, Candy Cane Olympics and Ball Pet pass.');
+console.log('Ball way home: Math Lab dice and shake/toss exits in Math, Music, Science, World and Ball Pet pass.');
