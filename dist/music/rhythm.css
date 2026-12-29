@@ -158,3 +158,4 @@
 #music .rr-level{background:linear-gradient(180deg,#2a1a52,#140a2e)}
 #music .rr-hud .rr-progress i{background:#c6ff4a}
 @media (max-width:700px){#music .rr-key{flex-direction:column;gap:4px;text-align:center}#music .rr-sep,#music .rr-logo{display:none}}
+#music .rr-pick .rr-song{transform:translateY(-40px)}
