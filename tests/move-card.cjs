@@ -47,7 +47,7 @@ card.hide();assert(card.el.hidden);assert.equal(card.size,'');
  assert.equal(L.step('blue',o),'chip');assert(wake);clock+=450;wake();assert.equal(L.card.size,'big');assert.equal(grey.dataset.bzLearning,'true');
  L.step('twist',{gesture:'twist'});L.step('blue',o);L.step('twist',{gesture:'twist'});assert.equal(wake,null,'a ball already in place never brings it back');}
 // The still picture and reduced motion both show blue on top.
-for(const file of ['game','duo'])assert.equal((fs.readFileSync('dist/bowling/'+file+'.js','utf8').match(/Twist like a lid\. Tap green to lock\./g)||[]).length,2,file);
+for(const file of ['game','duo'])assert.equal((fs.readFileSync('dist/bowling/'+file+'.js','utf8').match(/Blue (moves|aims) left\. Red (moves|aims) right\. Tap green to lock\./g)||[]).length,2,file);
 for(const [time,reduced] of [[1100,false],[0,true]]){let turn=null;const c=new Proxy({},{get(o,k){if(k.startsWith('create'))return()=>({addColorStop(){}});if(k==='rotate')return a=>{turn??=a};return k in o?o[k]:()=>{}},set(o,k,v){o[k]=v;return true}});
  draw(c,'blue',time,reduced);assert(Math.abs(turn-Math.PI/2)<.01,'blue is on top');}
 for(const [file,hook] of [['dist/bowling/game.js','bowlCard()'],['dist/racing/game.js','raceCard()'],['dist/release/worldtour-1/golf-ui.js','golfCard()']])assert(fs.readFileSync(file,'utf8').includes(hook),file+' uses the move card');

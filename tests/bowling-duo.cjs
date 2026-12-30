@@ -63,7 +63,7 @@ function finish(lane,t0=0){let t=t0;for(let i=0;i<4000&&lane.state==='rolling';i
  // A ball lane: its controller arms, follows the ball's words and survives a lost signal.
  const c=fakeControls(),l=new Duo.DuoLane({index:0,Physics,controls:c,frames:3,hooks:{}});
  l.start(true);assert.deepEqual(c.calls.slice(-2),['configure:sport','start']);assert.equal(l.prompt.title,'Blue on top');
- l.status('Swing the arrow · tap green to lock');assert.equal(l.prompt.title,'Aim');assert.equal(l.prompt.gesture,'twist');
+ l.status('Swing the arrow · tap green to lock');assert.equal(l.prompt.title,'Aim');assert.equal(l.prompt.gesture,'tap-sides');
  l.nudge(1);assert.equal(l.position,0,'keys never steer a ball lane');
  c.health=()=>'stale';l.health(5000);assert(l.lost);assert.equal(l.prompt.title,'Hold still');
  const starts=c.calls.filter(x=>x==='start').length;l.sample([0,9.8,0],[0,0,0],[1,0,0,0],.00125);

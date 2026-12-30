@@ -15,8 +15,8 @@ const NAMES=['Player 1','Player 2'];
 // The ball's own status lines, in the same words solo Bowling Club uses.
 const CUES=[
  [/Hold blue up/,'Blue on top','Hold it in your hands.','blue'],
- [/Slide left or right/,'Move','Twist like a lid. Tap green to lock.','twist'],
- [/Swing the arrow/,'Aim','Twist like a lid. Tap green to lock.','twist'],
+ [/Slide left or right/,'Move','Blue moves left. Red moves right. Tap green to lock.','tap-sides'],
+ [/Swing the arrow/,'Aim','Blue aims left. Red aims right. Tap green to lock.','tap-sides'],
  [/Set the green line down/,'Roll straight!','Green line down, red on your right.','roll'],
  [/Roll straight/,'Roll straight!','Keep it on the green line.','roll'],
  [/Roll a little farther/,'Roll a little farther','Give it one smooth push.','roll'],
@@ -364,7 +364,7 @@ function mount(win){
   if(!canStart()){showSetup('alley');return;}
   win.clearTimeout(finalTimer);ensureScenes();setTheme();closeDialog();mode='play';paused=false;stage.dataset.mode='play';menuButton.hidden=false;
   const physical=[ready,secondReady()];
-  menuButton.textContent=physical.some(Boolean)?'Ⅱ Menu · Tap blue twice':'Ⅱ Menu · Esc';
+  menuButton.textContent=physical.some(Boolean)?'Ⅱ Menu · Tap green twice':'Ⅱ Menu · Esc';menuButton.dataset.pause=physical.some(Boolean)?'green':'';
   lanes.forEach((lane,i)=>{lane.reset(config.frames);lane.offline=false;views[i].banner.hidden=true;lane.start(physical[i]);});
   last=0;if(!loop)loop=win.requestAnimationFrame(tick);
  }
