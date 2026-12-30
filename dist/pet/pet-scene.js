@@ -355,7 +355,28 @@ function furnish(room,clip,{swingOnly=false}={}){
 }
 
 // ---------- the scene ----------
-function create(canvas,{onLost,roomMap}={}){
+// Blender-shaded pets: each surface reads its light from a matcap, a picture of
+// one ball lit in Blender (scripts/blender/ball-pet-matcaps.py), tinted with the
+// part's own colour. Shapes, moves, faces and glows stay live.
+function surfaceOf(m){
+ if(m.transparent&&m.opacity<1&&!m.map)return 'jelly';
+ if(m.metalness>=.2)return 'metal';
+ if(m.isMeshPhysicalMaterial&&m.sheen>0&&!(m.clearcoat>0))return 'fur';
+ if(m.isMeshPhysicalMaterial&&m.clearcoat>=.3)return 'gloss';
+ return 'clay';
+}
+function applyLook(group,skip,caps,cache){
+ group.traverse(n=>{
+  if(!n.isMesh||skip.includes(n))return;const m=n.material;
+  if(!m||!(m.isMeshStandardMaterial)||m.isMeshMatcapMaterial)return;
+  if(m.emissiveIntensity>=.5&&m.emissive&&m.emissive.getHex()!==0)return; // glows stay glowing
+  const surf=surfaceOf(m),key=surf+m.color.getHexString()+(m.opacity<1?m.opacity:'')+(m.map?m.map.uuid:'')+m.side;
+  let mm=cache.get(key);
+  if(!mm){mm=new T.MeshMatcapMaterial({matcap:caps[surf],color:m.color.clone(),map:m.map||null,transparent:m.transparent,opacity:m.opacity,side:m.side});mm.__shared=true;cache.set(key,mm);}
+  n.material=mm;if(!m.__shared)m.dispose();
+ });
+}
+function create(canvas,{onLost,roomMap,petLook}={}){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
  renderer.setPixelRatio(Math.min(root.devicePixelRatio||1,1.75));
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
@@ -381,8 +402,17 @@ function create(canvas,{onLost,roomMap}={}){
  // roomMap: a picture of the furnished room rendered in Blender (a panorama from
  // the middle of the ball, in sphere layout). Its light is baked in, so it is
  // drawn as is; the furniture is in the picture, so only the swing is built.
- let shellMat;
- if(roomMap){const tex=new T.TextureLoader().load(roomMap);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;shellMat=new T.MeshBasicMaterial({map:tex,side:T.BackSide,toneMapped:false});}
+ // roomMap is one picture, or one per pet ({dragon:url,...}); a pet's room
+ // loads when that pet is picked and the old room stays up until it arrives.
+ let shellMat;const loader=new T.TextureLoader(),roomTex=new Map();let roomWant='';
+ const roomUrl=id=>typeof roomMap==='string'?roomMap:(roomMap?.[id]||roomMap?.default||'');
+ function showRoom(id){
+  const url=roomUrl(id);if(!url||url===roomWant)return;roomWant=url;
+  const put=t=>{if(roomWant!==url)return;shellMat.map=t;shellMat.color.set('#ffffff');shellMat.needsUpdate=true;};
+  if(roomTex.has(url))return put(roomTex.get(url));
+  loader.load(url,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;roomTex.set(url,t);put(t);});
+ }
+ if(roomMap){shellMat=new T.MeshBasicMaterial({color:'#20264a',side:T.BackSide,toneMapped:false});if(typeof roomMap==='string')showRoom('');}
  else shellMat=new T.MeshStandardMaterial({map:roomTexture(),side:T.BackSide,roughness:.82,metalness:0,envMapIntensity:.35});
  const shell=new T.Mesh(new T.SphereGeometry(1,128,96),shellMat);shell.receiveShadow=true;room.add(shell);
  // the seam and its lights stop at the window, so they never float in front of the glass
@@ -404,13 +434,18 @@ function create(canvas,{onLost,roomMap}={}){
  // contact shadow under the pet
  const blob=new T.Mesh(new T.CircleGeometry(.3,40),new T.MeshBasicMaterial({map:SPRITE.shadow,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));blob.renderOrder=1;scene.add(blob);
 
+ // petLook: {clay:url,fur:url,gloss:url,metal:url,jelly:url}; looksReady resolves when all are loaded
+ let caps=null;const lookCache=new Map();
+ const looksReady=petLook?Promise.all(Object.entries(petLook).map(([k,u])=>new Promise(res=>loader.load(u,t=>{t.colorSpace=T.SRGBColorSpace;res([k,t]);},undefined,()=>res([k,null]))))).then(list=>{caps=Object.fromEntries(list);if(Object.values(caps).some(t=>!t))caps=null;else if(pet)setPet(petId,{room:false});}):Promise.resolve();
  // pet rig: pivot (place + facing) > tumble > squash (scale along an axis) > model
  const pivot=new T.Group(),tumble=new T.Group(),sqA=new T.Group(),sqS=new T.Group(),sqB=new T.Group();
  pivot.add(tumble);tumble.add(sqA);sqA.add(sqS);sqS.add(sqB);scene.add(pivot);
  let pet=null,petId='';
- function setPet(id){
+ function setPet(id,{room=true}={}){
   if(pet){sqB.remove(pet.group);disposeTree(pet.group);}
   petId=id;pet=BUILD[id]();pet.id=id;sqB.add(pet.group);pet.face.key='';
+  if(caps)applyLook(pet.group,[pet.face.mesh],caps,lookCache);
+  if(room)showRoom(id);
   squash.k=0;squash.v=0;
   return pet;
  }
@@ -633,17 +668,17 @@ renderer.setPixelRatio(1);renderer.setSize(size,size,false);
   const cam=new T.PerspectiveCamera(28,1,.1,10);cam.position.set(0,.06,1.55);cam.lookAt(0,0,0);
   const hidden=[room,bezel,lime,glass,blob];hidden.forEach(o=>o.visible=false);
   scene.background=null;renderer.setClearColor(0x000000,0);
-  for(const id of ids){setPet(id);pivot.position.set(0,0,0);pivot.quaternion.identity();tumble.quaternion.identity();sqA.quaternion.identity();sqB.quaternion.identity();sqB.rotation.set(0,0,0);sqS.scale.set(1,1,1);
+  for(const id of ids){setPet(id,{room:false});pivot.position.set(0,0,0);pivot.quaternion.identity();tumble.quaternion.identity();sqA.quaternion.identity();sqB.quaternion.identity();sqB.rotation.set(0,0,0);sqS.scale.set(1,1,1);
    lookV={x:0,y:0};paintFace('happy',0);pet.face.key='';renderer.render(scene,cam);out[id]=canvas.toDataURL('image/png');}
   hidden.forEach(o=>o.visible=true);scene.background=saveBg;
   renderer.setPixelRatio(Math.min(root.devicePixelRatio||1,1.75));resize(w,h);
-  if(prev)setPet(prev);
+  if(prev)setPet(prev,{room:false});
   return out;
  }
  function dispose(){disposeTree(scene);composer.dispose?.();renderer.dispose();}
  // Where a point above the pet's head is on screen, in CSS pixels.
  function headOnScreen(lift=.36){const p=petPos.clone().addScaledVector(smoothUp,lift).project(camera);return {x:(p.x+1)/2*width,y:(1-p.y)/2*height};}
- return {setPet,update,render,resize,setFrame,bump,fx,knock,wallSide,portraits,dispose,headOnScreen,get pet(){return pet;},renderer,scene,camera};
+ return {setPet,update,render,resize,setFrame,bump,fx,knock,wallSide,portraits,dispose,headOnScreen,looksReady,get pet(){return pet;},renderer,scene,camera};
 }
 
 root.BallZPetScene={supported:true,create,drawCuteFace,drawScreenFace,GLASS};
