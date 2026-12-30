@@ -28,9 +28,10 @@ assert.match(sci,/if\(screen==='explore'\)return \[\];/);
 assert.match(sci,/return screen==='shake'\?\['back'\]:\['menu'\];/);
 assert.match(sci,/exitMoves\(\)\.includes\(action\)\)\{ballNav\.start\(\);if\(typeof showPage==='function'\)showPage\('home'\);return;\}/);
 
-// Spin the World: shake from space goes Home.
+// Spin the World: shake opens the pause menu, which holds Leave (Home).
 const world=read('world/world-game.js');
-assert.match(world,/if\(a==='menu'&&!zoomed\(\)\)\{sound\('back'\);/);
+assert.match(world,/if\(a==='menu'&&\['spin','place','earth'\]\.includes\(state\)\)\{openPause\(\);return;\}/);
+assert.match(world,/\{id:'home',label:'Leave',sub:'Back to the arcade',run:goHome\}/);
 
 // Ball Pet picker: toss goes Home.
 assert.match(read('pet/pet-game.js'),/else if\(action==='back'\)goHome\(\);/);

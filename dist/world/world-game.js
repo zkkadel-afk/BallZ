@@ -1,7 +1,7 @@
 /* Spin the World: spin Ball2 to spin a real globe and land anywhere on Earth.
    Zoom in with taps and the same spin moves you less: one spin turns the whole
    world from space and rolls you down the street up close. Famous places get
-   a card and a 3D satellite dive. Shake flies back to space. Motion arrives only through the
+   a card and a 3D satellite dive. Green tap steps north, toss steps south, shake pauses. Motion arrives only through the
    shared BallZPlatform route adapter (console-controls/world-route.js); no extra Bluetooth.
    Satellite photos: Esri World Imagery. Mountains: AWS Terrain Tiles.
    Weather: Open-Meteo. All free, no keys. */
@@ -21,8 +21,7 @@
   loading:$('worldLoading'),loadingFill:$('worldLoadingFill'),ball:$('worldBall'),ballText:$('worldBallText'),connect:$('worldConnect'),note:$('worldNote'),burst:$('worldBurst')};
 
  const spinner=new M.Spinner({lat:20,lng:-40}),looker=new M.Looker();
- {const home=root.querySelector('.world-home');if(home&&!home.querySelector('.world-home-hint'))home.insertAdjacentHTML('beforeend','<small class="world-home-hint" aria-hidden="true">Shake in space</small>');}
- let active=false,ready=window.BallZWorldEntry?.ready||false,state='spin',place=null,map=null,mapFailed=false,raf=0,last=0,dragging=false,flight=0,flightTimer=0,easeUntil=0,shownAt=0,clockTimer=0,nav=null,navRetryAt=0,promptMode='',
+  let active=false,ready=window.BallZWorldEntry?.ready||false,state='spin',place=null,map=null,mapFailed=false,raf=0,last=0,dragging=false,flight=0,flightTimer=0,easeUntil=0,shownAt=0,clockTimer=0,nav=null,navRetryAt=0,promptMode='',
   roamZoom=null,userZoom=false,lastLandmark=null,pinAt=null,foundTimer=0,lastSaid={key:'',at:-Infinity},hints={},terrainOn=false;
 
  // ---------- Map ----------
@@ -156,7 +155,7 @@
  function prompt(mode){
   if(promptMode===mode)return;promptMode=mode;
   const copy={idle:['',''],
-   roam:['Spin to explore',ready?'Tilt red up to go north':'Arrow keys move you'],fast:['Wheee!',''],slow:['Where will it stop?','']}[mode]||['',''];
+   roam:['Spin to explore',ready?'Tap green: north · Toss: south':'Arrow keys move you'],fast:['Wheee!',''],slow:['Where will it stop?','']}[mode]||['',''];
   text(ui.promptTitle,copy[0]);text(ui.promptHint,copy[1]);ui.promptTitle.hidden=!copy[0];ui.promptHint.hidden=!copy[1];
   root.dataset.worldPrompt=mode;
  }
@@ -175,7 +174,6 @@
   const gz=globeZoom(),before=roamZoom??gz,next=M.nextZoom(before,dir,gz);
   if(next===before){sound('back');return;}
   sound('move');setRoamZoom(next);hideFound();
-  if(dir>0&&ready&&!hints.shake&&next-gz>=5){hints.shake=true;say('Shake to fly back to space!',1);}
  }
  // Kid-scale pitch: flat from space, tilted for 3D hills and cities up close.
  const roamPitch=z=>clamp((z-globeZoom()-7)*8,0,50);
@@ -319,16 +317,40 @@
   if(r.action==='fault'){navRetryAt=now()+300;return;}
   if(r.state==='off'){if(navRetryAt&&now()>=navRetryAt&&['spin','place','earth'].includes(state))startNav();return;}
   const a=r.action;if(!a)return;
+  // Shake pauses everywhere; while paused the ball drives the pause cards.
+  if(pauseMenu?.open){pauseMenu.action(a,'ball');return;}
+  if(a==='menu'&&['spin','place','earth'].includes(state)){openPause();return;}
   if(state==='spin'){
-   // Already out in space: a shake goes Home. Closer in, shake or toss flies back to space first.
-   if(a==='menu'&&!zoomed()){sound('back');if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';return;}
-   if(a==='menu'||a==='back'){toSpace();return;}
    // Taps count only once the hands stop twisting, so a hard spin never zooms by accident.
    if(spinner.handQuietFor<.35)return;
-   if(a==='right'||a==='select')zoomStep(1);else if(a==='left')zoomStep(-1);
+   // Green tap steps north, a toss steps south; red zooms in, blue zooms out.
+   if(a==='select')stepNorth(1);else if(a==='back')stepNorth(-1);
+   else if(a==='right')zoomStep(1);else if(a==='left')zoomStep(-1);
   }
-  else if(state==='place'&&now()-shownAt>600){if(a==='select')zoomIn();else if(a==='back')spinAgain();else if(a==='menu')toSpace();}
-  else if(state==='earth'){if(a==='right')zoomBy(1);else if(a==='left')zoomBy(-1);else if(a==='back'||a==='menu')toSpace();}
+  else if(state==='place'&&now()-shownAt>600){if(a==='select')zoomIn();else if(a==='back')spinAgain();}
+  else if(state==='earth'){if(a==='right')zoomBy(1);else if(a==='left')zoomBy(-1);else if(a==='back')toSpace();}
+ }
+
+  // ---------- North / south steps and pause ----------
+ // One step moves the view about a third of the screen north or south, at any zoom.
+ function stepNorth(dir){
+  if(state!=='spin')return;
+  const z=map?map.getZoom():roamZoom??globeZoom(),flat=1-spinner.scale;
+  const deg=M.viewSpan(z,size().h)*.3*(1-(1-Math.cos(spinner.lat*Math.PI/180))*flat);
+  const before=spinner.latGoal??spinner.lat;spinner.nudge(Math.sign(dir)*deg);
+  if((spinner.latGoal??spinner.lat)===before){sound('back');return;}
+  sound('move');hideFound();hidePin();
+ }
+ let pauseMenu=null;
+ function goHome(){pauseMenu?.hide();sound('back');if(typeof window.showPage==='function')window.showPage('home');else location.hash='#home';}
+ function openPause(){
+  pauseMenu??=window.BallZPauseMenu?.create({owner:'world',game:'Spin the World',host:root,ready:()=>ready,onBack:()=>{pauseMenu?.hide();sound('back');}});
+  if(!pauseMenu){goHome();return;}
+  sound('confirm');
+  pauseMenu.show({title:'Paused',actions:[
+   {id:'resume',label:'Keep playing',sub:'Back to the globe',primary:true,run:()=>{pauseMenu.hide();sound('back');}},
+   {id:'home',label:'Leave',sub:'Back to the arcade',run:goHome}
+  ]});
  }
 
  // ---------- Move card ----------
@@ -351,7 +373,7 @@
  function frame(t){
   raf=active&&!document.hidden?requestAnimationFrame(frame):0;
   const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(!dt)return;
-  if(state==='spin'){
+  if(state==='spin'&&!pauseMenu?.open){
    if(!dragging){
     const gz=globeZoom();if(roamZoom==null||roamZoom<gz)setRoamZoom(roamZoom);
     spinner.setScale(M.spinScale(map?map.getZoom():roamZoom,gz));
@@ -402,6 +424,7 @@
  ui.zoomOut?.addEventListener('click',()=>zoomStep(-1));
  ui.space?.addEventListener('click',toSpace);
  document.addEventListener('keydown',e=>{
+  if(active&&pauseMenu?.open){pauseMenu.keydown(e);return;}
   if(!active||!globeReady||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('button,a,input,textarea,select,[contenteditable]'))return;
   if(e.key===' '){e.preventDefault();if(state==='spin'){spinner.fling(Math.random()<.5?-1:1);sound('confirm');}else if(state==='place')zoomIn();}
   else if(e.key==='Escape'){if(state==='place'){e.preventDefault();spinAgain();}else if(state==='earth'||state==='spin'&&zoomed()){e.preventDefault();toSpace();}}
@@ -411,7 +434,7 @@
    // Keyboard demo: left/right give a small spin, up/down nudge north and south by a slice of the view.
    e.preventDefault();hideFound();hidePin();
    if(e.key==='ArrowLeft'||e.key==='ArrowRight')spinner.fling(e.key==='ArrowLeft'?-1:1,.35);
-   else{const span=M.viewSpan(map?map.getZoom():roamZoom??globeZoom(),size().w)*.18;spinner.resume(clamp(spinner.lat+(e.key==='ArrowUp'?span:-span),-85,85),spinner.lng);}
+   else stepNorth(e.key==='ArrowUp'?1:-1);
   }
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLoop();else if(active)startLoop();});
@@ -426,7 +449,7 @@
    if(!['place','earth'].includes(state))enterSpin(null);else if(state==='place'||state==='earth')startNav();
    paintBall();startLoop();clearInterval(clockTimer);clockTimer=setInterval(paintClock,15000);
   },
-  leave(){active=false;lesson?.hide();stopLoop();stopNav();clearInterval(clockTimer);hideFound();try{window.BallZVoice?.stop?.('world');}catch{}if(['landing','diving','returning'].includes(state)){cancelFlight();if(state==='diving'&&place){setState('place');}else enterSpin(state==='returning'?place:null);}},
+  leave(){active=false;lesson?.hide();pauseMenu?.hide();stopLoop();stopNav();clearInterval(clockTimer);hideFound();try{window.BallZVoice?.stop?.('world');}catch{}if(['landing','diving','returning'].includes(state)){cancelFlight();if(state==='diving'&&place){setState('place');}else enterSpin(state==='returning'?place:null);}},
   suspend(){stopNav();spinner.reset();looker.reset();},
   phase(isReady){const was=ready;ready=!!isReady;if(!active)return;paintBall();if(!ready)lesson?.hide();if(ready&&!was&&['spin','place','earth'].includes(state))startNav();if(!ready)stopNav();},
   sample(a,g,dt,q){
