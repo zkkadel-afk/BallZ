@@ -153,7 +153,7 @@ assert(artSource.includes("ctx.strokeStyle=outline;ctx.lineWidth=Math.max(1,L*.0
 assert(artSource.includes('ctx.strokeStyle=outline;ctx.lineWidth=th+lw*2;')&&artSource.includes('function drawEel(ctx'),'eel silhouettes retain a visible edge');
 const gameSource=read('big-catch/game.js');
 assert(gameSource.includes('class="bc-card-fish"'),'catch reveal has a dedicated fish illustration canvas');
-assert(gameSource.includes("Art.drawFish(cardFishCtx,f,140,66,150"),'catch reveal draws the actual caught species, not a generic icon');
+assert(gameSource.includes("Art.drawFish(cardFishCtx,f,140,66,cardFishLength(f)"),'catch reveal draws the actual caught species, not a generic icon');
 assert(gameSource.includes("phase==='caught'&&caught&&!catchCard.hidden")&&gameSource.includes('Art.drawFish(cardFishCtx,caught.fish'),'caught fish portrait keeps swimming and blinking during the reveal');
 const bookCss=read('big-catch/style.css');
 for(const rule of ['.bc-book-card h2:before','.bc-book-spots section','.bc-book-spots li:before','@media(max-width:650px)'])assert(bookCss.includes(rule),'fish book visual system includes '+rule);
@@ -214,6 +214,25 @@ assert(/function onBounce\(\)\{[\s\S]*?openOverlay\('pause'\)/.test(gsrc),'a bou
 assert(gsrc.includes("if(action==='back'&&now()-lastBounceAt<2)return;"),'the bounce landing never reads as a second toss');
 assert(gsrc.includes('if(pauseMenu?.open){if(!pausedAt)pausedAt=t;}')&&gsrc.includes('shiftTimes(t-pausedAt)'),'pausing freezes bites, fights and catches');
 assert(gsrc.includes('!activeTarget&&(t-phaseAt>10'),'an idle bobber gets a visiting fish after about ten seconds');
+// Blender fish pictures: one atlas with a picture for every fish, used for still fish only.
+{
+ const artSrc=fs.readFileSync(path.join(dist,'big-catch/art.js'),'utf8'),gameSrc=fs.readFileSync(path.join(dist,'big-catch/game.js'),'utf8');
+ const atlas=path.join(dist,'big-catch/fish-atlas.webp');assert(fs.existsSync(atlas)&&fs.statSync(atlas).size<450e3,'one Blender fish atlas under 450 KB');
+ const head=fs.readFileSync(atlas).subarray(0,30),kind=head.toString('ascii',12,16);const W=kind==='VP8X'?head.readUIntLE(24,3)+1:kind==='VP8 '?head.readUInt16LE(26)&0x3fff:0,H=kind==='VP8X'?head.readUIntLE(27,3)+1:kind==='VP8 '?head.readUInt16LE(28)&0x3fff:0;assert(W===3000&&H===1128,'atlas size '+kind+' '+W+'x'+H);
+ assert.equal(Object.keys(Art.SPRITE_RECTS).length,C.FISH.length,'every fish has a picture');
+ for(const f of C.FISH){const r=Art.SPRITE_RECTS[f.id];assert(r&&r.length===4&&r.every(Number.isFinite),'picture for '+f.id);if(W&&H)assert(r[0]>=0&&r[1]>=0&&r[0]+r[2]<=W&&r[1]+r[3]<=H,'picture inside the atlas: '+f.id);}
+ assert.equal(Art.drawFishSprite({},C.FISH[0],0,0,100),false,'until the atlas loads, fish are drawn in code');
+ assert(/function drawFish\([^)]*sprite=false/.test(artSrc)&&artSrc.includes('if(sprite&&!silhouette)'),'drawFish uses the picture only when asked, never for silhouettes');
+ assert(artSrc.includes("glow:n>12&&i<n-6?'none':null,sprite:true"),'the cooler pile uses the pictures');
+ assert(gameSrc.includes('cardFishLength(f),{t:now(),swim:.52,sprite:true}')&&gameSrc.includes('cardFishLength(caught.fish),{t:T,swim:.52,sprite:true}'),'the catch card uses the pictures');
+ assert(gameSrc.includes('silhouette:!has,swim:0,sprite:true'),'the fish book uses the pictures for caught fish');
+ assert(gameSrc.includes('Art.loadFishSprites?.('),'the atlas loads when Big Catch opens');
+ assert(/silhouette:true\}\);if\(near</.test(gameSrc),'swimming shadows stay drawn in code');
+ const css=fs.readFileSync(path.join(dist,'big-catch/style.css'),'utf8');
+ assert(css.includes('background:url(title.webp?v=cartoon-1)')&&css.includes('background-image:url(title-mobile.webp?v=cartoon-1)'),'the title screen uses the cartoon picture');
+ for(const f of ['title.webp','title-mobile.webp'])assert(fs.existsSync(path.join(dist,'big-catch',f)),'title picture '+f);
+ assert(gameSrc.includes('ctx.globalAlpha=activeTarget===f?.9:near<Math.min(w,h)*.22?.78:.66;'),'fish shadows are easy to see');
+}
 console.log('Big Catch: 60 fish in 3 spots, super rares after 5 catches, flick/tap/shake/spin motion, fair fish fight, art for every fish and spot, lazy route, menu card, no saves and recorded Ryan lines verified.');
 
 
