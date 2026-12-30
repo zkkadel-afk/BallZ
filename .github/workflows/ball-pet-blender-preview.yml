@@ -1,0 +1,20 @@
+name: Ball Pet Blender room preview (temporary branch)
+on:
+  push:
+    branches: [ai/claude/ball-pet-blender-room-preview]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Shoot the code-vs-Blender room preview in real Chrome
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory docs/ball-pet-blender/preview >/tmp/http.log 2>&1 &
+          google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader --enable-unsafe-swiftshader --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/chrome" about:blank >/tmp/chrome.log 2>&1 &
+          node docs/ball-pet-blender/shoot.cjs /tmp/ball-pet-blender || { tail -30 /tmp/chrome.log; exit 1; }
