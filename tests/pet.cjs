@@ -77,7 +77,10 @@ const has=(list,x)=>list.includes(x);
  assert(/data-page="pet" data-art="ball-pet"/.test(html)&&html.includes('<h3>Ball Pet</h3>'),'Ball Pet card for the console');
  assert(html.includes('<section id="pet" class="page" aria-label="Ball Pet" hidden></section>'));
  const tpl=html.match(/<template data-bz-game="pet">([\s\S]*?)<\/template>/)[1];
- assert(/roomMap:'pet\/room-blender\.jpg\?v=/.test(read('pet/pet-game.js')),'the room is the Blender picture');
+ assert(/roomMap:ROOMS,petLook:LOOK/.test(read('pet/pet-game.js')),'each pet gets its Blender room and Blender-lit surfaces');
+ for(const id of C.PET_ORDER){const f=path.join(dist,'pet/room-'+id+'.jpg');assert(fs.existsSync(f)&&fs.statSync(f).size>80000&&fs.statSync(f).size<600000,id+' has its own small Blender room picture');}
+ for(const k of ['clay','fur','gloss','metal','jelly']){const f=path.join(dist,'pet/matcap-'+k+'.jpg');assert(fs.existsSync(f)&&fs.statSync(f).size<40000,k+' matcap is there and tiny');}
+ assert(/applyLook\(pet\.group,\[pet\.face\.mesh\]/.test(read('pet/pet-scene.js'))&&/setPet\(id,\{room:false\}\)/.test(read('pet/pet-scene.js')),'pet shading skips the face, and portraits never load rooms');
  assert(fs.statSync(path.join(dist,'pet/room-blender.jpg')).size>100000&&fs.statSync(path.join(dist,'pet/room-blender.jpg')).size<700000,'Blender room picture is there and small');
  assert(/swingOnly:!!roomMap/.test(read('pet/pet-scene.js')),'with the picture, only the swing is built in 3D');
  for(const f of ['pet/pet.css','pet/vendor/three.js','pet/pet-core.js','pet/pet-scene.js','pet/pet-game.js'])assert(tpl.includes(f+'?v='),f);

@@ -10,3 +10,8 @@ Ball Pet's room is a picture made with free, scripted Blender (`dist/pet/room-bl
 - `dist/pet/pet-scene.js` takes a `roomMap` picture: the room sphere shows it as is (its light is baked in) and only the swing is built in 3D. Without `roomMap` the room is drawn in code as today.
 
 Cost: one 4096×2048 JPEG of about 380 KB, loaded when Ball Pet opens (the old code-drawn room downloaded nothing). Furniture baked into the picture looks painted onto the wall rather than standing out, because the picture is seen from the middle of the ball.
+
+## A room and a look for every pet (live since Dec 30, 2026)
+
+- `ball-pet-room.py` takes a theme: `dragon` (den: stone walls, torches, treasure, nest), `jelly` (bubble lagoon: portholes, seaweed, shells), `hamster` (snug burrow: wheel, tunnel, hay, seeds), `robot` (workshop: gears, screens, bolts, charging dock), `puppy` (star base: stars, planets, rocket, moon bed). Walls keep Ball2's blue, green and red. Rendered at 3072 with 40 samples, saved as `dist/pet/room-<pet>.jpg` at width 2560, quality 72. Only the picked pet's room loads.
+- `ball-pet-matcaps.py` renders five lit balls (clay, fur, gloss, metal, jelly) as `dist/pet/matcap-*.jpg` (about 5 KB each). `pet-scene.js` `petLook` shades each pet part with the matching one, tinted with the part's colour, so pets keep their live shapes, moves and faces.
