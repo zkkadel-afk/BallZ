@@ -4,8 +4,8 @@
  * Body +Y is blue, world +Y is up. Floor roll power is angular speed (not
  * travel distance), and aim is relative tilt/heading, not compass heading.
  *
- * 'sport' is the mode Bowling Club plays: twist to MOVE, tap green, twist to
- * AIM, tap green, then ROLL. Only the straightness of the roll matters. The
+ * 'sport' is the mode Bowling Club plays: tap blue (left) or red (right) to
+ * MOVE, tap green, tap blue or red to AIM, tap green, then ROLL. Only the straightness of the roll matters. The
  * older roll/toss/twist modes remain for the Mechanics Lab baselines.
  */
 (function(root){
@@ -42,7 +42,8 @@ function engines(){
 // Tune here after floor tests: `easy` degrees count as straight, `full`
 // degrees give the largest curve, `bend` softens the start of the ramp.
 const LINE=Object.freeze({easy:5,full:36,easyHook:.04,bend:1.05,settle:.10,arc:.90,sideArc:2.6,peak:1.3,reverseArc:2.2,maxSeconds:1.3,looseArc:3.4,sureTurn:2*TAU,rest:.35});
-const SHOT_POWER=72, MAX_MOVE=.40, SPORT_AIM=.028, MOVE_PER_TURN=1.7;
+// One blue/red tap is one clear step: two taps reach either edge.
+const SHOT_POWER=72, MAX_MOVE=.40, SPORT_AIM=.028, MOVE_STEP=.20, AIM_STEP=SPORT_AIM/2;
 function curveFor(degrees){
  const d=Math.abs(degrees),s=Math.sign(degrees);
  if(!(d>0))return 0;
@@ -297,12 +298,13 @@ class BowlingControls{
   // A big hit rattles like the start of a shake. The hit still counts.
   if(this.shake?.group?.qualified||this.shaking&&!tap)return;
   if(tap?.color==='groove'){this.lockStage();return;}
-  if(tap?.color==='red'&&this.stage==='aim'){this.setStage('move');this.sportStatus();return;}
-  const mag=Math.hypot(...a);
-  if(tap||mag<=7||mag>=13.5||a[1]/mag<=.72)return;
-  const turn=signal.rawTwist*(this.e.Internet.safeGet('ballz-price-prefs-v1')?.reverse?-1:1);
-  if(this.stage==='move')this.publishPosition(this.position+turn*MOVE_PER_TURN);
-  else this.publishAim(clamp(this.aim+turn*TAU*DIAL_SCALE,-SPORT_AIM,SPORT_AIM));
+  // Blue steps left, red steps right. Taps past the edge just stay there.
+  if(tap?.color==='blue'||tap?.color==='red')this.nudge(tap.color==='red'?1:-1);
+ }
+ nudge(dir){
+  const snap=(v,step)=>Math.round(v/step)*step;
+  if(this.stage==='move')this.publishPosition(snap(this.position+dir*MOVE_STEP,MOVE_STEP));
+  else this.publishAim(clamp(snap(this.aim+dir*AIM_STEP,AIM_STEP),-SPORT_AIM,SPORT_AIM));
  }
  resetPinch(baseline=null){this.pinch={baseline,state:'wait',age:0,lift:0,impulse:0,brake:0,quiet:0,gap:0,brakeAge:0};}
  breakRecoveryContinuity(){

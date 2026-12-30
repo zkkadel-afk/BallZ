@@ -6,7 +6,7 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZLiveCoach=api.create();
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
  'use strict';
- const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success','drive-left','drive-right','drive-forward','drive-back','drive-hold','shoot','shoot-three','drop','bounce','smash']);
+ const gestures=new Set(['hold','shake','dribble','up','left','right','cross-left','cross-right','pass','raise','tap-blue','tap-red','tap-side-blue','tap-sides','tap-green','tap-green-up','toss','toss-plain','toss-three','blue','red-floor','twist','twist-only','power','floor','tilt','roll','steer','pickup','success','drive-left','drive-right','drive-forward','drive-back','drive-hold','shoot','shoot-three','drop','bounce','smash']);
  const TAU=Math.PI*2;
  // Move cards: one Ball2, one target and one motion cue on a bright card,
  // matching the opening lesson. No hands are drawn anywhere.
@@ -176,6 +176,8 @@
   else if(gesture==='twist'||gesture==='twist-only'||gesture==='power'){
    twistCue(c,x,y,r,reduced?0:Math.sin(cycle*TAU));
   }
+  // Blue side steps left, red side steps right: tap one side, then the other.
+  if(gesture==='tap-sides'){const left=reduced||cycle<.5;arrow(c,left?52:188,72,left?-1:1,0,left?colors.right:colors.left);ring(c,x+(left?-1:1)*r*.55,y,cycle*2%1,left?colors.right:colors.left,reduced)}
   const tap={'tap-blue':[x,y-r*.55,colors.right],'tap-red':[x+r*.55,y,colors.left],'tap-side-blue':[x-r*.55,y,colors.right],'tap-green':[x,y,colors.go],'tap-green-up':[x,y,colors.go],twist:[x,y,colors.go],power:[x,y,colors.go]}[gesture];
   if(tap&&(!['twist','power'].includes(gesture)||reduced||cycle>.68))ring(c,tap[0],tap[1],cycle*1.5%1,tap[2],reduced);
   if(success||gesture==='success')check(c,200,36);

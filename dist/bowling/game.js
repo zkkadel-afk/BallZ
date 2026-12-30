@@ -118,8 +118,8 @@ function deliveryCoach(gesture,words,voiceKey){
 function physicalPrompt(message){
  const cues=[
   [/Hold blue up/,'Blue on top','Hold it in your hands.','blue','blue',''],
-  [/Slide left or right/,'Move','Twist like a lid. Tap green to lock.','blue','twist','Tap green.'],
-  [/Swing the arrow/,'Aim','Twist like a lid. Tap green to lock.','blue','twist','Tap green.'],
+  [/Slide left or right/,'Move','Blue moves left. Red moves right. Tap green to lock.','side','tap-sides','Tap red or blue to move. Green to choose.'],
+  [/Swing the arrow/,'Aim','Blue aims left. Red aims right. Tap green to lock.','side','tap-sides','Tap red or blue to move. Green to choose.'],
   [/Set the green line down/,'Roll straight!','Green line down, red on your right.','side','roll','Roll the ball.'],
   [/Roll straight/,'Roll straight!','Keep it on the green line.','side','roll','Roll the ball.'],
   [/Roll a little farther/,'Roll a little farther','Give it one smooth push.','side','roll','One more try.'],
@@ -131,7 +131,7 @@ function physicalPrompt(message){
  ];
  const cue=cues.find(([pattern])=>pattern.test(message));
  if(cue)setPrompt(cue[1],cue[2],cue[3]);else setPrompt(message,'');
- deliveryCoach(cue?.[4],cue?.[5],/Swing the arrow/.test(message)?'twist-aim':/farther/.test(message)?'roll-again':'');
+ deliveryCoach(cue?.[4],cue?.[5],/Swing the arrow/.test(message)?'sides-aim':/farther/.test(message)?'roll-again':'');
 }
 // One word for how the real roll went, in the same place every time.
 function lineTitle(){
@@ -291,8 +291,8 @@ function openHelp(){
  showOverlay('Ball2 controls',ready?'Choose with the green groove.':'Play with mouse or keyboard.',[{title:'Got it',click:closeOverlay,primary:true}]);
  const lesson=document.createElement('div');lesson.className='bz-sport-lesson bowl-lesson';
  const steps=ready?[
-  ['twist','1. Move','Blue on top. Twist like a lid to slide. Tap green.','<b>↶</b><i class="bz-sport-ball blue"></i><b>↷</b>'],
-  ['twist','2. Aim','Twist like a lid to swing the arrow. Tap green.','<b>↶</b><i class="bz-sport-ball blue"></i><b>↷</b>'],
+  ['sides','1. Move','Tap blue to move left, red to move right. Tap green.','<b>←</b><i class="bz-sport-ball"></i><b>→</b>'],
+  ['sides','2. Aim','Tap blue to aim left, red to aim right. Tap green.','<b>←</b><i class="bz-sport-ball"></i><b>→</b>'],
   ['roll','3. Roll','Green line down, red on your right. Roll it straight! Use a clear floor, or roll it in your hands.','<i class="bz-sport-ball"></i><b>→</b><i class="bz-sport-lane"></i>']
  ]:[
   ['aim','Move & aim','Arrow keys move, Enter locks. Then aim the same way.','<b class="bz-sport-keycap">←</b><b class="bz-sport-keycap">→</b>'],

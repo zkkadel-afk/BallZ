@@ -217,15 +217,21 @@ console.log('Bowling packet holds recover without a modal, preserve aim, reject 
  function toRoll(){const x=sport();x.feed(.4,zero,blue);x.tap('green');x.feed(.4,zero,blue);x.tap('green');assert.equal(x.c.state,'roll');return x;}
  {
   const x=sport();assert.equal(x.c.stage,'move');x.feed(.4,zero,blue);
-  twist(x,3);assert(x.c.position>.1&&x.c.position<=.4,'twist slides right');assert.equal(x.c.aim,0,'moving never aims');
+  twist(x,3);assert.equal(x.c.position,0,'twisting no longer slides');
+  x.tap('red');assert(Math.abs(x.c.position-.2)<1e-9,'red steps right');assert.equal(x.c.aim,0,'moving never aims');
+  x.tap('red');x.tap('red');assert(Math.abs(x.c.position-.4)<1e-9,'extra taps stop at the edge');
+  x.tap('blue');assert(Math.abs(x.c.position-.2)<1e-9,'blue steps left');
   x.feed(.4,zero,blue);const locked=x.c.position;x.tap('green');assert.equal(x.c.stage,'aim');
-  x.feed(.4,zero,blue);twist(x,-2);assert(x.c.aim<-.005,'twist aims left');assert.equal(x.c.position,locked,'position stays locked');
+  x.feed(.4,zero,blue);twist(x,-2);assert.equal(x.c.aim,0,'twisting no longer aims');
+  x.tap('blue');assert(x.c.aim<-.005,'blue aims left');assert.equal(x.c.position,locked,'position stays locked');
+  x.tap('blue');x.tap('blue');assert(Math.abs(x.c.aim+Controls.SPORT_AIM)<1e-9,'aim stops at the edge');assert.equal(x.c.stage,'aim');
+  x.feed(.4,zero,blue);x.tap('red');assert(x.c.aim<0&&x.c.aim>-Controls.SPORT_AIM,'red aims back right');
   x.feed(.4,zero,blue);const aim=x.c.aim;x.tap('green');assert.equal(x.c.state,'roll');assert.equal(x.launch.length,0,'locking never bowls');
   x.feed(.3,zero,base);assert.equal(x.c.line.state,'ready');floorRoll(x);
   assert.equal(x.launch.length,1);assert.equal(x.launch[0].angle,aim);assert.equal(x.launch[0].position,locked);
   assert.deepEqual(x.stage,['move','aim','roll']);
  }
- {const x=sport();x.feed(.4,zero,blue);x.tap('green');x.feed(.4,zero,blue);x.tap('red');assert.equal(x.c.stage,'move','red goes back to move');}
+ {const x=sport();x.feed(.4,zero,blue);x.tap('green');x.feed(.4,zero,blue);x.tap('red');assert.equal(x.c.stage,'aim','red aims right, it does not go back');assert(x.c.aim>0);}
  const rolled=options=>{const x=toRoll();x.feed(.35,zero,base);floorRoll(x,options);x.feed(.3,zero,()=>base);assert.equal(x.launch.length,1,JSON.stringify(options)+' always bowls exactly once');assert.equal(x.straight.length,1);return x;};
  const straight=rolled();assert(Math.abs(straight.straight[0].degrees)<1);assert(Math.abs(straight.straight[0].hook)<.02);assert.equal(straight.straight[0].straight,1);
  const small=rolled({drift:4}).straight[0];assert(small.hook>0&&small.hook<=.05,'a small wobble still counts as straight');
