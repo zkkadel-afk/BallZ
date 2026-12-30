@@ -29,7 +29,9 @@ const games={
  'smash-shop/game.js':{owner:'smash-shop',game:'Smash Shop',ball:"pauseMenu.action(action,'ball')",keys:'pauseMenu.keydown(e)'},
  'pet/pet-game.js':{owner:'pet',game:'Ball Pet',ball:"pauseMenu.action(action,'ball')",keys:'pauseMenu.keydown(ev)'},
  'bowling/duo.js':{owner:'bowling-duo',game:'2-Ball Bowling',ball:"pauseMenu.action(a,source==='ball'?'ball':'keys')",keys:'pauseMenu.keydown(e)'},
- 'racing/duo.js':{owner:'racing-duo',game:'2-Ball Racing',ball:"pauseMenu.action(a,'ball')",keys:'pauseMenu.keydown(e)'}
+ 'racing/duo.js':{owner:'racing-duo',game:'2-Ball Racing',ball:"pauseMenu.action(a,'ball')",keys:'pauseMenu.keydown(e)'},
+ 'glow-rally/game.js':{owner:'glow-rally',game:'Glow Rally',ball:"pauseMenu.action(a,source==='ball'?'ball':'keys')",keys:'pauseMenu.keydown(e)'},
+ 'court-games/arcade-duo.js':{owner:'arcade-duo',game:'2-Ball Arcade',ball:"pauseMenu.action(a,source)",keys:'pauseMenu.keydown(e)'}
 };
 for(const [file,g] of Object.entries(games)){
  const src=read(file);
@@ -42,6 +44,9 @@ for(const [file,g] of Object.entries(games)){
 }
 // Games with their own start lights or 3, 2, 1 do not count twice.
 assert(read('racing/duo.js').includes("primary:true,countdown:false,run:resume"));
+// Glow Rally and 2-Ball Arcade count in their own new match, so Start over skips the shared 3, 2, 1.
+assert(read('glow-rally/game.js').includes("label:'Start over',sub:'A new match, same score to win',countdown:false,"));
+assert(read('court-games/arcade-duo.js').includes("label:'Start over',sub:'A new 30 seconds',countdown:false,"));
 assert(read('racing/game.js').includes("kind:state==='results'?'results':confirmExit?'confirm':'pause',countdown:false,"));
 
 // ---- The menu itself, in a small fake page ----
