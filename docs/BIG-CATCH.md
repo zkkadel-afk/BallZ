@@ -38,3 +38,10 @@ Fish receive translucent scale crescents, fine tail-fin rays, a soft dorsal shee
 | Change spot | Red / blue | Spot buttons | Spot buttons | Left / right |
 
 Ryan uses pre-recorded voice lines only.
+## Fish pictures and title art (Dec 30)
+
+- Every fish has a picture made in Blender, packed in `dist/big-catch/fish-atlas.webp` (one 300 KB file, fetched when Big Catch opens). `Art.SPRITE_RECTS` maps each fish id to its place in the atlas.
+- Still fish use the pictures: the catch card, the leap after a catch and the flight into the cooler, the cooler pile and caught fish in the fish book. Swimming shadows, the fight, silhouettes in the book and anything drawn before the atlas loads stay drawn in code (`drawFish(..., {sprite:true})` falls back by itself).
+- Rebuild the pictures with Blender 5.3 as a Python module (`pip install bpy`, Python 3.13): write `JSON.stringify(Core.FISH)` to `fish.json`, run `scripts/blender/big-catch-fish-60.py` (`python -c "import sys;sys.argv=['x','--','fish.json','render','560','48',''];exec(open('scripts/blender/big-catch-fish-60.py').read())"`), then `python3 scripts/blender/big-catch-fish-atlas.py` from the same folder and paste the printed map into `SPRITE_RECTS`.
+- The title screen uses its own cartoon picture (`dist/big-catch/title.webp`, `title-mobile.webp`): the game's Sunny Lake art with the Blender golden trout leaping on the line. The More Games card keeps its photo cover like the other games.
+- Fish shadows under the water are drawn darker so players can find the fish to steer toward.

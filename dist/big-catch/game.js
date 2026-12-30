@@ -312,7 +312,7 @@
     const li=document.createElement('li'),c=document.createElement('canvas'),has=caughtKinds.has(f.id),locked=f.rarity==='super'&&!legendsAwake&&!has;
     li.dataset.rarity=f.rarity;li.classList.toggle('bc-locked',!has);
     c.width=180;c.height=100;const g=c.getContext('2d');
-    Art.drawFish(g,f,90,52,f.shape==='tall'||f.shape==='round'||f.shape==='puffer'?100:140,{t:1,silhouette:!has,swim:0});
+    Art.drawFish(g,f,90,52,f.shape==='tall'||f.shape==='round'||f.shape==='puffer'||f.shape==='ray'?100:140,{t:1,silhouette:!has,swim:0,sprite:true});
     li.appendChild(c);const name=document.createElement('span');name.textContent=has?f.name:locked?'Wakes after 5 catches':'?';li.appendChild(name);
     ul.appendChild(li);
    }
@@ -395,11 +395,13 @@
   $('.bc-fight').hidden=true;setPhase('escaped');sfx.escape();banner('It got away!','soft',1800);speak('It got away. Cast again!',2);
   bobber=null;fight=null;hooked=null;
  }
+ // the card's fish fills its picture: wide fish longer, round and tall fish shorter so they fit
+ const cardFishLength=f=>f.shape==='tall'||f.shape==='round'||f.shape==='puffer'||f.shape==='ray'?150:f.shape==='eel'||f.shape==='long'||f.shape==='sword'?250:205;
  function showCard(){
   const c=caught,f=c.fish,R=RARITY[f.rarity],card=$('.bc-card');
   card.hidden=false;card.dataset.rarity=f.rarity;
   cardFishCtx.clearRect(0,0,cardFishCanvas.width,cardFishCanvas.height);
-  Art.drawFish(cardFishCtx,f,140,66,150,{t:now(),swim:.52});
+  Art.drawFish(cardFishCtx,f,140,66,cardFishLength(f),{t:now(),swim:.52,sprite:true});
   $('.bc-name').textContent=f.name;$('.bc-new').hidden=!c.fresh;
   $('.bc-stars').textContent='★'.repeat(R.stars)+' '+R.label;
   const best=catches.every(x=>x.inches<c.inches)&&catches.length>0;
@@ -642,12 +644,12 @@
   const w=W,h=H,T=t-t0;
   ctx.save();if(screenShake>.2)ctx.translate(Math.sin(t*53)*screenShake,Math.cos(t*41)*screenShake*.55);
   const th=Art.drawScene(ctx,w,h,spot,T);
-  if(phase==='caught'&&caught&&!catchCard.hidden){cardFishCtx.clearRect(0,0,280,130);Art.drawFish(cardFishCtx,caught.fish,140,66,150,{t:T,swim:.52});}
+  if(phase==='caught'&&caught&&!catchCard.hidden){cardFishCtx.clearRect(0,0,280,130);Art.drawFish(cardFishCtx,caught.fish,140,66,cardFishLength(caught.fish),{t:T,swim:.52,sprite:true});}
   // Fish shadows patrol the water; the bobber is the player's movable target.
   let nearestApproach=Infinity;
   if(phase==='ready'||phase==='waiting'||phase==='bite'){
    ensureFishSchool();
-   for(const f of fishTargets){if(f.hiddenUntil>t)continue;const s=Math.min(w,h)*.052*f.size*f.scale,near=bobber?Math.hypot(f.x-bobber.x,(f.y-bobber.y)*1.1):Infinity;nearestApproach=Math.min(nearestApproach,near);ctx.save();ctx.globalAlpha=activeTarget===f?.48:near<Math.min(w,h)*.22?.34:.24;const heading=Math.atan2(f.vy,f.vx),speed=clamp(Math.hypot(f.vx,f.vy)/Math.max(1,f.speed),.25,1.25);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(heading);ctx.globalAlpha*=.42*speed;ctx.strokeStyle=Art.rgba(th.glint,.32);ctx.lineWidth=Math.max(.8,s*.018);for(let wake=0;wake<2;wake++){const side=wake?1:-1;ctx.beginPath();ctx.moveTo(-s*.34,side*s*.12);ctx.quadraticCurveTo(-s*(.72+wake*.08),side*s*.2,-s*(1.02+wake*.12),side*s*(.08+wake*.035));ctx.stroke();}ctx.restore();Art.drawFish(ctx,f.fish,f.x,f.y+Math.sin(T*2+f.phase)*s*.035,s,{angle:heading,t:T,swim:.18+Math.sin(T*2+f.phase)*.16,silhouette:true});if(near<Math.min(w,h)*.22){Art.drawRipple(ctx,f.x,f.y+s*.08,s*.8,T*.55+f.phase,th.glint);}ctx.restore();}
+   for(const f of fishTargets){if(f.hiddenUntil>t)continue;const s=Math.min(w,h)*.058*f.size*f.scale,near=bobber?Math.hypot(f.x-bobber.x,(f.y-bobber.y)*1.1):Infinity;nearestApproach=Math.min(nearestApproach,near);ctx.save();ctx.globalAlpha=activeTarget===f?.9:near<Math.min(w,h)*.22?.78:.66;const heading=Math.atan2(f.vy,f.vx),speed=clamp(Math.hypot(f.vx,f.vy)/Math.max(1,f.speed),.25,1.25);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(heading);ctx.globalAlpha*=.42*speed;ctx.strokeStyle=Art.rgba(th.glint,.32);ctx.lineWidth=Math.max(.8,s*.018);for(let wake=0;wake<2;wake++){const side=wake?1:-1;ctx.beginPath();ctx.moveTo(-s*.34,side*s*.12);ctx.quadraticCurveTo(-s*(.72+wake*.08),side*s*.2,-s*(1.02+wake*.12),side*s*(.08+wake*.035));ctx.stroke();}ctx.restore();Art.drawFish(ctx,f.fish,f.x,f.y+Math.sin(T*2+f.phase)*s*.035,s,{angle:heading,t:T,swim:.18+Math.sin(T*2+f.phase)*.16,silhouette:true});if(near<Math.min(w,h)*.22){Art.drawRipple(ctx,f.x,f.y+s*.08,s*.8,T*.55+f.phase,th.glint);}ctx.restore();}
   }
   // fighting fish thrashing at the end of the line
   let lineEnd=null;
@@ -704,12 +706,12 @@
    const from=Art.waterPoint(w,h,0),cx=w/2,cy=h*(h>w?.36:.38);
    const x=from.x+(cx-from.x)*e,y=from.y+(cy-from.y)*e-Math.sin(u*Math.PI)*h*.12;
    Art.drawBurst(ctx,cx,cy,Math.max(w,h)*.5,T,RARITY[f.rarity].color,e*.9);
-   Art.drawFish(ctx,f,x,y+Math.sin(T*3)*h*.008,L*(.4+.6*e),{angle:(1-e)*-.8+Math.sin(T*5)*.06,t:T,swim:.7});
+   Art.drawFish(ctx,f,x,y+Math.sin(T*3)*h*.008,L*(.4+.6*e),{angle:(1-e)*-.8+Math.sin(T*5)*.06,t:T,swim:.7,sprite:true});
   }
   if(flying){
    const u=clamp((t-flying.start)/flying.dur,0,1),f=flying.catch.fish,cx=w/2,cy=h*(h>w?.36:.38),tx=box.x+box.w*.5,ty=box.y;
    const x=cx+(tx-cx)*u,y=cy+(ty-cy)*u-Math.sin(u*Math.PI)*h*.18,L=Math.min(w*.46,h*.5)*(1-u*.72);
-   Art.drawFish(ctx,f,x,y,L,{angle:u*2.4,t:T,swim:.5});
+   Art.drawFish(ctx,f,x,y,L,{angle:u*2.4,t:T,swim:.5,sprite:true});
   }
   if(escaped){const u=clamp((t-escaped.at)/1.2,0,1),p=escaped.from;ctx.save();ctx.globalAlpha=1-u;Art.drawFish(ctx,escaped.fish,p.x+u*w*.25,p.y-Math.sin(u*Math.PI)*h*.12,Math.min(w,h)*.12*p.scale,{angle:-.6+u*1.6,t:T});ctx.restore();}
   for(const r of waterRings)Art.drawRipple(ctx,r.x,r.y,r.size*(.7+(1-r.life)*2.1),(1-r.life)*.85,r.color);
@@ -736,6 +738,8 @@
  window.BallZBigCatch={
   enter(){
    active=true;closeOverlays();flick.reset();castPending=null;holdReel=keyReel=false;
+   // the Blender fish pictures: one atlas, fetched once; the book repaints if it is open when they arrive
+   Art.loadFishSprites?.(()=>{if(!$('.bc-book').hidden)paintBook();});
    if(phase==='casting'||phase==='waiting'||phase==='bite'){bobber=null;castAnim=null;shadow=null;setPhase('ready');}
    if(phase==='ready')openTitle();
    ensureAudio();startLoop();

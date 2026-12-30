@@ -142,8 +142,9 @@
   // A broken pearly flank stripe separates the belly from the upper body at small sizes.
   ctx.save();bodyPath(ctx,L,H,f.shape);ctx.clip();ctx.strokeStyle=rgba(belly,.2);ctx.lineWidth=Math.max(.8,L*.009);ctx.beginPath();ctx.moveTo(L*.28,H*.2);ctx.quadraticCurveTo(-L*.02,H*.34,-L*.34,H*.2);ctx.stroke();ctx.restore();
  }
- function drawFish(ctx,f,x,y,L,{angle=0,flip=false,t=0,alpha=1,silhouette=false,glow=null,swim=1}={}){
+ function drawFish(ctx,f,x,y,L,{angle=0,flip=false,t=0,alpha=1,silhouette=false,glow=null,swim=1,sprite=false}={}){
   if(!f||!(L>1))return;
+  if(sprite&&!silhouette){const gc=glow==='none'?null:glow||(f.pattern==='glow'||f.spot==='lagoon'||f.rarity==='super'?f.colors[3]:null);if(drawFishSprite(ctx,f,x,y,L,{angle,flip,alpha,glow:gc}))return;}
   const s=SHAPES[f.shape]||SHAPES.classic,H=L*s.h,[body,belly,fin,acc]=f.colors;
   const wag=Math.sin(t*(7+3*swim))*swim;
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);if(flip)ctx.scale(-1,1);ctx.globalAlpha*=alpha;
@@ -518,7 +519,7 @@
    const fx=x+cw*(.24+col*.27)+(hash(i)-.5)*cw*.1,fy=y+ch*.05-row*ch*.13-(over?ch*.05:0);
    const ang=(hash(i*2.1)-.5)*.9+(col===1?0:col?-.15:.15);
    const fresh=i===n-1?pop:0;
-   drawFish(ctx,c.fish,fx,fy-fresh*ch*.2,L*(1+fresh*.2),{angle:ang,flip:hash(i*5)>.5,t:t+i,swim:i===n-1&&pop?.6:.04,glow:n>12&&i<n-6?'none':null});
+   drawFish(ctx,c.fish,fx,fy-fresh*ch*.2,L*(1+fresh*.2),{angle:ang,flip:hash(i*5)>.5,t:t+i,swim:i===n-1&&pop?.6:.04,glow:n>12&&i<n-6?'none':null,sprite:true});
   }
   ctx.restore();
   // ice
@@ -757,5 +758,30 @@
   drawSky(ctx,w,h,th,spot,t);drawSkyAtmosphere(ctx,w,h,th,spot,t);drawShore(ctx,w,h,th,spot,t);drawLandmarks(ctx,w,h,spot,t);drawWater(ctx,w,h,th,spot,t);drawWaterEdge(ctx,w,h,th,spot,t);drawForeground(ctx,w,h,spot,t);
   return th;
  }
- return {SHAPES,THEMES,timeTheme,drawFish,drawScene,drawUnderwaterLife,drawSkyAtmosphere,drawWaterEdge,drawLandmarks,drawForeground,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};
+
+ // ---------- fish pictures made in Blender (scripts/blender/big-catch-fish-60.py) ----------
+ // One picture per fish in one atlas. Still fish (the catch card, the cooler, the fish book and
+ // the leap into the cooler) use these; swimming, fighting and silhouette fish stay drawn in code.
+ const SPRITE_RECTS={'lake-bluegill':[4,5,292,177],'lake-pumpkinseed':[304,5,292,177],'lake-yellow-perch':[604,40,292,108],'lake-crappie':[904,5,292,177],'lake-minnow':[1204,40,292,108],'lake-rainbow-trout':[1504,40,292,108],'lake-largemouth-bass':[1804,40,292,108],'lake-channel-catfish':[2104,45,292,97],'lake-common-carp':[2404,40,292,108],'lake-smallmouth-bass':[2704,40,292,108],'lake-brook-trout':[4,228,292,108],'lake-northern-pike':[304,255,292,54],'lake-walleye':[604,255,292,54],'lake-muskie':[904,255,292,54],'lake-longnose-gar':[1204,255,292,54],'lake-lake-sturgeon':[1504,255,292,54],'lake-golden-trout':[1804,228,292,108],'lake-albino-catfish':[2104,233,292,97],'lake-golden-bass':[2404,228,292,108],'lake-old-whiskers':[2704,233,292,97],'reef-clownfish':[4,416,292,108],'reef-blue-tang':[351,380,198,180],'reef-yellow-tang':[651,380,198,180],'reef-sergeant-major':[904,416,292,108],'reef-butterflyfish':[1251,380,198,180],'reef-damselfish':[1504,416,292,108],'reef-parrotfish':[1804,416,292,108],'reef-triggerfish':[2151,380,198,180],'reef-red-snapper':[2404,416,292,108],'reef-pufferfish':[2727,380,245,180],'reef-rainbow-wrasse':[4,604,292,108],'reef-lionfish':[351,568,198,180],'reef-grouper':[604,604,292,108],'reef-barracuda':[904,631,292,54],'reef-mahi-mahi':[1204,606,292,104],'reef-moray-eel':[1504,637,292,41],'reef-swordfish':[1804,600,292,116],'reef-manta-ray':[2134,568,231,180],'reef-rainbow-marlin':[2404,600,292,116],'reef-treasure-puffer':[2727,568,245,180],'lagoon-glow-minnow':[4,792,292,108],'lagoon-lanternfish':[304,792,292,108],'lagoon-moonfish':[604,757,292,177],'lagoon-firefly-guppy':[904,797,292,97],'lagoon-neon-tetra':[1204,792,292,108],'lagoon-ghost-carp':[1504,792,292,108],'lagoon-starry-catfish':[1804,797,292,97],'lagoon-silver-dart':[2104,819,292,54],'lagoon-twilight-perch':[2404,792,292,108],'lagoon-bubble-betta':[2704,797,292,97],'lagoon-blue-shiner':[4,980,292,108],'lagoon-anglerfish':[304,949,292,170],'lagoon-electric-eel':[604,1013,292,41],'lagoon-crystal-koi':[904,985,292,97],'lagoon-aurora-salmon':[1204,982,292,104],'lagoon-shadow-pike':[1504,1007,292,54],'lagoon-comet-koi':[1804,985,292,97],'lagoon-galaxy-betta':[2104,985,292,97],'lagoon-dragon-koi':[2404,985,292,97],'lagoon-moon-ray':[2734,944,231,180]};
+ const SPRITE_BASE=(()=>{try{const src=typeof document!=='undefined'&&document.currentScript&&document.currentScript.src;return src?new URL('.',src).href:'big-catch/';}catch(e){return 'big-catch/';}})();
+ let spriteImg=null,spriteReady=false;const spriteWaiters=[];
+ function loadFishSprites(onReady){
+  if(typeof onReady==='function'){if(spriteReady)onReady();else spriteWaiters.push(onReady);}
+  if(spriteImg||typeof Image==='undefined')return spriteReady;
+  spriteImg=new Image();try{spriteImg.decoding='async';}catch(e){}
+  spriteImg.onload=()=>{spriteReady=true;for(const f of spriteWaiters.splice(0))try{f();}catch(e){}};
+  spriteImg.onerror=()=>{spriteReady=false;};
+  spriteImg.src=SPRITE_BASE+'fish-atlas.webp?v=blender-60-1';
+  return spriteReady;
+ }
+ function drawFishSprite(ctx,f,x,y,L,{angle=0,flip=false,alpha=1,glow=null}={}){
+  const r=f&&SPRITE_RECTS[f.id];if(!r)return false;
+  if(!spriteReady){loadFishSprites();return false;}
+  const s=L*1.04/r[2],w=r[2]*s,h=r[3]*s;
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);if(flip)ctx.scale(-1,1);ctx.globalAlpha*=alpha;
+  if(glow){ctx.shadowColor=glow;ctx.shadowBlur=L*.12;}
+  ctx.drawImage(spriteImg,r[0],r[1],r[2],r[3],-w/2,-h/2,w,h);
+  ctx.restore();return true;
+ }
+ return {SPRITE_RECTS,loadFishSprites,drawFishSprite,SHAPES,THEMES,timeTheme,drawFish,drawScene,drawUnderwaterLife,drawSkyAtmosphere,drawWaterEdge,drawLandmarks,drawForeground,drawDockDetails,drawDeck,drawCooler,coolerBox,drawRod,rodGeometry,drawLine,drawBobber,drawRipple,drawSplash,drawBurst,waterPoint,layout,shade,rgba,hash};
 });

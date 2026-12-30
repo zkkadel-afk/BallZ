@@ -231,6 +231,9 @@ async function browser(){
   const book=await evalPage("(()=>{const r=document.querySelector('#big-catch .bc-book-card').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})()");
   assert(book.w>0&&book.h>0&&book.x>=-1&&book.y>=-1&&book.x+book.w<=width+1&&book.y+book.h<=height+1,label+' fish book stays fully on-screen: '+JSON.stringify(book));
   await evalPage("window.BallZBigCatch._debug.closeOverlays()");
+  // Big Catch opens on its title screen; picking a spot leaves it and shows the cast control.
+  await evalPage("(()=>{document.querySelector('#big-catch .bc-title .bc-spot.bc-on, #big-catch .bc-title .bc-spot')?.click();return true})()");
+  await until("!document.querySelector('#big-catch .bc-stage').dataset.title",label+' title closes after picking a spot');
   const actionBox=await evalPage("(()=>{const e=document.querySelector('#big-catch .bc-action'),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,display:s.display,visibility:s.visibility}})()");
   assert(actionBox.w>0&&actionBox.h>0&&actionBox.x>=-1&&actionBox.y>=-1&&actionBox.x+actionBox.w<=width+1&&actionBox.y+actionBox.h<=height+1&&actionBox.display!=='none'&&actionBox.visibility!=='hidden',label+' cast control is visible and on-screen: '+JSON.stringify(actionBox));
   await evalPage("window.BallZBigCatch._debug.cast(.72)");
