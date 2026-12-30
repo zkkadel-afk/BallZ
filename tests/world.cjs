@@ -217,3 +217,23 @@ require(path.join(root,'dist/console-controls/world-route.js'));
 const a=registered.world;assert(a,'registered');a.phase(true);a.enter('home');a.sample([0,0,0],[0,0,0],.01,[1,0,0,0]);a.suspend('hidden');a.leave('home');
 assert.deepStrictEqual(calls.map(c=>c[0]),['phase','enter','sample','suspend','leave']);assert.deepStrictEqual(calls[1],['enter','home',true]);
 console.log('Spin the World: fling, glide, clicks, single landing, browse vs spin, deadzone, reverse, latitude tilt, twist, demo fling, look-around, zoom-scaled spins, zoomed glide, where-am-I lookup, Ryan lines, '+W.places.length+' places, wiring and route adapter passed.');
+
+// Load ahead: the predicted stop matches where a coasting spin really lands,
+// and the tile picker covers that spot nearest-first.
+{const s=new M.Spinner({lng:10,lat:30});
+ run(s,.25,[0,12,0],upright);run(s,.05,[0,0,0],upright);
+ const guess=s.predictStop();
+ const land=coast(s,10).find(e=>e.type==='land');
+ assert(land,'the spin lands');
+ const off=Math.abs(M.wrap(land.lng-guess.lng));
+ assert(off<3,'predicted stop is close to the landing: '+off.toFixed(2)+'°');
+ assert(near(guess.lat,land.lat,1e-9));
+ const still=new M.Spinner({lng:5,lat:-12});const p=still.predictStop();assert(p.lng===5&&p.lat===-12,'a resting globe predicts its own spot');
+ const tiles=M.tilesAround(0,0,4,3,3);
+ assert.deepStrictEqual(tiles[0],{z:4,x:8,y:8},'nearest tile first');
+ assert.equal(tiles.length,9);
+ const edge=M.tilesAround(0,179.9,3,3,1);assert(edge.some(t=>t.x===0)&&edge.some(t=>t.x===7),'wraps across the date line');
+ assert(M.tilesAround(85,0,2,3,3).every(t=>t.y>=0&&t.y<4),'never past the poles');
+ const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
+ assert(/loadAhead\(\);\n\s*for\(const e of spinner\.step/.test(game),'the frame loop loads ahead while spinning');}
+console.log('world load-ahead ok');
