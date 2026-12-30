@@ -309,12 +309,13 @@ const BUILD={jelly:buildJelly,dragon:buildDragon,hamster:buildHamster,robot:buil
 // A point on the wall at a latitude (+ is the blue half) and longitude
 // (180 is the back wall, straight through the window).
 function wallDir(lat,lon){const a=lat*Math.PI/180,o=lon*Math.PI/180;return V(Math.cos(a)*Math.sin(o),Math.sin(a),Math.cos(a)*Math.cos(o));}
-function furnish(room,clip){
+function furnish(room,clip,{swingOnly=false}={}){
  const clay=(color,o={})=>new T.MeshStandardMaterial({color,roughness:.82,metalness:0,clippingPlanes:clip,...o});
  const wood=clay('#9a6a3f'),woodDark=clay('#6d4526'),frame=clay('#14307f',{roughness:.6});
  // place a group on the wall, its +Z facing into the room, its +Y toward the blue pole
  const place=(grp,lat,lon,inset=.012,size=1.4)=>{grp.position.copy(wallDir(lat,lon).multiplyScalar(1-inset));grp.lookAt(0,0,0);grp.scale.setScalar(size);room.add(grp);return grp;};
  const sky=canvasTex(256,256,(g,W,H)=>{const r=g.createRadialGradient(W*.45,H*.35,8,W/2,H/2,W*.6);r.addColorStop(0,'#f5ffe0');r.addColorStop(.5,'#cdeaa8');r.addColorStop(1,'#7fb87a');g.fillStyle=r;g.fillRect(0,0,W,H);g.fillStyle='rgba(120,180,100,.8)';g.beginPath();g.moveTo(0,H*.62);g.quadraticCurveTo(W*.3,H*.45,W*.55,H*.6);g.quadraticCurveTo(W*.8,H*.72,W,H*.55);g.lineTo(W,H);g.lineTo(0,H);g.fill();g.fillStyle='rgba(255,252,224,.9)';g.beginPath();g.arc(W*.66,H*.3,24,0,TAU);g.fill();});
+ if(!swingOnly){
  // 1. round window with a cushion nook, on the blue wall
  {const g=new T.Group();
   const glassMat=new T.MeshBasicMaterial({map:sky,clippingPlanes:clip});glassMat.color.setScalar(1.15);
@@ -342,6 +343,7 @@ function furnish(room,clip){
  {const g=new T.Group();g.add(mesh(new T.CylinderGeometry(.045,.034,.07,20),clay('#a8532f'),{y:0,z:.045}));
   for(const [x,rz] of [[-.015,.5],[.015,-.5],[0,0]])g.add(mesh(sphere(.022,16),clay('#63c64a'),{x,y:.06,z:.045,sx:.55,sy:1.4,sz:.4,rz}));place(g,-38,128);}
  {const g=new T.Group();g.add(mesh(sphere(.08,28),clay('#ffb3a0'),{z:.03,sx:1.5,sy:1.1,sz:.4}));place(g,-30,300);}
+ }
  // 6. the swing: ropes from a hook near the blue pole; the game tells it which way is down
  const hook=new T.Group();hook.position.copy(wallDir(64,190).multiplyScalar(.985));hook.scale.setScalar(1.25);room.add(hook);
  const rope=clay('#c89a63'),swing=new T.Group();hook.add(swing);
@@ -353,7 +355,7 @@ function furnish(room,clip){
 }
 
 // ---------- the scene ----------
-function create(canvas,{onLost}={}){
+function create(canvas,{onLost,roomMap}={}){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
  renderer.setPixelRatio(Math.min(root.devicePixelRatio||1,1.75));
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
@@ -376,7 +378,12 @@ function create(canvas,{onLost}={}){
 
  // the room: the inside of Ball2
  const room=new T.Group();scene.add(room);
- const shellMat=new T.MeshStandardMaterial({map:roomTexture(),side:T.BackSide,roughness:.82,metalness:0,envMapIntensity:.35});
+ // roomMap: a picture of the furnished room rendered in Blender (a panorama from
+ // the middle of the ball, in sphere layout). Its light is baked in, so it is
+ // drawn as is; the furniture is in the picture, so only the swing is built.
+ let shellMat;
+ if(roomMap){const tex=new T.TextureLoader().load(roomMap);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;shellMat=new T.MeshBasicMaterial({map:tex,side:T.BackSide,toneMapped:false});}
+ else shellMat=new T.MeshStandardMaterial({map:roomTexture(),side:T.BackSide,roughness:.82,metalness:0,envMapIntensity:.35});
  const shell=new T.Mesh(new T.SphereGeometry(1,128,96),shellMat);shell.receiveShadow=true;room.add(shell);
  // the seam and its lights stop at the window, so they never float in front of the glass
  const windowClip=[new T.Plane(V(0,0,-1),GLASS)];
@@ -387,7 +394,7 @@ function create(canvas,{onLost}={}){
  for(let i=0;i<40;i++){const a=i/40*TAU;o3.position.set(Math.cos(a)*.955,0,Math.sin(a)*.955);o3.updateMatrix();bulbs.setMatrixAt(i,o3.matrix);bulbs.setColorAt(i,cols[i%4]);}
  room.add(bulbs);
  // furniture fixed to the walls (it turns with the ball), all made from simple shapes
- const swing=furnish(room,windowClip);
+ const swing=furnish(room,windowClip,{swingOnly:!!roomMap});
  // The window: a dark bezel ring with a thin lime line, and a hint of glass.
  const bezel=new T.Mesh(new T.TorusGeometry(.998,.07,28,180),M.phys('#0c1428',{roughness:.25,metalness:.5,clearcoat:1,clearcoatRoughness:.12}));bezel.position.z=GLASS;scene.add(bezel);
  const lime=new T.Mesh(new T.TorusGeometry(.935,.007,10,180),M.glow('#bafb45',.8));lime.position.z=GLASS+.02;scene.add(lime);
