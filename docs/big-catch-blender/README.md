@@ -15,3 +15,7 @@ If it were adopted, the renders would be pre-made sprites (one image per fish), 
 `python -c "import sys;sys.argv=['x','--','fish.json','out.png','1600','96'];exec(open('scripts/blender/big-catch-play-scene.py').read())"` where `fish.json` is `JSON.stringify(Core.FISH)`.
 
 `play-screen-compare.png` shows the live screen above the Blender mockup, both with the same HUD drawn on top for comparison.
+
+## The mix (Dec 30)
+
+`scripts/blender/big-catch-fish-sprite.py` renders one fish with a mouth as a transparent picture. `mix-catch-card.png` shows the live lake with those pictures in the cooler and on the catch card, above the live game as it is today.
