@@ -364,7 +364,7 @@ function mount(win){
   if(!canStart()){showSetup('alley');return;}
   win.clearTimeout(finalTimer);ensureScenes();setTheme();closeDialog();mode='play';paused=false;stage.dataset.mode='play';menuButton.hidden=false;
   const physical=[ready,secondReady()];
-  menuButton.textContent=physical.some(Boolean)?'Ⅱ Menu · Tap blue twice':'Ⅱ Menu · Esc';
+  menuButton.textContent=physical.some(Boolean)?'Ⅱ Menu · Tap green twice':'Ⅱ Menu · Esc';menuButton.dataset.pause=physical.some(Boolean)?'green':'';
   lanes.forEach((lane,i)=>{lane.reset(config.frames);lane.offline=false;views[i].banner.hidden=true;lane.start(physical[i]);});
   last=0;if(!loop)loop=win.requestAnimationFrame(tick);
  }

@@ -88,13 +88,13 @@ function init(){if(lane)return true;try{lane=new window.BallZBowlingPhysics.Lane
  onStraight:showStraight,
  onLaunch:shot=>{if(state==='aim'&&ready&&physical())launch(shot);},
  onStatus:s=>{if(['aim','rolling','result'].includes(state)&&physical())physicalPrompt(s);},
- onPauseHint:waiting=>{if(['aim','rolling','result'].includes(state))$('bowlMenuBtn').textContent=waiting?'Ⅱ Tap blue again':'Ⅱ Pause · Tap blue twice';},
+ onPauseHint:waiting=>{if(['aim','rolling','result'].includes(state))$('bowlMenuBtn').textContent=waiting?'Ⅱ Tap green again':'Ⅱ Pause · Tap green twice';},
  onDiagnostic:e=>{if(visible&&physical())bowlLog(e.event,e.cause,e)},
  onMenu:()=>{if(!visible)return;if(state==='setup'&&overlay.hidden){toggleBumpers();return}if(['paused','setup','summary','handoff'].includes(state))action('menu');else if(state==='aim'||state==='rolling'||state==='result')pauseGame('','double-blue');},
  onAction:action
  });return true;}catch(e){console.error('Bowling initialization',e);$('bowlQuestion').textContent='Bowling could not load';$('bowlSub').textContent='Return home and try again.';return false;}}
 function setTheme(id){config.theme=themes[id]?id:'club';stage.dataset.theme=config.theme;scene?.setTheme(config.theme);$('bowlAlley').textContent=themes[config.theme].name;}
-function setState(s){if(s!=='aim'){window.BallZLiveCoach?.hide($('bowlCommand'));bowlLesson?.step(null)}state=s;stage.dataset.mode=s;stage.dataset.input=physical()?'ball':'demo';$('bowlMenuBtn').textContent=physical()?'Ⅱ Pause · Tap blue twice':'Ⅱ Pause · Esc';setup.hidden=s!=='setup';hud.hidden=s==='setup';}
+function setState(s){if(s!=='aim'){window.BallZLiveCoach?.hide($('bowlCommand'));bowlLesson?.step(null)}state=s;stage.dataset.mode=s;stage.dataset.input=physical()?'ball':'demo';$('bowlMenuBtn').textContent=physical()?'Ⅱ Pause · Tap green twice':'Ⅱ Pause · Esc';$('bowlMenuBtn').dataset.pause=physical()?'green':'';setup.hidden=s!=='setup';hud.hidden=s==='setup';}
 function renderSetupKey(){
  $('bowlSetupHint').innerHTML=ready?
   '<span data-key-color="blue"><b>Tap blue</b> Left</span><span data-key-color="red"><b>Tap red</b> Right</span><span data-key-color="green"><b>Tap green</b> Choose</span><span>Shake · Bumpers</span><span>Toss · Back</span>':
@@ -293,7 +293,8 @@ function openHelp(){
  const steps=ready?[
   ['sides','1. Move','Tap blue to move left, red to move right. Tap green.','<b>←</b><i class="bz-sport-ball"></i><b>→</b>'],
   ['sides','2. Aim','Tap blue to aim left, red to aim right. Tap green.','<b>←</b><i class="bz-sport-ball"></i><b>→</b>'],
-  ['roll','3. Roll','Green line down, red on your right. Roll it straight! Use a clear floor, or roll it in your hands.','<i class="bz-sport-ball"></i><b>→</b><i class="bz-sport-lane"></i>']
+  ['roll','3. Roll','Green line down, red on your right. Roll it straight! Use a clear floor, or roll it in your hands.','<i class="bz-sport-ball"></i><b>→</b><i class="bz-sport-lane"></i>'],
+  ['pause','Pause','Tap green twice, fast.','<i class="bz-sport-ball groove"></i>']
  ]:[
   ['aim','Move & aim','Arrow keys move, Enter locks. Then aim the same way.','<b class="bz-sport-keycap">←</b><b class="bz-sport-keycap">→</b>'],
   ['power','Curve','Set the curve slider, or leave it straight.','<i class="bz-sport-meter"></i>'],

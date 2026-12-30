@@ -172,7 +172,7 @@ class BowlingControls{
  status(message){if(message!==this.message){this.message=message;this.emit('onStatus',message);}}
  publishAim(v,force=false){this.aim=rad(v);if(force||!Number.isFinite(this.sentAim)||Math.abs(this.aim-this.sentAim)>=.0002){this.sentAim=this.aim;this.emit('onAim',this.aim);}return this.aim;}
  publishPosition(v,force=false){this.position=clamp(Number.isFinite(v)?v:0,-MAX_MOVE,MAX_MOVE);if(force||!Number.isFinite(this.sentPosition)||Math.abs(this.position-this.sentPosition)>=.001){this.sentPosition=this.position;this.emit('onPosition',this.position);}return this.position;}
- setStage(stage){this.stage=stage;this.settle=0;if(this.motion?.enabled)this.motion.stop();this.shake?.reset();this.emit('onStage',stage);}
+ setStage(stage){this.stage=stage;this.settle=0;this.heldGreen=false;if(this.motion?.enabled)this.motion.stop();this.shake?.reset();this.emit('onStage',stage);}
  publishPower(v,force=false){this.power=pct(v);if(force||!Number.isFinite(this.sentPower)||Math.abs(this.power-this.sentPower)>=1){this.sentPower=this.power;this.emit('onPower',this.power);}return this.power;}
  configure(mode='twist',options={}){
   this.stop();this.mode=['sport','roll','toss','twist'].includes(mode)?mode:'twist';this.space=options.space==='open'?'open':'compact';
@@ -184,8 +184,16 @@ class BowlingControls{
   this.roll=Roll?new Roll.RollLabInput(scale).setAimTuning({leanGain:.98,headingGain:.38,timeConstant:.115,maxRate:1.25,sticky:true}):null;
   this.retrieve=Roll?new Roll.RetrieveGate():null;
   this.toss=Putt?new Putt.TossInput():null;
-  this.pauseGesture=Menu?.BluePauseGesture&&Impact?new Menu.BluePauseGesture(Impact):null;
+  // Bowling Club pauses with two green taps, so blue and red can step the
+  // aim with no wait. The older lab modes keep the usual two blue taps.
+  const pauseColor=this.mode==='sport'?'groove':'blue';
+  this.pauseGesture=Menu?.BluePauseGesture&&Impact?new Menu.BluePauseGesture(Impact,{color:pauseColor}):null;
   this.motion=Internet&&Impact&&Shake?new Internet.MotionInput({Impact,Shake,gameplayPause:true}):null;
+  if(this.motion&&pauseColor==='groove'&&Menu?.BluePauseGesture){
+   // Swap the shared pause pair for a green one; blue taps then pass at once.
+   const motion=this.motion,reset=motion.reset.bind(motion);
+   motion.reset=()=>{reset();if(motion.bluePause)motion.bluePause=new Menu.BluePauseGesture(Impact,{color:'groove'});};motion.reset();
+  }
   this.line=new StraightRoll();
   this.shake=Menu?.WakeGesture&&Shake?new Menu.WakeGesture(Shake,Menu.MENU_SELECT):null;
   this.nav=Menu?.ButtonNavigation&&this.motion?new Menu.ButtonNavigation(new Internet.MotionInput({Impact,Shake}),Shake):null;
@@ -291,13 +299,16 @@ class BowlingControls{
    this.sportStatus();return;
   }
   this.motion.push(a,g,dt,'pole');const signal=this.motion.drain();
-  if(signal.events.some(e=>e.type==='flight'||e.type==='signalLost')){this.motion.stop();this.settle=0;this.sportStatus();return;}
+  if(signal.events.some(e=>e.type==='flight'||e.type==='signalLost')){this.motion.stop();this.settle=0;this.heldGreen=false;this.sportStatus();return;}
   this.pauseHint(!!this.motion.bluePause?.waiting);
-  if(signal.events.some(e=>e.type==='pause')){this.pauseHint(false);this.emit('onMenu');return;}
+  if(signal.events.some(e=>e.type==='pause')){this.heldGreen=false;this.pauseHint(false);this.emit('onMenu');return;}
   const tap=signal.events.find(e=>e.type==='tap');
   // A big hit rattles like the start of a shake. The hit still counts.
   if(this.shake?.group?.qualified||this.shaking&&!tap)return;
-  if(tap?.color==='groove'){this.lockStage();return;}
+  // A green tap locks once the two-green pause window has closed, and a
+  // second quick green pauses instead, so one tap never does both.
+  if(tap?.color==='groove'){this.heldGreen=true;}
+  if(this.heldGreen&&!this.motion.bluePause?.waiting){this.heldGreen=false;this.lockStage();return;}
   // Blue steps left, red steps right. Taps past the edge just stay there.
   if(tap?.color==='blue'||tap?.color==='red')this.nudge(tap.color==='red'?1:-1);
  }

@@ -143,6 +143,7 @@ console.log('Three archived positive Ball2 release streams launch exactly once; 
 // Bowling has one pause owner at a time. Blue cannot adjust the seated dial;
 // a deliberate pair pauses once, and hard floor impacts or recovery cannot pause.
 function shortBlue(x,q,rest,strength=4){x.feed(.008,zero,q,rest.map((v,i)=>v-(i===1?strength*9.81:0)));x.feed(.17,zero,q,rest);}
+function shortGreen(x,q,rest,strength=4){x.feed(.008,zero,q,rest.map((v,i)=>v+(i===0?strength*9.81:0)));x.feed(.17,zero,q,rest);}
 for(const mode of ['roll','twist','toss']){
  const x=setup(mode);x.c.startShot();x.feed(.8,zero,blue);
  const a=x.c.aim,p=x.c.power;shortBlue(x,blue,grav(blue));
@@ -268,9 +269,14 @@ console.log('Bowling packet holds recover without a modal, preserve aim, reject 
  // Shake toggles bumpers in Move and Aim, without locking, sliding or bowling.
  const shakeIt=x=>{x.feed(.3,zero,blue);x.feed(.7,zero,blue,t=>[Math.sin(t*TAUS)*16,9.81,0]);x.feed(.6,zero,blue);};const TAUS=Math.PI*2*5;
  {const x=sport();shakeIt(x);assert.equal(x.shake,1);assert.equal(x.c.stage,'move');assert(Math.abs(x.c.position)<.02);x.feed(.4,zero,blue);x.tap('green');assert.equal(x.c.stage,'aim');assert.equal(x.shake,1,'a tap is not a shake');shakeIt(x);assert.equal(x.shake,2);assert.equal(x.c.stage,'aim');assert.equal(x.launch.length,0);}
- // Double blue still pauses at every step.
- for(const make of [sport,()=>{const x=sport();x.feed(.4,zero,blue);x.tap('green');return x;}]){const x=make();x.feed(.8,zero,blue);shortBlue(x,blue,grav(blue));shortBlue(x,blue,grav(blue));x.feed(.5,zero,blue);assert.deepEqual(x.actions,['menu']);}
- {const x=toRoll();x.feed(.5,zero,base);shortBlue(x,base,grav(base),2.2);shortBlue(x,base,grav(base),2.2);assert.deepEqual(x.actions,['menu']);assert.equal(x.launch.length,0);}
+ // Bowling Club pauses with two green taps at every step; two blue taps just step left.
+ for(const make of [sport,()=>{const x=sport();x.feed(.4,zero,blue);x.tap('green');return x;}]){const x=make();x.feed(.8,zero,blue);shortGreen(x,blue,grav(blue));shortGreen(x,blue,grav(blue));x.feed(.5,zero,blue);assert.deepEqual(x.actions,['menu']);assert.equal(x.launch.length,0);}
+ {const x=toRoll();x.feed(.5,zero,base);shortGreen(x,base,grav(base),2.2);shortGreen(x,base,grav(base),2.2);assert.deepEqual(x.actions,['menu']);assert.equal(x.launch.length,0);}
+ {const x=sport();x.feed(.8,zero,blue);const stage=x.c.stage;shortGreen(x,blue,grav(blue));shortGreen(x,blue,grav(blue));x.feed(.6,zero,blue);assert.equal(x.c.stage,stage,'a green pair pauses without locking');}
+ {const x=sport();x.feed(.8,zero,blue);shortBlue(x,blue,grav(blue));x.feed(.25,zero,blue);assert(Math.abs(x.c.position+.2)<1e-9,'blue steps left with no pause wait');x.feed(.6,zero,blue);assert.deepEqual(x.actions,[]);
+  shortBlue(x,blue,grav(blue));x.feed(.45,zero,blue);shortBlue(x,blue,grav(blue));x.feed(.6,zero,blue);assert.deepEqual(x.actions,[],'quick blue taps never pause Bowling');}
+ // One green locks once its pause window closes, so locking Move then Aim at a normal pace never pauses.
+ {const x=sport();x.feed(.8,zero,blue);shortGreen(x,blue,grav(blue));x.feed(.5,zero,blue);assert.equal(x.c.stage,'aim');shortGreen(x,blue,grav(blue));x.feed(.6,zero,blue);assert.equal(x.c.state,'roll');assert.deepEqual(x.actions,[]);}
  // Messy real-life rolls: straight from the hands with no pause, sensor noise,
  // hard floor bumps, bad packets and Bluetooth gaps. Two full spins always bowl.
  {

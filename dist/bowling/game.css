@@ -224,3 +224,6 @@ html[data-ballz-route=bowling] #bowling button.bowl-choice.bowl-focused:not(.bow
 @media(max-aspect-ratio:4/5){#bowling .bz-move-card[data-size=big][data-gesture=blue]{display:flex;top:39%}}
 /* With the ball, the scorecard lives in the pause menu (Tap blue twice). */
 #bowling [data-input=ball] #bowlScoreBtn{display:none}
+
+/* Bowling pauses with two green taps: the pause button wears green so it is easy to spot. */
+#bowling #bowlMenuBtn[data-pause=green]{border:2px solid #bafb45;box-shadow:0 0 0 3px #bafb4540}
