@@ -170,14 +170,16 @@
    if(this.first!==null&&t-this.first>c.maxGap){singleBlue=this.firstPass&&allowPass&&still&&this.quiet>=c.quiet;this.first=null;this.between=0;this.firstPass=false;}
    const hit=this.detector.push(a,g);
    if(hit){
-    if(hit.color!=='blue'){
-     const green=allowLessonSkip&&hit.color==='groove'&&t-this.lastQuiet<c.quietWindow;
-     const red=allowPass&&hit.color==='red'&&hit.side>c.side&&t-this.lastQuiet<c.quietWindow;
+    // The pair is blue by default; a game may ask for a green (groove) pair.
+    const pair=c.color==='groove'?'groove':'blue';
+    if(hit.color!==pair){
+     const green=pair==='blue'&&allowLessonSkip&&hit.color==='groove'&&t-this.lastQuiet<c.quietWindow;
+     const red=pair==='blue'&&allowPass&&hit.color==='red'&&hit.side>c.side&&t-this.lastQuiet<c.quietWindow;
      this.first=null;this.between=0;this.firstPass=false;singleBlue=false;
      if(green){this.waiting=false;return {tap:'green'};}
      if(red){this.waiting=false;return {tap:'red'};}
     }
-    else if(hit.side<-c.side&&(t-this.lastQuiet<c.quietWindow||this.first!==null)){
+    else if((pair==='groove'||hit.side<-c.side)&&(t-this.lastQuiet<c.quietWindow||this.first!==null)){
      const gap=this.first===null?Infinity:t-this.first;
      if(gap>=c.minGap&&gap<=c.maxGap&&this.between>=c.betweenSeconds){this.reset();return {pause:true};}
      if(this.first===null){this.first=t;this.between=0;this.firstPass=allowPass;singleBlue=false;}

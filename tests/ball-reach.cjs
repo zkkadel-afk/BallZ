@@ -32,11 +32,13 @@ const ss=read('smash-shop/game.js'),ssCss=read('smash-shop/style.css');
 assert.match(ssCss,/\.ss-stage\[data-input=ball\] \.ss-home,#smash-shop \.ss-stage\[data-input=ball\] \.ss-pause-btn\{visibility:hidden\}/);
 assert.match(ss,/' · Toss to go back'/);assert.match(ss,/'Smash for next · Toss for the menu'/);
 
-// Glow Rally and 2-Ball Bowling: menus say the taps and toss; Menu names Tap blue twice.
+// Glow Rally and 2-Ball Bowling: menus say the taps and toss; Menu names the pause taps.
 for(const [f,cls] of [['glow-rally/game.js','grly-keys'],['bowling/duo.js','bduo-keys']]){
  const g=read(f);
  assert.match(g,new RegExp("function ballKeys\\(back\\)\\{if\\(!\\(ready\\|\\|secondReady\\(\\)\\)\\)return;.*"+cls),f);
- assert.match(g,/menuButton\.textContent=physical\.some\(Boolean\)\?'Ⅱ Menu · Tap blue twice':'Ⅱ Menu · Esc';/,f);
+ // 2-Ball Bowling pauses with two green taps; Glow Rally keeps two blue taps.
+ const pair=f.startsWith('bowling')?'green':'blue';
+ assert(g.includes("menuButton.textContent=physical.some(Boolean)?'Ⅱ Menu · Tap "+pair+" twice':'Ⅱ Menu · Esc';"),f);
  assert((g.match(/ballKeys\(/g)||[]).length>=3,f+' labels its menus');
 }
 
