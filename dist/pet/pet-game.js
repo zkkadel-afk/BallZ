@@ -145,7 +145,8 @@
  function ensureScene(){
   if(scene)return true;
   if(!S.supported){$('[data-bp-sorry]').hidden=false;return false;}
-  try{scene=S.create(canvas,{onLost:()=>{stop();$('[data-bp-sorry]').hidden=false;}});}
+  // the room is one Blender-rendered picture (scripts/blender/ball-pet-room.py); the pet, swing, seam ring and lights are drawn live
+  try{scene=S.create(canvas,{roomMap:'pet/room-blender.jpg?v=1',onLost:()=>{stop();$('[data-bp-sorry]').hidden=false;}});}
   catch(e){scene=null;$('[data-bp-sorry]').hidden=false;return false;}
   resize();
   try{portraits=scene.portraits(PET_ORDER);
