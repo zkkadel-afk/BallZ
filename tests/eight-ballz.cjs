@@ -119,6 +119,16 @@ for(const c of manifest.clips){
 }
 assert(game.includes("voiceBase+a.id+'.mp3'")&&/stopAnswerVoice\(\)/.test(game),'answer voice loads per answer and stops on a new shake');
 
+// 9b. A landed answer stays on screen long enough to read and to hear its whole voice clip:
+// shakes are ignored until ANSWER_HOLD seconds after it lands (Shake for me still works).
+{
+ const hold=Number((game.match(/const ANSWER_HOLD=([\d.]+)/)||[])[1]),longest=Math.max(...manifest.clips.map(c=>c.seconds));
+ assert(hold>=longest+.25+1,'answer held '+hold+'s, longest clip '+longest+'s plus a second to read');
+ const ev=game.slice(game.indexOf('function onEvents'),game.indexOf('function startShake'));
+ assert(/phase==='answer'&&revealAt>=0&&now\(\)-revealAt<LAND\+ANSWER_HOLD/.test(ev)&&/charge\.reset\(\);return;/.test(ev),'shakes during the hold are dropped');
+ assert(/autoHeld\|\|now\(\)<autoUntil/.test(ev),'Shake for me is not blocked by the hold');
+}
+
 // 10. Ball2 colour taps change the style. A tap is a jolt that lifts the shake meter,
 // so the menu reader must not be switched off by the meter, only by a real shake.
 {

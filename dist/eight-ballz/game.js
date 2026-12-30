@@ -48,6 +48,7 @@
  let world=null,nextWorld=null,sceneMix=0,sceneTarget=0,darkness=0,worldUntil=0;
 
  let active=false,ballReady=false,raf=0,lastFrame=0,t0=now();
+ const ANSWER_HOLD=6; // seconds the landed answer is protected from the next shake
  let phase='idle',answer=null,revealAt=-1,burstId=0,burstPending=0,captionAt=0,recent=[];
  let shakeCommitted=false,lastShakeEnd=-9,lastFizzleVoice=-9,emblem=1,ringAlpha=.55,revealGlow=0,groovePop=0;
  // motion presentation
@@ -293,8 +294,11 @@
 
  // ---------- game flow ----------
  function onEvents(events){
-  // The answer is still rising: let it land before the next question.
-  if(phase==='rising'){charge.reset();return;}
+  // The answer is still rising: let it land before the next question. Once it lands it
+  // stays put for ANSWER_HOLD seconds, long enough to read and hear, so a wiggle or a
+  // shake that runs on can't wipe it. Shake for me still asks again straight away.
+  const held=phase==='answer'&&revealAt>=0&&now()-revealAt<LAND+ANSWER_HOLD&&!(autoHeld||now()<autoUntil);
+  if(phase==='rising'||held){charge.reset();return;}
   for(const ev of events){
    if(ev==='start')startShake();
    else if(ev==='reveal')reveal(charge.power??.5);
