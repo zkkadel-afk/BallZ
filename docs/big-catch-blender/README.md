@@ -1,0 +1,10 @@
+# Big Catch fish made in Blender (a try)
+
+A test of free, scripted Blender for Big Catch art. Nothing here is used by the game yet; `dist/` is unchanged.
+
+- `scripts/blender/big-catch-fish.py` builds one fish from its entry in `dist/big-catch/core.js` (shape, colors, pattern) and renders a transparent PNG with Cycles and a Freestyle outline.
+- Run with Blender 5.3 as a Python module (`pip install bpy`, Python 3.13):
+  `python -c "import sys,json;sys.argv=['x','--',json.dumps(FISH_ENTRY),'out.png'];exec(open('scripts/blender/big-catch-fish.py').read())"`
+- `compare.png`: the current code-drawn fish beside the Blender renders. Each render takes about 4 seconds on a CPU.
+
+If it were adopted, the renders would be pre-made sprites (one image per fish), since the game draws in a 2D canvas and has no 3D engine. That would add about 60 image downloads, which load only when Big Catch opens, and the fish would lose the code-drawn tail wag unless several frames were rendered.
