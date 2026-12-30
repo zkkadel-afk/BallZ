@@ -59,8 +59,9 @@ assert.equal(M.wrap(190),-170);assert.equal(M.wrap(-190),170);
  for(let i=0;i<8;i++)s.push([0,i===4?14:0,0],upright,dt);
  s.step(FRAME);assert(s.speed>100,'peak sample within one frame pushes the globe');}
 
-// Tilting red toward the sky glides north, blue glides south, only while the ball is tilting.
-{const s=new M.Spinner({lng:0,lat:0});
+// Tilt glide is off by default (green tap and toss step instead); the code path still works when switched on.
+{const s=new M.Spinner({lng:0,lat:0});run(s,1.5,[0,.2,.6],[0,-1,0]);assert.equal(s.lat,0,'tilting no longer slides the view');}
+{const s=new M.Spinner({lng:0,lat:0,glideRate:70});
  run(s,1.5,[0,.2,.6],[0,-1,0]);assert(s.lat>45,'red up heads north: '+s.lat);
  run(s,2.5,[0,.2,.6],[0,1,0]);assert(s.lat<-45,'blue up heads south: '+s.lat);
  run(s,.7,[0,0,0],[0,1,0]);const lat=s.lat;run(s,2,[0,0,0],[0,-1,0]);assert.equal(s.lat,lat,'a resting ball keeps its latitude, whichever pole is up');}
@@ -127,7 +128,7 @@ assert.deepStrictEqual(M.weatherWords(0,false),['🌙','Clear night']);assert.eq
  {const a=new M.Spinner({lng:0,lat:0}),b=new M.Spinner({lng:0,lat:60});for(const s of [a,b]){s.setScale(1e-3);s.fling(1,1);}
   const da=Math.abs(coast(a,10).find(e=>e.type==='land').lng),db=Math.abs(coast(b,10).find(e=>e.type==='land').lng);assert(db>da*1.2,'longitude stretches at 60N');}
  // Zoomed in, tilting glides north/south slowly; twisting a pole-up ball (a top) does not.
- {const s=new M.Spinner({lng:0,lat:10});s.setScale(1/16);
+ {const s=new M.Spinner({lng:0,lat:10,glideRate:70});s.setScale(1/16);
   run(s,1,[.8,0,0],[0,-1,0]);assert(s.lat>10.5&&s.lat<20,'red up glides north a little: '+s.lat);
   const lat=s.lat;run(s,1,[0,9,0],[0,-1,0]);assert(near(s.lat,lat,.6),'spinning like a top does not glide: '+s.lat);
   run(s,1,[.8,0,0],[0,1,0]);assert(s.lat<lat,'blue up glides south');
@@ -141,7 +142,7 @@ assert.deepStrictEqual(M.weatherWords(0,false),['🌙','Clear night']);assert.eq
 // slide the view, and the space view tilts by gliding (no jump to a latitude).
 {const s=new M.Spinner({lng:0,lat:0});s.fling(1);const ev=coast(s,10),land=ev.find(e=>e.type==='land');
  assert.equal(land.lng,s.lng,'lands where the view stopped');assert.equal(land.lat,s.lat);
- const r=new M.Spinner({lng:10,lat:5});
+ const r=new M.Spinner({lng:10,lat:5,glideRate:70});
  for(let i=0;i<6;i++){for(let k=0;k<30;k++)r.push(k<20?[2.5,0,0]:[0,0,0],[0,1,0],dt);coast(r,.5);}
  assert(near(r.lat,5,1e-9),'taps with the ball held blue up do not slide the view: '+r.lat);
  run(r,.05,[.8,0,0],[0,1,0]);coast(r,1);assert(near(r.lat,5,1e-9),'picking up the ball does not jump north or south');
@@ -199,7 +200,11 @@ assert(!/[?&](key|apikey|access_token|token)=/i.test(game),'no API keys in the c
 assert(!/navigator\.bluetooth|requestDevice/.test(game),'no second Bluetooth connection');
 for(const id of ['worldRail','worldZoomIn','worldZoomOut','worldSpace','worldFound','worldFoundName'])assert(html.includes('id="'+id+'"'),'element '+id);
 assert(tpl.indexOf('world-geo-data.js')<tpl.indexOf('world-geo.js')&&tpl.indexOf('world-geo.js')<tpl.indexOf('world-game.js'),'geo loads before the game');
-assert(/'menu'/.test(game)&&/toSpace/.test(game),'shake flies back to space');
+assert(/if\(a==='menu'&&\['spin','place','earth'\]\.includes\(state\)\)\{openPause\(\);return;\}/.test(game),'shake opens the pause menu');
+assert(/if\(a==='select'\)stepNorth\(1\);else if\(a==='back'\)stepNorth\(-1\);/.test(game),'green tap steps north, toss steps south');
+assert(/else if\(a==='right'\)zoomStep\(1\);else if\(a==='left'\)zoomStep\(-1\);/.test(game),'red zooms in, blue zooms out');
+assert(/BallZPauseMenu\?\.create\(\{owner:'world'/.test(game)&&/label:'Keep playing'/.test(game)&&/label:'Leave'/.test(game),'pause menu has Keep playing and Leave');
+assert(/state==='spin'&&!pauseMenu\?\.open/.test(game),'the globe holds still while paused');
 assert(!/fetch\([^)]*nominatim|reverse/i.test(game),'no online reverse geocoder');
 assert(fs.existsSync(path.join(root,'dist/world/vendor/MAPLIBRE-LICENSE.txt')));
 assert(!fs.readFileSync(path.join(root,'dist/world/vendor/maplibre-gl.js'),'utf8').includes('sourceMappingURL'),'no missing source map requests');
@@ -237,3 +242,12 @@ console.log('Spin the World: fling, glide, clicks, single landing, browse vs spi
  const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
  assert(/loadAhead\(\);\n\s*for\(const e of spinner\.step/.test(game),'the frame loop loads ahead while spinning');}
 console.log('world load-ahead ok');
+
+// North/south steps: green tap and toss glide one step and settle there exactly.
+{const s=new M.Spinner({lng:0,lat:10});
+ s.nudge(20);coast(s,3);assert(near(s.lat,30,1e-6),'a step north settles 20° up: '+s.lat);
+ s.nudge(-20);s.nudge(-20);coast(s,3);assert(near(s.lat,-10,1e-6),'two quick steps south add up: '+s.lat);
+ s.nudge(200);coast(s,4);assert(near(s.lat,85,1e-6),'never past the top');
+ s.nudge(-5);s.resume(0,0);coast(s,2);assert.equal(s.lat,0,'a resume cancels a step in progress');
+ s.nudge(NaN);coast(s,1);assert.equal(s.lat,0);}
+console.log('world north/south steps ok');

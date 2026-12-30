@@ -46,7 +46,8 @@
   idleDrift:0,       // deg/s of turning by itself while waiting (off: the spot you stopped on stays put)
   idleAfter:2.5,     // seconds before any idle drift would start
   absoluteScale:.35, // zoom scale below which the view counts as zoomed in
-  glideRate:70,      // degrees/s of north-south glide at full tilt (times the zoom scale)
+  glideRate:0,       // degrees/s of north-south glide at full tilt (times the zoom scale); off: green tap and toss step north/south instead
+  nudgeTime:.28,     // seconds a north/south step takes to glide into place
   glideDeadzone:.25, // tilt (red-pole height) ignored as a natural grip
   glideHold:.6,      // seconds a tilt keeps gliding after the last tilting motion
   tiltMin:.15,       // seconds of steady tilting before it glides, so a tap never slides the view
@@ -55,7 +56,7 @@
 
  class Spinner{
   constructor(options={}){this.config={...SPIN_DEFAULTS,...options};this.lng=wrap(options.lng??-30);this.lat=options.lat??20;this.scale=1;this.reset();}
-  reset(){this.v=0;this.peak=0;this.armed=false;this.travel=0;this.idle=0;this.input=0;this.inputAge=Infinity;this.latTarget=this.lat;this.twist=0;this.twistReady=false;this.tilt=0;this.tiltAge=Infinity;this.pushAge=Infinity;}
+  reset(){this.v=0;this.peak=0;this.armed=false;this.travel=0;this.idle=0;this.input=0;this.inputAge=Infinity;this.latTarget=this.lat;this.twist=0;this.twistReady=false;this.tilt=0;this.tiltAge=Infinity;this.pushAge=Infinity;this.latGoal=null;}
   // How far the globe moves for the same spin. 1 = whole globe (space view);
   // the game halves it for every zoom level, so up close a spin is a street.
   setScale(scale){this.scale=Number.isFinite(scale)?clamp(scale,1e-7,1):1;}
@@ -80,6 +81,8 @@
    if(Math.abs(yaw)>=c.twistSpeed)this.twist+=Math.abs(yaw)*dt;else this.twist=Math.max(0,this.twist-dt*4);
    if(this.twist>=c.twistAngle){this.twist=0;this.twistReady=true;}
   }
+  // One step north (+) or south (-) in degrees: green tap and toss. The view glides there.
+  nudge(deg){if(!Number.isFinite(deg)||!deg)return;this.latGoal=clamp((this.latGoal??this.lat)+deg,-85,85);this.latSnap=Math.abs(this.latGoal-this.lat)*.002;}
   takeTwist(){const t=this.twistReady;this.twistReady=false;return t;}
   // A mouse or keyboard spin (demo, or no ball connected).
   fling(direction=1,strength=1){
@@ -107,6 +110,10 @@
     // Tilting glides north (red up) or south (blue up), smaller the closer you are.
     const t=Math.abs(this.tilt);
     if(this.tiltAge<c.glideHold&&t>c.glideDeadzone)this.lat=clamp(this.lat+Math.sign(this.tilt)*(t-c.glideDeadzone)/(1-c.glideDeadzone)*c.glideRate*this.scale*dt,-85,85);
+    if(this.latGoal!=null){
+     const d=this.latGoal-this.lat;
+     if(Math.abs(d)<=Math.max(1e-9,this.latSnap||0)){this.lat=this.latGoal;this.latGoal=null;}else this.lat+=d*(1-Math.exp(-dt/c.nudgeTime));
+    }
     this.latTarget=clamp(this.lat,-62,62);
    }
    if(this.armed&&speed<c.tickBelow){this.travel+=speed*dt;while(this.travel>=c.tickEvery){this.travel-=c.tickEvery;events.push({type:'tick'});}}
@@ -131,7 +138,7 @@
   get handQuietFor(){return this.pushAge;}
   get spinning(){return this.armed;}
   // Start again from a place, keeping the twist that started it.
-  resume(lat,lng){this.lat=clamp(lat,-85,85);this.latTarget=clamp(lat,-62,62);this.lng=wrap(lng);this.v=0;this.peak=0;this.armed=false;this.travel=0;this.idle=0;this.twist=0;this.twistReady=false;this.tiltAge=Infinity;}
+  resume(lat,lng){this.lat=clamp(lat,-85,85);this.latTarget=clamp(lat,-62,62);this.lng=wrap(lng);this.v=0;this.peak=0;this.armed=false;this.travel=0;this.idle=0;this.twist=0;this.twistReady=false;this.tiltAge=Infinity;this.latGoal=null;}
  }
 
  // Zoomed-in Earth view: twist the ball to turn and look around. When the
