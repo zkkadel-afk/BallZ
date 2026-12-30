@@ -18,10 +18,13 @@ EarthBall coming-soon card and reuses its art.
   you less: from space one spin turns the whole world, a little closer it takes
   about ten spins to go round, and all the way in a spin rolls you down the
   street. The rail shows where you are: 🌍 space, 🗺️ country, 🏙️ city, 🏠 street.
-- **North and south:** tilting red toward the sky glides north, blue glides
-  south, at every zoom and scaled to it. It needs a moment of real tilting, so
-  a tap or picking up the ball never slides the view, and twisting like a top
-  never glides.
+- **North and south:** tap green (the seam) to step north, toss the ball to
+  step south. Each step glides about a third of the screen, at every zoom.
+  Arrow up/down do the same on a keyboard. Tilting no longer slides the view
+  (`glideRate` is 0; the old tilt glide code stays behind that setting).
+- **Shake to pause:** a shake opens the shared BallZ pause menu (Keep playing,
+  Leave) and the globe holds still until you pick. To get back to space, tap
+  blue a few times.
 - **Load ahead:** while a spin slows down, the game works out where it will
   stop and fetches the satellite and label photos for that spot at the current
   zoom and the next zoom in (`predictStop` + `tilesAround` in world-motion.js,
@@ -33,8 +36,8 @@ EarthBall coming-soon card and reuses its art.
   places is right under the pin (about 18 screen pixels: 2.5° at most from
   space, about 90 m up close) its card opens instead, without moving you: live
   local time, weather, a fact, and tap green = 3D zoom.
-- **Shake = back to space** from anywhere (toss and Escape too, or the 🚀
-  button).
+- **Back to space:** tap blue to zoom out, or Escape / the 🚀 button. On a
+  famous-place card a toss spins again; in Earth view a toss flies back to space.
 - **Earth view** (famous places): 3D satellite photos on real terrain. Twist =
   look around (slow flyover when idle). Tap red = closer, tap blue = farther.
   "Open in Google Earth" opens earth.google.com at the same spot.
