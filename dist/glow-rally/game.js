@@ -52,7 +52,7 @@ function mount(win){
  const reduced=()=>!!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const now=()=>win.performance?.now?.()??Date.now();
 
- let visible=false,ready=false,mode='setup',paused=false,focus=0,loop=0,last=0,finalTimer=0,soundCtx=null,taught=false,learnAt=0,countAt=0,countStep=-1,shake=0,pauseNote='';
+ let visible=false,ready=false,mode='setup',paused=false,focus=0,loop=0,last=0,finalTimer=0,soundCtx=null,taught=false,learnAt=0,countAt=0,countStep=-1,shake=0,pauseNote='',pauseMenu=null;
  let target=5;
  const rally=new C.Rally({target});
  const physical=[false,false],keys=new Set(),active=new Set(),said=new Set();
@@ -247,7 +247,7 @@ function mount(win){
  function guest(slot){const s=second();if(!s)return;const put=()=>{if(slot.isConnected&&!slot.childElementCount)s.mountGuest(slot);};if(win.BallZMultiplayer)put();else s.prepare?.().then(put);}
  function canStart(){return dev()||ready&&secondReady();}
  function showSetup(){
-  win.clearTimeout(finalTimer);mode='setup';paused=false;stage.dataset.mode='setup';menuButton.hidden=true;big.hidden=true;
+  win.clearTimeout(finalTimer);pauseMenu?.hide();mode='setup';paused=false;stage.dataset.mode='setup';menuButton.hidden=true;big.hidden=true;
   controls.forEach(c=>c.stop());rally.newMatch(target);paint();sides.forEach((s,i)=>{coachLine(i,'');showCard(i,null);});
   dialogFrame('Glow Rally','Tilt your ball to move your paddle. Every hit makes the ball faster!');
   dialog.append(seats());
@@ -269,7 +269,7 @@ function mount(win){
  }
  function start(){
   if(!canStart()){showSetup();return;}
-  win.clearTimeout(finalTimer);cards();closeDialog();paused=false;stage.dataset.mode='play';menuButton.hidden=false;big.hidden=true;
+  win.clearTimeout(finalTimer);cards();pauseMenu?.hide();closeDialog();paused=false;stage.dataset.mode='play';menuButton.hidden=false;big.hidden=true;
   physical[0]=ready;physical[1]=secondReady();
   menuButton.textContent=physical.some(Boolean)?'Ⅱ Menu · Tap blue twice':'Ⅱ Menu · Esc';
   rally.newMatch(target);fx.sparks.length=fx.rings.length=fx.trail.length=0;keys.clear();
@@ -297,6 +297,21 @@ function mount(win){
  function missing(){return [0,1].filter(i=>physical[i]&&!(i?secondReady():ready));}
  function renderPause(){
   const gone=missing();
+  // Both balls here: the site's pause menu, the same one Bowling and Racing use.
+  // A missing ball keeps the reconnect screen below.
+  if(!gone.length){
+   pauseMenu??=win.BallZPauseMenu?.create({owner:'glow-rally',game:'Glow Rally',host:stage,ready:()=>ready||secondReady(),onBack:()=>resume()});
+   if(pauseMenu){
+    closeDialog();menus();sides.forEach((s,i)=>showCard(i,null));
+    pauseMenu.show({title:'Paused',reason:pauseNote,actions:[
+     {id:'resume',label:'Keep playing',sub:'Back to the rally',primary:true,run:resume},
+     {id:'restart',label:'Start over',sub:'A new match, same score to win',countdown:false,run:()=>{pauseMenu.hide();start();}},
+     {id:'home',label:'Home',sub:'Leave Glow Rally',run:()=>{pauseMenu.hide();goHome();}}
+    ]});
+    return;
+   }
+  }
+  pauseMenu?.hide();
   dialogFrame('Paused',gone.length?'Ball '+(gone[0]+1)+' disconnected. Reconnect it to keep playing. Your score is safe.':pauseNote);
   if(gone.includes(1)){const slot=doc.createElement('div');slot.className='grly-guest';dialog.append(slot);guest(slot);}
   if(gone.includes(0)){const row=doc.createElement('div');row.className='grly-actions';dialog.append(row);choice(row,{title:'Connect ball 1',click:()=>doc.getElementById('connect')?.click()});}
@@ -309,7 +324,7 @@ function mount(win){
  }
  function resume(){
   if(!paused||missing().length)return;
-  paused=false;pauseNote='';closeDialog();last=0;
+  paused=false;pauseNote='';pauseMenu?.hide();closeDialog();last=0;
   controls.forEach((c,i)=>{if(physical[i]){c.stop();c.play();}});
   paintCoach();
  }
@@ -333,6 +348,7 @@ function mount(win){
  function goHome(){win.BallZVoice?.stop?.('rally');if(typeof win.showPage==='function')win.showPage('home');else win.location.hash='#home';}
  function action(a,source='keys'){
   if(!visible)return;
+  if(pauseMenu?.open){if(!(a==='menu'&&source==='ball'))pauseMenu.action(a,source==='ball'?'ball':'keys');return;}
   if(!overlay.hidden){
    if(a==='menu'&&source==='ball')return;
    if(a==='back'||a==='menu'){if(paused)resume();else if(mode==='setup')goHome();else if(mode==='final')showSetup();return;}
@@ -428,7 +444,7 @@ function mount(win){
  function route(i,a,g,q,dt){
   if(!visible||doc.hidden)return;
   const c=controls[i];
-  if(!overlay.hidden){if(c.state==='navigation')c.sample(a,g,q,dt);return;}
+  if(!overlay.hidden||pauseMenu?.open){if(c.state==='navigation')c.sample(a,g,q,dt);return;}
   if(!paused&&physical[i]&&['learn','count','play'].includes(mode))c.sample(a,g,q,dt);
  }
  second()?.subscribe?.((a,g,dt,q)=>{if(secondReady())route(1,a,g,q,dt);});
@@ -443,6 +459,7 @@ function mount(win){
  menuButton.addEventListener('click',()=>pause());
  win.addEventListener('keydown',e=>{
   if(!visible||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;
+  if(pauseMenu?.open){pauseMenu.keydown(e);return;}
   if(e.key==='Escape'){e.preventDefault();if(!overlay.hidden)action('back');else pause();return;}
   if(!overlay.hidden){
    if(e.repeat)return;
@@ -465,7 +482,7 @@ function mount(win){
    if(!loop){last=0;loop=win.requestAnimationFrame(tick);}
   },
   leave(){
-   visible=false;paused=false;win.clearTimeout(finalTimer);silence();win.BallZVoice?.stop?.('rally');keys.clear();
+   visible=false;paused=false;pauseMenu?.hide();win.clearTimeout(finalTimer);silence();win.BallZVoice?.stop?.('rally');keys.clear();
    controls.forEach(c=>c.stop());sides.forEach((s,i)=>showCard(i,null));
    if(loop)win.cancelAnimationFrame(loop);loop=0;mode='setup';
   },

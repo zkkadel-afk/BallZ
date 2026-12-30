@@ -23,7 +23,7 @@
  if(!M||!Court)return;
  const LABEL=['Player 1','Player 2'],COLOR=['#e6eced','#ffd23f'];
  const win=M.SPIN_WINDOWS.arcade;
- let page=null,overlay=null,halves=[],active=false,state='lobby',players=[null,null],ready=[false,false],primaryReady=false,raf=0,last=0,countdown=0,unsub=null,audio=null,gain=null,said=new Set();
+ let page=null,overlay=null,halves=[],active=false,state='lobby',players=[null,null],ready=[false,false],primaryReady=false,raf=0,last=0,countdown=0,unsub=null,pauseMenu=null,audio=null,gain=null,said=new Set();
  const $=id=>doc.getElementById(id);
  const text=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
  function deps(){
@@ -56,6 +56,8 @@
  function multi(){try{return root.BallZMultiplayer?.snapshot?.()||null}catch{return null}}
  function refreshReady(){
   const s=multi();ready=[!!(s?s.primary?.ready:primaryReady),!!s?.secondary?.ready];
+  // A ball dropped while the pause menu is up: show the reconnect screen.
+  if(active&&state==='paused'&&pauseMenu?.open&&!keyboardOnly()&&(!ready[0]||!ready[1])){pauseMenu.hide();state='play';}
   if(active&&state==='play'&&!keyboardOnly()&&(!ready[0]||!ready[1]))pause(!ready[0]?'Ball 1 needs to reconnect.':'Ball 2 needs to reconnect.');
   if(active&&state==='lobby')paintLobby();
  }
@@ -90,7 +92,7 @@
   if(!p.card)return;if(opts)p.card.show(opts);else p.card.hide();
  }
  function paintLobby(){
-  state='lobby';show('lobby','2-Ball Arcade','Both players shoot at the same time. Most points in 30 seconds wins.');
+  pauseMenu?.hide();state='lobby';show('lobby','2-Ball Arcade','Both players shoot at the same time. Most points in 30 seconds wins.');
   const seats=overlay.querySelector('.aduo-seats');seats.replaceChildren();
   for(let i=0;i<2;i++){const s=doc.createElement('div');s.className='aduo-seat';s.dataset.player=String(i+1);s.dataset.ready=String(ready[i]);s.textContent=LABEL[i]+(ready[i]?' · Ball connected':' · Keyboard');seats.append(s)}
   const actions=overlay.querySelector('.aduo-actions');actions.replaceChildren();
@@ -119,7 +121,7 @@
   said=new Set();
  }
  function start(){
-  lesson(null);keys('');newRounds();state='count';countdown=3.2;overlay.hidden=false;overlay.dataset.kind='count';page.dataset.state=state;
+  pauseMenu?.hide();lesson(null);keys('');newRounds();state='count';countdown=3.2;overlay.hidden=false;overlay.dataset.kind='count';page.dataset.state=state;
   overlay.querySelector('.aduo-seats').replaceChildren();overlay.querySelector('.aduo-actions').replaceChildren();text(overlay.querySelector('p'),'');
   for(let i=0;i<2;i++)card(i,{verb:'Shoot',line:'1 clean spin',gesture:'shoot',size:'chip',tone:'shot'});
   say('One clean spin! Too many spins, or not a full spin, is a miss.','teach',3);
@@ -131,13 +133,28 @@
  }
  function pause(why){
   if(state!=='play'&&state!=='count')return;
-  state='paused';show('paused','Paused',why||'');overlay.querySelector('.aduo-seats').replaceChildren();
+  state='paused';
+  // Both balls here (or keyboard play): the site's pause menu, the same one
+  // Bowling and Racing use. A missing ball keeps the reconnect screen below.
+  if(keyboardOnly()||(ready[0]&&ready[1])){
+   pauseMenu??=root.BallZPauseMenu?.create({owner:'arcade-duo',game:'2-Ball Arcade',host:page,ready:()=>ready[0]||ready[1],onBack:()=>resume()});
+   if(pauseMenu){
+    overlay.hidden=true;page.dataset.state=state;lesson(null);for(let i=0;i<2;i++)card(i,null);
+    pauseMenu.show({title:'Paused',reason:why&&!/paused/i.test(why)?why:'',actions:[
+     {id:'resume',label:'Keep playing',sub:'Back to the hoops',primary:true,run:resume},
+     {id:'restart',label:'Start over',sub:'A new 30 seconds',countdown:false,run:()=>{pauseMenu.hide();start();}},
+     {id:'quit',label:'Quit',sub:'Back to the 2-Ball Arcade start',run:()=>{pauseMenu.hide();paintLobby();}}
+    ]});
+    return;
+   }
+  }
+  pauseMenu?.hide();show('paused','Paused',why||'');overlay.querySelector('.aduo-seats').replaceChildren();
   const actions=overlay.querySelector('.aduo-actions');actions.replaceChildren();
   button(actions,'Keep playing',resume,true);button(actions,'Quit',paintLobby);keys('keep playing');
  }
  function resume(){
   if(state!=='paused')return;if(!keyboardOnly()&&(!ready[0]||!ready[1]))return;
-  state='play';overlay.hidden=true;page.dataset.state=state;for(const p of players){p.gate.reset(true);p.pause?.reset()}
+  pauseMenu?.hide();state='play';overlay.hidden=true;page.dataset.state=state;for(const p of players){p.gate.reset(true);p.pause?.reset()}
  }
  function finish(){
   state='results';const rounds=players.map(p=>p.round),w=winner(rounds);
@@ -152,8 +169,9 @@
  }
  function goHome(){if(typeof root.showPage==='function')root.showPage('home');else root.location.hash='#home'}
  // ---------- Input ----------
- function action(a){
+ function action(a,source='ball'){
   if(!active)return;
+  if(pauseMenu?.open){if(a!=='menu')pauseMenu.action(a,source);return;}
   if(a==='menu'){if(state==='play'||state==='count')pause('');return}
   if(state==='play'||state==='count')return;
   const primary=overlay.querySelector('.aduo-actions [data-primary]'),list=[...overlay.querySelectorAll('.aduo-actions button')];
@@ -187,6 +205,7 @@
  }
  function onKey(e){
   if(!active||e.repeat||e.type!=='keydown')return;
+  if(pauseMenu?.open){pauseMenu.keydown(e);return;}
   const k=e.key;
   if(k==='Escape'){e.preventDefault();if(state==='play'||state==='count')pause('');else action('back');return}
   if(state==='play'){
@@ -233,7 +252,7 @@
   cancelAnimationFrame(raf);raf=root.requestAnimationFrame(loop);
  }
  function leave(){
-  if(!active)return;active=false;cancelAnimationFrame(raf);raf=0;unsub?.();unsub=null;
+  if(!active)return;active=false;pauseMenu?.hide();cancelAnimationFrame(raf);raf=0;unsub?.();unsub=null;
   for(const p of players){p?.nav?.stop?.();p?.card?.hide?.()}
  }
  doc.addEventListener('keydown',onKey);
