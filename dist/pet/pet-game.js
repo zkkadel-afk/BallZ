@@ -145,13 +145,18 @@
  function ensureScene(){
   if(scene)return true;
   if(!S.supported){$('[data-bp-sorry]').hidden=false;return false;}
-  // the room is one Blender-rendered picture (scripts/blender/ball-pet-room.py); the pet, swing, seam ring and lights are drawn live
-  try{scene=S.create(canvas,{roomMap:'pet/room-blender.jpg?v=1',onLost:()=>{stop();$('[data-bp-sorry]').hidden=false;}});}
+  // each pet has its own Blender-rendered room (scripts/blender/ball-pet-room.py) and Blender-lit
+  // surfaces (scripts/blender/ball-pet-matcaps.py); the pets, swing, seam ring and lights are drawn live
+  const ROOMS={default:'pet/room-blender.jpg?v=1'};for(const id of PET_ORDER)ROOMS[id]='pet/room-'+id+'.jpg?v=1';
+  const LOOK={};for(const k of ['clay','fur','gloss','metal','jelly'])LOOK[k]='pet/matcap-'+k+'.jpg?v=1';
+  try{scene=S.create(canvas,{roomMap:ROOMS,petLook:LOOK,onLost:()=>{stop();$('[data-bp-sorry]').hidden=false;}});}
   catch(e){scene=null;$('[data-bp-sorry]').hidden=false;return false;}
   resize();
-  try{portraits=scene.portraits(PET_ORDER);
+  const paintCards=()=>{try{portraits=scene.portraits(PET_ORDER);
    $$('.bp-petcard').forEach(b=>{const img=b.querySelector('img');img.src=portraits[b.dataset.pet]||'';});
-  }catch{}
+   const tag=$('.bp-tag img');if(tag&&petId)tag.src=portraits[petId]||'';
+  }catch{}};
+  paintCards();(scene.looksReady||Promise.resolve()).then(()=>{if(scene)paintCards();});
   scene.setPet(petId);
   return true;
  }
