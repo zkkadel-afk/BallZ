@@ -1,0 +1,61 @@
+/* Trivia in the BallZ home look: the stage art fills the screen, Bowling's
+   header and "choose" layout, photo cards for the two question levels, and
+   answer pads whose move names read from the couch. Loaded after trivia.css. */
+html:is([data-ballz-route="trivia"],[data-ballz-route="trivia-duel"]) body:has(#triviaLobby:not([hidden])) #trivia#trivia{background:linear-gradient(100deg,#0a1622e0,#0a162266 58%,#0a1622a0),linear-gradient(#0a162200 60%,#0a1622d8),url('../console-shell/art/trivia.webp') center/cover!important;backdrop-filter:none!important}
+html:is([data-ballz-route="trivia"],[data-ballz-route="trivia-duel"]) body:has(#triviaLobby:not([hidden])){background:linear-gradient(100deg,#07121de6,#07121d70 55%,#07121da8),url('../console-shell/art/trivia.webp?v=stage-1') center 35%/cover fixed!important}
+
+/* Header: Home on the left, the game name in the middle, like Bowling Club. */
+#trivia#trivia .trivia-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;max-width:none;margin:0 0 4px;padding:0}
+#trivia#trivia .trivia-header .trivia-home{justify-self:start}
+#trivia#trivia .trivia-header #triviaMenu{justify-self:end;grid-column:3}
+#trivia#trivia .trivia-header h1{grid-column:2;flex:none;text-align:center;font-size:clamp(24px,3vw,38px);font-weight:950;letter-spacing:-.045em;text-shadow:0 2px 19px #0008;white-space:nowrap}
+#trivia#trivia .trivia-header h1 span{color:#c6ff4a}
+#trivia#trivia .trivia-header button{min-height:46px;padding:0 18px;border-radius:14px;background:#10222ce6;border:1.5px solid #ffffff2e;color:#fff;font-weight:800;font-size:16px}
+
+/* Lobby: one centred column, the way Bowling asks "Choose your alley". */
+#trivia#trivia #triviaLobby.trivia-lobby:not([hidden]){display:flex!important;flex-direction:column;align-items:center;max-width:none;margin:0 auto;padding:0 16px clamp(84px,12vh,110px);gap:0}
+#trivia#trivia #triviaLobby .trivia-setup{order:1;width:min(92vw,1000px);background:none!important;border:0!important;box-shadow:none!important;padding:0!important;align-items:center;text-align:center;gap:clamp(10px,1.8vh,18px)}
+#trivia#trivia #triviaLobby .trivia-setup h2{order:2;font-size:clamp(34px,4.6vw,64px)!important;font-weight:950;letter-spacing:-.025em;line-height:1.05;color:#fff;text-shadow:0 4px 20px #0008;margin:clamp(2px,1vh,14px) 0 clamp(2px,.6vh,8px)}
+#trivia#trivia #triviaLobby .trivia-pairing{order:1;width:auto}
+#trivia#trivia #triviaLobby .trivia-first-card{min-height:0;padding:8px 16px 8px 10px;border-radius:999px;background:#0a1620d9;border:1px solid #ffffff2a;gap:10px}
+#trivia#trivia #triviaLobby .trivia-first-card>div{min-width:0;text-align:left}
+#trivia#trivia #triviaLobby .trivia-first-card .bz-pair-orb{width:30px;height:30px;flex-basis:30px}
+#trivia#trivia #triviaLobby .trivia-first-card:has(#triviaP1Status[data-state=ready]){display:none}
+#trivia#trivia #triviaLobby .trivia-modes{order:3;display:flex!important;gap:clamp(12px,1.8vw,24px);width:100%;justify-content:center}
+#trivia#trivia #triviaLobby .trivia-modes button{flex:1 1 0;max-width:470px;min-height:clamp(170px,26vh,280px)!important;padding:22px 24px!important;border-radius:19px!important;border:2px solid #ffffff35!important;justify-content:flex-end!important;align-items:flex-start!important;text-align:left!important;position:relative;overflow:hidden;isolation:isolate;color:#fff!important;background:#10232e!important;box-shadow:0 10px 32px #0006!important;transition:transform .18s,box-shadow .18s}
+#trivia#trivia #triviaLobby .trivia-modes button::before{content:''!important;position:absolute;inset:0;z-index:-1;display:block;background:linear-gradient(180deg,transparent 30%,#071019e6 90%),url('art/easy.webp?v=1') center/cover;letter-spacing:0}
+#trivia#trivia #triviaLobby .trivia-modes button[data-trivia-mode=adults]::before{background:linear-gradient(180deg,transparent 30%,#071019e6 90%),url('art/challenging.webp?v=1') center/cover}
+#trivia#trivia #triviaLobby .trivia-modes button strong{font-size:clamp(26px,3.3vw,46px)!important;font-weight:900;letter-spacing:-.035em;line-height:1.05;color:#fff!important;text-shadow:0 3px 14px #000a}
+#trivia#trivia #triviaLobby .trivia-modes button span{font-size:clamp(14px,1.4vw,20px)!important;color:#dfe8ec!important;margin-top:4px;text-shadow:0 2px 8px #000a}
+#trivia#trivia #triviaLobby .trivia-modes button[aria-pressed=true]{border-color:#cafa59!important;box-shadow:0 0 0 4px #fff,0 14px 40px #000a!important;transform:translateY(-3px)}
+#trivia#trivia #triviaLobby .trivia-modes button[aria-pressed=true]::after{content:'Your pick';position:absolute;top:16px;left:18px;font-size:14px;font-weight:900;color:#132115;background:#cafa59;padding:6px 13px;border-radius:999px}
+#trivia#trivia #triviaLobby #triviaLobbyStatus{order:4;margin:0;font-size:clamp(15px,1.4vw,19px);font-weight:700;color:#e4ebec;text-shadow:0 2px 8px #000}
+#trivia#trivia #triviaLobby #triviaLobbyStatus:empty{display:none}
+#trivia#trivia #triviaLobby .trivia-primary{order:5;width:min(360px,80vw);min-height:58px;font-size:24px;font-weight:900;border-radius:16px}
+#trivia#trivia #triviaLobby .trivia-note{order:6;margin:0;font-size:15px;color:#d5dfe4;text-shadow:0 2px 8px #000}
+#trivia#trivia #triviaLobby .trivia-best{order:7;margin:0}
+/* The old art panel keeps only its four score chips, under the cards. */
+#trivia#trivia #triviaLobby .trivia-lobby-art{order:2;min-height:0!important;background:none!important;border:0!important;overflow:visible;margin-top:clamp(10px,1.8vh,18px)}
+#trivia#trivia #triviaLobby .trivia-lobby-art::before,#trivia#trivia #triviaLobby .trivia-lobby-art::after{display:none!important}
+#trivia#trivia #triviaLobby .trivia-lobby-art>div{padding:0!important}
+#trivia#trivia #triviaLobby .trivia-lobby-art :is(h2,p,#triviaHeroLine){display:none!important}
+#trivia#trivia #triviaLobby .trivia-rules{margin:0;justify-content:center}
+#trivia#trivia #triviaLobby .trivia-rules li{background:#0a1620d9;font-size:15px;padding:7px 14px}
+
+/* Answer pads: blue on the left, red on the right, like every other game.
+   Each move name sits on its own bold strip, big enough to read from the couch. */
+#trivia#trivia .trivia-option[data-gesture=blue]{order:-1}
+#trivia#trivia .trivia-option{padding-top:66px!important;border-radius:22px!important;overflow:hidden}
+#trivia#trivia .trivia-gesture{height:54px!important;font-size:clamp(18px,1.9vw,26px)!important;font-weight:900;letter-spacing:.01em!important;text-transform:none!important;gap:10px!important;color:#0e1a15!important}
+#trivia#trivia .trivia-gesture i{width:32px!important;height:32px!important;flex:0 0 32px!important;font-size:24px!important}
+#trivia#trivia .trivia-option[data-gesture=toss] .trivia-gesture{background:#f4f7fa!important}
+#trivia#trivia .trivia-option[data-gesture=toss] .trivia-gesture i{border-width:2.5px!important}
+#trivia#trivia .trivia-option-text{font-weight:900}
+@media (max-width:700px){
+ #trivia#trivia #triviaLobby .trivia-modes button{min-height:150px!important}
+ #trivia#trivia .trivia-gesture{height:44px!important;font-size:17px!important}
+ #trivia#trivia .trivia-option{padding-top:54px!important}
+}
+
+/* The ball key sits along the bottom edge, like Bowling's and the home lobby's. */
+#trivia#trivia #triviaLobby:not([hidden])+.bz-quick-key{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:5;width:min(980px,calc(100% - 32px));margin:0}

@@ -24,6 +24,7 @@
  function flyPoints(p,total){const el=$('triviaFly'+(p+1));if(!el||!total)return;el.textContent='+'+points(total);el.classList.remove('trivia-fly-on');void el.offsetWidth;el.classList.add('trivia-fly-on');}
  const nav=()=>new BallZMenuMotion.ButtonNavigation(new BallZInternet.MotionInput({Impact:ImpactDetector,Shake:ShakeDetector}),ShakeDetector,{tossChoice:true});
  const players=[nav(),nav()];
+ let pauseMenu=null;
  let route=false,multiplayer=false,mode='kids',match=null,loading=false,loadEpoch=0,pausedWhy='',focus=0,lastState='',renderedQuestion=-1,frame=0,lastRender='',imageReady=false,revealedRound=-1,wrongUntil=0,countFrom=0,countStep=-1,lastSecs=-1,warnedRound=-1,finalCalled=-1;
  // Every visit starts a new game: nothing is saved to resume later.
  // Clear the retired save slots so an old saved game never shows.
@@ -103,7 +104,7 @@
  function focusMenu(next,moveFocus=true){const list=visibleButtons();if(!list.length)return;focus=(next+list.length)%list.length;for(const b of root.querySelectorAll('.trivia-focus'))b.classList.remove('trivia-focus');const el=list[focus];el.classList.add('trivia-focus');if(moveFocus)el.focus({preventScroll:true});}
  const directMenu=window.BallZDirectMenu;
  directMenu?.register('trivia',()=>{
-  if(!route||!primary().ready||!match||(match.pausedAt===null&&match.phase!=='finished'))return null;
+  if(!route||!primary().ready||!match||pauseMenu?.open||(match.pausedAt===null&&match.phase!=='finished'))return null;
   const list=visibleButtons().filter(b=>!b.matches('[data-guest-action],[data-guest-choose],#triviaConnect1,#triviaReconnect1'));
   const kind=match.phase==='finished'?'results':'pause';
   return {key:kind,kind,items:directMenu.build(list).map(x=>({...x,confirmTwice:kind==='pause'&&x.id==='triviaNewGame'}))};
@@ -133,6 +134,7 @@
   if(i===1&&!link.snapshot().ready)return;
   const n=players[i];const playing=!!match&&match.phase!=='finished'&&match.pausedAt===null;if(!!n.gameplayPause!==playing){n.setGameplayPause(playing);n.start();}if(!n.active)n.start();n.push(a,g,dt,up);const {action}=n.frame();if(!action)return;
   if(action==='fault'){n.start();if(match?.phase==='question'&&match.pausedAt===null)pause(multiplayer?'Hold both balls still, then continue.':'Hold your ball still, then continue.');return;}
+  if(pauseMenu?.open){if(i===remoteSeat())pauseMenu.action(action,'ball');return;}
   if(!match||match.phase==='finished'||match.pausedAt!==null){if(i===remoteSeat())menuAction(action);return;}
   if(!requiredReady()||!samePlayers()){pause(multiplayer?'Reconnect both original balls.':'Reconnect your original ball.');return;}
   if(action==='menu'){pause('Game paused.');sound('back');return;}
@@ -170,14 +172,29 @@
   $('triviaCountdown').hidden=false;sound('confirm');render(true);
  }
  function lobby(){
-  ++loadEpoch;loading=false;match=null;renderedQuestion=-1;revealedRound=-1;lastRender='';wrongUntil=0;countStep=-1;$('triviaCountdown').hidden=true;delete root.dataset.result;$('triviaResult').hidden=true;$('triviaConfetti').hidden=true;$('triviaPlay').hidden=true;$('triviaPause').hidden=true;$('triviaFinish').hidden=true;$('triviaLobby').hidden=false;$('triviaMenu').hidden=true;$('triviaPlay').inert=false;root.querySelector('.trivia-header').inert=false;resetInputs();refreshCards();showBest();if(primary().ready)focusMenu(0,false);
+  pauseMenu?.hide();++loadEpoch;loading=false;match=null;renderedQuestion=-1;revealedRound=-1;lastRender='';wrongUntil=0;countStep=-1;$('triviaCountdown').hidden=true;delete root.dataset.result;$('triviaResult').hidden=true;$('triviaConfetti').hidden=true;$('triviaPlay').hidden=true;$('triviaPause').hidden=true;$('triviaFinish').hidden=true;$('triviaLobby').hidden=false;$('triviaMenu').hidden=true;$('triviaPlay').inert=false;root.querySelector('.trivia-header').inert=false;resetInputs();refreshCards();showBest();if(primary().ready)focusMenu(0,false);
  }
+ // A pause you ask for opens the site's own pause menu, the same one Bowling,
+ // Racing and Putt Club use. Ball or link trouble keeps the reconnect panel.
+ function showPauseMenu(){
+  pauseMenu??=window.BallZPauseMenu?.create({owner:'trivia',game:'Trivia',host:root,ready:()=>primary().ready,onBack:()=>resume()});
+  if(!pauseMenu)return false;
+  pauseMenu.show({title:'Paused',actions:[
+   {id:'resume',label:'Keep playing',sub:'Back to the question',primary:true,countdown:false,run:()=>resume()},
+   {id:'restart',label:'Start over',sub:'New questions',run:()=>{pauseMenu.hide();$('triviaNewGame').click();}},
+   {id:'leave',label:'Leave',sub:'Back to the arcade',run:()=>{pauseMenu.hide();showPage('home');}}
+  ]});
+  return true;
+ }
+ document.addEventListener('keydown',e=>{if(route&&pauseMenu?.open){pauseMenu.keydown(e);e.stopImmediatePropagation();}},true);
  function pause(why){
   if(!match||!match.pause(now()))return;
-  pausedWhy=why;resetInputs();renderPause();render(true);focusMenu(0,true);
+  pausedWhy=why;resetInputs();
+  if(why==='Game paused.'&&requiredReady()&&samePlayers()&&showPauseMenu()){$('triviaPlay').inert=true;render(true);return;}
+  renderPause();render(true);focusMenu(0,true);
  }
  function renderPause(){
-  if(!match||match.pausedAt===null)return;
+  if(!match||match.pausedAt===null||pauseMenu?.open)return;
   $('triviaPause').hidden=false;$('triviaPlay').inert=true;root.querySelector('.trivia-header').inert=true;
   const changed=requiredReady()&&!samePlayers(),canResume=requiredReady()&&samePlayers()&&!document.hidden;
   text($('triviaPauseStatus'),changed?'Different ball connected. Start a new game.':canResume?(multiplayer?'Both balls are ready.':'Your ball is ready.'):pausedWhy);
@@ -186,6 +203,7 @@
  }
  function resume(){
   if(!match||!requiredReady()||document.hidden||!match.resume(now(),activeIds()))return;
+  pauseMenu?.hide();
   $('triviaPause').hidden=true;$('triviaPlay').inert=false;root.querySelector('.trivia-header').inert=false;resetInputs();sound('confirm');render(true);
  }
  function countdown(t){
@@ -312,7 +330,7 @@
  function pageChange(previous,next){
   const active=next==='trivia'||next==='trivia-duel';
   if(previous===next&&route===active)return;
-    route=active;multiplayer=next==='trivia-duel';cancelAnimationFrame(frame);
+    route=active;multiplayer=next==='trivia-duel';cancelAnimationFrame(frame);if(!active)pauseMenu?.hide();
   if(route){
    root.dataset.mode=multiplayer?'duel':'solo';
    root.dataset.reduced=String(!!window.BallZConsolePresentation?.reduced||window.matchMedia('(prefers-reduced-motion: reduce)').matches);

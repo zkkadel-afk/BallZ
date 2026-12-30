@@ -942,3 +942,7 @@ body.price-route.price-physical:has(#priceLobby[hidden]) #price #priceFinish:has
     grid-template-columns:1fr; grid-template-areas:"label" "winner" "scores" "best" "offer" "hint" "actions";
   }
 }
+
+/* Price This: the dial ball shows blue on top, the way you hold Ball2 to twist. A live ball is drawn instead when connected. */
+:root body.price-route #price#price#price[data-show] #priceDialRing .price-ball-art{background:radial-gradient(circle at 32% 22%,#fff8 0,transparent 36%),radial-gradient(ellipse at 34% 28%,transparent 46%,#10172690 100%),linear-gradient(180deg,#4f86ff 0 45%,#c6ff4a 45% 55%,#ff5468 55%)!important}
+:root body.price-route #price#price#price[data-show] #priceDialRing .price-ball-art[style*="transparent"]{background:transparent!important}
