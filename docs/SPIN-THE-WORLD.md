@@ -22,6 +22,11 @@ EarthBall coming-soon card and reuses its art.
   south, at every zoom and scaled to it. It needs a moment of real tilting, so
   a tap or picking up the ball never slides the view, and twisting like a top
   never glides.
+- **Load ahead:** while a spin slows down, the game works out where it will
+  stop and fetches the satellite and label photos for that spot at the current
+  zoom and the next zoom in (`predictStop` + `tilesAround` in world-motion.js,
+  `loadAhead` in world-game.js), so most landings arrive sharp. The whole world
+  up close is far too big to preload, so only the landing spot is fetched.
 - **Land anywhere:** a stop names the country, sea or ocean under the pin
   ("You found Brazil!"), with its flag, from bundled Natural Earth outlines (no
   network, no keys). Ryan says it once per new place. When one of the 49 famous

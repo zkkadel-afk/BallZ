@@ -106,6 +106,34 @@
   });
   Promise.all([drawn,preloadTiles()]).then(()=>{clearTimeout(giveUp);setTimeout(setGlobeReady,250);});
  }
+ // ---------- Load ahead ----------
+ // While a spin slows down, fetch the sharp photos for the spot it will stop
+ // on, at this zoom and the next zoom in, so most landings arrive clear.
+ // The whole world up close is far too big to load, so only that spot is fetched.
+ const AHEAD_LIMIT=1500,AHEAD_WORKERS=6;
+ const ahead={seen:new Set(),queue:[],busy:0,at:0,key:''};
+ function aheadPump(){
+  while(ahead.busy<AHEAD_WORKERS&&ahead.queue.length){
+   const url=ahead.queue.shift();ahead.busy++;
+   fetch(url).then(r=>r.blob()).catch(()=>{}).finally(()=>{ahead.busy--;aheadPump();});
+  }
+ }
+ function loadAhead(){
+  if(!map||typeof fetch!=='function'||!spinner.spinning)return;
+  const t=now();if(t-ahead.at<200)return;ahead.at=t;
+  const stop=spinner.predictStop(),gz=globeZoom(),rz=roamZoom??gz,{w,h}=size();
+  const levels=[rz+1,M.nextZoom(rz,1,gz)+1].map(z=>Math.min(19,Math.round(z))).filter((z,i,a)=>z>PRELOAD_Z&&a.indexOf(z)===i);
+  if(!levels.length)return;
+  const key=levels.join(',')+'@'+stop.lat.toFixed(2)+','+stop.lng.toFixed(2);
+  if(key===ahead.key)return;ahead.key=key;
+  const cols=Math.ceil(w/256)+2,rows=Math.ceil(h/256)+2,urls=[];
+  for(const z of levels)for(const tile of M.tilesAround(stop.lat,stop.lng,z,cols,rows))
+   for(const id of ['satellite','labels']){const url=STYLE.sources[id].tiles[0].replace('{z}',tile.z).replace('{x}',tile.x).replace('{y}',tile.y);if(!ahead.seen.has(url))urls.push(url);}
+  // The newest guess wins: drop tiles queued for a spot the globe is no longer heading to.
+  for(const url of ahead.queue)ahead.seen.delete(url);ahead.queue=[];
+  for(const url of urls){if(ahead.seen.size>=AHEAD_LIMIT)ahead.seen.clear();ahead.seen.add(url);ahead.queue.push(url);}
+  aheadPump();
+ }
  function showNote(copy){text(ui.note,copy);ui.note.hidden=!copy;}
  function setTerrain(on){
   if(!map)return;terrainOn=!!on;
@@ -327,6 +355,7 @@
    if(!dragging){
     const gz=globeZoom();if(roamZoom==null||roamZoom<gz)setRoamZoom(roamZoom);
     spinner.setScale(M.spinScale(map?map.getZoom():roamZoom,gz));
+    loadAhead();
     for(const e of spinner.step(dt)){if(e.type==='spin'){sound('move');hideFound();hidePin();}else if(e.type==='tick')sound('move');else if(e.type==='land'){land(e);break;}}
     if(state==='spin'&&map&&!userZoom){
      const k=1-Math.exp(-dt/.35),z=map.getZoom(),nz=z+(roamZoom-z)*k;padNow+=(spinPad()-padNow)*k;

@@ -118,6 +118,14 @@
    }
    return events;
   }
+  // Where a spin will come to rest if nobody touches the ball again, so the
+  // game can fetch that spot's photos before it gets there.
+  predictStop(){
+   const c=this.config,s=Math.abs(this.v);
+   if(!this.armed||s<c.landSpeed)return {lat:this.lat,lng:this.lng};
+   const deg=(s>c.slow?c.coast*(s-c.slow)+c.settle*(c.slow-c.landSpeed):c.settle*(s-c.landSpeed))*Math.sign(this.v);
+   return {lat:this.lat,lng:wrap(this.lng+deg*this.scale*this.stretch())};
+  }
   get speed(){return Math.abs(this.v);}
   // Seconds since the hand last twisted the ball (gates taps and shakes while spinning).
   get handQuietFor(){return this.pushAge;}
@@ -167,6 +175,16 @@
  // Zoom steps for the ball: tap red = closer, tap blue = farther.
  const ZOOM={step:2,max:17.5};
  function nextZoom(zoom,dir,base){return clamp((Number.isFinite(zoom)?zoom:base)+Math.sign(dir)*ZOOM.step,base,ZOOM.max);}
+ // Web-map tiles (z/x/y) covering cols x rows around a spot, nearest first.
+ function tilesAround(lat,lng,z,cols,rows){
+  z=Math.max(0,Math.round(z));const n=1<<z,out=[];
+  const la=clamp(lat,-85.05,85.05)*RAD,fx=(wrap(lng)+180)/360*n,fy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;
+  const cx=Math.floor(fx),cy=Math.floor(fy),hx=Math.floor(Math.min(cols,n)/2),hy=Math.floor(Math.min(rows,n)/2);
+  for(let dy=-hy;dy<=hy;dy++){const y=cy+dy;if(y<0||y>=n)continue;
+   for(let dx=-hx;dx<=hx;dx++)out.push({z,x:((cx+dx)%n+n)%n,y,d:dx*dx+dy*dy});}
+  const seen=new Set();
+  return out.sort((a,b)=>a.d-b.d).filter(t=>{const k=t.x+'/'+t.y;if(seen.has(k))return false;seen.add(k);return true;}).map(({z,x,y})=>({z,x,y}));
+ }
  // Kid words for how close you are.
  function zoomLevel(zoom,base){const d=zoom-base;return d<1.5?'space':d<5?'country':d<9.5?'city':'street';}
  // Map zoom that makes the whole globe fill about 70% of the shorter side.
@@ -189,5 +207,5 @@
   if(c>=95&&c<=99)return ['⛈️','Thunderstorm'];
   return ['🌍','Weather'];
  }
- return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel};
+ return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel,tilesAround};
 });
