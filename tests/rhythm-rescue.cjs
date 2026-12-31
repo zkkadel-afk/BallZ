@@ -177,4 +177,10 @@ assert(read('console-shell/game-loader.js').includes("music:'Music Lab'"));
  assert(/\.rr-arrow\.rr-left\{color:var\(--blue\)/.test(c)&&/\.rr-arrow\.rr-right\{color:var\(--red\)/.test(c),'song arrows follow the lobby: blue left, red right');
  assert(g.includes("if(tap.color==='green')choose();")&&g.includes("else step(tap.color==='blue'?-1:1);"),'menus pick with taps like the lobby: blue left, red right, green choose');
  assert(g.includes("keyItem('green',done?'Play again':'Choose','Tap green','g')"),'the ball key names the green tap');}
+// Ryan stays quiet in Rhythm Rescue, the pause menu's 3, 2, 1 included; other games keep him.
+{const g=read('music/rhythm-game.js'),d=read('console-controls/direct-menu.js');
+ assert(!/BallZVoice/.test(g),'Rhythm Rescue never calls Ryan');
+ assert(/function speak\(words,priority=2\)\{\}/.test(g),'speak cues are silent');
+ assert(g.includes("owner:'music',game:'Rhythm Rescue',host:stage,voice:false,"),'its pause menu counts down without Ryan');
+ assert(d.includes("voice=true}={}){")&&d.includes('BallZCountdown.run({host:el,voice,'),'other games still hear the countdown');}
 console.log('Rhythm Rescue: '+Songs.SONGS.length+' public-domain songs with bars checked, charts per difficulty, color moves, no-penalty judge, shake, steering tilt, big slaps, saves, Labs wiring and Ryan lines verified.');
