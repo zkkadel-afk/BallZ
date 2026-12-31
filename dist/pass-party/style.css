@@ -6,7 +6,7 @@
 #pass-party[hidden],#pass-party [hidden]{display:none!important}
 #pass-party .pp-stage{position:absolute;inset:0;text-align:center}
 /* backdrop: the cover art, softened behind play */
-#pass-party .pp-bg{position:absolute;inset:-3%;background:#0a0916 url("../console-shell/art/pass-party.webp") 70% 50%/cover no-repeat;transition:filter .6s,transform .6s}
+#pass-party .pp-bg{position:absolute;inset:-3%;background:#0a0916 url("backdrop.webp") 0% 50%/cover no-repeat;transition:filter .6s,transform .6s}
 #pass-party .pp-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#07060fe6 0%,#07060fa0 38%,#07060f10 70%),linear-gradient(0deg,#07060fd0 0%,#07060f00 34%)}
 #pass-party .pp-stage:not([data-screen=front]) .pp-bg{filter:blur(14px) brightness(.55) saturate(1.2);transform:scale(1.06)}
 #pass-party .pp-stage:not([data-screen=front]) .pp-bg::after{background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--accent) 26%,transparent) 0%,#07060f00 55%),linear-gradient(0deg,#07060fc0,#07060f30 40%,#07060f80)}
@@ -55,7 +55,7 @@
 /* front: left-aligned like the home hero */
 #pass-party .pp-front{left:clamp(24px,5vw,80px);top:auto;bottom:clamp(110px,18vh,190px);transform:none;align-items:flex-start;text-align:left;width:min(46vw,640px)}
 #pass-party .pp-title{font-size:clamp(60px,min(8.5vw,16vh),140px);color:#fff;white-space:nowrap}
-#pass-party .pp-scores{position:absolute;right:clamp(20px,4vw,64px);top:clamp(80px,13vh,130px);z-index:10;width:min(300px,30vw);padding:16px 18px;border-radius:22px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px #ffffff22,0 20px 50px #0009;text-align:left}
+#pass-party .pp-scores{position:absolute;left:clamp(24px,5vw,80px);top:clamp(84px,13vh,130px);z-index:10;width:min(300px,30vw);padding:16px 18px;border-radius:22px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px #ffffff22,0 20px 50px #0009;text-align:left}
 #pass-party .pp-scores h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--lime)}
 #pass-party .pp-board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;width:100%}
 #pass-party .pp-board li{display:grid;grid-template-columns:2em 1fr auto;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:#ffffff10;font-weight:900;font-size:clamp(15px,1.5vw,20px)}
@@ -208,11 +208,11 @@
 #pass-party .pp-over-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 /* challenge wipe: bold stripes sweep across between challenges */
 #pass-party .pp-wipe{position:absolute;inset:0;z-index:28;pointer-events:none;display:flex;overflow:hidden}
-#pass-party .pp-wipe i{flex:1;background:var(--accent);transform:translateY(-101%) skewY(-6deg)}
+#pass-party .pp-wipe i{flex:1;background:var(--accent);transform:translateY(-125%) skewY(-6deg)}
 #pass-party .pp-wipe i:nth-child(2n){background:color-mix(in srgb,var(--accent) 70%,#fff)}
 #pass-party .pp-wipe.pp-wipe-on i{animation:pp-wipe .5s cubic-bezier(.6,0,.4,1)}
 #pass-party .pp-wipe.pp-wipe-on i:nth-child(2){animation-delay:.03s}#pass-party .pp-wipe.pp-wipe-on i:nth-child(3){animation-delay:.06s}#pass-party .pp-wipe.pp-wipe-on i:nth-child(4){animation-delay:.09s}#pass-party .pp-wipe.pp-wipe-on i:nth-child(5){animation-delay:.12s}
-@keyframes pp-wipe{0%{transform:translateY(-101%) skewY(-6deg)}45%,55%{transform:translateY(0) skewY(-6deg)}100%{transform:translateY(101%) skewY(-6deg)}}
+@keyframes pp-wipe{0%{transform:translateY(-125%) skewY(-6deg)}45%,55%{transform:translateY(0) scaleY(1.2) skewY(-6deg)}100%{transform:translateY(125%) skewY(-6deg)}}
 /* the home page's ball key */
 #pass-party .pp-keys{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:6px 10px;border-radius:18px;background:var(--glass);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #c8f54440,0 10px 30px #0008}
 #pass-party .pp-keys>span{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:4px 14px;text-align:left;border-right:1px solid #ffffff18}
@@ -233,3 +233,4 @@
 @keyframes pp-flash{0%{opacity:1}100%{opacity:0}}
 @media(max-width:760px){#pass-party .pp-front{width:auto;right:24px;bottom:auto;top:14vh}#pass-party .pp-scores{top:auto;bottom:90px;left:24px;right:24px;width:auto}#pass-party .pp-keys>span{padding:4px 8px}#pass-party .pp-keys b{display:none}}
 @media(prefers-reduced-motion:reduce){#pass-party *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+#pass-party .pp-board-front li:nth-child(n+6){display:none}
