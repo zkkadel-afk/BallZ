@@ -364,8 +364,8 @@
  }
  // owner: a short id ("music", "math"...). host: the game's root element.
  // game: the game's name shown under "Paused". ready(): true while a Ball2 is
- // connected and driving the game.
- function create({owner,host,ready=()=>false,onBack=null,game=''}={}){
+ // connected and driving the game. voice:false keeps Ryan out of the 3, 2, 1.
+ function create({owner,host,ready=()=>false,onBack=null,game='',voice=true}={}){
   style();
   const id='pause-'+owner,el=doc.createElement('div');
   el.className='bz-pause';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby',id+'-title');el.dataset.owner=owner;
@@ -422,7 +422,7 @@
    disarm();tone('confirm');
    if(countsDown(a)&&root.BallZCountdown){
     el.dataset.counting='true';
-    root.BallZCountdown.run({host:el,valid:()=>open,done:()=>{el.dataset.counting='false';a.run?.();}});
+    root.BallZCountdown.run({host:el,voice,valid:()=>open,done:()=>{el.dataset.counting='false';a.run?.();}});
     return;
    }
    a.run?.();
