@@ -9,8 +9,8 @@ const dist=path.join(__dirname,'..','dist'),read=f=>fs.readFileSync(path.join(di
 const html=read('index.html');
 assert.equal(html,read('putt-club.html'),'compatibility page mirror');
 
-const lazyGames=['racing','bowling','basketball','court-games','trivia','science','world','eight-ballz','math','music','big-catch','pet','smash-shop','glow-rally'];
-const lazyDir=/^(racing|bowling|basketball|court-games|trivia|science|world|eight-ballz|math|music|big-catch|pet|smash-shop|glow-rally)\//;
+const lazyGames=['racing','bowling','basketball','court-games','trivia','science','world','eight-ballz','math','music','big-catch','pet','smash-shop','glow-rally','grown-ups'];
+const lazyDir=/^(racing|bowling|basketball|court-games|trivia|science|world|eight-ballz|math|music|big-catch|pet|smash-shop|glow-rally|grown-ups)\//;
 const templates=[...html.matchAll(/<template data-bz-game="([^"]+)">([\s\S]*?)<\/template>/g)].map(m=>({games:m[1].split(/\s+/),body:m[2]}));
 const eager=html.replace(/<template\b[\s\S]*?<\/template>/g,'');
 const refs=text=>[

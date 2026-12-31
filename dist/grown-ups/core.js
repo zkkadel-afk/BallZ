@@ -1,4 +1,4 @@
-/* Grown-ups: the rules behind the locked section and its first game, Prove It.
+/* Grown-ups: the rules behind the locked section and its first game, Spin or Bust.
    Pure functions and small state machines, so Node can test them. Nothing here
    touches Bluetooth, the DOM or storage.
 
@@ -6,12 +6,11 @@
    sets on this device the first time. Only a hash of it is kept, never the
    pattern itself, and nothing about it lives in the site's code.
 
-   Prove It: a challenge goes up, players take turns raising a bid on what they
-   can do with the ball, and anyone can call "Prove it!". The last bidder then
-   has to back it up. Ball challenges are measured exactly from the 800 Hz
-   samples (accel in m/s², gyro in rad/s): full turns from the gyro, hangtime
-   from the free-fall stretch, taps from the shared impact detector, still time
-   from the gyro. The weird ones are settled by a room vote. */
+   Spin or Bust: a push-your-luck wheel game show for up to 7 players and one
+   ball. Spin the ball to spin the wheel, then bank or spin again. Whammies,
+   steals, swaps, room votes and mystery boxes; three rounds and a final
+   all-in spin. Optional drinking version. Showdown toss-offs use exact hang
+   time from the 800 Hz samples (accel in m/s², gyro in rad/s). */
 (function(root,factory){
  const api=factory();
  if(typeof module==='object'&&module.exports)module.exports=api;
@@ -45,86 +44,118 @@
   return {question:a+' + '+b,answer,choices};
  }
 
- // ---------- challenges ----------
- // measure: which ball measurement settles it; vote: the room decides.
- // dp: decimals shown and used for the hit check; step: smallest raise.
- const CHALLENGES=[
-  {id:'spin',title:'Top spin',line:'Spin the ball like a top on the table. Count the full turns before it stops.',unit:'turns',one:'turn',measure:'spin',open:3,step:1,max:300,dp:1},
-  {id:'hang',title:'Hang time',line:'Toss it straight up and catch it. Seconds in the air.',unit:'seconds',one:'second',measure:'hang',open:.8,step:.1,max:5,dp:2},
-  {id:'taps',title:'Fast hands',line:'Tap the ball as many times as you can in 5 seconds.',unit:'taps',one:'tap',measure:'taps',open:15,step:1,max:120,dp:0,seconds:5},
-  {id:'tosses',title:'Juggler',line:'Toss and catch, over and over. Catches in 10 seconds.',unit:'catches',one:'catch',measure:'tosses',open:6,step:1,max:60,dp:0,seconds:10},
-  {id:'still',title:'Steady hand',line:'Stand on one foot, ball flat on your palm, arm out. Seconds before it wobbles.',unit:'seconds',one:'second',measure:'still',open:10,step:1,max:60,dp:1},
-  {id:'clap',title:'Clap trap',line:'Toss it up and clap before you catch it. Claps in one toss.',unit:'claps',one:'clap',vote:true,open:2,step:1,max:20,dp:0},
-  {id:'behind',title:'Behind the back',line:'Catch it behind your back. Catches in a row.',unit:'catches',one:'catch',vote:true,open:1,step:1,max:20,dp:0},
-  {id:'twirl',title:'Twirl',line:'Toss it, spin around once, catch it. Catches in a row.',unit:'catches',one:'catch',vote:true,open:1,step:1,max:20,dp:0},
-  {id:'head',title:'Hat trick',line:'Balance the ball on your head, hands off. Seconds.',unit:'seconds',one:'second',vote:true,open:3,step:1,max:60,dp:0},
-  {id:'weak',title:'Wrong hand',line:'Toss and catch with your weaker hand only. Catches in a row.',unit:'catches',one:'catch',vote:true,open:3,step:1,max:40,dp:0},
-  {id:'floor',title:'Touch the floor',line:'Toss it, touch the floor, catch it. Catches in a row.',unit:'catches',one:'catch',vote:true,open:1,step:1,max:20,dp:0},
-  {id:'countries',title:'Around the world',line:'Name a country with every toss and catch. No pauses, no repeats.',unit:'countries',one:'country',vote:true,open:5,step:1,max:60,dp:0},
-  {id:'walk',title:'Waiter',line:'Ball on the back of your hand. Walk without dropping it. Steps.',unit:'steps',one:'step',vote:true,open:5,step:1,max:60,dp:0}
+ // ---------- Spin or Bust ----------
+ // One ball, passed around. Spin it to spin the wheel; where it stops is luck.
+ // Slices: points, DOUBLE, WHAMMY, STEAL, SWAP, VOTE (room vote), MYSTERY box.
+ const MAX_PLAYERS=7,LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ const P=(v)=>({kind:'points',value:v,label:String(v)});
+ const K=(kind,value=0)=>({kind,value,label:{double:'DOUBLE',whammy:'WHAMMY',steal:'STEAL',swap:'SWAP',vote:'VOTE',mystery:'?'}[kind]});
+ const ROUNDS=[
+  {id:1,name:'Warm-up',line:'Bank early or push your luck.',tags:['100 to 500','1 Whammy','Steal 300'],
+   wheel:[P(100),K('double'),P(300),K('whammy'),P(200),K('steal',300),P(500),K('swap'),P(250),K('vote',400),P(400),K('mystery')]},
+  {id:2,name:'Heating up',line:'Bigger slices. Two Whammies now.',tags:['200 to 1,000','2 Whammies','Steal 600'],
+   wheel:[P(200),K('double'),P(600),K('whammy'),P(400),K('steal',600),P(1000),K('swap'),P(500),K('vote',800),K('whammy'),K('mystery')]},
+  {id:3,name:'High rollers',line:'Huge points. Last place spins first.',tags:['500 to 2,000','2 Whammies','Steal 1,000'],
+   wheel:[P(500),K('double'),P(1500),K('whammy'),P(1000),K('steal',1000),P(2000),K('swap'),P(750),K('vote',1200),K('whammy'),K('mystery')]}
  ];
- const MEASURED=CHALLENGES.filter(c=>c.measure).map(c=>c.id);
- const byId=id=>CHALLENGES.find(c=>c.id===id)||null;
- const roundTo=(x,dp)=>Math.round(x*10**dp)/10**dp;
- const fmtValue=(c,v)=>Number(v).toFixed(c.step<1?1:0);
- const fmtMeasured=(c,v)=>Number(v).toFixed(c.dp);
- const unitFor=(c,v)=>Math.abs(v-1)<1e-9?c.one:c.unit;
- const hit=(c,measured,bid)=>roundTo(measured,c.dp)+1e-9>=bid;
+ const FINAL={id:4,name:'Final spin',line:'All in doubles your score on a Double, and loses it all on a Whammy.',tags:['2 Doubles','3 Whammies','Up to 3,000'],
+  wheel:[P(1000),K('double'),P(2000),K('whammy'),P(500),K('whammy'),P(3000),K('double'),P(1500),K('whammy'),P(2500),P(750)]};
+ const SIPS={whammy:2,steal:2,vote:2,bigBank:1,bigBankAt:1000,finalWhammy:2};
+ const validInitials=s=>typeof s==='string'&&/^[A-Z]{2}$/.test(s);
+ const turnsPerRound=n=>n<=3?2:1;
 
- // A shuffled deck: no challenge repeats until every one has had a turn.
- function makeDeck(rand=Math.random){
-  const ids=CHALLENGES.map(c=>c.id);
-  for(let i=ids.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
-  return ids;
+ function createShow(initials,{drinking=false}={}){
+  const players=initials.slice(0,MAX_PLAYERS).map(ini=>({ini:validInitials(ini)?ini:'??',score:0,sips:0,allIn:false}));
+  return {players,drinking:!!drinking,round:0,turnIndex:0,order:[],cur:0,pot:0,spins:0,phase:'round',last:null,finalDone:0,log:[]};
  }
-
- // ---------- Prove It game ----------
- const POT_START=100,POT_PER_RAISE=50,MAX_PLAYERS=12;
- function createGame(names,{rand=Math.random}={}){
-  const players=names.slice(0,MAX_PLAYERS).map((n,i)=>({name:String(n||'').trim().slice(0,16)||'Player '+(i+1),score:0}));
-  if(!players.length)players.push({name:'Player 1',score:0});
-  const g={players,round:0,deck:[],challenge:null,bids:[],turn:0,pot:0,phase:'idle',bidder:null,last:null};
-  return g;
+ const wheelFor=g=>g.round>ROUNDS.length?FINAL:ROUNDS[g.round-1];
+ // Turn order: round 1 in seat order; rounds 3 and the final spin go from last place up.
+ function startRound(g){
+  g.round++;
+  const n=g.players.length,seats=[...Array(n).keys()];
+  const byScore=seats.slice().sort((a,b)=>g.players[a].score-g.players[b].score||a-b);
+  const base=g.round>=3?byScore:seats.map(i=>(i+g.round-1)%n);
+  g.order=g.round>ROUNDS.length?base:[].concat(...Array(turnsPerRound(n)).fill(base));
+  g.turnIndex=0;g.phase='round';
+  return wheelFor(g);
  }
- function nextRound(g,{rand=Math.random,ballReady=true}={}){
-  if(!g.deck.length)g.deck=makeDeck(rand);
-  const id=g.deck.shift();
-  // Without a ball, ball challenges still work: the room votes instead.
-  g.challenge={...byId(id)};
-  if(!ballReady&&g.challenge.measure){g.challenge.vote=true;g.challenge.noBall=true;}
-  g.round++;g.bids=[];g.pot=POT_START;g.bidder=null;g.last=null;
-  g.turn=(g.round-1)%g.players.length;g.phase='bid';
-  return g.challenge;
+ function startTurn(g){g.cur=g.order[g.turnIndex];g.pot=0;g.spins=0;g.phase=g.round>ROUNDS.length?'allin':'spin';g.last=null;return g.cur;}
+ const isFinal=g=>g.round>ROUNDS.length;
+ // Apply a landed slice. Returns what the screen should show next.
+ function land(g,index){
+  const w=wheelFor(g).wheel,s=w[((index%w.length)+w.length)%w.length],p=g.players[g.cur];
+  g.spins++;const r={slice:s,index,before:g.pot,sips:0,give:0};
+  if(isFinal(g)){
+   if(s.kind==='points')p.score+=s.value;
+   else if(s.kind==='double'){if(p.allIn)p.score*=2;else p.score+=1000;}
+   else if(s.kind==='whammy'){if(p.allIn){r.lost=p.score;p.score=0;if(g.drinking)r.sips=SIPS.finalWhammy;}}
+   r.next='final-result';
+  }else if(s.kind==='points'){g.pot+=s.value;r.next='choice';}
+  else if(s.kind==='double'){g.pot=g.pot>0?g.pot*2:200*g.round;r.next='choice';}
+  else if(s.kind==='whammy'){r.lost=g.pot;g.pot=0;if(g.drinking)r.sips=SIPS.whammy;r.next='whammy';}
+  else r.next=s.kind; // steal, swap, vote, mystery pick a player first
+  if(r.sips)p.sips+=r.sips;
+  g.last=r;g.phase=r.next;
+  return r;
  }
- const high=g=>g.bids.length?g.bids[g.bids.length-1]:null;
- function minBid(g){const c=g.challenge,h=high(g);return h?roundTo(h.value+c.step,2):c.step<1?c.step:1;}
- const canCall=g=>g.phase==='bid'&&!!high(g)&&g.players.length>1;
- function bid(g,value){
-  if(g.phase!=='bid')return false;
-  const c=g.challenge,v=roundTo(value,2);
-  if(!(v>=minBid(g)-1e-9)||v>c.max+1e-9)return false;
-  if(g.bids.length)g.pot+=POT_PER_RAISE;
-  g.bids.push({p:g.turn,value:v});
-  if(g.players.length===1){g.bidder=0;g.phase='prove';return true;}
-  g.turn=(g.turn+1)%g.players.length;
-  return true;
+ function bank(g){
+  const p=g.players[g.cur],amount=g.pot;p.score+=amount;g.pot=0;
+  const give=g.drinking&&amount>=SIPS.bigBankAt?SIPS.bigBank:0;
+  g.phase='banked';return {amount,give};
  }
- function call(g){
-  if(!canCall(g))return false;
-  g.bidder=high(g).p;g.caller=g.turn;g.phase='prove';return true;
+ const others=g=>g.players.map((p,i)=>i).filter(i=>i!==g.cur);
+ function steal(g,victim){
+  const v=g.players[victim],amount=Math.min(g.last.slice.value,v.score);
+  v.score-=amount;g.players[g.cur].score+=amount;
+  g.lastSteal={thief:g.cur,victim,amount};g.phase='steal-done';
+  return {amount,give:g.drinking?SIPS.steal:0};
  }
- // Hit: the bidder takes the pot. Miss: everyone else splits it.
- function settle(g,made,measured=null){
-  if(g.phase!=='prove')return null;
-  const h=high(g),n=g.players.length,awards=new Array(n).fill(0);
-  if(made)awards[g.bidder]=g.pot;
-  else if(n>1){const share=Math.floor(g.pot/(n-1));for(let i=0;i<n;i++)if(i!==g.bidder)awards[i]=share;}
-  awards.forEach((a,i)=>{g.players[i].score+=a;});
-  g.last={made:!!made,measured,bid:h.value,bidder:g.bidder,pot:g.pot,awards};
-  g.phase='result';
-  return g.last;
+ // Showdown: the robbed player tosses against the thief. Higher hang time keeps the points.
+ function showdown(g,thiefHang,victimHang){
+  const s=g.lastSteal;if(!s)return null;
+  const victimWins=victimHang>thiefHang;
+  if(victimWins){g.players[s.thief].score-=s.amount;g.players[s.victim].score+=s.amount;}
+  g.lastSteal=null;return {victimWins,amount:s.amount};
  }
+ function swap(g,other){
+  const a=g.players[g.cur],b=g.players[other];[a.score,b.score]=[b.score,a.score];g.phase='swap-done';return {with:other};
+ }
+ function vote(g,winner){g.players[winner].score+=g.last.slice.value;g.phase='vote-done';return {winner,amount:g.last.slice.value,give:g.drinking?SIPS.vote:0};}
+ // Mystery box: the holder keeps it or hands it to anyone, then it opens.
+ function mystery(g,to,rand=Math.random){
+  const r=rand(),mult=Math.max(1,g.round),p=g.players[to];
+  let out;
+  if(r<.4)out={kind:'jackpot',amount:1000*mult};
+  else if(r<.65)out={kind:'points',amount:300*mult};
+  else out={kind:'whammy',amount:-Math.min(p.score,500*mult)};
+  p.score+=out.amount;out.to=to;
+  if(out.kind==='whammy'&&g.drinking){out.sips=SIPS.whammy;p.sips+=out.sips;}
+  g.phase='mystery-done';return out;
+ }
+ // After a special slice the turn goes on: bank what you have or spin again.
+ const afterSpecial=g=>{g.phase=g.pot>0?'choice':'spin';return g.phase;};
+ function endTurn(g){
+  g.turnIndex++;
+  if(g.turnIndex<g.order.length){startTurn(g);return 'turn';}
+  if(isFinal(g)){g.phase='winner';return 'winner';}
+  return 'round-over';
+ }
+ function setAllIn(g,on){g.players[g.cur].allIn=!!on;g.phase='spin';}
  const standings=g=>g.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score||a.i-b.i);
+ const leader=g=>{const s=standings(g);return s[0]&&s[0].score>0&&(!s[1]||s[1].score<s[0].score)?s[0].i:-1;};
+ // Wheel landing: pure luck. Spin power only changes how long the wheel runs.
+ function pickSlice(g,rand=Math.random){return Math.floor(rand()*wheelFor(g).wheel.length);}
+ function spinPlan(power){const p=clamp(power,0,1);return {turns:3+Math.round(p*5),ms:Math.round(3200+p*3800)};}
+ // Ball spin read from the gyro: starts above ~60 RPM, power from the peak in the next 0.4 s.
+ function createSpinTrigger(){
+  let high=0,peak=0,armed=true,fired=null;
+  return {push(w,dt){
+   if(!finite(w))return null;const om=mag(w);
+   if(armed&&om>6.3){high+=dt;peak=Math.max(peak,om);if(high>=.4){armed=false;fired={peak,power:clamp((peak-6.3)/(40-6.3))};high=0;return fired;}}
+   else if(armed&&high>0&&om<4){if(high>=.15){armed=false;fired={peak,power:clamp((peak-6.3)/(40-6.3))};high=0;return fired;}high=0;peak=0;}
+   return null;
+  },reset(){high=0;peak=0;armed=true;fired=null;}};
+ }
 
  // ---------- ball measurements ----------
  // Each starts at "Go" and reports {value, done, live}. Times run on the sample clock.
@@ -149,7 +180,7 @@
     if(done||!finite(a))return;clock+=dt;const gs=mag(a)/G;
     if(gs<FREE_FALL_G){low+=dt;if(kind==='hang')m.started=low>=.12;}
     else{
-     if(low>=.12){flights++;if(kind==='hang'){value=low;done=true;}else value=flights;}
+     if(low>=.12){flights++;if(kind==='hang'){value=Math.round(low*800)/800;done=true;}else value=flights;}
      low=0;
     }
     if(kind==='hang'&&!done&&clock>20&&low===0)done=true;
@@ -178,7 +209,7 @@
  }
 
  return {COLORS,PATTERN_LENGTH,ACTION_COLOR,validPattern,hashPattern,matches,grownUpCheck,
-  CHALLENGES,MEASURED,byId,roundTo,fmtValue,fmtMeasured,unitFor,hit,makeDeck,
-  POT_START,POT_PER_RAISE,MAX_PLAYERS,createGame,nextRound,high,minBid,canCall,bid,call,settle,standings,
+  MAX_PLAYERS,LETTERS,ROUNDS,FINAL,SIPS,validInitials,turnsPerRound,createShow,wheelFor,startRound,startTurn,isFinal,land,bank,others,
+  steal,showdown,swap,vote,mystery,afterSpecial,endTurn,setAllIn,standings,leader,pickSlice,spinPlan,createSpinTrigger,
   createMeasure,clamp,FREE_FALL_G};
 });
