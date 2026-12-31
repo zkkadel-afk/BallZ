@@ -192,6 +192,23 @@
   const seen=new Set();
   return out.sort((a,b)=>a.d-b.d).filter(t=>{const k=t.x+'/'+t.y;if(seen.has(k))return false;seen.add(k);return true;}).map(({z,x,y})=>({z,x,y}));
  }
+ // Esri has no close-up photo for some places (jungles, deserts, remote hills):
+ // it answers 404 there. Try the tile itself, then its parents (zoomed out one
+ // level at a time) and stretch the part of the parent that covers this tile.
+ // `missing` holds tiles already known to be missing, so their children skip
+ // straight past them (a missing tile's children are missing too).
+ const tileKey=(z,x,y)=>z+'/'+x+'/'+y;
+ function tileFallback(z,x,y,missing,back=8){
+  let start=0;
+  for(let d=1;d<=back&&z-d>=0;d++)if(missing?.has(tileKey(z-d,x>>d,y>>d)))start=d+1;
+  const out=[];for(let d=start;d<=back&&z-d>=0;d++)out.push({z:z-d,x:x>>d,y:y>>d,d});
+  return out;
+ }
+ // The square of a parent tile (`d` levels up) that covers tile x,y, in pixels.
+ function tileCrop(x,y,d,size=256){
+  const s=Math.max(1,size/(1<<d)),m=(1<<d)-1;
+  return {sx:(x&m)*s,sy:(y&m)*s,s};
+ }
  // Kid words for how close you are.
  function zoomLevel(zoom,base){const d=zoom-base;return d<1.5?'space':d<5?'country':d<9.5?'city':'street';}
  // Map zoom that makes the whole globe fill about 70% of the shorter side.
@@ -214,5 +231,5 @@
   if(c>=95&&c<=99)return ['⛈️','Thunderstorm'];
   return ['🌍','Weather'];
  }
- return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel,tilesAround};
+ return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel,tilesAround,tileKey,tileFallback,tileCrop};
 });

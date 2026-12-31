@@ -25,12 +25,20 @@
   roamZoom=null,userZoom=false,lastLandmark=null,pinAt=null,foundTimer=0,lastSaid={key:'',at:-Infinity},hints={},terrainOn=false;
 
  // ---------- Map ----------
+ // blankTile=false makes Esri answer 404 where it has no photo, instead of a
+ // grey "Map data not yet available" picture. Satellite tiles go through
+ // satTile (below), which then uses the closest zoom that does have a photo.
+ const SAT_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
+ const LABEL_URL='https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}?blankTile=false';
+ const TILE_URLS={satellite:SAT_URL,labels:LABEL_URL};
+ const tileUrl=(template,t)=>template.replace('{z}',t.z).replace('{x}',t.x).replace('{y}',t.y);
+ const satProtocol=!!window.maplibregl?.addProtocol&&typeof createImageBitmap==='function';
  const STYLE={
   version:8,
   projection:{type:'globe'},
   sources:{
-   satellite:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community'},
-   labels:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},
+   satellite:{type:'raster',tiles:[satProtocol?'ballzsat://{z}/{x}/{y}':SAT_URL],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community'},
+   labels:{type:'raster',tiles:[LABEL_URL],tileSize:256,maxzoom:19},
    terrain:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:15,attribution:'Terrain: AWS Terrain Tiles (Mapzen)'}
   },
   layers:[
@@ -49,10 +57,38 @@
  const placePad=()=>{const {w,h}=size();return w<=650?h*.6:Math.min(h*.52,440);};
  const earthPad=()=>clamp(size().h*.2,110,210);
  let padNow=0;
+ // ---------- Close-up photos ----------
+ // Where Esri has no photo this close, stretch the nearest zoomed-out photo
+ // so the ground is never left empty or grey.
+ const missingTiles=new Set(),parentPhotos=new Map();
+ function remember(map_,key,value,limit){if(map_.size>=limit)map_.delete(map_.keys().next().value);map_.set(key,value);}
+ function getPhoto(url,signal){
+  return fetch(url,{signal}).then(r=>r.ok?r.blob():null,e=>{if(signal?.aborted)throw e;return null;});
+ }
+ async function satTile(params,abort){
+  const [z,x,y]=params.url.slice('ballzsat://'.length).split('/').map(Number),signal=abort?.signal;
+  for(const t of M.tileFallback(z,x,y,missingTiles)){
+   const url=tileUrl(SAT_URL,t);
+   // Many children share one parent: fetch each parent once.
+   let photo;
+   if(t.d){photo=parentPhotos.get(url);if(!photo){photo=getPhoto(url);remember(parentPhotos,url,photo,96);}}
+   else photo=getPhoto(url,signal);
+   const blob=await photo;
+   if(signal?.aborted)throw new DOMException('Aborted','AbortError');
+   if(!blob){if(navigator.onLine!==false)remember(missingTiles,M.tileKey(t.z,t.x,t.y),true,4000);if(t.d)parentPhotos.delete(url);continue;}
+   if(!t.d)return {data:await blob.arrayBuffer()};
+   const c=M.tileCrop(x,y,t.d),image=await createImageBitmap(blob),canvas=document.createElement('canvas');
+   canvas.width=canvas.height=256;const g=canvas.getContext('2d');g.imageSmoothingQuality='high';
+   g.drawImage(image,c.sx,c.sy,c.s,c.s,0,0,256,256);image.close?.();
+   return {data:await createImageBitmap(canvas)};
+  }
+  throw new Error('No satellite photo for '+z+'/'+x+'/'+y);
+ }
  function makeMap(){
   if(map||mapFailed)return map;
   if(!window.maplibregl){mapFailed=true;showNote('The globe could not load. Check the internet connection.');return null;}
   try{
+   if(satProtocol)maplibregl.addProtocol('ballzsat',satTile);
    map=new maplibregl.Map({container:ui.map,style:STYLE,center:[spinner.lng,spinner.lat],zoom:globeZoom(),maxPitch:80,attributionControl:{compact:true},fadeDuration:150,dragRotate:true,touchPitch:true,doubleClickZoom:false,keyboard:false,boxZoom:false});
    // Mouse wheel and pinch zoom around the middle of the screen, so the spot you are on stays put.
    try{map.scrollZoom.enable({around:'center'});map.touchZoomRotate.enable({around:'center'});}catch{}
@@ -77,8 +113,8 @@
  let globeReady=false,preload=null;
  function tileUrls(){
   const out=[];
-  for(const id of ['satellite','labels']){const t=STYLE.sources[id].tiles[0];
-   for(let z=0;z<=PRELOAD_Z;z++){const n=1<<z;for(let x=0;x<n;x++)for(let y=0;y<n;y++)out.push(t.replace('{z}',z).replace('{x}',x).replace('{y}',y));}}
+  for(const id of ['satellite','labels']){const t=TILE_URLS[id];
+   for(let z=0;z<=PRELOAD_Z;z++){const n=1<<z;for(let x=0;x<n;x++)for(let y=0;y<n;y++)out.push(tileUrl(t,{z,x,y}));}}
   return out;
  }
  function preloadTiles(){
@@ -127,7 +163,7 @@
   if(key===ahead.key)return;ahead.key=key;
   const cols=Math.ceil(w/256)+2,rows=Math.ceil(h/256)+2,urls=[];
   for(const z of levels)for(const tile of M.tilesAround(stop.lat,stop.lng,z,cols,rows))
-   for(const id of ['satellite','labels']){const url=STYLE.sources[id].tiles[0].replace('{z}',tile.z).replace('{x}',tile.x).replace('{y}',tile.y);if(!ahead.seen.has(url))urls.push(url);}
+   for(const id of ['satellite','labels']){const url=tileUrl(TILE_URLS[id],tile);if(!ahead.seen.has(url))urls.push(url);}
   // The newest guess wins: drop tiles queued for a spot the globe is no longer heading to.
   for(const url of ahead.queue)ahead.seen.delete(url);ahead.queue=[];
   for(const url of urls){if(ahead.seen.size>=AHEAD_LIMIT)ahead.seen.clear();ahead.seen.add(url);ahead.queue.push(url);}
