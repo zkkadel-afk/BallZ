@@ -16,7 +16,7 @@ async function main(){
   if(!r.id)return;const cb=pending.get(r.id);if(cb){pending.delete(r.id);r.error?cb.reject(Error(JSON.stringify(r.error))):cb.resolve(r.result)}};
  const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}))});
  async function ev(expression){const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value}
- async function key(k){for(const type of ['keyDown','keyUp'])await cdp('Input.dispatchKeyEvent',{type,key:k,text:type==='keyDown'?k:undefined});}
+ async function key(k){for(const type of ['keyDown','keyUp'])await cdp('Input.dispatchKeyEvent',{type,key:k,text:type==='keyDown'&&k.length===1?k:undefined});}
  async function shot(name){const r=await cdp('Page.captureScreenshot',{format:'jpeg',quality:55,clip:{x:0,y:0,width:1280,height:720,scale:.6}});for(const [i,c] of r.data.match(/.{1,3400}/g).entries())console.log('VISUAL_PREVIEW '+name+' '+i+' '+c);}
  await cdp('Runtime.enable');await cdp('Page.enable');await cdp('Network.enable');
  await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{let real;Object.defineProperty(window,'maplibregl',{configurable:true,get(){return real},set(v){real=v;const M=v.Map;v.Map=function(o){const m=new M(o);window.__map=m;return m};v.Map.prototype=M.prototype;}});})()`});
@@ -30,7 +30,7 @@ async function main(){
    proj:m.style.projection?.name||m.getProjection?.()?.type,globeT:m.transform.getProjectionData?undefined:undefined,
    sat:sum(tm.satellite),dem:sum(m.terrain?.tileManager||tm.terrain),
    rtt:m.terrain?Object.keys(m.terrain.tileManager?._renderableTilesKeys||{}).length:null}})()`;
- const spots=(process.env.SPOTS||'alps:46.55,8.0;fjord:61.2,7.0;andes:-13.2,-72.5;everest:27.99,86.9;canyon:36.1,-112.1;brazil:-12,-52').split(';');
+ const spots=(process.env.SPOTS||'tepui:5.97,-62.53;kauai:22.07,-159.6;andes:-13.2,-72.5;fjord:61.2,7.0;brazil:-12,-52').split(';');
  for(const s of spots){const [name,ll]=s.split(':'),[lat,lng]=ll.split(',').map(Number);
   for(const k in net)delete net[k];
   await ev(`BallZWorld._lookAt(${lat},${lng})`);await sleep(1500);
@@ -43,6 +43,8 @@ async function main(){
   await sleep(12000);
   console.log('DIAG',name,'late',JSON.stringify(await ev(STATE)),'NET',JSON.stringify(net));
   await shot(name+'-20s');
+  await key('ArrowRight');await sleep(5000);console.log('DIAG',name,'afterSpin',JSON.stringify(await ev(STATE)));await shot(name+'-spun');
+  for(let i=0;i<6;i++){await cdp('Input.dispatchMouseEvent',{type:'mouseWheel',x:640,y:300,deltaX:0,deltaY:-400});await sleep(150);}await sleep(8000);console.log('DIAG',name,'afterWheel',JSON.stringify(await ev(STATE)));await shot(name+'-wheel');
   await key('Escape');for(let i=0;i<80&&!(await ev("BallZWorld.state==='spin'&&document.getElementById('world').dataset.worldZoom==='space'"));i++)await sleep(100);await sleep(1500);
  }
  socket.close();
