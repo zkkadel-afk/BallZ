@@ -265,6 +265,10 @@ console.log('world close-up photos ok');
  assert(M.nextLift(20,room*3,room,1/60)<20,'tilts back once there is plenty of room');
  assert.equal(M.nextLift(0,room*3,room,1/60),0);
  assert.equal(M.nextLift(10,NaN,room,1/60),10,'no reading: no change');
+ assert(Math.abs(M.groundMetres(-13.2,-72.5,-13.20307,-72.5)-342)<2,'metres between nearby points');
+ assert(Math.abs(M.cameraAltitude(4649,342,50)-4936)<2,'camera height from the tilt');
+ assert.equal(M.cameraAltitude(100,0,0),Infinity,'looking straight down is always clear');
+ assert(M.cameraAltitude(4290,340,50)<4645,'the Andes case: camera below the slope behind it');
  const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
  assert(/stepLift\(dt,nz,spinner\.lat\)/.test(game),'the roaming camera keeps clear of the ground');}
 console.log('world mountain camera ok');

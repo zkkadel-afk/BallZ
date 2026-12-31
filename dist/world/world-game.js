@@ -220,7 +220,9 @@
  let liftPitch=0;
  function groundClearance(){
   try{
-   const tr=map.transform,cam=tr.getCameraLngLat(),mid=tr.center,alt=tr.getCameraAltitude();
+   const cam=map.transform.getCameraLngLat(),mid=map.getCenter(),base=map.queryTerrainElevation(mid);
+   if(!cam||!Number.isFinite(base))return null;
+   const alt=M.cameraAltitude(base,M.groundMetres(cam.lat,cam.lng,mid.lat,mid.lng),map.getPitch());
    let ground=-Infinity;
    for(const f of [0,.5]){const h=map.queryTerrainElevation([cam.lng+(mid.lng-cam.lng)*f,cam.lat+(mid.lat-cam.lat)*f]);if(Number.isFinite(h))ground=Math.max(ground,h);}
    return Number.isFinite(ground)&&Number.isFinite(alt)?alt-ground:null;
