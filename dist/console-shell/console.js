@@ -414,7 +414,7 @@
         const backStep=key.querySelector('[data-gesture="back"]');if(backStep){backStep.classList.add('bz-library-back');backStep.title='Back to Home';backStep.addEventListener('click',backPanel);}
         panelBody.append(key);}
       // Where each cover's subject sits, so it shows above the covers and right of the name (x% y%).
-      const heroFocus={'ball-pet':'63% 50%',trivia:'63% 62%','price-this':'63% 60%','eight-ballz':'63% 45%','big-catch':'63% 50%',earthball:'63% 38%','pass-party':'63% 55%','smash-shop':'63% 45%','grown-ups':'63% 48%',labs:'63% 80%'};
+      const heroFocus={'ball-pet':'63% 58%',trivia:'63% 62%','price-this':'63% 60%','eight-ballz':'63% 30%','big-catch':'63% 50%',earthball:'63% 45%','pass-party':'63% 55%','smash-shop':'63% 30%','grown-ups':'63% 48%',labs:'63% 70%'};
       let shown='';
       const show=()=>{const t=ready.querySelector('.bz-tile.bz-motion-focus')||(ready.contains(document.activeElement)?document.activeElement.closest('.bz-tile'):null)||ready.querySelector('.bz-tile:hover');
         const entry=list.find(e=>e.id===t?.dataset.game)||(!shown&&list[0]);if(!entry||entry.id===shown)return;shown=entry.id;
