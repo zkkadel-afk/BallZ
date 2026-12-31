@@ -219,13 +219,16 @@ console.log('Bowling packet holds recover without a modal, preserve aim, reject 
  {
   const x=sport();assert.equal(x.c.stage,'move');x.feed(.4,zero,blue);
   twist(x,3);assert.equal(x.c.position,0,'twisting no longer slides');
-  x.tap('red');assert(Math.abs(x.c.position-.2)<1e-9,'red steps right');assert.equal(x.c.aim,0,'moving never aims');
-  x.tap('red');x.tap('red');assert(Math.abs(x.c.position-.4)<1e-9,'extra taps stop at the edge');
-  x.tap('blue');assert(Math.abs(x.c.position-.2)<1e-9,'blue steps left');
+  x.tap('red');assert(Math.abs(x.c.position-.08)<1e-9,'red steps right');assert.equal(x.c.aim,0,'moving never aims');
+  for(let i=0;i<5;i++)x.tap('red');assert(Math.abs(x.c.position-.4)<1e-9,'five taps from the middle reach the edge; extra taps stay');
+  for(let i=0;i<10;i++)x.tap('blue');assert(Math.abs(x.c.position+.4)<1e-9,'ten blue taps cross the whole lane');
+  for(let i=0;i<5;i++)x.tap('red');assert(Math.abs(x.c.position)<1e-9,'five red taps come back to the middle');
+  x.tap('blue');assert(Math.abs(x.c.position+.08)<1e-9,'blue steps left');
   x.feed(.4,zero,blue);const locked=x.c.position;x.tap('green');assert.equal(x.c.stage,'aim');
   x.feed(.4,zero,blue);twist(x,-2);assert.equal(x.c.aim,0,'twisting no longer aims');
   x.tap('blue');assert(x.c.aim<-.005,'blue aims left');assert.equal(x.c.position,locked,'position stays locked');
-  x.tap('blue');x.tap('blue');assert(Math.abs(x.c.aim+Controls.SPORT_AIM)<1e-9,'aim stops at the edge');assert.equal(x.c.stage,'aim');
+  for(let i=0;i<3;i++)x.tap('blue');assert(x.c.aim>-Controls.SPORT_AIM,'four blue taps are not the edge yet');
+  x.tap('blue');x.tap('blue');assert(Math.abs(x.c.aim+Controls.SPORT_AIM)<1e-9,'aim stops at the edge after five');assert.equal(x.c.stage,'aim');
   x.feed(.4,zero,blue);x.tap('red');assert(x.c.aim<0&&x.c.aim>-Controls.SPORT_AIM,'red aims back right');
   x.feed(.4,zero,blue);const aim=x.c.aim;x.tap('green');assert.equal(x.c.state,'roll');assert.equal(x.launch.length,0,'locking never bowls');
   x.feed(.3,zero,base);assert.equal(x.c.line.state,'ready');floorRoll(x);
@@ -263,7 +266,7 @@ console.log('Bowling packet holds recover without a modal, preserve aim, reject 
  // Rolling back off a wall does not spoil a good shot.
  {const x=toRoll();x.feed(.35,zero,base);const q=floorRoll(x,{drift:5,seconds:.5});floorRoll(x,{drift:185,seconds:.5,start:q});assert(Math.abs(x.straight[0].degrees)<8);}
  // Next turn starts from any resting place, simply by holding blue up.
- {const x=rolled();x.c.startShot();assert.equal(x.c.state,'dial');x.feed(.6,zero,base);assert(!x.c.motion.enabled,'a ball on the floor cannot steer');x.feed(.4,zero,blue);assert(x.c.motion.enabled);assert.equal(x.launch.length,1);}
+ {const x=rolled();x.c.startShot();assert.equal(x.c.state,'dial');x.feed(.6,zero,base);assert(x.c.motion.enabled,'any steady grip is ready for blue/red taps, no blue on top needed');assert(!x.status.slice(-3).some(m=>/Hold blue up/.test(m)));assert.equal(x.launch.length,1);}
  // Menus stay closed until the rolled ball is really picked up.
  {const x=rolled();x.c.navigation();x.feed(.3,zero,base);x.feed(.007,zero,base,[28,9.8,0]);x.feed(.5,zero,base);assert.equal(x.actions.length,0);}
  // Shake toggles bumpers in Move and Aim, without locking, sliding or bowling.
@@ -273,7 +276,7 @@ console.log('Bowling packet holds recover without a modal, preserve aim, reject 
  for(const make of [sport,()=>{const x=sport();x.feed(.4,zero,blue);x.tap('green');return x;}]){const x=make();x.feed(.8,zero,blue);shortGreen(x,blue,grav(blue));shortGreen(x,blue,grav(blue));x.feed(.5,zero,blue);assert.deepEqual(x.actions,['menu']);assert.equal(x.launch.length,0);}
  {const x=toRoll();x.feed(.5,zero,base);shortGreen(x,base,grav(base),2.2);shortGreen(x,base,grav(base),2.2);assert.deepEqual(x.actions,['menu']);assert.equal(x.launch.length,0);}
  {const x=sport();x.feed(.8,zero,blue);const stage=x.c.stage;shortGreen(x,blue,grav(blue));shortGreen(x,blue,grav(blue));x.feed(.6,zero,blue);assert.equal(x.c.stage,stage,'a green pair pauses without locking');}
- {const x=sport();x.feed(.8,zero,blue);shortBlue(x,blue,grav(blue));x.feed(.25,zero,blue);assert(Math.abs(x.c.position+.2)<1e-9,'blue steps left with no pause wait');x.feed(.6,zero,blue);assert.deepEqual(x.actions,[]);
+ {const x=sport();x.feed(.8,zero,blue);shortBlue(x,blue,grav(blue));x.feed(.25,zero,blue);assert(Math.abs(x.c.position+.08)<1e-9,'blue steps left with no pause wait');x.feed(.6,zero,blue);assert.deepEqual(x.actions,[]);
   shortBlue(x,blue,grav(blue));x.feed(.45,zero,blue);shortBlue(x,blue,grav(blue));x.feed(.6,zero,blue);assert.deepEqual(x.actions,[],'quick blue taps never pause Bowling');}
  // One green locks once its pause window closes, so locking Move then Aim at a normal pace never pauses.
  {const x=sport();x.feed(.8,zero,blue);shortGreen(x,blue,grav(blue));x.feed(.5,zero,blue);assert.equal(x.c.stage,'aim');shortGreen(x,blue,grav(blue));x.feed(.6,zero,blue);assert.equal(x.c.state,'roll');assert.deepEqual(x.actions,[]);}
