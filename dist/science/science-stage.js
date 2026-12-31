@@ -21,7 +21,13 @@
   const a=values[lo]??0,b=values[hi]??a,k=(t-time[lo])/((time[hi]-time[lo])||1);return a+(b-a)*k;
  }
  // Ball2: red and blue halves with the green band, lit from the top left.
+ // The rendered Ball2 picture (the same one on the experiment cards), once it loads.
+ const sprite=typeof Image==='function'?new Image():null;
+ if(sprite){sprite.decoding='async';try{sprite.src=new URL('science/art/ball.webp?v=1',document.baseURI).href;}catch{}}
  function ball(ctx,x,y,r,spin=0,alpha=1){
+  if(sprite&&sprite.complete&&sprite.naturalWidth){
+   ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(spin);const d=r*2.16;ctx.drawImage(sprite,-d/2,-d/2,d,d);ctx.restore();return;
+  }
   ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);
   ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.clip();
   ctx.rotate(spin);
@@ -36,7 +42,9 @@
   if(alpha>=.99){ctx.save();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.restore();}
  }
  function backdrop(ctx,w,h){
-  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0d1a1f');g.addColorStop(1,'#07100f');
+  // The experiment's own picture shows through (CSS behind the canvas).
+  ctx.clearRect(0,0,w,h);
+  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(8,16,20,.62)');g.addColorStop(1,'rgba(5,12,12,.86)');
   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
   const glow=ctx.createRadialGradient(w*.5,h*.95,10,w*.5,h*.95,w*.6);glow.addColorStop(0,'rgba(185,250,102,.12)');glow.addColorStop(1,'rgba(185,250,102,0)');
   ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);

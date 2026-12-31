@@ -310,7 +310,9 @@
   fx.glow=Math.min(1,fx.glow+(grade==='perfect'?.8:.5));
  }
  function drawBackdrop(t,energy){
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0626');g.addColorStop(.6,'#1a0c3a');g.addColorStop(1,'#07031a');
+  // The rendered stage (CSS, behind the canvas) shows dimly through.
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0626e0');g.addColorStop(.6,'#1a0c3ab8');g.addColorStop(1,'#07031af0');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   // Stage lights wake up as more of the song is rescued.
   const lights=4;
@@ -422,8 +424,8 @@
  function drawIdle(t){
   // Behind the jukebox and results: a quiet spinning stage in the song's color.
   const g=ctx.createRadialGradient(W/2,H*.45,10,W/2,H*.45,Math.max(W,H)*.7);
-  const c=SONGS[focus]?.color||'#a466ff';g.addColorStop(0,c+'33');g.addColorStop(.5,'#160a35');g.addColorStop(1,'#060316');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const c=SONGS[focus]?.color||'#a466ff';g.addColorStop(0,c+'40');g.addColorStop(.45,'#160a3533');g.addColorStop(1,'#060316d9');
+  ctx.clearRect(0,0,W,H);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   for(let i=0;i<14;i++){const a=t*.15+i/14*Math.PI*2,r=Math.min(W,H)*(.36+.04*Math.sin(t+i));ctx.globalAlpha=.18;ctx.fillStyle=PITCH_COLORS[i%12];ctx.beginPath();ctx.arc(W/2+Math.cos(a)*r*1.3,H*.45+Math.sin(a)*r*.5,6+3*Math.sin(t*2+i),0,Math.PI*2);ctx.fill();}
   ctx.globalAlpha=1;
  }

@@ -159,3 +159,30 @@
 #music .rr-hud .rr-progress i{background:#c6ff4a}
 @media (max-width:700px){#music .rr-key{flex-direction:column;gap:4px;text-align:center}#music .rr-sep,#music .rr-logo{display:none}}
 #music .rr-pick .rr-song{transform:translateY(-40px)}
+/* ---------- Home look (Dec 30): a rendered stage behind every screen, the
+   Bowling-style header and photo cards, real Ball2 pictures on the pads. */
+#music .rr-stage{background:#070418 url(art/stage.webp?v=1) center/cover no-repeat}
+#music .rr-stage[data-screen=play]{background-position:center 30%}
+#music .rr-top{align-items:center}
+#music .rr-top .rr-btn{background:#0b141bd9;border:1.5px solid #ffffff30;border-radius:14px;box-shadow:0 6px 18px #0006}
+#music .rr-brand{flex-direction:row;gap:0}
+#music .rr-brand .rr-logo,#music .rr-brand .rr-sep,#music .rr-brand small{display:none}
+#music .rr-brand b{font-size:clamp(28px,3.3vw,44px);font-weight:950;letter-spacing:-.035em;background:none;color:#fff;-webkit-background-clip:border-box;background-clip:border-box;text-shadow:0 4px 22px #000b}
+#music .rr-level{position:relative;isolation:isolate;overflow:hidden;width:clamp(200px,25vw,320px);min-height:clamp(210px,36vh,300px);justify-content:flex-end;align-items:flex-start;text-align:left;gap:4px;padding:22px;border:2px solid #ffffff30;border-radius:20px;background:#0b0a18}
+#music .rr-level::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0000 30%,#07051ae8 88%),var(--art) center/cover;transition:transform .5s}
+#music .rr-level[data-level=easy]{--art:url(art/easy.webp?v=1)}#music .rr-level[data-level=medium]{--art:url(art/medium.webp?v=1)}#music .rr-level[data-level=hard]{--art:url(art/hard.webp?v=1)}
+#music .rr-level .rr-pips{position:absolute;top:16px;right:16px;height:auto;gap:6px}
+#music .rr-level .rr-pips span{width:16px;height:16px;animation:none;box-shadow:0 0 10px var(--lv)}
+#music .rr-level b{font-size:clamp(30px,3.4vw,44px);font-weight:950;letter-spacing:-.03em;text-shadow:0 2px 14px #000}
+#music .rr-level small{opacity:.9;text-shadow:0 2px 8px #000}
+#music .rr-level[data-focus=true]{transform:translateY(-8px) scale(1.04);border-color:#bafb45;box-shadow:0 0 0 4px #fff,0 0 0 8px #bafb4566,0 24px 50px #000a}
+#music .rr-level[data-focus=true]::before{transform:scale(1.06)}
+#music .rr-pad-ball{overflow:visible;box-shadow:none;background:center/contain no-repeat;filter:drop-shadow(0 6px 10px #000a)}
+#music .rr-pad[data-pad=blue] .rr-pad-ball{background-image:url(art/ball-blue.webp?v=1)}
+#music .rr-pad[data-pad=red] .rr-pad-ball{background-image:url(art/ball-red.webp?v=1)}
+#music .rr-pad[data-pad=green] .rr-pad-ball{background-image:url(art/ball-green.webp?v=1)}
+#music .rr-pad-ball .rr-part-red,#music .rr-pad-ball .rr-part-green,#music .rr-pad-ball .rr-part-blue{display:none}
+#music .rr-pad{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,#0b0a18e0),#0a0818f0);backdrop-filter:blur(8px)}
+#music .rr-results{background:#0a0818d4;border:1.5px solid #ffffff26;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#music .rr-stage[data-screen=pick] .rr-tag,#music .rr-stage[data-screen=pick] .rr-best{background:#0a0818cc;backdrop-filter:blur(8px);padding:6px 14px;border-radius:999px}
+#music .rr-stage[data-screen=pick] .rr-song-title{text-shadow:0 4px 24px #000,0 0 2px #000}
