@@ -142,10 +142,12 @@ function parse(src,root){
  for(const c of 'bbbb')D.lockTap(c);flush();assert.equal(D.screen,'lock','a wrong pattern only clears');assert.equal(D.entry,'');
  key('r');key('g');key('b');key('b');flush();assert.equal(D.screen,'menu','keys enter the pattern too');
  // Initials, arcade style: two letters each.
- D.openPlayers();assert.equal(D.screen,'players');
+ D.openPlayers();assert.equal(D.screen,'players');D.act('back','ball');assert.equal(D.screen,'players','a toss with fewer than 2 players stays put');
  key('ArrowRight');key('ArrowRight');key('Enter');key('ArrowLeft');key('Enter');assert.deepEqual([...D.seats],['CZ']);
  key('z');key('k');assert.deepEqual([...D.seats],['CZ','ZK']);
  assert.equal(host.querySelectorAll('.sb-seat')[1].querySelector('b').textContent,'ZK');
+ D.act('back','ball');assert.equal(D.screen,'version','a toss on the players screen means That\'s everyone');
+ key('Escape');assert.equal(D.screen,'players','Esc still goes back');
  key('Escape');assert.equal(D.screen,'menu');D.openPlayers();assert.equal(D.seats.length,2);D.seatsDone();assert.equal(D.screen,'version');
  key('ArrowRight');key('Enter');assert.equal(D.screen,'rules');assert.equal(host.querySelector('.gu-stage').dataset.drinking,'true');
  key('Enter');assert.equal(D.screen,'round');assert(D.show.drinking);
