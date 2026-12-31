@@ -432,3 +432,60 @@ Original stock Ryan, independently synthesized complete lines from the same pinn
 - Nice!
 - Oh no!
 - We have a Pass Party champion!
+- Welcome to Spin or Bust!
+- Spin the ball to spin the wheel. Then bank it, or spin again!
+- Round one. Warm up!
+- Round two. The stakes go up!
+- Round three. High rollers!
+- Final spin! Who's going all in?
+- Give it a big spin!
+- Big money!
+- Bank it, or spin again?
+- Banked!
+- Double! Your turn just doubled!
+- Whammy! It's all gone!
+- Ouch. Whammy!
+- Steal! Pick who to rob.
+- Showdown! Highest toss keeps the points!
+- Toss it high!
+- Swap! Trade scores with anyone.
+- Room vote! On three, everybody point!
+- Mystery box! Keep it, or give it away.
+- Jackpot!
+- Oh no. It's a Whammy!
+- You're on a hot streak. Somebody stop them!
+- You're in the lead!
+- You're up!
+- Lost it all!
+- All in! Here we go!
+- Playing it safe.
+- Drink up! Two sips.
+- Give out your sips!
+- Wins Spin or Bust!
+- That's the game!
+- Ay.
+- Bee.
+- See.
+- Dee.
+- Ee.
+- Eff.
+- Jee.
+- Aitch.
+- Eye.
+- Jay.
+- Kay.
+- Ell.
+- Em.
+- En.
+- Oh.
+- Pee.
+- Cue.
+- Are.
+- Ess.
+- Tee.
+- You.
+- Vee.
+- Double-you.
+- Ex.
+- Why.
+- Zee.
