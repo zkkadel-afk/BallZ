@@ -188,7 +188,7 @@
   }catch{voicePlaying=null;}
  }
  function say(...parts){
-  const text=parts.map((p,i)=>/^[A-Z]{2}$/.test(p)&&i<parts.length-1?p+',':p).join(' ');$('.sb-ryan').textContent=text?'Ryan: “'+text+'”':'';
+  const text=parts.map((p,i)=>/^[A-Z]{2}$/.test(p)&&i<parts.length-1?p+',':i>0&&/^[A-Z]{2}$/.test(parts[i-1])?p[0].toLowerCase()+p.slice(1):p).join(' ');$('.sb-ryan').textContent=text?'Ryan: “'+text+'”':'';
   voiceQueue.length=0;try{voicePlaying?.pause();}catch{}voicePlaying=null;
   for(const p of parts){if(/^[A-Z]{2}$/.test(p)){voiceQueue.push({src:clipFor(LETTER_NAMES[p.charCodeAt(0)-65]),letter:true},{src:clipFor(LETTER_NAMES[p.charCodeAt(1)-65]),letter:true});}else voiceQueue.push({src:clipFor(p)});}
   playNext();
