@@ -163,3 +163,7 @@
 #grown-ups .sb-rules .sb-rule-list,#grown-ups .sb-rules .sb-rule-drink{font-size:clamp(14px,1.3vw,19px);gap:7px;padding-top:16px;padding-bottom:16px}
 #grown-ups .sb-overlay{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);background:radial-gradient(circle at 50% 45%,#140a22e6,#07040cf5 70%)}
 #grown-ups .gu-stage[data-screen=play] .gu-art{background:linear-gradient(90deg,#0b0612ee 0%,#0b0612c0 38%,#0b061260 62%,#0b061240 100%),linear-gradient(180deg,transparent 60%,#060309e6),url(../console-shell/art/spin-stage.webp) 65% center/cover,#140a1f}
+#grown-ups .sb-overlay{position:fixed;inset:0;z-index:4}
+#grown-ups .gu-top{z-index:6}
+#grown-ups .sb-board{z-index:5}
+#grown-ups .sb-card{margin-bottom:clamp(60px,9vh,96px)}
