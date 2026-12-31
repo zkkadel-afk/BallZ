@@ -1,0 +1,15 @@
+tepui 15 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/15839/10692
+tepui 16 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/16/31679/21384
+tepui 17 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/17/63358/42769
+tepui 18 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/126716/85539
+tepui 19 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/253433/171078
+brazil 15 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/17484/11650
+brazil 16 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/16/34968/23301
+brazil 17 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/17/69937/46603
+brazil 18 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/139874/93206
+brazil 19 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/279749/186413
+alps 15 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/11585/17112
+alps 16 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/16/23170/34224
+alps 17 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/17/46340/68448
+alps 18 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/92681/136897
+alps 19 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/185362/273794

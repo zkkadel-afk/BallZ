@@ -10,10 +10,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
       - run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/ballz-http.log 2>&1 &
-          google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader --enable-unsafe-swiftshader --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/ballz-chrome" about:blank >/tmp/ballz-chrome.log 2>&1 &
-          node tests/_world-diag.cjs
+          while read name z url; do
+            for q in "" "?blankTile=false"; do
+              out=$(curl -s -o /tmp/t -w "%{http_code} %{content_type} %{size_download}" "$url$q" -H "Origin: https://ballz.zkkadel.workers.dev" -D /tmp/h); echo "TILE $name $z q=[$q] $out md5=$(md5sum </tmp/t|cut -c1-8) acao=$(grep -i access-control-allow-origin /tmp/h|tr -d '\r')"
+            done
+          done < tests/_urls.txt
