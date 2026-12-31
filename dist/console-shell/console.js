@@ -410,11 +410,15 @@
         homeKey.querySelectorAll(':scope>.bz-control-step').forEach(step=>key.append(step.cloneNode(true)));
         const label=(g,t)=>{const b=key.querySelector('[data-gesture="'+g+'"] b');if(b)b.textContent=t;};label('menu','Home');label('back','Back');
         const backCopy=key.querySelector('[data-gesture="back"] small');if(backCopy)backCopy.textContent='Toss';
+        // One Back on this page: the key's Back works with a click too, so the header needs no second Back.
+        const backStep=key.querySelector('[data-gesture="back"]');if(backStep){backStep.classList.add('bz-library-back');backStep.title='Back to Home';backStep.addEventListener('click',backPanel);}
         panelBody.append(key);}
+      // Where each cover's subject sits, so it shows above the covers and right of the name (x% y%).
+      const heroFocus={'ball-pet':'63% 50%',trivia:'63% 62%','price-this':'63% 60%','eight-ballz':'63% 45%','big-catch':'63% 50%',earthball:'63% 38%','pass-party':'63% 55%','smash-shop':'63% 45%','grown-ups':'63% 48%',labs:'63% 80%'};
       let shown='';
       const show=()=>{const t=ready.querySelector('.bz-tile.bz-motion-focus')||(ready.contains(document.activeElement)?document.activeElement.closest('.bz-tile'):null)||ready.querySelector('.bz-tile:hover');
         const entry=list.find(e=>e.id===t?.dataset.game)||(!shown&&list[0]);if(!entry||entry.id===shown)return;shown=entry.id;
-        heroArt.src=art(entry.library?entry.id:entry.image||'more-games');heroTitle.textContent=entry.title;heroDesc.textContent=entry.desc||'';};
+        const heroName=entry.library?entry.id:entry.image||'more-games';heroArt.src=art(heroName);heroArt.style.objectPosition=heroFocus[heroName]||'';heroTitle.textContent=entry.title;heroDesc.textContent=entry.desc||'';};
       libraryWatch=new MutationObserver(show);libraryWatch.observe(ready,{subtree:true,attributes:true,attributeFilter:['class']});
       ready.addEventListener('focusin',show);ready.addEventListener('pointerover',show);show();
     }else if(name==='multiplayer'){

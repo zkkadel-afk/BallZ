@@ -20,11 +20,16 @@ assert(hero.includes('height:calc(100% - var(--gh) - var(--key-h)')&&hero.includ
 assert(css.includes("content:'●  TAP GREEN'"),'the chosen cover says Tap green, as on home');
 assert(rule(sel+' :is(.bz-panel-keys,.bz-quick-key)').includes('display:none'),'the home ball key replaces the panel key');
 assert(css.includes('--cols:2!important'),'phones scroll two covers across');
-for(const page of ['dist/index.html','dist/putt-club.html']){const html=fs.readFileSync(page,'utf8');assert(html.includes('final-polish.css?v=targeted-layout-1-no-saved-race-1-full-more-games-3-home-look-1'),page+' refreshes final-polish.css');assert(html.includes('labs-in-more-1-home-look-1'),page+' refreshes console.js');}
+for(const page of ['dist/index.html','dist/putt-club.html']){const html=fs.readFileSync(page,'utf8');assert(html.includes('final-polish.css?v=targeted-layout-1-no-saved-race-1-full-more-games-3-home-look-1-more-tidy-1'),page+' refreshes final-polish.css');assert(html.includes('labs-in-more-1-home-look-1-more-tidy-1'),page+' refreshes console.js');}
 // The page shows the chosen game's art, name and line, the BallZ header and the home key (Home and Back), with no "1 of 9".
 assert(shell.includes("hero.className='bz-library-hero'")&&shell.includes("copy.className='bz-library-copy'"));
-assert(shell.includes("heroArt.src=art(entry.library?entry.id:entry.image||'more-games')")&&shell.includes('heroTitle.textContent=entry.title')&&shell.includes("heroDesc.textContent=entry.desc||''"));
+assert(shell.includes("const heroName=entry.library?entry.id:entry.image||'more-games';heroArt.src=art(heroName);heroArt.style.objectPosition=heroFocus[heroName]||'';")&&shell.includes('heroTitle.textContent=entry.title')&&shell.includes("heroDesc.textContent=entry.desc||''"));
 assert(shell.includes("label('menu','Home');label('back','Back')"));
+// One Back on the page: the key's Back takes a click, and the header's Back is hidden here.
+assert(shell.includes("backStep.addEventListener('click',backPanel)"),'the key Back works with a click');
+assert(rule(sel+' .bz-close').includes('display:none'),'no second Back in the header');
+// Every cover's subject is framed above the covers.
+for(const n of ['ball-pet','trivia','price-this','eight-ballz','big-catch','earthball','pass-party','smash-shop','grown-ups','labs'])assert(new RegExp("['\\s{,]"+n.replace('-','\\-')+"'?:'63% \\d+%'").test(shell),n+' hero focus');
 assert(shell.includes("brand.className='bz-panel-brand'")&&shell.includes("status.className='bz-panel-status'"));
 assert(!/ OF ' *\+|' of '\s*\+\s*list/.test(shell),'no position count');
 assert(shell.includes("libraryWatch=new MutationObserver(show)")&&shell.includes('libraryWatch?.disconnect();libraryWatch=null;\n    panelBody.replaceChildren();\n    if(name===\'library\')'),'art follows the ball cursor and stops watching when the page changes');
