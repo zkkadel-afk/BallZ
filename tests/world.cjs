@@ -256,6 +256,18 @@ console.log('world load-ahead ok');
  const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
  assert(/blankTile=false/.test(game)&&/addProtocol\('ballzsat'/.test(game),'missing close-ups come back as 404 and fall back to a parent photo');}
 console.log('world close-up photos ok');
+// Mountains: tilt less while the camera is too close to (or inside) a slope.
+{const room=M.cameraRoom(17.5,0);assert(room>50&&room<150,'about 200 pixels of room at street zoom: '+room);
+ assert(M.cameraRoom(10,0)>room*100,'more room when farther out');
+ let lift=0;for(let i=0;i<60;i++)lift=M.nextLift(lift,-500,room,1/60);
+ assert(lift>=50-1e-9,'inside a hill: flattens fully within a second');
+ assert.equal(M.nextLift(20,room*1.5,room,1/60),20,'holds while the room is just enough');
+ assert(M.nextLift(20,room*3,room,1/60)<20,'tilts back once there is plenty of room');
+ assert.equal(M.nextLift(0,room*3,room,1/60),0);
+ assert.equal(M.nextLift(10,NaN,room,1/60),10,'no reading: no change');
+ const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
+ assert(/stepLift\(dt,nz,spinner\.lat\)/.test(game),'the roaming camera keeps clear of the ground');}
+console.log('world mountain camera ok');
 
 // North/south steps: green tap and toss glide one step and settle there exactly.
 {const s=new M.Spinner({lng:0,lat:10});

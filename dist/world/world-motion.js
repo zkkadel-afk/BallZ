@@ -209,6 +209,17 @@
   const s=Math.max(1,size/(1<<d)),m=(1<<d)-1;
   return {sx:(x&m)*s,sy:(y&m)*s,s};
  }
+ // Room the camera should keep above the ground, in metres: about 200 screen
+ // pixels at this zoom (MapLibre's world is 512 pixels wide at zoom 0).
+ function cameraRoom(zoom,lat){return 200*40075016.7*Math.cos(clamp(lat||0,-85,85)*RAD)/(512*Math.pow(2,zoom||0));}
+ // How many degrees less to tilt: grows fast while the camera is too close to
+ // (or inside) a hill, shrinks slowly once it has twice the room it needs.
+ function nextLift(lift,clear,room,dt,max=50){
+  if(!(room>0)||!Number.isFinite(clear))return lift;
+  if(clear<room)return Math.min(max,lift+clamp((room-clear)/room,.25,2)*90*dt);
+  if(clear>room*2)return Math.max(0,lift-12*dt);
+  return lift;
+ }
  // Kid words for how close you are.
  function zoomLevel(zoom,base){const d=zoom-base;return d<1.5?'space':d<5?'country':d<9.5?'city':'street';}
  // Map zoom that makes the whole globe fill about 70% of the shorter side.
@@ -231,5 +242,5 @@
   if(c>=95&&c<=99)return ['⛈️','Thunderstorm'];
   return ['🌍','Weather'];
  }
- return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel,tilesAround,tileKey,tileFallback,tileCrop};
+ return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel,tilesAround,tileKey,tileFallback,tileCrop,cameraRoom,nextLift};
 });

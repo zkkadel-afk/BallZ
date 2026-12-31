@@ -16,4 +16,4 @@ jobs:
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/tmp/ballz-http.log 2>&1 &
           google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader --enable-unsafe-swiftshader --remote-debugging-port=9222 --remote-allow-origins='*' --user-data-dir="$RUNNER_TEMP/ballz-chrome" about:blank >/tmp/ballz-chrome.log 2>&1 &
-          SPOTS='tepui:5.97,-62.53;andes:-13.2,-72.5;brazil:-12,-52;alps:46.55,8.0' node tests/_world-diag.cjs
+          SPOTS='andes:-13.2,-72.5;yosemite:37.73,-119.6;tepui:5.97,-62.53;kauai:22.07,-159.6' node tests/_world-diag.cjs
