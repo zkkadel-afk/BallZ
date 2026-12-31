@@ -29,7 +29,7 @@ async function main(){
   return {zoom:+m.getZoom().toFixed(3),pitch:+m.getPitch().toFixed(1),center:[+c.lat.toFixed(3),+c.lng.toFixed(3)],elev:Math.round(m.transform.elevation||0),terrain:!!m.getTerrain(),loaded:m.areTilesLoaded(),
    proj:m.style.projection?.name||m.getProjection?.()?.type,globeT:m.transform.getProjectionData?undefined:undefined,
    sat:sum(tm.satellite),dem:sum(m.terrain?.tileManager||tm.terrain),
-   clear:(()=>{try{const tr=m.transform,cam=tr.getCameraLngLat();return Math.round(tr.getCameraAltitude()-(m.queryTerrainElevation(cam)??NaN))}catch(e){return String(e)}})(),rtt:m.terrain?Object.keys(m.terrain.tileManager?._renderableTilesKeys||{}).length:null}})()`;
+   clear:(()=>{try{const tr=m.transform,cam=tr.getCameraLngLat(),c=tr.center;return {cam:[cam.lat,cam.lng],alt:tr.getCameraAltitude(),trElev:tr.elevation,qCam:m.queryTerrainElevation(cam),qCamArr:m.queryTerrainElevation([cam.lng,cam.lat]),qCtr:m.queryTerrainElevation(c),zCam:m.terrain.getElevationForLngLatZoom(cam,tr.tileZoom),zCtr:m.terrain.getElevationForLngLatZoom(c,tr.tileZoom),ex:m.terrain.exaggeration}}catch(e){return String(e)}})(),rtt:m.terrain?Object.keys(m.terrain.tileManager?._renderableTilesKeys||{}).length:null}})()`;
  const spots=(process.env.SPOTS||'tepui:5.97,-62.53;kauai:22.07,-159.6;andes:-13.2,-72.5;fjord:61.2,7.0;brazil:-12,-52').split(';');
  for(const s of spots){const [name,ll]=s.split(':'),[lat,lng]=ll.split(',').map(Number);
   for(const k in net)delete net[k];
