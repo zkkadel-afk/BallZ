@@ -1,0 +1,25 @@
+name: Temporary Spin or Bust screenshots (not for main)
+on:
+  push:
+    branches: [ai/claude/spin-shots]
+    paths: ['preview/shots.cjs','dist/grown-ups/**','dist/console-shell/art/**','.github/workflows/spin-shots.yml']
+permissions:
+  contents: write
+concurrency: {group: spin-shots, cancel-in-progress: true}
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Serve and capture
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
+          sleep 2
+          rm -rf preview/out && node preview/shots.cjs preview/out
+      - name: Save shots to this branch only
+        run: |
+          git config user.name "BallZ preview"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview/out && git commit -qm "Spin or Bust screenshots" && for i in 1 2 3; do git pull -q --rebase origin ai/claude/spin-shots && git push -q origin HEAD:refs/heads/ai/claude/spin-shots && break; sleep 5; done
