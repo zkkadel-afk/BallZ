@@ -85,18 +85,22 @@
   $('triviaPairing').hidden=!multiplayer&&p.ready;
   $('triviaGuestSlot').hidden=!multiplayer;
   const play=$('triviaStart');if(play){play.disabled=loading||!requiredReady();text(play,multiplayer?'Let’s play!':'Play');}
-  if($('triviaLobbyStatus'))text($('triviaLobbyStatus'),loading?'Getting questions ready…':!p.supported?'Use Chrome with Bluetooth.':requiredReady()?(multiplayer?'Both players ready. Let’s play!':'Ready to play.') :!p.ready?multiplayer?'1. Connect Player 1’s ball.':'Connect and align Ball2.':s.phase==='calibrating'?'2. Rest Player 2’s ball on a table.':s.busy?'2. Getting Player 2’s ball ready…':s.phase==='error'||s.phase==='stale'||s.id?'2. Try Player 2’s ball again.':'2. Connect Player 2’s ball.');
+  if($('triviaLobbyStatus'))text($('triviaLobbyStatus'),loading?'Getting questions ready…':!p.supported?'Use Chrome with Bluetooth.':requiredReady()?(multiplayer?'Both players ready. Pick your questions!':'Tap green on Easy or Challenging to play.') :!p.ready?multiplayer?'1. Connect Player 1’s ball.':'Connect and align Ball2.':s.phase==='calibrating'?'2. Rest Player 2’s ball on a table.':s.busy?'2. Getting Player 2’s ball ready…':s.phase==='error'||s.phase==='stale'||s.id?'2. Try Player 2’s ball again.':'2. Connect Player 2’s ball.');
  }
  function refreshConnections(force=false){
   const p=primary(),s=link.snapshot(),key=JSON.stringify([p.id,p.phase,p.ready,p.supported,s.id,s.phase,s.ready,s.detail,s.progress]);
   if(!force&&key===lastState)return;lastState=key;refreshCards();
+  if(route&&!match&&primary().ready&&!$('triviaLobby').querySelector('.trivia-focus'))focusMode();
   document.dispatchEvent(new Event('ballz:multiplayer'));
   if(route&&match&&match.phase!=='finished'&&(!requiredReady()||!samePlayers()))pause(!samePlayers()&&requiredReady()?'A different ball is connected.':multiplayer?'A ball needs to reconnect.':'Your ball needs to reconnect.');
   if(route&&match?.pausedAt!==null&&match)renderPause();
  }
  window.BallZMultiplayer={snapshot:()=>({primary:primary(),secondary:link.snapshot(),ready:bothReady()}),mountGuest:guestCard,releaseForPrimary:id=>link.releaseForPrimary(id),disconnectGuest:()=>link.disconnect(),remoteSeat,setRemote,
   disconnectPrimary:()=>{const d=link.handoff();return typeof adoptBall==='function'&&adoptBall(d);},diagnostics:()=>link.diagnostics()};
- function selectMode(next){if(!['kids','adults'].includes(next))return;mode=next;for(const b of root.querySelectorAll('[data-trivia-mode]'))b.setAttribute('aria-pressed',String(b.dataset.triviaMode===mode));sound('move');showBest();}
+ function selectMode(next,quiet=false){if(!['kids','adults'].includes(next))return;mode=next;for(const b of root.querySelectorAll('[data-trivia-mode]'))b.setAttribute('aria-pressed',String(b.dataset.triviaMode===mode));if(!quiet)sound('move');showBest();}
+ // One tap on a difficulty card starts the game, like Racing, Bowling and Putt Club.
+ function playMode(next){const ready=requiredReady()&&!loading;selectMode(next,ready);if(ready)start();}
+ function focusMode(){const list=visibleButtons(),i=list.findIndex(b=>b.dataset.triviaMode===mode);focusMenu(i<0?0:i,false);}
  function visibleButtons(){
   const panel=match?.pausedAt!==null&&match?$('triviaPause'):match?.phase==='finished'?$('triviaFinish'):$('triviaLobby');
   return [...panel.querySelectorAll('button')].filter(b=>!b.hidden&&!b.disabled&&!b.closest('[hidden]')&&b.getClientRects().length);
@@ -172,7 +176,7 @@
   $('triviaCountdown').hidden=false;sound('confirm');render(true);
  }
  function lobby(){
-  pauseMenu?.hide();++loadEpoch;loading=false;match=null;renderedQuestion=-1;revealedRound=-1;lastRender='';wrongUntil=0;countStep=-1;$('triviaCountdown').hidden=true;delete root.dataset.result;$('triviaResult').hidden=true;$('triviaConfetti').hidden=true;$('triviaPlay').hidden=true;$('triviaPause').hidden=true;$('triviaFinish').hidden=true;$('triviaLobby').hidden=false;$('triviaMenu').hidden=true;$('triviaPlay').inert=false;root.querySelector('.trivia-header').inert=false;resetInputs();refreshCards();showBest();if(primary().ready)focusMenu(0,false);
+  pauseMenu?.hide();++loadEpoch;loading=false;match=null;renderedQuestion=-1;revealedRound=-1;lastRender='';wrongUntil=0;countStep=-1;$('triviaCountdown').hidden=true;delete root.dataset.result;$('triviaResult').hidden=true;$('triviaConfetti').hidden=true;$('triviaPlay').hidden=true;$('triviaPause').hidden=true;$('triviaFinish').hidden=true;$('triviaLobby').hidden=false;$('triviaMenu').hidden=true;$('triviaPlay').inert=false;root.querySelector('.trivia-header').inert=false;resetInputs();refreshCards();showBest();if(primary().ready)focusMode();
  }
  // A pause you ask for opens the site's own pause menu, the same one Bowling,
  // Racing and Putt Club use. Ball or link trouble keeps the reconnect panel.
@@ -340,7 +344,6 @@
    text($('triviaPlayerLabel'),multiplayer?'Player 1':'Your score');
    text($('triviaPlayerChip'),multiplayer?'P1':'You');
    text($('triviaFinalLabel'),multiplayer?'Player 1':'Your score');
-   text($('triviaNote'),multiplayer?'Both players answer. Faster right answers score more.':'One guess per question. Faster right answers score more.');
    text($('triviaReconnect1'),multiplayer?'Reconnect ball 1':'Reconnect your ball');
    for(const el of root.querySelectorAll('[data-player="2"]'))el.hidden=!multiplayer;
    for(const el of root.querySelectorAll('[data-guess="0"]'))text(el,multiplayer?'P1':'You');
@@ -351,7 +354,7 @@
  $('triviaConnect1').addEventListener('click',connectPrimary);$('triviaReconnect1').addEventListener('click',connectPrimary);
  $('triviaStart').addEventListener('click',start);$('triviaReplay').addEventListener('click',()=>{lobby();start();});$('triviaNewGame').addEventListener('click',()=>{const again=requiredReady()&&samePlayers();lobby();if(again)start();});
  $('triviaResume').addEventListener('click',resume);$('triviaChangeMode').addEventListener('click',()=>lobby());$('triviaMenu').addEventListener('click',()=>pause('Game paused.'));
- for(const b of root.querySelectorAll('[data-trivia-mode]'))b.addEventListener('click',()=>selectMode(b.dataset.triviaMode));
+ for(const b of root.querySelectorAll('[data-trivia-mode]'))b.addEventListener('click',()=>playMode(b.dataset.triviaMode));
  root.addEventListener('click',e=>{const b=e.target.closest('button'),list=visibleButtons();if(b&&list.includes(b))focusMenu(list.indexOf(b),false);});
  document.addEventListener('visibilitychange',()=>{if(route&&document.hidden)pause('Game paused while away.');refreshConnections(true);});
  document.addEventListener('ballz:connection-ui',()=>refreshConnections(true));
