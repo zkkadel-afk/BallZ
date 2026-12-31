@@ -42,8 +42,8 @@ function engines(){
 // Tune here after floor tests: `easy` degrees count as straight, `full`
 // degrees give the largest curve, `bend` softens the start of the ramp.
 const LINE=Object.freeze({easy:5,full:36,easyHook:.04,bend:1.05,settle:.10,arc:.90,sideArc:2.6,peak:1.3,reverseArc:2.2,maxSeconds:1.3,looseArc:3.4,sureTurn:2*TAU,rest:.35});
-// One blue/red tap is one clear step: two taps reach either edge.
-const SHOT_POWER=72, MAX_MOVE=.40, SPORT_AIM=.028, MOVE_STEP=.20, AIM_STEP=SPORT_AIM/2;
+// Ten blue/red taps cross from the far left to the far right (five from the middle).
+const SHOT_POWER=72, MAX_MOVE=.40, SPORT_AIM=.028, MOVE_STEP=MAX_MOVE/5, AIM_STEP=SPORT_AIM/5;
 function curveFor(degrees){
  const d=Math.abs(degrees),s=Math.sign(degrees);
  if(!(d>0))return 0;
@@ -251,9 +251,9 @@ class BowlingControls{
   }else{this.state='dial';this.status('Blue side up. Hold still.');}
  }
  sportStatus(){
-  const live=this.motion?.enabled;
-  if(this.stage==='move')this.status(live?'Slide left or right · tap green':'Hold blue up to move');
-  else if(this.stage==='aim')this.status(live?'Swing the arrow · tap green':'Hold blue up to aim');
+  // Blue and red taps work in any grip, so Move and Aim never ask for blue on top.
+  if(this.stage==='move')this.status('Slide left or right · tap green');
+  else if(this.stage==='aim')this.status('Swing the arrow · tap green');
   else this.status(this.line.state==='ready'?(this.line.hint==='short'?'Roll a little farther':'Roll straight'):'Set the green line down · red on your right');
  }
  lockStage(){
@@ -294,7 +294,7 @@ class BowlingControls{
   if(this.early>=LINE.sureTurn){this.line.start(q,g);this.setStage('roll');this.bowl();return;}
   if(!this.motion.enabled){
    const m=Math.hypot(...a);
-   this.settle=m>7.6&&m<12.2&&a[1]/m>.75&&Math.hypot(...g)<1.8?this.settle+dt:0;
+   this.settle=m>7.6&&m<12.2&&Math.hypot(...g)<1.8?this.settle+dt:0;
    if(this.settle>=.12){this.motion.start();this.settle=0;}
    this.sportStatus();return;
   }
@@ -549,7 +549,7 @@ class BowlingControls{
   }
  }
 }
-Object.assign(BowlingControls,{MAX_MOVE,SPORT_AIM,SHOT_POWER,LINE,StraightRoll,curveFor});
+Object.assign(BowlingControls,{MAX_MOVE,SPORT_AIM,MOVE_STEP,AIM_STEP,SHOT_POWER,LINE,StraightRoll,curveFor});
 BowlingControls.MAX_AIM=MAX_AIM;BowlingControls.RECOVERY=RECOVERY;
 root.BallZBowlingControls=BowlingControls;
 if(typeof module!=='undefined')module.exports=BowlingControls;

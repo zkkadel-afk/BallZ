@@ -242,6 +242,36 @@ console.log('Spin the World: fling, glide, clicks, single landing, browse vs spi
  const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
  assert(/loadAhead\(\);\n\s*for\(const e of spinner\.step/.test(game),'the frame loop loads ahead while spinning');}
 console.log('world load-ahead ok');
+// Close-up photos: where Esri has none, use the nearest zoomed-out photo.
+{const first=M.tileFallback(18,1000,2000,new Set());
+ assert.deepStrictEqual(first[0],{z:18,x:1000,y:2000,d:0},'tries the tile itself first');
+ assert.deepStrictEqual(first[1],{z:17,x:500,y:1000,d:1},'then its parent');
+ assert.equal(first.length,9,'up to 8 levels out');
+ const known=new Set([M.tileKey(17,500,1000)]),skip=M.tileFallback(18,1001,2001,known);
+ assert.deepStrictEqual(skip[0],{z:16,x:250,y:500,d:2},'skips a parent already known to be missing, and the tile under it');
+ assert(M.tileFallback(2,1,1,new Set()).every(t=>t.z>=0),'never below zoom 0');
+ assert.deepStrictEqual(M.tileCrop(1001,2001,1),{sx:128,sy:128,s:128},'bottom-right quarter of the parent');
+ assert.deepStrictEqual(M.tileCrop(1000,2003,2),{sx:0,sy:192,s:64});
+ assert.equal(M.tileCrop(5,5,9).s,1,'never smaller than one pixel');
+ const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
+ assert(/blankTile=false/.test(game)&&/addProtocol\('ballzsat'/.test(game),'missing close-ups come back as 404 and fall back to a parent photo');}
+console.log('world close-up photos ok');
+// Mountains: tilt less while the camera is too close to (or inside) a slope.
+{const room=M.cameraRoom(17.5,0);assert(room>50&&room<150,'about 200 pixels of room at street zoom: '+room);
+ assert(M.cameraRoom(10,0)>room*100,'more room when farther out');
+ let lift=0;for(let i=0;i<60;i++)lift=M.nextLift(lift,-500,room,1/60);
+ assert(lift>=50-1e-9,'inside a hill: flattens fully within a second');
+ assert.equal(M.nextLift(20,room*1.5,room,1/60),20,'holds while the room is just enough');
+ assert(M.nextLift(20,room*3,room,1/60)<20,'tilts back once there is plenty of room');
+ assert.equal(M.nextLift(0,room*3,room,1/60),0);
+ assert.equal(M.nextLift(10,NaN,room,1/60),10,'no reading: no change');
+ assert(Math.abs(M.groundMetres(-13.2,-72.5,-13.20307,-72.5)-342)<2,'metres between nearby points');
+ assert(Math.abs(M.cameraAltitude(4649,342,50)-4936)<2,'camera height from the tilt');
+ assert.equal(M.cameraAltitude(100,0,0),Infinity,'looking straight down is always clear');
+ assert(M.cameraAltitude(4290,340,50)<4645,'the Andes case: camera below the slope behind it');
+ const game=fs.readFileSync(path.join(root,'dist/world/world-game.js'),'utf8');
+ assert(/stepLift\(dt,nz,spinner\.lat\)/.test(game),'the roaming camera keeps clear of the ground');}
+console.log('world mountain camera ok');
 
 // North/south steps: green tap and toss glide one step and settle there exactly.
 {const s=new M.Spinner({lng:0,lat:10});

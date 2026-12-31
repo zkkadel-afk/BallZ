@@ -104,7 +104,7 @@
  const stage=$('.rr-stage'),canvas=$('.rr-canvas'),ctx=canvas.getContext('2d'),wheel=$('.rr-wheel');
  const audio=AudioKit.create();
  // The site's pause menu, the same one Putt Club and Racing use.
- const pauseMenu=window.BallZPauseMenu?.create({owner:'music',game:'Rhythm Rescue',host:stage,ready:()=>now()-ballAt<1.5,onBack:()=>resume()});
+ const pauseMenu=window.BallZPauseMenu?.create({owner:'music',game:'Rhythm Rescue',host:stage,voice:false,ready:()=>now()-ballAt<1.5,onBack:()=>resume()});
 
  // ---------- saved best stars ----------
  const store=window.BallZPlatform?.createStore?.('music',{validate:Core.validSave});
@@ -121,7 +121,9 @@
  let pointerShake=0,pointerHeld=false,lastPointer=null,keyHeld=false,ballAt=-9;
  const fx={bursts:[],pops:[],ballSquash:0,glow:0,lights:0,pad:{blue:0,green:0,red:0},want:{blue:0,green:0,red:0}};
 
- function speak(words,priority=2){try{window.BallZVoice?.speak?.(words,{channel:'music',priority,replace:true,maxAge:3000,valid:()=>active});}catch{}}
+ // Ryan stays quiet in Rhythm Rescue: songs and sound effects only. The cues
+ // stay in place so his lines can come back by restoring the call below.
+ function speak(words,priority=2){}
 
  // ---------- jukebox ----------
  SONGS.forEach((s,i)=>{
