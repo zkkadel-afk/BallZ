@@ -49,11 +49,13 @@ C.record(p,{ok:true,air:.5,peakRPM:300});assert.equal(p.score,1);assert.equal(p.
 for(let i=1;i<C.HEARTS;i++)assert(!C.hurt(p));assert(C.hurt(p)&&p.out,'three misses end the run');
 
 // 8. The high score board: best first, ties keep the earlier score, top ten only.
+assert.equal(C.INITIALS,2,'two initials');assert.equal(C.cleanInitials('zak'),'ZA');
 const board=[];assert.equal(C.addScore(board,'abc',5,1),1);assert.equal(C.addScore(board,'xyz',9,2),1);assert.equal(C.addScore(board,'qq',5,3),3);
-assert.deepEqual(board.map(e=>e.initials),['XYZ','ABC','QQ']);
+assert.deepEqual(board.map(e=>e.initials),['XY','AB','QQ']);
 for(let i=0;i<12;i++)C.addScore(board,'zz',20+i,10+i);assert.equal(board.length,C.BOARD_SIZE);assert.equal(C.addScore(board,'lo',0,99),0,'a low score does not make a full board');
 assert.equal(C.top(board),31);assert.equal(C.stepLetter('Z',1),'A');assert.equal(C.stepLetter('A',-1),'Z');
-assert.deepEqual(C.cleanBoard([{initials:'a1b',score:3},{score:-1},null]),[{initials:'AB',score:3,at:0}]);
+assert.deepEqual(C.cleanBoard([{initials:'a1bc',score:3},{score:-1},null]),[{initials:'AB',score:3,at:0}]);
+assert(read('pass-party/game.js').includes('<b data-slot="1">A</b></div>'),'two letter boxes');
 
 // 9. Route, page and card.
 const stub=read('console-shell/eight-ballz-route.js');let adapter=null;
