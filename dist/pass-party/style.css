@@ -1,134 +1,235 @@
-/* Pass Party. Scoped to #pass-party only. BallZ home look: deep night
-   party background, lime focus, big rounded cards that read across a room. */
-#pass-party{position:fixed;inset:0;z-index:82;margin:0!important;padding:0!important;max-width:none!important;width:100%;height:100dvh;background:#0b0a1c;color:#fff;overflow:hidden;font-family:inherit;text-align:center;-webkit-user-select:none;user-select:none;--accent:#c8f544;--lime:#c8f544;--blue:#2f7bff;--red:#ff3d55;--green:#3fdc6c}
+/* Pass Party. Scoped to #pass-party only. BallZ home look: a full-bleed
+   cover backdrop, huge white titles, pale frosted pill buttons, the lime
+   focus ring and the home ball key along the bottom. The ball buddy and
+   its props are animated here from data-anim (the move) and data-mood. */
+#pass-party{position:fixed;inset:0;z-index:82;margin:0!important;padding:0!important;max-width:none!important;width:100%;height:100dvh;background:#0a0916;color:#fff;overflow:hidden;font-family:inherit;-webkit-user-select:none;user-select:none;--accent:#c8f544;--lime:#c8f544;--blue:#2f7bff;--red:#ff3d55;--green:#3fdc6c;--glass:#0d0f1ccc}
 #pass-party[hidden],#pass-party [hidden]{display:none!important}
-#pass-party .pp-stage{position:absolute;inset:0}
-#pass-party .pp-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,#3a1d6e 0%,#170f36 45%,#0b0a1c 80%),#0b0a1c;overflow:hidden}
-#pass-party .pp-bg::before{content:'';position:absolute;inset:0;background:url("../console-shell/art/pass-party.webp") center/cover no-repeat;opacity:.38;filter:saturate(1.1) blur(2px);transform:scale(1.04)}
-#pass-party .pp-stage:not([data-screen=front]) .pp-bg::before{opacity:.16;filter:blur(10px)}
-#pass-party .pp-bg i{position:absolute;width:42vmax;height:42vmax;border-radius:50%;filter:blur(60px);opacity:.28;animation:pp-drift 14s ease-in-out infinite alternate}
-#pass-party .pp-bg i:nth-child(1){left:-12vmax;top:-10vmax;background:var(--blue)}
-#pass-party .pp-bg i:nth-child(2){right:-14vmax;top:10vh;background:var(--red);animation-delay:-5s}
-#pass-party .pp-bg i:nth-child(3){left:30vw;bottom:-22vmax;background:var(--lime);opacity:.18;animation-delay:-9s}
-@keyframes pp-drift{to{transform:translate(4vmax,3vmax) scale(1.1)}}
-#pass-party .pp-btn{font:inherit;color:#10122a;background:linear-gradient(#ffffff,#dfe4f4);border:0;border-radius:16px;min-height:48px;padding:10px 20px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #8890b0,0 10px 24px #0007;transition:transform .12s,box-shadow .12s,filter .2s}
-#pass-party .pp-btn:hover{filter:brightness(1.05)}
-#pass-party .pp-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8890b0,0 6px 14px #0007}
-#pass-party .pp-btn:focus-visible,#pass-party .pp-focus{outline:5px solid var(--lime)!important;outline-offset:4px}
-#pass-party .pp-big{font-size:clamp(20px,2.6vw,34px);min-height:64px;padding:12px clamp(24px,3vw,46px);border-radius:22px}
-#pass-party .pp-go{background:linear-gradient(#e2ff7a,#a9e01f);box-shadow:0 6px 0 #5f8a08,0 14px 30px #0008;color:#1a2a00}
+#pass-party .pp-stage{position:absolute;inset:0;text-align:center}
+/* backdrop: the cover art, softened behind play */
+#pass-party .pp-bg{position:absolute;inset:-3%;background:#0a0916 url("../console-shell/art/pass-party.webp") 70% 50%/cover no-repeat;transition:filter .6s,transform .6s}
+#pass-party .pp-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#07060fe6 0%,#07060fa0 38%,#07060f10 70%),linear-gradient(0deg,#07060fd0 0%,#07060f00 34%)}
+#pass-party .pp-stage:not([data-screen=front]) .pp-bg{filter:blur(14px) brightness(.55) saturate(1.2);transform:scale(1.06)}
+#pass-party .pp-stage:not([data-screen=front]) .pp-bg::after{background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--accent) 26%,transparent) 0%,#07060f00 55%),linear-gradient(0deg,#07060fc0,#07060f30 40%,#07060f80)}
+#pass-party .pp-rays{position:absolute;left:50%;top:52%;width:180vmax;height:180vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--accent) 16%,transparent) 0 9deg,transparent 9deg 18deg);mask:radial-gradient(circle,#000 0,#0000 46%);-webkit-mask:radial-gradient(circle,#000 0,#0000 46%);opacity:0;transition:opacity .4s;animation:pp-rot 30s linear infinite;pointer-events:none}
+#pass-party .pp-stage[data-screen=play] .pp-rays,#pass-party .pp-stage[data-screen=over] .pp-rays{opacity:1}
+#pass-party .pp-stage.pp-hurry .pp-rays{animation-duration:6s}
+@keyframes pp-rot{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#pass-party .pp-confetti{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
+#pass-party .pp-stage[data-mood=win] .pp-confetti,#pass-party .pp-stage[data-anim=party] .pp-confetti{opacity:1}
+#pass-party .pp-confetti i{position:absolute;left:calc(var(--x)*1%);top:-4vh;width:12px;height:22px;border-radius:3px;background:var(--c);animation:pp-fall calc(1.6s + var(--d)*.12s) linear infinite;animation-delay:calc(var(--d)*-.17s)}
+@keyframes pp-fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* buttons: the home page's frosted pills */
+#pass-party .pp-btn{font:inherit;cursor:pointer;border:0;transition:transform .12s,filter .2s,box-shadow .2s}
+#pass-party .pp-pill{display:inline-flex;align-items:center;justify-content:center;gap:.45em;color:#10141c;background:linear-gradient(#f1fbf3,#d6eadb);border-radius:14px;min-height:46px;padding:8px 18px;font-weight:850;box-shadow:0 8px 24px #0007,inset 0 1px 0 #fff}
+#pass-party .pp-pill:hover{filter:brightness(1.04)}
+#pass-party .pp-pill:active{transform:translateY(2px) scale(.98)}
+#pass-party .pp-btn:focus-visible,#pass-party .pp-focus{outline:4px solid var(--lime)!important;outline-offset:4px;box-shadow:0 0 0 8px #c8f54433,0 10px 30px #0008}
+#pass-party .pp-big{font-size:clamp(20px,2.3vw,30px);min-height:62px;padding:12px clamp(24px,2.8vw,40px);border-radius:18px}
+#pass-party .pp-play-ic{font-size:.7em}
 /* top bar */
-#pass-party .pp-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 16px 0;z-index:30;pointer-events:none}
+#pass-party .pp-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(18px,env(safe-area-inset-top)) clamp(18px,3vw,40px) 0;z-index:30;pointer-events:none}
 #pass-party .pp-top>*{pointer-events:auto}
-#pass-party .pp-home,#pass-party .pp-pause-btn{min-height:44px;padding:8px 16px;font-size:16px}
-#pass-party .pp-brand{font-weight:950;letter-spacing:.02em;font-size:clamp(16px,1.8vw,22px);opacity:.85;pointer-events:none}
-#pass-party .pp-brand::before{content:'';display:inline-block;width:.9em;height:.9em;margin-right:.4em;border-radius:50%;vertical-align:-.12em;background:linear-gradient(#ff3d55 0 46%,#c8f544 46% 54%,#2f7bff 54%);box-shadow:inset 0 -.12em .2em #0005}
-#pass-party .pp-stage[data-screen=front] .pp-brand{visibility:hidden}
-#pass-party .pp-stage[data-screen=front] .pp-pause-btn,#pass-party .pp-stage[data-screen=players] .pp-pause-btn,#pass-party .pp-stage[data-screen=final] .pp-pause-btn{visibility:hidden}
-/* With the ball, the bottom line names the ball way for Home and the menu. */
+#pass-party .pp-logo{font-weight:950;font-style:italic;font-size:clamp(24px,2.6vw,36px);letter-spacing:-.02em;color:#fff;text-shadow:0 3px 18px #0009}
+#pass-party .pp-logo::first-letter{color:var(--lime)}
+#pass-party .pp-top-right{display:flex;gap:10px}
+#pass-party .pp-home,#pass-party .pp-pause-btn{min-height:40px;font-size:15px;padding:6px 14px;background:#ffffff1c;color:#fff;box-shadow:inset 0 0 0 1px #ffffff2a;backdrop-filter:blur(10px)}
+#pass-party .pp-stage:not([data-screen=play]) .pp-pause-btn{display:none}
 #pass-party .pp-stage[data-input=ball] .pp-home,#pass-party .pp-stage[data-input=ball] .pp-pause-btn{visibility:hidden}
-/* panels */
-#pass-party .pp-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,22px);width:min(92vw,980px);max-height:calc(100dvh - 130px)}
-#pass-party h1,#pass-party h2{margin:0;font-weight:950;letter-spacing:-.03em;line-height:1.02;text-shadow:0 6px 30px #000a}
-#pass-party h2{font-size:clamp(32px,5vw,70px)}
-#pass-party .pp-title{font-size:clamp(64px,11vw,160px);background:linear-gradient(#fff 35%,#e4ff8c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 24px #000b)}
-#pass-party .pp-kicker{margin:0;font-weight:900;font-size:clamp(15px,1.8vw,22px);color:var(--lime);text-transform:uppercase;letter-spacing:.1em}
-#pass-party .pp-sub{margin:0;font-weight:800;font-size:clamp(16px,1.9vw,24px);opacity:.9}
-#pass-party .pp-front{top:auto;bottom:max(7vh,30px);transform:translateX(-50%)}
-#pass-party .pp-best{margin:0;font-weight:900;padding:6px 16px;border-radius:999px;background:#0008;box-shadow:inset 0 0 0 2px #c8f54466}
-/* players */
-#pass-party .pp-add{display:flex;gap:10px;width:min(560px,90vw)}
-#pass-party .pp-name-in{flex:1;min-width:0;font:inherit;font-size:clamp(18px,2vw,24px);font-weight:800;padding:12px 18px;border-radius:16px;border:0;background:#ffffffee;color:#10122a;box-shadow:inset 0 2px 6px #0003}
-#pass-party .pp-name-in:focus{outline:4px solid var(--lime)}
-#pass-party .pp-roster{list-style:none;margin:0;padding:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-height:38vh;overflow:auto;width:100%}
-#pass-party .pp-roster li{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;background:#ffffff18;box-shadow:inset 0 0 0 2px var(--c);font-weight:900;font-size:clamp(16px,1.8vw,22px);animation:pp-in .3s cubic-bezier(.2,1.6,.4,1) both}
-#pass-party .pp-roster li i{width:18px;height:18px;border-radius:50%;background:var(--c)}
-#pass-party .pp-x{min-height:34px;width:34px;padding:0;border-radius:50%;font-size:15px;background:#ffffff26;color:#fff;box-shadow:none}
-#pass-party .pp-stage[data-input=ball] .pp-x{display:none}
-@keyframes pp-in{from{opacity:0;transform:scale(.6)}}
-/* turn card */
-#pass-party .pp-up-name{font-size:clamp(64px,12vw,170px)!important;color:#fff;text-shadow:0 0 40px var(--c),0 8px 30px #000;animation:pp-in .45s cubic-bezier(.2,1.6,.4,1) both;word-break:break-word}
-#pass-party .pp-hearts{display:inline-flex;gap:.22em;vertical-align:middle}
-#pass-party .pp-hearts i{width:1em;height:1em;background:#ffffff30;-webkit-mask:var(--heart) center/contain no-repeat;mask:var(--heart) center/contain no-repeat}
+#pass-party .pp-hud{display:flex;align-items:center;gap:clamp(10px,1.6vw,22px);padding:8px 10px 8px 18px;border-radius:999px;background:var(--glass);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #ffffff22,0 10px 30px #0008;font-weight:900}
+#pass-party .pp-hud-name{font-size:clamp(18px,2vw,26px);letter-spacing:.12em}
+#pass-party .pp-hud-hearts{font-size:clamp(20px,2.2vw,30px)}
+#pass-party .pp-hud-score,#pass-party .pp-hud-best{display:flex;align-items:baseline;gap:6px;padding:4px 14px;border-radius:999px}
+#pass-party .pp-hud-score{background:var(--lime);color:#172300}
+#pass-party .pp-hud-best{background:#ffffff18}
+#pass-party .pp-hud small{font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.75}
+#pass-party .pp-hud b{font-size:clamp(20px,2.4vw,32px);font-variant-numeric:tabular-nums}
+#pass-party .pp-hearts{display:inline-flex;gap:.2em;vertical-align:middle}
+#pass-party .pp-hearts i{width:1em;height:1em;background:#ffffff2e;-webkit-mask:var(--heart) center/contain no-repeat;mask:var(--heart) center/contain no-repeat;transition:background .3s,transform .3s}
 #pass-party .pp-hearts i.pp-on{background:#ff3d6e}
 #pass-party{--heart:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z'/></svg>")}
-#pass-party .pp-up-hearts{font-size:clamp(34px,4.5vw,60px)}
+/* panels */
+#pass-party .pp-panel{position:absolute;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.8vh,20px);width:min(92vw,1000px)}
+#pass-party h1,#pass-party h2{margin:0;font-weight:950;letter-spacing:-.035em;line-height:.98;text-shadow:0 6px 30px #000b}
+#pass-party .pp-kicker{margin:0;font-weight:900;font-size:clamp(15px,1.7vw,22px);color:var(--lime);text-transform:uppercase;letter-spacing:.12em;text-shadow:0 2px 10px #000a}
+#pass-party .pp-sub{margin:0;font-weight:750;font-size:clamp(16px,1.7vw,22px);color:#e9ecf6;text-shadow:0 2px 12px #000c}
+/* front: left-aligned like the home hero */
+#pass-party .pp-front{left:clamp(24px,5vw,80px);top:auto;bottom:clamp(110px,18vh,190px);transform:none;align-items:flex-start;text-align:left;width:min(46vw,640px)}
+#pass-party .pp-title{font-size:clamp(60px,min(8.5vw,16vh),140px);color:#fff;white-space:nowrap}
+#pass-party .pp-scores{position:absolute;right:clamp(20px,4vw,64px);top:clamp(80px,13vh,130px);z-index:10;width:min(300px,30vw);padding:16px 18px;border-radius:22px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px #ffffff22,0 20px 50px #0009;text-align:left}
+#pass-party .pp-scores h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:var(--lime)}
+#pass-party .pp-board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;width:100%}
+#pass-party .pp-board li{display:grid;grid-template-columns:2em 1fr auto;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:#ffffff10;font-weight:900;font-size:clamp(15px,1.5vw,20px)}
+#pass-party .pp-board li span{opacity:.6;font-size:.85em}
+#pass-party .pp-board li b{letter-spacing:.14em}
+#pass-party .pp-board li em{font-style:normal;color:var(--lime);font-variant-numeric:tabular-nums}
+#pass-party .pp-board li[data-place="1"]{background:linear-gradient(90deg,#ffcf3a40,#ffffff10);box-shadow:inset 3px 0 0 #ffcf3a}
+#pass-party .pp-board li[data-place="1"] span::before{content:'★ '}
+#pass-party .pp-board li.pp-new{background:var(--lime);color:#172300;animation:pp-glow 1s ease-in-out infinite alternate}
+#pass-party .pp-board li.pp-new em{color:#172300}
+#pass-party .pp-board li.pp-empty{display:block;font-weight:750;opacity:.75}
+@keyframes pp-glow{to{box-shadow:0 0 24px #c8f544aa}}
+/* initials */
+#pass-party .pp-initials{top:auto;bottom:clamp(110px,17vh,180px)}
+#pass-party .pp-letters{display:flex;gap:clamp(12px,2vw,24px)}
+#pass-party .pp-letters b{display:grid;place-items:center;width:clamp(84px,10vw,130px);height:clamp(104px,12.5vw,160px);border-radius:22px;background:var(--glass);backdrop-filter:blur(10px);font-size:clamp(60px,8vw,110px);font-weight:950;box-shadow:inset 0 0 0 2px #ffffff26,0 14px 40px #0009;cursor:pointer}
+#pass-party .pp-letters b.pp-focus{background:#fff;color:#10141c;animation:pp-bob 1s ease-in-out infinite}
+@keyframes pp-bob{50%{transform:translateY(-6px)}}
+/* the buddy */
+#pass-party .pp-hero-wrap{position:absolute;left:50%;top:37%;width:clamp(260px,52vmin,560px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:9;pointer-events:none;transition:top .45s cubic-bezier(.2,1.3,.4,1),left .45s,width .45s}
+#pass-party .pp-stage[data-screen=front] .pp-hero-wrap{opacity:0}
+#pass-party .pp-stage[data-screen=initials] .pp-hero-wrap{top:27%;width:clamp(200px,38vmin,400px)}
+#pass-party .pp-stage[data-screen=over] .pp-hero-wrap{top:22%;width:clamp(180px,32vmin,340px)}
+#pass-party .pp-hero{width:100%;height:100%;overflow:visible}
+#pass-party .pp-hero-wrap.pp-kick .pp-hero{animation:pp-kick .35s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pp-kick{0%{transform:scale(.6)}100%{transform:none}}
+#pass-party .pp-h-body{transform-box:fill-box;transform-origin:center}
+#pass-party .pp-h-squish{transform-box:fill-box;transform-origin:50% 100%}
+#pass-party .pp-h-edge{fill:none;stroke:#00000040;stroke-width:2}
+#pass-party .pp-h-shadow{fill:#000;opacity:.35;transform-box:fill-box;transform-origin:center}
+#pass-party .pp-pupils circle:not([fill]){fill:#14101f}
+#pass-party .pp-eyes-happy path,#pass-party .pp-eyes-x path{fill:none;stroke:#14101f;stroke-width:5;stroke-linecap:round}
+#pass-party .pp-cheek{fill:#ff8fb0;opacity:.75}
+#pass-party .pp-mouth{fill:#14101f}
+#pass-party .pp-mouth-grin{fill:#6b1426;stroke:#14101f;stroke-width:3;stroke-linejoin:round}
+#pass-party .pp-mouth-wobble{fill:none;stroke:#14101f;stroke-width:4;stroke-linecap:round}
+#pass-party .pp-eyes-happy,#pass-party .pp-eyes-x,#pass-party .pp-mouth-o,#pass-party .pp-mouth-wobble{display:none}
+#pass-party .pp-h-pillow,#pass-party .pp-h-pow,#pass-party .pp-h-lines,#pass-party .pp-h-trail,#pass-party .pp-h-ring,#pass-party .pp-h-ice,#pass-party .pp-h-sweat,#pass-party .pp-h-stars,#pass-party .pp-h-spinfx{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .2s}
+#pass-party .pp-h-pillow-line{fill:none;stroke:#b9a4f5;stroke-width:3;stroke-linecap:round}
+#pass-party .pp-h-pow path{fill:#ffcf3a;stroke:#ff5a00;stroke-width:4;stroke-linejoin:round}
+#pass-party .pp-h-lines path,#pass-party .pp-h-trail path,#pass-party .pp-h-spinfx path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}
+#pass-party .pp-h-ring circle{fill:none;stroke:var(--ring,#fff);stroke-width:7}
+#pass-party .pp-h-ring .pp-h-ring2{stroke-width:3;opacity:.5}
+#pass-party .pp-h-ice circle{fill:#bfefff55;stroke:#e8fbff;stroke-width:3}
+#pass-party .pp-h-ice path{fill:#e8fbff}
+#pass-party .pp-h-sweat path{fill:#8fd8ff}
+#pass-party .pp-h-stars path{fill:#ffe14a;stroke:#ff9f1a;stroke-width:2}
+/* idle and waiting: a gentle bounce */
+#pass-party .pp-stage[data-anim=idle] .pp-h-body,#pass-party .pp-stage[data-anim=ready] .pp-h-body{animation:pp-idle 1.4s ease-in-out infinite}
+@keyframes pp-idle{50%{transform:translateY(-7px)}}
+#pass-party .pp-stage[data-anim=ready] .pp-h-squish{animation:pp-ready .5s ease-in-out infinite}
+@keyframes pp-ready{50%{transform:scale(1.06,.92)}}
+#pass-party .pp-stage[data-anim=wave] .pp-h-body{animation:pp-wave 1.2s ease-in-out infinite}
+@keyframes pp-wave{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+/* spin: whirls, with speed swooshes */
+#pass-party .pp-stage[data-anim=spin] .pp-h-body{animation:pp-spin .45s linear infinite}
+#pass-party .pp-stage[data-anim=spin] .pp-h-spinfx{opacity:1;animation:pp-spin .3s linear infinite}
+@keyframes pp-spin{to{transform:rotate(360deg)}}
+/* toss: flies up and comes back, with a whoosh trail */
+#pass-party .pp-stage[data-anim=toss] .pp-h-body,#pass-party .pp-stage[data-anim=soft] .pp-h-body{animation:pp-toss 1s cubic-bezier(.3,.6,.4,1) infinite}
+#pass-party .pp-stage[data-anim=toss] .pp-h-trail{opacity:1;animation:pp-toss 1s cubic-bezier(.3,.6,.4,1) infinite}
+#pass-party .pp-stage[data-anim=toss] .pp-h-shadow,#pass-party .pp-stage[data-anim=soft] .pp-h-shadow{animation:pp-shadow 1s cubic-bezier(.3,.6,.4,1) infinite}
+@keyframes pp-toss{0%,100%{transform:translateY(0) scale(1.08,.9)}12%{transform:translateY(-6px) scale(.92,1.1)}50%{transform:translateY(-58px) rotate(14deg)}88%{transform:translateY(-4px)}}
+@keyframes pp-shadow{50%{transform:scale(.55);opacity:.15}}
+/* soft catch: floats down onto a pillow */
+#pass-party .pp-stage[data-anim=soft] .pp-h-pillow{opacity:1;animation:pp-pillow 1s cubic-bezier(.3,.6,.4,1) infinite}
+@keyframes pp-pillow{0%,8%,100%{transform:scale(1.06,.84)}30%{transform:none}}
+/* shake: jiggles like jelly */
+#pass-party .pp-stage[data-anim=shake] .pp-h-body{animation:pp-shake .16s linear infinite}
+#pass-party .pp-stage[data-anim=shake] .pp-h-lines{opacity:1;animation:pp-blink .16s steps(2) infinite}
+@keyframes pp-shake{25%{transform:translateX(-9px) rotate(-8deg) scale(1.04,.96)}75%{transform:translateX(9px) rotate(8deg) scale(.96,1.04)}}
+@keyframes pp-blink{50%{opacity:.3}}
+/* slap: squash and a POW */
+#pass-party .pp-stage[data-anim=slap] .pp-h-squish{animation:pp-slap .6s cubic-bezier(.3,1.6,.4,1) infinite}
+#pass-party .pp-stage[data-anim=slap] .pp-h-pow{animation:pp-pow .6s ease-out infinite}
+@keyframes pp-slap{0%,100%{transform:none}20%{transform:scale(1.3,.62)}45%{transform:scale(.9,1.12)}}
+@keyframes pp-pow{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1.05) rotate(8deg)}60%{opacity:0;transform:scale(1.3)}}
+/* freeze: frosted, shivering */
+#pass-party .pp-stage[data-anim=freeze] .pp-h-ice{opacity:1}
+#pass-party .pp-stage[data-anim=freeze] .pp-h-body{animation:pp-shiver .09s linear infinite}
+#pass-party .pp-stage[data-anim=freeze] .pp-mouth-grin{display:none}
+#pass-party .pp-stage[data-anim=freeze] .pp-mouth-wobble{display:block}
+@keyframes pp-shiver{50%{transform:translateX(1.5px)}}
+/* colours: a glowing ring in the asked colour */
+#pass-party .pp-stage[data-anim=color] .pp-h-ring{opacity:1;animation:pp-ring .7s ease-in-out infinite}
+#pass-party .pp-stage[data-color=blue]{--ring:#4d8dff}#pass-party .pp-stage[data-color=red]{--ring:#ff4d64}#pass-party .pp-stage[data-color=green]{--ring:#4dff86}
+#pass-party .pp-stage[data-anim=color] .pp-h-body{animation:pp-idle .7s ease-in-out infinite}
+@keyframes pp-ring{50%{transform:scale(1.12);opacity:.6}}
+/* run: the speed-up dash */
+#pass-party .pp-stage[data-anim=run] .pp-h-body{animation:pp-run .28s linear infinite}
+#pass-party .pp-stage[data-anim=run] .pp-h-sweat{opacity:1;animation:pp-blink .3s steps(2) infinite}
+#pass-party .pp-stage[data-anim=run] .pp-h-lines{opacity:1}
+@keyframes pp-run{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-14px) rotate(-14deg)}}
+/* party: champion bounce */
+#pass-party .pp-stage[data-anim=party] .pp-h-body{animation:pp-win .6s cubic-bezier(.3,1.6,.4,1) infinite}
+/* moods win over the move */
+#pass-party .pp-stage[data-mood=win] .pp-eyes-open,#pass-party .pp-stage[data-mood=fail] .pp-eyes-open{display:none}
+#pass-party .pp-stage[data-mood=win] .pp-eyes-happy{display:block}
+#pass-party .pp-stage[data-mood=win] .pp-h-stars{opacity:1;animation:pp-spin 1.6s linear infinite}
+#pass-party .pp-stage[data-mood=win] .pp-h-body{animation:pp-win .55s cubic-bezier(.3,1.6,.4,1) 2}
+#pass-party .pp-stage[data-mood=win] .pp-h-ice,#pass-party .pp-stage[data-mood=win] .pp-h-pow,#pass-party .pp-stage[data-mood=win] .pp-h-spinfx{opacity:0}
+@keyframes pp-win{0%,100%{transform:translateY(0) scale(1.1,.88)}40%{transform:translateY(-40px) scale(.94,1.08) rotate(-8deg)}}
+#pass-party .pp-stage[data-mood=fail] .pp-eyes-x,#pass-party .pp-stage[data-mood=fail] .pp-mouth-wobble{display:block}
+#pass-party .pp-stage[data-mood=fail] .pp-mouth-grin,#pass-party .pp-stage[data-mood=fail] .pp-cheek{display:none}
+#pass-party .pp-stage[data-mood=fail] .pp-h-body{animation:pp-flop .9s cubic-bezier(.3,1.4,.4,1) forwards}
+#pass-party .pp-stage[data-mood=fail] .pp-h-squish{filter:saturate(.35) brightness(.85)}
+#pass-party .pp-stage[data-mood=fail] .pp-h-sweat{opacity:1}
+#pass-party .pp-stage[data-mood=fail] .pp-h-pow,#pass-party .pp-stage[data-mood=fail] .pp-h-spinfx,#pass-party .pp-stage[data-mood=fail] .pp-h-trail,#pass-party .pp-stage[data-mood=fail] .pp-h-lines,#pass-party .pp-stage[data-mood=fail] .pp-h-ring{opacity:0}
+@keyframes pp-flop{0%{transform:none}25%{transform:translateY(8px) scale(1.25,.7)}55%{transform:translateY(-6px) rotate(-14deg)}100%{transform:translateY(10px) rotate(18deg) scale(1.08,.86)}}
+#pass-party .pp-plus{position:absolute;left:50%;top:2%;transform:translateX(-50%);font-size:clamp(40px,5vw,70px);font-weight:950;opacity:0;text-shadow:0 4px 0 #0006,0 0 30px #000a;white-space:nowrap}
+#pass-party .pp-plus[data-kind=win]{color:var(--lime)}
+#pass-party .pp-plus[data-kind=miss]{color:#ff5d7a}
+#pass-party .pp-plus.pp-plus-on{animation:pp-plus .9s ease-out}
+@keyframes pp-plus{0%{opacity:0;transform:translate(-50%,20px) scale(.5)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-50px) scale(1)}}
 /* challenge */
-#pass-party .pp-word{font-weight:950;font-size:clamp(60px,11vw,160px);letter-spacing:-.03em;line-height:1;color:#fff;text-shadow:0 0 40px var(--accent),0 10px 30px #000}
-#pass-party .pp-word.pp-pop{animation:pp-pop .45s cubic-bezier(.2,1.8,.4,1) both}
-#pass-party .pp-word[data-color=blue]{color:#7fb0ff;text-shadow:0 0 50px var(--blue),0 10px 30px #000}
-#pass-party .pp-word[data-color=red]{color:#ff8090;text-shadow:0 0 50px var(--red),0 10px 30px #000}
-#pass-party .pp-word[data-color=green]{color:#9dffb6;text-shadow:0 0 50px var(--green),0 10px 30px #000}
-@keyframes pp-pop{0%{transform:scale(.3) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
-#pass-party .pp-move-host{display:flex;justify-content:center;min-height:0}
-#pass-party .pp-move-host .bz-move-card{position:relative!important;inset:auto!important;transform:none!important;width:min(340px,62vw)!important;height:auto;box-shadow:0 10px 30px #0006}
+#pass-party .pp-play{top:auto;bottom:clamp(64px,9vh,100px);gap:clamp(8px,1.4vh,16px)}
+#pass-party .pp-word{font-weight:950;font-size:clamp(52px,min(8vw,13vh),130px);letter-spacing:-.035em;line-height:1;color:#fff;-webkit-text-stroke:3px #0006;paint-order:stroke fill;text-shadow:0 6px 0 color-mix(in srgb,var(--accent) 60%,#000),0 0 50px var(--accent),0 12px 30px #000}
+#pass-party .pp-word.pp-pop{animation:pp-pop .5s cubic-bezier(.2,1.8,.4,1) both}
+#pass-party .pp-word[data-color=blue]{color:#9cc2ff}#pass-party .pp-word[data-color=red]{color:#ffa0ad}#pass-party .pp-word[data-color=green]{color:#a8ffc0}
+@keyframes pp-pop{0%{transform:scale(.2) rotate(-10deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:none}}
 #pass-party .pp-pad{display:flex;gap:clamp(14px,3vw,40px)}
-#pass-party .pp-color{width:clamp(90px,13vw,170px);height:clamp(90px,13vw,170px);border-radius:50%;padding:0}
-#pass-party .pp-color[data-color=blue]{background:radial-gradient(circle at 35% 30%,#8db8ff,var(--blue) 60%,#1438a0);box-shadow:0 6px 0 #0d2a7a,0 14px 30px #0008}
-#pass-party .pp-color[data-color=red]{background:radial-gradient(circle at 35% 30%,#ff9aa6,var(--red) 60%,#a0122a);box-shadow:0 6px 0 #7a0d1e,0 14px 30px #0008}
-#pass-party .pp-color[data-color=green]{background:radial-gradient(circle at 35% 30%,#b6ffc8,var(--green) 60%,#167a36);box-shadow:0 6px 0 #0e5a26,0 14px 30px #0008}
-#pass-party .pp-timer{width:min(720px,84vw);height:16px;border-radius:999px;background:#ffffff1c;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff22}
-#pass-party .pp-timer i{display:block;height:100%;background:linear-gradient(90deg,#ff3d55,#ffcf3a 30%,var(--lime));transform-origin:left;border-radius:inherit}
-#pass-party .pp-result{margin:0;min-height:1.2em;font-weight:950;font-size:clamp(28px,4vw,56px)}
+#pass-party .pp-color{width:clamp(80px,10vw,140px);height:clamp(80px,10vw,140px);border-radius:50%;padding:0;box-shadow:0 6px 0 #0006,0 14px 30px #0008,inset 0 -8px 16px #0005,inset 0 6px 10px #fff6}
+#pass-party .pp-color[data-color=blue]{background:radial-gradient(circle at 35% 30%,#a8c8ff,var(--blue) 55%,#1438a0)}
+#pass-party .pp-color[data-color=red]{background:radial-gradient(circle at 35% 30%,#ffb0ba,var(--red) 55%,#a0122a)}
+#pass-party .pp-color[data-color=green]{background:radial-gradient(circle at 35% 30%,#c4ffd4,var(--green) 55%,#167a36)}
+#pass-party .pp-stage[data-input=ball] .pp-pad{pointer-events:none}
+#pass-party .pp-stage[data-color=blue] .pp-color[data-color=blue],#pass-party .pp-stage[data-color=red] .pp-color[data-color=red],#pass-party .pp-stage[data-color=green] .pp-color[data-color=green]{animation:pp-bob .5s ease-in-out infinite;outline:5px solid #fff;outline-offset:5px}
+#pass-party .pp-timer{position:relative;width:min(760px,84vw);height:14px;border-radius:999px;background:#ffffff1c;box-shadow:inset 0 0 0 2px #ffffff22}
+#pass-party .pp-timer i{position:absolute;inset:0;background:linear-gradient(90deg,#ff3d55,#ffcf3a 30%,var(--accent));transform-origin:left;border-radius:inherit}
+#pass-party .pp-fuse-spark{position:absolute;top:50%;left:100%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(#fff 0,#ffe27a 25%,#ff7a00 55%,#ff7a0000 72%);animation:pp-spark .12s infinite alternate}
+@keyframes pp-spark{to{transform:scale(1.4) rotate(45deg)}}
+#pass-party .pp-stage.pp-hurry .pp-timer{animation:pp-shakebar .12s infinite}
+@keyframes pp-shakebar{50%{transform:translateX(2px)}}
+#pass-party .pp-result{margin:0;min-height:1.2em;font-weight:950;font-size:clamp(26px,3.4vw,48px);text-shadow:0 3px 14px #000c}
 #pass-party .pp-result[data-kind=win]{color:var(--lime);animation:pp-pop .35s both}
-#pass-party .pp-result[data-kind=miss]{color:#ff6b80;animation:pp-shake .45s both}
-@keyframes pp-shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
-/* bomb */
-#pass-party .pp-bomb-art{position:relative;width:clamp(170px,26vw,320px);height:clamp(170px,26vw,320px)}
-#pass-party .pp-bomb-ball{position:absolute;inset:12% 6% 0 6%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#6a6a80 0,#22222e 30%,#06060a 70%);box-shadow:0 20px 50px #000c,inset -14px -18px 40px #000,0 0 0 0 #ff6a00}
-#pass-party .pp-bomb-ball::after{content:'';position:absolute;left:50%;top:-8%;width:22%;height:16%;transform:translateX(-50%);border-radius:30%;background:linear-gradient(#777,#333)}
-#pass-party .pp-bomb-ball.pp-thump{animation:pp-thump .16s ease-out}
-@keyframes pp-thump{50%{transform:scale(1.05)}}
-#pass-party .pp-fuse{position:absolute;left:50%;top:0;width:44%;height:8px;transform:translateX(-4%) rotate(-28deg);transform-origin:left;border-radius:6px;background:#ffffff18}
-#pass-party .pp-fuse i{display:block;height:100%;background:#d9b07a;border-radius:inherit;transform-origin:left}
-#pass-party .pp-fuse i::after{content:'';position:absolute;right:-10px;top:-10px;width:28px;height:28px;border-radius:50%;background:radial-gradient(#fff 0,#ffe27a 25%,#ff7a00 55%,transparent 70%);animation:pp-spark .15s infinite alternate}
-#pass-party .pp-fuse i{position:relative}
-#pass-party .pp-stage[data-screen=bomb] .pp-bomb-word{font-size:clamp(40px,7vw,96px)}
-@keyframes pp-spark{to{transform:scale(1.5) rotate(40deg)}}
-#pass-party .pp-stage[data-heat="1"] .pp-bomb-art{animation:pp-jit .5s infinite}
-#pass-party .pp-stage[data-heat="2"] .pp-bomb-art{animation:pp-jit .25s infinite}
-#pass-party .pp-stage[data-heat="3"] .pp-bomb-art{animation:pp-jit .12s infinite}
-#pass-party .pp-stage[data-heat="3"] .pp-bomb-ball{box-shadow:0 20px 50px #000c,inset -14px -18px 40px #000,0 0 60px 10px #ff4a00aa}
-@keyframes pp-jit{25%{transform:translate(-3px,2px) rotate(-2deg)}75%{transform:translate(3px,-2px) rotate(2deg)}}
-#pass-party .pp-lock{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 40px;border-radius:28px;animation:pp-pop .3s both}
-#pass-party .pp-lock b{font-size:clamp(36px,6vw,80px);font-weight:950}
-#pass-party .pp-lock span{font-weight:900;font-size:clamp(16px,2vw,24px)}
-#pass-party .pp-lock[data-color=blue]{background:var(--blue);box-shadow:0 0 60px var(--blue)}
-#pass-party .pp-lock[data-color=red]{background:var(--red);box-shadow:0 0 60px var(--red)}
-#pass-party .pp-lock[data-color=green]{background:var(--green);color:#03250e;box-shadow:0 0 60px var(--green)}
-/* who had it */
-#pass-party .pp-boom{font-size:clamp(50px,9vw,120px);font-weight:950;color:#ffcf3a;text-shadow:0 0 40px #ff5a00,0 6px 0 #a33a00;animation:pp-pop .5s both}
-#pass-party .pp-pick-list{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-height:46vh;overflow:auto;padding:10px;width:100%}
-#pass-party .pp-pick-card{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:150px;padding:14px 20px;border-radius:20px;box-shadow:0 5px 0 #8890b0,0 12px 26px #0007,inset 0 -6px 0 var(--c)}
-#pass-party .pp-pick-card b{font-size:clamp(20px,2.4vw,30px)}
-#pass-party .pp-pick-card .pp-hearts{font-size:22px}
-#pass-party .pp-pick-card.pp-hit{animation:pp-shake .5s both;background:#ffd0d6}
-/* scoreboard down the side */
-#pass-party .pp-side{position:absolute;right:12px;top:70px;bottom:60px;z-index:12;width:min(230px,28vw);overflow:auto;pointer-events:none}
-#pass-party .pp-side ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-#pass-party .pp-side li{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;padding:6px 12px;border-radius:14px;background:#0009;box-shadow:inset 4px 0 0 var(--c);text-align:left;font-size:15px}
-#pass-party .pp-side li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#pass-party .pp-side li em{font-style:normal;font-weight:950;color:var(--lime);grid-row:1/3;grid-column:2;font-size:22px}
-#pass-party .pp-side li .pp-hearts{font-size:13px}
-#pass-party .pp-side li.pp-now{background:#ffffff26;box-shadow:inset 6px 0 0 var(--c),0 0 0 2px var(--c)}
-#pass-party .pp-side li.pp-out{opacity:.38}
-@media(max-width:760px){#pass-party .pp-side{display:none!important}}
-/* end */
-#pass-party .pp-table{border-collapse:separate;border-spacing:0 6px;font-weight:850;font-size:clamp(14px,1.6vw,20px);max-width:100%}
-#pass-party .pp-table th{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.7;padding:0 12px}
-#pass-party .pp-table td{padding:8px 12px;background:#ffffff14}
-#pass-party .pp-table td:first-child{border-radius:12px 0 0 12px;text-align:left;box-shadow:inset 4px 0 0 var(--c)}
-#pass-party .pp-table td:last-child{border-radius:0 12px 12px 0}
-#pass-party .pp-table td i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}
-#pass-party .pp-final-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-#pass-party .pp-final .pp-table{display:block;max-height:40vh;overflow:auto}
-/* hints and flashes */
-#pass-party .pp-nav-hint{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;padding:8px 18px;border-radius:999px;background:#000a;font-weight:850;font-size:clamp(13px,1.5vw,18px);z-index:20;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#pass-party .pp-result[data-kind=miss]{color:#ff6b80;animation:pp-nope .45s both}
+@keyframes pp-nope{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+#pass-party .pp-do{font-size:clamp(17px,1.8vw,22px)}
+/* speed up banner */
+#pass-party .pp-speed{position:absolute;left:0;right:0;top:6%;z-index:26;display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none}
+#pass-party .pp-speed b{padding:10px 60px;font-size:clamp(46px,8vw,120px);font-weight:950;font-style:italic;color:#172300;background:var(--lime);transform:skewX(-12deg);box-shadow:0 12px 40px #000a}
+#pass-party .pp-speed span{margin-top:8px;font-weight:900;font-size:clamp(18px,2vw,26px);text-shadow:0 2px 10px #000}
+#pass-party .pp-speed.pp-speed-on{animation:pp-speedin 1.5s cubic-bezier(.2,1,.3,1)}
+@keyframes pp-speedin{0%{opacity:1;transform:translateX(110%)}20%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-110%)}}
+/* game over */
+#pass-party .pp-over{top:auto;bottom:clamp(76px,11vh,120px);gap:10px}
+#pass-party .pp-over-score{font-size:clamp(48px,min(7vw,11vh),110px)}
+#pass-party .pp-over-score span{color:var(--lime);letter-spacing:.08em;margin-right:.2em}
+#pass-party .pp-over .pp-board{width:min(420px,86vw);max-height:24vh;overflow:auto}
+#pass-party .pp-over-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+/* challenge wipe: bold stripes sweep across between challenges */
+#pass-party .pp-wipe{position:absolute;inset:0;z-index:28;pointer-events:none;display:flex;overflow:hidden}
+#pass-party .pp-wipe i{flex:1;background:var(--accent);transform:translateY(-101%) skewY(-6deg)}
+#pass-party .pp-wipe i:nth-child(2n){background:color-mix(in srgb,var(--accent) 70%,#fff)}
+#pass-party .pp-wipe.pp-wipe-on i{animation:pp-wipe .5s cubic-bezier(.6,0,.4,1)}
+#pass-party .pp-wipe.pp-wipe-on i:nth-child(2){animation-delay:.03s}#pass-party .pp-wipe.pp-wipe-on i:nth-child(3){animation-delay:.06s}#pass-party .pp-wipe.pp-wipe-on i:nth-child(4){animation-delay:.09s}#pass-party .pp-wipe.pp-wipe-on i:nth-child(5){animation-delay:.12s}
+@keyframes pp-wipe{0%{transform:translateY(-101%) skewY(-6deg)}45%,55%{transform:translateY(0) skewY(-6deg)}100%{transform:translateY(101%) skewY(-6deg)}}
+/* the home page's ball key */
+#pass-party .pp-keys{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:6px 10px;border-radius:18px;background:var(--glass);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #c8f54440,0 10px 30px #0008}
+#pass-party .pp-keys>span{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:4px 14px;text-align:left;border-right:1px solid #ffffff18}
+#pass-party .pp-keys>span:last-child{border-right:0}
+#pass-party .pp-keys b{font-size:15px;font-weight:850}
+#pass-party .pp-keys em{grid-column:2;font-style:normal;font-weight:850;font-size:15px}
+#pass-party .pp-keys em[data-c=blue]{color:#7fb0ff}#pass-party .pp-keys em[data-c=red]{color:#ff8a9a}#pass-party .pp-keys em[data-c=green]{color:#c8f544}#pass-party .pp-keys em[data-c=toss]{color:#d9a7ff}#pass-party .pp-keys em[data-c=key]{color:#c8f544}
+#pass-party .pp-keyball{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:linear-gradient(#ff3d55 0 45%,#c8f544 45% 55%,#2f7bff 55%);box-shadow:inset -3px -4px 6px #0006;position:relative}
+#pass-party .pp-keyball::after{content:'';position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0005}
+#pass-party .pp-keyball[data-c=blue]::after{left:2px;bottom:3px}#pass-party .pp-keyball[data-c=red]::after{right:2px;top:3px}#pass-party .pp-keyball[data-c=green]::after{left:50%;top:50%;transform:translate(-50%,-50%)}
+#pass-party .pp-keyball[data-c=toss]::after{content:'↑';background:none;box-shadow:none;color:#fff;font-weight:900;right:-10px;top:-6px;width:auto;height:auto;font-size:18px}
+#pass-party .pp-keyball[data-c=key]{background:#ffffff26;border-radius:7px}#pass-party .pp-keyball[data-c=key]::after{content:'⌨';background:none;box-shadow:none;left:5px;top:3px;width:auto;height:auto;font-size:15px;color:#fff}
+/* flashes */
 #pass-party .pp-flash{position:absolute;inset:0;pointer-events:none;z-index:25;opacity:0}
 #pass-party .pp-flash.pp-flash-on{animation:pp-flash .6s ease-out}
 #pass-party .pp-flash[data-kind=win]{background:radial-gradient(circle,#c8f54455,transparent 70%)}
-#pass-party .pp-flash[data-kind=miss]{background:radial-gradient(circle,transparent 40%,#ff2d4a66)}
-#pass-party .pp-flash[data-kind=boom]{background:radial-gradient(circle,#fff 0,#ffd23a 20%,#ff5a00 45%,#ff000000 75%);animation-duration:1.2s}
+#pass-party .pp-flash[data-kind=miss]{background:radial-gradient(circle,transparent 40%,#ff2d4a77)}
 @keyframes pp-flash{0%{opacity:1}100%{opacity:0}}
+@media(max-width:760px){#pass-party .pp-front{width:auto;right:24px;bottom:auto;top:14vh}#pass-party .pp-scores{top:auto;bottom:90px;left:24px;right:24px;width:auto}#pass-party .pp-keys>span{padding:4px 8px}#pass-party .pp-keys b{display:none}}
 @media(prefers-reduced-motion:reduce){#pass-party *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
-#pass-party .pp-move-host .bz-mc-art{width:min(260px,52vw)!important;height:auto!important;aspect-ratio:8/5}

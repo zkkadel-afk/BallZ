@@ -1,7 +1,8 @@
 /* Pass Party: rules and ball readers, no DOM. Quick ball challenges back to
-   back; a miss costs a heart and the ball goes to the next player. Bomb
-   rounds pass one ticking ball around the room. Every number shown comes
-   straight from the ball's sensors (turns, airtime, peak g, shake count). */
+   back for one player at a time; a miss costs a heart, three misses end the
+   run, and the score goes on the high score board for the next player to
+   beat. Every number shown comes straight from the ball's sensors (turns,
+   airtime, peak g, shake count). */
 (function(root,factory){
  const api=factory();
  if(typeof module==='object'&&module.exports)module.exports=api;else root.BallZPassPartyCore=api;
@@ -10,8 +11,7 @@
  const G=9.81,TAU=Math.PI*2;
  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
  const HEARTS=3;
- const COLORS=['#ffcf3a','#5fd6c8','#ff5a8a','#8fd16a','#c98bff','#6fb6ff','#ff9f43','#f5f5f5'];
- // Each challenge: one big word, a move-card gesture, and what the ball must do.
+  // Each challenge: one big word, a move-card gesture, and what the ball must do.
  const GAMES=[
   {id:'spin',word:'Spin it!',gesture:'twist',line:'One full spin',voice:'Spin it!',keys:'S'},
   {id:'toss',word:'Toss it!',gesture:'toss-plain',line:'Up and catch',voice:'Toss it!',keys:'Space'},
@@ -102,47 +102,26 @@
   return '';
  }
 
- // ---------- players ----------
- function makePlayer(name,i){return {id:i,name:String(name||'').trim().slice(0,18)||'Player '+(i+1),color:COLORS[i%COLORS.length],hearts:HEARTS,points:0,bestStreak:0,bestAir:0,bestRPM:0,out:false};}
- function makePlayers(names){return (names.length?names:['Player 1']).map(makePlayer);}
- const alive=ps=>ps.filter(p=>!p.out);
- function nextIndex(ps,i){if(!ps.length)return -1;for(let k=1;k<=ps.length;k++){const j=(i+k)%ps.length;if(!ps[j].out)return j;}return -1;}
+ // ---------- one player, three hearts ----------
+ function makePlayer(initials){return {initials:cleanInitials(initials)||'???',hearts:HEARTS,score:0,bestStreak:0,bestAir:0,bestRPM:0,out:false};}
  function hurt(p){p.hearts=Math.max(0,p.hearts-1);if(p.hearts===0)p.out=true;return p.out;}
- function record(p,r){if(!r.ok)return;p.points++;if(r.air)p.bestAir=Math.max(p.bestAir,r.air);if(r.peakRPM)p.bestRPM=Math.max(p.bestRPM,r.peakRPM);}
- // Game over: one left with friends, none left solo.
- function over(ps){return ps.length>1?alive(ps).length<=1:alive(ps).length===0;}
- function standings(ps){return [...ps].sort((a,b)=>(a.out-b.out)||(b.hearts-a.hearts)||(b.points-a.points)||(a.id-b.id));}
- // A bomb round comes every few turns once there are two or more players left.
- const BOMB_EVERY=3;
- const bombDue=(ps,turns)=>alive(ps).length>=2&&turns>0&&turns%BOMB_EVERY===0;
+ function record(p,r){if(!r.ok)return;p.score++;if(r.air)p.bestAir=Math.max(p.bestAir,r.air);if(r.peakRPM)p.bestRPM=Math.max(p.bestRPM,r.peakRPM);}
 
- // ---------- the bomb ----------
- // A hidden fuse; the tick speeds up as it burns down.
- function bomb(rand=Math.random){return {fuse:12+rand()*14,t:0,lit:false,lock:null,inAir:false,passes:0,low:0,blown:false,landPeak:0};}
- function tickGap(b){const left=Math.max(0,b.fuse-b.t);return clamp(left/14,.0,1)*.75+.1;}
- function heat(b){return clamp(b.t/b.fuse);}
- // Feed the bomb the ball's motion. Returns 'release', 'catch', 'blocked' or null.
- function bombPush(b,a,dt,rand=Math.random){
-  if(!b.lit||b.blown)return null;
-  const mag=Math.hypot(...a)/G;let ev=null;
-  if(!Number.isFinite(mag))return null;
-  if(mag<.35){b.low+=dt;if(!b.inAir&&b.low>=MIN_AIR){b.inAir=true;ev=b.lock?'blocked':'release';}}
-  else{
-   if(b.inAir&&mag>.7){b.inAir=false;if(b.blockedFlight)ev='land';else{b.passes++;ev='catch';if(!b.lock&&rand()<.4)b.lock=['blue','red','green'][Math.floor(rand()*3)];}b.blockedFlight=false;}
-   b.low=0;
-  }
-  if(ev==='blocked')b.blockedFlight=true;
-  return ev;
+ // ---------- the high score board ----------
+ const LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ const BOARD_SIZE=10;
+ function cleanInitials(v){return String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);}
+ function cleanBoard(v){return Array.isArray(v)?v.filter(e=>e&&typeof e==='object'&&Number.isInteger(e.score)&&e.score>=0&&e.score<10000).map(e=>({initials:cleanInitials(e.initials)||'???',score:e.score,at:Number.isFinite(e.at)?e.at:0})).sort(rank).slice(0,BOARD_SIZE):[];}
+ const rank=(a,b)=>b.score-a.score||a.at-b.at;
+ // Returns the place (1 = top), or 0 when the score did not make the board.
+ function addScore(board,initials,score,at=Date.now()){
+  const e={initials:cleanInitials(initials)||'???',score:Math.max(0,Math.floor(score)||0),at};
+  board.push(e);board.sort(rank);const place=board.indexOf(e)+1;board.length=Math.min(board.length,BOARD_SIZE);
+  return place<=BOARD_SIZE?place:0;
  }
- function bombTap(b,action){if(!b.lock)return false;if(TAP[action]===b.lock){b.lock=null;return true;}return false;}
- function bombStep(b,dt){if(!b.lit||b.blown)return false;b.t+=dt;if(b.t>=b.fuse){b.blown=true;return true;}return false;}
- // Keyboard and mouse pass: no sensor, just move it on.
- function bombPass(b,rand=Math.random){if(!b.lit||b.blown)return 'none';if(b.lock)return 'blocked';b.passes++;if(rand()<.4)b.lock=['blue','red','green'][Math.floor(rand()*3)];return 'catch';}
+ const top=board=>board.length?board[0].score:0;
+ function stepLetter(ch,dir){const i=LETTERS.indexOf(ch);return LETTERS[((i<0?0:i)+dir+26)%26];}
 
- // ---------- names kept on this device ----------
- function cleanNames(v){return Array.isArray(v)?v.filter(s=>typeof s==='string').map(s=>s.trim().slice(0,18)).filter(Boolean).slice(0,40):[];}
-
- return {G,HEARTS,COLORS,GAMES,game,timeFor,pick,reader,push,tap,timeout,statOf,TAP,SHAKES,SOFT_G,SLAP_G,MIN_AIR,
-  makePlayer,makePlayers,alive,nextIndex,hurt,record,over,standings,BOMB_EVERY,bombDue,
-  bomb,tickGap,heat,bombPush,bombTap,bombStep,bombPass,cleanNames,clamp};
+ return {G,HEARTS,GAMES,game,timeFor,pick,reader,push,tap,timeout,statOf,TAP,SHAKES,SOFT_G,SLAP_G,MIN_AIR,
+  makePlayer,hurt,record,LETTERS,BOARD_SIZE,cleanInitials,cleanBoard,addScore,top,stepLetter,clamp};
 });

@@ -1,6 +1,6 @@
 /* Pass Party: the ball readers for each challenge (synthetic motion only, not
-   live hardware), hearts and turns for one or many players, the Hot Potato
-   Bomb round, the route stub and the More Games card. */
+   live hardware), hearts, the high score board, the route stub and the
+   More Games card. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const dist=path.join(__dirname,'..','dist'),read=f=>fs.readFileSync(path.join(dist,f),'utf8');
 const C=require(path.join(dist,'pass-party/core.js'));
@@ -43,26 +43,17 @@ r=run('freeze',[...hold(.9),...Array.from({length:200},()=>[rest,[4,0,0]])]);ass
 r=C.reader('red');assert(!C.tap(r,'left'));assert(!r.done,'wrong colour: no penalty');assert(C.tap(r,'right'));assert(r.ok);
 r=C.reader('blue');C.timeout(r);assert(r.done&&!r.ok,'time ran out');
 
-// 7. Players: any number, hearts, turn order skips players who are out.
-const many=C.makePlayers(Array.from({length:12},(_,i)=>'P'+i));assert.equal(many.length,12,'no player cap');
-assert(many.every(p=>p.hearts===C.HEARTS));
-const ps=C.makePlayers(['Ann','Bo','Cy']);
-for(let i=0;i<C.HEARTS;i++)C.hurt(ps[1]);assert(ps[1].out);assert.equal(C.nextIndex(ps,0),2,'Bo is skipped');
-assert(!C.over(ps));for(let i=0;i<C.HEARTS;i++)C.hurt(ps[2]);assert(C.over(ps),'one left wins');assert.equal(C.standings(ps)[0].name,'Ann');
-const solo=C.makePlayers(['Me']);assert(!C.over(solo),'solo keeps going');for(let i=0;i<C.HEARTS;i++)C.hurt(solo[0]);assert(C.over(solo));
-assert(!C.bombDue(solo,3),'no bomb when playing alone');assert(C.bombDue(C.makePlayers(['a','b']),C.BOMB_EVERY));
-assert.deepEqual(C.cleanNames([' Zach ',5,'','x'.repeat(30)]),['Zach','x'.repeat(18)]);
+// 7. One player, three hearts; speed comes from the run's score.
+const p=C.makePlayer('zk');assert.equal(p.initials,'ZK');assert.equal(p.hearts,C.HEARTS);
+C.record(p,{ok:true,air:.5,peakRPM:300});assert.equal(p.score,1);assert.equal(p.bestAir,.5);
+for(let i=1;i<C.HEARTS;i++)assert(!C.hurt(p));assert(C.hurt(p)&&p.out,'three misses end the run');
 
-// 8. Hot Potato Bomb: a toss passes it; a colour lock must be tapped first.
-const seq=(vals)=>{let i=0;return ()=>vals[i++%vals.length];};
-let b=C.bomb(()=>.5);assert(b.fuse>=12&&b.fuse<=26);b.lit=true;
-const evs=[];const feed=(a,n)=>{for(let i=0;i<n;i++){const e=C.bombPush(b,a,dt,seq([.1,0]));if(e)evs.push(e);}};
-feed(rest,200);feed([0,0,.1*G],300);feed(rest,200);
-assert.deepEqual(evs,['release','catch'],'a toss is one release and one catch');assert.equal(b.passes,1);assert.equal(b.lock,'blue','that catch flashed blue');
-evs.length=0;feed([0,0,.1*G],300);feed(rest,200);assert.deepEqual(evs,['blocked','land'],'tossing before the colour is not a pass');assert.equal(b.passes,1);
-assert(!C.bombTap(b,'right'));assert.equal(b.lock,'blue','a wrong colour changes nothing');assert(C.bombTap(b,'left'));assert.equal(b.lock,null);
-assert(C.tickGap({fuse:20,t:0})>C.tickGap({fuse:20,t:19}),'the tick speeds up');
-b=C.bomb(()=>0);b.lit=true;let boom=false;for(let i=0;i<30*60&&!boom;i++)boom=C.bombStep(b,1/60);assert(boom&&b.blown,'it always blows');
+// 8. The high score board: best first, ties keep the earlier score, top ten only.
+const board=[];assert.equal(C.addScore(board,'abc',5,1),1);assert.equal(C.addScore(board,'xyz',9,2),1);assert.equal(C.addScore(board,'qq',5,3),3);
+assert.deepEqual(board.map(e=>e.initials),['XYZ','ABC','QQ']);
+for(let i=0;i<12;i++)C.addScore(board,'zz',20+i,10+i);assert.equal(board.length,C.BOARD_SIZE);assert.equal(C.addScore(board,'lo',0,99),0,'a low score does not make a full board');
+assert.equal(C.top(board),31);assert.equal(C.stepLetter('Z',1),'A');assert.equal(C.stepLetter('A',-1),'Z');
+assert.deepEqual(C.cleanBoard([{initials:'a1b',score:3},{score:-1},null]),[{initials:'AB',score:3,at:0}]);
 
 // 9. Route, page and card.
 const stub=read('console-shell/eight-ballz-route.js');let adapter=null;
@@ -80,5 +71,5 @@ assert(/BallZPauseMenu\?\.create\(\{owner:'pass-party'/.test(game),'shared pause
 const vctx={window:{}};new Function('window',read('console-shell/voice-pack.js'))(vctx.window);
 const norm=w=>String(w).trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'').toLowerCase().replace(/[’‘]/g,"'");
 const said=[...game.matchAll(/say\((['"])((?:(?!\1).)+)\1/g)].map(m=>m[2]).concat(C.GAMES.map(g=>g.voice),[...game.matchAll(/\[\.\d+,(['"])((?:(?!\1).)+)\1\]/g)].map(m=>m[2]));
-assert(said.length>20);for(const c of ['blue','red','green'])assert(vctx.window.BallZVoicePack['tap '+c]);for(const w of said.filter(w=>w!=='Tap '))assert(vctx.window.BallZVoicePack[norm(w)],'Ryan has a recording for: '+w);
-console.log('Pass Party: readers, turns, bomb and route ok');
+assert(said.length>12);for(const c of ['blue','red','green'])assert(vctx.window.BallZVoicePack['tap '+c]);for(const w of said.filter(w=>w!=='Tap '))assert(vctx.window.BallZVoicePack[norm(w)],'Ryan has a recording for: '+w);
+console.log('Pass Party: readers, hearts, high scores and route ok');
