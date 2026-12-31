@@ -586,8 +586,10 @@
  function closePause(){pauseMenu?.hide();navQuietUntil=now()+.6;}
 
  // One action handler for ball taps and keys: left (blue), right (red), select (green), back (toss).
- function act(a){
+ function act(a,source='keys'){
   if(pauseOpen()){pauseMenu.action(a,'ball');return;}
+  // A toss on the players screen means "That's everyone", as the screen says.
+  if(a==='back'&&source==='ball'&&screen==='players'){if(seats.length>=2)seatsDone();return;}
   if(a==='back'){back();return;}
   const color=Core.ACTION_COLOR[a];
   if(screen==='lock'){if(color)lockTap(color);}
@@ -655,8 +657,9 @@
   if(action==='fault'){nav.start();return;}
   // Waiting for a spin, only a toss counts (pause).
   if(screen==='play'&&!overlay&&!pauseOpen()&&action!=='back')return;
-  act(action);
-  if(!pauseOpen())navQuietUntil=Math.max(navQuietUntil,now()+.25);
+  act(action,'ball');
+  // After a toss, let the catch settle so it can't count as a second toss on the next screen.
+  if(!pauseOpen())navQuietUntil=Math.max(navQuietUntil,now()+(action==='back'?.9:.25));
  }
 
  window.BallZGrownUps={
