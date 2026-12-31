@@ -213,6 +213,25 @@
  }
  // Kid-scale pitch: flat from space, tilted for 3D hills and cities up close.
  const roamPitch=z=>clamp((z-globeZoom()-7)*8,0,50);
+ // In steep mountains a tilted close-up can put the camera inside a slope,
+ // which shows only a stretched wall and dark sky. Measure how far the camera
+ // is above the ground (under it, and halfway to the middle of the screen)
+ // and tilt less until it is clear; tilt back once there is room again.
+ let liftPitch=0;
+ function groundClearance(){
+  try{
+   const tr=map.transform,cam=tr.getCameraLngLat(),mid=tr.center,alt=tr.getCameraAltitude();
+   let ground=-Infinity;
+   for(const f of [0,.5]){const h=map.queryTerrainElevation([cam.lng+(mid.lng-cam.lng)*f,cam.lat+(mid.lat-cam.lat)*f]);if(Number.isFinite(h))ground=Math.max(ground,h);}
+   return Number.isFinite(ground)&&Number.isFinite(alt)?alt-ground:null;
+  }catch{return null;}
+ }
+ function stepLift(dt,zoom,lat){
+  if(!terrainOn){liftPitch=0;return;}
+  const clear=groundClearance();if(clear==null)return;
+  const room=M.cameraRoom(zoom,lat);
+  liftPitch=M.nextLift(liftPitch,clear,room,dt);
+ }
  function paintZoom(){
   const level=M.zoomLevel(roamZoom??globeZoom(),globeZoom());root.dataset.worldZoom=level;
   for(const el of ui.rail?.querySelectorAll('[data-level]')||[])el.classList.toggle('is-on',el.dataset.level===level);
@@ -418,7 +437,8 @@
     if(state==='spin'&&map&&!userZoom){
      const k=1-Math.exp(-dt/.35),z=map.getZoom(),nz=z+(roamZoom-z)*k;padNow+=(spinPad()-padNow)*k;
      const pitch=map.getPitch(),wantTerrain=nz-gz>=7.5;if(wantTerrain!==terrainOn)setTerrain(wantTerrain);
-     map.jumpTo({center:[spinner.lng,spinner.lat],zoom:Math.abs(roamZoom-nz)<.002?roamZoom:nz,pitch:pitch+(roamPitch(nz)-pitch)*k,bearing:map.getBearing()*(1-k),padding:pad(padNow)});
+     stepLift(dt,nz,spinner.lat);const aim=Math.max(0,roamPitch(nz)-liftPitch);
+     map.jumpTo({center:[spinner.lng,spinner.lat],zoom:Math.abs(roamZoom-nz)<.002?roamZoom:nz,pitch:pitch+(aim-pitch)*k,bearing:map.getBearing()*(1-k),padding:pad(padNow)});
     }
    }
    const s=spinner.speed;
