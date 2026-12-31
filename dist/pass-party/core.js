@@ -103,19 +103,20 @@
  }
 
  // ---------- one player, three hearts ----------
- function makePlayer(initials){return {initials:cleanInitials(initials)||'???',hearts:HEARTS,score:0,bestStreak:0,bestAir:0,bestRPM:0,out:false};}
+ function makePlayer(initials){return {initials:cleanInitials(initials)||'??',hearts:HEARTS,score:0,bestStreak:0,bestAir:0,bestRPM:0,out:false};}
  function hurt(p){p.hearts=Math.max(0,p.hearts-1);if(p.hearts===0)p.out=true;return p.out;}
  function record(p,r){if(!r.ok)return;p.score++;if(r.air)p.bestAir=Math.max(p.bestAir,r.air);if(r.peakRPM)p.bestRPM=Math.max(p.bestRPM,r.peakRPM);}
 
  // ---------- the high score board ----------
  const LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
  const BOARD_SIZE=10;
- function cleanInitials(v){return String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);}
- function cleanBoard(v){return Array.isArray(v)?v.filter(e=>e&&typeof e==='object'&&Number.isInteger(e.score)&&e.score>=0&&e.score<10000).map(e=>({initials:cleanInitials(e.initials)||'???',score:e.score,at:Number.isFinite(e.at)?e.at:0})).sort(rank).slice(0,BOARD_SIZE):[];}
+ const INITIALS=2;
+ function cleanInitials(v){return String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,INITIALS);}
+ function cleanBoard(v){return Array.isArray(v)?v.filter(e=>e&&typeof e==='object'&&Number.isInteger(e.score)&&e.score>=0&&e.score<10000).map(e=>({initials:cleanInitials(e.initials)||'??',score:e.score,at:Number.isFinite(e.at)?e.at:0})).sort(rank).slice(0,BOARD_SIZE):[];}
  const rank=(a,b)=>b.score-a.score||a.at-b.at;
  // Returns the place (1 = top), or 0 when the score did not make the board.
  function addScore(board,initials,score,at=Date.now()){
-  const e={initials:cleanInitials(initials)||'???',score:Math.max(0,Math.floor(score)||0),at};
+  const e={initials:cleanInitials(initials)||'??',score:Math.max(0,Math.floor(score)||0),at};
   board.push(e);board.sort(rank);const place=board.indexOf(e)+1;board.length=Math.min(board.length,BOARD_SIZE);
   return place<=BOARD_SIZE?place:0;
  }
@@ -123,5 +124,5 @@
  function stepLetter(ch,dir){const i=LETTERS.indexOf(ch);return LETTERS[((i<0?0:i)+dir+26)%26];}
 
  return {G,HEARTS,GAMES,game,timeFor,pick,reader,push,tap,timeout,statOf,TAP,SHAKES,SOFT_G,SLAP_G,MIN_AIR,
-  makePlayer,hurt,record,LETTERS,BOARD_SIZE,cleanInitials,cleanBoard,addScore,top,stepLetter,clamp};
+  makePlayer,hurt,record,LETTERS,BOARD_SIZE,INITIALS,cleanInitials,cleanBoard,addScore,top,stepLetter,clamp};
 });
