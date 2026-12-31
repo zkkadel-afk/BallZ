@@ -11,8 +11,8 @@ REVISION = "0c0e3051f131929182e2c023b9537f8b1c68adfe"
 COACH = "Natural grounded adult male live sports commentator. Friendly, clear, calm but energetic instructions for a child. Speak the complete sentence in one natural continuous phrase. Clearly pronounce every word at normal pace. Do not rush or clip the ending. Speak only the line."
 PANIC = "Natural grounded adult male live sports commentator, getting excited and nervous as a party game reaches its big moment. Urgent, playful and loud, like a fun countdown, but every word clear. Speak the complete line in one natural continuous phrase. Do not clip the ending. Speak only the line."
 TOSS = "Natural grounded adult male live sports commentator. A concise, friendly single-word instruction. Say Toss clearly at normal speed, with a complete audible final s sound and natural finish. No other words."
-CUES = [('instruction', 'Welcome to Pass Party!'), ('panic', 'Spin it!'), ('panic', 'Toss it!'), ('panic', 'Shake it!'), ('panic', 'Slap it!'), ('instruction', 'Freeze!'), ('instruction', 'Catch it soft!'), ('instruction', 'Nice!'), ('instruction', 'Oh no!'), ('panic', 'Bomb round!'), ('instruction', 'Pass Party champion!')]
-ASSETS = ['ryan-614-party-welcome.mp3', 'ryan-615-party-spin-it.mp3', 'ryan-616-party-toss-it.mp3', 'ryan-617-party-shake-it.mp3', 'ryan-618-party-slap-it.mp3', 'ryan-619-party-freeze.mp3', 'ryan-620-party-catch-soft.mp3', 'ryan-621-party-nice.mp3', 'ryan-622-party-oh-no.mp3', 'ryan-623-party-bomb-round.mp3', 'ryan-624-party-champion.mp3']
+CUES = [('instruction', "Freeze! Don't move!"), ('instruction', 'Catch it nice and soft!'), ('instruction', 'We have a Pass Party champion!')]
+ASSETS = ['ryan-619-party-freeze.mp3', 'ryan-620-party-catch-soft.mp3', 'ryan-624-party-champion.mp3']
 OUT = pathlib.Path("ryan-party-generated")
 OUT.mkdir(exist_ok=True)
 
@@ -57,7 +57,7 @@ def encode(index, category, cue, wav, sr):
 
 torch.set_num_threads(4)
 torch.set_num_interop_threads(1)
-torch.manual_seed(20261224)
+torch.manual_seed(20261231)
 model_path = snapshot_download(MODEL, revision=REVISION)
 model = Qwen3TTSModel.from_pretrained(model_path, device_map="cpu", dtype=torch.bfloat16, attn_implementation="sdpa")
 assert "ryan" in [s.lower() for s in model.get_supported_speakers()]
