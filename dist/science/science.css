@@ -263,3 +263,55 @@
 /* Ball2: the button a green tap will press, and the tap key */
 #science .sci-ball-focus{outline:5px solid #bafb45!important;outline-offset:3px;box-shadow:0 0 0 9px #bafb4533!important;}
 #science .sci-ball-keys{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;margin:0;padding:8px 16px;border-radius:999px;background:#1d2142e6;color:#fff;font-weight:800;font-size:15px;box-shadow:0 6px 20px #0005;pointer-events:none;white-space:nowrap}
+
+/* ---------- Home look (Dec 30): rendered art behind everything, a picker
+   like Bowling's "Choose your alley", glass panels and the home ball key. */
+#science{background:#05080c;}
+#science::before{content:"";position:fixed;inset:-24px;z-index:0;background:var(--sci-art,none) center/cover no-repeat;transition:filter .4s;pointer-events:none;}
+#science::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#05080ce6 0,#05080c66 16%,#05080c1f 42%,#05080c40 64%,#05080cf2 100%);}
+#science[data-sci-view=bench]::before{filter:blur(16px) brightness(.42) saturate(1.25);}
+#science[data-sci-view=bench]::after{background:linear-gradient(180deg,#05080cb3 0,#05080c33 22%,#05080c33 70%,#05080cd9 100%);}
+#science .sci-shell{position:relative;z-index:1;padding-bottom:110px;}
+/* Header: Home on the left, the name in the middle, like Bowling Club */
+#science .sci-top{position:relative;min-height:56px;justify-content:flex-start;}
+#science .sci-brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(28px,3.3vw,44px);letter-spacing:-.035em;white-space:nowrap;text-shadow:0 4px 22px #000b;}
+#science .sci-brand b{color:#fff;}
+#science .sci-top-right{margin-left:auto;}
+#science .sci-btn{background:#0b141bd9;border:1.5px solid #ffffff30;border-radius:14px;box-shadow:0 6px 18px #0006;}
+#science .sci-btn:hover{background:#13202ae6;}
+#science .sci-chip.sci-source{background:#0b141bd9;min-height:48px;padding:6px 16px;border-width:1.5px;}
+#science[data-sci-view=pick] .sci-back-pick{display:none;}
+/* The picker */
+#science .sci-pick-title{display:none;margin:clamp(6px,3vh,34px) 0 clamp(8px,2vh,22px);text-align:center;font-size:clamp(34px,4.6vw,64px);font-weight:950;letter-spacing:-.03em;line-height:1.05;text-shadow:0 4px 24px #000c;}
+#science[data-sci-view=pick] .sci-pick-title{display:block;}
+#science[data-sci-view=pick] .sci-bench-main{display:none;}
+#science[data-sci-view=bench] .sci-bench{display:none;}
+#science[data-sci-view=pick] .sci-shell{justify-content:center;min-height:100dvh;}
+#science[data-sci-view=pick] .sci-top{position:absolute;left:18px;right:18px;top:max(12px,env(safe-area-inset-top));}
+#science .sci-bench{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,1.3vw,18px);max-width:1240px;margin:0 auto;width:100%;}
+#science .sci-tool{position:relative;flex:0 0 calc((100% - 4*clamp(10px,1.3vw,18px))/5);aspect-ratio:16/10;padding:0;overflow:hidden;align-items:flex-start;justify-content:flex-end;border-radius:18px;border:2px solid #ffffff30;background:#0b141b;box-shadow:0 12px 30px #0008;transition:transform .2s,border-color .2s,box-shadow .2s;}
+#science .sci-tool-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+#science .sci-tool::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 42%,#05080ccc 100%);}
+#science .sci-tool-name{position:relative;z-index:1;margin:0 0 clamp(8px,1.1vw,14px) clamp(10px,1.3vw,16px);font-size:clamp(19px,2.1vw,30px);font-weight:950;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 12px #000;}
+#science .sci-tool[aria-pressed=true]{border-color:#ffffff30;background:#0b141b;}
+#science .sci-tool[aria-pressed=true] .sci-tool-name{color:#fff;}
+#science .sci-tool:hover,#science .sci-tool:focus-visible,#science .sci-tool.sci-ball-focus{transform:translateY(-4px) scale(1.03);border-color:#bafb45;box-shadow:0 0 0 4px #fff,0 0 0 8px #bafb4566,0 18px 40px #000a!important;outline:none!important;}
+#science .sci-tool:hover .sci-tool-art,#science .sci-tool.sci-ball-focus .sci-tool-art{transform:scale(1.06);}
+/* The bench: glass panels over the experiment's own picture */
+#science .sci-panel{background:#0a1218c4;border:1px solid #ffffff24;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 34px #0007;}
+#science .sci-setup{background:#0a1218c4;border-color:#ffffff24;backdrop-filter:blur(14px);}
+/* The home ball key */
+#science .sci-ball-keys{display:none!important;}
+#science .sci-keybar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;width:min(980px,calc(100% - 24px));background:#0a100ce0;border:1.5px solid #c6ff4a66;border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none;}
+#science .sci-key{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 8px;border-left:1px solid #ffffff1c;}
+#science .sci-key:first-child{border-left:0;}
+#science .sci-key svg{width:clamp(26px,2.6vw,36px);height:clamp(26px,2.6vw,36px);flex:none;}
+#science .sci-key b{display:block;font-size:clamp(12px,1.25vw,17px);font-weight:800;line-height:1.1;}
+#science .sci-key em{display:block;font-style:normal;font-weight:800;font-size:clamp(13px,1.45vw,19px);line-height:1.15;}
+#science .sci-c-blue{color:#7cc0ff;}#science .sci-c-red{color:#ff8a95;}#science .sci-c-green{color:#c6ff4a;}#science .sci-c-shake{color:#ffd24a;}#science .sci-c-toss{color:#d6b4ff;}
+#science:has(.sci-notebook:not([hidden])) .sci-keybar,#science:has(.sci-report:not([hidden])) .sci-keybar{z-index:200;}
+@media (max-width:900px){#science .sci-tool{flex-basis:calc((100% - 2*12px)/3);}#science .sci-brand{position:static;transform:none;}}
+@media (max-width:600px){#science .sci-tool{flex-basis:calc((100% - 12px)/2);}#science .sci-key{flex-direction:column;gap:4px;text-align:center;}}
+@media print{#science::before,#science::after,#science .sci-keybar{display:none!important;}}
+#science .sci-screen{background:linear-gradient(#0000,#0000),var(--sci-art,none) center/cover;overflow:hidden;}
+#science[data-sci-view=bench]::before{filter:blur(10px) brightness(.55) saturate(1.2);}

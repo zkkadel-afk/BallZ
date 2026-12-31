@@ -303,13 +303,15 @@
  section.innerHTML=`<div class="sci-shell">
   <header class="sci-top">
    <button type="button" class="sci-btn" data-sci-home><span aria-hidden="true">‹</span> Home<small class="sci-ball-hint" data-sci-ball-hint hidden aria-hidden="true"></small></button>
+   <button type="button" class="sci-btn sci-back-pick" data-sci-experiments><span aria-hidden="true">‹</span> Experiments</button>
    <h1 class="sci-brand">Science <b>Lab</b></h1>
    <div class="sci-top-right">
     <button type="button" class="sci-chip sci-source" data-sci-source-btn><i aria-hidden="true"></i><span data-sci-source>No ball</span></button>
     <button type="button" class="sci-btn" data-sci-notebook-open aria-label="Lab notebook"><span aria-hidden="true">📓</span> <span class="sci-hide-sm">Notebook</span> <b class="sci-count" data-sci-count>0</b></button>
    </div>
   </header>
-  <nav class="sci-bench" aria-label="Experiments">${ORDER.map(id=>{const s=STATIONS[id];return `<button type="button" class="sci-tool" data-sci-go="${id}" aria-pressed="false"><span class="sci-tool-icon" aria-hidden="true">${s.emoji}</span><span class="sci-tool-name">${esc(s.name)}</span></button>`;}).join('')}</nav>
+  <h2 class="sci-pick-title">Pick an experiment</h2>
+  <nav class="sci-bench" aria-label="Experiments">${ORDER.map(id=>{const s=STATIONS[id];return `<button type="button" class="sci-tool" data-sci-go="${id}" aria-pressed="false"><img class="sci-tool-art" src="science/art/${id}.webp?v=1" alt="" loading="lazy" decoding="async"><span class="sci-tool-name">${esc(s.name)}</span></button>`;}).join('')}</nav>
   <div class="sci-bench-main">
    <section class="sci-panel sci-readout" aria-live="polite">
     <div class="sci-read-head"><span class="sci-read-label" data-sci-read-label></span><span class="sci-tag" data-sci-read-tag hidden></span><span class="sci-pretend" data-sci-pretend hidden>Pretend data</span><span class="sci-myguess" data-sci-myguess hidden></span></div>
@@ -352,6 +354,7 @@
    </div>
   </div>
   <p class="sci-ball-keys" data-sci-ball-keys hidden aria-hidden="true"></p>
+  <div class="sci-keybar" data-sci-keybar aria-hidden="true"></div>
   <div class="sci-report" data-sci-report-view hidden role="dialog" aria-modal="true" aria-label="Lab report">
    <div class="sci-report-bar"><button type="button" class="sci-btn" data-sci-report-close>‹ Back</button><span class="sci-spacer"></span><button type="button" class="sci-btn" data-sci-report-csv>⬇ Data</button><button type="button" class="sci-btn" data-sci-print>🖨 Print or save PDF</button></div>
    <article class="sci-paper" data-sci-paper></article>
@@ -397,7 +400,7 @@
   const screenEl=$('[data-sci-screen]'),canvas=$('[data-sci-stage]');
   if(!moveCard&&window.BallZMoveCard?.create&&screenEl)moveCard=window.BallZMoveCard.create({host:screenEl});
   const c=moveCard,move=MOVES[screen];if(!c)return;
-  const show=active&&!section.hidden&&!sample&&!notebookOpen&&!!move&&phase==='test'&&['ball','idle'].includes(sourceState())&&!moving();
+  const show=active&&!picking&&!section.hidden&&!sample&&!notebookOpen&&!!move&&phase==='test'&&['ball','idle'].includes(sourceState())&&!moving();
   if(!show){c.hide();canvas.dataset.bzLearning='false';return}
   const big=!learnedMoves.has(screen);
   c.show({verb:move.verb,line:big?move.line:'',gesture:move.gesture,size:big?'big':'chip',tone:move.tone||'go'});
@@ -630,12 +633,14 @@
  const runCount=()=>KINDS.reduce((n,k)=>n+trials[k].length,0);
 
  // ---------- Render ----------
- let dirty=true,structure=true,tilesAt=0,sideKey='';
+ let dirty=true,structure=true,tilesAt=0,sideKey='',picking=true;
  function renderAll(){structure=true;dirty=true;paint(true);if(typeof ballNav!=='undefined')paintNavFocus();paintBallHint();}
  function renderStructure(){
   structure=false;
   const s=st(),explore=screen==='explore';
   section.dataset.sciScreen=screen;section.style.setProperty('--sci-tab',s.color);
+  section.dataset.sciView=picking?'pick':'bench';
+  section.style.setProperty('--sci-art',`url("${new URL(`science/art/${picking?'bg':screen}.webp?v=1`,document.baseURI).href}")`);
   $$('.sci-bench [data-sci-go]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sciGo===screen)));
   $('[data-sci-count]').textContent=String(runCount());
   const sk=screen+'|'+prefs.rate;
@@ -696,6 +701,10 @@
   screen=id;guess=null;guessOpen=false;phase='test';view='live';
   resetHandlers();lastMotionAt=0;syncStage();renderAll();
   if(!quiet)speak(st().voice,2);
+ }
+ function showPicker(){
+  if(sample)stopSample();if(recording)stopRecording();
+  picking=true;guessOpen=false;resetHandlers();renderAll();section.scrollTo?.({top:0});
  }
  function startQuake(){resetHandlers();handlers.quake.start();phase='test';view='live';lastMotionAt=performance.now();speak(LINES.quiet,2);syncStage();renderAll();}
 
@@ -840,7 +849,8 @@
   const b=ev.target.closest('button,[data-sci-pick]');if(!b||!section.contains(b))return;
   const d=b.dataset;
   if('sciHome' in d){if(typeof showPage==='function')showPage('home');return;}
-  if(d.sciGo){if(d.sciGo!==screen)openStation(d.sciGo,{quiet:notebookOpen});return;}
+  if(d.sciGo){const fromPick=picking&&!notebookOpen&&!!b.closest('.sci-bench');if(fromPick){picking=false;if(d.sciGo===screen){renderAll();speak(st().voice,2);}}if(d.sciGo!==screen)openStation(d.sciGo,{quiet:notebookOpen});return;}
+  if('sciExperiments' in d){showPicker();return;}
   if('sciSourceBtn' in d){if(sourceState()==='none'){const c=document.getElementById('connect');if(c&&!c.disabled)c.click();}return;}
   if('sciHear' in d){speak(bubbleLine(),3);return;}
   if('sciGuessOpen' in d){guessOpen=!guessOpen;if(guessOpen)speak(LINES.guess,2);renderAll();return;}
@@ -908,19 +918,31 @@
   if(reportOpen())return [$('[data-sci-report-close]')];
   if(notebookOpen)return [$('[data-sci-notebook-close]')];
   if(guessOpen&&shown($('[data-sci-guess]')))return [...$$('[data-sci-guess] [data-sci-guess]'),$('[data-sci-guess-close]')].filter(shown);
-  return [...$$('.sci-bench [data-sci-go]'),$('[data-sci-quake-start]'),$('[data-sci-record]'),$('[data-sci-finish]'),$('[data-sci-guess-open]'),$('[data-sci-hear]'),$('[data-sci-replay]'),...$$('[data-sci-slow]'),...$$('[data-sci-channels] [data-sci-channel]'),$('[data-sci-notebook-open]'),$('[data-sci-home]')].filter(shown);
+  if(picking)return [...$$('.sci-bench [data-sci-go]'),$('[data-sci-notebook-open]'),$('[data-sci-home]')].filter(shown);
+  return [$('[data-sci-experiments]'),$('[data-sci-quake-start]'),$('[data-sci-record]'),$('[data-sci-finish]'),$('[data-sci-guess-open]'),$('[data-sci-hear]'),$('[data-sci-replay]'),...$$('[data-sci-slow]'),...$$('[data-sci-channels] [data-sci-channel]'),$('[data-sci-notebook-open]'),$('[data-sci-home]')].filter(shown);
  }
  function paintNavFocus(){
-  const list=navTargets(),key=reportOpen()?'report':notebookOpen?'notebook':guessOpen?'guess':'bench';
-  if(key!==navKey||key==='bench'&&screen!==navScreen){navKey=key;navScreen=screen;navFocus=key==='bench'?Math.max(0,list.findIndex(b=>b.dataset.sciGo===screen)):0;}
+  const list=navTargets(),key=reportOpen()?'report':notebookOpen?'notebook':guessOpen?'guess':picking?'pick':'bench';
+  if(key!==navKey||key==='pick'&&screen!==navScreen){navKey=key;navScreen=screen;navFocus=key==='pick'?Math.max(0,list.findIndex(b=>b.dataset.sciGo===screen)):key==='bench'?Math.max(0,list.findIndex(b=>!b.hidden&&b.matches('.sci-go'))):0;}
   $$('.sci-ball-focus').forEach(el=>el.classList.remove('sci-ball-focus'));
   const keys=$('[data-sci-ball-keys]'),live=sourceState()==='ball';
   const words=key==='report'||key==='notebook'?'Tap red or blue to scroll · Tap green to close':'Tap red or blue to move · Tap green to choose';
-  keys.hidden=!live;if(keys.textContent!==words)keys.textContent=words;
+  keys.hidden=true;if(keys.textContent!==words)keys.textContent=words;paintKeybar(key);
   if(!list.length||!live)return list;
   navFocus=(navFocus+list.length)%list.length;
   const el=list[navFocus];el.classList.add('sci-ball-focus');el.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'smooth'});
   return list;
+ }
+ // The home ball key, as on the lobby: blue, red, green and the way out.
+ const KEY_PART={blue:'<circle cx="31" cy="50" r="11" fill="#fff"/>',red:'<circle cx="69" cy="50" r="11" fill="#fff"/>',green:'<rect x="43" y="10" width="14" height="80" rx="7" fill="#fff"/>',shake:'<path d="M2 34q-6 16 0 32M98 34q6 16 0 32" stroke="#ffd24a" stroke-width="6" fill="none" stroke-linecap="round"/>',toss:'<path d="M88 6v30M78 16l10-10 10 10" stroke="#d6b4ff" stroke-width="6" fill="none" stroke-linecap="round"/>'};
+ const keyItem=(part,what,how,c)=>`<span class="sci-key"><svg viewBox="-6 -6 112 112"><clipPath id="scik-${part}"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#scik-${part})"><rect width="50" height="100" fill="#2f8fff"/><rect x="50" width="50" height="100" fill="#ff4458"/><rect x="45" width="10" height="100" fill="#46f07a"/></g>${KEY_PART[part]}<circle cx="50" cy="50" r="40" fill="none" stroke="#0006" stroke-width="3"/></svg><span><b>${what}</b><em class="sci-c-${c}">${how}</em></span></span>`;
+ let keybarKey='';
+ function paintKeybar(key){
+  const bar=$('[data-sci-keybar]');if(!bar)return;
+  const out=exitMoves()[0],read=key==='report'||key==='notebook';
+  const k=key+'|'+(out||'')+'|'+screen;if(k===keybarKey)return;keybarKey=k;
+  bar.innerHTML=read?keyItem('blue','Up','Tap blue','blue')+keyItem('red','Down','Tap red','red')+keyItem('green','Close','Tap green','green')
+   :keyItem('blue','Left','Tap blue','blue')+keyItem('red','Right','Tap red','red')+keyItem('green','Choose','Tap green','green')+(key==='guess'?keyItem('toss','Close','Toss','toss'):out==='back'?keyItem('toss','Home','Toss','toss'):out==='menu'?keyItem('shake','Home','Shake','shake'):'');
  }
  function navAction(action){
   const list=paintNavFocus();
@@ -939,6 +961,7 @@
  // shake (toss at the Shake station). Explore records every motion, so it
  // keeps the ringed Home button only.
  function exitMoves(){
+  if(picking)return ['menu'];
   if(screen==='explore')return [];
   return screen==='shake'?['back']:['menu'];
  }
@@ -969,7 +992,7 @@
   navAction(action);
  }
  const adapter={
-  enter(){start();syncStage();renderAll();},
+  enter(){picking=!sample&&!recording;start();syncStage();renderAll();},
   leave(){ballNav?.stop();navOn=false;if(sample)stopSample();if(recording)stopRecording();if(!$('[data-sci-report-view]').hidden)closeReport();if(notebookOpen)closeNotebook();hush();stop();},
   suspend(){if(recording&&!sample)stopRecording();},
   phase(){dirty=true;},
@@ -977,6 +1000,7 @@
    const fresh=performance.now()-lastBallAt>4000;
    lastBallAt=performance.now();if(fresh)paintBallHint();
    if(sample)return; // practice data owns the screen until it stops
+   if(picking){ballButtons(a,g,dt||1/C.HZ);return;} // choosing an experiment: the ball only moves the ring
    feed(a,g,dt||1/C.HZ);dirty=true;
    ballButtons(a,g,dt||1/C.HZ);
   }
