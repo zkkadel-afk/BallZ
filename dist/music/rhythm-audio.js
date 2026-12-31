@@ -150,9 +150,12 @@
   // A player runs one song: backing always, melody per mode. In 'all' mode
   // (jukebox preview) the whole tune plays; in 'chart' mode the player's
   // notes play bright only when hit, with a faint guide so the tune stays clear.
-  function player(song,{tempo=1,chart=null,from=0,to=Infinity,volume=1,countIn=0,mode='all'}={}){
+  // Band Rescue: with band:true the drums, bass and keys start almost silent
+  // and come back one at a time (join), so the song gets fuller as you play.
+  function player(song,{tempo=1,chart=null,from=0,to=Infinity,volume=1,countIn=0,mode='all',band=false}={}){
    if(!ensure())return null;
    const map=Songs.timeMap(song,tempo),out=ctx.createGain();out.gain.value=volume;out.connect(master);
+   const part={};for(const k of ['drums','bass','keys']){const g=ctx.createGain();g.gain.value=band?.06:1;g.connect(out);part[k]=g;}
    const st=STYLE[song.style]||STYLE.pop;
    const chartIds=new Set();
    const events=backingEvents(song,map);
@@ -174,9 +177,9 @@
     while(cursor<events.length){
      const e=events[cursor],at=t0+e.t;if(e.t>to||at>horizon)break;cursor++;
      if(at<ctx.currentTime-.02)continue;
-     if(e.type==='drum')drum(out,e.kind,at,e.vel);
-     else if(e.type==='bass')bass(out,e.m,at,e.dur,e.vel);
-     else if(e.type==='pad')pad(out,e.tones,at,e.dur,e.vel);
+     if(e.type==='drum')drum(part.drums,e.kind,at,e.vel);
+     else if(e.type==='bass')bass(part.bass,e.m,at,e.dur,e.vel);
+     else if(e.type==='pad')pad(part.keys,e.tones,at,e.dur,e.vel);
      else if(e.type==='lead')lead(out,st.lead,e.m,at,e.dur,e.vel);
     }
     if(cursor>=events.length||events[cursor].t>to){if(to<Infinity&&!stopped){const endAt=t0+to;out.gain.setTargetAtTime(0,Math.max(ctx.currentTime,endAt-.4),.25);}return;}
@@ -198,6 +201,10 @@
      lead(out,st.lead,note.midi,at,Math.min(note.dur,1.6),grade==='perfect'?1.05:.9);
      if(grade==='perfect')sparkle(out,note.midi,at);
     },
+    // A band part comes back for the rest of the song.
+    join(name){const g=part[name];if(!g||stopped)return;g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setTargetAtTime(1,ctx.currentTime,.35);},
+    // A big slap on the beat: a crash on top of the drums.
+    crash(note){if(stopped)return;const at=Math.max(ctx.currentTime+.004,t0+note.t);drum(out,'snare',at,1.15);drum(out,'kick',at,1);},
     stop(fade=.25){if(stopped)return;stopped=true;clearTimeout(timer);try{out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,fade/3);setTimeout(()=>{try{out.disconnect();}catch{}},fade*1000+400);}catch{}},
     get stopped(){return stopped;}
    };

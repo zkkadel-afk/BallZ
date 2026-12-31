@@ -6947,6 +6947,153 @@
         "render_commit": "04ae0ad",
         "silent_tail_seconds": 0.6
       }
+    },
+    {
+      "index": 335,
+      "cue": "You got a star!",
+      "spoken_text": "You got a star!",
+      "asset": "ryan-590-science-star-1.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.54,
+      "mean_dbfs": -23.2,
+      "peak_dbfs": -7.4,
+      "tempo": 1.0,
+      "gain_db": 0.9,
+      "sha256": "6521e7cf73dc01435a55ab17b3ad77e0b7b0e923ee13f07488eaadbb1eba471c",
+      "qa": "Decoded duration, levels and SHA-256 checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 336,
+      "cue": "Two stars!",
+      "spoken_text": "Two stars!",
+      "asset": "ryan-591-science-star-2.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.7,
+      "mean_dbfs": -23.8,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 0.6,
+      "sha256": "530d1968a5de8af6adeeed79c0d42e374e0ff7b7e9ace656c950c449d398e176",
+      "qa": "Decoded duration, levels and SHA-256 checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 337,
+      "cue": "Three stars! You did it!",
+      "spoken_text": "Three stars! You did it!",
+      "asset": "ryan-592-science-star-3.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.34,
+      "mean_dbfs": -22.5,
+      "peak_dbfs": -7.8,
+      "tempo": 1.0,
+      "gain_db": 0.1,
+      "sha256": "7ae4231549a17070c42713a4a6cb07423ba8e7839907f77ba33aa7ffd314beb0",
+      "qa": "Decoded duration, levels and SHA-256 checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 338,
+      "cue": "The drums are back!",
+      "spoken_text": "The drums are back!",
+      "asset": "ryan-594-rhythm-drums-back.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.78,
+      "mean_dbfs": -22.9,
+      "peak_dbfs": -5.5,
+      "tempo": 1.0,
+      "gain_db": -0.9,
+      "sha256": "069052b2146c17a62df547a149a1efdcb5821b2ad861925f3fde32f6c13bfde6",
+      "qa": "Decoded duration, levels and SHA-256 checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 339,
+      "cue": "The bass is back!",
+      "spoken_text": "The bass is back!",
+      "asset": "ryan-595-rhythm-bass-back.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.54,
+      "mean_dbfs": -23.1,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 6.3,
+      "sha256": "2296243cfc3eb2e971c371e3cc76066047e54eaf746e57b6a861a14ec5eb6fa3",
+      "qa": "Decoded duration, levels and SHA-256 checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 340,
+      "cue": "The keys are back!",
+      "spoken_text": "The keys are back!",
+      "asset": "ryan-596-rhythm-keys-back.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.46,
+      "mean_dbfs": -23.3,
+      "peak_dbfs": -6.9,
+      "tempo": 1.0,
+      "gain_db": 3.0,
+      "sha256": "946e39dbe3ca6b19e9fdfe41c5f986ae75a60dd533edcd54b4afb289e4d564ca",
+      "qa": "Decoded duration, levels and SHA-256 checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 341,
+      "cue": "The whole band is back!",
+      "spoken_text": "The whole band is back!",
+      "asset": "ryan-597-rhythm-band-back.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.1,
+      "mean_dbfs": -23.6,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": -1.2,
+      "sha256": "bdeaad5dfd576ca97c2df1d3ad112b9d00f0ee6c1ed173876fa2cbf13b153b76",
+      "qa": "Decoded duration, levels and SHA-256 checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
     }
   ]
 }

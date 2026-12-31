@@ -32,8 +32,30 @@
   guess:'Make a guess. Then test it!',
   bullseye:'Bullseye! What a guess!',close:'So close! Great guess.',try:'Nice try! Now you know.',
   record:'New record!',measured:"Here's what your ball measured!",pretend:'This is pretend data, just for practice.',
-  quiet:'Shh! Hold still while I measure the quiet.',monster:'Monster spotted!'
+  quiet:'Shh! Hold still while I measure the quiet.',monster:'Monster spotted!',
+  star1:'You got a star!',star2:'Two stars!',star3:'Three stars! You did it!',next:'Next player!'
  };
+ // ---------- Lab challenges: one goal per experiment, three stars ----------
+ // Every star is a real measured number; practice data shows the stars a run
+ // would earn but only a run with the ball keeps them.
+ const GOALS={
+  drop:{say:'Drop it from up high!',value:t=>t.fallTime,steps:[.3,.4,.5],better:'high',unit:'s',digits:2},
+  bounce:{say:'Make it bounce lots of times!',value:t=>t.count,steps:[3,5,8],better:'high',unit:'bounces',digits:0},
+  toss:{say:'Keep it in the air!',value:t=>t.hangtime,steps:[.5,.7,.9],better:'high',unit:'s',digits:1},
+  spin:{say:'Spin it super fast!',value:t=>t.peakRPM,steps:[100,200,300],better:'high',unit:'RPM',digits:0},
+  swing:{say:'Keep it swinging!',value:t=>t.swings,steps:[3,6,10],better:'high',unit:'swings',digits:0},
+  shake:{say:'Shake it super fast!',value:t=>t.rate,steps:[3,5,7],better:'high',unit:'a second',digits:0},
+  catch:{say:'Save the egg! Catch it softly.',value:t=>t.catchG,steps:[3,2.5,2],better:'low',unit:'g',digits:1},
+  quake:{say:'Find the monsters!',value:t=>t.count,steps:[2,4,6],better:'high',unit:'monsters',digits:0}
+ };
+ function starsFor(kind,t){
+  const g=GOALS[kind];if(!g||!t)return 0;const v=g.value(t);if(!Number.isFinite(v))return 0;
+  return g.steps.filter(x=>g.better==='low'?v<=x+1e-9:v>=x-1e-9).length;
+ }
+ const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+ const starRow=(n,max=3)=>`<span class="sci-stars" aria-label="${n} of ${max} stars">${Array.from({length:max},(_,i)=>`<i class="${i<n?'on':''}">${STAR}</i>`).join('')}</span>`;
+ // Family play: pass the ball, each player's best number for this experiment.
+ const family={n:1,turn:0,best:{}};
  function speak(words,priority=2){
   if(!words||window.BallZMasterSound?.muted)return false;
   try{return !!window.BallZVoice?.speak(words,{channel:'science',priority,replace:true,maxAge:3500,valid:()=>!section.hidden});}catch{return false;}
@@ -189,7 +211,7 @@
  // ---------- Saved notebook ----------
  const prefs={v:4,dropHeightCm:saved.dropHeightCm??older.dropHeightCm??'',swingLengthCm:saved.swingLengthCm||older.swingLengthCm||60,
   explore:Array.isArray(saved.explore)?saved.explore.filter(id=>CH[id]):['gforce','rpm'],rate:saved.rate||100,slow:[.25,.5,1].includes(saved.slow)?saved.slow:.5,
-  condition:obj(saved.condition),metric:obj(saved.metric),fair:obj(saved.fair??older.fair),records:obj(saved.records)};
+  condition:obj(saved.condition),metric:obj(saved.metric),fair:obj(saved.fair??older.fair),records:obj(saved.records),stars:obj(saved.stars)};
  const trials=Object.fromEntries(KINDS.map(k=>[k,Array.isArray(saved.trials?.[k])?saved.trials[k].slice(-24):[]]));
  function persist(){
   const lite={};for(const k of KINDS)lite[k]=trials[k].map(({trace,crosses,guess,...rest})=>rest);
@@ -243,6 +265,10 @@
   const trial={...r,n,source:src,at:Date.now(),label:(prefs.condition[kind]||'').trim().slice(0,30)};
   if(kind==='drop'){const h=parseFloat(prefs.dropHeightCm);trial.measuredHeightCm=h>0?h:null;trial.gravity=h>0?C.gravityFromDrop(h/100,r.fallTime):null;}
   const g=kind===screen?scoreGuess(kind,trial):null;trial.guess=g;if(kind===screen)guess=null;
+  trial.stars=starsFor(kind,trial);
+  if(src==='ball'&&trial.stars>(prefs.stars[kind]||0))prefs.stars[kind]=trial.stars;
+  if(kind===screen&&family.n>1&&GOALS[kind]){const G=GOALS[kind],v=G.value(trial),b=(family.best[kind]??={}),p=family.turn;
+   if(Number.isFinite(v)&&(b[p]==null||(G.better==='low'?v<b[p]:v>b[p])))b[p]=v;trial.player=p+1;family.turn=(p+1)%family.n;}
   list.push(trial);if(list.length>24)list.shift();
   captured[kind]=trial;compare[kind].clear();if(src==='ball')learnedMoves.add(kind);
   if(kind!==screen){persist();return;}
@@ -265,7 +291,9 @@
  function celebrate(g,newRecords,src){
   let line=g?LINES[g.grade]:LINES.measured;
   if(newRecords.length&&src==='ball')line=LINES.record;
-  speak(line,3);
+  const t=captured[screen],n=t?.stars||0;
+  speak(line,3);const say={1:()=>speak(LINES.star1,2),2:()=>speak(LINES.star2,2),3:()=>speak(LINES.star3,2)}[n];if(say)setTimeout(say,2300);
+  if(family.n>1)setTimeout(()=>speak(LINES.next,2),n?4200:2300);
   chime(g?.grade==='bullseye'?'star':'trial');
   newRecords.forEach((r,i)=>setTimeout(()=>toast(r.src==='sample'?'Practice best':'New best',r.label+': '+fix(r.v,r.digits)+(r.unit?' '+r.unit:'')),500+i*2700));
  }
@@ -306,14 +334,17 @@
    <button type="button" class="sci-btn sci-back-pick" data-sci-experiments><span aria-hidden="true">‹</span> Experiments</button>
    <h1 class="sci-brand">Science <b>Lab</b></h1>
    <div class="sci-top-right">
+    <button type="button" class="sci-btn sci-players" data-sci-players aria-label="Players"><span data-sci-players-n>1 player</span></button>
     <button type="button" class="sci-chip sci-source" data-sci-source-btn><i aria-hidden="true"></i><span data-sci-source>No ball</span></button>
     <button type="button" class="sci-btn" data-sci-notebook-open aria-label="Lab notebook"><span aria-hidden="true">📓</span> <span class="sci-hide-sm">Notebook</span> <b class="sci-count" data-sci-count>0</b></button>
    </div>
   </header>
   <h2 class="sci-pick-title">Pick an experiment</h2>
-  <nav class="sci-bench" aria-label="Experiments">${ORDER.map(id=>{const s=STATIONS[id];return `<button type="button" class="sci-tool" data-sci-go="${id}" aria-pressed="false"><img class="sci-tool-art" src="science/art/${id}.webp?v=1" alt="" loading="lazy" decoding="async"><span class="sci-tool-name">${esc(s.name)}</span></button>`;}).join('')}</nav>
+  <nav class="sci-bench" aria-label="Experiments">${ORDER.map(id=>{const s=STATIONS[id];return `<button type="button" class="sci-tool" data-sci-go="${id}" aria-pressed="false"><img class="sci-tool-art" src="science/art/${id}.webp?v=1" alt="" loading="lazy" decoding="async"><span class="sci-tool-name">${esc(s.name)}</span><span class="sci-tool-stars" data-sci-card-stars="${id}"></span></button>`;}).join('')}</nav>
   <div class="sci-bench-main">
    <section class="sci-panel sci-readout" aria-live="polite">
+    <div class="sci-goal" data-sci-goal></div>
+    <div class="sci-family" data-sci-family hidden></div>
     <div class="sci-read-head"><span class="sci-read-label" data-sci-read-label></span><span class="sci-tag" data-sci-read-tag hidden></span><span class="sci-pretend" data-sci-pretend hidden>Pretend data</span><span class="sci-myguess" data-sci-myguess hidden></span></div>
     <div class="sci-read-num"><strong data-sci-read-value>–</strong><small data-sci-read-unit></small></div>
     <p class="sci-status" data-sci-status></p>
@@ -441,8 +472,9 @@
  function resultHTML(r){
   const s=st(),t=r.t,g=t.guess,gs=s.guess;
   const verdict=g&&gs?`<p class="sci-verdict" data-grade="${g.grade}">${{bullseye:'🎯 Bullseye!',close:'So close!',try:'Nice try!'}[g.grade]} <span>You guessed ${fix(g.guess,gs.digits)}${gs.unit?' '+esc(gs.unit):''}</span></p>`:'';
-  const fun=(s.fun?s.fun(t):[]).slice(0,s.handler==='quake'?2:3);
-  return `${verdict}<div class="sci-facts">${r.rest.map(x=>`<div class="sci-fact" title="${esc(x.why)}"><span>${esc(x.label)}</span><strong>${x.value}<small>${esc(x.unit)}</small></strong><em>${tagText(x)}</em></div>`).join('')}</div>
+  const fun=(s.fun?s.fun(t):[]).slice(0,family.n>1?1:s.handler==='quake'?2:3);
+  const won=GOALS[screen]?`<div class="sci-won" data-stars="${t.stars||0}">${starRow(t.stars||0)}<span>${t.source==='sample'?'Practice run: real stars need your ball':(t.stars||0)===3?'Goal done!':'Try again for more stars'}</span></div>`:'';
+  return `${won}${verdict}<div class="sci-facts">${r.rest.map(x=>`<div class="sci-fact" title="${esc(x.why)}"><span>${esc(x.label)}</span><strong>${x.value}<small>${esc(x.unit)}</small></strong><em>${tagText(x)}</em></div>`).join('')}</div>
    ${screen==='quake'&&t.monsters.length?`<div class="sci-monsters">${t.monsters.map(m=>`<span title="${fix(m.peak,0)} mg">${(TIERS.find(x=>x[1]===m.tier)||TIERS[4])[2]}<small>${fix(m.peak,0)}</small></span>`).join('')}</div>`:''}
    ${fun.length?`<ul class="sci-fun">${fun.map(f=>`<li><span aria-hidden="true">${f.icon}</span>${esc(f.text)}</li>`).join('')}</ul>`:''}`;
  }
@@ -643,6 +675,7 @@
   section.style.setProperty('--sci-art',`url("${new URL(`science/art/${picking?'bg':screen}.webp?v=1`,document.baseURI).href}")`);
   $$('.sci-bench [data-sci-go]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sciGo===screen)));
   $('[data-sci-count]').textContent=String(runCount());
+  paintChallenge();
   const sk=screen+'|'+prefs.rate;
   if(sk!==sideKey){sideKey=sk;$('[data-sci-settings]').innerHTML=settingsHTML();}
   const ch=$('[data-sci-channels]');ch.hidden=!explore;if(explore)ch.innerHTML=channelsHTML();
@@ -657,6 +690,18 @@
   $$('[data-sci-slow]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sciSlow===prefs.slow)));
   $('.sci-screen-bar').hidden=!stageTrial();
   renderNotebook();
+ }
+ function paintChallenge(){
+  $$('[data-sci-card-stars]').forEach(el=>{const k=el.dataset.sciCardStars;el.innerHTML=GOALS[k]?starRow(prefs.stars[k]||0):'';});
+  const G=GOALS[screen],ge=$('[data-sci-goal]');
+  if(!G)ge.innerHTML='';else{
+   const f=x=>fix(x,G.digits)+' '+G.unit,have=prefs.stars[screen]||0;
+   ge.innerHTML=`<strong>${esc(G.say)}</strong><ol class="sci-steps">${G.steps.map((x,i)=>`<li class="${i<have?'on':''}">${STAR}<span>${G.better==='low'?'under ':''}${esc(f(x))}</span></li>`).join('')}</ol>`;
+  }
+  $('[data-sci-players-n]').textContent=family.n+(family.n>1?' players':' player');
+  const fe=$('[data-sci-family]');fe.hidden=family.n<2||!G;
+  if(!fe.hidden){const b=family.best[screen]||{};
+   fe.innerHTML=Array.from({length:family.n},(_,i)=>`<span class="sci-player${i===family.turn?' now':''}" style="--pc:${['#67d9ff','#ff8a95','#bafb45','#ffd24a'][i]}"><b>Player ${i+1}</b><em>${b[i]!=null?esc(fix(b[i],G.digits)+' '+G.unit):i===family.turn?'Your turn':'–'}</em></span>`).join('');}
  }
  function paint(force=false){
   const now=performance.now();paintSource();paintMoveCard();
@@ -702,6 +747,8 @@
   resetHandlers();lastMotionAt=0;syncStage();renderAll();
   if(!quiet)speak(st().voice,2);
  }
+ // Guess, try, see: a run starts with a guess (Practice and the guess's close button skip it).
+ function guessFirst(){if(!st().guess||guess!=null)return;guessOpen=true;renderAll();setTimeout(()=>speak(LINES.guess,2),1600);}
  function showPicker(){
   if(sample)stopSample();if(recording)stopRecording();
   picking=true;guessOpen=false;resetHandlers();renderAll();section.scrollTo?.({top:0});
@@ -849,8 +896,9 @@
   const b=ev.target.closest('button,[data-sci-pick]');if(!b||!section.contains(b))return;
   const d=b.dataset;
   if('sciHome' in d){if(typeof showPage==='function')showPage('home');return;}
-  if(d.sciGo){const fromPick=picking&&!notebookOpen&&!!b.closest('.sci-bench');if(fromPick){picking=false;if(d.sciGo===screen){renderAll();speak(st().voice,2);}}if(d.sciGo!==screen)openStation(d.sciGo,{quiet:notebookOpen});return;}
+  if(d.sciGo){const fromPick=picking&&!notebookOpen&&!!b.closest('.sci-bench');if(fromPick){picking=false;if(d.sciGo===screen){renderAll();speak(st().voice,2);}}if(d.sciGo!==screen)openStation(d.sciGo,{quiet:notebookOpen});if(fromPick)guessFirst();return;}
   if('sciExperiments' in d){showPicker();return;}
+  if('sciPlayers' in d){family.n=family.n%4+1;family.turn=0;family.best={};chime('tick');renderAll();return;}
   if('sciSourceBtn' in d){if(sourceState()==='none'){const c=document.getElementById('connect');if(c&&!c.disabled)c.click();}return;}
   if('sciHear' in d){speak(bubbleLine(),3);return;}
   if('sciGuessOpen' in d){guessOpen=!guessOpen;if(guessOpen)speak(LINES.guess,2);renderAll();return;}
@@ -918,8 +966,8 @@
   if(reportOpen())return [$('[data-sci-report-close]')];
   if(notebookOpen)return [$('[data-sci-notebook-close]')];
   if(guessOpen&&shown($('[data-sci-guess]')))return [...$$('[data-sci-guess] [data-sci-guess]'),$('[data-sci-guess-close]')].filter(shown);
-  if(picking)return [...$$('.sci-bench [data-sci-go]'),$('[data-sci-notebook-open]'),$('[data-sci-home]')].filter(shown);
-  return [$('[data-sci-experiments]'),$('[data-sci-quake-start]'),$('[data-sci-record]'),$('[data-sci-finish]'),$('[data-sci-guess-open]'),$('[data-sci-hear]'),$('[data-sci-replay]'),...$$('[data-sci-slow]'),...$$('[data-sci-channels] [data-sci-channel]'),$('[data-sci-notebook-open]'),$('[data-sci-home]')].filter(shown);
+  if(picking)return [...$$('.sci-bench [data-sci-go]'),$('[data-sci-players]'),$('[data-sci-notebook-open]'),$('[data-sci-home]')].filter(shown);
+  return [$('[data-sci-experiments]'),$('[data-sci-quake-start]'),$('[data-sci-record]'),$('[data-sci-finish]'),$('[data-sci-guess-open]'),$('[data-sci-hear]'),$('[data-sci-replay]'),...$$('[data-sci-slow]'),...$$('[data-sci-channels] [data-sci-channel]'),$('[data-sci-players]'),$('[data-sci-notebook-open]'),$('[data-sci-home]')].filter(shown);
  }
  function paintNavFocus(){
   const list=navTargets(),key=reportOpen()?'report':notebookOpen?'notebook':guessOpen?'guess':picking?'pick':'bench';

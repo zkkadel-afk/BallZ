@@ -315,3 +315,33 @@
 @media print{#science::before,#science::after,#science .sci-keybar{display:none!important;}}
 #science .sci-screen{background:linear-gradient(#0000,#0000),var(--sci-art,none) center/cover;overflow:hidden;}
 #science[data-sci-view=bench]::before{filter:blur(10px) brightness(.55) saturate(1.2);}
+
+/* ---------- Lab challenges (Dec 31): a goal with three stars, guess first, family turns */
+#science .sci-stars{display:inline-flex;gap:3px;}
+#science .sci-stars i{display:block;width:22px;height:22px;}
+#science .sci-stars svg,#science .sci-steps svg{width:100%;height:100%;fill:#ffffff2e;}
+#science .sci-stars i.on svg,#science .sci-steps li.on svg{fill:#ffd24a;filter:drop-shadow(0 0 6px #ffd24a99);}
+#science .sci-tool-stars{position:absolute;z-index:1;right:10px;bottom:12px;}
+#science .sci-tool-stars .sci-stars i{width:clamp(16px,1.6vw,22px);height:clamp(16px,1.6vw,22px);}
+#science .sci-goal{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;margin:-4px -6px 6px;border-radius:16px;background:#ffd24a14;border:1px solid #ffd24a40;}
+#science .sci-goal:empty{display:none;}
+#science .sci-goal strong{font-size:clamp(18px,1.8vw,24px);font-weight:950;letter-spacing:-.02em;}
+#science .sci-steps{display:flex;gap:10px;list-style:none;margin:0;padding:0;}
+#science .sci-steps li{display:flex;align-items:center;gap:5px;font-weight:900;font-size:15px;color:#ffffffb3;}
+#science .sci-steps li svg{width:22px;height:22px;flex:none;}
+#science .sci-steps li.on{color:#ffd24a;}
+#science .sci-won{display:flex;align-items:center;gap:12px;font-weight:900;font-size:17px;}
+#science .sci-won .sci-stars i{width:40px;height:40px;}
+#science .sci-won[data-stars="3"] span{color:#ffd24a;}
+#science .sci-family{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px;}
+#science .sci-player{display:flex;flex-direction:column;min-width:110px;padding:6px 12px;border-radius:14px;background:#ffffff0d;border:2px solid #ffffff1f;}
+#science .sci-player b{font-size:13px;color:var(--pc);}
+#science .sci-player em{font-style:normal;font-weight:900;font-size:18px;}
+#science .sci-player.now{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,#0000);}
+#science .sci-guess{border:2px solid #ffd24a80;box-shadow:0 0 0 6px #ffd24a1f,0 14px 34px #0007;}
+#science .sci-guess:not([hidden]){position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(820px,92vw);padding:26px 28px;border-radius:24px;background:#0b1218f5;box-shadow:0 0 0 100vmax #000a,0 24px 60px #000c;}
+#science .sci-guess .sci-guess-head strong{font-size:clamp(26px,3vw,40px);font-weight:950;letter-spacing:-.03em;}
+#science .sci-guess .sci-guess-head{flex-wrap:wrap;}#science .sci-guess .sci-guess-head::before{content:"Guess first";display:block;flex-basis:100%;font-size:16px;font-weight:900;color:#ffd24a;margin-bottom:4px;}
+#science .sci-guess .sci-guess-options{gap:14px;margin-top:16px;}
+#science .sci-guess .sci-opt{min-height:96px;font-size:clamp(28px,3.2vw,42px);font-weight:950;border-radius:18px;}
+#science:has(.sci-guess:not([hidden])) .sci-keybar{z-index:80;}
