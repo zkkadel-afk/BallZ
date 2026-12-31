@@ -5,7 +5,7 @@
 #grown-ups .gu-stage{position:relative;width:100%;height:100%;isolation:isolate;display:grid;place-items:center;--gold:#e9c46a;--gold-deep:#b8892c;--glass:rgba(22,15,26,.82);--line:#ffffff24;--blue:#3f8cff;--red:#ff4d5e;--green:#3ddc84;--pad:clamp(12px,1.6vw,28px);padding:calc(var(--pad)*4.2) var(--pad) var(--pad)}
 #grown-ups .gu-art{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 55% at 50% 0%,#e9c46a2e,transparent 70%),linear-gradient(180deg,#140c19e6,#0b080ef2 60%,#070509),url(../console-shell/art/grown-ups.webp) center/cover}
 #grown-ups .gu-top{position:absolute;top:var(--pad);left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;gap:12px}
-#grown-ups .gu-brand{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(16px,1.6vw,24px);color:var(--gold);letter-spacing:.02em}
+#grown-ups .gu-brand{font-style:italic;font-weight:800;font-size:clamp(18px,1.9vw,28px);color:#e9dcc6;letter-spacing:-.02em}#grown-ups .gu-brand b{font-weight:950;color:var(--gold);text-transform:uppercase}
 #grown-ups .gu-btn{appearance:none;border:1px solid var(--line);background:var(--glass);color:inherit;font:inherit;font-weight:800;font-size:clamp(15px,1.4vw,22px);padding:.6em 1.1em;border-radius:999px;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
 #grown-ups .gu-btn:hover,#grown-ups .gu-btn:focus-visible,#grown-ups .gu-focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px #e9c46a40}
 #grown-ups .gu-btn:active{transform:scale(.97)}
@@ -43,7 +43,7 @@
 #grown-ups .gu-tile span{font-size:clamp(16px,1.6vw,24px)}
 #grown-ups .gu-tile small{font-size:clamp(13px,1.1vw,17px);color:#bfb3a2;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
 /* Spin or Bust: shared */
-#grown-ups .gu-stage[data-screen=players] .gu-art,#grown-ups .gu-stage[data-screen=version] .gu-art,#grown-ups .gu-stage[data-screen=rules] .gu-art,#grown-ups .gu-stage[data-screen=round] .gu-art,#grown-ups .gu-stage[data-screen=play] .gu-art,#grown-ups .gu-stage[data-screen=standings] .gu-art,#grown-ups .gu-stage[data-screen=winner] .gu-art{background:radial-gradient(ellipse 55% 45% at 62% 46%,#ffcf6a22,transparent 70%),linear-gradient(180deg,#0e0716b8,#0b0612cc 55%,#060309f2),url(../console-shell/art/spin-stage.webp) center/cover,#140a1f}
+#grown-ups .gu-stage[data-screen=players] .gu-art,#grown-ups .gu-stage[data-screen=version] .gu-art,#grown-ups .gu-stage[data-screen=rules] .gu-art,#grown-ups .gu-stage[data-screen=round] .gu-art,#grown-ups .gu-stage[data-screen=play] .gu-art,#grown-ups .gu-stage[data-screen=standings] .gu-art,#grown-ups .gu-stage[data-screen=winner] .gu-art{background:linear-gradient(180deg,#0b061299,#0b0612b8 60%,#060309ee),url(../console-shell/art/spin-stage.webp) center/cover,#140a1f}
 #grown-ups .sb-title{font-family:inherit;font-weight:950;letter-spacing:-.035em;font-size:clamp(40px,5.4vw,84px);text-shadow:0 6px 30px #000a}
 #grown-ups .c-b{color:#6aa6ff}#grown-ups .c-r{color:#ff6b7a}#grown-ups .c-g{color:#4ff09a}#grown-ups .c-p{color:#c995ff}#grown-ups .c-c{color:#5ee0ff}#grown-ups .c-o{color:#ffa94d}#grown-ups .c-y{color:#ffd24a}
 #grown-ups .gu-kb,#grown-ups .gu-kr,#grown-ups .gu-kg{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.1em;margin-right:.35em;box-shadow:inset 0 -2px 4px #0006}
@@ -158,3 +158,8 @@
 #grown-ups .sb-step strong{font-weight:950;font-size:clamp(32px,3.2vw,48px);line-height:1}#grown-ups .sb-step span{font-weight:900;font-size:clamp(16px,1.5vw,22px)}
 @media (prefers-reduced-motion: reduce){#grown-ups .sb-pick.sb-on{transform:none}}
 @media (max-width:760px){#grown-ups .sb-play{grid-template-columns:1fr;justify-items:center}#grown-ups .sb-wheel-wrap{width:min(78vw,46vh)}#grown-ups .sb-seats{grid-template-columns:repeat(4,minmax(0,1fr))}#grown-ups .sb-rule-cols,#grown-ups .sb-versions{grid-template-columns:1fr}}
+#grown-ups .sb-rules{gap:clamp(8px,1.4vh,16px)}
+#grown-ups .sb-rules .sb-title{font-size:clamp(34px,4.2vw,64px)}
+#grown-ups .sb-rules .sb-rule-list,#grown-ups .sb-rules .sb-rule-drink{font-size:clamp(14px,1.3vw,19px);gap:7px;padding-top:16px;padding-bottom:16px}
+#grown-ups .sb-overlay{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);background:radial-gradient(circle at 50% 45%,#140a22e6,#07040cf5 70%)}
+#grown-ups .gu-stage[data-screen=play] .gu-art{background:linear-gradient(90deg,#0b0612ee 0%,#0b0612c0 38%,#0b061260 62%,#0b061240 100%),linear-gradient(180deg,transparent 60%,#060309e6),url(../console-shell/art/spin-stage.webp) 65% center/cover,#140a1f}
