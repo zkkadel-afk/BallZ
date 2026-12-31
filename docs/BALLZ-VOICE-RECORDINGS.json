@@ -7094,6 +7094,510 @@
         "complete_utterance": true,
         "silent_tail_seconds": 0.5
       }
+    },
+    {
+      "index": 342,
+      "cue": "Welcome to Hot Potato Bomb!",
+      "spoken_text": "Welcome to Hot Potato Bomb!",
+      "asset": "ryan-600-bomb-welcome.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.18,
+      "mean_dbfs": -23.3,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 1.3,
+      "sha256": "6cf0618f61d3946567792d3770c7b67f70a6fb2b739dd34025dd0f2b242d4b92",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 343,
+      "cue": "Toss the bomb to a friend. Don't get caught holding it!",
+      "spoken_text": "Toss the bomb to a friend. Don't get caught holding it!",
+      "asset": "ryan-601-bomb-how-to.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 3.3,
+      "mean_dbfs": -22.9,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 1.2,
+      "sha256": "602beb514fa8d13bbef39039320ea4f1e5b8eb0f967af93a1733efef2a3b17a9",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 344,
+      "cue": "Tap green to light the fuse!",
+      "spoken_text": "Tap green to light the fuse!",
+      "asset": "ryan-602-bomb-light-fuse.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.5,
+      "mean_dbfs": -22.8,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 2.4,
+      "sha256": "7ca12128054aa2ed0928338c1781b3544374c719900923c01b717281423ac315",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 345,
+      "cue": "Hot potato! Pass it!",
+      "spoken_text": "Hot potato! Pass it!",
+      "asset": "ryan-603-bomb-hot-potato.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.58,
+      "mean_dbfs": -22.4,
+      "peak_dbfs": -6.2,
+      "tempo": 1.0,
+      "gain_db": 1.1,
+      "sha256": "a1a71c1960d00313b2ae1223bbf96871ba9a049e74479d90d831e9ada7dea434",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 346,
+      "cue": "Keep it moving!",
+      "spoken_text": "Keep it moving!",
+      "asset": "ryan-604-bomb-keep-moving.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.12,
+      "mean_dbfs": -24.2,
+      "peak_dbfs": -5.4,
+      "tempo": 1.0,
+      "gain_db": 1.7,
+      "sha256": "cc08e80b0eda5503ee9d4dec4904715e02f3f4294562891532f52094fc9cf753",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 347,
+      "cue": "It's getting hot!",
+      "spoken_text": "It's getting hot!",
+      "asset": "ryan-605-bomb-getting-hot.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.6,
+      "mean_dbfs": -23.5,
+      "peak_dbfs": -7.8,
+      "tempo": 1.0,
+      "gain_db": -1.4,
+      "sha256": "9f3c3c7457223143c3ed535f88cc5936ab096dcfde28e18ca3439ba0a3e8b96a",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 348,
+      "cue": "Hurry! Throw it!",
+      "spoken_text": "Hurry! Throw it!",
+      "asset": "ryan-606-bomb-hurry.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.2,
+      "mean_dbfs": -24.1,
+      "peak_dbfs": -6.4,
+      "tempo": 1.0,
+      "gain_db": -2.5,
+      "sha256": "a55c237fd1def7db12112d49a99c3756dac97b2d0388e97d97b00e359b41cea8",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 349,
+      "cue": "Uh oh, it's gonna blow!",
+      "spoken_text": "Uh oh, it's gonna blow!",
+      "asset": "ryan-607-bomb-gonna-blow.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.18,
+      "mean_dbfs": -22.6,
+      "peak_dbfs": -6.4,
+      "tempo": 1.0,
+      "gain_db": -2.4,
+      "sha256": "35e015730e26e5a428e9d60f57933f724821c2cac2a1684235157ce0b222f9ca",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 350,
+      "cue": "Throw it, throw it, throw it!",
+      "spoken_text": "Throw it, throw it, throw it!",
+      "asset": "ryan-608-bomb-throw-it.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.78,
+      "mean_dbfs": -22.9,
+      "peak_dbfs": -5.8,
+      "tempo": 1.0,
+      "gain_db": 1.0,
+      "sha256": "56f992249402883463027bb0650192b0fcad6eaab8ba27bbb6d9411e96300557",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 351,
+      "cue": "Boom!",
+      "spoken_text": "Boom!",
+      "asset": "ryan-609-bomb-boom.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.64,
+      "mean_dbfs": -25.5,
+      "peak_dbfs": -8.2,
+      "tempo": 1.0,
+      "gain_db": 0.6,
+      "sha256": "4ea9ee054cb03a1de13e7cbd97821d7eed2962e98b72ffac028687538b56772a",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 352,
+      "cue": "Who had the bomb?",
+      "spoken_text": "Who had the bomb?",
+      "asset": "ryan-610-bomb-who-had-it.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.86,
+      "mean_dbfs": -22.8,
+      "peak_dbfs": -6.7,
+      "tempo": 1.0,
+      "gain_db": 0.3,
+      "sha256": "6178bc1a5a7c9ce2af59e86eafd3b8d604b36385b8abd1f1f252aace4446aaf5",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 353,
+      "cue": "You're out!",
+      "spoken_text": "You're out!",
+      "asset": "ryan-611-bomb-youre-out.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.72,
+      "mean_dbfs": -25.2,
+      "peak_dbfs": -8.3,
+      "tempo": 1.0,
+      "gain_db": -0.7,
+      "sha256": "e1cca7eeab5dd439e603ca3ad71c7ca0e75db1bc8ba1decc9fe4892ccbbb10c1",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 354,
+      "cue": "Not yet! Tap the color first!",
+      "spoken_text": "Not yet! Tap the color first!",
+      "asset": "ryan-612-bomb-tap-color-first.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.5,
+      "mean_dbfs": -22.4,
+      "peak_dbfs": -5.5,
+      "tempo": 1.0,
+      "gain_db": 2.9,
+      "sha256": "f4d4081289d86adea28f5120caa7a00712588d14284b3791175b42901517e23f",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 355,
+      "cue": "Welcome to Pass Party!",
+      "spoken_text": "Welcome to Pass Party!",
+      "asset": "ryan-614-party-welcome.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.94,
+      "mean_dbfs": -24.4,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 0.1,
+      "sha256": "bd863ceeff2f155ae5871d406fcd29dcc7549f6de75b2b932414ca75e1e4e2a3",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 356,
+      "cue": "Spin it!",
+      "spoken_text": "Spin it!",
+      "asset": "ryan-615-party-spin-it.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.56,
+      "mean_dbfs": -25.9,
+      "peak_dbfs": -5.1,
+      "tempo": 1.0,
+      "gain_db": 3.3,
+      "sha256": "51eaf37cdac739d41432e38be6351af961324a45b4047d7c3cb877e5fe3b1299",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 357,
+      "cue": "Toss it!",
+      "spoken_text": "Toss it!",
+      "asset": "ryan-616-party-toss-it.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.72,
+      "mean_dbfs": -25.2,
+      "peak_dbfs": -6.7,
+      "tempo": 1.0,
+      "gain_db": 2.4,
+      "sha256": "2d58fc2a541d00ed2c65aacf1963203040816543c5119b4e094df7f3a4034851",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 358,
+      "cue": "Shake it!",
+      "spoken_text": "Shake it!",
+      "asset": "ryan-617-party-shake-it.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.72,
+      "mean_dbfs": -25.2,
+      "peak_dbfs": -7.0,
+      "tempo": 1.0,
+      "gain_db": 3.4,
+      "sha256": "bf4757344237d39caeb24b9d95f6159bc872b2ff9fa4c7408c0b10892af19fc4",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 359,
+      "cue": "Slap it!",
+      "spoken_text": "Slap it!",
+      "asset": "ryan-618-party-slap-it.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.72,
+      "mean_dbfs": -26.0,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 1.3,
+      "sha256": "f5120a028639c216ac569e253351b0ae3123c690560c07bec8a5ec3e68da7bd6",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 360,
+      "cue": "Freeze! Don't move!",
+      "spoken_text": "Freeze! Don't move!",
+      "asset": "ryan-619-party-freeze.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.68,
+      "mean_dbfs": -23.5,
+      "peak_dbfs": -7.2,
+      "tempo": 1.0,
+      "gain_db": -0.0,
+      "sha256": "17775d00c67c935d514f3ca29ad97668a1ecc3bfb1f7db6fd4e40f226929f1bd",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 361,
+      "cue": "Catch it nice and soft!",
+      "spoken_text": "Catch it nice and soft!",
+      "asset": "ryan-620-party-catch-soft.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.34,
+      "mean_dbfs": -24.7,
+      "peak_dbfs": -5.2,
+      "tempo": 1.0,
+      "gain_db": 2.0,
+      "sha256": "d9637ea1384120a4f08f508a212fa702bb7aeb675d0a2cfa636e0005280a33d3",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
+    },
+    {
+      "index": 362,
+      "cue": "Nice!",
+      "spoken_text": "Nice!",
+      "asset": "ryan-621-party-nice.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.72,
+      "mean_dbfs": -25.2,
+      "peak_dbfs": -8.2,
+      "tempo": 1.0,
+      "gain_db": 2.0,
+      "sha256": "8da87ac4a24a4b6ba10f9675aec593376dc1e92b484a469cb1a4090bdad15a08",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 363,
+      "cue": "Oh no!",
+      "spoken_text": "Oh no!",
+      "asset": "ryan-622-party-oh-no.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.12,
+      "mean_dbfs": -24.2,
+      "peak_dbfs": -9.8,
+      "tempo": 1.0,
+      "gain_db": -2.3,
+      "sha256": "885e82dea3d59cb3b3a7d703c441e1e9f789280494186cf094dbf4c5a88a4cec",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 364,
+      "cue": "Bomb round!",
+      "spoken_text": "Bomb round!",
+      "asset": "ryan-623-party-bomb-round.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 1.88,
+      "mean_dbfs": -24.7,
+      "peak_dbfs": -7.0,
+      "tempo": 1.0,
+      "gain_db": -0.1,
+      "sha256": "a1b4f37f2677df3055dbb10ac2b355af0ae6a9320dc030c0ed585dbfcdb47d40",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 1.0
+      }
+    },
+    {
+      "index": 365,
+      "cue": "We have a Pass Party champion!",
+      "spoken_text": "We have a Pass Party champion!",
+      "asset": "ryan-624-party-champion.mp3",
+      "category": "instruction",
+      "existing": false,
+      "seconds": 2.66,
+      "mean_dbfs": -24.0,
+      "peak_dbfs": -5.3,
+      "tempo": 1.0,
+      "gain_db": 0.1,
+      "sha256": "8613c63b28c4bbb5e615c8d1f3c3a13ef18ca4e254861dd358e87f7f64ac2a7b",
+      "qa": "Decoded duration, levels, SHA-256 and speech/silence envelope checked; not listened to and no speech recognition check.",
+      "synthesis": {
+        "model_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "speaker": "Ryan",
+        "complete_utterance": true,
+        "silent_tail_seconds": 0.5
+      }
     }
   ]
 }

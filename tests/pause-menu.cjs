@@ -31,6 +31,7 @@ const games={
  'bowling/duo.js':{owner:'bowling-duo',game:'2-Ball Bowling',ball:"pauseMenu.action(a,source==='ball'?'ball':'keys')",keys:'pauseMenu.keydown(e)'},
  'racing/duo.js':{owner:'racing-duo',game:'2-Ball Racing',ball:"pauseMenu.action(a,'ball')",keys:'pauseMenu.keydown(e)'},
  'glow-rally/game.js':{owner:'glow-rally',game:'Glow Rally',ball:"pauseMenu.action(a,source==='ball'?'ball':'keys')",keys:'pauseMenu.keydown(e)'},
+ 'pass-party/game.js':{owner:'pass-party',game:'Pass Party',ball:"pauseMenu.action(action,'ball')",keys:'pauseMenu.keydown(e)'},
  'court-games/arcade-duo.js':{owner:'arcade-duo',game:'2-Ball Arcade',ball:"pauseMenu.action(a,source)",keys:'pauseMenu.keydown(e)'}
 };
 for(const [file,g] of Object.entries(games)){

@@ -421,3 +421,27 @@ Original stock Ryan, independently synthesized complete lines from the same pinn
 - The bass is back!
 - The keys are back!
 - The whole band is back!
+- Welcome to Hot Potato Bomb!
+- Toss the bomb to a friend. Don't get caught holding it!
+- Tap green to light the fuse!
+- Hot potato! Pass it!
+- Keep it moving!
+- It's getting hot!
+- Hurry! Throw it!
+- Uh oh, it's gonna blow!
+- Throw it, throw it, throw it!
+- Boom!
+- Who had the bomb?
+- You're out!
+- Not yet! Tap the color first!
+- Welcome to Pass Party!
+- Spin it!
+- Toss it!
+- Shake it!
+- Slap it!
+- Freeze! Don't move!
+- Catch it nice and soft!
+- Nice!
+- Oh no!
+- Bomb round!
+- We have a Pass Party champion!
