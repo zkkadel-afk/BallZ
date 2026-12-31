@@ -27,8 +27,8 @@ html:is([data-ballz-route="trivia"],[data-ballz-route="trivia-duel"]) body:has(#
 #trivia#trivia #triviaLobby .trivia-modes button[data-trivia-mode=adults]::before{background:linear-gradient(180deg,transparent 30%,#071019e6 90%),url('art/challenging.webp?v=1') center/cover}
 #trivia#trivia #triviaLobby .trivia-modes button strong{font-size:clamp(26px,3.3vw,46px)!important;font-weight:900;letter-spacing:-.035em;line-height:1.05;color:#fff!important;text-shadow:0 3px 14px #000a}
 #trivia#trivia #triviaLobby .trivia-modes button span{font-size:clamp(14px,1.4vw,20px)!important;color:#dfe8ec!important;margin-top:4px;text-shadow:0 2px 8px #000a}
-#trivia#trivia #triviaLobby .trivia-modes button[aria-pressed=true]{border-color:#cafa59!important;box-shadow:0 0 0 4px #fff,0 14px 40px #000a!important;transform:translateY(-3px)}
-#trivia#trivia #triviaLobby .trivia-modes button[aria-pressed=true]::after{content:'Your pick';position:absolute;top:16px;left:18px;font-size:14px;font-weight:900;color:#132115;background:#cafa59;padding:6px 13px;border-radius:999px}
+#trivia#trivia #triviaLobby .trivia-modes button:is(.trivia-focus,:hover,:focus-visible){border-color:#cafa59!important;box-shadow:0 0 0 4px #fff,0 14px 40px #000a!important;transform:translateY(-3px)}
+#trivia#trivia #triviaLobby .trivia-modes button.trivia-focus::after{content:'Tap green to play';position:absolute;top:16px;left:18px;font-size:14px;font-weight:900;color:#132115;background:#cafa59;padding:6px 13px;border-radius:999px}
 #trivia#trivia #triviaLobby #triviaLobbyStatus{order:4;margin:0;font-size:clamp(15px,1.4vw,19px);font-weight:700;color:#e4ebec;text-shadow:0 2px 8px #000}
 #trivia#trivia #triviaLobby #triviaLobbyStatus:empty{display:none}
 #trivia#trivia #triviaLobby .trivia-primary{order:5;width:min(360px,80vw);min-height:58px;font-size:24px;font-weight:900;border-radius:16px}
