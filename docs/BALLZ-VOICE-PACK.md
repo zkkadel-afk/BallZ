@@ -421,15 +421,24 @@ Original stock Ryan, independently synthesized complete lines from the same pinn
 - The bass is back!
 - The keys are back!
 - The whole band is back!
+- You're out!
+- Welcome to Pass Party!
+- Spin it!
+- Toss it!
+- Shake it!
+- Slap it!
+- Freeze! Don't move!
+- Catch it nice and soft!
+- Nice!
+- Oh no!
+- We have a Pass Party champion!
 - Welcome to Spin or Bust!
 - Spin the ball to spin the wheel. Then bank it, or spin again!
 - Round one. Warm up!
 - Round two. The stakes go up!
 - Round three. High rollers!
 - Final spin! Who's going all in?
-- Spin it!
 - Give it a big spin!
-- Nice!
 - Big money!
 - Bank it, or spin again?
 - Banked!
