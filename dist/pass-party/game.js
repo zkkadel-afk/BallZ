@@ -7,7 +7,7 @@
    keys and on-screen buttons without a ball. */
 (function(){
  'use strict';
- const Core=window.BallZPassPartyCore;
+ const Core=window.BallZPassPartyCore,Scenes=window.BallZPassPartyScenes;
  const root=document.getElementById('pass-party');
  if(!root||!Core||root.dataset.ready==='true')return;
  root.dataset.ready='true';
@@ -75,6 +75,7 @@
    <p class="pp-sub pp-initials-tip"></p>
    <button type="button" class="pp-btn pp-pill pp-big pp-go" data-pp="ready">Let's go!</button>
   </section>
+  <div class="pp-scene" aria-hidden="true"></div>
   <section class="pp-panel pp-play" data-for="play" hidden>
    <div class="pp-word"></div>
    <div class="pp-pad" hidden></div>
@@ -147,6 +148,8 @@
  // ---------- the buddy ----------
  function buddy(anim,mood='play'){stage.dataset.anim=anim;stage.dataset.mood=mood;const h=$('.pp-hero-wrap');h.classList.remove('pp-kick');void h.offsetWidth;h.classList.add('pp-kick');}
  function plus(text,kind='win'){const el=$('.pp-plus');el.textContent=text;el.dataset.kind=kind;el.classList.remove('pp-plus-on');void el.offsetWidth;el.classList.add('pp-plus-on');}
+ // Each challenge plays on its own little stage; the buddy hosts the rest.
+ function setScene(id,target=''){const el=$('.pp-scene');stage.dataset.scene=id||'';el.dataset.target=target;el.innerHTML=id&&Scenes?Scenes.scene(id):'';}
  function wipe(){const w=$('.pp-wipe');w.classList.remove('pp-wipe-on');void w.offsetWidth;w.classList.add('pp-wipe-on');sfx('wipe');}
 
  // ---------- screens ----------
@@ -187,7 +190,7 @@
   $('.pp-initials-tip').textContent=ballReady?'Pick your two letters':'Type your two letters';}
 
  // ---------- flow ----------
- function goFront(){paused=false;closeOverlays();clearTimers();ch=null;live=false;player=null;$('.pp-board-front').innerHTML=boardHTML();stage.style.setProperty('--accent','#c8f544');buddy('idle');show('front');}
+ function goFront(){setScene('');paused=false;closeOverlays();clearTimers();ch=null;live=false;player=null;$('.pp-board-front').innerHTML=boardHTML();stage.style.setProperty('--accent','#c8f544');buddy('idle');show('front');}
  function toInitials(){clearTimers();slot=0;letters=lastInitials.padEnd(Core.INITIALS,'A').split('');paintLetters();stage.style.setProperty('--accent','#c8f544');buddy('wave');show('initials');}
  function stepLetter(dir){letters[slot]=Core.stepLetter(letters[slot],dir);paintLetters();sfx('blip',dir>0);}
  function typeLetter(c){letters[slot]=c;if(slot<Core.INITIALS-1)slot++;paintLetters();sfx('blip',true);}
@@ -197,7 +200,7 @@
   lastInitials=letters.join('');save();
   player=Core.makePlayer(lastInitials);lastChallenge='';sfx('fanfare');
   show('play');$('.pp-word').textContent='Get ready!';$('.pp-word').dataset.color='';$('.pp-timer i').style.transform='scaleX(1)';$('.pp-pad').hidden=true;$('.pp-do').hidden=true;$('.pp-result').textContent='';
-  buddy('ready');say('Get ready',2);live=false;paintKeys();
+  setScene('');buddy('ready');say('Get ready',2);live=false;paintKeys();
   later(nextChallenge,1600);
  }
  function nextChallenge(){
@@ -212,7 +215,7 @@
   const pad=$('.pp-pad');pad.hidden=!g.color;
   if(g.color)pad.innerHTML=['blue','green','red'].map(c=>`<button type="button" class="pp-btn pp-color" data-color="${c}" aria-label="${c}"></button>`).join('');
   const doBtn=$('.pp-do');doBtn.hidden=ballReady||!!g.color||chId==='freeze';doBtn.textContent=g.word.replace('!','')+(g.keys&&g.keys!=='wait'?' · '+g.keys:'');
-  buddy(g.color?'color':chId,'play');
+  setScene(g.color?'color':chId,g.color||'');buddy(g.color?'color':chId,'play');
   paintHud();paintKeys();beatAt=now();beatK=0;
   say(g.voice,3);
  }
@@ -237,11 +240,11 @@
  function speedUp(){
   if(screen!=='play')return;
   const el=$('.pp-speed');el.querySelector('span').textContent='';$('.pp-do').hidden=true;$('.pp-pad').hidden=true;const w=$('.pp-word');w.textContent='Level '+(level()+1);w.dataset.color='';$('.pp-result').textContent='';el.classList.remove('pp-speed-on');void el.offsetWidth;el.classList.add('pp-speed-on');
-  stage.style.setProperty('--accent','#c8f544');buddy('run');sfx('speed');say('Faster',3);
+  stage.style.setProperty('--accent','#c8f544');setScene('');buddy('run');sfx('speed');say('Faster',3);
   later(()=>{if(screen==='play')nextChallenge();},1600);
  }
  function gameOver(){
-  live=false;ch=null;clearTimers();
+  live=false;ch=null;clearTimers();setScene('');
   const p=player;lastPlace=p.score>0?Core.addScore(board,p.initials,p.score):0;save();
   $('.pp-over-kicker').textContent=lastPlace===1?'New high score!':lastPlace?'You made the board!':'Game over';
   $('.pp-over-score').innerHTML=`<span>${esc(p.initials)}</span> ${p.score}`;

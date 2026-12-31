@@ -74,4 +74,14 @@ const vctx={window:{}};new Function('window',read('console-shell/voice-pack.js')
 const norm=w=>String(w).trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'').toLowerCase().replace(/[’‘]/g,"'");
 const said=[...game.matchAll(/say\((['"])((?:(?!\1).)+)\1/g)].map(m=>m[2]).concat(C.GAMES.map(g=>g.voice),[...game.matchAll(/\[\.\d+,(['"])((?:(?!\1).)+)\1\]/g)].map(m=>m[2]));
 assert(said.length>12);for(const c of ['blue','red','green'])assert(vctx.window.BallZVoicePack['tap '+c]);for(const w of said.filter(w=>w!=='Tap '))assert(vctx.window.BallZVoicePack[norm(w)],'Ryan has a recording for: '+w);
-console.log('Pass Party: readers, hearts, high scores and route ok');
+// every challenge has its own scene, wired into the page
+{const S=require(path.join(dist,'pass-party/scenes.js'));
+ assert.ok(S&&typeof S.scene==='function','scenes module');
+ const ids=['spin','toss','shake','slap','freeze','soft','color'],seen=new Set();
+ for(const id of ids){const h=S.scene(id);assert.ok(h.includes('<svg')&&h.includes(`data-scene="${id}"`),'scene '+id);seen.add(h);}
+ assert.equal(seen.size,ids.length,'scenes are all different');
+ const css=read('pass-party/style.css'),game=read('pass-party/game.js');
+ for(const id of ids.filter(i=>i!=='color'))assert.ok(css.includes('pps-')&&S.scene(id).length>300,'scene art '+id);
+ assert.ok(/setScene\(/.test(game)&&css.includes('.pp-scene'),'scene shown in play');
+ for(const page of ['index.html','putt-club.html'])assert.ok(read(page).includes('pass-party/scenes.js?v='),page+' loads scenes');}
+console.log('Pass Party: readers, scenes, hearts, high scores and route ok');
