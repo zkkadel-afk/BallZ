@@ -176,7 +176,7 @@ for(const spot of C.SPOT_IDS){Art.drawLandmarks(ctx,1280,720,spot,3.5);for(const
 
 // 8. Route: a small eager stub registers with the shared lifecycle; the game loads on demand.
 const calls=[];let adapter=null;
-const win={BallZPlatform:{has:()=>false,register:(id,a)=>{if(id==='big-catch')adapter=a;else assert(['eight-ballz','smash-shop','pass-party'].includes(id));}}};
+const win={BallZPlatform:{has:()=>false,register:(id,a)=>{if(id==='big-catch')adapter=a;else assert(['eight-ballz','smash-shop','pass-party','spin-sing'].includes(id));}}};
 vm.runInNewContext(read('console-shell/eight-ballz-route.js'),{window:win});
 assert(adapter&&adapter.resumeLabel()===null,'no Keep playing/New game prompt: nothing is saved');
 adapter.phase(true);adapter.enter('home');adapter.sample([0,G,0],[0,0,0],dt,[1,0,0,0]);
