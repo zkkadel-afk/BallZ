@@ -192,6 +192,39 @@
   const seen=new Set();
   return out.sort((a,b)=>a.d-b.d).filter(t=>{const k=t.x+'/'+t.y;if(seen.has(k))return false;seen.add(k);return true;}).map(({z,x,y})=>({z,x,y}));
  }
+ // Esri has no close-up photo for some places (jungles, deserts, remote hills):
+ // it answers 404 there. Try the tile itself, then its parents (zoomed out one
+ // level at a time) and stretch the part of the parent that covers this tile.
+ // `missing` holds tiles already known to be missing, so their children skip
+ // straight past them (a missing tile's children are missing too).
+ const tileKey=(z,x,y)=>z+'/'+x+'/'+y;
+ function tileFallback(z,x,y,missing,back=8){
+  let start=0;
+  for(let d=1;d<=back&&z-d>=0;d++)if(missing?.has(tileKey(z-d,x>>d,y>>d)))start=d+1;
+  const out=[];for(let d=start;d<=back&&z-d>=0;d++)out.push({z:z-d,x:x>>d,y:y>>d,d});
+  return out;
+ }
+ // The square of a parent tile (`d` levels up) that covers tile x,y, in pixels.
+ function tileCrop(x,y,d,size=256){
+  const s=Math.max(1,size/(1<<d)),m=(1<<d)-1;
+  return {sx:(x&m)*s,sy:(y&m)*s,s};
+ }
+ // Room the camera should keep above the ground, in metres: about 200 screen
+ // pixels at this zoom (MapLibre's world is 512 pixels wide at zoom 0).
+ function cameraRoom(zoom,lat){return 200*40075016.7*Math.cos(clamp(lat||0,-85,85)*RAD)/(512*Math.pow(2,zoom||0));}
+ // Metres along the ground between two nearby points.
+ function groundMetres(lat1,lng1,lat2,lng2){const k=111320,dx=(lng2-lng1)*k*Math.cos((lat1+lat2)/2*RAD),dy=(lat2-lat1)*k;return Math.hypot(dx,dy);}
+ // Camera height above sea level: it sits `metres` back from the middle of the
+ // screen, tilted `pitch` degrees, above a middle point at height `base`.
+ function cameraAltitude(base,metres,pitch){const p=clamp(pitch,0,89)*RAD;return p<.05?Infinity:base+metres/Math.tan(p);}
+ // How many degrees less to tilt: grows fast while the camera is too close to
+ // (or inside) a hill, shrinks slowly once it has twice the room it needs.
+ function nextLift(lift,clear,room,dt,max=50){
+  if(!(room>0)||!Number.isFinite(clear))return lift;
+  if(clear<room)return Math.min(max,lift+clamp((room-clear)/room,.25,2)*90*dt);
+  if(clear>room*2)return Math.max(0,lift-12*dt);
+  return lift;
+ }
  // Kid words for how close you are.
  function zoomLevel(zoom,base){const d=zoom-base;return d<1.5?'space':d<5?'country':d<9.5?'city':'street';}
  // Map zoom that makes the whole globe fill about 70% of the shorter side.
@@ -214,5 +247,5 @@
   if(c>=95&&c<=99)return ['⛈️','Thunderstorm'];
   return ['🌍','Weather'];
  }
- return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel,tilesAround};
+ return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel,tilesAround,tileKey,tileFallback,tileCrop,cameraRoom,nextLift,groundMetres,cameraAltitude};
 });
