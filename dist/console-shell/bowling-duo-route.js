@@ -21,6 +21,7 @@
  stub('racing-duo',()=>window.BallZRacingDuo);
  stub('arcade-duo',()=>window.BallZArcadeDuo);
  stub('glow-rally',()=>window.BallZGlowRally);
+ stub('grown-ups',()=>window.BallZGrownUps);
 })();
 // Ball Pet
 (function(){
