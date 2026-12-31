@@ -63,6 +63,11 @@ assert.match(fs.readFileSync('dist/console-shell/game-loader.js','utf8'),/'grown
 const game=fs.readFileSync('dist/grown-ups/game.js','utf8');
 assert(!/localStorage\.setItem\([^)]*pattern/i.test(game)&&game.includes('Core.hashPattern(done)'),'the pattern itself is never saved');
 
+// Every Ryan line the show says is a recorded clip, and every initial has a letter clip.
+{const pack=fs.readFileSync('dist/console-shell/voice-pack.js','utf8');const norm=t=>t.trim().replace(/[.!?]+$/,'').toLowerCase();
+ for(const m of game.replace(/function say\([\s\S]*?\n \}/,"").matchAll(/say\(([^;]*?)\)[;,]/g))for(const q of m[1].matchAll(/'([^']{3,})'|"([^"]{3,})"/g)){const k=norm(q[1]||q[2]);assert(pack.includes('"'+k+'": "console-shell/voice/'),'recorded: '+k);}
+ const names=game.match(/'(Ay Bee[^']+)'/)[1].split(' ');assert.equal(names.length,26);for(const n of names)assert(pack.includes('"'+n.toLowerCase()+'": "console-shell/voice/ryan-'),n);}
+
 /* The real page on a small fake DOM. */
 class Node{
  constructor(tag,doc){this.tagName=tag.toUpperCase();this.localName=tag;this.ownerDocument=doc;this.children=[];this.parentNode=null;this.attrs={};this.dataset={};this._text='';this.hidden=false;this.listeners={};this.style={setProperty(){}};

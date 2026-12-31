@@ -5,7 +5,7 @@
 #grown-ups .gu-stage{position:relative;width:100%;height:100%;isolation:isolate;display:grid;place-items:center;--gold:#e9c46a;--gold-deep:#b8892c;--glass:rgba(22,15,26,.82);--line:#ffffff24;--blue:#3f8cff;--red:#ff4d5e;--green:#3ddc84;--pad:clamp(12px,1.6vw,28px);padding:calc(var(--pad)*4.2) var(--pad) var(--pad)}
 #grown-ups .gu-art{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 55% at 50% 0%,#e9c46a2e,transparent 70%),linear-gradient(180deg,#140c19e6,#0b080ef2 60%,#070509),url(../console-shell/art/grown-ups.webp) center/cover}
 #grown-ups .gu-top{position:absolute;top:var(--pad);left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;gap:12px}
-#grown-ups .gu-brand{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(16px,1.6vw,24px);color:var(--gold);letter-spacing:.02em}
+#grown-ups .gu-brand{font-style:italic;font-weight:800;font-size:clamp(18px,1.9vw,28px);color:#e9dcc6;letter-spacing:-.02em}#grown-ups .gu-brand b{font-weight:950;color:var(--gold);text-transform:uppercase}
 #grown-ups .gu-btn{appearance:none;border:1px solid var(--line);background:var(--glass);color:inherit;font:inherit;font-weight:800;font-size:clamp(15px,1.4vw,22px);padding:.6em 1.1em;border-radius:999px;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
 #grown-ups .gu-btn:hover,#grown-ups .gu-btn:focus-visible,#grown-ups .gu-focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px #e9c46a40}
 #grown-ups .gu-btn:active{transform:scale(.97)}
