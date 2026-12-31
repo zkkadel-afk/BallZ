@@ -241,7 +241,7 @@ function newMatch(force=false){
  history=[];streaks=Array(config.players).fill(0);lane.rack();controls.configure('sport');overlay.hidden=true;clearBanner();persist();beginShot(false)
 }
 function beginShot(rack=true){if(!visible||!match||match.finished)return;if(rack)lane.rack();overlay.hidden=true;clearBanner();setState('aim');shotStartPins=lane.pins.filter(p=>p.standing).length;shotDown=0;dragAim=false;aim=0;position=0;hook=0;straightness=null;lineResult=null;bumperHit=null;party=null;for(const id of ['bowlMoveInput','bowlAimInput','bowlCurveInput'])$(id).value=0;liveLine=null;drawLine(null);setAimStage('move');showBumpers();$('bowlDemoControls').hidden=physical();$('bowlCommand').hidden=false;updateHUD();
- if(physical()){if(!ready){pausedFrom='aim';pauseGame('Ball disconnected','connection');return}setPrompt('Blue on top','Hold it in your hands.');deliveryCoach('blue','');controls.startShot(aim);}
+ if(physical()){if(!ready){pausedFrom='aim';pauseGame('Ball disconnected','connection');return}controls.startShot(aim);}
  else{controls.stop();demoPrompt();}
 }
 function demoPrompt(){const [title,detail]={move:['Move','Arrow keys slide. Enter locks.'],aim:['Aim','Arrow keys aim. Enter locks.'],roll:['Roll','Set a curve if you like, then Enter.']}[aimStage];setPrompt(title,detail);}
