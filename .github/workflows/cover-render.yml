@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [glow-rally, smash-shop, big-catch, candy-olympics, eight-ballz, math-lab, science-lab, labs]
+        name: [spin-stage, spin-cover, grown-ups]
     steps:
       - uses: actions/checkout@v4
       - name: Free disk
