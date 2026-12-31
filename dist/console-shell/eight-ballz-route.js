@@ -1,4 +1,4 @@
-/* 8 Ballz, Big Catch and Smash Shop route stubs (one small eager file for both keeps the
+/* 8 Ballz, Big Catch, Smash Shop and Pass Party route stubs (one small eager file for both keeps the
    first load within its request budget). The game itself loads on demand; this registers the
    route with the shared BallZ lifecycle so showPage() knows it and waits for
    the game's files, then forwards each lifecycle call once they are ready. */
@@ -40,6 +40,22 @@
  const game=()=>window.BallZSmashShop;
  let ready=false;
  P.register('smash-shop',{
+  enter:previous=>{game()?.phase?.(ready);game()?.enter?.(previous);},
+  leave:next=>game()?.leave?.(next),
+  phase:value=>{ready=!!value;game()?.phase?.(ready);},
+  sample:(a,g,dt,q)=>game()?.sample?.(a,g,dt,q),
+  suspend:why=>game()?.suspend?.(why),
+  checkpoint:why=>game()?.checkpoint?.(why),
+  resumeLabel:()=>null
+ });
+})();
+/* Pass Party: the same lazy route stub for the pass-the-ball party game. */
+(function(){
+ 'use strict';
+ const P=window.BallZPlatform;if(!P||P.has('pass-party'))return;
+ const game=()=>window.BallZPassParty;
+ let ready=false;
+ P.register('pass-party',{
   enter:previous=>{game()?.phase?.(ready);game()?.enter?.(previous);},
   leave:next=>game()?.leave?.(next),
   phase:value=>{ready=!!value;game()?.phase?.(ready);},

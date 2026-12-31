@@ -421,3 +421,14 @@ Original stock Ryan, independently synthesized complete lines from the same pinn
 - The bass is back!
 - The keys are back!
 - The whole band is back!
+- You're out!
+- Welcome to Pass Party!
+- Spin it!
+- Toss it!
+- Shake it!
+- Slap it!
+- Freeze! Don't move!
+- Catch it nice and soft!
+- Nice!
+- Oh no!
+- We have a Pass Party champion!
