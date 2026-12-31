@@ -171,7 +171,7 @@
 #pass-party .pp-plus.pp-plus-on{animation:pp-plus .9s ease-out}
 @keyframes pp-plus{0%{opacity:0;transform:translate(-50%,20px) scale(.5)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-50px) scale(1)}}
 /* challenge */
-#pass-party .pp-play{top:auto;bottom:clamp(64px,9vh,100px);gap:clamp(8px,1.4vh,16px)}
+#pass-party .pp-play{top:auto;bottom:clamp(60px,8vh,92px);gap:clamp(6px,1.2vh,14px)}
 #pass-party .pp-word{font-weight:950;font-size:clamp(52px,min(8vw,13vh),130px);letter-spacing:-.035em;line-height:1;color:#fff;-webkit-text-stroke:3px #0006;paint-order:stroke fill;text-shadow:0 6px 0 color-mix(in srgb,var(--accent) 60%,#000),0 0 50px var(--accent),0 12px 30px #000}
 #pass-party .pp-word.pp-pop{animation:pp-pop .5s cubic-bezier(.2,1.8,.4,1) both}
 #pass-party .pp-word[data-color=blue]{color:#9cc2ff}#pass-party .pp-word[data-color=red]{color:#ffa0ad}#pass-party .pp-word[data-color=green]{color:#a8ffc0}
@@ -234,3 +234,119 @@
 @media(max-width:760px){#pass-party .pp-front{width:auto;right:24px;bottom:auto;top:14vh}#pass-party .pp-scores{top:auto;bottom:90px;left:24px;right:24px;width:auto}#pass-party .pp-keys>span{padding:4px 8px}#pass-party .pp-keys b{display:none}}
 @media(prefers-reduced-motion:reduce){#pass-party *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 #pass-party .pp-board-front li:nth-child(n+6){display:none}
+/* ---------- challenge stages: one scene and gag per challenge ---------- */
+#pass-party .pp-scene{position:absolute;left:50%;top:36%;width:min(640px,86vw,calc(50vh * 400 / 260));aspect-ratio:400/260;transform:translate(-50%,-50%);z-index:9;pointer-events:none;border-radius:30px;box-shadow:0 0 0 6px #ffffff22,0 0 0 12px color-mix(in srgb,var(--accent) 55%,transparent),0 30px 80px #000c;display:none}
+#pass-party .pp-stage[data-screen=play]:not([data-scene=""]) .pp-scene{display:block;animation:pps-in .45s cubic-bezier(.2,1.6,.4,1) both}
+#pass-party .pp-stage[data-screen=play]:not([data-scene=""]) .pp-hero-wrap{display:none}
+@keyframes pps-in{0%{transform:translate(-50%,-50%) scale(.6) rotate(-4deg);opacity:0}100%{transform:translate(-50%,-50%)}}
+#pass-party .pp-scene-svg{display:block;width:100%;height:100%;overflow:hidden;border-radius:30px}
+#pass-party .pp-scene-svg *{transform-box:fill-box}
+#pass-party .pps-burst,#pass-party .pps-stars{opacity:0;transform-origin:center}
+#pass-party .pps-burst path{fill:#ffe14a;stroke:#ff8a1a;stroke-width:4;stroke-linejoin:round}
+#pass-party .pps-stars path{fill:#ffe14a;stroke:#ff9f1a;stroke-width:2}
+#pass-party .pp-stage[data-mood=win] .pps-stars{opacity:1;animation:pps-twinkle .5s ease-in-out infinite alternate}
+@keyframes pps-twinkle{to{transform:scale(1.2) rotate(10deg)}}
+#pass-party .pps-face path{fill:none;stroke:#1b1424;stroke-width:3.5;stroke-linecap:round}
+#pass-party .pps-eyes-happy,#pass-party .pps-eyes-x,#pass-party .pps-frown{display:none}
+#pass-party .pp-stage[data-mood=win] .pps-eyes-open,#pass-party .pp-stage[data-mood=fail] .pps-eyes-open,#pass-party .pp-stage[data-mood=fail] .pps-smile{display:none}
+#pass-party .pp-stage[data-mood=win] .pps-eyes-happy,#pass-party .pp-stage[data-mood=fail] .pps-eyes-x,#pass-party .pp-stage[data-mood=fail] .pps-frown{display:block}
+#pass-party .pp-stage[data-mood=fail] .pp-scene{filter:saturate(.55)}
+/* spin: pizza dough whirls; win = pepperoni pops on, fail = dough lands on the chef */
+#pass-party .pps-dough{transform-origin:center}
+#pass-party .pp-stage[data-mood=play] .pps-dough{animation:pps-whirl .35s linear infinite}
+@keyframes pps-whirl{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.55) translateY(-4px)}}
+#pass-party .pps-pepperoni circle{transform-origin:center;transform:scale(0)}
+#pass-party .pp-stage[data-mood=win] .pps-pepperoni circle{animation:pps-pop .3s cubic-bezier(.2,1.8,.4,1) forwards}
+#pass-party .pp-stage[data-mood=win] .pps-pepperoni circle:nth-child(2){animation-delay:.08s}#pass-party .pp-stage[data-mood=win] .pps-pepperoni circle:nth-child(3){animation-delay:.16s}#pass-party .pp-stage[data-mood=win] .pps-pepperoni circle:nth-child(4){animation-delay:.24s}
+@keyframes pps-pop{to{transform:scale(1)}}
+#pass-party .pp-stage[data-mood=win] .pps-dough{animation:pps-hop .5s cubic-bezier(.3,1.6,.4,1)}
+#pass-party .pps-whirl path{opacity:0}
+#pass-party .pp-stage[data-mood=play] .pps-whirl path{opacity:1;animation:pps-blink .2s steps(2) infinite}
+#pass-party .pp-stage[data-mood=fail] .pps-dough{animation:pps-faceplant .5s cubic-bezier(.5,0,.6,1.4) forwards}
+@keyframes pps-faceplant{to{transform:translate(-46px,52px) rotate(-14deg) scale(.9,1.3)}}
+@keyframes pps-hop{40%{transform:translateY(-30px)}}
+@keyframes pps-blink{50%{opacity:.25}}
+/* toss: the pancake flips; win = stack with butter, fail = stuck to the ceiling */
+#pass-party .pps-stack,#pass-party .pps-ceiling-cake{opacity:0}
+#pass-party .pp-stage[data-mood=play] .pps-cake{animation:pps-flip 1s cubic-bezier(.3,.6,.4,1) infinite}
+@keyframes pps-flip{0%,100%{transform:translateY(0)}45%{transform:translateY(-110px) scaleY(-1)}55%{transform:translateY(-110px) scaleY(-1)}}
+#pass-party .pp-stage[data-mood=play] .pps-pan{animation:pps-panjerk 1s ease-in-out infinite;transform-origin:right center}
+@keyframes pps-panjerk{0%,10%{transform:rotate(0)}5%{transform:rotate(-8deg)}}
+#pass-party .pp-stage[data-mood=win] .pps-cake,#pass-party .pp-stage[data-mood=win] .pps-pan{opacity:0}
+#pass-party .pp-stage[data-mood=win] .pps-stack{opacity:1;animation:pps-drop .45s cubic-bezier(.3,1.6,.4,1)}
+@keyframes pps-drop{0%{transform:translateY(-60px)}100%{transform:none}}
+#pass-party .pp-stage[data-mood=fail] .pps-cake{opacity:0}
+#pass-party .pp-stage[data-mood=fail] .pps-ceiling-cake{opacity:1;animation:pps-splatup .3s ease-out}
+@keyframes pps-splatup{0%{transform:translateY(120px) scale(.6)}100%{transform:none}}
+/* shake: the soda bottle; win = cap pops and foam erupts, fail = a sad little pfft */
+#pass-party .pp-stage[data-mood=play] .pps-bottle{animation:pps-jiggle .12s linear infinite;transform-origin:50% 100%}
+@keyframes pps-jiggle{25%{transform:rotate(-7deg) translateX(-6px)}75%{transform:rotate(7deg) translateX(6px)}}
+#pass-party .pps-bubbles circle{animation:pps-rise 1s linear infinite}
+#pass-party .pps-bubbles circle:nth-child(2){animation-delay:-.3s}#pass-party .pps-bubbles circle:nth-child(3){animation-delay:-.6s}#pass-party .pps-bubbles circle:nth-child(4){animation-delay:-.8s}
+@keyframes pps-rise{to{transform:translateY(-90px);opacity:0}}
+#pass-party .pps-foam circle,#pass-party .pps-pfft{opacity:0}
+#pass-party .pp-stage[data-mood=win] .pps-cap{animation:pps-capoff .6s ease-out forwards}
+@keyframes pps-capoff{to{transform:translate(70px,-90px) rotate(260deg);opacity:0}}
+#pass-party .pp-stage[data-mood=win] .pps-foam circle{animation:pps-erupt .9s ease-out forwards;animation-delay:var(--fd)}
+@keyframes pps-erupt{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--fx),-90px) scale(1.6)}}
+#pass-party .pp-stage[data-mood=fail] .pps-pfft{opacity:1;animation:pps-pfft .8s ease-out forwards}
+@keyframes pps-pfft{to{transform:translateY(-14px) scale(.4);opacity:0}}
+#pass-party .pps-shakes{opacity:0}
+#pass-party .pp-stage[data-mood=play] .pps-shakes{opacity:1;animation:pps-blink .12s steps(2) infinite}
+/* slap: the alarm clock; win = POW, flattened and snoozing; fail = it runs off ringing */
+#pass-party .pps-zzz{opacity:0}
+#pass-party .pp-stage[data-mood=play] .pps-clock{animation:pps-ringing .08s linear infinite}
+@keyframes pps-ringing{50%{transform:translate(3px,-2px) rotate(3deg)}}
+#pass-party .pp-stage[data-mood=play] .pps-ring{animation:pps-blink .16s steps(2) infinite}
+#pass-party .pp-stage[data-mood=win] .pps-burst{opacity:1;animation:pps-pow .5s ease-out forwards}
+@keyframes pps-pow{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.2) rotate(10deg);opacity:0}}
+#pass-party .pp-stage[data-mood=win] .pps-clock{transform-origin:50% 100%;animation:pps-squash .35s cubic-bezier(.3,1.6,.4,1) forwards}
+@keyframes pps-squash{to{transform:scale(1.35,.45)}}
+#pass-party .pp-stage[data-mood=win] .pps-ring,#pass-party .pp-stage[data-mood=fail] .pps-ring{opacity:0}
+#pass-party .pp-stage[data-mood=win] .pps-zzz{opacity:1;animation:pps-float 1.2s ease-out infinite}
+@keyframes pps-float{0%{transform:translateY(10px);opacity:0}50%{opacity:1}100%{transform:translateY(-20px);opacity:0}}
+#pass-party .pp-stage[data-mood=fail] .pps-clock{animation:pps-runaway .9s ease-in forwards}
+@keyframes pps-runaway{0%{transform:none}20%{transform:translateY(-14px)}100%{transform:translate(260px,-10px) rotate(30deg)}}
+/* freeze: tiptoe past the sleeping cat; win = mouse gets the cheese, fail = the cat wakes */
+#pass-party .pps-mouse{transform:translate(40px,196px)}
+#pass-party .pp-stage[data-mood=play] .pps-mouse{animation:pps-tiptoe 3s linear forwards}
+@keyframes pps-tiptoe{0%{transform:translate(40px,196px)}25%{transform:translate(110px,190px)}50%{transform:translate(180px,196px)}75%{transform:translate(250px,190px)}100%{transform:translate(300px,196px)}}
+#pass-party .pp-stage[data-mood=win] .pps-mouse{animation:pps-mousewin .6s cubic-bezier(.3,1.6,.4,1) forwards}
+@keyframes pps-mousewin{0%{transform:translate(300px,196px)}50%{transform:translate(330px,160px)}100%{transform:translate(338px,186px)}}
+#pass-party .pp-stage[data-mood=win] .pps-cheese{animation:pps-hop .5s ease-out}
+#pass-party .pps-cat-awake{display:none}
+#pass-party .pp-stage[data-scene=freeze][data-mood=play] .pps-zzz,#pass-party .pp-stage[data-scene=freeze][data-mood=win] .pps-zzz{opacity:1;animation:pps-float 1.6s ease-out infinite}
+#pass-party .pp-stage[data-mood=play] .pps-cat{animation:pps-breathe 1.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes pps-breathe{50%{transform:scaleY(1.04)}}
+#pass-party .pp-stage[data-mood=fail] .pps-cat-awake{display:block}
+#pass-party .pp-stage[data-mood=fail] .pps-cat-sleep{display:none}
+#pass-party .pp-stage[data-mood=fail] .pps-cat{animation:pps-hiss .4s cubic-bezier(.3,1.8,.4,1) forwards;transform-origin:50% 100%}
+@keyframes pps-hiss{to{transform:scale(1.08,1.18)}}
+#pass-party .pp-stage[data-mood=fail] .pps-mouse{animation:pps-mousejump .6s ease-out forwards}
+@keyframes pps-mousejump{0%{transform:translate(200px,196px)}50%{transform:translate(170px,120px) rotate(-30deg)}100%{transform:translate(20px,196px)}}
+/* soft catch: the egg falls; win = it lands and a chick pops out, fail = splat */
+#pass-party .pps-chick,#pass-party .pps-splat{opacity:0}
+#pass-party .pps-egg{transform:translateY(40px)}
+#pass-party .pp-stage[data-mood=play] .pps-egg{animation:pps-fall 3.2s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes pps-fall{0%{transform:translateY(40px) rotate(-8deg)}25%{transform:translateY(70px) rotate(8deg)}50%{transform:translateY(105px) rotate(-8deg)}75%{transform:translateY(140px) rotate(6deg)}100%{transform:translateY(170px)}}
+#pass-party .pp-stage[data-mood=win] .pps-egg{opacity:0}
+#pass-party .pp-stage[data-mood=win] .pps-chick{opacity:1;animation:pps-chick .5s cubic-bezier(.3,1.7,.4,1)}
+@keyframes pps-chick{0%{transform:translateY(20px) scale(.4)}100%{transform:none}}
+#pass-party .pp-stage[data-mood=fail] .pps-egg{opacity:0}
+#pass-party .pp-stage[data-mood=fail] .pps-splat{opacity:1;animation:pps-splat .3s ease-out}
+@keyframes pps-splat{0%{transform:scale(.3,1.6)}100%{transform:none}}
+/* colours: the rocket panel; the asked button blinks; win = lift-off, fail = fizzle */
+#pass-party .pps-flame,#pass-party .pps-smoke{opacity:0}
+#pass-party .pps-btn{transform-origin:center}
+#pass-party .pp-stage[data-scene=color] .pps-panel{display:none}
+#pass-party .pp-scene[data-target=blue] .pps-btn[data-c=blue],#pass-party .pp-scene[data-target=green] .pps-btn[data-c=green],#pass-party .pp-scene[data-target=red] .pps-btn[data-c=red]{stroke:#fff;stroke-width:4;animation:pps-press .5s ease-in-out infinite}
+@keyframes pps-press{50%{transform:scale(1.25)}}
+#pass-party .pp-stage[data-mood=play] .pps-rocket{animation:pps-rumble .1s linear infinite}
+@keyframes pps-rumble{50%{transform:translateX(1.5px)}}
+#pass-party .pp-stage[data-mood=win] .pps-flame{opacity:1;animation:pps-blink .1s steps(2) infinite}
+#pass-party .pp-stage[data-mood=win] .pps-rocket{animation:pps-launch .9s cubic-bezier(.6,0,.8,.4) forwards}
+@keyframes pps-launch{to{transform:translateY(-260px)}}
+#pass-party .pp-stage[data-mood=fail] .pps-smoke{opacity:1;animation:pps-puff 1s ease-out forwards}
+@keyframes pps-puff{to{transform:scale(1.6) translateY(-20px);opacity:0}}
+#pass-party .pp-stage[data-mood=fail] .pps-rocket{animation:pps-droop .8s ease-in forwards;transform-origin:50% 100%}
+@keyframes pps-droop{to{transform:rotate(18deg)}}
