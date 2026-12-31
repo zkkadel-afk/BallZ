@@ -414,3 +414,10 @@ Original stock Ryan, independently synthesized complete lines from the same pinn
 - Here Comes the Bride
 - Tap the color that matches each note.
 - Same color, right on the line!
+- You got a star!
+- Two stars!
+- Three stars! You did it!
+- The drums are back!
+- The bass is back!
+- The keys are back!
+- The whole band is back!

@@ -45,6 +45,15 @@
  const KEYS={ArrowLeft:'blue',a:'blue',j:'blue',ArrowDown:'green',ArrowUp:'green',s:'green',k:'green',' ':'green',Enter:'green',ArrowRight:'red',d:'red',l:'red'};
  const LEVEL_LOOK={easy:{color:'#ffd24a',pips:1,speed:'1.6s',gap:'.8s',note:'Slow and steady'},medium:{color:'#ffd24a',pips:2,speed:'1.1s',gap:'.45s',note:'More notes'},hard:{color:'#ffd24a',pips:3,speed:'.7s',gap:'.2s',note:'Fast and full'}};
 
+ // Band Rescue: each song starts broken. Right moves fill the next band
+ // member's meter; when it fills, that part plays again for the rest of the
+ // song. A big slap on the right color fills twice as much. Wrong moves
+ // play nothing and cost nothing, and nobody ever leaves the band.
+ const BIG_SLAP=4.5;
+ const BAND=[
+  {id:'drums',name:'Drums',say:'The drums are back!',icon:'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="18" rx="16" ry="6" fill="#ffd24a"/><path d="M8 18v14c0 3.3 7.2 6 16 6s16-2.7 16-6V18c0 3.3-7.2 6-16 6S8 21.3 8 18z" fill="#ff4d5e"/><path d="M6 6l14 10M42 6L28 16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'},
+  {id:'bass',name:'Bass',say:'The bass is back!',icon:'<svg viewBox="0 0 48 48"><path d="M30 6l8 8-12 12" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M26 22c-6-3-14 1-16 8s3 13 10 11 9-8 6-14" fill="#3fa9ff"/><circle cx="19" cy="31" r="3" fill="#0b0a18"/></svg>'},
+  {id:'keys',name:'Keys',say:'The keys are back!',icon:'<svg viewBox="0 0 48 48"><rect x="5" y="14" width="38" height="22" rx="3" fill="#fff"/><path d="M13 14v22M21 14v22M29 14v22M37 14v22" stroke="#0b0a18" stroke-width="1.5"/><path d="M10 14h5v12h-5zM18 14h5v12h-5zM26 14h5v12h-5zM34 14h5v12h-5z" fill="#c792ff"/></svg>'}];
  root.innerHTML=`<div class="rr-stage" data-screen="pick">
   <canvas class="rr-canvas" aria-hidden="true"></canvas>
   <header class="rr-top">
@@ -68,6 +77,8 @@
    <div class="rr-progress" aria-hidden="true"><i></i></div>
    <div class="rr-combo"><small>Combo</small><span class="rr-combo-n">0</span></div>
    <div class="rr-count" hidden></div>
+   <div class="rr-band" aria-label="Band">${BAND.map(b=>`<span class="rr-member" data-part="${b.id}"><i aria-hidden="true">${b.icon}</i><b>${b.name}</b><span class="rr-fill"><span></span></span></span>`).join('')}</div>
+   <div class="rr-joined" aria-live="polite" hidden></div>
    <div class="rr-gold" aria-hidden="true"><span class="rr-move" data-move="shake"><i><span class="rr-ball rr-ball-gold"></span></i>Gold trail? Shake!</span></div>
    <div class="rr-pads" role="group" aria-label="Your three moves">${PADS.map(p=>`<button type="button" class="rr-pad" data-pad="${p.color}" aria-label="${p.say}"><span class="rr-pad-ball" aria-hidden="true"><i class="rr-part-red"></i><i class="rr-part-green"></i><i class="rr-part-blue"></i><i class="rr-tapper"></i></span><b>Tap ${p.color}</b><kbd>${p.keys}</kbd></button>`).join('')}</div>
   </section>
@@ -196,14 +207,14 @@
   const song=SONGS[focus],level=LEVEL_ORDER[levelFocus],chart=Core.buildChart(Songs,song,level);
   const judge=new Core.Judge(chart),L=LEVELS[level];
   const range=chart.notes.reduce((r,n)=>[Math.min(r[0],n.midi),Math.max(r[1],n.midi)],[127,0]);
-  game={song,level,chart,judge,player:null,range,started:false,finished:false,countBeats:song.beats===3?3:song.beats===2?4:4,lastBeat:-1,startedAt:now(),rescued:0,pausedAt:0,wrongRun:0,toldWrong:false,told:{}};
+  game={song,level,chart,judge,player:null,range,started:false,finished:false,countBeats:song.beats===3?3:song.beats===2?4:4,lastBeat:-1,startedAt:now(),rescued:0,pausedAt:0,wrongRun:0,toldWrong:false,told:{},band:{charge:0,joined:0,need:Math.max(4,Math.round(chart.notes.length*.16))}};
   hits.reset();shake.reset();fx.bursts=[];fx.pops=[];fx.lights=0;
-  show('play');updateHud();$('.rr-progress i').style.width='0%';
+  show('play');updateHud();paintBand();$('.rr-progress i').style.width='0%';
   // Easy has no green notes, so its green pad steps back.
   for(const b of $$('.rr-pad'))b.dataset.used=String(chart.notes.some(n=>n.color===b.dataset.pad));
   $('.rr-gold').hidden=!chart.notes.some(n=>n.gold);
   const go=()=>{if(!game||game.song!==song)return;
-   game.player=audio.player(song,{tempo:L.tempo,chart,mode:'chart',countIn:game.countBeats,volume:1});
+   game.player=audio.player(song,{tempo:L.tempo,chart,mode:'chart',countIn:game.countBeats,volume:1,band:true});
    game.started=true;
   };
   // The first song of a visit: Ryan says how, then names each color as
@@ -235,11 +246,27 @@
   game.wrongRun=0;
   lag.learn(source,r.delta);
   game.player.rescue(r.note,r.grade);game.rescued++;
+  const big=source==='ball'&&force>=BIG_SLAP;if(big)game.player.crash(r.note);
+  bandCharge(big?2:1);
   const pos=notePos(r.note,0);
   burst(pos.x,pos.y,r.grade,r.note);
   // One word at a time above the line, so quick notes never pile up text.
   fx.pops=[{text:r.grade==='perfect'?'Perfect!':r.grade==='great'?'Great!':'Good!',grade:r.grade,at:now(),x:geometry().cx,y:geometry().hitY-90}];
   updateHud();
+ }
+ function bandCharge(n){
+  const b=game.band;if(b.joined>=BAND.length)return;
+  b.charge+=n;
+  if(b.charge>=b.need){b.charge=0;const m=BAND[b.joined++];game.player.join(m.id);
+   const j=$('.rr-joined');j.hidden=false;j.textContent=m.say;j.classList.remove('rr-pop');void j.offsetWidth;j.classList.add('rr-pop');
+   clearTimeout(bandCharge.t);bandCharge.t=setTimeout(()=>{j.hidden=true;},2200);
+   speak(b.joined>=BAND.length?'The whole band is back!':m.say,3);audio.fanfare?.(1);
+  }
+  paintBand();
+ }
+ function paintBand(){
+  const b=game?.band;if(!b)return;
+  $$('.rr-member').forEach((el,i)=>{el.dataset.on=String(i<b.joined);el.dataset.next=String(i===b.joined);el.querySelector('.rr-fill span').style.width=(i<b.joined?100:i===b.joined?Math.round(b.charge/b.need*100):0)+'%';});
  }
  function finishSong(){
   if(!game||game.finished)return;game.finished=true;
@@ -248,7 +275,8 @@
   $('.rr-res-song').textContent=game.song.title+' · '+LEVELS[game.level].name;
   $('.rr-new-best').hidden=!(stars>prev&&prev>0);
   const tally=[['perfect','Perfect'],['great','Great'],['good','Good'],['miss','Missed']];
-  $('.rr-tally').innerHTML=tally.map(([k,label])=>`<span class="rr-chip" data-k="${k}">${j.counts[k]}<small>${label}</small></span>`).join('')+`<span class="rr-chip" data-k="combo">${j.bestCombo}<small>Best combo</small></span>`;
+  const back=game.band.joined;
+  $('.rr-tally').innerHTML=`<span class="rr-chip rr-band-chip" data-k="band">${back}/${BAND.length}<small>Band back</small></span>`+tally.map(([k,label])=>`<span class="rr-chip" data-k="${k}">${j.counts[k]}<small>${label}</small></span>`).join('')+`<span class="rr-chip" data-k="combo">${j.bestCombo}<small>Best combo</small></span>`;
   const starEls=$$('.rr-stars svg');starEls.forEach(s=>s.classList.remove('rr-on'));
   show('done');
   starEls.forEach((s,i)=>{if(i<stars)setTimeout(()=>{s.classList.add('rr-on');audio.blip(true);},500+i*380);});
