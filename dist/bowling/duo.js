@@ -65,7 +65,7 @@ class DuoLane{
   this.lost=false;this.party=null;this.bumperHit=null;this.shotStart=this.standing;
   if(this.physical&&this.controls){
    if(this.offline){this.controls.stop?.();this.emit('change');return;}
-   this.setPrompt('Blue on top','Hold it in your hands.','blue');this.controls.startShot(0);
+   this.controls.startShot(0);
   }else{this.controls?.stop?.();this.demoPrompt();}
   this.emit('change');
  }
