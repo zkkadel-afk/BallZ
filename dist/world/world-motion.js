@@ -212,6 +212,11 @@
  // Room the camera should keep above the ground, in metres: about 200 screen
  // pixels at this zoom (MapLibre's world is 512 pixels wide at zoom 0).
  function cameraRoom(zoom,lat){return 200*40075016.7*Math.cos(clamp(lat||0,-85,85)*RAD)/(512*Math.pow(2,zoom||0));}
+ // Metres along the ground between two nearby points.
+ function groundMetres(lat1,lng1,lat2,lng2){const k=111320,dx=(lng2-lng1)*k*Math.cos((lat1+lat2)/2*RAD),dy=(lat2-lat1)*k;return Math.hypot(dx,dy);}
+ // Camera height above sea level: it sits `metres` back from the middle of the
+ // screen, tilted `pitch` degrees, above a middle point at height `base`.
+ function cameraAltitude(base,metres,pitch){const p=clamp(pitch,0,89)*RAD;return p<.05?Infinity:base+metres/Math.tan(p);}
  // How many degrees less to tilt: grows fast while the camera is too close to
  // (or inside) a hill, shrinks slowly once it has twice the room it needs.
  function nextLift(lift,clear,room,dt,max=50){
@@ -242,5 +247,5 @@
   if(c>=95&&c<=99)return ['⛈️','Thunderstorm'];
   return ['🌍','Weather'];
  }
- return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel,tilesAround,tileKey,tileFallback,tileCrop,cameraRoom,nextLift};
+ return {Spinner,Looker,SPIN_DEFAULTS,LOOK_DEFAULTS,ZOOM,upFromQuat,yawRate,redPoleUp,wrap,googleEarthUrl,globeZoom,weatherWords,spinScale,viewSpan,landmarkRadius,nextZoom,zoomLevel,tilesAround,tileKey,tileFallback,tileCrop,cameraRoom,nextLift,groundMetres,cameraAltitude};
 });
