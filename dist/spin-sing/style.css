@@ -1,19 +1,25 @@
-/* Spin & Sing. Scoped to #spin-sing only. BallZ home look: dark stage,
-   huge white titles, pale frosted pill buttons, the lime focus ring and the
-   home ball key along the bottom. A gold-rim song wheel under spotlights;
-   the sing screen sweeps each line with a little bouncing Ball2. */
-#spin-sing{position:fixed;inset:0;z-index:82;margin:0!important;padding:0!important;max-width:none!important;width:100%;height:100dvh;background:#0b0618;color:#fff;overflow:hidden;font-family:inherit;-webkit-user-select:none;user-select:none;--lime:#c8f544;--glass:#160c2ccc}
+/* Spin & Sing. Scoped to #spin-sing only. The wheel is the star: a giant
+   gold-rim wheel under sweeping stage lights, chasing bulbs, a flapping
+   pointer, a screen flash and a confetti burst on every landing. BallZ home
+   look for the rest: frosted pills, the lime focus ring, the ball key. */
+#spin-sing{position:fixed;inset:0;z-index:82;margin:0!important;padding:0!important;max-width:none!important;width:100%;height:100dvh;background:#0b0618;color:#fff;overflow:hidden;font-family:inherit;-webkit-user-select:none;user-select:none;--lime:#c8f544;--glass:#160c2cd9}
 #spin-sing[hidden],#spin-sing [hidden]{display:none!important}
 #spin-sing .ks-stage{position:absolute;inset:0;text-align:center}
-/* stage: purple haze and three slow spotlights */
-#spin-sing .ks-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 115%,#ff4fa855 0%,#0000 55%),radial-gradient(ellipse at 50% -10%,#7b3cff66 0%,#0000 60%),linear-gradient(#1a0b33,#0b0618 70%);overflow:hidden}
-#spin-sing .ks-bg i{position:absolute;top:-20vh;left:50%;width:34vmax;height:130vh;transform-origin:50% 0;background:linear-gradient(#fff7d633,#fff7d600 75%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);filter:blur(6px);animation:ks-sweep 9s ease-in-out infinite alternate}
-#spin-sing .ks-bg i:nth-child(1){margin-left:-38vw;animation-delay:-2s}
-#spin-sing .ks-bg i:nth-child(2){margin-left:-17vmax;background:linear-gradient(#ff6ad533,#0000 75%);animation-duration:11s}
-#spin-sing .ks-bg i:nth-child(3){margin-left:20vw;background:linear-gradient(#6ad5ff33,#0000 75%);animation-delay:-5s}
-@keyframes ks-sweep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-@media(prefers-reduced-motion:reduce){#spin-sing .ks-bg i{animation:none}}
-/* buttons: the home page's frosted pills */
+/* stage: purple haze and sweeping spotlights that speed up during a spin */
+#spin-sing .ks-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 112%,#ff4fa866 0%,#0000 55%),radial-gradient(ellipse at 50% -10%,#7b3cff77 0%,#0000 60%),linear-gradient(#1c0b38,#0b0618 72%);overflow:hidden}
+#spin-sing .ks-bg i{position:absolute;top:-24vh;left:50%;width:36vmax;height:140vh;transform-origin:50% 0;background:linear-gradient(#fff7d640,#fff7d600 75%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);filter:blur(6px);animation:ks-sweep 8s ease-in-out infinite alternate}
+#spin-sing .ks-bg i:nth-child(1){margin-left:-46vw;animation-delay:-2s}
+#spin-sing .ks-bg i:nth-child(2){margin-left:-28vw;background:linear-gradient(#ff6ad540,#0000 75%);animation-duration:10s}
+#spin-sing .ks-bg i:nth-child(3){margin-left:10vw;background:linear-gradient(#6ad5ff40,#0000 75%);animation-delay:-5s}
+#spin-sing .ks-bg i:nth-child(4){margin-left:26vw;background:linear-gradient(#ffd45e40,#0000 75%);animation-duration:9s;animation-delay:-1s}
+#spin-sing .ks-stage[data-spin=go] .ks-bg i{animation-duration:1.1s}
+#spin-sing .ks-stage[data-spin=slow] .ks-bg i{animation-duration:2.4s}
+@keyframes ks-sweep{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+#spin-sing .ks-flash{position:absolute;inset:0;z-index:25;pointer-events:none;background:radial-gradient(circle at 50% 50%,#fff 0%,#fff0 60%);opacity:0}
+#spin-sing .ks-flash.ks-on{animation:ks-flash .7s ease-out}
+@keyframes ks-flash{0%{opacity:.75}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#spin-sing .ks-bg i{animation:none!important}#spin-sing .ks-flash.ks-on{animation:none}}
+/* buttons */
 #spin-sing .ks-btn{font:inherit;cursor:pointer;border:0;text-decoration:none;transition:transform .12s,filter .2s,box-shadow .2s}
 #spin-sing .ks-pill{display:inline-flex;align-items:center;justify-content:center;gap:.45em;color:#10141c;background:linear-gradient(#f1fbf3,#d6eadb);border-radius:14px;min-height:46px;padding:8px 18px;font-weight:850;box-shadow:0 8px 24px #0007}
 #spin-sing .ks-pill:hover{filter:brightness(1.05)}
@@ -24,51 +30,39 @@
 /* top bar */
 #spin-sing .ks-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(16px,env(safe-area-inset-top)) clamp(16px,3vw,40px) 0;z-index:30}
 #spin-sing .ks-logo{display:flex;align-items:center;gap:10px;font-weight:950;font-style:italic;font-size:clamp(22px,2.5vw,34px);letter-spacing:-.02em;text-shadow:0 3px 18px #0009}
-#spin-sing .ks-mic{width:.75em;height:1.1em;border-radius:.4em .4em .2em .2em;background:radial-gradient(circle at 35% 25%,#fff 0 12%,#c9c9d6 13% 40%,#6b6b80 41% 52%,#0000 53%) top/100% 60% no-repeat,linear-gradient(#2b2b38,#111) 50% 100%/30% 48% no-repeat}
-#spin-sing .ks-mixes{display:flex;gap:6px;padding:5px;border-radius:16px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff22;backdrop-filter:blur(10px)}
-#spin-sing .ks-mix{min-height:38px;font-size:15px;padding:6px 14px;background:transparent;color:#fff;box-shadow:none}
-#spin-sing .ks-mix.ks-on{background:var(--lime);color:#172300}
+#spin-sing .ks-mic{width:.75em;height:1.1em;background:radial-gradient(circle at 35% 25%,#fff 0 12%,#c9c9d6 13% 40%,#6b6b80 41% 52%,#0000 53%) top/100% 60% no-repeat,linear-gradient(#2b2b38,#111) 50% 100%/30% 48% no-repeat}
+#spin-sing .ks-count{font-weight:850;font-size:15px;color:#d9d3ee;text-shadow:0 2px 10px #000a}
 #spin-sing .ks-top-right{display:flex;gap:10px}
 #spin-sing .ks-top-right .ks-pill{min-height:40px;font-size:15px;padding:6px 14px;background:#ffffff1c;color:#fff;box-shadow:inset 0 0 0 1px #ffffff2a;backdrop-filter:blur(10px)}
-#spin-sing .ks-stage:not([data-screen=wheel]):not([data-screen=sing]) [data-ks=pause]{display:none}
-#spin-sing .ks-stage:not([data-screen=wheel]) .ks-mixes{visibility:hidden}
-/* wheel */
-#spin-sing .ks-wheel-area{position:absolute;inset:clamp(70px,11vh,100px) clamp(16px,4vw,60px) clamp(80px,12vh,110px);display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,70px)}
-#spin-sing .ks-wheel-wrap{position:relative;height:min(100%,62vw);aspect-ratio:1;filter:drop-shadow(0 24px 50px #000a)}
-#spin-sing .ks-wheel{width:100%;height:100%;display:block}
-#spin-sing .ks-pointer{position:absolute;left:50%;top:-2%;width:9%;aspect-ratio:.8;transform-origin:50% 20%;background:linear-gradient(#fff,#f4d77e);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 4px 6px #0009)}
-#spin-sing .ks-side{display:flex;flex-direction:column;align-items:flex-start;gap:18px;max-width:min(34vw,420px);text-align:left}
-#spin-sing .ks-prompt{margin:0;font-weight:850;font-size:clamp(18px,2vw,26px);line-height:1.25;text-shadow:0 2px 12px #000c}
-#spin-sing .ks-legend{margin:0;display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700;color:#d9d3ee}
-#spin-sing .ks-tag{display:inline-block;min-width:54px;margin-right:6px;padding:2px 8px;border-radius:8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;text-align:center}
-#spin-sing .ks-tag-sing{background:#3fd07a;color:#062411}
-#spin-sing .ks-tag-hit{background:#ff4f7a;color:#2a0410}
-#spin-sing .ks-stage[data-screen=result] .ks-side,#spin-sing .ks-stage[data-screen=done] .ks-side{visibility:hidden}
-/* result and encore cards */
-#spin-sing .ks-card{position:absolute;right:clamp(16px,5vw,80px);top:50%;transform:translateY(-50%);z-index:20;width:min(92vw,480px);padding:clamp(20px,3vh,32px) clamp(20px,2.4vw,34px);border-radius:28px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px #ffffff26,0 30px 80px #000b;text-align:left;animation:ks-pop .45s cubic-bezier(.2,1.4,.4,1)}
-@keyframes ks-pop{from{transform:translateY(-50%) scale(.8);opacity:0}}
+/* the giant wheel */
+#spin-sing .ks-wheel-area{position:absolute;left:0;right:0;top:clamp(56px,8vh,80px);bottom:clamp(64px,9vh,90px);display:flex;align-items:center;justify-content:center;transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
+#spin-sing .ks-wheel-wrap{position:relative;height:min(100%,96vw);aspect-ratio:1;filter:drop-shadow(0 30px 60px #000c)}
+#spin-sing .ks-wheel{position:relative;width:100%;height:100%;display:block;cursor:pointer}
+#spin-sing .ks-halo{position:absolute;inset:-6%;border-radius:50%;background:conic-gradient(from 0deg,#ff3d6e,#ffb21e,#2fd07a,#2a86ff,#9d4dff,#ff3d6e);filter:blur(40px);opacity:.35;animation:ks-turn 14s linear infinite}
+#spin-sing .ks-stage[data-spin=go] .ks-halo{opacity:.7;animation-duration:1.4s}
+#spin-sing .ks-stage[data-spin=slow] .ks-halo{opacity:.55;animation-duration:4s}
+#spin-sing .ks-stage[data-screen=result] .ks-halo{opacity:.8;animation:ks-turn 3s linear infinite,ks-pulse .6s ease-in-out infinite alternate}
+@keyframes ks-turn{to{transform:rotate(360deg)}}
+@keyframes ks-pulse{to{filter:blur(56px) brightness(1.3)}}
+#spin-sing .ks-pointer{position:absolute;left:50%;top:-3.5%;width:8.5%;aspect-ratio:.78;transform-origin:50% 22%;z-index:2;filter:drop-shadow(0 6px 8px #000a)}
+#spin-sing .ks-pointer i{position:absolute;inset:0;background:linear-gradient(#fffdf3,#ffd45e 60%,#c98a12);clip-path:polygon(0 0,100% 0,100% 30%,50% 100%,0 30%)}
+#spin-sing .ks-pointer::after{content:'';position:absolute;left:50%;top:14%;width:34%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#ff3d6e;box-shadow:0 0 14px #ff3d6e}
+#spin-sing .ks-prompt{position:absolute;left:0;right:0;bottom:clamp(74px,11vh,104px);margin:0;z-index:12;font-weight:850;font-size:clamp(16px,1.8vw,22px);text-shadow:0 2px 12px #000,0 0 30px #000}
+#spin-sing .ks-prompt:empty{display:none}
+#spin-sing .ks-spin-btn{position:absolute;right:clamp(16px,4vw,60px);bottom:clamp(74px,11vh,104px);z-index:12}
+#spin-sing .ks-stage[data-input=ball] .ks-spin-btn{display:none}
+/* the song card after a landing */
+#spin-sing .ks-card{position:absolute;right:clamp(16px,3vw,48px);top:50%;transform:translateY(-50%);z-index:20;width:min(92vw,400px);padding:clamp(20px,3vh,30px) clamp(20px,2.4vw,30px);border-radius:28px;background:var(--glass);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 2px #ffd45e88,0 0 60px #ff4fa855,0 30px 80px #000b;text-align:left;animation:ks-pop .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes ks-pop{from{transform:translateY(-50%) scale(.6) rotate(-4deg);opacity:0}}
 #spin-sing .ks-kicker{margin:0;font-weight:900;font-size:15px;color:var(--lime);text-transform:uppercase;letter-spacing:.14em}
-#spin-sing h2{margin:8px 0 6px;font-weight:950;letter-spacing:-.03em;line-height:1;font-size:clamp(32px,4vw,56px);text-shadow:0 6px 30px #000b}
-#spin-sing .ks-by{margin:0 0 18px;font-weight:750;font-size:clamp(16px,1.6vw,20px);color:#e6e0f7}
+#spin-sing h2{margin:8px 0 8px;font-weight:950;letter-spacing:-.03em;line-height:1;font-size:clamp(30px,3.6vw,52px);text-shadow:0 6px 30px #000b;overflow-wrap:anywhere}
+#spin-sing .ks-by{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 20px;font-weight:800;font-size:clamp(17px,1.7vw,22px);color:#f1ecff}
+#spin-sing .ks-decade{padding:2px 10px;border-radius:999px;background:#ffd45e;color:#2a1a00;font-size:14px}
 #spin-sing .ks-actions{display:flex;flex-wrap:wrap;gap:12px}
-#spin-sing .ks-note{margin:14px 0 0;font-size:14px;font-weight:650;color:#bfb6dc}
-#spin-sing .ks-done{left:50%;right:auto;transform:translate(-50%,-50%);text-align:center;animation:none}
-#spin-sing .ks-done .ks-actions{justify-content:center}
-#spin-sing .ks-stage[data-screen=done] .ks-wheel-area{opacity:.25}
-/* sing screen */
-#spin-sing .ks-sing{position:absolute;inset:clamp(70px,11vh,100px) clamp(16px,5vw,80px) clamp(80px,12vh,110px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,30px)}
-#spin-sing .ks-sing-title{margin:0;font-weight:900;font-size:clamp(16px,1.8vw,22px);color:var(--lime);text-transform:uppercase;letter-spacing:.14em}
-#spin-sing .ks-count{font-weight:950;font-size:clamp(70px,12vw,160px);line-height:1;color:#fff;text-shadow:0 8px 40px #ff4fa8aa}
-#spin-sing .ks-lyrics{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.4vh,24px);width:100%}
-#spin-sing .ks-line{margin:0;font-weight:900;letter-spacing:-.015em;line-height:1.15;max-width:min(94vw,1200px)}
-#spin-sing .ks-prev{font-size:clamp(16px,2vw,26px);color:#ffffff55;min-height:1.2em}
-#spin-sing .ks-next{font-size:clamp(18px,2.4vw,32px);color:#ffffff8c;min-height:1.2em}
-#spin-sing .ks-now-wrap{position:relative;display:inline-block;padding-top:40px}
-#spin-sing .ks-now{--p:0%;font-size:clamp(30px,4.6vw,68px);color:transparent;background:linear-gradient(90deg,#e4ff8a 0 var(--p),#fff var(--p) 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 4px 18px #000c)}
-#spin-sing .ks-now.ks-ready{background:none;color:#ffffffaa}
-#spin-sing .ks-bob{position:absolute;left:0;top:4px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:linear-gradient(#ff5a6e 0 44%,#c8f544 44% 56%,#2f7bff 56%);box-shadow:inset -4px -5px 8px #0006,0 6px 14px #0008}
-#spin-sing .ks-songbar{width:min(80vw,700px);height:8px;border-radius:8px;background:#ffffff1c;overflow:hidden}
-#spin-sing .ks-songbar i{display:block;height:100%;background:linear-gradient(90deg,#ff4fa8,#c8f544);transform-origin:0 50%;transform:scaleX(0)}
+/* confetti burst from the middle of the wheel */
+#spin-sing .ks-confetti{position:absolute;left:50%;top:50%;z-index:26;pointer-events:none}
+#spin-sing .ks-confetti i{position:absolute;width:12px;height:20px;border-radius:3px;animation:ks-burst var(--t) cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes ks-burst{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 40vmin)) rotate(var(--r));opacity:0}}
 /* ball key */
 #spin-sing .ks-keys{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:6px 10px;border-radius:18px;background:var(--glass);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #c8f54440,0 10px 30px #0008}
 #spin-sing .ks-keys:empty{display:none}
@@ -76,21 +70,18 @@
 #spin-sing .ks-keys>span:last-child{border-right:0}
 #spin-sing .ks-keys b{font-size:15px;font-weight:850}
 #spin-sing .ks-keys em{grid-column:2;font-style:normal;font-weight:850;font-size:15px}
-#spin-sing .ks-keys em[data-c=blue]{color:#7fb0ff}#spin-sing .ks-keys em[data-c=red]{color:#ff8a9a}#spin-sing .ks-keys em[data-c=green],#spin-sing .ks-keys em[data-c=key]{color:#c8f544}#spin-sing .ks-keys em[data-c=toss],#spin-sing .ks-keys em[data-c=spin]{color:#d9a7ff}
+#spin-sing .ks-keys em[data-c=green],#spin-sing .ks-keys em[data-c=key]{color:#c8f544}#spin-sing .ks-keys em[data-c=toss],#spin-sing .ks-keys em[data-c=spin]{color:#d9a7ff}
 #spin-sing .ks-keyball{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:linear-gradient(#ff3d55 0 45%,#c8f544 45% 55%,#2f7bff 55%);box-shadow:inset -3px -4px 6px #0006;position:relative}
 #spin-sing .ks-keyball::after{content:'';position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0005}
-#spin-sing .ks-keyball[data-c=blue]::after{left:2px;bottom:3px}#spin-sing .ks-keyball[data-c=red]::after{right:2px;top:3px}#spin-sing .ks-keyball[data-c=green]::after{left:50%;top:50%;transform:translate(-50%,-50%)}
+#spin-sing .ks-keyball[data-c=green]::after{left:50%;top:50%;transform:translate(-50%,-50%)}
 #spin-sing .ks-keyball[data-c=toss]::after{content:'↑';background:none;box-shadow:none;color:#fff;font-weight:900;right:-10px;top:-6px;width:auto;height:auto;font-size:18px}
 #spin-sing .ks-keyball[data-c=spin]::after{content:'↻';background:none;box-shadow:none;color:#fff;font-weight:900;right:-11px;top:-7px;width:auto;height:auto;font-size:18px}
 #spin-sing .ks-keyball[data-c=key]{background:#ffffff26;border-radius:7px}#spin-sing .ks-keyball[data-c=key]::after{content:'⌨';background:none;box-shadow:none;left:5px;top:3px;width:auto;height:auto;font-size:15px;color:#fff}
-#spin-sing .ks-stage[data-input=ball] .ks-spin-btn{display:none}
-@media(max-width:760px){
- #spin-sing .ks-mixes{position:absolute;top:calc(max(16px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%)}
- #spin-sing .ks-wheel-area{flex-direction:column;top:130px;gap:14px}
- #spin-sing .ks-wheel-wrap{height:auto;width:min(86vw,52vh)}
- #spin-sing .ks-side{align-items:center;text-align:center;max-width:90vw}
- #spin-sing .ks-legend{display:none}
- #spin-sing .ks-card{left:50%;right:auto;top:auto;bottom:90px;transform:translateX(-50%);animation:none}
- #spin-sing .ks-done{top:50%;bottom:auto;transform:translate(-50%,-50%)}
+/* narrow or portrait screens: card under the wheel */
+@media(max-width:900px),(max-aspect-ratio:5/4){
+ #spin-sing .ks-card{left:50%;right:auto;top:auto;bottom:clamp(70px,10vh,96px);transform:translateX(-50%);width:min(94vw,460px);text-align:center;animation:none}
+ #spin-sing .ks-by,#spin-sing .ks-actions{justify-content:center}
+ #spin-sing .ks-spin-btn{right:50%;transform:translateX(50%)}
+ #spin-sing .ks-prompt{bottom:clamp(140px,19vh,180px)}
  #spin-sing .ks-keys>span{padding:4px 8px}#spin-sing .ks-keys b{display:none}
 }
